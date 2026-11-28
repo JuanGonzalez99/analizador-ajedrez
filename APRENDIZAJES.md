@@ -86,16 +86,6 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       `pruebas/estaticos.mjs`, `pruebas/analisis.test.mjs`): las reglas y
       pruebas que nacieron de un error, con la misma pregunta.
 
-- [ ] **Ningún push con `npm test` en rojo, sin depender de acordarse**
-      (28-nov: la v1.8.1 y el commit de aprendizajes de la v1.8 salieron con
-      dos pruebas rojas; causa C, el paso estaba escrito y nada lo
-      controlaba). Un gancho `pre-push` de git versionado en
-      `pruebas/ganchos/` que corra `npm test` (4 s), prendido por el hook
-      SessionStart de `.claude/settings.json` con `git config
-      core.hooksPath pruebas/ganchos`. **Espera a Juan**: tocar los hooks
-      de la sesión lo frena el permiso automático; se le pide en el resumen.
-      Atrapa todo push rojo, de día y de noche, de cualquier cambio.
-
 - [ ] **`mirar` avisa de lo que pasa de renglón sin más aire afuera que
       adentro**: en todo control con hijos en más de un renglón (chips,
       pastillas, botones, cuadritos), OJO si el espacio entre sus renglones
@@ -107,6 +97,13 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Ningún push con `npm test` en rojo** (28-nov, ok de Juan; causa C: la
+v1.8.1 y un commit de la v1.8 salieron con dos pruebas rojas porque el paso
+estaba escrito y nada lo controlaba). Gancho `pre-push` versionado en
+`pruebas/ganchos/`, prendido por el SessionStart de `.claude/settings.json`
+con `core.hooksPath`. Atrapa todo push rojo, de día y de noche, de
+cualquier cambio, sin depender de que alguien se acuerde.
 
 **Los casos juntos, en principios** (tanda 1 del repaso, 27-nov). Las
 reglas de `revisor-ux.md` ya no nombran el caso, salvo como ejemplo:

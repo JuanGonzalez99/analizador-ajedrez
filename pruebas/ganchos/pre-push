@@ -1,0 +1,13 @@
+#!/bin/sh
+# Ningún push con `npm test` en rojo (Juan, 28-nov-2026; APRENDIZAJES.md, causa C:
+# el paso estaba escrito y nada lo controlaba). Lo prende el SessionStart de
+# .claude/settings.json con `git config core.hooksPath pruebas/ganchos`.
+# Prueba el árbol de trabajo, no el commit: se pushea con el árbol limpio.
+# No se saltea con --no-verify: si está rojo, se arregla.
+salida=$(npm test --silent 2>&1)
+if [ $? -ne 0 ]; then
+  printf '%s\n' "$salida" | tail -40
+  echo ""
+  echo "pre-push: npm test está en rojo y el push no sale. Arreglalo y volvé a pushear."
+  exit 1
+fi

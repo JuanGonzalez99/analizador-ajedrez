@@ -209,7 +209,8 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
 ## Lo básico
 
 - `npm test` antes de dar nada por bueno: pruebas de unidad más chequeos
-  estáticos sobre el HTML.
+  estáticos sobre el HTML. Desde el 28-nov el push lo corre solo y no sale
+  en rojo (gancho `pruebas/ganchos/pre-push`, prendido al arrancar la sesión).
 - `npm run mirar` abre la app en un Chromium headless y saca capturas. Hay
   varias partidas de prueba: `npm run mirar mate`, `npm run mirar ahogado`.
   **Desde la v0.92 el arranque vive en dos módulos** y `mirar.mjs` lo usa en

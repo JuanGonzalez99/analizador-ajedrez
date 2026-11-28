@@ -17,6 +17,15 @@
             "statusMessage": "Parándose en main…"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git config core.hooksPath pruebas/ganchos",
+            "statusMessage": "Prendiendo el control de antes del push…"
+          }
+        ]
       }
     ]
   }

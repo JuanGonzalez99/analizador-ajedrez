@@ -7977,7 +7977,8 @@ convención de FEN de chess.js, el mate 0 y el ahogado.
 **Arreglado en la v0.133**: el jaque en clavadas, salvadas y atrapadas, y "a
 salvo" con cambio estático (ver §7, v0.133).
 
-**Pendiente, con números** (también en `HOJA-DE-RUTA.md`, todo `⏸`):
+**Pendiente, con números** (también en `HOJA-DE-RUTA.md`: desde el 28-nov
+H3 y las engañosas en Arreglos, ya sin `⏸`; Juan no tenía nada que elegir):
 - ~~**H1, H2 y H4**~~ **HECHOS en la v0.134** (ver §7). Queda H3. Lo que
   sigue es el diagnóstico con el que se arreglaron.
 - **H1. La Omisión tapa al Error grave.** `categorizar` pregunta por la
@@ -8762,6 +8763,13 @@ La solución de verdad es una aplicación nativa. Es un proyecto aparte.
   corriera también en `compact`, un `-B` a mitad de sesión movería la rama y se
   llevaría puestos los commits todavía sin pushear. Además está guardado por
   `git diff --quiet`, así que con el árbol sucio no toca nada y lo dice.
+- **Ningún push sale con `npm test` en rojo** (28-nov, ok de Juan). El mismo
+  SessionStart, en una segunda entrada sin `matcher` (es idempotente), corre
+  `git config core.hooksPath pruebas/ganchos`, y ahí vive un `pre-push`
+  versionado que corre `npm test` (~7 s) y frena el push si falla, con las
+  últimas 40 líneas. Prueba el árbol de trabajo, no el commit: se pushea con
+  el árbol limpio. No se saltea con `--no-verify`. No necesita `npm install`:
+  las pruebas no usan Playwright.
 - **Cuando dos formas se defienden solas, ponerlas las dos y decidir usando la
   app.** Se hizo con margen contra gris (§4terdecies): el interruptor duró dos
   versiones, cumplió su función y se fue.

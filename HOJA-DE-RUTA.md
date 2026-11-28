@@ -102,6 +102,20 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       lado "da 0 aunque se haya pensado una décima", y el código recorta en
       0). Falta mostrar "·" en esa jugada.
 
+- [ ] **Las frases engañosas de la tarjeta** (revisión de las evaluaciones,
+      14 y 15-nov; números en `TRASPASO.md` §8). Ciertas a medias, que es
+      peor que callar: "Toma la columna abierta" con la torre que ya estaba
+      ahí (55 de 71); "Tu X queda comible" justo después de comer algo que
+      vale lo mismo o más (13: el cambio es parejo o te conviene, no es
+      perder la pieza); y una frase de mérito en un tercio de las tarjetas
+      de error, que suena a elogio en una jugada mala. Medir de nuevo con
+      `npm run frases` antes de tocar: los números son de la v0.133.
+
+- [ ] **H3: "Genial, era la única" con la segunda ganando igual**
+      (revisión de las evaluaciones). El hueco se mide en centipeones: con
+      mate y la segunda en +7 dice "Era la única" (4 de 31), y con +7 se
+      gana igual. Medirlo en probabilidad de ganar.
+
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 
 Juan la usó un día en la compu: *"es una app de celu adaptada a PC… no
@@ -344,43 +358,29 @@ a Arreglos o a Relleno según lo que sea.
       a 1366 (las de la v1.9 están descritas en `TRASPASO.md`, v1.9). Va
       junto con los grupos de Ajustes y el tema como muestras.
 
-### La revisión de las evaluaciones (14 y 15-nov-2026)
+### Que la tarjeta cuente ideas (pedido de Juan, 15-nov)
 
-Lo que salió de la revisión de los veredictos y de las frases de la tarjeta
-(detalle y números en `TRASPASO.md` §8, "La revisión de las evaluaciones").
-El jaque en los detectores y la nueva definición de "a salvo" ya están hechos
-(v0.133). Lo que queda:
+Lo único de la tarjeta que espera, y no espera una elección: Juan lo pidió
+como trabajo aparte, *"se anota y no se empieza"*. Arranca cuando él diga.
+Lo que salió de la revisión de las evaluaciones del 14 y 15-nov y no espera
+a nadie se mudó el 28-nov a Arreglos (las engañosas, H3) y a Relleno (la
+clavada que no funciona): estaba marcado `⏸` de antes de la regla del 20-nov.
 
-- [ ] ⏸ espera a Juan · Las engañosas: "Toma la columna abierta" cuando la
-      torre ya estaba ahí, "Tu X queda comible" cuando acaba de comer algo que
-      vale lo mismo o más, y una frase de mérito en las tarjetas de error.
-- [ ] ⏸ espera a Juan · H3: "Genial, era la única" con la segunda ganando igual
-      (medir el hueco en probabilidad de ganar y no en centipeones).
-- [ ] ⏸ espera a Juan · **Que la tarjeta cuente ideas e intenciones**, no solo
-      lo que pasó: "amenaza mate", qué amenaza el rival, como las amenazas de
-      chess.com. Pedido de Juan (15-nov): es un trabajo aparte, se anota y no se
-      empieza.
+- [ ] ⏸ espera a que Juan diga cuándo · **Que la tarjeta cuente ideas e
+      intenciones**, no solo lo que pasó: "amenaza mate", qué amenaza el
+      rival, como las amenazas de chess.com.
       - **La coronación que es un sacrificio que funciona** (revisor de
         ajedrez, v0.178.4). Si coronar desvía una pieza y gana, la cuenta del
         cambio la ve "perdida" y la tarjeta calla "Coronás" (bien), pero no dice
-        qué gana. Pide entender la táctica; va con "Que la tarjeta cuente ideas".
-- [ ] ⏸ espera a Juan · **La clavada que no funciona y la idea de la pieza que
-      se pierde** (Juan, 17-nov, sobre la v0.163; va con el ítem de arriba).
-      Dos casos que la v0.163 resolvió callando y que Juan prefiere decir:
-      - **La clavada que no funciona**: la pieza clavada puede comerse a la que
-        clava (torre contra torre). Técnicamente es clavada (Juan: *"¿no es
-        clavada igual?"*); hoy no se dice. Opciones: callarla, o decirla con su
-        matiz ("…pero la torre puede comerse a la que clava").
-      - **La idea detrás de la pieza que se pierde**: hoy, si la pieza movida
-        queda comible, no se dice nada de lo que lograba. Juan: *"está bien
-        que se marque el error primero, pero quizás se puede señalar la
-        idea"* — "Tu torre queda comible en e1. La idea era clavar el caballo
-        contra la dama."
-      **Cómo se hace**: primero el revisor de ajedrez propone el criterio
-      (cuándo decir la idea, cómo sin que suene a elogio, qué hacer con más de
-      una, cuándo la clavada con matiz y cuándo callarla), con casos
-      verificados con chess.js; se le pasa a Juan para que elija, y recién
-      después se programa.
+        qué gana. Pide entender la táctica.
+      - **La idea detrás de la pieza que se pierde** (Juan, 17-nov, sobre la
+        v0.163): hoy, si la pieza movida queda comible, no se dice nada de lo
+        que lograba. Juan: *"está bien que se marque el error primero, pero
+        quizás se puede señalar la idea"* — "Tu torre queda comible en e1. La
+        idea era clavar el caballo contra la dama." El revisor de ajedrez
+        propone el criterio (cuándo decir la idea, cómo sin que suene a
+        elogio, qué hacer con más de una) con casos verificados con chess.js,
+        y se elige su recomendación.
 
 ---
 
@@ -503,6 +503,13 @@ archiva los que pierden sentido.
         confirmar si le falta su código antes de borrarlo. Interno.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
+
+- [ ] **La clavada que no funciona, dicha con su matiz** (Juan, 17-nov,
+      sobre la v0.163, que la resolvió callando). La pieza clavada puede
+      comerse a la que clava (torre contra torre): sigue siendo clavada
+      (Juan: *"¿no es clavada igual?"*) y Juan prefiere decirla: "Clava la
+      torre… pero puede comerse a la que clava". El revisor de ajedrez fija
+      cuándo con casos de chess.js.
 
 - [ ] **El orden de las frases con lo que de verdad gana la clavada**
       (revisor de ajedrez, v0.177). Hoy la clavada vale lo que la pieza
