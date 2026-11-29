@@ -1441,11 +1441,20 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; }, fens[0]);
   await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
   await pg.waitForTimeout(300);
-  const caja = sel => pg.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect();
-    return { x: Math.round(r.x), y: Math.round(r.y + scrollY) }; }, sel);
   /* la fila y el tablero no se mueven en toda la partida, ni al terminar
      (revisor de UX, v1.2: en una variante el final tapaba Deshacer) */
-  const antes = await caja("#posDeshacer"), tab0 = await caja("#posTablero");
+  /* todo botón a la vista de la pantalla y el tablero, no solo Deshacer
+     (tanda 3 del repaso, contra la causa): lo que estaba en los dos
+     estados tiene que seguir en el mismo lugar */
+  const fijos = () => pg.evaluate(() => {
+    const o = {}, z = document.getElementById("zonaPosicion");
+    for (const e of [document.getElementById("posTablero"), ...z.querySelectorAll("button[id]")]) {
+      if (!e.getClientRects().length || e.closest(".oculto, [role=dialog]")) continue;
+      const r = e.getBoundingClientRect(); o[e.id] = [Math.round(r.x), Math.round(r.y + scrollY)];
+    }
+    return o; });
+  const seMovio = (a, b) => Object.keys(a).filter(k => b[k] && (a[k][0] !== b[k][0] || a[k][1] !== b[k][1]));
+  const fijo0 = await fijos();
   await foto("posicion");
   const t0 = await toques();
   const { ucis } = FALSA;
@@ -1462,15 +1471,13 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     }
   }
   await pg.waitForTimeout(300);
-  const despues = await caja("#posDeshacer"), tab1 = await caja("#posTablero");
+  const movidos = seMovio(fijo0, await fijos());
   await foto("posicion-jugadas");
   const est = await pg.evaluate(() => ({ estado: document.getElementById("posEstado").textContent,
     lista: document.getElementById("posJugadas").textContent.slice(-60) }));
   console.log("posiciones:    ", JSON.stringify({ jugadas, ...est,
-    deshacerSeMovio: { x: despues.x - antes.x, y: despues.y - antes.y }, tableroSeMovio: tab1.y - tab0.y }),
-    "(deshacerSeMovio 0 y 0, tableroSeMovio 0)");
-  if (despues.x !== antes.x || despues.y !== antes.y || tab1.y !== tab0.y)
-    console.log("OJO: Deshacer o el tablero se movieron al crecer o terminar la partida");
+    movidos }), "(movidos [])");
+  if (movidos.length) console.log("OJO: al crecer la partida se movieron " + movidos.join(", "));
   const t1 = await toques();
   console.log("toque, posición:", JSON.stringify({ vacia: t0, jugada: t1 }));
   /* y lo dice con OJO (revisor de UX, v1.6: el "+" salió 34×34 en este
@@ -1488,14 +1495,14 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.click(`#posTablero [data-sq="${u.slice(0, 2)}"]`);
     await pg.click(`#posTablero [data-sq="${u.slice(2, 4)}"]`);
     await pg.waitForTimeout(300);
-    const d = await caja("#posDeshacer"), t = await caja("#posTablero");
+    const movFin = seMovio(fijo0, await fijos());
     await foto("posicion-" + nom);
     console.log(("final, " + nom + ":").padEnd(16), JSON.stringify({
       ...await pg.evaluate(() => ({ barra: document.getElementById("posEstado").textContent,
         tarjeta: document.getElementById("posFin").innerText.replace(/\n+/g, " | "),
         alto: document.documentElement.scrollHeight })),
-      deshacerSeMovio: d.y - antes.y, tableroSeMovio: t.y - tab0.y }));
-    if (d.y !== antes.y || t.y !== tab0.y) console.log("OJO: el final movió Deshacer o el tablero");
+      movidos: movFin }));
+    if (movFin.length) console.log("OJO: el final movió " + movFin.join(", "));
     console.log(("títulos, " + nom + ":").padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
   }
   /* LA POSICIÓN QUE LLEGA YA TERMINADA (revisor, v1.2): sin jugadas de
@@ -1511,21 +1518,6 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.click("#btnPosAjustes");
   await pg.waitForTimeout(250);
   await foto("posicion-hoja");
-  /* LA HOJA SOBRE EL TABLERO a los altos de verdad (revisor, v1.2): con la
-     barra de Chrome visible el celu de Juan mide ~745, y a 760 no se veía
-     que la hoja quedaba a 3 px del tablero */
-  {
-    const aire = {};
-    for (const [w, h] of [[412, 745], [386, 745], [412, 760]]) {
-      await pg.setViewportSize({ width: w, height: h });
-      await pg.waitForTimeout(150);
-      aire[w + "x" + h] = await pg.evaluate(() => Math.round(document.getElementById("hojaPos").getBoundingClientRect().top -
-        document.querySelector("#posTablero svg").getBoundingClientRect().bottom));
-    }
-    await pg.setViewportSize({ width: 412, height: 760 });
-    console.log("hoja sobre tablero:", JSON.stringify(aire), "(aire ≥ 8)");
-    if (Object.values(aire).some(a => a < 8)) console.log("OJO: la hoja de Posiciones tapa o pega al tablero");
-  }
   console.log("toque, hoja pos.:", JSON.stringify(await toques()));
   await pg.keyboard.press("Escape");
   await pg.waitForTimeout(150);
@@ -1534,12 +1526,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.click("#btnPosNueva"); await pg.waitForTimeout(250);
   await foto("posicion-nueva");
   const nueva = { toque: await toques() };
-  await pg.setViewportSize({ width: 386, height: 745 }); await pg.waitForTimeout(150);
-  nueva.aire745 = await pg.evaluate(() => Math.round(document.getElementById("hojaNueva").getBoundingClientRect().top -
-    document.querySelector("#posTablero svg").getBoundingClientRect().bottom));
-  await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(150);
-  console.log("nueva partida:", JSON.stringify(nueva), "(toque sin chicos fuera de Listo; aire745 ≥ 8)");
-  if (nueva.aire745 < 8) console.log("OJO: la hoja de Nueva partida tapa o pega al tablero");
+  console.log("nueva partida:", JSON.stringify(nueva), "(toque sin chicos fuera de Listo)");
   await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);
   await pg.setViewportSize({ width: 386, height: 760 });
   await pg.waitForTimeout(200);
@@ -1694,20 +1681,37 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
      el margen que era para el "‹" quedó; causa G). Por Range, a 412 y 1280 */
   /* al fondo la barra está escondida: el toque va por código */
   await pg.evaluate(() => document.getElementById("navPosiciones").click()); await pg.waitForTimeout(400);
-  const ras = async () => pg.evaluate(() => { const t = document.querySelector("#zonaPosicion .cabTit .rival").firstChild;
-    const rg = document.createRange(); rg.selectNodeContents(t);
-    return Math.round(rg.getBoundingClientRect().left - document.getElementById("posDeshacer").getBoundingClientRect().left); });
-  barra.tituloAlRas = await ras();
-  await pg.setViewportSize({ width: 1280, height: 800 }); await pg.waitForTimeout(150);
-  barra.tituloAlRas1280 = await ras();
-  if (barra.tituloAlRas || barra.tituloAlRas1280) console.log("OJO: el título de Posiciones no está al ras de Deshacer");
+  /* en toda pantalla de módulo (las que da el riel), el título sin "‹" al
+     ras de lo que sigue, y desde 1000 el riel a la izquierda, en cada
+     tamaño de compu (tanda 3 del repaso: se medía Posiciones a 412 y 1280 y
+     el riel solo a 1000) */
+  const ras = () => pg.evaluate(() => { const out = {};
+    for (const c of document.querySelectorAll(".cabvista")) {
+      if (!c.getClientRects().length || [...c.querySelectorAll(".volver")].some(v => v.getClientRects().length)) continue;
+      const t = c.querySelector(".cabTit .rival")?.firstChild; let sig = c.nextElementSibling;
+      while (sig && !sig.getClientRects().length) sig = sig.nextElementSibling;
+      if (!t || !sig) continue;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      out[c.parentElement.id || c.parentElement.className] = Math.round(rg.getBoundingClientRect().left - sig.getBoundingClientRect().left);
+    }
+    return out; });
+  const mods = await pg.evaluate(() => [...document.querySelectorAll("#navMod button[id]")].map(b => b.id));
+  barra.tituloAlRas = {}; barra.riel = {};
+  for (const [w, h] of [[412, 760], ...COMPU]) {
+    await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(150);
+    for (const m of mods) {
+      await pg.evaluate(id => document.getElementById(id).click(), m); await pg.waitForTimeout(400);
+      for (const [z, d] of Object.entries(await ras())) if (d) barra.tituloAlRas[`${m} ${z} ${w}`] = d;
+      if (w >= 1000) {
+        const r = await pg.evaluate(() => { const r = document.getElementById("navMod").getBoundingClientRect();
+          return { ancho: Math.round(r.width), alto: Math.round(r.height), izq: Math.round(r.left) }; });
+        if (!(r.alto > r.ancho && r.izq === 0)) barra.riel[`${m} ${w}`] = r;
+      }
+    }
+  }
   await pg.evaluate(() => document.getElementById("navAnalisis").click()); await pg.waitForTimeout(300);
-  /* [PC] desde 1000, con mouse, es un riel vertical a la izquierda (v1.3.1) */
-  await pg.setViewportSize({ width: 1000, height: 800 }); await pg.waitForTimeout(150);
-  const riel = await pg.evaluate(() => { const r = document.getElementById("navMod").getBoundingClientRect();
-    return { ancho: Math.round(r.width), alto: Math.round(r.height), izq: Math.round(r.left) }; });
-  barra.riel1000 = riel;
-  if (!(riel.alto > riel.ancho && riel.izq === 0)) console.log("OJO: a 1000 la barra de los módulos no es un riel a la izquierda");
+  if (Object.keys(barra.tituloAlRas).length) console.log("OJO: un título sin ‹ no está al ras de lo que sigue: " + JSON.stringify(barra.tituloAlRas));
+  if (Object.keys(barra.riel).length) console.log("OJO: en la compu la barra de los módulos no es un riel a la izquierda: " + JSON.stringify(barra.riel));
   await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(150);
   /* en la Partida no está */
   const enPartida = await pg.evaluate(() => { document.querySelector("#partidas div[data-i]").click();
@@ -1969,7 +1973,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
      tablero tiene su medida propia y no cuenta. */
   const colgadoPisa = () => pg.evaluate(() => {
     const out = [];
-    for (const d of document.querySelectorAll("[role=dialog]")) {
+    for (const d of document.querySelectorAll("[role=dialog], [role=menu], [role=listbox], [popover]")) {
       if (d.classList.contains("oculto") || !d.getClientRects().length) continue;
       const m = d.getBoundingClientRect();
       if (Math.abs(m.bottom - innerHeight) < 2) continue;
@@ -2044,6 +2048,15 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       const prendibles = await pg.evaluate(z => [...document.querySelectorAll(z)]
         .flatMap(e => [...e.querySelectorAll("[aria-pressed][id]")])
         .filter(t => t.offsetParent !== null && t.getAttribute("aria-pressed") === "false").map(t => t.id), zona);
+      /* los que no tienen id no se recorren: se dicen, agrupados por quién
+         los tiene (revisión del criterio, 29-nov), para que un botón
+         prendible nuevo sin id no quede afuera sin que nadie se entere */
+      const sinId = await pg.evaluate(z => { const o = {};
+        for (const t of [...document.querySelectorAll(z)].flatMap(e => [...e.querySelectorAll("[aria-pressed]:not([id])")]))
+          if (t.offsetParent !== null) { const k = t.parentElement.id || t.parentElement.className; o[k] = (o[k] || 0) + 1; }
+        return o; }, zona);
+      if (Object.keys(sinId).length) console.log(`prendibles sin id a ${nombre} ${w}, no se recorren:`, JSON.stringify(sinId),
+        "(la paleta de Armar, 13, es una sola elección: alcanza con la del arnés de Armar)");
       for (const id of prendibles) {
         await pg.click("#" + id); await pg.waitForTimeout(1200);
         await fotoM(`ancho-${w}-${nombre}-${id}`);
@@ -2130,8 +2143,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     "(sobra: px que hay que bajar, 0 = entra; tablero: lado; usa: ancho dibujado; hoja, ant, dedo, icono y columna, §1.12; capturas ancho-1366-* y ancho-1920-*)");
   for (const [k, v] of Object.entries(MON)) {
     const [w, h] = MONITORES.find(m => k.endsWith(" " + m[0]));
-    if (/partida|posicion/.test(k) && v.sobra > 0) console.log(`OJO: a ${k} hay que bajar ${v.sobra} px para ver la pantalla entera`);
-    if (/partida|posicion|armar/.test(k) && v.sobra657 > 0) console.log(`OJO: a ${k}×657 (la notebook con el navegador) hay que bajar ${v.sobra657} px`);
+    if (v.tablero && v.sobra > 0) console.log(`OJO: a ${k} hay que bajar ${v.sobra} px para ver la pantalla entera`);
+    if (v.tablero && v.sobra657 > 0) console.log(`OJO: a ${k}×657 (la notebook con el navegador) hay que bajar ${v.sobra657} px`);
     if (v.tablero && v.tablero < h - 130) console.log(`OJO: a ${k} el tablero mide ${v.tablero} con ${h} de alto (tablero chico, §1.12)`);
     /* el Mes no: es texto y tablas, y eso tiene un ancho de lectura (se
        juzga a ojo). Ni donde el tablero ya toma el alto: ahí el ancho lo
@@ -2173,6 +2186,40 @@ for (const [w] of COMPU) {
   const an = await anillosConMouse(pg);
   console.log("anillo de foco con mouse:", JSON.stringify(an), "(tiene que ser [])");
   if (an.length) console.log(`OJO: con el mouse quedó dibujado el anillo de foco en ${an.join(", ")}`);
+}
+/* TODA HOJA DEL CELU, CONTRA EL TABLERO DE SU PANTALLA (tanda 3 del repaso,
+   contra la causa: hasta el 29-nov se medían hojaPos y hojaNueva por nombre,
+   en Posiciones). En cada pantalla con tablero, cada botón a la vista que
+   abre un diálogo (`aria-controls`) se abre a los altos de verdad del celu
+   de Juan (745 con la barra de Chrome, 760, y 386 de ancho) y se mide el aire
+   entre el diálogo y el tablero: menos de 8, OJO. Va después del anillo de
+   foco para no sumarle los clics. */
+{
+  const aire = {};
+  const pantallasCelu = [["posicion", () => pg.evaluate(() => { location.hash = "fen=" +
+      encodeURIComponent("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4") + "&color=w"; })],
+    ["partida", async () => { await pg.evaluate(() => { location.hash = ""; document.getElementById("navAnalisis").click(); });
+      await pg.waitForTimeout(400); await pg.evaluate(() => document.querySelector("#partidas div[data-i]").click()); }]];
+  for (const [nom, ir] of pantallasCelu) {
+    await pg.setViewportSize({ width: 412, height: 760 }); await ir(); await pg.waitForTimeout(800);
+    const abren = await pg.evaluate(() => [...document.querySelectorAll("button[aria-controls][id]")]
+      .filter(b => b.getClientRects().length && document.getElementById(b.getAttribute("aria-controls"))?.getAttribute("role") === "dialog")
+      .map(b => b.id));
+    for (const b of abren) for (const [w, h] of [[412, 745], [386, 745], [412, 760]]) {
+      await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(150);
+      await pg.evaluate(id => document.getElementById(id).click(), b); await pg.waitForTimeout(250);
+      aire[`${nom} ${b} ${w}x${h}`] = await pg.evaluate(id => {
+        const d = document.getElementById(document.getElementById(id).getAttribute("aria-controls"));
+        const t = [...document.querySelectorAll("svg")].find(v => v.querySelector("[data-sq]") && v.getClientRects().length);
+        if (!t || d.classList.contains("oculto")) return null;
+        return Math.round(d.getBoundingClientRect().top - t.getBoundingClientRect().bottom); }, b);
+      await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);
+    }
+  }
+  await pg.setViewportSize({ width: 412, height: 760 });
+  console.log("hojas sobre el tablero:", JSON.stringify(aire), "(aire ≥ 8 en todas)");
+  const tapan = Object.entries(aire).filter(([, a]) => a !== null && a < 8).map(([k, a]) => `${k} (${a})`);
+  if (tapan.length) console.log("OJO: una hoja tapa o pega al tablero: " + tapan.join(", "));
 }
 console.log("listo: capturas/");
 await cerrar();

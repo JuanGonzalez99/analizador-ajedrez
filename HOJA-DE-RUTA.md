@@ -632,3 +632,11 @@ Pendientes que estaban anotados solo en el traspaso.
       v1.9): casillas de dos colores en vez de "Torneo" o "Nogal", que hay
       que conocer. No frena: con el menú al costado el tablero ya hace de
       muestra. Va con los grupos de Ajustes (⏸, el dial).
+- [ ] **[celu] Ajustes de la Partida tapa el tablero** (lo atrapó `mirar`
+      la primera noche que midió toda hoja y no solo las de Posiciones,
+      29-nov): a 412×745 la hoja que abre la tuerca empieza 333 px arriba
+      del borde de abajo del tablero, así que el tema y las piezas se
+      eligen casi sin verlos. En Posiciones la regla es "la hoja no tapa ni
+      pega al tablero" (revisor, v1.2). Línea `hojas sobre el tablero:` de
+      `mirar`. Pide forma (una hoja más corta, o con lo que cambia el
+      tablero arriba), con variantes; el celu no se toca a ciegas.

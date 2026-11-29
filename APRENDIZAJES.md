@@ -75,13 +75,6 @@ principio) o se junta con otra que ya lo cubra. Lo que cambió va al registro
 en una línea por tanda y al resumen de la mañana. **Nada de esto cambia la
 app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
 
-- [ ] **Tanda 3 · `pruebas/mirar.mjs`**: cada medida con OJO. La señal es
-      que mida un elemento con nombre, una sola pantalla o un solo tamaño
-      donde la regla vale para todos. *Hecha la primera parte* (28-nov): el
-      texto cortado y los bordes en todos los tamaños de compu, y "sube
-      desde abajo" en todo diálogo. Falta: las medidas de Posiciones con
-      nombre (la hoja que tapa o pega al tablero, Deshacer que se mueve) y
-      las de la barra de módulos.
 - [ ] **Tanda 4 · el mono y `npm test`** (`pruebas/mono.mjs`,
       `pruebas/estaticos.mjs`, `pruebas/analisis.test.mjs`): las reglas y
       pruebas que nacieron de un error, con la misma pregunta.
@@ -107,6 +100,17 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Repaso, tanda 3, segunda parte (`mirar.mjs`, 29-nov).** Lo que tenía
+nombre pasa a valer para todo: la hoja que tapa el tablero se mide en toda
+pantalla con tablero, desde todo botón que abre un diálogo (atrapó Ajustes
+de la Partida en el celu, que tapa 333 px: a Relleno); "Deshacer no se
+mueve" pasa a "ningún botón a la vista ni el tablero se mueve" entre la
+partida vacía, a medias y terminada; el título al ras y el riel, en cada
+módulo del riel y cada tamaño de compu; "no entra en la notebook", en toda
+pantalla con tablero y no en tres nombres; lo que cuelga, también menús,
+listas y popovers; y los botones prendibles sin id se dicen en vez de
+saltearse callados (revisión del criterio).
 
 **Revisión del criterio, domingo 29-nov.** `revisor-ux.md` junta "toda
 regla se barre" y "¿dónde más vive esto?" en un principio (causas B y F),
