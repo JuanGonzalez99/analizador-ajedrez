@@ -20,6 +20,15 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
 
 ## Qué hacer cada noche
 
+**Pendiente de una vez, la próxima noche** (Juan, 29-nov: cambió el entorno
+de la tarea a uno con `api.chess.com` permitido). Antes que nada, probar la
+conexión:
+`curl -s -o /dev/null -w "%{http_code}" https://api.chess.com/pub/player/mewonex/games/archives`.
+Con 200, bajar el mes en curso de MewoneX para confirmar que trae partidas.
+Va **primero en el resumen**, en una línea: "chess.com: anda (200, N
+partidas en el mes)" o "chess.com: sigue sin andar (código, y el mensaje del
+proxy)". Después se borra este párrafo, en el commit de cierre.
+
 0. **Los domingos, antes que nada: la revisión del criterio del revisor**
    (decisión de Juan, 7-nov-2026). Lanzá un agente aparte (no el revisor, que
    no se revisa a sí mismo) que lea `DISENO.md` §2 y §3, lo que se agregó en la
