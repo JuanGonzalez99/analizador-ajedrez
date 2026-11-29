@@ -112,10 +112,26 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       Con una variante (960) en el mes falso. Atrapa toda exclusión futura
       de una cuenta.
 
+- [ ] **Los OJO que se repiten suben solos** (revisor de UX, v1.10; causa
+      E: Armar centrada a 1920 la marcaba `mirar` hace días y quedaba entre
+      los OJO de siempre). Que `mirar` guarde los OJO de cada corrida y el
+      resumen diga, por pantalla, los que llevan más de N corridas sin
+      ítem en la hoja. Atrapa todo OJO que se volvió ruido de fondo.
+
 Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`,
 paso 0).
 
 ## Registro
+
+**v1.10, revisión de la C (revisor de UX; causas D y B).** El eslabón
+"Análisis" salió en minúsculas dentro del rótulo en mayúsculas del Mes (un
+`<button>` no hereda `text-transform` ni `letter-spacing`), y el título de
+la Partida quedaba 10 a la derecha de las casillas por el `<h2>` vacío del
+"‹" escondido (se alineó a lo que decía el CSS, sin medir). Prevenciones en
+`mirar`, en cada pantalla de monitor: todo botón dentro de un renglón (con
+texto propio o en línea) lleva la letra del renglón —probada: con el error
+reproducido, salta—, y toda cabecera contra la columna a del tablero de su
+pantalla, OJO de 1 a 12 px. Los OJO que se repiten, a pendientes.
 
 **Variantes de la navegación (v1.10; revisor de UX, causas B y C).** La C
 ponía un título grande en el Mes y pisaba lo que Juan eligió en la v0.109
