@@ -40,12 +40,17 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    un ítem.
    **Y los domingos, también: la pasada del revisor de ajedrez sobre partidas
    reales** (decisión de Juan, 17-nov-2026). Lanzalo con el usuario de
-   chess.com **Santico26** (no es el de Juan, pero él dijo que se use porque
-   tiene más partidas) para que recorra las tarjetas de varias partidas del mes
+   chess.com **MewoneX**, el de Juan (lo pidió el 29-nov; antes era
+   Santico26) para que recorra las tarjetas de varias partidas del mes
    y marque lo que no sea cierto, coherente o útil. Lo que encuentre entra a
    `HOJA-DE-RUTA.md` como ítems (lo que sea falso o incoherente, a
    "Arreglos"; las mejoras, a "Relleno") y va al resumen en una sección "Lo que vio el
    revisor de ajedrez". No cuenta como ítem de la noche.
+   **Si `api.chess.com` no responde desde la sesión** (pasó el 29-nov: la
+   red del entorno no lo deja salir, con cualquier usuario), se dice
+   primero en esa sección, con la salida de
+   `curl -s -o /dev/null -w "%{http_code}" https://api.chess.com/pub/player/mewonex/games/archives`,
+   y se usan las partidas de `pruebas/`.
    **Los miércoles: la revisión de código** (decisión de Juan, 18-nov-2026).
    Lanzá el agente `revisor-codigo` (`.claude/agents/revisor-codigo.md`) con
    la zona que dice la perilla "Revisor de código" de `HOJA-DE-RUTA.md`. Lo
@@ -223,7 +228,10 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
 
 ## El resumen de la mañana
 
-Es el **último mensaje de la sesión**, y es lo único que Juan lee. **Cuenta,
+Es el **último mensaje de la sesión**, y es lo único que Juan lee.
+**Todos los ítems van numerados** —también los de cada sección, con
+números corridos de punta a punta del resumen— para que Juan conteste
+"el 4" (Juan, 29-nov). **Cuenta,
 no pregunta**: Juan no contesta los "no sé si esto te copa" (20-nov); lee lo
 que se hizo y, si algo le parece raro, lo dice. Corto, en
 castellano rioplatense, sin jerga de código, en este orden:

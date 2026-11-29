@@ -13,6 +13,10 @@ describe. §10 tiene las reglas de trabajo.
 
 ## Cómo hablar con el usuario
 
+- **Todos los ítems de una respuesta van numerados** (Juan, 29-nov: *"así
+  me es fácil contestarte"*), con números corridos en toda la respuesta,
+  aunque esté partida en secciones, para que conteste "el 4".
+
 - **No usar la herramienta de tarjeta de preguntas (`AskUserQuestion`).** En el
   celular del usuario **se tilda al responder**: queda colgada y hay que
   reescribir la respuesta. Las opciones se ofrecen **en texto**, numeradas o con
