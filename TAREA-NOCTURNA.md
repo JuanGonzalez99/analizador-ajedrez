@@ -110,7 +110,11 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    idea puntual, **no para copiarlas**: Juan las encuentra sobrecargadas, y
    las copias literales de la v1.8 (la B y la C) dejaron al revisor casi
    obligado a elegir la otra (Juan, 28-nov). Cada variante tiene que poder
-   ganar: si una está de compañía, no cuenta. El revisor elige una, la elige con un
+   ganar: si una está de compañía, no cuenta. **Antes de dibujar, grepear
+   en `DISENO.md` §2 el nombre de la zona y de la pantalla**: lo que Juan
+   ya eligió ahí no lo pisa ninguna variante sin decirlo (29-nov: la C de
+   la navegación ponía un título grande en el Mes, donde Juan había
+   elegido el mes como título en la v0.109; causa B). El revisor elige una, la elige con un
    ajuste, o dice **ninguna** y qué probar: en ese caso, otra tanda con esa
    dirección. Como mucho dos tandas; si sigue en "ninguna", no se aplica nada
    y se cuenta en el resumen, con las tiras. Lo que se aplica va igual al

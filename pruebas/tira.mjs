@@ -478,18 +478,24 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
   /* el texto recortado, también contra la línea base y en cada tamaño */
   const tamanos = anchos.map(t => Array.isArray(t) ? t : [t, 800]);
   const corte0 = { celu: await recortados(pg, cortesOk) };
+  /* LO QUE QUEDA FUERA DE LA VENTANA, por tamaño (revisor de UX, 29-nov:
+     la A de la navegación cortaba el pie de la Partida a 1366×768 y ninguna
+     medida lo decía; causa C). Contra la línea base: solo lo que la
+     variante agrega. Atrapa toda variante que sume alto, en toda pantalla. */
+  const sobra0 = {};
   if (tamanos.length) {
     const vp = pg.viewportSize();
     for (const [w, h] of tamanos) {
       await pg.setViewportSize({ width: w, height: h });
       await pg.waitForTimeout(espera);
       corte0[w] = await recortados(pg, cortesOk);
+      sobra0[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     }
     await pg.setViewportSize(vp);
     await pg.waitForTimeout(espera);
   }
   for (const v of variantes) {
-    const cortes = {};
+    const cortes = {}, sobra = {};
     await pg.evaluate(({ fn, v }) => new Function("v", fn)(v),
                       { fn: `(${aplicar})(v)`, v });
     await pg.waitForTimeout(espera);
@@ -540,6 +546,7 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
         }
         await pg.screenshot({ path: `${base}-${w}-css.png`, scale: "css" });
         cortes[w] = await recortados(pg, cortesOk);
+        sobra[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       }
       await pg.setViewportSize(vp);
       await pg.waitForTimeout(espera);
@@ -569,6 +576,10 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
       recortaNuevo: Object.fromEntries(Object.entries(cortes)
         .map(([k, l]) => [k, nuevos(l, corte0[k] || [])]).filter(([, l]) => l.length)),
     });
+    medidas.at(-1).dejaFuera = Object.fromEntries(Object.entries(sobra)
+      .map(([w, x]) => [w, x - (sobra0[w] || 0)]).filter(([, d]) => d > 0));
+    for (const [w, d] of Object.entries(medidas.at(-1).dejaFuera))
+      console.log(`OJO: la variante ${v.clave} deja ${d} px más fuera de la ventana a ${w}`);
     for (const [k, l] of Object.entries(medidas.at(-1).recortaNuevo))
       console.log(`OJO: la variante ${v.clave} recorta texto (${k}): ${l.join(", ")}`);
     if (deshacer)

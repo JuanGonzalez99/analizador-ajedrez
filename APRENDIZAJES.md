@@ -117,6 +117,15 @@ paso 0).
 
 ## Registro
 
+**Variantes de la navegación (v1.10; revisor de UX, causas B y C).** La C
+ponía un título grande en el Mes y pisaba lo que Juan eligió en la v0.109
+(el ítem decía "el camino es el título" y no se cotejó §2); la A cortaba el
+pie de la Partida a 1366×768 y ninguna medida lo decía. Prevenciones: paso
+en `TAREA-NOCTURNA.md` (antes de dibujar, grepear §2 por la zona), y
+`pantallas()` dice por variante y tamaño cuántos px más deja fuera de la
+ventana, contra la línea base (OJO). Atrapan toda variante que toque una
+zona ya elegida y toda variante que sume alto, en cualquier pantalla.
+
 **v1.9.2: el arreglo era contra el caso** (revisores de ajedrez y UX; causas
 B, C, A y D). Se arregló "Chess960" y la causa era suponer que todo lo que
 baja de chess.com es ajedrez normal (3-Check se analizaba, crazyhouse
