@@ -126,6 +126,12 @@ de memoria una posición de ajedrez").
   posiciones de `pruebas/*.pgn` comparando la tarjeta de antes con la de
   ahora: así salieron los casos de la v1.0.2. Desde la v1.0.4 eso es
   `npm run frases` (`-- ref` para comparar contra otro commit).
+- **"Lo mismo" se compara por material, no por casilla** (29-nov, causa
+  D: `esRecaptura` y `tomoConOtra` miran una sola casilla y un cambio de
+  damas en casillas distintas salía "Era la única"; una captura que comió
+  más salía "Había X, que se llevaba el peón"). Todo criterio que diga
+  "lo mismo", "recaptura", "otra" se prueba con dos capturas del mismo
+  valor en casillas distintas, con recaptura y sin ella.
 - **Todo criterio se prueba en cada rama que el código distingue y con más
   de una pieza haciendo lo mismo**: cada motivo de peligro ("sinDefensa",
   "menor"), dos atacantes, uno comido mientras queda otro, dos defensores.

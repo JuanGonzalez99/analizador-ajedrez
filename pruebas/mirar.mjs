@@ -2187,6 +2187,44 @@ for (const [w] of COMPU) {
   console.log("anillo de foco con mouse:", JSON.stringify(an), "(tiene que ser [])");
   if (an.length) console.log(`OJO: con el mouse quedó dibujado el anillo de foco en ${an.join(", ")}`);
 }
+/* NINGÚN CAMINO ESPERADO PRENDE EL RENGLÓN DE ERROR (revisor de UX, v1.9.2;
+   causas A y D: tocar una partida de 960, un límite conocido, se anotaba
+   como ERR y destapaba el diagnóstico en modo simple, y nadie miraba esa
+   marca). Todo lo que recorre este arnés es un camino esperado: si al final
+   `html.hubo-error` está prendido, algo se anotó como falla. */
+{
+  const err = await pg.evaluate(() => document.documentElement.classList.contains("hubo-error") ?
+    (window.LOG && window.LOG.texto ? window.LOG.texto().split("\n").filter(l => / ERR /.test(l)).slice(0, 3) : ["?"]) : []);
+  console.log("errores en el recorrido:", JSON.stringify(err), "(tiene que ser [])");
+  if (err.length) console.log("OJO: un camino esperado se anotó como error y prende el diagnóstico: " + err.join(" | "));
+}
+/* EL DATO PRINCIPAL DE UNA FILA NO LO CORTA UN SECUNDARIO (revisor de UX,
+   v1.9.2; causa C: el falso trae rivales cortos y "Chess960, no se analiza"
+   dejaba al rival en ~80 px). En toda lista de partidas a la vista (inicio y
+   Mes), a 386, con un rival de 25 letras —el máximo de chess.com— y cada
+   texto que puede ir en el lugar de la precisión, al rival le tienen que
+   quedar 110 px o más (unas 12 letras). */
+{
+  await pg.setViewportSize({ width: 386, height: 760 });
+  await pg.evaluate(() => { location.hash = ""; document.getElementById("navAnalisis").click(); });
+  await pg.waitForTimeout(500);
+  const rival = await pg.evaluate(() => {
+    const out = {};
+    for (const f of [...document.querySelectorAll(".lista div[data-i]")].filter(f => f.getClientRects().length).slice(0, 1)) {
+      const r = f.querySelector(".rival"), p = f.querySelector(".prec"), r0 = r.textContent, p0 = p ? p.textContent : null;
+      r.textContent = "abcdefghijklmnopqrstuvwxy";
+      for (const t of ["prec.\u00a0100", "sin analizar", "analizada", "asistida", "Chess960", "King of the Hill", "abcdefghijkl"]) {
+        if (p) p.textContent = t;
+        out[t] = Math.round(r.getBoundingClientRect().width);
+      }
+      r.textContent = r0; if (p) p.textContent = p0;
+    }
+    return out; });
+  await pg.setViewportSize({ width: 412, height: 760 });
+  console.log("rival en la fila a 386:", JSON.stringify(rival), "(≥ 110 con cada texto)");
+  const corto = Object.entries(rival).filter(([, w]) => w < 110).map(([t, w]) => `«${t}» ${w}`);
+  if (corto.length) console.log("OJO: el rival de la fila queda cortado por lo de al lado: " + corto.join(", "));
+}
 /* TODA HOJA DEL CELU, CONTRA EL TABLERO DE SU PANTALLA (tanda 3 del repaso,
    contra la causa: hasta el 29-nov se medían hojaPos y hojaNueva por nombre,
    en Posiciones). En cada pantalla con tablero, cada botón a la vista que

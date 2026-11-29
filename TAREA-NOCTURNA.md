@@ -157,6 +157,14 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    **Si el cambio agrega una regla a `DISENO.md`**, en la misma versión se
    busca en toda la app dónde más vale; lo que aparezca va a Relleno (causa
    B de `APRENDIZAJES.md`: las reglas se aplicaban solo donde nacían).
+   **Un arreglo se escribe contra lo que supone el código, no contra el
+   caso** (v1.9.2: se arregló "960" y la causa era suponer que todo lo que
+   baja de chess.com es ajedrez normal; y se corrigieron dos de las tres
+   cuentas de partidas pendientes). Antes de pasarlo al revisor: ¿qué
+   suposición rompía el caso, y qué otros casos la rompen? Un solo
+   predicado para todos, y si el arreglo saca algo de una cuenta, se
+   grepean todas las cuentas de lo mismo (`PARTIDAS.length`,
+   `PARTIDAS.filter`, `R.filas.length`…) y pasan por el mismo predicado.
    **Si algo se acepta a sabiendas** ("se acepta", "queda así"), se escribe
    en el traspaso con esa palabra y su porqué: el revisor de rumbo lo vuelve a
    juzgar los sábados (causa E).

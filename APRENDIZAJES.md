@@ -96,10 +96,48 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       primera medida contra "sobrecargado", que hoy no atrapa ningún
       número; vale para Ajustes, Nueva partida y lo que venga.
 
+- [ ] **`frases` avisa cuando la tarjeta se contradice** (pasada de
+      ajedrez del domingo 29-nov; causas E, C y D: "Genial" con "pasa de
+      ganando a parejo", y graves donde "Había X" no entra en las dos
+      frases). En todas las jugadas: OJO si la categoría es buena (Genial,
+      Mejor, Excelente) y el rumbo dice que empeora; y OJO si en una mala
+      con oportunidad "Había…" o una frase de pérdida no entra en las
+      ranuras que se muestran. Y en el motor falso de `frases`, un caso
+      donde la mejor del rival es un jaque que después gana una pieza de
+      `siguen`. Atrapa toda categoría que contradiga su propia frase y todo
+      desempate que mire solo la primera jugada del rival.
+- [ ] **El mono vigila que lo prometido se cumpla** (revisor de ajedrez,
+      v1.9.2; causa B): lo que dice "faltan N", "Seguir con N más" o
+      "Analizando n de N" tiene que ser igual a lo que después se analiza.
+      Con una variante (960) en el mes falso. Atrapa toda exclusión futura
+      de una cuenta.
+
 Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`,
 paso 0).
 
 ## Registro
+
+**v1.9.2: el arreglo era contra el caso** (revisores de ajedrez y UX; causas
+B, C, A y D). Se arregló "Chess960" y la causa era suponer que todo lo que
+baja de chess.com es ajedrez normal (3-Check se analizaba, crazyhouse
+dejaba "faltan 1"); se corrigieron dos de las tres cuentas de pendientes;
+un límite conocido se anotaba como ERR y destapaba el diagnóstico; y un
+texto nuevo en la fila le robaba lugar al rival, invisible con los nombres
+cortos del falso. Prevenciones: un solo predicado (`varianteRara`) con su
+prueba por cada `rules` de chess.com; paso en `TAREA-NOCTURNA.md` ("contra
+lo que supone el código", y grepear todas las cuentas de lo mismo);
+`mirar` mide que ningún camino esperado prenda `hubo-error` y que al rival
+de toda lista le queden 110 px a 386 con un nombre de 25 letras y cada
+texto posible al lado; el mono que compara lo prometido con lo analizado,
+a pendientes.
+
+**Pasada de ajedrez del domingo 29-nov** (chess.com dio 403 desde la
+sesión: 4 partidas reales y 10 armadas con el motor, 848 tarjetas). Causa D
+repetida en dos criterios que miran una casilla en vez de material
+(`esRecaptura`, `tomoConOtra`): principio nuevo en `revisor-ajedrez.md`
+("lo mismo se compara por material"). Causas E y C en Genial con cruce
+hacia abajo (aceptado en §8 sin probar la bajada): la medida de
+contradicciones de `frases`, a pendientes.
 
 **Repaso, tanda 3, segunda parte (`mirar.mjs`, 29-nov).** Lo que tenía
 nombre pasa a valer para todo: la hoja que tapa el tablero se mide en toda
