@@ -667,6 +667,46 @@
   @media (pointer: fine) and (min-width: 1000px) {
     body.conBarra { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
   }
+  /* [PC] NAVEGAR COMO EN UNA APP DE ESCRITORIO (v1.10; la C del revisor de UX
+     entre tres: A, el camino en un renglón arriba del título, sumaba alto en
+     una Partida que ya no entra a 1366×657 y apilaba tres cabeceras en el
+     Mes; B, una barra de 48 arriba sin riel, le sacaba 48 al tablero). El
+     riel está también en la Partida, Estadísticas y Armar, en el mismo lugar,
+     marcando el módulo de donde se vino, y el "‹" pasa a ser el camino: los
+     eslabones en tenue antes del título ("Análisis › Estadísticas ›
+     MewoneX"), el del padre hace lo que hacía el "‹" y los de más arriba
+     navegan. El mes no es eslabón: es un filtro del inicio, no un nivel.
+     Deja de valer el "se acepta el salto de borde" de la v1.3.3: el riel ya
+     no aparece y desaparece. */
+  @media (pointer: fine) and (min-width: 1000px) {
+    body.conRiel #navMod { display: flex; }
+    body.conRiel:not(.enPartida) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    body.conRiel.enPartida { padding-left: 104px; }
+    #zonaRevision { --riel: 104px; }
+    #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
+    #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
+    body.conRiel :is(#volverDeLaPartida, #volverDelMes, #volverDeArmar) { display: none; }
+    /* y su <h2>, que vacío seguía sumando el `gap` de 10 de la cabecera: el
+       título quedaba 10 a la derecha de las casillas (revisor de UX) */
+    body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar)) { display: none; }
+    /* en Armar, el título al ras de las casillas, no de la caja del SVG (que
+       lleva 15 de 366 de margen para las coordenadas) */
+    body.conRiel #zonaArmar .cabTit { margin-left: calc(var(--ladoTab) * 15 / 366); }
+    body.conRiel #zonaMes > .cabvista { display: none; }
+    #zonaRevision > .parriba > .cabvista .cabTit { margin-left: var(--izqCurva, 30px); }
+    .camino { display: inline; color: var(--tenue); font-weight: 400; }
+    .camino .eslabon { background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit;
+      font-weight: 400; color: inherit; cursor: pointer; border-radius: 2px;
+      text-transform: inherit; letter-spacing: inherit; }
+    .camino .eslabon:hover { color: var(--texto); background: none; text-decoration: underline; text-underline-offset: 3px; }
+    .camino .sepCam { margin: 0 6px; opacity: .7; }
+    /* en el Mes va en el rótulo chico, no en la fila del selector: ahí
+       empujaba la cadencia a otro renglón (el mes sigue siendo el título,
+       Juan, v0.109) */
+    /* Armar descuenta el riel: a 1000 la grilla (tablero + 368) se salía 72
+       de costado; arriba de ~1300 queda igual que antes */
+    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 120px, min(100vw - 90px, 1110px) - 400px), 640px); }
+  }
   /* [PC] la versión de Posiciones, bajo la columna y alineada a su borde
      (revisor, v1.3; flotaba en x 99, fuera de la columna) */
   @media (min-width: 700px) {

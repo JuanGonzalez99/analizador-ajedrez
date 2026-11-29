@@ -113,7 +113,7 @@
        derecha las secciones. En el celu los dos envoltorios son `display:
        contents` y la página se apila igual que antes, al byte. -->
   <div class="mesGrid"><div class="mesIzq">
-  <h2 class="rotulo">Estadísticas</h2>
+  <h2 class="rotulo"><span class="camino" id="caminoMes"></span>Estadísticas</h2>
   <div class="fila">
     <select id="fuente" class="chico" aria-label="Mes de las estadísticas">
       <option value="todo">Todo lo analizado</option>
@@ -201,7 +201,7 @@
     <!-- LA BARRA DE TÍTULO DE LA PARTIDA (v0.123, la B del revisor): el título es
          la partida —rival, fuerza, cómo terminó— y la apertura va de subtítulo.
          Mientras algo corre, el estado ocupa el lugar del subtítulo. -->
-    <div class="cabTit"><div class="l1"><span id="revRival" class="rival"></span><span id="revElo" class="elo"></span><span id="revFin" class="fin"></span></div>
+    <div class="cabTit"><div class="l1"><span class="camino" id="caminoPartida"></span><span id="revRival" class="rival"></span><span id="revElo" class="elo"></span><span id="revFin" class="fin"></span></div>
       <div class="l2"><span id="revAp"></span><span id="revEstado"></span></div></div>
     <!-- LA TUERCA ESTÁ DIBUJADA, no es el glifo ⚙ del sistema (v0.92). Es la
          misma lección de las piezas de la v27 (§4bis): un glifo depende de la
@@ -384,7 +384,7 @@
      y los controles en una columna a la derecha del tablero. -->
 <div id="zonaArmar" class="oculto">
   <div class="cabvista"><h2><button type="button" class="volver" id="volverDeArmar" aria-label="Volver sin cambiar la posición" title="Volver sin cambiar la posición"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
-    <div class="cabTit"><div class="l1"><span class="rival">Armar posición</span></div>
+    <div class="cabTit"><div class="l1"><span class="camino" id="caminoArmar"></span><span class="rival">Armar posición</span></div>
       <div class="l2"><span id="armEstado" aria-live="polite"></span></div></div></div>
   <div class="armGrid">
     <div id="armTablero"></div>

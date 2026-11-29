@@ -126,6 +126,9 @@
   input#usuario { flex: 1 1 0; min-width: 0; }
   textarea { width: 100%; height: 80px; font: 12px/1.4 ui-monospace, monospace; }
   .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  /* EL CAMINO (v1.10, solo compu: ver estilos-compu.css). En el celu no
+     existe y sigue el "‹". */
+  .camino { display: none; }
   #estado { font-weight: 600; font-size: 14px; margin: 12px 0 0; min-height: 20px; }
   .barra { height: 4px; background: var(--linea); border-radius: 2px; overflow: hidden; margin-top: 6px; }
   /* el progreso va en el acento (v0.127, Juan: "me copa"): en --texto era lo
@@ -1776,6 +1779,46 @@
   @media (pointer: fine) and (min-width: 1000px) {
     body.conBarra { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
   }
+  /* [PC] NAVEGAR COMO EN UNA APP DE ESCRITORIO (v1.10; la C del revisor de UX
+     entre tres: A, el camino en un renglón arriba del título, sumaba alto en
+     una Partida que ya no entra a 1366×657 y apilaba tres cabeceras en el
+     Mes; B, una barra de 48 arriba sin riel, le sacaba 48 al tablero). El
+     riel está también en la Partida, Estadísticas y Armar, en el mismo lugar,
+     marcando el módulo de donde se vino, y el "‹" pasa a ser el camino: los
+     eslabones en tenue antes del título ("Análisis › Estadísticas ›
+     MewoneX"), el del padre hace lo que hacía el "‹" y los de más arriba
+     navegan. El mes no es eslabón: es un filtro del inicio, no un nivel.
+     Deja de valer el "se acepta el salto de borde" de la v1.3.3: el riel ya
+     no aparece y desaparece. */
+  @media (pointer: fine) and (min-width: 1000px) {
+    body.conRiel #navMod { display: flex; }
+    body.conRiel:not(.enPartida) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    body.conRiel.enPartida { padding-left: 104px; }
+    #zonaRevision { --riel: 104px; }
+    #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
+    #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
+    body.conRiel :is(#volverDeLaPartida, #volverDelMes, #volverDeArmar) { display: none; }
+    /* y su <h2>, que vacío seguía sumando el `gap` de 10 de la cabecera: el
+       título quedaba 10 a la derecha de las casillas (revisor de UX) */
+    body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar)) { display: none; }
+    /* en Armar, el título al ras de las casillas, no de la caja del SVG (que
+       lleva 15 de 366 de margen para las coordenadas) */
+    body.conRiel #zonaArmar .cabTit { margin-left: calc(var(--ladoTab) * 15 / 366); }
+    body.conRiel #zonaMes > .cabvista { display: none; }
+    #zonaRevision > .parriba > .cabvista .cabTit { margin-left: var(--izqCurva, 30px); }
+    .camino { display: inline; color: var(--tenue); font-weight: 400; }
+    .camino .eslabon { background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit;
+      font-weight: 400; color: inherit; cursor: pointer; border-radius: 2px;
+      text-transform: inherit; letter-spacing: inherit; }
+    .camino .eslabon:hover { color: var(--texto); background: none; text-decoration: underline; text-underline-offset: 3px; }
+    .camino .sepCam { margin: 0 6px; opacity: .7; }
+    /* en el Mes va en el rótulo chico, no en la fila del selector: ahí
+       empujaba la cadencia a otro renglón (el mes sigue siendo el título,
+       Juan, v0.109) */
+    /* Armar descuenta el riel: a 1000 la grilla (tablero + 368) se salía 72
+       de costado; arriba de ~1300 queda igual que antes */
+    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 120px, min(100vw - 90px, 1110px) - 400px), 640px); }
+  }
   /* [PC] la versión de Posiciones, bajo la columna y alineada a su borde
      (revisor, v1.3; flotaba en x 99, fuera de la columna) */
   @media (min-width: 700px) {
@@ -1850,7 +1893,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.9.2 · 29-11";
+  window.VERSION = "v1.10 · 29-11";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2178,7 +2221,7 @@
        derecha las secciones. En el celu los dos envoltorios son `display:
        contents` y la página se apila igual que antes, al byte. -->
   <div class="mesGrid"><div class="mesIzq">
-  <h2 class="rotulo">Estadísticas</h2>
+  <h2 class="rotulo"><span class="camino" id="caminoMes"></span>Estadísticas</h2>
   <div class="fila">
     <select id="fuente" class="chico" aria-label="Mes de las estadísticas">
       <option value="todo">Todo lo analizado</option>
@@ -2266,7 +2309,7 @@
     <!-- LA BARRA DE TÍTULO DE LA PARTIDA (v0.123, la B del revisor): el título es
          la partida —rival, fuerza, cómo terminó— y la apertura va de subtítulo.
          Mientras algo corre, el estado ocupa el lugar del subtítulo. -->
-    <div class="cabTit"><div class="l1"><span id="revRival" class="rival"></span><span id="revElo" class="elo"></span><span id="revFin" class="fin"></span></div>
+    <div class="cabTit"><div class="l1"><span class="camino" id="caminoPartida"></span><span id="revRival" class="rival"></span><span id="revElo" class="elo"></span><span id="revFin" class="fin"></span></div>
       <div class="l2"><span id="revAp"></span><span id="revEstado"></span></div></div>
     <!-- LA TUERCA ESTÁ DIBUJADA, no es el glifo ⚙ del sistema (v0.92). Es la
          misma lección de las piezas de la v27 (§4bis): un glifo depende de la
@@ -2449,7 +2492,7 @@
      y los controles en una columna a la derecha del tablero. -->
 <div id="zonaArmar" class="oculto">
   <div class="cabvista"><h2><button type="button" class="volver" id="volverDeArmar" aria-label="Volver sin cambiar la posición" title="Volver sin cambiar la posición"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
-    <div class="cabTit"><div class="l1"><span class="rival">Armar posición</span></div>
+    <div class="cabTit"><div class="l1"><span class="camino" id="caminoArmar"></span><span class="rival">Armar posición</span></div>
       <div class="l2"><span id="armEstado" aria-live="polite"></span></div></div></div>
   <div class="armGrid">
     <div id="armTablero"></div>
@@ -5455,9 +5498,16 @@ function mostrarVista(v, opc) {
   const conBarra = actual === "inicio" || actual === "posicion";
   document.body.classList.toggle("conBarra", conBarra);
   barraA(0);
-  $("navAnalisis").toggleAttribute("aria-current", actual === "inicio");
-  $("navPosiciones").toggleAttribute("aria-current", actual === "posicion");
-  if (conBarra) $(actual === "inicio" ? "navAnalisis" : "navPosiciones").setAttribute("aria-current", "page");
+  /* [PC] el riel también en las de segundo nivel (v1.10), marcando el módulo
+     de donde se vino; en el celu `conRiel` no muestra nada */
+  const deDonde = history.state && history.state.de;
+  const conRiel = actual === "partida" || actual === "mes" || actual === "armar";
+  document.body.classList.toggle("conRiel", conRiel);
+  const enPos = actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
+  $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos);
+  $("navPosiciones").toggleAttribute("aria-current", (conBarra || conRiel) && enPos);
+  if (conBarra || conRiel) $(enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
+  pintarCamino(actual, deDonde);
   /* la partida que tocaste y todavía se analiza: su pantalla, solo con la
      cabecera (el volver y el progreso) */
   const cargando = actual === "partida" && !HAY.partida;
@@ -5480,6 +5530,35 @@ function mostrarVista(v, opc) {
      etiqueta y el globito */
   $("volverDeLaPartida").ariaLabel = $("volverDeLaPartida").title = "Volver a " + $("volverAQue").textContent;
   if (opc.scroll) window.scrollTo(0, SCROLL[actual] || 0);
+}
+
+/* EL CAMINO DE LA COMPU (v1.10; la C del revisor de UX): reemplaza al "‹"
+   desde 1000 con mouse. El eslabón del padre inmediato hace lo mismo que el
+   "‹" de esa pantalla (se lo toca: así Armar sigue "volviendo sin cambiar la
+   posición"), con su globito y el atajo del navegador, que es el mismo
+   `history.back`; los de más arriba navegan como el riel. El mes no es
+   eslabón: es un filtro del inicio. */
+function pintarCamino(actual, de) {
+  const nombre = { inicio: "Análisis", mes: "Estadísticas", posicion: "Posiciones" };
+  const volverDe = { partida: "volverDeLaPartida", mes: "volverDelMes", armar: "volverDeArmar" };
+  const caja = { partida: "caminoPartida", mes: "caminoMes", armar: "caminoArmar" };
+  if (!caja[actual]) return;
+  const padre = actual === "mes" ? "inicio" : actual === "armar" ? "posicion"
+    : de === "mes" || de === "posicion" ? de : "inicio";
+  const pasos = padre === "mes" ? ["inicio", "mes"] : [padre];
+  const c = $(caja[actual]);
+  c.textContent = "";
+  pasos.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "eslabon"; b.textContent = nombre[p];
+    const esPadre = k === pasos.length - 1;
+    b.title = esPadre ? `Volver a ${nombre[p]} (Alt+\u2190)` : `Ir a ${nombre[p]}`;
+    b.onclick = seguro("camino", () => esPadre ? $(volverDe[actual]).click()
+      : $(p === "posicion" ? "navPosiciones" : "navAnalisis").click());
+    const s = document.createElement("span");
+    s.className = "sepCam"; s.setAttribute("aria-hidden", "true"); s.textContent = "\u203a";
+    c.append(b, s);
+  });
 }
 
 /* LA BARRA SE CORRE PEGADA AL SCROLL (revisor de UX, v1.3): 1:1 con lo
@@ -10022,8 +10101,10 @@ function ubicarCurva() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const panel = Math.min(480, Math.max(340, 340 + (vw - 1000) * .364));
   const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 70) - 62;
+  /* el riel de la compu (v1.10) se come 104 del ancho, como en `--ladoTab` */
+  const riel = barraFija() ? 104 : 0;
   z.classList.toggle("curvaAbajo", window.matchMedia(CORTE_ANCHO).matches &&
-    porAlto >= Math.min(vw - panel - 120, 1000));
+    porAlto >= Math.min(vw - panel - 120 - riel, 1000));
   ubicarAlts();
 }
 /* LAS TRES MEJORES BAJAN DEBAJO DE LA CURVA SI ENTRAN ENTERAS (v0.150, lavado

@@ -75,6 +75,12 @@ const pesos = () => pg.evaluate(() => [...document.querySelectorAll("body *")].f
   return e.getClientRects().length && cs.fontSize === "22px" && cs.fontWeight !== "700" &&
     [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 2);
 }).map(e => (e.id || e.className || e.tagName) + " " + getComputedStyle(e).fontWeight));
+/* VOLVER COMO EL USUARIO: en la compu, el eslabón del padre del camino
+   (v1.10); en el celu, el "‹" */
+const atras = async (zona, id) => {
+  const e = `#camino${zona} .eslabon:last-of-type`;
+  await pg.click(await pg.locator(e).isVisible() ? e : "#" + id);
+};
 const toques = () => pg.evaluate(() => {
   const px = v => (v && v.endsWith("px")) ? parseFloat(v) : 0;
   const els = [...document.querySelectorAll("button, select")].filter(el => {
@@ -1716,16 +1722,24 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   /* en la Partida no está */
   const enPartida = await pg.evaluate(() => { document.querySelector("#partidas div[data-i]").click();
     return new Promise(r => setTimeout(() => r(getComputedStyle(document.getElementById("navMod")).display), 600)); });
-  /* [PC] la Partida no tiene riel ni se corre (v1.3.3; en la v1.3.1 se
-     corría sin riel a la vista, causas F y C, y con el riel no entraba): a
-     1000, 1110 y 1270 el riel no está y el "‹" sigue donde estaba */
+  /* [PC] desde la v1.10 la Partida tiene el riel, en el mismo lugar que el
+     inicio, y el "‹" pasa a camino: en cada tamaño de compu (y 1110), el
+     riel a la izquierda, el "‹" escondido, el camino a la vista y a 24 o
+     más del riel, y nada de la Partida debajo del riel */
   barra.rielPartida = {};
-  for (const w of [1000, 1110, 1270]) {
-    await pg.setViewportSize({ width: w, height: 800 }); await pg.waitForTimeout(150);
-    barra.rielPartida[w] = await pg.evaluate(() => getComputedStyle(document.getElementById("navMod")).display === "none" ?
-      Math.round(document.getElementById("volverDeLaPartida").getBoundingClientRect().left) : "riel");
+  for (const [w, h] of [...COMPU, [1110, 800]]) {
+    await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(250);
+    barra.rielPartida[w] = await pg.evaluate(() => {
+      const n = document.getElementById("navMod").getBoundingClientRect(), c = document.getElementById("caminoPartida");
+      const izq = Math.min(...[...document.querySelectorAll("#zonaRevision *")].filter(e => e.getClientRects().length)
+        .map(e => e.getBoundingClientRect().left));
+      return { riel: getComputedStyle(document.getElementById("navMod")).display !== "none" && n.left === 0 ? Math.round(n.width) : 0,
+               volver: !!document.getElementById("volverDeLaPartida").getClientRects().length,
+               camino: c.getClientRects().length ? c.textContent : "",
+               aire: Math.round(izq - n.right) }; });
   }
-  if (Object.values(barra.rielPartida).some(a => a === "riel" || a < 0)) console.log("OJO: en la Partida de la compu aparece el riel o el ‹ se cortó");
+  if (Object.values(barra.rielPartida).some(a => !a.riel || a.volver || !a.camino || a.aire < 24))
+    console.log("OJO: en la Partida de la compu falta el riel o el camino, se ve el ‹, o algo queda a menos de 24 del riel");
   await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(150);
   console.log("barra de módulos:", JSON.stringify({ ...barra, enPartida }),
     "(fila y version ≥ 8 con la barra a la vista; escondida al fondo; en la Partida none)");
@@ -1991,6 +2005,42 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     }
     return [...new Set(out)];
   });
+  /* UN BOTÓN METIDO EN UN RENGLÓN DE TEXTO LLEVA LA LETRA DEL RENGLÓN
+     (revisor de UX, v1.10; causa D: el eslabón "Análisis" salió en
+     minúsculas dentro del rótulo en mayúsculas del Mes, porque un <button>
+     no hereda `text-transform` ni `letter-spacing`). Todo botón a la vista
+     cuyo padre tiene texto propio o va en línea: si difiere en mayúsculas, espaciado o
+     tamaño, OJO. Atrapa todo enlace-botón en una frase o un rótulo. */
+  const letraDistinta = () => pg.evaluate(() => [...document.querySelectorAll("button")].filter(b => {
+    const p = b.parentElement;
+    if (!b.getClientRects().length || !p) return false;
+    const a = getComputedStyle(b), c = getComputedStyle(p);
+    /* el padre es un renglón: tiene texto propio, o va en línea (el span
+       del camino, adentro del rótulo) */
+    if (![...p.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && c.display !== "inline") return false;
+    return a.textTransform !== c.textTransform || a.letterSpacing !== c.letterSpacing || a.fontSize !== c.fontSize;
+  }).map(b => b.id || b.className || b.textContent.trim().slice(0, 16)));
+  /* LA CABECERA AL RAS DE LO PRINCIPAL (revisor de UX, v1.10; causa B: el
+     título de la Partida quedaba 10 a la derecha de las casillas por el
+     hueco del "‹" escondido, y el CSS decía "alineado a la columna a").
+     El primer carácter del título de cada cabecera a la vista contra la
+     casilla a8 del tablero de su pantalla (o la columna a si está girado):
+     entre 1 y 12 px es "casi alineado", que se ve peor que corrido. */
+  const casiAlineado = () => pg.evaluate(() => {
+    const out = [];
+    for (const c of document.querySelectorAll(".cabvista .cabTit")) {
+      if (!c.getClientRects().length) continue;
+      const zona = c.closest("[id^=zona]"), sq = zona && [...zona.querySelectorAll('[data-sq="a8"], [data-sq="h1"]')]
+        .find(e => e.getClientRects().length);
+      const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? 1 : 3 });
+      const t = w.nextNode();
+      if (!sq || !t) continue;
+      const rg = document.createRange(); rg.setStart(t, t.textContent.search(/\S/)); rg.setEnd(t, t.textContent.search(/\S/) + 1);
+      const d = Math.round(rg.getBoundingClientRect().left - Math.min(sq.getBoundingClientRect().left,
+        ...[...zona.querySelectorAll("[data-sq]")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().left)));
+      if (Math.abs(d) >= 1 && Math.abs(d) <= 12) out.push(`${zona.id} ${d}`);
+    }
+    return out; });
   const hojasAbajo = () => pg.evaluate(() => [...document.querySelectorAll("[role=dialog]")]
     .filter(d => d.getClientRects().length && !d.classList.contains("oculto")).filter(d => {
       const r = d.getBoundingClientRect();
@@ -2018,6 +2068,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       MON[`${nombre} ${w}`].fuera = await fueraDeVista(zona);
       MON[`${nombre} ${w}`].hojas = await hojasAbajo();
       MON[`${nombre} ${w}`].pisa = await colgadoPisa();
+      MON[`${nombre} ${w}`].letra = await letraDistinta();
+      MON[`${nombre} ${w}`].casi = await casiAlineado();
       await juntarElegidos(`${nombre} ${w}`);
       const tabs = await pg.evaluate(z => [...document.querySelectorAll(z)]
         .flatMap(e => [...e.querySelectorAll("[role=tab]")])
@@ -2082,7 +2134,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     }
   };
   /* a la Partida de la partida de prueba, que es la que tiene de todo */
-  await pg.click("#volverDeLaPartida");
+  await atras("Partida", "volverDeLaPartida");
   await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
   await pg.click("#navAnalisis");
   await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });
@@ -2103,7 +2155,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await fotoM(`ancho-${w}-ajustes`);
     /* y desde la otra tuerca, la del inicio (el caso que se escapó) */
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
-    await pg.click("#volverDeLaPartida"); await pg.waitForTimeout(400);
+    await atras("Partida", "volverDeLaPartida"); await pg.waitForTimeout(400);
     await pg.click("#btnAjustesInicio"); await pg.waitForTimeout(300);
     MON[`partida ${w}`].pisa.push(...await colgadoPisa());
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
@@ -2114,13 +2166,13 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await juntarElegidos(`ajustes ${w}`);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
   });
-  await pg.click("#volverDeLaPartida");
+  await atras("Partida", "volverDeLaPartida");
   await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });
   await pg.evaluate(() => document.getElementById("tarjetaMes").click());
   await pg.waitForSelector("#zonaMes:not(.oculto)", { timeout: 30000 });
   await pg.waitForTimeout(400);
   await cadaMonitor("mes", null, "#zonaMes");
-  await pg.click("#volverDelMes");
+  await atras("Mes", "volverDelMes");
   await pg.waitForTimeout(300);
   await pg.click("#navPosiciones");
   await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
@@ -2135,7 +2187,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.waitForSelector("#zonaArmar:not(.oculto)", { timeout: 10000 });
   await pg.waitForTimeout(300);
   await cadaMonitor("armar", "#armTablero svg", "#zonaArmar");
-  await pg.click("#volverDeArmar"); await pg.waitForTimeout(300);
+  await atras("Armar", "volverDeArmar"); await pg.waitForTimeout(300);
   await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(150);
   console.log("marcas de lo elegido:", JSON.stringify([...ELEGIDOS]), "(dos fondos como mucho)");
   if (ELEGIDOS.size > 2) console.log(`OJO: lo elegido se marca con ${ELEGIDOS.size} fondos distintos: ${[...ELEGIDOS.values()].join(", ")}`);
@@ -2151,6 +2203,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
        pone el alto de la ventana, no una columna (Posiciones, v1.6.1) */
     const llena = v.tablero && v.tablero >= h - 130;
     if (w === 1920 && !/^mes/.test(k) && !llena && v.usa < w * .75) console.log(`OJO: a ${k} lo dibujado ocupa ${v.usa} de ${w} (columna centrada, §1.12)`);
+    if (v.letra && v.letra.length) console.log(`OJO: a ${k} un botón adentro de un texto no lleva su letra (mayúsculas, espaciado o tamaño): ${v.letra.join(", ")}`);
+    if (v.casi && v.casi.length) console.log(`OJO: a ${k} la cabecera queda casi alineada con el tablero (1 a 12 px): ${v.casi.join(", ")}`);
     if (v.pisa && v.pisa.length) console.log(`OJO: a ${k} lo que cuelga pisa o pega a un vecino (menos de 8): ${v.pisa.join(", ")}`);
     if (v.hojas && v.hojas.length) console.log(`OJO: a ${k} ${v.hojas.join(", ")} sube desde abajo como hoja de celu (§1.12)`);
     if (v.ant >= 44) console.log(`OJO: a ${k} los botones de pasar jugadas miden ${v.ant} de alto: son de dedo (§1.12)`);

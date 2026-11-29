@@ -409,7 +409,8 @@ test("la cabecera del mes dice qué mes (v0.108)", () => {
      arriba, fuera de la pantalla. Ahora el selector de arriba ES el mes. */
   assert.ok(!html.includes("El mes seleccionado</option>"), "volvió el select que no dice cuál");
   /* v0.109: "Estadísticas" vuelve como rótulo chico arriba del mes (Juan, la 1 de tres) */
-  assert.ok(html.includes('<h2 class="rotulo">Estadísticas</h2>'), "la sección sin nombre");
+  /* v1.10: en la compu el camino ("Análisis ›") va adentro del rótulo */
+  assert.ok(/<h2 class="rotulo">(<span class="camino" id="caminoMes"><\/span>)?Estadísticas<\/h2>/.test(html), "la sección sin nombre");
   assert.ok(/#zonaMes h2\.rotulo \{[^}]*text-transform: uppercase[^}]*color: var\(--tenue\)/.test(html),
     "el rótulo es chico y tenue: el título es el mes");
   assert.ok(html.includes('aria-label="Mes de las estadísticas"'));

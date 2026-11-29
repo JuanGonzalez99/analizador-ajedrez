@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.9.2**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.10**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -477,7 +477,7 @@ el orden en que se juntan:
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas`, `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir`, el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `barraA`, el scroll que la corre), la barra, caché (IndexedDB), clase `Motor`, `evaluarPosiciones`, aperturas, `analizarPartida` |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB), clase `Motor`, `evaluarPosiciones`, aperturas, `analizarPartida` |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
@@ -5088,6 +5088,41 @@ de `mirar` sigue para toda tabla con thead y toda grilla con
 jugada como gráfico y el reloj chiquito al lado de las comidas en la
 compu (`DISENO.md` §2).
 
+**v1.10 [PC], navegar como en una app de escritorio** (etapa "La compu,
+hecha para la compu"; la C del revisor de UX entre tres, con ajustes). A,
+el camino en un renglón chico arriba del título, sumaba alto en una Partida
+que ya no entra a 1366×657 y en el Mes apilaba tres cabeceras (lo que Juan
+sacó en la v0.109); B, una barra de 48 arriba con los módulos como pestañas
+y sin riel, le sacaba ~48 al tablero y rearmaba el inicio y Posiciones.
+Lo que quedó: **el riel está también en la Partida, Estadísticas y Armar**,
+en el mismo lugar que en el inicio (`conRiel` en `mostrarVista`; desde 1000
+con mouse), marcando el módulo de donde se vino (Posiciones si la Partida
+viene de una posición), y **el "‹" pasa a camino** (`pintarCamino`): en la
+Partida, los eslabones en tenue antes del título ("Análisis ›
+MewoneX 601 · Ganada", "Análisis › Estadísticas › …", "Posiciones › …"); en
+Armar, "Posiciones › Armar posición"; en el Mes, en el rótulo chico
+("Análisis › ESTADÍSTICAS": en la fila del selector empujaba la cadencia a
+otro renglón). El eslabón del padre toca el "‹" escondido de su pantalla
+—hace exactamente lo mismo, con el scroll y el mes guardados, y en Armar
+sigue "volviendo sin cambiar la posición"— y su globito dice "Volver a X
+(Alt+←)", el atajo del navegador, que es el mismo `history.back`; los de
+más arriba navegan como el riel. **El mes no es eslabón** (el ítem decía
+"Análisis › Octubre › vs MewoneX"): es un filtro del inicio, no un nivel, y
+"Análisis" y "Octubre" habrían llevado al mismo lugar. La Partida descuenta
+los 104 del riel en `--ladoTab` (`--riel`) y en `ubicarCurva`; a 1366×768
+el tablero queda del mismo tamaño (manda el alto) y a 1000 baja ~100. Armar
+descuenta el riel en su `--ladoTab` (a 1000 se salía 72 de costado). El
+título de la Partida y el de Armar quedan al ras de las casillas
+(medido con un `Range` a 1000, 1366 y 1920, con la evaluación vertical y
+horizontal): en la Partida se esconde también el `<h2>` vacío del "‹", que
+sumaba el `gap` de 10, y en Armar el título corre los 15/366 del margen de
+coordenadas del SVG. Los eslabones heredan mayúsculas y espaciado (en el
+rótulo del Mes, "ANÁLISIS › ESTADÍSTICAS") y se subrayan al pasar el mouse.
+`mirar`: la medida vieja "la Partida no tiene riel" pasa a "tiene riel,
+camino y no ‹, con 24 o más de aire, en cada tamaño de compu", y vuelve con
+el eslabón en la compu y con el "‹" en el celu (`atras`). El celu, idéntico
+al byte salvo el renglón de la versión.
+
 **v1.9.2, lo que no es ajedrez normal no se analiza, y lo dice**
 (Arreglos, "Chess960"; revisores de ajedrez y de UX). Desde la v1.5 una
 `[Variant "Chess960"]` se rejugaba desde su FEN, pero el motor contesta los
@@ -5458,7 +5493,7 @@ a la izquierda) su grilla se desborda de costado a 1110. Así que se tomó la
 salida que él mismo dejó: el riel solo en el inicio y Posiciones, que se
 corren (`body.conBarra`, `padding-left: max(14px, 104px − el margen del
 centrado)`, continuo, sin corte), y la Partida y el Mes como antes de la
-v1.3.1. **Se acepta** el salto de borde al ir del inicio a la Partida: lo
+v1.3.1. **Se aceptó** (hasta la v1.10, que puso el riel también en la Partida) el salto de borde al ir del inicio a la Partida: lo
 hace uno y se tolera. El renglón "bordes en la compu" compara la Partida y
 el Mes (el inicio ya no), y `mirar` mide que en la Partida de la compu no
 haya riel a 1000, 1110 y 1270. El celu, igual al byte salvo la versión.

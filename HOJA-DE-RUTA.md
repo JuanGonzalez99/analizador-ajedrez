@@ -205,7 +205,7 @@ Cuenta estimada: 4 a 6 noches.
 - [x] ~~**Ajustes como menú colgado de la tuerca**~~ (hecho en la v1.9: la B del revisor entre tres, con las opciones como pastillas a la vista) en la compu, no como hoja
       que sube desde abajo con tirador y tapa el tablero: la regla de
       `DISENO.md` §3 (Posiciones en la compu) aplicada a la otra hoja.
-- [ ] **Navegar como en una app de escritorio**: el riel a la vista también
+- [x] ~~**Navegar como en una app de escritorio**~~ (hecho en la v1.10: la C del revisor entre tres, el riel en todas y el camino como título; el mes no es eslabón): el riel a la vista también
       en la Partida y en Estadísticas, con lo que hoy es el "‹" como camino
       (Análisis › Octubre › vs MewoneX) y no como única salida. El riel en el
       mismo lugar en el inicio, la Partida y Estadísticas (en la v1.3.1 se
@@ -708,3 +708,9 @@ Pendientes que estaban anotados solo en el traspaso.
 - [ ] **"Se planta" con un caballo en la columna a** (22.Nxa5, pasada del
       domingo 29-nov), y **"Había Bxe7, que se llevaba el peón" sin decir
       que estaba por coronar** (44...Rxe3).
+- [ ] **[PC] Armar a 1920×1080, centrada y con el tablero topado en 640**
+      (revisor de UX, v1.10; ya estaba, `mirar` lo marca: "armar 1920: usa
+      1008"): 350 vacíos abajo, ~450 a la izquierda del tablero y tres
+      botones de dedo (Blancas, Negras, Jugar). Va con "Posiciones y Armar,
+      de escritorio": el tablero toma el alto entero, como Posiciones desde
+      la v1.6.1, con la paleta y los controles en una columna al costado.

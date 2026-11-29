@@ -100,9 +100,16 @@ function mostrarVista(v, opc) {
   const conBarra = actual === "inicio" || actual === "posicion";
   document.body.classList.toggle("conBarra", conBarra);
   barraA(0);
-  $("navAnalisis").toggleAttribute("aria-current", actual === "inicio");
-  $("navPosiciones").toggleAttribute("aria-current", actual === "posicion");
-  if (conBarra) $(actual === "inicio" ? "navAnalisis" : "navPosiciones").setAttribute("aria-current", "page");
+  /* [PC] el riel también en las de segundo nivel (v1.10), marcando el módulo
+     de donde se vino; en el celu `conRiel` no muestra nada */
+  const deDonde = history.state && history.state.de;
+  const conRiel = actual === "partida" || actual === "mes" || actual === "armar";
+  document.body.classList.toggle("conRiel", conRiel);
+  const enPos = actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
+  $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos);
+  $("navPosiciones").toggleAttribute("aria-current", (conBarra || conRiel) && enPos);
+  if (conBarra || conRiel) $(enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
+  pintarCamino(actual, deDonde);
   /* la partida que tocaste y todavía se analiza: su pantalla, solo con la
      cabecera (el volver y el progreso) */
   const cargando = actual === "partida" && !HAY.partida;
@@ -125,6 +132,35 @@ function mostrarVista(v, opc) {
      etiqueta y el globito */
   $("volverDeLaPartida").ariaLabel = $("volverDeLaPartida").title = "Volver a " + $("volverAQue").textContent;
   if (opc.scroll) window.scrollTo(0, SCROLL[actual] || 0);
+}
+
+/* EL CAMINO DE LA COMPU (v1.10; la C del revisor de UX): reemplaza al "‹"
+   desde 1000 con mouse. El eslabón del padre inmediato hace lo mismo que el
+   "‹" de esa pantalla (se lo toca: así Armar sigue "volviendo sin cambiar la
+   posición"), con su globito y el atajo del navegador, que es el mismo
+   `history.back`; los de más arriba navegan como el riel. El mes no es
+   eslabón: es un filtro del inicio. */
+function pintarCamino(actual, de) {
+  const nombre = { inicio: "Análisis", mes: "Estadísticas", posicion: "Posiciones" };
+  const volverDe = { partida: "volverDeLaPartida", mes: "volverDelMes", armar: "volverDeArmar" };
+  const caja = { partida: "caminoPartida", mes: "caminoMes", armar: "caminoArmar" };
+  if (!caja[actual]) return;
+  const padre = actual === "mes" ? "inicio" : actual === "armar" ? "posicion"
+    : de === "mes" || de === "posicion" ? de : "inicio";
+  const pasos = padre === "mes" ? ["inicio", "mes"] : [padre];
+  const c = $(caja[actual]);
+  c.textContent = "";
+  pasos.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "eslabon"; b.textContent = nombre[p];
+    const esPadre = k === pasos.length - 1;
+    b.title = esPadre ? `Volver a ${nombre[p]} (Alt+\u2190)` : `Ir a ${nombre[p]}`;
+    b.onclick = seguro("camino", () => esPadre ? $(volverDe[actual]).click()
+      : $(p === "posicion" ? "navPosiciones" : "navAnalisis").click());
+    const s = document.createElement("span");
+    s.className = "sepCam"; s.setAttribute("aria-hidden", "true"); s.textContent = "\u203a";
+    c.append(b, s);
+  });
 }
 
 /* LA BARRA SE CORRE PEGADA AL SCROLL (revisor de UX, v1.3): 1:1 con lo

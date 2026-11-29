@@ -15,8 +15,10 @@ function ubicarCurva() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const panel = Math.min(480, Math.max(340, 340 + (vw - 1000) * .364));
   const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 70) - 62;
+  /* el riel de la compu (v1.10) se come 104 del ancho, como en `--ladoTab` */
+  const riel = barraFija() ? 104 : 0;
   z.classList.toggle("curvaAbajo", window.matchMedia(CORTE_ANCHO).matches &&
-    porAlto >= Math.min(vw - panel - 120, 1000));
+    porAlto >= Math.min(vw - panel - 120 - riel, 1000));
   ubicarAlts();
 }
 /* LAS TRES MEJORES BAJAN DEBAJO DE LA CURVA SI ENTRAN ENTERAS (v0.150, lavado

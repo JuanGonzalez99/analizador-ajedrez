@@ -120,6 +120,9 @@
   input#usuario { flex: 1 1 0; min-width: 0; }
   textarea { width: 100%; height: 80px; font: 12px/1.4 ui-monospace, monospace; }
   .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  /* EL CAMINO (v1.10, solo compu: ver estilos-compu.css). En el celu no
+     existe y sigue el "‹". */
+  .camino { display: none; }
   #estado { font-weight: 600; font-size: 14px; margin: 12px 0 0; min-height: 20px; }
   .barra { height: 4px; background: var(--linea); border-radius: 2px; overflow: hidden; margin-top: 6px; }
   /* el progreso va en el acento (v0.127, Juan: "me copa"): en --texto era lo
