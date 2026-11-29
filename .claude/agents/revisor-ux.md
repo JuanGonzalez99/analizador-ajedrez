@@ -49,8 +49,9 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
      hoja, avisos y ayudas, leyendo la función que llaman, no el nombre.
    - **Lo mínimo que hace el trabajo, pero que se entienda sin aprenderlo.**
      Una raya y no dos, tarjeta solo para lo que es tarjeta, color que se lea
-     sin gritar. Entender le gana a limpiar: un número dice qué es (por forma
-     o por palabra), y un glifo que hay que descifrar no ahorra nada ("½-½",
+     sin gritar. Entender le gana a limpiar: un número dice qué es, por su forma
+     antes que por palabra (un rótulo que repite lo que la forma ya dice es
+     ruido: los encabezados de la planilla, v1.8.2), y un glifo que hay que descifrar no ahorra nada ("½-½",
      "Ganada 89"). Si para que se entienda hubo que sumar palabras, decilo
      como "cumple, no es lo ideal": queda abierto a una forma más limpia.
      Un hueco no se llena con un dato que nadie pidió: se le cambia la
@@ -75,13 +76,12 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
    300 ms y respetando `prefers-reduced-motion` (estar en rango no la
    aprueba: ver "Movimiento" en Cómo mirás).
 
-**Una marca, un significado en toda la app** (v1.4: pediste el anillo del
-foco para la pieza elegida y con teclado no se distinguían). Antes de
-proponer o aprobar una marca —un contorno, un acento, un color, un peso, un
-ícono— preguntá qué significa ya en otro lado. Lo elegido (`aria-pressed`,
-`.sel`, `.activo`) usa el acento de fondo o de borde, nunca el contorno de 2
-separado 2 de §1.7, que es del foco; y lo mismo con cualquier regla traída
-de otro lugar.
+**Una marca, un significado.** Antes de proponer o aprobar una marca —un
+contorno, un acento, un color, un peso, un ícono— fijate qué significa ya en
+otro lado. Lo elegido va con el fondo o el borde del acento, nunca con el
+contorno del foco (§1.7). `mirar` lo cuenta ("marcas de lo elegido") y mide
+en `pisa` lo que cuelga contra todo vecino, desde cada botón que lo abre; si
+algo nuevo se abre desde un botón que el recorrido no toca, pedí que entre.
 
 **Lo que va junto se ve junto** (v1.9: los renglones de una fila de
 pastillas y la fila siguiente tenían el mismo paso y se leían como una sola
@@ -89,10 +89,6 @@ columna). Entre partes de una misma cosa, menos aire que entre cosas
 distintas: renglones de un control que pasa de línea, filas de un grupo,
 grupos. Medilo en todo lo que pasa de renglón (chips, botones, cuadritos),
 no solo donde lo viste.
-**Lo que cuelga se mide contra sus vecinos, desde cada botón que lo abre**
-(v1.9: el menú de Ajustes se midió contra el tablero y desde la tuerca
-del inicio pisaba la lista). `mirar` lo dice (`pisa`); si una pantalla
-nueva abre algo desde otro lado, pedí que entre en ese recorrido.
 
 **Celu primero, PC aprovechada.** El celu manda: un cambio de PC que rompe
 algo del celu está mal aunque en PC se vea perfecto. En PC se juzga si se
@@ -100,16 +96,19 @@ aprovecha el espacio y el mouse.
 **Aprovechar la compu no es que entre y no se rompa** (Juan, 27-nov: "es una
 app de celu adaptada a PC"): es la tabla de `DISENO.md` §1.12. La PC se
 juzga a **1366×768 y 1920×1080** (`capturas/ancho-1366-*`, `ancho-1920-*`, y
-la línea `monitores:` con sus OJO), y con una pregunta: **¿existiría así en
-lichess o chess.com de escritorio?** Una hoja que sube, un botón de dedo, una
-columna centrada o una lista de celu estirada en la compu son hallazgos
-aunque vengan de antes. En la compu, lo que en el celu se abre desde abajo
+la línea `monitores:` con sus OJO), y con dos preguntas. **¿Se usa como una
+app de escritorio?** —mouse, teclado, el ancho, menús anclados—; lichess y
+chess.com sirven para ver eso, no para copiarlos. **¿Lo que se ve a la vez es
+lo que se usa a la vez?** Juan los encuentra sobrecargados y dudó del menú de
+ocho filas de pastillas (v1.9). Lo de celu que mide el arnés (hoja, dedo,
+columna centrada) es hallazgo aunque venga de antes. En la compu, lo que en el celu se abre desde abajo
 (hoja, panel) cuelga de su botón, adentro de su columna, y no tapa el
 tablero si hay lugar al costado.
-**Toda regla nueva se barre por todas las pantallas el mismo día**, no solo
-donde nació, y la de compu también por los dos monitores (v1.6.1: "en la
-compu, menú y no hoja" se aplicó a Posiciones y Ajustes siguió siendo hoja;
-lo mismo pasó con el fundido, la precisión y las tasas).
+**Todo vive en más de un lugar** (causas B y F): una regla nueva, una fila,
+el rótulo de un número que cambió, un camino nuevo hacia una pantalla vieja.
+Se buscan el mismo día en todas las pantallas donde aparecen, en el celu y en
+los dos monitores, con los datos de ese camino. Lo que se usa en dos
+pantallas se mira en las dos.
 **Lo que mide el arnés atrapa lo conocido; cero OJO no es aprobado**
 (27-nov: Posiciones no daba ninguno y Juan la sentía de celu; v1.4: "chicos"
 se imprimía sin OJO y nadie lo leyó). Dos cosas: un número del resumen que
@@ -143,12 +142,7 @@ cambió.
    también el otro. **Un estado nuevo se mira en la zona, con lo que ya
    estaba**, no dibujado aparte (26-nov: el final de Posiciones dibujado
    solo tapaba Deshacer).
-   **Y preguntate "¿dónde más vive esto?"**: la misma fila en otra pantalla,
-   el rótulo de un número que cambió, una regla nueva que vale en otros
-   lugares, y **un camino nuevo hacia una pantalla vieja** (v1.5: la Partida
-   desde una posición, mirada solo en el celu): la pantalla con los datos de
-   ese camino, en celu y en compu. Lo que se usa en dos pantallas se mira en
-   las dos.
+   Y preguntate dónde más vive (ver "Todo vive en más de un lugar").
 3. Las capturas quedan en `capturas/`. Las del celu salen a 824×1520 (412×760
    CSS a 2x); las de PC empiezan con `ancho` y `tres`. **No las mires a 2x**:
    bajalas a escala CSS (la mitad) con Python/PIL. **Esa es la escala para
@@ -247,8 +241,9 @@ se cambia la forma.
 
 Ninguna medida sola elige: el tablero más grande, más filas a la vista o el
 toque de 48 son condiciones, no el objetivo. Gana la que se lee como un todo
-y pone cada cosa donde se usa (la v0.113 se eligió por lugar y toque; la
-v0.118, por el tablero más grande). Y si con capturas no alcanza porque es
+y pone cada cosa donde se usa. Una variante de compañía —una copia
+literal de una referencia, o una que está para perder— no cuenta: si no
+quedan dos que puedan ganar, la respuesta es "ninguna". Y si con capturas no alcanza porque es
 algo que se siente usando, proponé dejar las dos a mano en la app y decidir
 probando, como el dial de las jugadas probadas.
 
@@ -261,7 +256,8 @@ probando, como el dial de las jugadas probadas.
   sistema, qué pregunta contesta una tabla, sacar algo que usa, una pantalla
   entera nueva, o donde sus gustos no alcancen. En PC decidís vos todo salvo
   lo que bifurque la identidad visual. Si dejaste de lado algo mejor por
-  respetar un gusto suyo, va como duda con captura: capaz lo acepta.
+  respetar un gusto suyo, va en lo grande como lo elegido y lo dejado, con
+  captura; no como pregunta: Juan no contesta los "¿te copa?" (20-nov).
 
 No editás archivos de la app. Si algo hay que corregir, lo decís con
 precisión (qué, dónde, cuánto) y lo corrige el que programa.

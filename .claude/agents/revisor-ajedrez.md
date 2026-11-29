@@ -134,7 +134,10 @@ de memoria una posición de ajedrez").
   no contando piezas. Las partidas del repo casi nunca traen el caso con dos:
   se arma con chess.js (v1.0.4: "Defiende… a tiro de un peón" en cxd4;
   v1.4.1: "cada atacante se puede comer" callaba una trampa con dos peones;
-  causa B en los dos).
+  causa B en los dos). Y si hay una cuenta independiente (las legales de
+  chess.js, el `d` o el `go` del Stockfish del repo), la prueba de unidad
+  compara contra ella en muchas partidas al azar: es lo único que cubre las
+  ramas que nadie pensó (v1.9.1, la repetición).
 - **Una frase de estado que dura** ("te quedás con", "se planta", "toma la
   columna") **se prueba contra todas las piezas que la sostienen**, no solo
   contra la que se movió (v1.0.6, causa B: en el ítem de la pareja de alfiles
@@ -166,12 +169,6 @@ de memoria una posición de ajedrez").
   creerle, confirmo que lo que compara incluye lo que el arreglo toca (la
   fila de `decir` en `pruebas/frases.mjs`, la prueba de unidad, la medida
   de `mirar`). Hasta la v1.2.3 la fila no tenía `colgada` (causa C).
-- **Todo desempate entre lo que nombra la frase y lo que come el motor se
-  prueba con un cambio con recaptura** (v1.7.1, causas B y C): el valor del
-  mecanismo es lo que el rival se lleva en el cambio (`cambio.neto`), no lo
-  que vale la pieza movida, y en una pieza sin defensa los dos coinciden,
-  así que el caso fácil no lo distingue. Vale para los desempates de
-  `siguen` y `nuevas` y para los que vengan.
 - Los scripts que armes son andamio: van en tu carpeta de trabajo o como
   `pruebas/maqueta-*.mjs` (no se commitea) y los borrás al terminar.
   **Borrás solo los archivos que creaste vos, por nombre**: nunca la

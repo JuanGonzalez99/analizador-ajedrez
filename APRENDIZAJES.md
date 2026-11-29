@@ -93,10 +93,31 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       de UX, v1.9; causa D). Atrapa toda fila que pase de renglón, en
       cualquier pantalla.
 
+- [ ] **`pantallas()` y `mirar` cuentan la sobrecarga** (revisión del
+      criterio, 29-nov; causa D en la compu, cinco veces en tres días con
+      una regla escrita cada vez): en cada variante y cada pantalla de
+      monitor, cuántos controles se ven a la vez y en cuántos grupos,
+      contra la línea base. OJO si una variante suma más del 50 % de
+      controles a la vista, o si algo que se abre muestra más de 12 sin
+      separarlos en grupos (umbrales a calibrar con lo de hoy). Es la
+      primera medida contra "sobrecargado", que hoy no atrapa ningún
+      número; vale para Ajustes, Nueva partida y lo que venga.
+
 Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`,
 paso 0).
 
 ## Registro
+
+**Revisión del criterio, domingo 29-nov.** `revisor-ux.md` junta "toda
+regla se barre" y "¿dónde más vive esto?" en un principio (causas B y F),
+deja de mandar "dudas con captura" (contradecía la regla de no preguntarle a
+Juan), cambia "¿existiría así en lichess?" —que empujaba a copiar, causa D de
+la v1.8— por "¿se usa como app de escritorio?" y "¿lo que se ve a la vez es
+lo que se usa a la vez?", suma que una variante de compañía no cuenta y que
+un rótulo que repite la forma es ruido, y deja en una línea lo que ya mide
+el arnés (la marca de lo elegido, lo que cuelga). `revisor-ajedrez.md`: un
+desempate duplicado fuera, y la cuenta independiente al azar (v1.9.1) pasa
+de caso a método. La medida de sobrecarga, a pendientes.
 
 **Ningún push con `npm test` en rojo** (28-nov, ok de Juan; causa C: la
 v1.8.1 y un commit de la v1.8 salieron con dos pruebas rojas porque el paso
