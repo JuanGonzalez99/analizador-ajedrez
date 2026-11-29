@@ -1850,7 +1850,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.9.1 · 28-11";
+  window.VERSION = "v1.9.2 · 29-11";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3250,7 +3250,41 @@ function limpiarFen(fen) {
   return p.join(" ");
 }
 
-function prepararPartida(pgn) {
+/* LO QUE NO ES AJEDREZ NORMAL NO SE ANALIZA (v1.9.2; revisor de ajedrez,
+   v1.5 y v1.9.2). Desde la v1.5 una partida de 960 se rejugaría desde su
+   FEN, pero el motor contesta los enroques de 960 (`f1g1` con el rey en f1)
+   y chess.js no los pasa a notación; 3-Check y King of the Hill se jugarían
+   como ajedrez normal, con evaluaciones que ignoran la regla que las gana;
+   y crazyhouse o bughouse ("N@e4") no se leen y dejaban "faltan 1" para
+   siempre. Lo honesto es decirlo, en la fila y al tocarla. Un solo
+   predicado para todo lo que cuenta partidas: devuelve el nombre de la
+   variante, o "" si es ajedrez normal. Mira `rules` del JSON de chess.com
+   si lo hay, y si no la cabecera `Variant` del PGN (un PGN pegado, lichess). */
+const NOMBRE_VARIANTE = { chess960: "Chess960", fischerandom: "Chess960", fischerrandom: "Chess960",
+  "960": "Chess960", threecheck: "3-Check", "3check": "3-Check", kingofthehill: "King of the Hill",
+  crazyhouse: "Crazyhouse", bughouse: "Bughouse" };
+function varianteRara(pgn, rules) {
+  const llave = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+  /* una desconocida, con su nombre recortado a 12: entra en la fila sin
+     comerle lugar al rival */
+  /* odds chess es ajedrez normal desde una posición (con su FEN): se analiza */
+  if (rules && rules !== "chess" && rules !== "oddschess") return NOMBRE_VARIANTE[llave(rules)] || String(rules).slice(0, 12);
+  const m = /^\s*\[\s*Variant\s+"([^"]*)"/im.exec(pgn || "");
+  if (!m || /^(standard|from position|normal|chess)?$/i.test(m[1].trim())) return "";
+  return NOMBRE_VARIANTE[llave(m[1])] || m[1].trim().slice(0, 12);
+}
+const avisoVariante = v => Object.assign(new Error(`Las partidas de ${v} no se analizan todavía.`), { aviso: true });
+
+/* `rules`, el del JSON de chess.com cuando lo hay: la entrada única de toda
+   partida que se lee, para que ningún camino vea menos que la fila
+   (revisor de ajedrez, v1.9.2: la caché y "Todo lo analizado" no lo
+   pasaban). Una prueba exige el segundo argumento en toda llamada de src/. */
+function prepararPartida(pgn, rules) {
+  /* `aviso`: es un límite conocido, no una falla. Quien lo atrapa lo dice
+     tal cual, sin "No se pudo:" ni ERR en el registro (que prende el
+     renglón de diagnóstico, revisor de UX, v1.9.2) */
+  const rara = varianteRara(pgn, rules);
+  if (rara) throw avisoVariante(rara);
   const base = new Chess();
   if (!base.load_pgn(normalizarPgn(pgn), { sloppy: true }))
     throw new Error("no pude leer ese PGN. Fijate que las jugadas estén en " +
@@ -5871,7 +5905,7 @@ async function analizarHibrido(jugadas, fens, prof, onProg, opc) {
 }
 
 async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
-  const { cab, jugadas, fens, cadencia, tiempos } = prepararPartida(pgn);
+  const { cab, jugadas, fens, cadencia, tiempos } = prepararPartida(pgn, opc.rules);
   const libro = await cargarLibro();
   const vte = variante(opc);
   const prog = (h, t, fase) => { if (onProg) onProg(h, t, fase); };
@@ -7720,7 +7754,7 @@ async function marcarAnalizadas(yo) {
     try { v = await cache._tx("readonly", st => st.get(cache.clave(id, prof, vte))); } catch (e) { /* sin caché */ }
     if (!v || !v.evs) continue;
     try {
-      const prep = prepararPartida(g.pgn);
+      const prep = prepararPartida(g.pgn, g.rules);
       if (v.evs.length !== prep.fens.length) continue;
       libro = libro || await cargarLibro();
       PREC.set(id, precisionDe({ cab: prep.cab, filas: precisionesRapidas(prep.fens, v.evs, libro) }));
@@ -7740,7 +7774,7 @@ function anotarAnalizada(g, r) {
 }
 
 function pintarBotonMes() {
-  const faltan = PARTIDAS.filter(g => !PREC.has(idPartida(g))).length;
+  const faltan = PARTIDAS.filter(g => !PREC.has(idPartida(g)) && !varianteRara(g.pgn, g.rules)).length;
   $("analizarMes").textContent = `Analizar el mes \u00b7 faltan ${faltan}`;
   ver("analizarMes", ESCANEADO && faltan > 0 && !OCUPADO);
 }
@@ -7760,7 +7794,7 @@ const PALABRA_FIN = { gane: "Ganada", perdi: "Perdida", empate: "Tablas" };
    encabezado se va con el scroll. Solo el número lleva "prec."; "sin
    analizar", "analizada" y "asistida" ya dicen qué son, y el "—" del Mes se
    fue (otro glifo mudo). */
-function filaDePartida(g, i, prec, sel, cab) {
+function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const lado = ladoEnJuego(g, USUARIO);
   const b = g.white.username, n = g.black.username;
   const rival = lado === "w" ? n : lado === "b" ? b : `${b} vs ${n}`;
@@ -7768,7 +7802,8 @@ function filaDePartida(g, i, prec, sel, cab) {
     : g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "Tablas";
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
     `<span class="rival">${sinHtml(rival || "?")}</span><span class="res">${fin}</span>` +
-    `<span class="prec" title="tu precisión">${typeof prec === "number" ? "prec.\u00a0" + prec : prec}</span>` +
+    `<span class="prec"${typeof prec === "number" ? ' title="tu precisión"' : rara ? ' title="no se analiza todavía"' : ""}>` +
+    `${typeof prec === "number" ? "prec.\u00a0" + prec : prec}</span>` +
     `<span class="fecha">${g.end_time ? fechaCorta(g.end_time) : ""}</span></div>`;
 }
 
@@ -7781,10 +7816,11 @@ function pintarFilas() {
   $("partidas").innerHTML = PARTIDAS.map((g, i) => {
     const id = idPartida(g);
     const p = PREC.get(id);
-    const prec = !ESCANEADO && !PREC.has(id) ? ""
+    const rara = varianteRara(g.pgn, g.rules);
+    const prec = rara || (!ESCANEADO && !PREC.has(id) ? ""
       : !PREC.has(id) ? "sin analizar" : p == null ? "analizada"
-      : typeof p === "number" ? Math.round(p) : p;
-    return filaDePartida(g, i, prec, id === vista);
+      : typeof p === "number" ? Math.round(p) : p);
+    return filaDePartida(g, i, prec, id === vista, null, !!rara);
   }).join("");
   $("partidas").querySelectorAll("div[data-i]").forEach(d => {
     d.onclick = seguro("abrir la partida", () => abrirPartida(PARTIDAS[+d.dataset.i]));
@@ -7804,6 +7840,10 @@ async function abrirPartida(g) {
                                : "Esperá que termine esta, o tocá Parar");
     return;
   }
+  /* una variante (960, 3-Check…) se dice y no se analiza: `rules` del JSON
+     la nombra aunque el PGN no traiga `Variant` */
+  const rara = varianteRara(g.pgn, g.rules);
+  if (rara) { estado(avisoVariante(rara).message); return; }
   ELEGIDA = g.pgn; ELEGIDA_ID = idPartida(g); ELEGIDA_META = g; ELEGIDA_YO = null;
   await analizarElegida();
 }
@@ -7876,7 +7916,7 @@ async function analizarElegida() {
       estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
                                  : sinHtml(`${fase}: ${hechas} de ${total}`), true);
       progreso(hechas / total);
-    }, opcionesDePantalla());
+    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules });
     /* `analizarPartida` no lo sabe ni tiene por qué: recibe un PGN suelto. El
        camino del mes lo pega igual pero por su cuenta (`r.meta = g`), y por eso
        el motivo salía ahí y no acá. */
@@ -7897,8 +7937,8 @@ async function analizarElegida() {
     pintarFilas();
     refrescarCache();
   } catch (e) {
-    estado("No se pudo: " + e.message);
-    window.LOG.add("ERR", "analizar: " + (e.message || e));
+    estado(e.aviso ? e.message : "No se pudo: " + e.message);
+    window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
   }
   clearTimeout(tEntrar);
   ocupado(false);
@@ -7942,17 +7982,19 @@ async function correrMes(desdeCero, soloCache) {
      diciendo "faltan 8", "Analizando 1 de 40" no cerraba (Juan). Las que ya
      están en la caché pasan al toque y no cuentan ni mueven la barra; si no
      falta ninguna (las estadísticas desde la caché), se cuenta todo. */
-  const yaEsta = g => PREC.has(idPartida(g));
+  /* una variante (960, 3-Check…) cuenta como hecha: no se analiza, y si no el mes
+     dice "faltan 1" para siempre */
+  const yaEsta = g => PREC.has(idPartida(g)) || !!varianteRara(g.pgn, g.rules);
   const pend = PARTIDAS.slice(desde, hasta).filter(g => !yaEsta(g)).length;
   const deTodas = soloCache || !pend;
-  const total = deTodas ? hasta - desde : pend;
+  const total = deTodas ? PARTIDAS.slice(desde, hasta).filter(g => !varianteRara(g.pgn, g.rules)).length : pend;
   let n = 0;
 
   try {
     for (let i = desde; i < hasta; i++) {
       if (CANCELAR) break;
       const g = PARTIDAS[i];
-      if (soloCache && !yaEsta(g)) { MES.hechas = i + 1; continue; }
+      if ((soloCache && !yaEsta(g)) || varianteRara(g.pgn, g.rules)) { MES.hechas = i + 1; continue; }
       const cuenta = deTodas || !yaEsta(g);
       const base = n;
       if (cuenta) { n++; estado(`Analizando ${n} de ${total}`); }
@@ -7961,7 +8003,7 @@ async function correrMes(desdeCero, soloCache) {
       try {
         r = await analizarPartida(g.pgn, prof, idPartida(g), (hechas, t) => {
           if (cuenta) progreso((base + hechas / t) / total);
-        }, opcionesDePantalla());
+        }, { ...opcionesDePantalla(), rules: g.rules });
       } catch (e) {
         if (CANCELAR) break;
         window.LOG.add("!", `partida ${i + 1} salteada: ${e.message || e}`);
@@ -7986,8 +8028,10 @@ async function correrMes(desdeCero, soloCache) {
     estado("");
     pintarMes(prof);
     HAY.mes = true; mostrarVista();
-    if (MES.hechas < PARTIDAS.length) {
-      const quedan = PARTIDAS.length - MES.hechas;
+    /* sin las variantes, que no se analizan (revisor de ajedrez, v1.9.2):
+       si solo quedan esas, no hay con qué seguir */
+    const quedan = PARTIDAS.slice(MES.hechas).filter(g => !varianteRara(g.pgn, g.rules)).length;
+    if (quedan > 0) {
       $("seguirMes").textContent = `Seguir con ${Math.min(TOPE_MES, quedan)} más (quedan ${quedan})`;
       ver("seguirMes", true);
     }
@@ -8065,8 +8109,8 @@ async function correrBanco(lista, queCompara) {
     }
     estado(CANCELAR ? "Comparación detenida." : "Comparación lista.");
   } catch (e) {
-    estado("No se pudo: " + e.message);
-    window.LOG.add("ERR", "banco: " + (e.message || e));
+    estado(e.aviso ? e.message : "No se pudo: " + e.message);
+    window.LOG.add(e.aviso ? "!" : "ERR", "banco: " + (e.message || e));
   }
   pool.reiniciar();
   ocupado(false);
@@ -8164,7 +8208,7 @@ async function barrerCache(prof, opc, onProg) {
       }
       let d, prep;
       try {
-        prep = prepararPartida(g.pgn);
+        prep = prepararPartida(g.pgn, g.rules);
         if (guardado.evs.length !== prep.fens.length) continue;
         d = derivarFilas(prep.jugadas, prep.fens, guardado.evs, libro, 0, $("modo").value,
                          prep.tiempos, MATE_VISTA());

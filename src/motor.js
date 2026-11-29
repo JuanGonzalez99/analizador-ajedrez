@@ -550,7 +550,7 @@ async function analizarHibrido(jugadas, fens, prof, onProg, opc) {
 }
 
 async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
-  const { cab, jugadas, fens, cadencia, tiempos } = prepararPartida(pgn);
+  const { cab, jugadas, fens, cadencia, tiempos } = prepararPartida(pgn, opc.rules);
   const libro = await cargarLibro();
   const vte = variante(opc);
   const prog = (h, t, fase) => { if (onProg) onProg(h, t, fase); };

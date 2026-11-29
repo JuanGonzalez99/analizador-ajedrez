@@ -4434,3 +4434,36 @@ test("agarrar un peón y dejar la pieza es 'queda comible', no un cambio (reviso
   const dice = A.explicarJugada(fila, null, true, null, mirar(f, "h5h7"));
   assert.ok(dice.startsWith("Tu dama queda comible en h7."), dice);
 });
+
+/* LO QUE NO ES AJEDREZ NORMAL NO SE ANALIZA (v1.9.2): un solo predicado,
+   recorrido con cada `rules` de chess.com y cada cabecera Variant; una
+   partida normal (Standard, From Position, sin cabecera, o con "960" en
+   otra cabecera) sigue igual */
+test("variantes: varianteRara las nombra y prepararPartida las dice sin rejugar", () => {
+  const V = A.varianteRara;
+  for (const [r, n] of [["chess960", "Chess960"], ["threecheck", "3-Check"], ["kingofthehill", "King of the Hill"],
+                        ["crazyhouse", "Crazyhouse"], ["bughouse", "Bughouse"]])
+    assert.equal(V("1. e4 e5", r), n, r);
+  assert.equal(V("1. e4 e5", "chess"), "");
+  assert.equal(V("1. e4 e5", "oddschess"), "", "odds es ajedrez normal desde una posición");
+  /* la entrada única ve `rules` aunque el PGN no traiga Variant */
+  assert.throws(() => A.prepararPartida("1. e4 e5", "chess960"), e => e.aviso);
+  /* y toda llamada de src/ se lo pasa: ningún camino ve menos que la fila */
+  for (const f of fs.readdirSync(new URL("../src/", import.meta.url)).filter(f => f.endsWith(".js"))) {
+    const t = fs.readFileSync(new URL("../src/" + f, import.meta.url), "utf8");
+    for (const m of t.matchAll(/prepararPartida\(([^)]*)\)/g))
+      if (!/^function/.test(t.slice(Math.max(0, m.index - 9), m.index)))
+        assert.ok(m[1].includes(","), `${f}: prepararPartida(${m[1]}) sin rules`);
+  }
+  for (const [h, n] of [["Chess960", "Chess960"], ["chess960", "Chess960"], ["Fischerandom", "Chess960"],
+                        ["Fischer Random", "Chess960"], ["Three-check", "3-Check"], ["King of the Hill", "King of the Hill"],
+                        ["Crazyhouse", "Crazyhouse"], ["Atomic", "Atomic"]])
+    assert.equal(V(`[Variant "${h}"]\n\n1. e4 *`), n, h);
+  for (const pgn of ['[Variant "Standard"]\n\n1. e4 *', '[Variant "From Position"]\n\n1. e4 *', "1. e4 e5",
+                     '[Event "Chess960 Champ"]\n[White "Fischer, R"]\n\n1. e4 *'])
+    assert.equal(V(pgn), "", pgn);
+  const p960 = '[Variant "Chess960"]\n[SetUp "1"]\n[FEN "bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN w KQkq - 0 1"]\n\n1. O-O O-O *';
+  assert.throws(() => A.prepararPartida(p960), e => e.aviso && /^Las partidas de Chess960 no se analizan todavía\.$/.test(e.message));
+  assert.throws(() => A.prepararPartida('[Variant "Crazyhouse"]\n\n1. e4 e5 2. Nf3 Nc6 3. N@e5 *'), e => e.aviso);
+  assert.equal(A.prepararPartida('[Variant "Standard"]\n\n1. e4 e5 *').jugadas.length, 2);
+});

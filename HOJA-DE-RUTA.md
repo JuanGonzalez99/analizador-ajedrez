@@ -86,7 +86,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       nadie pueda comer; Stockfish sí ve la repetición. Contar con `POS.fens`
       limpiados del al paso, comparando los cuatro primeros campos.
 
-- [ ] **Las partidas Chess960 se analizan como si fueran normales**
+- [x] ~~**Las partidas Chess960 se analizan como si fueran normales**~~ (hecho en la v1.9.2, para toda variante: el nombre en la fila y un aviso al tocarla)
       (revisor de ajedrez, v1.5). Desde la v1.5 el arranque sale de la
       cabecera FEN, así que una `[Variant "Chess960"]` de chess.com se
       analiza desde su posición, pero el motor contesta enroques de 960
@@ -110,11 +110,60 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       perder la pieza); y una frase de mérito en un tercio de las tarjetas
       de error, que suena a elogio en una jugada mala. Medir de nuevo con
       `npm run frases` antes de tocar: los números son de la v0.133.
+      **Sale más seguido** (pasada del domingo 29-nov, 848 tarjetas de 10
+      partidas armadas con el motor): "Toma la columna" con la pieza que ya
+      estaba, 31 de 73, y ahora también de la dama (21); mérito en las malas,
+      64 de 157 (41 %); "ganaba 2 peones en el cambio" cuando es la calidad,
+      8 de 13; "El rival tiene X" cuando es su única legal, 4.
 
 - [ ] **H3: "Genial, era la única" con la segunda ganando igual**
       (revisión de las evaluaciones). El hueco se mide en centipeones: con
       mate y la segunda en +7 dice "Era la única" (4 de 31), y con +7 se
       gana igual. Medirlo en probabilidad de ganar.
+
+- [ ] **"Genial" que dice "La posición pasa de ganando a parejo"**
+      (pasada del domingo 29-nov, revisor de ajedrez): 3 de 32 Geniales en
+      10 partidas. `esGenial` da true en el cruce ganando→parejo porque
+      `cruce` solo excluye terminar en "perdiendo", y su comentario dice
+      "el cruce a posición ganada". Que el cruce cuente solo hacia una banda
+      mejor (perdiendo→parejo/ganando, parejo→ganando). Casos: 24.Rf1 en
+      `1r4k1/2p2pp1/1np1b3/4P3/p1Pr1P2/B2PR1NP/P7/R5K1 w`, 11.c4 en
+      `r1bqkr2/ppp2p1p/2n1p1p1/1B1n4/1b1QN3/5N2/PP3PPP/R1B2K1R w q`.
+      Con su prueba de los seis pasos entre bandas. *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
+- [ ] **En un error grave, lo que lo define queda afuera de las dos
+      frases** (pasada del domingo 29-nov). 4...Rah6 en
+      `1nbqkbnr/1pQpppp1/r7/7p/8/4P3/PPPP1PPP/RNB1KBNR b KQk` (pierde 10)
+      dice "El caballo sigue comible en b8. Saca la torre…" y no nombra
+      Qxc7, que se llevaba la dama; 23.Nc6 en
+      `2rr2k1/p3bpp1/5n1p/Nb2p3/PP1P1B2/3b1N1P/2B2PP1/R5K1 w`, "Defiende el
+      peón de b4" le gana a "Había Bxd3"; 40...Bxf3 en
+      `3r1n2/4r1pk/7b/1p1b3Q/p2p4/5RP1/2P5/K3R3 b`: el motor contesta Qf5+
+      (no come) y cae la torre de e7, y la tarjeta nombra un peón. En
+      error, grave y omisión, "Había X" va antes de cualquier mérito; si el
+      motor no come de entrada, se nombra lo que más vale entre `siguen` y
+      `nuevas`.
+- [ ] **"Había X, que se llevaba el peón" cuando tu jugada comió lo mismo
+      o más** (pasada del domingo 29-nov): 8 en 848 tarjetas.
+      21...Bxe2 en `rn2r1k1/p4qbp/bppn2p1/3Ppp2/1P1P4/2P4P/P1BNNPP1/1RBQR1K1 b`
+      comió un caballo y dice "Había cxd5, que se llevaba el peón";
+      `tomoConOtra` solo mira la misma casilla. En "Capturas que estaban
+      disponibles", 7 de 11 "Tomé otra" comieron igual o más. Callarlo si
+      lo que dejaste no supera lo que comiste, y no contarlo como no visto
+      en la tabla. *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
+- [ ] **"Era la única… El rival erró y lo cobraste" en un cambio de damas**
+      (pasada del domingo 29-nov): 22.Nxa5 Bxd3 en
+      `2rr2k1/p3bpp1/5n1p/Nb2p3/PP1P1B2/3Q1N1P/2B2PP1/R5K1 b`: `esRecaptura`
+      exige la misma casilla. Retomar el mismo valor que te acaban de comer
+      cuenta como recaptura aunque sea en otra casilla, con prueba de dos
+      capturas del mismo valor en casillas distintas, con y sin recaptura
+      (vale también para `tomoConOtra`). *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
+
+- [ ] **[celu] La fila tocada pinta su fondo fuera del redondeado** (revisor
+      de UX, v1.9.2, visto en la captura y no medido): la última fila de la
+      lista, tocada, lleva el fondo claro hasta el borde de abajo de la
+      tarjeta y asoma cuadrado en las esquinas. `overflow: hidden` en la
+      tarjeta de la lista o el radio en la última fila; y que `mirar`
+      fotografíe y mida cada fila con foco y apretada (causa A).
 
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 
@@ -640,3 +689,22 @@ Pendientes que estaban anotados solo en el traspaso.
       pega al tablero" (revisor, v1.2). Línea `hojas sobre el tablero:` de
       `mirar`. Pide forma (una hoja más corta, o con lo que cambia el
       tablero arriba), con variantes; el celu no se toca a ciegas.
+- [ ] **Un PGN de 960 pegado sin la cabecera `Variant`** (revisor de
+      ajedrez, v1.9.2): sin enroque se analiza con los enroques borrados
+      por `limpiarFen`; con enroque dice "no pude leer ese PGN. Fijate que
+      las jugadas estén en notación algebraica", que es falso. Con un FEN
+      que no es la inicial, si falla un O-O o el campo de enroque es X-FEN
+      ("GEge"), decir "parece de Chess960". Raro: lichess manda la cabecera.
+- [ ] **[celu] El estado del inicio aparece arriba de la lista y la empuja**
+      (revisor de UX, v1.9.2): un aviso que nace de tocar una fila ("Las
+      partidas de Chess960…", "Esperá que termine…") sale arriba, en dos
+      renglones en negrita, y baja Estadísticas y la fila que uno acaba de
+      tocar. Pide forma: ¿dónde va un aviso de una fila para leerse al lado
+      de lo tocado sin mover la lista bajo el dedo?
+- [ ] **La clavada de un peón** (pasada del domingo 29-nov): 15 de las 22
+      clavadas de 10 partidas son de peón, todas reales, y casi nunca
+      importan ("Clava el peón de f2 contra el rey" en una grave). Decirla
+      solo si el peón tenía algo útil para hacer: comer o tapar.
+- [ ] **"Se planta" con un caballo en la columna a** (22.Nxa5, pasada del
+      domingo 29-nov), y **"Había Bxe7, que se llevaba el peón" sin decir
+      que estaba por coronar** (44...Rxe3).

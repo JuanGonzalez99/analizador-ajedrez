@@ -670,7 +670,41 @@ function limpiarFen(fen) {
   return p.join(" ");
 }
 
-function prepararPartida(pgn) {
+/* LO QUE NO ES AJEDREZ NORMAL NO SE ANALIZA (v1.9.2; revisor de ajedrez,
+   v1.5 y v1.9.2). Desde la v1.5 una partida de 960 se rejugaría desde su
+   FEN, pero el motor contesta los enroques de 960 (`f1g1` con el rey en f1)
+   y chess.js no los pasa a notación; 3-Check y King of the Hill se jugarían
+   como ajedrez normal, con evaluaciones que ignoran la regla que las gana;
+   y crazyhouse o bughouse ("N@e4") no se leen y dejaban "faltan 1" para
+   siempre. Lo honesto es decirlo, en la fila y al tocarla. Un solo
+   predicado para todo lo que cuenta partidas: devuelve el nombre de la
+   variante, o "" si es ajedrez normal. Mira `rules` del JSON de chess.com
+   si lo hay, y si no la cabecera `Variant` del PGN (un PGN pegado, lichess). */
+const NOMBRE_VARIANTE = { chess960: "Chess960", fischerandom: "Chess960", fischerrandom: "Chess960",
+  "960": "Chess960", threecheck: "3-Check", "3check": "3-Check", kingofthehill: "King of the Hill",
+  crazyhouse: "Crazyhouse", bughouse: "Bughouse" };
+function varianteRara(pgn, rules) {
+  const llave = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+  /* una desconocida, con su nombre recortado a 12: entra en la fila sin
+     comerle lugar al rival */
+  /* odds chess es ajedrez normal desde una posición (con su FEN): se analiza */
+  if (rules && rules !== "chess" && rules !== "oddschess") return NOMBRE_VARIANTE[llave(rules)] || String(rules).slice(0, 12);
+  const m = /^\s*\[\s*Variant\s+"([^"]*)"/im.exec(pgn || "");
+  if (!m || /^(standard|from position|normal|chess)?$/i.test(m[1].trim())) return "";
+  return NOMBRE_VARIANTE[llave(m[1])] || m[1].trim().slice(0, 12);
+}
+const avisoVariante = v => Object.assign(new Error(`Las partidas de ${v} no se analizan todavía.`), { aviso: true });
+
+/* `rules`, el del JSON de chess.com cuando lo hay: la entrada única de toda
+   partida que se lee, para que ningún camino vea menos que la fila
+   (revisor de ajedrez, v1.9.2: la caché y "Todo lo analizado" no lo
+   pasaban). Una prueba exige el segundo argumento en toda llamada de src/. */
+function prepararPartida(pgn, rules) {
+  /* `aviso`: es un límite conocido, no una falla. Quien lo atrapa lo dice
+     tal cual, sin "No se pudo:" ni ERR en el registro (que prende el
+     renglón de diagnóstico, revisor de UX, v1.9.2) */
+  const rara = varianteRara(pgn, rules);
+  if (rara) throw avisoVariante(rara);
   const base = new Chess();
   if (!base.load_pgn(normalizarPgn(pgn), { sloppy: true }))
     throw new Error("no pude leer ese PGN. Fijate que las jugadas estén en " +

@@ -294,7 +294,7 @@ async function marcarAnalizadas(yo) {
     try { v = await cache._tx("readonly", st => st.get(cache.clave(id, prof, vte))); } catch (e) { /* sin caché */ }
     if (!v || !v.evs) continue;
     try {
-      const prep = prepararPartida(g.pgn);
+      const prep = prepararPartida(g.pgn, g.rules);
       if (v.evs.length !== prep.fens.length) continue;
       libro = libro || await cargarLibro();
       PREC.set(id, precisionDe({ cab: prep.cab, filas: precisionesRapidas(prep.fens, v.evs, libro) }));
@@ -314,7 +314,7 @@ function anotarAnalizada(g, r) {
 }
 
 function pintarBotonMes() {
-  const faltan = PARTIDAS.filter(g => !PREC.has(idPartida(g))).length;
+  const faltan = PARTIDAS.filter(g => !PREC.has(idPartida(g)) && !varianteRara(g.pgn, g.rules)).length;
   $("analizarMes").textContent = `Analizar el mes \u00b7 faltan ${faltan}`;
   ver("analizarMes", ESCANEADO && faltan > 0 && !OCUPADO);
 }
@@ -334,7 +334,7 @@ const PALABRA_FIN = { gane: "Ganada", perdi: "Perdida", empate: "Tablas" };
    encabezado se va con el scroll. Solo el número lleva "prec."; "sin
    analizar", "analizada" y "asistida" ya dicen qué son, y el "—" del Mes se
    fue (otro glifo mudo). */
-function filaDePartida(g, i, prec, sel, cab) {
+function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const lado = ladoEnJuego(g, USUARIO);
   const b = g.white.username, n = g.black.username;
   const rival = lado === "w" ? n : lado === "b" ? b : `${b} vs ${n}`;
@@ -342,7 +342,8 @@ function filaDePartida(g, i, prec, sel, cab) {
     : g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "Tablas";
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
     `<span class="rival">${sinHtml(rival || "?")}</span><span class="res">${fin}</span>` +
-    `<span class="prec" title="tu precisión">${typeof prec === "number" ? "prec.\u00a0" + prec : prec}</span>` +
+    `<span class="prec"${typeof prec === "number" ? ' title="tu precisión"' : rara ? ' title="no se analiza todavía"' : ""}>` +
+    `${typeof prec === "number" ? "prec.\u00a0" + prec : prec}</span>` +
     `<span class="fecha">${g.end_time ? fechaCorta(g.end_time) : ""}</span></div>`;
 }
 
@@ -355,10 +356,11 @@ function pintarFilas() {
   $("partidas").innerHTML = PARTIDAS.map((g, i) => {
     const id = idPartida(g);
     const p = PREC.get(id);
-    const prec = !ESCANEADO && !PREC.has(id) ? ""
+    const rara = varianteRara(g.pgn, g.rules);
+    const prec = rara || (!ESCANEADO && !PREC.has(id) ? ""
       : !PREC.has(id) ? "sin analizar" : p == null ? "analizada"
-      : typeof p === "number" ? Math.round(p) : p;
-    return filaDePartida(g, i, prec, id === vista);
+      : typeof p === "number" ? Math.round(p) : p);
+    return filaDePartida(g, i, prec, id === vista, null, !!rara);
   }).join("");
   $("partidas").querySelectorAll("div[data-i]").forEach(d => {
     d.onclick = seguro("abrir la partida", () => abrirPartida(PARTIDAS[+d.dataset.i]));
@@ -378,6 +380,10 @@ async function abrirPartida(g) {
                                : "Esperá que termine esta, o tocá Parar");
     return;
   }
+  /* una variante (960, 3-Check…) se dice y no se analiza: `rules` del JSON
+     la nombra aunque el PGN no traiga `Variant` */
+  const rara = varianteRara(g.pgn, g.rules);
+  if (rara) { estado(avisoVariante(rara).message); return; }
   ELEGIDA = g.pgn; ELEGIDA_ID = idPartida(g); ELEGIDA_META = g; ELEGIDA_YO = null;
   await analizarElegida();
 }
@@ -450,7 +456,7 @@ async function analizarElegida() {
       estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
                                  : sinHtml(`${fase}: ${hechas} de ${total}`), true);
       progreso(hechas / total);
-    }, opcionesDePantalla());
+    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules });
     /* `analizarPartida` no lo sabe ni tiene por qué: recibe un PGN suelto. El
        camino del mes lo pega igual pero por su cuenta (`r.meta = g`), y por eso
        el motivo salía ahí y no acá. */
@@ -471,8 +477,8 @@ async function analizarElegida() {
     pintarFilas();
     refrescarCache();
   } catch (e) {
-    estado("No se pudo: " + e.message);
-    window.LOG.add("ERR", "analizar: " + (e.message || e));
+    estado(e.aviso ? e.message : "No se pudo: " + e.message);
+    window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
   }
   clearTimeout(tEntrar);
   ocupado(false);

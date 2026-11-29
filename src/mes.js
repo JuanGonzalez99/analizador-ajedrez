@@ -36,17 +36,19 @@ async function correrMes(desdeCero, soloCache) {
      diciendo "faltan 8", "Analizando 1 de 40" no cerraba (Juan). Las que ya
      están en la caché pasan al toque y no cuentan ni mueven la barra; si no
      falta ninguna (las estadísticas desde la caché), se cuenta todo. */
-  const yaEsta = g => PREC.has(idPartida(g));
+  /* una variante (960, 3-Check…) cuenta como hecha: no se analiza, y si no el mes
+     dice "faltan 1" para siempre */
+  const yaEsta = g => PREC.has(idPartida(g)) || !!varianteRara(g.pgn, g.rules);
   const pend = PARTIDAS.slice(desde, hasta).filter(g => !yaEsta(g)).length;
   const deTodas = soloCache || !pend;
-  const total = deTodas ? hasta - desde : pend;
+  const total = deTodas ? PARTIDAS.slice(desde, hasta).filter(g => !varianteRara(g.pgn, g.rules)).length : pend;
   let n = 0;
 
   try {
     for (let i = desde; i < hasta; i++) {
       if (CANCELAR) break;
       const g = PARTIDAS[i];
-      if (soloCache && !yaEsta(g)) { MES.hechas = i + 1; continue; }
+      if ((soloCache && !yaEsta(g)) || varianteRara(g.pgn, g.rules)) { MES.hechas = i + 1; continue; }
       const cuenta = deTodas || !yaEsta(g);
       const base = n;
       if (cuenta) { n++; estado(`Analizando ${n} de ${total}`); }
@@ -55,7 +57,7 @@ async function correrMes(desdeCero, soloCache) {
       try {
         r = await analizarPartida(g.pgn, prof, idPartida(g), (hechas, t) => {
           if (cuenta) progreso((base + hechas / t) / total);
-        }, opcionesDePantalla());
+        }, { ...opcionesDePantalla(), rules: g.rules });
       } catch (e) {
         if (CANCELAR) break;
         window.LOG.add("!", `partida ${i + 1} salteada: ${e.message || e}`);
@@ -80,8 +82,10 @@ async function correrMes(desdeCero, soloCache) {
     estado("");
     pintarMes(prof);
     HAY.mes = true; mostrarVista();
-    if (MES.hechas < PARTIDAS.length) {
-      const quedan = PARTIDAS.length - MES.hechas;
+    /* sin las variantes, que no se analizan (revisor de ajedrez, v1.9.2):
+       si solo quedan esas, no hay con qué seguir */
+    const quedan = PARTIDAS.slice(MES.hechas).filter(g => !varianteRara(g.pgn, g.rules)).length;
+    if (quedan > 0) {
       $("seguirMes").textContent = `Seguir con ${Math.min(TOPE_MES, quedan)} más (quedan ${quedan})`;
       ver("seguirMes", true);
     }
@@ -159,8 +163,8 @@ async function correrBanco(lista, queCompara) {
     }
     estado(CANCELAR ? "Comparación detenida." : "Comparación lista.");
   } catch (e) {
-    estado("No se pudo: " + e.message);
-    window.LOG.add("ERR", "banco: " + (e.message || e));
+    estado(e.aviso ? e.message : "No se pudo: " + e.message);
+    window.LOG.add(e.aviso ? "!" : "ERR", "banco: " + (e.message || e));
   }
   pool.reiniciar();
   ocupado(false);
@@ -258,7 +262,7 @@ async function barrerCache(prof, opc, onProg) {
       }
       let d, prep;
       try {
-        prep = prepararPartida(g.pgn);
+        prep = prepararPartida(g.pgn, g.rules);
         if (guardado.evs.length !== prep.fens.length) continue;
         d = derivarFilas(prep.jugadas, prep.fens, guardado.evs, libro, 0, $("modo").value,
                          prep.tiempos, MATE_VISTA());

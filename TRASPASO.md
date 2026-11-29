@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.9.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.9.2**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5087,6 +5087,41 @@ de `mirar` sigue para toda tabla con thead y toda grilla con
 `data-encabeza`. Anotados en Relleno, para más adelante: el tiempo por
 jugada como gráfico y el reloj chiquito al lado de las comidas en la
 compu (`DISENO.md` §2).
+
+**v1.9.2, lo que no es ajedrez normal no se analiza, y lo dice**
+(Arreglos, "Chess960"; revisores de ajedrez y de UX). Desde la v1.5 una
+`[Variant "Chess960"]` se rejugaba desde su FEN, pero el motor contesta los
+enroques de 960 (`f1g1` con el rey en f1) y chess.js no los pasa a
+notación: la tarjeta iba a mostrar la jugada cruda. Y el revisor de ajedrez
+encontró la causa, que no era el 960: la lista toma `games` sin mirar
+`rules`, así que 3-Check y King of the Hill se analizaban como ajedrez
+normal (evaluaciones que ignoran la regla que las gana) y crazyhouse o
+bughouse ("N@e4") no se leían y dejaban "faltan 1" para siempre. Se eligió
+lo honesto y chico, no `UCI_Chess960`: **un solo predicado**,
+`varianteRara(pgn, rules)` en el bloque de análisis, que devuelve el nombre
+de la variante o "" (mira `rules` del JSON de chess.com si lo hay, y si no
+la cabecera `Variant` anclada a principio de renglón; Standard y From
+Position son normales, y también `rules: "oddschess"`, que es ajedrez
+normal desde un FEN). La entrada única es `prepararPartida(pgn, rules)`:
+toda llamada de `src/` le pasa `g.rules` (o `opc.rules` en
+`analizarPartida`), y una prueba lo exige, porque la caché y "Todo lo
+analizado" pasaban sin él y veían menos que la fila (segunda vuelta del
+revisor de ajedrez). Lo usan todos los que cuentan o abren partidas:
+`prepararPartida` tira "Las partidas de Chess960 no se analizan
+todavía." (`avisoVariante`, con `aviso: true`); `abrirPartida` lo dice sin
+analizar (así vale aunque el PGN no traiga `Variant`); la fila dice el
+nombre a secas en el lugar de la precisión ("Chess960", gris como "sin
+analizar"; con "Chess960, no se analiza" el rival quedaba en ~80 px a 386)
+y el `title` "tu precisión" sale solo con un número; y el botón del mes,
+el total de "Analizando n de N" y el "Seguir con N más" las descuentan
+(y Seguir se esconde si solo quedan variantes). El marcador del inicio
+("2 partidas · 2 ganadas") sigue contando todas: es el resultado del mes.
+Los que atrapan un error con `aviso` (`analizarElegida`, el banco) lo
+dicen sin "No se pudo:" y lo anotan con "!" y no "ERR", que prendía el
+renglón de diagnóstico arriba de todo: un límite conocido no es una falla.
+Si algún día se juega 960 de verdad, el camino es `UCI_Chess960` y pasar
+los enroques rey-come-torre a O-O. Queda: un PGN de 960 pegado **sin**
+cabecera `Variant` se cuela (Relleno).
 
 **v1.9.1, la triple repetición que chess.js no contaba** (Arreglos;
 revisor de ajedrez, v1.1.2). En Posiciones, desde
