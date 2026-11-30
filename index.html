@@ -1872,6 +1872,42 @@
     .lateral.sinReloj .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 112px; }
     .lateral.sinReloj .jugadas.planilla .se { display: none; }
   }
+  /* [PC] LA BARRA DE CONTROLES BAJO EL TABLERO Y LOS ATAJOS DEL MENÚ (v1.11,
+     la A del revisor entre tres). En el celu no se dibujan: ahí siguen la
+     tira con sus ‹ › y el Girar al costado. `ubicarGirar` le pone el left y
+     el top: en el renglón de las comidas, con el dibujo de Girar terminando
+     en el borde de las casillas. Botones de mouse (36×32), solo ícono
+     (flechas y girar son universales, §1.12), sin fondo hasta el hover. */
+  .barraCtl, .ajAtajos { display: none; }
+  @media (min-width: 1000px) {
+    .barraCtl { display: flex; position: absolute; align-items: center; gap: 4px;
+                transform: translateX(-100%); }
+    .barraCtl > button { width: 36px; height: 32px; min-height: 0; padding: 0; display: grid;
+                         place-items: center; background: transparent; border: 0;
+                         border-radius: var(--r-control); color: var(--texto); }
+    .barraCtl > button > svg { width: 18px; height: 18px; }
+    .barraCtl > button:disabled { color: var(--tenue); opacity: .5; cursor: default; }
+    .barraCtl > .sep { width: 1px; height: 18px; background: var(--linea); margin: 0 4px; }
+    /* reemplaza a los ‹ › de 44 al pie de la planilla y al Girar suelto;
+       con la variante en la tira ("abajo") la tira vuelve, con sus jugadas */
+    #zonaRevision:not(.conVariante) .lateral > .tira { display: none; }
+    #btnGirarTab { display: none; }
+    #hojaAjustes.colgado.conAtajos .ajAtajos { display: block; }
+    #hojaAjustes.colgado .ajAtajos:focus { outline: none; }
+    /* las teclas en la columna de las etiquetas y lo que hacen en la de las
+       pastillas: la misma grilla del menú (`display: contents`) */
+    #hojaAjustes.colgado.conAtajos .atajos { display: contents; font-size: var(--t-secundario); }
+    .atajos dt { grid-column: 1; }
+    .atajos dd { grid-column: 2; }
+    .atajos dt, .atajos dd { margin: 0; padding: 3px 0; line-height: 22px; font-size: var(--t-secundario); }
+    .atajos dd { color: var(--tenue); }
+    .atajos kbd { display: inline-block; min-width: 22px; padding: 0 6px; text-align: center;
+                  font: inherit; font-size: 12px; line-height: 20px; color: var(--texto);
+                  background: var(--superficie); border: 1px solid var(--linea); border-radius: 4px; }
+  }
+  @media (min-width: 1000px) and (hover: hover) {
+    .barraCtl > button:not(:disabled):hover { background: var(--superficie); }
+  }
 </style>
 
 
@@ -1893,7 +1929,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.10 · 29-11";
+  window.VERSION = "v1.11 · 30-11";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2357,6 +2393,19 @@
          después desaparece. Afuera de #tablero a propósito: ese se redibuja
          entero en cada jugada y escucha el arrastre y las marcas. -->
     <button id="btnGirarTab" class="oculto" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
+    <!-- [PC] LOS CONTROLES DEL TABLERO, BAJO EL TABLERO (v1.11, "pasar jugadas
+         con lo que tiene la compu"; la A del revisor entre tres): del tamaño
+         del mouse y con su atajo en el título, en el renglón de las comidas,
+         terminando con las casillas. Reemplaza en la compu a los ‹ › de 44 al
+         pie de la planilla y al Girar suelto. En el celu no se dibuja. -->
+    <div class="barraCtl" id="barraCtl" role="toolbar" aria-label="Pasar jugadas">
+      <button type="button" id="ctlPri" title="Principio (Inicio)" aria-label="Principio"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M 3 -5 L -2 0 L 3 5 M -5 -5 L -5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="ctlAnt" title="Anterior (←)" aria-label="Jugada anterior"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M 2.5 -5 L -2.5 0 L 2.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="ctlSig" title="Siguiente (→)" aria-label="Jugada siguiente"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -2.5 -5 L 2.5 0 L -2.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="ctlFin" title="Final (Fin)" aria-label="Final"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -3 -5 L 2 0 L -3 5 M 5 -5 L 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="ctlGirar" title="Girar el tablero (f)" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
+    </div>
   </div>
   <!-- La tira de jugadas: lleva la partida ENTERA y se centra sola en la
        jugada actual, que es de donde sale que siempre se vea que hay más para
@@ -2597,6 +2646,17 @@
       <option value="5">hasta en 5</option>
       <option value="99">cualquiera</option>
     </select></label>
+  <!-- [PC] LOS ATAJOS, AL PIE DEL MENÚ (v1.11): un atajo que nadie conoce no
+       existe (DISENO §1.12). La tecla `?` abre el menú acá. En el celu no van. -->
+  <p class="ajGrupo ajAtajos" id="ajAtajos" tabindex="-1">Atajos de teclado</p>
+  <dl class="ajAtajos atajos">
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
+    <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
+    <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
+    <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
+    <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
+    <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
+  </dl>
   <p class="ajVersion" id="verAjustes"></p>
   <!-- LA ATRIBUCIÓN VIVE ACÁ DESDE LA v0.143 (antes al pie de la página). Va
        pegada a la versión a propósito: las dos son la ficha técnica de la app y
@@ -6442,6 +6502,9 @@ const verAjustes = (abrir, desde) => {
   if (abrir && desde) TUERCA = desde;
   const h = $("hojaAjustes"), colgado = abrir && AJ_COMPU();
   h.classList.toggle("colgado", colgado);
+  /* los atajos del pie (v1.11) son de la Partida: desde la tuerca del
+     inicio prometerían teclas que ahí no hacen nada (revisor) */
+  h.classList.toggle("conAtajos", TUERCA === "btnAjustes");
   if (!colgado) { h.style.width = h.style.left = h.style.top = ""; h.style.removeProperty("--topAj"); }
   if (colgado) pastillasAjustes();
   $("fondoAjustes").classList.toggle("oculto", !abrir);
@@ -10201,6 +10264,12 @@ function ubicarGirar(f) {
     b.style.width = "";
     b.style.left = (s.left - r.left + m + lado - 32) + "px";
     b.style.top = (s.bottom - r.top + 4) + "px";
+    /* la barra de controles (v1.11) en el mismo renglón; el dibujo de Girar
+       (18 en un botón de 36) termina en el borde de las casillas, como la
+       pastilla de comidas arranca en el otro */
+    const bc = $("barraCtl");
+    bc.style.left = (s.left - r.left + m + lado + 9) + "px";
+    bc.style.top = (s.bottom - r.top + 4) + "px";
     return;
   }
   const k = s.width / (TAB_S * 8 + TAB_M * 2), borde = (TAB_M + TAB_S * 8) * k;
@@ -10877,6 +10946,15 @@ function pintarRevision() {
   $("ant").disabled = PRUEBA ? PRUEBA.ver === 0 : IDX < 0;
   $("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length
                              : IDX === R.filas.length - 1;
+  /* [PC] la barra de abajo del tablero (v1.11): ‹ › son los de siempre; el
+     principio y el final saltan por la partida, así que con una línea
+     probada se apagan (se la llevarían puesta sin aviso, como las flechas
+     hasta la v0.143) */
+  const conLinea = !!(PRUEBA && PRUEBA.linea.length);
+  $("ctlAnt").disabled = $("ant").disabled;
+  $("ctlSig").disabled = $("sig").disabled;
+  $("ctlPri").disabled = conLinea || IDX < 0;
+  $("ctlFin").disabled = conLinea || IDX === R.filas.length - 1;
 }
 
 
@@ -11206,7 +11284,7 @@ document.addEventListener("keydown", seguro("teclas", ev => {
     return;
   }
   if (!$("hojaAjustes").classList.contains("oculto")) {
-    if (tecla === "Escape") { ev.preventDefault(); verAjustes(false); }
+    if (tecla === "Escape" || tecla === "?") { ev.preventDefault(); verAjustes(false); }
     /* TAB NO SE ESCAPA DE LA HOJA (v0.153, [PC]): es `aria-modal`, así que
        el foco da la vuelta adentro en vez de irse a los botones de atrás,
        que con la hoja abierta no se ven. */
@@ -11253,9 +11331,36 @@ document.addEventListener("keydown", seguro("teclas", ev => {
   if (tecla === "Escape" && marcada() && !$("zonaRevision").classList.contains("oculto")) {
     ev.preventDefault(); MARCADA = null; pintarRevision(); return;
   }
+  /* [PC] `?` MUESTRA LOS ATAJOS (v1.11, DISENO §1.12: un atajo que nadie
+     conoce no existe): abre el menú de la tuerca con los atajos a la vista,
+     al pie. Solo en la compu, que es donde está el menú colgado. */
+  if (tecla === "?" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && AJ_COMPU() &&
+      !ev.target.matches("input, select, textarea")) {
+    /* solo con la Partida a la vista: los atajos son de ahí, y en el inicio
+       o en Posiciones no harían nada (revisor, v1.11) */
+    if (!R || $("zonaRevision").classList.contains("oculto") || !$("btnAjustes").getClientRects().length) return;
+    ev.preventDefault();
+    verAjustes(true, "btnAjustes");
+    $("ajAtajos").scrollIntoView({ block: "start" });
+    $("ajAtajos").focus({ preventScroll: true });
+    return;
+  }
   /* `n` y `p` de próximo y previo error. Sin Ctrl ni Alt: si no, se comen los
      atajos del navegador. */
   const salto = (tecla === "n" || tecla === "p") && sola;
+  /* [PC] Inicio, Fin y `f` (v1.11), los de la barra de abajo del tablero.
+     Inicio y Fin desde cualquier lado y no solo con el foco en la planilla;
+     con una línea probada no hacen nada, como el botón */
+  const punta = sola && (tecla === "Home" || tecla === "End");
+  const girar = sola && tecla === "f";
+  if (punta || girar) {
+    if (!R || $("zonaRevision").classList.contains("oculto")) return;
+    if (ev.target.matches("input, select, textarea")) return;
+    ev.preventDefault();
+    if (girar) $("btnGirar").click();
+    else if (!(PRUEBA && PRUEBA.linea.length)) irA(tecla === "Home" ? -1 : R.filas.length - 1);
+    return;
+  }
   if (!nave && !salto) return;
   if (!R || $("zonaRevision").classList.contains("oculto")) return;
   const t = ev.target.tagName;
@@ -11311,6 +11416,10 @@ const atras = () => PRUEBA ? verDeLaVariante(PRUEBA.ver - 1) : irA(IDX - 1);
 const adelante = () => PRUEBA ? verDeLaVariante(PRUEBA.ver + 1) : irA(IDX + 1);
 $("ant").onclick = seguro("anterior", atras);
 $("sig").onclick = seguro("siguiente", adelante);
+$("ctlAnt").onclick = seguro("anterior", atras);
+$("ctlSig").onclick = seguro("siguiente", adelante);
+$("ctlPri").onclick = seguro("principio", () => irA(-1));
+$("ctlFin").onclick = seguro("final", () => irA(R.filas.length - 1));
 try { VER_MEJOR = localStorage.getItem("siempreMejor") === "si"; } catch (e) { /* incógnito */ }
 
 /* ARRASTRAR LA TIRA CON EL MOUSE (v0.80). Reportado desde una compu: en un
@@ -11381,6 +11490,7 @@ $("tileMejor").onkeydown = ev => {
 $("btnProbar").onclick = seguro("volver de la variante", salirDePrueba);
 $("btnGirar").onclick = seguro("girar", () => { GIRADO = !GIRADO; pintarRevision(); });
 $("btnGirarTab").onclick = $("btnGirar").onclick;
+$("ctlGirar").onclick = $("btnGirar").onclick;
 /* Un observador y no `resize`: la Partida se pinta todavía escondida (antes
    de pasar de pantalla), y ahí el SVG mide 0 y el botón caía en cualquier
    lado. El observador avisa cuando el tablero aparece y cuando cambia de

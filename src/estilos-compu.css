@@ -760,3 +760,39 @@
     .lateral.sinReloj .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 112px; }
     .lateral.sinReloj .jugadas.planilla .se { display: none; }
   }
+  /* [PC] LA BARRA DE CONTROLES BAJO EL TABLERO Y LOS ATAJOS DEL MENÚ (v1.11,
+     la A del revisor entre tres). En el celu no se dibujan: ahí siguen la
+     tira con sus ‹ › y el Girar al costado. `ubicarGirar` le pone el left y
+     el top: en el renglón de las comidas, con el dibujo de Girar terminando
+     en el borde de las casillas. Botones de mouse (36×32), solo ícono
+     (flechas y girar son universales, §1.12), sin fondo hasta el hover. */
+  .barraCtl, .ajAtajos { display: none; }
+  @media (min-width: 1000px) {
+    .barraCtl { display: flex; position: absolute; align-items: center; gap: 4px;
+                transform: translateX(-100%); }
+    .barraCtl > button { width: 36px; height: 32px; min-height: 0; padding: 0; display: grid;
+                         place-items: center; background: transparent; border: 0;
+                         border-radius: var(--r-control); color: var(--texto); }
+    .barraCtl > button > svg { width: 18px; height: 18px; }
+    .barraCtl > button:disabled { color: var(--tenue); opacity: .5; cursor: default; }
+    .barraCtl > .sep { width: 1px; height: 18px; background: var(--linea); margin: 0 4px; }
+    /* reemplaza a los ‹ › de 44 al pie de la planilla y al Girar suelto;
+       con la variante en la tira ("abajo") la tira vuelve, con sus jugadas */
+    #zonaRevision:not(.conVariante) .lateral > .tira { display: none; }
+    #btnGirarTab { display: none; }
+    #hojaAjustes.colgado.conAtajos .ajAtajos { display: block; }
+    #hojaAjustes.colgado .ajAtajos:focus { outline: none; }
+    /* las teclas en la columna de las etiquetas y lo que hacen en la de las
+       pastillas: la misma grilla del menú (`display: contents`) */
+    #hojaAjustes.colgado.conAtajos .atajos { display: contents; font-size: var(--t-secundario); }
+    .atajos dt { grid-column: 1; }
+    .atajos dd { grid-column: 2; }
+    .atajos dt, .atajos dd { margin: 0; padding: 3px 0; line-height: 22px; font-size: var(--t-secundario); }
+    .atajos dd { color: var(--tenue); }
+    .atajos kbd { display: inline-block; min-width: 22px; padding: 0 6px; text-align: center;
+                  font: inherit; font-size: 12px; line-height: 20px; color: var(--texto);
+                  background: var(--superficie); border: 1px solid var(--linea); border-radius: 4px; }
+  }
+  @media (min-width: 1000px) and (hover: hover) {
+    .barraCtl > button:not(:disabled):hover { background: var(--superficie); }
+  }

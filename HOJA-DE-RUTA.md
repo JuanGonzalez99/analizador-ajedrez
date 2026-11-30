@@ -210,7 +210,7 @@ Cuenta estimada: 4 a 6 noches.
       (Análisis › Octubre › vs MewoneX) y no como única salida. El riel en el
       mismo lugar en el inicio, la Partida y Estadísticas (en la v1.3.1 se
       aceptó el salto de borde).
-- [ ] **Pasar jugadas con lo que tiene la compu**: los ‹ › de 48 de alto
+- [x] ~~**Pasar jugadas con lo que tiene la compu**~~ (hecho en la v1.11: la A del revisor entre tres, la barra bajo el tablero en el renglón de las comidas; los atajos al pie del menú de la tuerca de la Partida): los ‹ › de 48 de alto
       pasan a una barra de controles chica bajo el tablero (principio, ‹, ›,
       final, girar), cada uno con su atajo en el título al pasar el mouse, y
       una tecla `?` que muestra todos los atajos (←/→, Inicio/Fin, n, Esc ya
@@ -675,8 +675,10 @@ Pendientes que estaban anotados solo en el traspaso.
       deja el navegador en una pantalla de 1366×768, la Partida pide bajar
       103 px y Armar 38 (línea `monitores:`, `sobra657`). El tablero toma
       el alto de la ventana, pero lo de abajo (los botones de pasar
-      jugadas, la planilla) no. Va con "Pasar jugadas con lo que tiene la
-      compu", que achica los botones de abajo.
+      jugadas, la planilla) no. **La v1.11 no lo resolvió** (sacó los
+      botones del panel, pero sigue pidiendo 103): lo que sobra lo pone la
+      columna del tablero (comidas arriba, tablero, letras y el renglón de
+      abajo), no el panel (revisor de UX, 30-nov).
 - [ ] **[PC] El tema como muestras en el menú de Ajustes** (revisor de UX,
       v1.9): casillas de dos colores en vez de "Torneo" o "Nogal", que hay
       que conocer. No frena: con el menú al costado el tablero ya hace de

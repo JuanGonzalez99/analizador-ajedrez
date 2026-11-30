@@ -387,6 +387,9 @@ const verAjustes = (abrir, desde) => {
   if (abrir && desde) TUERCA = desde;
   const h = $("hojaAjustes"), colgado = abrir && AJ_COMPU();
   h.classList.toggle("colgado", colgado);
+  /* los atajos del pie (v1.11) son de la Partida: desde la tuerca del
+     inicio prometerían teclas que ahí no hacen nada (revisor) */
+  h.classList.toggle("conAtajos", TUERCA === "btnAjustes");
   if (!colgado) { h.style.width = h.style.left = h.style.top = ""; h.style.removeProperty("--topAj"); }
   if (colgado) pastillasAjustes();
   $("fondoAjustes").classList.toggle("oculto", !abrir);

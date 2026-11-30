@@ -249,6 +249,19 @@
          después desaparece. Afuera de #tablero a propósito: ese se redibuja
          entero en cada jugada y escucha el arrastre y las marcas. -->
     <button id="btnGirarTab" class="oculto" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
+    <!-- [PC] LOS CONTROLES DEL TABLERO, BAJO EL TABLERO (v1.11, "pasar jugadas
+         con lo que tiene la compu"; la A del revisor entre tres): del tamaño
+         del mouse y con su atajo en el título, en el renglón de las comidas,
+         terminando con las casillas. Reemplaza en la compu a los ‹ › de 44 al
+         pie de la planilla y al Girar suelto. En el celu no se dibuja. -->
+    <div class="barraCtl" id="barraCtl" role="toolbar" aria-label="Pasar jugadas">
+      <button type="button" id="ctlPri" title="Principio (Inicio)" aria-label="Principio"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M 3 -5 L -2 0 L 3 5 M -5 -5 L -5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="ctlAnt" title="Anterior (←)" aria-label="Jugada anterior"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M 2.5 -5 L -2.5 0 L 2.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="ctlSig" title="Siguiente (→)" aria-label="Jugada siguiente"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -2.5 -5 L 2.5 0 L -2.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="ctlFin" title="Final (Fin)" aria-label="Final"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -3 -5 L 2 0 L -3 5 M 5 -5 L 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="ctlGirar" title="Girar el tablero (f)" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
+    </div>
   </div>
   <!-- La tira de jugadas: lleva la partida ENTERA y se centra sola en la
        jugada actual, que es de donde sale que siempre se vea que hay más para
@@ -489,6 +502,17 @@
       <option value="5">hasta en 5</option>
       <option value="99">cualquiera</option>
     </select></label>
+  <!-- [PC] LOS ATAJOS, AL PIE DEL MENÚ (v1.11): un atajo que nadie conoce no
+       existe (DISENO §1.12). La tecla `?` abre el menú acá. En el celu no van. -->
+  <p class="ajGrupo ajAtajos" id="ajAtajos" tabindex="-1">Atajos de teclado</p>
+  <dl class="ajAtajos atajos">
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
+    <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
+    <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
+    <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
+    <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
+    <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
+  </dl>
   <p class="ajVersion" id="verAjustes"></p>
   <!-- LA ATRIBUCIÓN VIVE ACÁ DESDE LA v0.143 (antes al pie de la página). Va
        pegada a la versión a propósito: las dos son la ficha técnica de la app y

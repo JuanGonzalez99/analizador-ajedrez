@@ -115,6 +115,12 @@ function ubicarGirar(f) {
     b.style.width = "";
     b.style.left = (s.left - r.left + m + lado - 32) + "px";
     b.style.top = (s.bottom - r.top + 4) + "px";
+    /* la barra de controles (v1.11) en el mismo renglón; el dibujo de Girar
+       (18 en un botón de 36) termina en el borde de las casillas, como la
+       pastilla de comidas arranca en el otro */
+    const bc = $("barraCtl");
+    bc.style.left = (s.left - r.left + m + lado + 9) + "px";
+    bc.style.top = (s.bottom - r.top + 4) + "px";
     return;
   }
   const k = s.width / (TAB_S * 8 + TAB_M * 2), borde = (TAB_M + TAB_S * 8) * k;
@@ -791,6 +797,15 @@ function pintarRevision() {
   $("ant").disabled = PRUEBA ? PRUEBA.ver === 0 : IDX < 0;
   $("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length
                              : IDX === R.filas.length - 1;
+  /* [PC] la barra de abajo del tablero (v1.11): ‹ › son los de siempre; el
+     principio y el final saltan por la partida, así que con una línea
+     probada se apagan (se la llevarían puesta sin aviso, como las flechas
+     hasta la v0.143) */
+  const conLinea = !!(PRUEBA && PRUEBA.linea.length);
+  $("ctlAnt").disabled = $("ant").disabled;
+  $("ctlSig").disabled = $("sig").disabled;
+  $("ctlPri").disabled = conLinea || IDX < 0;
+  $("ctlFin").disabled = conLinea || IDX === R.filas.length - 1;
 }
 
 
@@ -1120,7 +1135,7 @@ document.addEventListener("keydown", seguro("teclas", ev => {
     return;
   }
   if (!$("hojaAjustes").classList.contains("oculto")) {
-    if (tecla === "Escape") { ev.preventDefault(); verAjustes(false); }
+    if (tecla === "Escape" || tecla === "?") { ev.preventDefault(); verAjustes(false); }
     /* TAB NO SE ESCAPA DE LA HOJA (v0.153, [PC]): es `aria-modal`, así que
        el foco da la vuelta adentro en vez de irse a los botones de atrás,
        que con la hoja abierta no se ven. */
@@ -1167,9 +1182,36 @@ document.addEventListener("keydown", seguro("teclas", ev => {
   if (tecla === "Escape" && marcada() && !$("zonaRevision").classList.contains("oculto")) {
     ev.preventDefault(); MARCADA = null; pintarRevision(); return;
   }
+  /* [PC] `?` MUESTRA LOS ATAJOS (v1.11, DISENO §1.12: un atajo que nadie
+     conoce no existe): abre el menú de la tuerca con los atajos a la vista,
+     al pie. Solo en la compu, que es donde está el menú colgado. */
+  if (tecla === "?" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && AJ_COMPU() &&
+      !ev.target.matches("input, select, textarea")) {
+    /* solo con la Partida a la vista: los atajos son de ahí, y en el inicio
+       o en Posiciones no harían nada (revisor, v1.11) */
+    if (!R || $("zonaRevision").classList.contains("oculto") || !$("btnAjustes").getClientRects().length) return;
+    ev.preventDefault();
+    verAjustes(true, "btnAjustes");
+    $("ajAtajos").scrollIntoView({ block: "start" });
+    $("ajAtajos").focus({ preventScroll: true });
+    return;
+  }
   /* `n` y `p` de próximo y previo error. Sin Ctrl ni Alt: si no, se comen los
      atajos del navegador. */
   const salto = (tecla === "n" || tecla === "p") && sola;
+  /* [PC] Inicio, Fin y `f` (v1.11), los de la barra de abajo del tablero.
+     Inicio y Fin desde cualquier lado y no solo con el foco en la planilla;
+     con una línea probada no hacen nada, como el botón */
+  const punta = sola && (tecla === "Home" || tecla === "End");
+  const girar = sola && tecla === "f";
+  if (punta || girar) {
+    if (!R || $("zonaRevision").classList.contains("oculto")) return;
+    if (ev.target.matches("input, select, textarea")) return;
+    ev.preventDefault();
+    if (girar) $("btnGirar").click();
+    else if (!(PRUEBA && PRUEBA.linea.length)) irA(tecla === "Home" ? -1 : R.filas.length - 1);
+    return;
+  }
   if (!nave && !salto) return;
   if (!R || $("zonaRevision").classList.contains("oculto")) return;
   const t = ev.target.tagName;
@@ -1225,6 +1267,10 @@ const atras = () => PRUEBA ? verDeLaVariante(PRUEBA.ver - 1) : irA(IDX - 1);
 const adelante = () => PRUEBA ? verDeLaVariante(PRUEBA.ver + 1) : irA(IDX + 1);
 $("ant").onclick = seguro("anterior", atras);
 $("sig").onclick = seguro("siguiente", adelante);
+$("ctlAnt").onclick = seguro("anterior", atras);
+$("ctlSig").onclick = seguro("siguiente", adelante);
+$("ctlPri").onclick = seguro("principio", () => irA(-1));
+$("ctlFin").onclick = seguro("final", () => irA(R.filas.length - 1));
 try { VER_MEJOR = localStorage.getItem("siempreMejor") === "si"; } catch (e) { /* incógnito */ }
 
 /* ARRASTRAR LA TIRA CON EL MOUSE (v0.80). Reportado desde una compu: en un
@@ -1295,6 +1341,7 @@ $("tileMejor").onkeydown = ev => {
 $("btnProbar").onclick = seguro("volver de la variante", salirDePrueba);
 $("btnGirar").onclick = seguro("girar", () => { GIRADO = !GIRADO; pintarRevision(); });
 $("btnGirarTab").onclick = $("btnGirar").onclick;
+$("ctlGirar").onclick = $("btnGirar").onclick;
 /* Un observador y no `resize`: la Partida se pinta todavía escondida (antes
    de pasar de pantalla), y ahí el SVG mide 0 y el botón caía en cualquier
    lado. El observador avisa cuando el tablero aparece y cuando cambia de

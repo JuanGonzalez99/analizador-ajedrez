@@ -43,6 +43,47 @@ import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse } from 
 const FALSA = partidaFalsa({ cual: process.argv[2] || "de-prueba", puerto: 8099 });
 const { PGN, SUFIJO, jugadas, fens, forma, base, cabPgn } = FALSA;
 const { pg, salida: SALIDA, cerrar } = await abrirApp({ puerto: 8099, alto: 760, partida: FALSA });
+/* EL BOTÓN DE PASAR QUE SE VE (v1.11): en la compu los ‹ › de la tira se
+   esconden y pasan a la barra bajo el tablero (#ctlAnt, #ctlSig), que se
+   prenden y apagan igual que ellos */
+const pasar = async id => (await pg.locator("#" + id).isVisible()) ? "#" + id
+  : "#ctl" + id[0].toUpperCase() + id.slice(1);
+/* TODO ATAJO QUE SE LISTA, HACE ALGO (revisor de UX, v1.11; causa A: el
+   mismo menú se abre desde dos tuercas y los atajos de la Partida salían
+   también en el del inicio, donde no hacen nada). Con un menú abierto, lee
+   las teclas de toda ayuda `.atajos` a la vista, cierra, y manda cada una
+   a la pantalla de atrás: si el tablero, el título de la jugada y la vista
+   no cambian, OJO. Atrapa toda ayuda nueva, en cualquier pantalla, y la
+   que se queda vieja cuando cambia una tecla. Esc y ? no se prueban (el
+   primero depende del estado; el segundo es la ayuda misma). Entre tecla y
+   tecla vuelve a donde estaba con ← y → para no quedar en una punta. */
+const TECLA = { "←": "ArrowLeft", "→": "ArrowRight", "Inicio": "Home", "Fin": "End" };
+async function atajosQueAndan(donde) {
+  const teclas = await pg.evaluate(() => [...document.querySelectorAll(".atajos kbd")]
+    .filter(k => k.getClientRects().length).map(k => k.textContent.trim()));
+  await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
+  const huella = () => pg.evaluate(() => [document.getElementById("tablero").innerHTML.length,
+    document.getElementById("tablero").innerHTML.slice(0, 4000), document.getElementById("vTit").textContent,
+    [...document.querySelectorAll("main > div, body > div")].filter(e => e.getClientRects().length).map(e => e.id).join()].join("|"));
+  const muertas = [];
+  for (const t of teclas.filter(t => t !== "Esc" && t !== "?")) {
+    const antes = await huella();
+    await pg.keyboard.press(TECLA[t] || t); await pg.waitForTimeout(150);
+    let cambio = (await huella()) !== antes;
+    /* si no cambió, se prueba desde el principio y desde el final: en una
+       punta, o sin errores para ese lado, la tecla no tiene adónde ir */
+    for (const punta of ["Home", "End"]) {
+      if (cambio) break;
+      await pg.keyboard.press(punta); await pg.waitForTimeout(150);
+      const a2 = await huella(); await pg.keyboard.press(TECLA[t] || t); await pg.waitForTimeout(150);
+      cambio = (await huella()) !== a2;
+    }
+    if (!cambio) muertas.push(t);
+    if (t === "f") { await pg.keyboard.press("f"); await pg.waitForTimeout(100); }
+  }
+  if (muertas.length) console.log(`OJO: en ${donde} la ayuda lista atajos que no hacen nada: ${muertas.join(", ")}`);
+  return muertas;
+}
 
 /* SE ESTACIONA EL PUNTERO ANTES DE CADA CAPTURA (v0.82). Sin esto la captura
    depende de dónde haya quedado el mouse: al agregar las reglas de hover, seis
@@ -128,7 +169,7 @@ const toques = () => pg.evaluate(() => {
 const avanzar = async n => {
   for (let i = 0; i < n; i++) {
     if (await pg.locator("#sig").isDisabled()) return;
-    await pg.click("#sig");
+    await pg.click(await pasar("sig"));
   }
 };
 
@@ -181,7 +222,7 @@ console.log("inicial:", JSON.stringify(await pg.evaluate(() => ({
 await foto("revision-inicio");
 console.log("toque, partida:".padEnd(16), JSON.stringify(await toques()));
 console.log("títulos, partida:".padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
-await pg.click("#sig");
+await pg.click(await pasar("sig"));
 await pg.waitForTimeout(200);
 await foto("revision-1");
 /* la vista desde su primer renglón: es donde se ve si la barra y la tarjeta
@@ -204,7 +245,7 @@ const textos = [];
 for (let i = 0; ; i++) {
   textos.push(((await pg.locator("#vExp").textContent()) || "").trim());
   if (await pg.locator("#sig").isDisabled()) break;
-  await pg.click("#sig");
+  await pg.click(await pasar("sig"));
 }
 /* Se prefiere la que MÁS tiene para explicar, salvo que haya un ataque doble:
    esa es la frase que la partida de prueba `doble` existe para mostrar, y
@@ -213,7 +254,7 @@ let mejor = 0;
 textos.forEach((t, i) => { if (t.length > textos[mejor].length) mejor = i; });
 const conDoble = textos.findIndex(t => t.includes("ataque doble"));
 if (conDoble >= 0) mejor = conDoble;
-for (let i = textos.length - 1; i > mejor; i--) await pg.click("#ant");
+for (let i = textos.length - 1; i > mejor; i--) await pg.click(await pasar("ant"));
 console.log("explicación:", JSON.stringify(textos[mejor]),
             `(jugada ${mejor + 1} de ${textos.length}; ` +
             `${textos.filter(Boolean).length} tienen algo que decir)`);
@@ -344,7 +385,7 @@ else {
                aireIzquierda: Math.round(sel.offsetLeft - x) };
     });
     const enLaPrimera = await bordes();
-    while (!(await pg.locator("#sig").isDisabled())) await pg.click("#sig");
+    while (!(await pg.locator("#sig").isDisabled())) await pg.click(await pasar("sig"));
     console.log("tira con variante:", JSON.stringify({ primera: enLaPrimera, ultima: await bordes() }),
                 "(sin cortada y con aire de 24 o más)");
     await pg.click('#tiraSc .jg.inv[data-v="1"]');
@@ -371,7 +412,7 @@ else {
      jugada de la variante para mirarla, así que la posición en pantalla no es
      la que `posPrueba` viene siguiendo. Sin esto, las jugadas de abajo son
      ilegales en lo que se ve y los toques no hacen nada. */
-  while (!(await pg.locator("#sig").isDisabled())) await pg.click("#sig");
+  while (!(await pg.locator("#sig").isDisabled())) await pg.click(await pasar("sig"));
   const desdeAca = new Chess(posPrueba.fen());
   const uno = desdeAca.moves({ verbose: true })[0];
   if (uno) {
@@ -434,7 +475,7 @@ await fotoDe("#curva", "curva");
 await fotoDe("#evalh", "barra" + SUFIJO);
 /* la jugada ANTERIOR a la última: en la partida que termina en mate es la que
    permite el mate, o sea la otra mitad del arreglo de la v0.60 */
-await pg.click("#ant");
+await pg.click(await pasar("ant"));
 await foto("revision-anteultima");
 
 /* Parado JUSTO en una jugada marcada: es donde se ve si la marca queda tapada
@@ -486,7 +527,7 @@ console.log("tira:     ", await pg.evaluate(() => {
    eso sino de la posición, que es de verdad. */
 for (const largo of ["corta", "media", "larga"]) {
   await elegir("#largoExp", largo);
-  while (!(await pg.locator("#ant").isDisabled())) await pg.click("#ant");
+  while (!(await pg.locator("#ant").isDisabled())) await pg.click(await pasar("ant"));
   let hablan = 0, frases = 0, largos = 0;
   for (let i = 0; ; i++) {
     const d = await pg.evaluate(() => {
@@ -496,7 +537,7 @@ for (const largo of ["corta", "media", "larga"]) {
     });
     if (d.n) { hablan++; frases += d.n; largos = Math.max(largos, d.c); }
     if (await pg.locator("#sig").isDisabled()) break;
-    await pg.click("#sig");
+    await pg.click(await pasar("sig"));
   }
   console.log(`habla ${largo.padEnd(6)}`, JSON.stringify(
     { jugadasQueHablan: hablan, frases, masLarga: largos }));
@@ -737,9 +778,9 @@ console.log("tecla n:       ", JSON.stringify(await pg.evaluate(() => {
    conocida para que la posición sea determinista y la jugada salga de chess.js,
    no de mirar el tablero. */
 if (await pg.locator("#prueba").isVisible()) await pg.locator("#prueba button").first().click();
-for (let i = 0; i < 60; i++) { if (await pg.locator("#ant").isDisabled()) break; await pg.click("#ant"); }
+for (let i = 0; i < 60; i++) { if (await pg.locator("#ant").isDisabled()) break; await pg.click(await pasar("ant")); }
 /* 7 y no 6 desde la v0.124: el primer paso sale de la posición inicial */
-for (let i = 0; i < 7; i++) await pg.click("#sig");
+for (let i = 0; i < 7; i++) await pg.click(await pasar("sig"));
 await pg.waitForTimeout(300);
 await pg.evaluate(() => document.getElementById("tablero").scrollIntoView({ block: "center" }));
 await pg.waitForTimeout(250);
@@ -1828,7 +1869,9 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       .filter(e => !e.closest("#navMod, svg, [data-sq], #armPaleta"));
     const dedo = bots.filter(e => e.getBoundingClientRect().height >= 43.5)
       .map(e => `${nombre(e)} ${Math.round(e.getBoundingClientRect().height)}`);
-    const UNIVERSAL = /ajustes|girar|volver|cerrar|anterior|siguiente|borrar|goma/i;
+    /* principio y final (|‹ ›|) son las flechas de un reproductor: tan
+       universales como ‹ › (v1.11, la barra bajo el tablero) */
+    const UNIVERSAL = /ajustes|girar|volver|cerrar|anterior|siguiente|principio|final|borrar|goma/i;
     const icono = bots.filter(e => !e.textContent.trim() && e.querySelector("svg") &&
       !UNIVERSAL.test((e.getAttribute("aria-label") || "") + " " + (e.title || ""))).map(nombre);
     /* un menú de compu se cierra eligiendo, con Esc o tocando afuera: un
@@ -2148,7 +2191,10 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.keyboard.press("Home");
   for (let i = 0; i < 29; i++) await pg.keyboard.press("ArrowRight");
   await cadaMonitor("partida", "#tablero", "#zonaRevision", async w => {
-    MON[`partida ${w}`].ant = await pg.evaluate(() => Math.round(document.getElementById("ant").getBoundingClientRect().height));
+    /* el botón de pasar que se VE (desde la v1.11 en la compu es el de la
+       barra bajo el tablero, y #ant queda escondido con alto 0) */
+    MON[`partida ${w}`].ant = await pg.evaluate(() => Math.round(Math.max(...["ant", "ctlAnt"]
+      .map(id => document.getElementById(id).getBoundingClientRect().height))));
     await pg.click("#btnAjustes"); await pg.waitForTimeout(400);
     MON[`partida ${w}`].hojas.push(...await hojasAbajo());
     MON[`partida ${w}`].pisa.push(...await colgadoPisa());
@@ -2158,6 +2204,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await atras("Partida", "volverDeLaPartida"); await pg.waitForTimeout(400);
     await pg.click("#btnAjustesInicio"); await pg.waitForTimeout(300);
     MON[`partida ${w}`].pisa.push(...await colgadoPisa());
+    await atajosQueAndan(`inicio ${w}`);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
     await pg.click("#partidas div[data-i]");
     await pg.waitForSelector("#zonaRevision:not(.oculto)", { timeout: 45000 });
@@ -2165,6 +2212,32 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.click("#btnAjustes"); await pg.waitForTimeout(400);
     await juntarElegidos(`ajustes ${w}`);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(300);
+    /* LA AYUDA DE `?` (v1.11): abre el menú con los atajos a la vista, y
+       `?` otra vez lo cierra. Se mide que los atajos entren enteros en la
+       ventana y que no pise nada, como todo lo que cuelga */
+    await pg.keyboard.press("?"); await pg.waitForTimeout(300);
+    const at = await pg.evaluate(() => {
+      const g = document.getElementById("ajAtajos"), l = g && g.nextElementSibling;
+      if (!g || !g.getClientRects().length) return "no se ve";
+      const h = document.getElementById("hojaAjustes").getBoundingClientRect();
+      const b = l.getBoundingClientRect(), a = g.getBoundingClientRect();
+      return a.top >= h.top && b.bottom <= Math.min(h.bottom, innerHeight) ? "" : `cortados (${Math.round(b.bottom)} de ${Math.round(Math.min(h.bottom, innerHeight))})`;
+    });
+    MON[`partida ${w}`].pisa.push(...await colgadoPisa());
+    await fotoM(`ancho-${w}-atajos`);
+    await atajosQueAndan(`partida ${w}`);
+    await pg.keyboard.press("?"); await pg.waitForTimeout(300);
+    await pg.keyboard.press("?"); await pg.waitForTimeout(200);
+    const cerro = await pg.evaluate(() => document.getElementById("hojaAjustes").classList.contains("oculto"));
+    if (at || !cerro) console.log(`OJO: a ${w} la ayuda de los atajos: ${at || "a la vista"}${cerro ? "" : ", y ? no la cierra"}`);
+    /* la barra bajo el tablero, en la inicial y en la última */
+    await pg.keyboard.press("Home"); await pg.waitForTimeout(150);
+    const ini = await pg.evaluate(() => ["ctlPri", "ctlAnt", "ctlSig", "ctlFin"].map(id => document.getElementById(id).disabled ? 0 : 1).join(""));
+    await pg.keyboard.press("End"); await pg.waitForTimeout(150);
+    const fin = await pg.evaluate(() => ["ctlPri", "ctlAnt", "ctlSig", "ctlFin"].map(id => document.getElementById(id).disabled ? 0 : 1).join(""));
+    if (ini !== "0011" || fin !== "1100") console.log(`OJO: a ${w} la barra bajo el tablero no se apaga en las puntas: inicial ${ini}, final ${fin} (1 = prendido)`);
+    await pg.keyboard.press("Home");
+    for (let i = 0; i < 29; i++) await pg.keyboard.press("ArrowRight");
   });
   await atras("Partida", "volverDeLaPartida");
   await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });

@@ -2808,7 +2808,7 @@ test("el menú de ajustes se lleva los select y tiene por dónde salir", () => {
   assert.ok(html.includes('<button id="btnAjustes"'), "la puerta es la tuerca del encabezado");
   assert.ok(html.includes('$("cerrarAjustes").onclick') &&
             html.includes('$("fondoAjustes").onclick') &&
-            html.includes('if (tecla === "Escape") { ev.preventDefault(); verAjustes(false); }'),
+            /if \(tecla === "Escape"[^\n]*\{ ev\.preventDefault\(\); verAjustes\(false\); \}/.test(html),
     "tres salidas: el botón Listo, tocar afuera y Escape");
   /* Los <select> son los MISMOS de antes: si alguien los duplicara, habría dos
      fuentes de verdad y una de las dos quedaría muda. */

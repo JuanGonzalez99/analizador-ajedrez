@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.10**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.11**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -486,7 +486,7 @@ el orden en que se juntan:
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
-| `revision.js` | la revisión de una partida: `ubicarCurva`/`ubicarAlts`/`ubicarGirar`, `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`). Cierra el `try` del arranque |
+| `revision.js` | la revisión de una partida: `ubicarCurva`/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
@@ -5122,6 +5122,44 @@ rótulo del Mes, "ANÁLISIS › ESTADÍSTICAS") y se subrayan al pasar el mouse.
 camino y no ‹, con 24 o más de aire, en cada tamaño de compu", y vuelve con
 el eslabón en la compu y con el "‹" en el celu (`atras`). El celu, idéntico
 al byte salvo el renglón de la versión.
+
+**v1.11 [PC], pasar jugadas con lo que tiene la compu** (etapa "La compu,
+hecha para la compu"; la A del revisor de UX entre tres). B, las flechas a
+la derecha de las pestañas Jugadas | Resumen, se leían como "pasar de
+pestaña" con el Resumen elegido; C, al pie del panel con la jugada en el
+medio y un "Atajos ?" a la vista, repetía el título de la tarjeta y dejaba
+siempre a la vista algo de una vez. Lo que quedó: **una barra bajo el
+tablero** (`#barraCtl`, en `.revtab`), en el renglón de las comidas,
+con principio, ‹, ›, final, un separador y girar: botones de 36×32, solo
+ícono, sin fondo hasta el hover, cada uno con su atajo en el título
+("Anterior (←)", "Final (Fin)", "Girar el tablero (f)"). `ubicarGirar` la
+ubica: el dibujo de girar termina en el borde de las casillas, como la
+pastilla de las comidas arranca en el otro. Reemplaza en la compu a los ‹ ›
+de 44 al pie de la planilla (`.lateral > .tira`, escondida salvo con la
+variante en la tira) y al Girar suelto (`#btnGirarTab`), así la planilla
+toma el alto entero. ‹ › se prenden y apagan como los de la tira;
+principio y final, además, se apagan con una línea probada (saltan por la
+partida y se la llevarían puesta sin aviso, como las flechas hasta la
+v0.143). **Teclas**: Inicio y Fin pasan a andar desde cualquier lado de la
+Partida, no solo con el foco en la planilla; `f` gira; `?` abre el menú de
+la tuerca con **los atajos al pie** ("Atajos de teclado": la tecla en una
+pastilla en la columna de las etiquetas y lo que hace en la de las
+pastillas), y `?` otra vez, Esc o un clic afuera lo cierran. Solo con
+la Partida a la vista y desde su tuerca (`.conAtajos`, que pone
+`verAjustes`): desde la del inicio prometían teclas que ahí no hacen nada
+(revisor). El revisor
+proponía un panel propio colgado de la tuerca; quedó como grupo del mismo
+menú, que ya cuelga de ahí, se cierra igual y deja los atajos a la vista
+para quien busca opciones, sin una hoja más con su Tab y su Esc. En el celu
+no se dibujan ni la barra ni los atajos. `mirar`: el botón de pasar que mide
+es el que se ve; principio y final cuentan como íconos universales; foto
+`ancho-*-atajos` con OJO si los atajos no entran o `?` no cierra, y OJO si
+la barra no se apaga en las puntas. Y `atajosQueAndan`: con cualquier menú
+abierto lee las teclas de toda ayuda `.atajos` a la vista, cierra y manda
+cada una (desde donde está, el principio y el final): OJO si ninguna
+cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
+controles abajo" del panel: la A los pone bajo el tablero; el texto se
+propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
 **v1.9.2, lo que no es ajedrez normal no se analiza, y lo dice**
 (Arreglos, "Chess960"; revisores de ajedrez y de UX). Desde la v1.5 una
