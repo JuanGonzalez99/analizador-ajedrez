@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.11**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.11.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -3935,7 +3935,8 @@ chess.com escribe el reloj inicial intacto, así que la resta da cero aunque se
 haya pensado; está medido en §4nonies contra `%timestamp`, que coincidió en 60
 de 62 jugadas y falló justo en `1. e4` y `1... Nf6`. Lo honesto sería mostrar
 `·` ahí, igual que cuando no hay reloj. **Se le ofreció al usuario y prefirió no
-mezclarlo con esta tanda**, así que queda para una propia.
+mezclarlo con esta tanda**, así que queda para una propia. **Hecho en la v1.11.1** ("·" en la planilla, "sin
+medir" en el cuadrito).
 
 ---
 
@@ -5160,6 +5161,20 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.11.1, la primera jugada de cada lado ya no dice "0s"** (Arreglos;
+§4duotrigies). chess.com y lichess no largan el reloj hasta la primera
+jugada de cada uno y escriben el inicial intacto (o con el incremento), así
+que la resta daba 0 aunque se hubiera pensado. `segundosPensados` devuelve
+null en la primera de cada lado si el reloj no bajó del inicial (`restan >=
+cad.base`); si bajó, se midió y vale, y después de la primera un reloj por
+encima del inicial (incremento acumulado) se mide igual. Null, como sin
+reloj, así que las tablas y las medianas del Mes ya no cuentan esos ceros.
+"Sin reloj" pasa a ser de la partida y no de la jugada: en una partida con
+relojes, la jugada sin medir dice "·" en la planilla y **"sin medir"**,
+tenue, en el cuadrito Pensó (el "·" ahí sería un glifo para descifrar,
+v0.131). Probado con la primera de las negras desde un FEN y con
+incremento.
 
 **v1.9.2, lo que no es ajedrez normal no se analiza, y lo dice**
 (Arreglos, "Chess960"; revisores de ajedrez y de UX). Desde la v1.5 una

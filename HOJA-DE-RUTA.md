@@ -95,7 +95,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       analiza" en la fila y al abrirla (lo honesto y chico), o usar
       `UCI_Chess960`. Antes se analizaban desde la inicial, que era peor.
 
-- [ ] **El "0s" de la primera jugada de cada lado** (§4duotrigies): chess.com
+- [x] ~~**El "0s" de la primera jugada de cada lado**~~ (hecho en la v1.11.1: null si el reloj no bajó; "·" en la planilla, "sin medir" en el cuadrito) (§4duotrigies): chess.com
       escribe el reloj inicial intacto y Pensó da 0 aunque se haya pensado; lo
       honesto es "·", como sin reloj. **No está resuelto** (mirado el
       21-nov: el comentario de `segundosPensados` dice que la primera de cada
@@ -158,6 +158,13 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       capturas del mismo valor en casillas distintas, con y sin recaptura
       (vale también para `tomoConOtra`). *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
 
+- [ ] **"Sin reloj" en una partida con reloj de una jugada por lado**
+      (revisor de ajedrez, v1.11.1; leve): con `1. e4 {[%clk 0:03:00]} e5
+      {[%clk 0:03:00]}` todo sale null y el cuadrito dice "sin reloj" y el
+      Mes la cuenta entre las que "no traen reloj". Decidir "sin reloj" por
+      la presencia de algún `%clk` en la partida, no por algún tiempo
+      medido (`revision.js`, `pintarRevision`, y `mes-pintar.js`), con un
+      solo predicado para los dos.
 - [ ] **[celu] La fila tocada pinta su fondo fuera del redondeado** (revisor
       de UX, v1.9.2, visto en la captura y no medido): la última fila de la
       lista, tocada, lleva el fondo claro hasta el borde de abajo de la
@@ -716,3 +723,12 @@ Pendientes que estaban anotados solo en el traspaso.
       botones de dedo (Blancas, Negras, Jugar). Va con "Posiciones y Armar,
       de escritorio": el tablero toma el alto entero, como Posiciones desde
       la v1.6.1, con la paleta y los controles en una columna al costado.
+- [ ] **El Berserk de lichess en "Pensó"** (revisor de ajedrez, v1.11.1;
+      viene de antes, prioridad baja: Juan juega en chess.com): con Berserk
+      el reloj de la primera arranca en la mitad del inicial y
+      `segundosPensados` lo toma como medido (90s en un 3+0). Leer el
+      reloj de arranque de cada lado en vez de suponer `cad.base`.
+- [ ] **[PC] La planilla a 1920 con ~300 vacíos a la derecha** (revisor de
+      UX, v1.11): la columna de las negras termina en ~1428 y el panel
+      sigue hasta 1727; es el ancho sobrante entre datos de §1.12. ¿Qué
+      ancho le toca a la planilla y qué hace el panel con el resto?

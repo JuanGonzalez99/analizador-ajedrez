@@ -625,6 +625,7 @@ function segundosPensados(base, jugadas, fens, cad) {
   if (!cad) return jugadas.map(() => null);
   const porFen = new Map(base.get_comments().map(c => [c.fen, c.comment]));
   const queda = { w: cad.base, b: cad.base };
+  const primera = { w: true, b: true };
   return jugadas.map((j, i) => {
     const m = HMS.exec(porFen.get(fens[i + 1]) || "");
     if (!m) return null;
@@ -634,6 +635,16 @@ function segundosPensados(base, jugadas, fens, cad) {
                  : p.length === 2 ? p[0] * 60 + p[1] : p[0];
     const gasto = queda[j.color] - restan + cad.inc;
     queda[j.color] = restan;
+    /* LA PRIMERA DE CADA LADO CON EL RELOJ INTACTO NO SE MIDIÓ (v1.11.1,
+       §4duotrigies): chess.com y lichess no largan el reloj hasta la primera
+       jugada de cada uno y escriben el inicial (o el inicial más el
+       incremento), así que la resta daba 0 aunque se hubiera pensado. Es
+       null, como sin reloj: "no se midió", no "al instante". Si el reloj ya
+       bajó, sí se midió y vale. Solo la primera: después un reloj por
+       encima del inicial es incremento acumulado, no un reloj quieto. */
+    const quieto = primera[j.color] && restan >= cad.base;
+    primera[j.color] = false;
+    if (quieto) return null;
     /* Este mismo bucle tiene `restan`, que es "cuánto te quedaba" —la otra
        pregunta del tiempo, §7.8—. No se emite hasta que haya algo que la use:
        cada campo que se agrega acá pesa también en las filas flacas. */

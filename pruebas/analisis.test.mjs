@@ -611,8 +611,9 @@ test("los segundos salen de restar relojes, con el incremento", () => {
   const pgn = '[White "a"]\n[Black "b"]\n[TimeControl "300+2"]\n\n' +
     "1. e4 {[%clk 0:05:00]} e5 {[%clk 0:04:52]} 2. Nf3 {[%clk 0:04:55]} Nc6 {[%clk 0:04:50]}";
   const { tiempos } = A.prepararPartida(pgn);
-  /* blancas: 300 -> 300, gasto 0 + 2 de incremento = 2 */
-  assert.deepEqual(tiempos, [2, 10, 7, 4]);
+  /* blancas: 300 -> 300, el reloj intacto de la primera no se midió (null,
+     v1.11.1); negras: 300 -> 292, 8 + 2 de incremento = 10 */
+  assert.deepEqual(tiempos, [null, 10, 7, 4]);
 });
 
 test("sin reloj los segundos son null, que no es cero", () => {
@@ -625,8 +626,26 @@ test("un reloj que sube no da un gasto negativo", () => {
   /* Los relojes de chess.com vienen redondeados y a veces el resto da abajo de
      cero. Eso es ruido, no que se haya ganado tiempo. */
   const pgn = '[White "a"]\n[Black "b"]\n[TimeControl "300"]\n\n' +
-    "1. e4 {[%clk 0:05:01]} e5 {[%clk 0:04:59]}";
-  assert.deepEqual(A.prepararPartida(pgn).tiempos, [0, 1]);
+    "1. e4 {[%clk 0:04:58]} e5 {[%clk 0:04:59]} 2. Nf3 {[%clk 0:04:59]} Nc6 {[%clk 0:04:57]}";
+  assert.deepEqual(A.prepararPartida(pgn).tiempos, [2, 1, 0, 2]);
+});
+
+test("la primera de cada lado con el reloj intacto no se midió", () => {
+  /* §4duotrigies: chess.com escribe el reloj inicial en la primera de cada
+     uno, y la resta daba "0s" aunque se hubiera pensado. Null, no cero; y
+     solo la primera: después, un reloj por encima del inicial (incremento
+     acumulado) se mide igual. Las negras empiezan en una posición propia
+     (FEN), así que la primera de cada lado no es la jugada 1 de la lista. */
+  const sin = '[White "a"]\n[Black "b"]\n[TimeControl "60+5"]\n\n' +
+    "1. e4 {[%clk 0:01:05]} e5 {[%clk 0:01:00]} 2. Nf3 {[%clk 0:01:08]} Nc6 {[%clk 0:00:58]}";
+  assert.deepEqual(A.prepararPartida(sin).tiempos, [null, null, 2, 7]);
+  const bajo = '[White "a"]\n[Black "b"]\n[TimeControl "60"]\n\n' +
+    "1. e4 {[%clk 0:00:57]} e5 {[%clk 0:01:00]}";
+  assert.deepEqual(A.prepararPartida(bajo).tiempos, [3, null], "si el reloj ya bajó, se midió");
+  const fen = '[White "a"]\n[Black "b"]\n[TimeControl "60"]\n[SetUp "1"]\n' +
+    '[FEN "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1"]\n\n' +
+    "1... Kd7 {[%clk 0:01:00]} 2. e4 {[%clk 0:01:00]} Kc6 {[%clk 0:00:55]}";
+  assert.deepEqual(A.prepararPartida(fen).tiempos, [null, null, 5]);
 });
 
 test("las filas llevan el segundo de su jugada", () => {

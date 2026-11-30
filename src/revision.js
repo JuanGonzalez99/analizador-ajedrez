@@ -424,9 +424,15 @@ function pintarRevision() {
   /* SIN RELOJ SE DICE (v0.131): el "·" de `tiempoCorto` era un glifo para
      descifrar, y "—" dice "todavía no", que es otra cosa. Las tablas siguen
      con el "·", que ahí tiene su leyenda. */
-  const sinReloj = !enInicio && !PRUEBA && f.seg == null;
-  $("mPenso").textContent = enInicio || PRUEBA ? "\u2014" : sinReloj ? "sin reloj" : tiempoCorto(f.seg);
-  $("mPenso").classList.toggle("sinDato", sinReloj);
+  /* "sin reloj" es de la partida, no de la jugada (v1.11.1): la primera de
+     cada lado con el reloj intacto no se midió, y ahí va el "·" de
+     `tiempoCorto`, el mismo de la planilla */
+  const sinReloj = !enInicio && !PRUEBA && !R.filas.some(x => x.seg != null);
+  /* y en el cuadrito, donde el "·" sería un glifo para descifrar (v0.131),
+     se dice: "sin medir", tenue como "sin reloj" */
+  const sinMedir = !enInicio && !PRUEBA && !sinReloj && f.seg == null;
+  $("mPenso").textContent = enInicio || PRUEBA ? "\u2014" : sinReloj ? "sin reloj" : sinMedir ? "sin medir" : tiempoCorto(f.seg);
+  $("mPenso").classList.toggle("sinDato", sinReloj || sinMedir);
   /* la raya de lo que todavía no hay, tenue en la compu (v1.8: un dato que
      falta no pesa como uno que está) */
   for (const id of ["mPerdida", "mCaida", "mPenso"])

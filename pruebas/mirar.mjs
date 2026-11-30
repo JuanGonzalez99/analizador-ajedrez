@@ -81,6 +81,9 @@ async function atajosQueAndan(donde) {
     if (!cambio) muertas.push(t);
     if (t === "f") { await pg.keyboard.press("f"); await pg.waitForTimeout(100); }
   }
+  /* también cuando pasa: "cero OJO" no se distingue si no de "no se midió" */
+  const probadas = teclas.filter(t => t !== "Esc" && t !== "?").length;
+  console.log(`atajos ${donde}:`.padEnd(22), teclas.length ? `${probadas} probadas, ${muertas.length} muertas` : "sin ayuda");
   if (muertas.length) console.log(`OJO: en ${donde} la ayuda lista atajos que no hacen nada: ${muertas.join(", ")}`);
   return muertas;
 }
