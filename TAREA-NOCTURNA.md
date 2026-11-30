@@ -232,7 +232,11 @@ proxy)". Después se borra este párrafo, en el commit de cierre.
    verde. Si el push falla, no insistas más de cuatro veces y ponelo primero en
    el resumen.
 7. **Cerrar.** Tachá en `HOJA-DE-RUTA.md` lo hecho (el revisor de rumbo lo
-   muda los sábados a `HOJA-DE-RUTA-HECHO.md`), commit y push. Las
+   muda los sábados a `HOJA-DE-RUTA-HECHO.md`), commit y push. **Y antes de
+   tachar, grepeá la hoja por el nombre del ítem**: todo otro ítem que
+   diga "va con" él o que él lo resuelve se mide en esa misma versión
+   (`mirar`), y si no quedó resuelto se escribe en ese ítem (v1.11: el de
+   1366×657 se daba por hecho y seguía en 103; causa G). Las
    dudas no se guardan en la hoja (Juan, 20-nov).
 
 ## El resumen de la mañana

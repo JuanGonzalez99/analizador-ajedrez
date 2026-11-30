@@ -123,6 +123,17 @@ paso 0).
 
 ## Registro
 
+**v1.11, la barra bajo el tablero (revisor de UX; causas A y G).** Los
+atajos al pie del menú salían también desde la tuerca del inicio, donde no
+hacen nada: el mismo menú se abre desde dos tuercas y se miró desde una.
+Prevención en `mirar` (`atajosQueAndan`): toda ayuda `.atajos` a la vista,
+en cualquier menú, prueba cada tecla con el menú cerrado y avisa si no
+cambia nada; probada con el error de vuelta. Y el ítem de 1366×657 "va con
+este" se daba por resuelto sin medir (sigue en 103): paso en
+`TAREA-NOCTURNA.md` (al cerrar un ítem, todo ítem que diga "va con" él se
+mide ahí mismo). Atrapa toda promesa de la interfaz o de la hoja que no se
+coteja con lo que pasa.
+
 **v1.10, revisión de la C (revisor de UX; causas D y B).** El eslabón
 "Análisis" salió en minúsculas dentro del rótulo en mayúsculas del Mes (un
 `<button>` no hereda `text-transform` ni `letter-spacing`), y el título de
