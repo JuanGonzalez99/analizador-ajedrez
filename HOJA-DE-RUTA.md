@@ -8,7 +8,9 @@ tacha acá, en el mismo commit.
 
 **Estado (28-nov-2026).** La etapa 1 cerró con la v1.0 (22-nov) y la etapa 2
 el 25-nov. **La etapa en curso es "La compu, hecha para la compu"** (Juan,
-27-nov); después sigue Posiciones (etapa 4). Lo ya hecho, con todo su
+27-nov); después sigue Posiciones (etapa 4). Aparte, y fuera de la tarea
+nocturna, está "Velocidad del análisis" (1-dic), que se hace en una sesión
+en la compu de Juan. Lo ya hecho, con todo su
 detalle, vive en `HOJA-DE-RUTA-HECHO.md`: no se lee cada noche.
 
 ## Cómo entra lo nuevo (Juan, 20-nov-2026)
@@ -66,6 +68,64 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   dos a medias. **De los dos, como mucho uno sale de "Arreglos"**: el otro es
   de la etapa en curso (20-nov), para que los arreglos no vuelvan a frenar lo
   nuevo.
+
+---
+
+## Velocidad del análisis (Juan, 1-dic) · en una sesión en la compu de Juan, no de noche
+
+Juan pidió propuestas para que el análisis tarde menos y eligió estas. **Las
+hace una sesión que corre en su compu**, para medirlas en su navegador y no
+en el Chromium del contenedor, cuyos tiempos no son los suyos: **la tarea
+nocturna no las toma**. La regla para las cuatro: **ninguna puede cambiar una
+cifra**. Antes y después se corre la misma partida y la precisión, la mediana
+y los veredictos tienen que dar idénticos, que es el control de corrección del
+§4.2 del traspaso. Lo que sí cambia, el tiempo, se lee en el registro
+(`N posiciones a profundidad P en X ms`, `partida i: … en X ms`,
+`motor N arrancó en X ms`) y se anota en el traspaso con las cifras de antes y
+de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
+
+- [ ] **Que el celu no corte el análisis** (Juan: *"lo necesito ya"*; va
+      primero). Hoy, si la pantalla se apaga o se cambia de app en medio del
+      Mes, Android congela los Workers: parece lento y en realidad está parado.
+      Pedir la Wake Lock de pantalla (`navigator.wakeLock.request("screen")`)
+      cuando hay trabajo del motor en curso y soltarla al terminar o con
+      Parar. El lugar natural es `ocupado()` (`src/inicio.js`), que ya prende y apaga
+      `TRABAJANDO`. Dos detalles: el navegador la suelta solo
+      cuando la pestaña se esconde, así que hay que volver a pedirla en
+      `visibilitychange` si el análisis sigue; y donde no exista la API no
+      tiene que pasar nada. Se prueba en el celu: arrancar el Mes, dejarlo
+      quieto más tiempo que el apagado de pantalla y ver que siga avanzando.
+      Que `mono` vigile que no quede pedida sin trabajo en curso.
+- [ ] **Prender los motores al abrir la app.** Hoy `pool.asegurar`
+      (`src/motor.js`) crea los Workers recién con el primer análisis, y
+      cada uno carga el WASM de 7 MB en ese momento. Arrancarlos cuando la
+      app termina de cargar, con la cantidad y el Hash de la pantalla, sin
+      frenar nada de lo que se dibuja. Medir antes cuánto da
+      `motor N arrancó en X ms` en el celu: si son décimas, no vale la pena y
+      se tacha diciendo eso. Ojo con `variante.js` y `inicio.js`, que también
+      llaman a `pool.asegurar` y le pueden cambiar el MultiPV.
+- [ ] **Que el Mes no frene entre partida y partida.** Hoy `correrMes`
+      (`src/mes.js`) analiza las partidas de a una: `analizarPartida` termina
+      cuando termina su posición más lenta, y mientras tanto los demás
+      motores esperan sin hacer nada. Al final de cada partida se pierde
+      eso, y en un mes son decenas de veces. La idea: una sola cola de
+      posiciones para varias partidas (`repartir`, en
+      `src/analisis-evaluacion.js`, ya reparte a demanda), para que los
+      motores libres empiecen con la partida siguiente mientras termina la
+      anterior. Cada partida se sigue guardando en la caché y pintando
+      cuando están todas sus posiciones. Como cada posición arranca con la
+      memoria limpia (§4.1), el resultado no puede cambiar. Calculado a ojo,
+      entre un 5 y un 15% menos en el Mes: medirlo con un mes entero sin
+      caché, antes y después. Parar y el progreso ("Analizando 3 de 20")
+      tienen que seguir andando: correr `mono -- --n 3`.
+- [ ] **Que la partida se vea mientras se analiza** (a Juan le copa). Hoy
+      la vista Partida aparece cuando están todas las posiciones. Mostrar
+      las jugadas a medida que tienen sus dos evaluaciones (la de antes y la
+      de después) y, las demás, como pendientes. Es velocidad que se siente,
+      no que se mide. Va con revisor de UX (celu y PC) y de ajedrez: un
+      número que todavía no tiene todo lo que necesita, como la precisión o
+      las medianas, no se muestra hasta que lo tenga, o se marca que es
+      parcial.
 
 ---
 
@@ -359,6 +419,14 @@ tanto, baja las partidas nuevas de Juan y del amigo, las analiza con Stockfish
 y deja los resultados en el repo para que la app los lea. No toca el resto del
 stack; la app nativa queda como proyecto aparte.
 
+**Juan, 1-dic: "podríamos probar, pero no quiero depender de eso".** O sea:
+la acción adelanta trabajo y nada más. Si no corre, falla o se apaga, la app
+analiza sola como hoy, sin avisos ni pantallas distintas. Y tiene que correr
+**el mismo Stockfish 18 lite en WASM, en Node**, no uno nativo aunque sea más
+rápido: así las evaluaciones son las mismas y entran con la misma clave de
+caché (`MOTOR_VER`, `src/motor.js`). Uno nativo daría otras cifras y
+dejarían de compararse con lo ya analizado.
+
 - [ ] Probar que una acción de GitHub puede correr Stockfish y cuánto tarda
       una partida.
 - [ ] El formato de los resultados y que la app los lea en vez de analizar.
@@ -405,6 +473,16 @@ a Arreglos o a Relleno según lo que sea.
   tarjeta de la variante con el modo "en la tarjeta"; la línea corta del
   motor; resumen de la variante contra la partida; aviso de confianza
   cuando la variante se alarga.
+
+### Analizar en segundo plano (1-dic)
+
+- [ ] ⏸ espera a Juan (*"no estoy seguro"*) · **Analizar sin que se lo
+      pidan**: mientras está a la vista la lista del inicio, la app analiza
+      sola las últimas partidas que no estén en la caché, con uno o dos
+      motores, y cuando se toca una ya está lista. En la compu no tiene
+      contra; en el celu gasta batería, así que ahí iría apagado o solo con
+      el cargador puesto (la API de batería existe en Chrome y no en
+      Safari). Si se hace la acción de la etapa 7, esto importa menos.
 
 ### Ajustes en la compu (28-nov)
 

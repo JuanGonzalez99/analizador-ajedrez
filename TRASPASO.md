@@ -583,7 +583,9 @@ Cuesta el doble que MultiPV 1 (14,4 s contra 6,7 s). Se mantiene porque MultiPV
 1 no devuelve la segunda mejor jugada, y sin eso "la única jugada que sostiene
 la posición" es **imposible** de detectar.
 
-**Decisión abierta:** es defendible pasar a MultiPV 1 y perder esa mitad de
+**Decisión cerrada (Juan, 1-dic-2026): se queda en MultiPV 2.** Se le
+propuso pasar a MultiPV 1 por velocidad, perdiendo la mitad de los "Genial",
+y lo descartó. Antes estaba abierta: era defendible pasar a MultiPV 1 y perder esa mitad de
 "Genial". La única otra diferencia observada fue una jugada del rival cuya
 pérdida caía a 4 centipeones del umbral. Un modo híbrido —MultiPV 1 en general y
 MultiPV 2 solo donde puede haber Genial— se implementó y **no sirve**: como la
@@ -618,6 +620,22 @@ No volver a proponerlas sin datos nuevos:
 - **Saltear las aperturas:** ahorra un cuarto del trabajo pero esas jugadas
   dejarían de tener pérdida medida, y eso rompe la comparabilidad con las
   mediciones anteriores. Decisión del usuario: no hacerlo.
+- **MultiPV 1 en vez de 2** (Juan, 1-dic-2026): tardaría la mitad, pero se
+  pierde la mitad de los "Genial". Descartado (§4.3).
+- **Bajar la profundidad por defecto de 16 a 14** (Juan, 1-dic-2026):
+  calculado cerca del doble de rápido, pero cambia las cifras y el Mes no
+  mezcla profundidades. Descartado.
+- **Stockfish con varios hilos** (propuesto y no recomendado, 1-dic-2026):
+  necesita `SharedArrayBuffer`, que GitHub Pages no habilita sin un service
+  worker que agregue los encabezados COOP y COEP, y para analizar partidas
+  no suma: cuatro motores con una posición cada uno ya usan los núcleos mejor
+  que uno con cuatro hilos. Solo ayudaría a analizar una sola posición
+  (variante, Posiciones).
+
+Lo que sí se va a probar, sin cambiar ninguna cifra, está en
+`HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): la Wake Lock en el celu,
+prender los motores al abrir la app, una sola cola de posiciones para el Mes
+y ver la partida mientras se analiza.
 
 ---
 
