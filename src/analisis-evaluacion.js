@@ -1023,6 +1023,20 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
   return { filas, apertura };
 }
 
+/* LAS FILAS [a, b) SOLAS (v1.17, "que la partida se vea mientras se
+   analiza"): cada fila depende de su posición de antes y la de después, y de
+   la jugada anterior para la recaptura (`previa`), así que se pueden armar de
+   a tramos a medida que llegan las evaluaciones, sin rehacer las de antes.
+   Una prueba de unidad mira que los tramos pegados den lo mismo que
+   `derivarFilas` de una vez: es lo que garantiza que lo que se ve a medias
+   es lo mismo que queda. La apertura es la del tramo ("" si no tiene libro):
+   la de lo analizado hasta acá es la última que no vino vacía. */
+function derivarTramo(jugadas, fens, evs, libro, a, b, modo, tiempos, mateALaVista) {
+  return derivarFilas(jugadas.slice(a, b), fens.slice(a, b + 1), evs.slice(a, b + 1), libro, a,
+                      modo, tiempos ? tiempos.slice(a, b) : null, mateALaVista,
+                      a > 0 ? jugadas[a - 1] : null);
+}
+
 function mediana(xs) {
   if (!xs.length) return 0;
   const s = [...xs].sort((a, b) => a - b);

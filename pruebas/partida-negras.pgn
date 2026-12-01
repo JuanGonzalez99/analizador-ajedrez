@@ -1,0 +1,14 @@
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.12"]
+[White "JuanPrueba"]
+[Black "RivalNegras"]
+[Result "1-0"]
+[WhiteElo "612"]
+[BlackElo "598"]
+[TimeControl "600"]
+[SetUp "1"]
+[FEN "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"]
+[Termination "JuanPrueba won by resignation"]
+
+3... Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2 d5 9. exd5 Nxd5 10. Qb3 Nce7 11. O-O O-O 12. Rfe1 c6 13. Ne4 Qb6 14. Qxb6 axb6 15. Nc5 b5 16. Bxd5 Nxd5 17. Ne5 f6 18. Ned3 1-0

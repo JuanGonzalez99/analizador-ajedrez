@@ -932,6 +932,12 @@
   .tira .jg.inv { color: var(--inventada); }
   /* la que todavía está en la cola: se ve, pero no dice un veredicto que no tiene */
   .tira .jg.inv.pend { color: var(--tenue); }
+  /* y las de la partida que el análisis todavía no alcanzó (v1.17): lo mismo,
+     sin poder tocarlas */
+  .tira .jg.pend:not(.inv), .jugadas .jg.pend:not(.inv) { color: var(--tenue); opacity: .4; cursor: default; }
+  .tira .jg.pend:not(.inv) .sm { display: none; }
+  /* y su número, que si no queda más claro que la jugada */
+  .tira .np:has(+ .jg.pend:not(.inv)), .jugadas > div:has(> .jg.pend:not(.inv)):not(:has(> .jg[data-i])) > .np { opacity: .4; }
   /* la última de la variante —la recién probada— sale del desvanecido de 24
      del borde derecho: sin esto quedaba pegada a "›" (v0.182; en la compu
      desde la v0.171, con la misma medida). */
@@ -1170,13 +1176,13 @@
     body.enVista:has(#zonaRevision:not(.oculto)) .pie { margin-left: var(--resIzq, 0); }
     /* LAS PESTAÑAS: la elegida, subrayada con el acento (borde, no el anillo
        del foco, §1.7); la otra responde al mouse. Sin el Resumen todavía
-       (analizando) la pestaña queda apagada y se ve la planilla. */
+       (analizando) la pestaña queda deshabilitada y se ve la planilla. */
     .pestanas { display: flex; flex: none; margin-top: var(--e-3); border-bottom: 1px solid var(--linea); }
     .pestanas > button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
       padding: 6px 12px; min-height: 32px; border-radius: 0; color: var(--tenue);
       font: inherit; font-size: var(--t-secundario); font-weight: 600; cursor: pointer; }
     .pestanas > button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--acento); }
-    body:has(#zonaResumen.oculto) #tabResumen { opacity: .5; pointer-events: none; }
+    .pestanas > button:disabled { opacity: .4; cursor: default; }
     .lateral > .resAncho { display: none; }
     body:not(:has(#zonaResumen.oculto)) .lateral.verRes > .jugadas { display: none; }
     body:not(:has(#zonaResumen.oculto)) .lateral.verRes > .resAncho { display: block; flex: 1 1 auto;
@@ -1670,6 +1676,8 @@
        mouse. Por eso tampoco se tiñe el renglón: ese tono ya significa "acá". */
     .tira .jg:hover, .jugadas .jg:hover {
       box-shadow: inset 0 -2px 0 color-mix(in srgb, currentColor 45%, transparent); }
+    /* la que el análisis todavía no alcanzó no se toca, así que no responde (v1.17) */
+    .tira .jg.pend:not(.inv):hover, .jugadas .jg.pend:not(.inv):hover { box-shadow: none; }
     .alt:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
     .tocable:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
     .tira > button:hover { color: inherit; }
@@ -2032,7 +2040,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.16.1 · 1-12";
+  window.VERSION = "v1.17 · 1-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3818,6 +3826,20 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
     });
   }
   return { filas, apertura };
+}
+
+/* LAS FILAS [a, b) SOLAS (v1.17, "que la partida se vea mientras se
+   analiza"): cada fila depende de su posición de antes y la de después, y de
+   la jugada anterior para la recaptura (`previa`), así que se pueden armar de
+   a tramos a medida que llegan las evaluaciones, sin rehacer las de antes.
+   Una prueba de unidad mira que los tramos pegados den lo mismo que
+   `derivarFilas` de una vez: es lo que garantiza que lo que se ve a medias
+   es lo mismo que queda. La apertura es la del tramo ("" si no tiene libro):
+   la de lo analizado hasta acá es la última que no vino vacía. */
+function derivarTramo(jugadas, fens, evs, libro, a, b, modo, tiempos, mateALaVista) {
+  return derivarFilas(jugadas.slice(a, b), fens.slice(a, b + 1), evs.slice(a, b + 1), libro, a,
+                      modo, tiempos ? tiempos.slice(a, b) : null, mateALaVista,
+                      a > 0 ? jugadas[a - 1] : null);
 }
 
 function mediana(xs) {
@@ -5734,7 +5756,9 @@ function mostrarVista(v, opc) {
   const cargando = actual === "partida" && !HAY.partida;
   ver("zonaRevision", (HAY.partida || cargando) && actual === "partida");
   $("zonaRevision").classList.toggle("cargando", cargando);
-  ver("zonaResumen", HAY.partida && actual === "partida");
+  /* a medias no hay resumen (v1.17): la precisión y las medianas necesitan
+     la partida entera; en la compu la pestaña queda apagada */
+  ver("zonaResumen", HAY.partida && actual === "partida" && !(R && R.parcial));
   ver("zonaMes", actual === "mes");
   ver("zonaEstado", actual === "inicio" || OCUPADO);
   /* la tarjeta está apenas hay algo analizado del mes, aunque las
@@ -6222,11 +6246,15 @@ async function evaluarPosiciones(fens, prof, onProg, opc = {}) {
   const previas = retomar ? await cache.posLeer(claves) : new Map();
   const evs = await repartir(fens, motores, async (m, fen, i) => {
     if (CANCELAR) throw new Error("cancelado");
-    if (previas.has(claves[i])) return previas.get(claves[i]);
-    const t = performance.now();
-    const ev = await m.analizar(fen, prof, opc.limpiar);
-    tiempos.push(performance.now() - t);
-    if (retomar) cache.posGuardar(claves[i], ev);
+    let ev = previas.get(claves[i]);
+    if (!ev) {
+      const t = performance.now();
+      ev = await m.analizar(fen, prof, opc.limpiar);
+      tiempos.push(performance.now() - t);
+      if (retomar) cache.posGuardar(claves[i], ev);
+    }
+    /* cada posición apenas sale, para ver la partida a medias (v1.17) */
+    if (opc.alEvaluar) opc.alEvaluar(i, ev);
     return ev;
   }, onProg, opc);
   if (retomar) cache.posLimpiar(claves);
@@ -6357,7 +6385,33 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
     const d = derivarFilas(jugadas, fens, h.evs, libro, 0, $("modo").value, tiempos, MATE_VISTA());
     r = { filas: d.filas, apertura: d.apertura, evs: h.evs, revisadas: h.extra, profBase: prof };
   } else {
-    const evs = await evaluarPosiciones(fens, prof, (h, t) => prog(h, t, "análisis"), opc);
+    /* LA PARTIDA A MEDIAS (v1.17): con `opc.alParcial`, cada vez que una
+       jugada tiene sus dos evaluaciones (la de antes y la de después) se arman
+       las filas que se completaron, en orden, y se avisa. Es solo para
+       mirar: lo que se guarda y se devuelve sale de `derivarFilas` de una vez,
+       como siempre. El barrido y el híbrido no lo tienen: ahí las filas
+       cambian después de la primera pasada. */
+    let alEvaluar = null;
+    if (opc.alParcial) {
+      const evsP = new Array(fens.length), filasP = [];
+      let apP = "";
+      const avisar = () => opc.alParcial({ filas: filasP, apertura: apP, evs: evsP,
+                                           cab, jugadas, fens, cadencia, tiempos });
+      alEvaluar = (i, ev) => {
+        evsP[i] = ev;
+        const a = filasP.length;
+        let b = a;
+        while (b < jugadas.length && evsP[b] && evsP[b + 1]) b++;
+        if (b === a) return;
+        const d = derivarTramo(jugadas, fens, evsP, libro, a, b, MODO(), tiempos, MATE_VISTA());
+        filasP.push(...d.filas);
+        if (d.apertura) apP = d.apertura;
+        avisar();
+      };
+      avisar();
+    }
+    const evs = await evaluarPosiciones(fens, prof, (h, t) => prog(h, t, "análisis"),
+                                        alEvaluar ? Object.assign({}, opc, { alEvaluar }) : opc);
     const d = derivarFilas(jugadas, fens, evs, libro, 0, $("modo").value, tiempos, MATE_VISTA());
     r = { filas: d.filas, apertura: d.apertura, evs, revisadas: 0, profBase: prof };
   }
@@ -8503,22 +8557,65 @@ async function analizarElegida() {
   const tEntrar = setTimeout(() => {
     if ((VISTA === "inicio" || VISTA === "posicion") && OCUPADO) { fui = true; irAPantalla("partida"); }
   }, 300);
+  /* LA PARTIDA A MEDIAS (v1.17, "Velocidad del análisis"): apenas se sabe
+     que no sale de la caché, la Partida se arma con el tablero y todas las
+     jugadas pendientes ("…" en gris, como lo que espera al motor en una
+     variante), y cada jugada se prende cuando tiene sus dos evaluaciones. Se
+     navega, se lee la tarjeta y la curva crece de izquierda a derecha.
+     Lo que necesita la partida entera —el resumen, el cierre de la tira— no
+     está hasta el final. `RP` es esa partida a medias; si al terminar `R`
+     sigue siendo ella, se queda la jugada que estabas mirando. Si falla o se
+     para, vuelve la `R` de antes, como hasta la v1.16. */
+  const R_ANTES = R;
+  let RP = null, vivo = true, tPint = 0, tRep = null;
+  const repintar = () => {
+    tRep = null;
+    if (vivo && R === RP) { tPint = performance.now(); pintarParcial(); }
+  };
+  const alParcial = p => {
+    if (!vivo) return;
+    if (!RP) {
+      RP = { filas: p.filas, cab: p.cab, apertura: p.apertura, id: ELEGIDA_ID,
+             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos,
+             evs: p.evs, revs: [], parcial: true, total: p.jugadas.length, meta: ELEGIDA_META };
+      if (ELEGIDA_YO) RP.yo = ELEGIDA_YO;
+      R = RP;
+      IDX = -1;
+      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+      HAY.partida = true;
+      pintarRevision();
+      mostrarVista();
+      return;
+    }
+    RP.apertura = p.apertura;
+    /* a lo sumo un repintado cada 400 ms: en el celu pintar la tira entera
+       en cada posición se comería lo que gana */
+    if (!tRep) tRep = setTimeout(repintar, Math.max(0, 400 - (performance.now() - tPint)));
+  };
   try {
     const prof = +$("prof").value;
     estado("Levantando el motor\u2026");
-    R = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID, (hechas, total, fase) => {
+    const r = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID, (hechas, total, fase) => {
       estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
                                  : sinHtml(`${fase}: ${hechas} de ${total}`), true);
       progreso(hechas / total);
-    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules });
+    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules, alParcial });
+    vivo = false;
+    clearTimeout(tRep);
+    const aMedias = !!RP && R === RP;
+    R = r;
     /* `analizarPartida` no lo sabe ni tiene por qué: recibe un PGN suelto. El
        camino del mes lo pega igual pero por su cuenta (`r.meta = g`), y por eso
        el motivo salía ahí y no acá. */
     R.meta = ELEGIDA_META;
     if (ELEGIDA_YO) R.yo = ELEGIDA_YO;
     progreso(1);
-    IDX = -1;
-    GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+    /* venía a medias: la jugada que mirabas y el giro que elegiste se quedan */
+    if (aMedias) IDX = Math.min(IDX, R.filas.length - 1);
+    else {
+      IDX = -1;
+      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+    }
     pintarResumen(prof);
     pintarRevision();
     clearTimeout(tEntrar);
@@ -8531,6 +8628,9 @@ async function analizarElegida() {
     pintarFilas();
     refrescarCache();
   } catch (e) {
+    vivo = false;
+    clearTimeout(tRep);
+    if (RP && R === RP) { R = R_ANTES; HAY.partida = false; }
     estado(e.aviso ? e.message : "No se pudo: " + e.message);
     window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
   }
@@ -10806,7 +10906,9 @@ function filaDePosicion(k) {
 }
 function filaDeArranque() {
   const ev = (R.evs && R.evs[0]) || null;
-  const turno = R.filas.length ? R.filas[0].turno : "w";
+  /* sin filas todavía (la partida a medias, v1.17), del FEN: una partida
+     desde una posición puede arrancar con negras (revisor de ajedrez) */
+  const turno = R.filas.length ? R.filas[0].turno : turnoDeFila(fenDeLaJugada(0), 0);
   const otro = turno === "w" ? "b" : "w";
   return {
     inicio: true, turno, uci: null, rev: null, remate: null,
@@ -10874,9 +10976,40 @@ function acomodarLista(lista) {
   if (lista._ultima) lista.scrollTop = lista.scrollHeight;
   if (lista._inicio) lista.scrollTop = 0;
 }
+/* LA PARTIDA A MEDIAS (v1.17): las jugadas que todavía no tienen sus dos
+   evaluaciones, con lo justo para la tira y la planilla (número, turno y
+   jugada). El número y el turno salen del FEN, como en `derivarFilas`. */
+function pendientes() {
+  return R.jugadas.slice(R.filas.length).map((j, k) => {
+    const i = R.filas.length + k;
+    /* el tiempo ya está en el PGN, como en `derivarFilas`: sin él la
+       planilla decía "·", que es "no se midió" (revisor de ajedrez) */
+    return { pend: true, san: j.san, turno: turnoDeFila(R.fens[i], i), n: numeroDeFila(R.fens[i], i),
+             seg: (R.tiempos && R.tiempos[i] != null) ? R.tiempos[i] : null };
+  });
+}
+/* "sin reloj" es de la partida: a medias se pregunta a los tiempos del PGN,
+   que están desde el principio, y no a las filas, que todavía no llegaron.
+   Terminada, lo de siempre (las dos cuentas dan lo mismo). */
+const hayReloj = () => R.parcial ? (R.tiempos || []).slice(0, R.total).some(t => t != null)
+                                 : R.filas.some(x => x.seg != null);
+/* El repintado de cuando llegan jugadas: lo pide el análisis, no vos, así
+   que la tira y la planilla se quedan donde las dejaste. */
+function pintarParcial() {
+  const sc = $("tiraSc"), lista = $("jugadas");
+  const x = sc.scrollLeft, y = lista.scrollTop;
+  pintarRevision();
+  sc.scrollLeft = x;
+  lista.scrollTop = y;
+}
+
 function pintarRevision() {
   const enInicio = IDX < 0;
   const f = enInicio ? filaDeArranque() : R.filas[IDX];
+  /* a medias no hay resumen, y la pestaña no se elige ni con el teclado
+     (revisor de UX, v1.17: `pointer-events` solo le sacaba el mouse) */
+  $("tabResumen").disabled = !!R.parcial;
+  if (R.parcial && $("lateral").classList.contains("verRes")) verPestana(false);
   const c = enInicio ? null : presentar(f);
   /* EL SEÑALADO SE VA ACÁ, y por el mismo motivo que las marcas del usuario:
      una frase señala una casilla DE ESTA POSICIÓN, así que en cuanto el tablero
@@ -11068,7 +11201,7 @@ function pintarRevision() {
   /* "sin reloj" es de la partida, no de la jugada (v1.11.1): la primera de
      cada lado con el reloj intacto no se midió, y ahí va el "·" de
      `tiempoCorto`, el mismo de la planilla */
-  const sinReloj = !enInicio && !PRUEBA && !R.filas.some(x => x.seg != null);
+  const sinReloj = !enInicio && !PRUEBA && !hayReloj();
   /* y en el cuadrito, donde el "·" sería un glifo para descifrar (v0.131),
      se dice: "sin medir", tenue como "sin reloj" */
   const sinMedir = !enInicio && !PRUEBA && !sinReloj && f.seg == null;
@@ -11086,7 +11219,7 @@ function pintarRevision() {
      Pérdida y Caída por una leyenda y Juan la hizo volver: *"me parece una
      banda cambiar toda esa parte de la UI cuando es apertura"*. DISENO.md §3. */
   if (leyenda)
-    $("mLeyenda").textContent = R.filas.some(x => x.seg != null)
+    $("mLeyenda").textContent = hayReloj()
       ? "Pérdida, caída y lo que pensó, desde la primera jugada."
       : "Pérdida y caída, desde la primera jugada.";
   /* Cuando la jugada jugada YA era la mejor no hay nada distinto que mostrar.
@@ -11197,6 +11330,11 @@ function pintarRevision() {
   const lado = ladoDelUsuario(R);
   const celda = (x, i, sel) => {
     if (!x) return "";
+    /* todavía sin sus dos evaluaciones (v1.17): se ve, en gris, y no se
+       toca. Sin el "…" de la variante: al lado del número se lee como
+       notación ("5. … d4" parece de negras). El símbolo vacío guarda la
+       columna de la planilla. */
+    if (x.pend) return `<span class="jg pend"><span class="sm"></span><span class="sa">${x.san}</span></span>`;
     const mia = !lado || VER_AMBOS || x.turno === lado;
     const p = presentar(x);
     const col = mia ? `var(--c-${p.clave})` : "var(--tenue)";
@@ -11213,6 +11351,16 @@ function pintarRevision() {
      partida. La primera de la tira lo lleva igual aunque sea de las negras, o
      no se sabría en qué jugada arranca lo que se está viendo. */
   $("curva").innerHTML = dibujarCurva(R.filas, IDX, lado, VER_AMBOS);
+  /* a medias, la curva ocupa lo analizado y crece hacia la derecha: estirada
+     a todo el ancho, cada jugada nueva la achicaría entera (v1.17) */
+  const svgC = $("curva").firstElementChild;
+  if (svgC && R.parcial) {
+    const k = R.filas.length / R.total;
+    svgC.style.width = (k * 100).toFixed(2) + "%";
+    /* y las marcas, que se ubican contra la caja entera y no contra el
+       dibujo (revisor de ajedrez: 15. Qh5+ caía 47 px a la derecha) */
+    $("curva").querySelectorAll(".pt").forEach(pt => { pt.style.left = (parseFloat(pt.style.left) * k).toFixed(2) + "%"; });
+  }
   /* CON LA FORMA "abajo" LA TIRA CORTA donde se abrió la prueba y sigue con lo
      inventado, en violeta: una sola tira y un solo sistema de navegación. Lo
      jugado de verdad queda a la izquierda del corte y se llega scrolleando,
@@ -11230,13 +11378,16 @@ function pintarRevision() {
   const alPanel = window.matchMedia(CORTE_ANCHO).matches && !!formaJugadas().clase;
   const varEnLista = varAbajo && alPanel && formaJugadas().clase === "planilla";
   const varEnTira = varAbajo && !varEnLista;
-  const hasta = varEnTira ? PRUEBA.desde0 : R.filas.length;
+  /* a medias (v1.17), las que faltan van en gris y el cierre todavía no */
+  const conPend = R.parcial ? R.filas.concat(pendientes()) : R.filas;
+  const cierre = R.parcial ? "" : cierreDeLaTira(fin, R.filas);
+  const hasta = varEnTira ? PRUEBA.desde0 : conPend.length;
   const selTira = varAbajo && PRUEBA.ver > 0 ? -1 : IDX;
-  $("tiraSc").innerHTML = R.filas.slice(0, hasta).map((x, i) =>
+  $("tiraSc").innerHTML = conPend.slice(0, hasta).map((x, i) =>
     /* una partida desde una posición puede arrancar con negras: "23…" (v1.5) */
     (x.turno === "w" || i === 0 ? `<span class="np">${x.n}${x.turno === "w" ? "." : "\u2026"}</span>` : "") +
     celda(x, i, selTira)).join("") +
-    (varEnTira ? laVarianteEnLaTira() : varAbajo ? "" : cierreDeLaTira(fin, R.filas));
+    (varEnTira ? laVarianteEnLaTira() : varAbajo ? "" : cierre);
   $("tiraSc").querySelectorAll("span[data-i]").forEach(sp => {
     sp.onclick = () => irA(+sp.dataset.i);
     previaEn(sp, +sp.dataset.i);
@@ -11282,12 +11433,12 @@ function pintarRevision() {
     if (fj.clase === "planilla") {
       /* sin reloj en toda la partida, la planilla no tiene columnas de
          tiempo (v1.8: una columna de "·" rellena un hueco con nada) */
-      $("lateral").classList.toggle("sinReloj", !R.filas.some(x => x.seg != null));
+      $("lateral").classList.toggle("sinReloj", !hayReloj());
       /* se agrupa por número de jugada y NO de a dos por posición: si la
          partida arranca con negras —un PGN desde una posición— el par queda
          igual. Es la misma regla que tenía la lista de la v0.73. */
       const pares = new Map();
-      R.filas.forEach((x, i) => {
+      conPend.forEach((x, i) => {
         if (!pares.has(x.n)) pares.set(x.n, {});
         pares.get(x.n)[x.turno] = { x, i };
       });
@@ -11297,7 +11448,7 @@ function pintarRevision() {
           celda(par.w && par.w.x, par.w && par.w.i, selTira) + segundos(par.w && par.w.x) +
           celda(par.b && par.b.x, par.b && par.b.i, selTira) + segundos(par.b && par.b.x) +
           `</div>`;
-      }).join("") + (varEnLista ? "" : cierreDeLaTira(fin, R.filas));
+      }).join("") + (varEnLista ? "" : cierre);
       if (varEnLista) {
         const desde = lista.querySelector(`span[data-i="${PRUEBA.desde0}"]`);
         const html = laVarianteEnLaPlanilla();
@@ -11311,20 +11462,20 @@ function pintarRevision() {
       /* el número acompaña a la de las BLANCAS, igual que en la tira y que como
          se escribe una partida: repetirlo en las dos filas del par sería decir
          dos veces lo mismo. */
-      lista.innerHTML = R.filas.map((x, i) =>
+      lista.innerHTML = conPend.map((x, i) =>
         `<div class="${i === selTira ? "aca" : ""}">` +
         `<span class="np">${x.turno === "w" ? x.n + "." : i === 0 ? x.n + "\u2026" : ""}</span>` +
         celda(x, i, selTira) +
         `<span class="pe"${(!lado || VER_AMBOS || x.turno === lado) ? "" : ` style="opacity:.55"`}>` +
         `${typeof x.perdida === "number" ? x.perdida.toFixed(2) : ""}</span>` +
         segundos(x) +
-        `</div>`).join("") + cierreDeLaTira(fin, R.filas);
+        `</div>`).join("") + cierre;
     }
     lista.querySelectorAll("span[data-i]").forEach(sp => {
       sp.onclick = () => irA(+sp.dataset.i);
       previaEn(sp, +sp.dataset.i);
     });
-    lista._ultima = selTira === R.filas.length - 1;
+    lista._ultima = selTira === conPend.length - 1;
     lista._inicio = enInicio && !PRUEBA;
     acomodarLista(lista);
     if (!lista.dataset.mas) {
@@ -11522,9 +11673,10 @@ $("tablero").addEventListener("click", seguro("tablero", ev => {
    sin recorrer la tira de jugadas. */
 $("curva").addEventListener("click", seguro("curva", ev => {
   if (!R || !R.filas.length) return;
-  const r = $("curva").getBoundingClientRect();
+  /* el dibujo y no la caja: a medias es más angosto (v1.17) */
+  const r = ($("curva").firstElementChild || $("curva")).getBoundingClientRect();
   if (!r.width) return;
-  irA(jugadaEnLaCurva((ev.clientX - r.left) / r.width, R.filas.length));
+  irA(jugadaEnLaCurva(Math.min(1, (ev.clientX - r.left) / r.width), R.filas.length));
 }));
 
 /* LA RUEDA SOBRE EL TABLERO PASA JUGADAS (v0.82). Es el gesto estándar de

@@ -56,13 +56,13 @@
     body.enVista:has(#zonaRevision:not(.oculto)) .pie { margin-left: var(--resIzq, 0); }
     /* LAS PESTAÑAS: la elegida, subrayada con el acento (borde, no el anillo
        del foco, §1.7); la otra responde al mouse. Sin el Resumen todavía
-       (analizando) la pestaña queda apagada y se ve la planilla. */
+       (analizando) la pestaña queda deshabilitada y se ve la planilla. */
     .pestanas { display: flex; flex: none; margin-top: var(--e-3); border-bottom: 1px solid var(--linea); }
     .pestanas > button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
       padding: 6px 12px; min-height: 32px; border-radius: 0; color: var(--tenue);
       font: inherit; font-size: var(--t-secundario); font-weight: 600; cursor: pointer; }
     .pestanas > button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--acento); }
-    body:has(#zonaResumen.oculto) #tabResumen { opacity: .5; pointer-events: none; }
+    .pestanas > button:disabled { opacity: .4; cursor: default; }
     .lateral > .resAncho { display: none; }
     body:not(:has(#zonaResumen.oculto)) .lateral.verRes > .jugadas { display: none; }
     body:not(:has(#zonaResumen.oculto)) .lateral.verRes > .resAncho { display: block; flex: 1 1 auto;
@@ -556,6 +556,8 @@
        mouse. Por eso tampoco se tiñe el renglón: ese tono ya significa "acá". */
     .tira .jg:hover, .jugadas .jg:hover {
       box-shadow: inset 0 -2px 0 color-mix(in srgb, currentColor 45%, transparent); }
+    /* la que el análisis todavía no alcanzó no se toca, así que no responde (v1.17) */
+    .tira .jg.pend:not(.inv):hover, .jugadas .jg.pend:not(.inv):hover { box-shadow: none; }
     .alt:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
     .tocable:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
     .tira > button:hover { color: inherit; }

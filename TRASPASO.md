@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.16.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.17**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -345,6 +345,21 @@ en una línea dónde abren y cierran la Partida, el Mes y el inicio a 1000 y a
 la barra horizontal (108 contra 99 a 1280) y 11 más afuera con la vertical
 (88), que es la de fábrica; va a Relleno para que lo juzgue el revisor.
 
+**La partida a medias (1-dic-2026, prevención de la v1.17).** Lo último de
+`mirar` es `revisarAMedias()` (`pruebas/amedias.mjs`): levanta otra app con
+el motor de mentira demorado (400 ms por posición, y la de después de la
+primera jugada cuatro veces más, para leer la inicial sin ninguna fila),
+corta el análisis a medias a 1366 y compara cada pieza de seis jugadas ya
+analizadas —tarjeta, cuadritos, barra, celda de la tira y de la planilla
+con el tiempo, la x de cada marca de la curva— y la inicial con lo mismo al
+terminar, en `partida-reloj` y en `partida-negras` (desde un FEN, juegan
+negras; el falso arranca desde el FEN desde la v1.17). El renglón
+**"a medias"** tiene que dar `difiere` 0, `maxNoTocable` ≤ `minTocable` (el
+contraste efectivo de lo que no se toca contra lo que sí) y `apagados` [].
+`apagadosATeclado()` (tira.mjs: botones que se ven apagados y no toman el
+mouse, sin `disabled`) corre además en el inicio y en la Partida. Probado
+metiendo de vuelta cada error que vino a atajar.
+
 **Posiciones y el toque (26-nov-2026, prevención de la v1.1).** Al final de
 `mirar`, después del Mes de varias, se abre `#fen=<arranque de la partida>&color=w`,
 se juegan las blancas tocando el tablero y el falso contesta las negras: un
@@ -487,19 +502,19 @@ el orden en que se juntan:
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
 | `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el temporizador de 6 s, panel de diagnóstico |
 | `cuerpo.html` | el HTML de las tres pantallas, Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas y el pie; abre `<script type="module">` |
-| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas`, `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
+| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones`, aperturas, `analizarPartida` |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
-| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` |
+| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas, todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
-| `revision.js` | la revisión de una partida: `ubicarCurva`/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
+| `revision.js` | la revisión de una partida: `ubicarCurva`/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
@@ -648,7 +663,7 @@ No volver a proponerlas sin datos nuevos:
 Lo que sí se va a probar, sin cambiar ninguna cifra, está en
 `HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): que el celu no corte el
 análisis (v1.12 y v1.13), prender los motores al abrir la app (v1.14), una sola cola de
-posiciones para el Mes (v1.16) y ver la partida mientras se analiza.
+posiciones para el Mes (v1.16) y ver la partida mientras se analiza (v1.17).
 
 ---
 
@@ -5192,6 +5207,66 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.17, la partida se ve mientras se analiza** ("Velocidad del
+análisis", cuarto ítem; a Juan le copa). Antes, al tocar una partida sin
+analizar, la Partida era la cabecera sola ("Analizando N de M") hasta que
+estaban todas las posiciones. Ahora, apenas se sabe que no sale de la
+caché, aparece entera: el tablero en la posición inicial y todas las
+jugadas en la tira y en la planilla, las que faltan **en gris, sin símbolo y
+sin poder tocarlas** (`.jg.pend`). Sin el "…" de la variante: al lado del
+número se leía como notación ("5. … d4" parece de negras). Cada jugada se
+prende cuando tiene sus dos evaluaciones, la de antes y la de después. Se
+navega, la tarjeta y los cuadritos son los de siempre, y la curva ocupa lo
+analizado y crece hacia la derecha (estirada a todo el ancho, cada jugada
+nueva la achicaría entera). **Lo que necesita la partida entera no está
+hasta el final**: ni el resumen (precisión, medianas, recuentos; en la compu
+la pestaña Resumen queda apagada, con la regla que ya había para
+"analizando") ni el cierre de la tira ("1-0 · abandono · 18 jugadas"); el
+"sin reloj" se pregunta a los tiempos del PGN, que están desde el
+principio (`hayReloj`). Al terminar se queda la jugada que mirabas y el
+giro que elegiste; si se para o falla, vuelve la `R` de antes y el inicio,
+como hasta la v1.16.1. Y como `abrirPartida` ya mandaba a la Partida si la
+fila tocada es la abierta, volver al inicio a mitad y tocarla de nuevo
+lleva a la partida a medias, en vez de "Esperá que termine esta".
+**Cómo**: `evaluarPosiciones` avisa cada posición (`alEvaluar`);
+`analizarPartida`, con `alParcial` y solo en la rama de siempre (el barrido
+y el híbrido cambian las filas después de la primera pasada), arma de a
+tramos las filas que se completaron con `derivarTramo` (`derivarFilas`
+sobre el tramo, con la jugada anterior como `previa` para la recaptura) y
+avisa; `analizarElegida` pinta esa `R` a medias (`R.parcial`, `R.total`) a
+lo sumo cada 400 ms (`pintarParcial`, que deja la tira y la planilla donde
+estaban). Lo que se guarda y se devuelve sigue saliendo de `derivarFilas`
+de una vez. **Ninguna cifra cambia**: una prueba de unidad arma las cinco
+partidas de prueba de a tramos de todo largo, en los dos modos, y las
+compara con `derivarFilas` entera (sacándole la `previa`, falla); y en el
+Chrome de la compu de Juan, con Stockfish de verdad, la partida de prueba
+dio la misma huella SHA-256 de lo guardado y las mismas precisiones (70,0 y
+75,8) que con la v1.16.1, en el mismo tiempo (5,81 y 5,83 s). **Lo que
+cambia es cuándo se ve**: el tablero a los 0,3 s y la primera jugada a los
+0,7 s, contra los 5,8 s enteros de antes. Probado también ahí: pasar cinco
+jugadas a mitad y quedar en "3. Bc4" al terminar, Parar a mitad (vuelve al
+inicio) y retomar (16 de 37 posiciones ya estaban). `mono -- --n 6` limpio, `frases` sin ninguna frase distinta (ya con `partida-negras`),
+y las capturas del celu de la Partida terminada, iguales al byte (cambiaron
+solo las diez que muestran la versión). **Los revisores, antes del push**:
+el de ajedrez comparó a mano cada tarjeta a medias con la final (cero
+diferencias en las filas) y encontró tres cosas de la pantalla, arregladas:
+las marcas de la curva se ubicaban contra la caja entera y no contra el
+dibujo angostado (ahora su `left` se multiplica por lo analizado), la
+inicial decía "Juegan las blancas" en una partida que arranca con negras
+mientras no había filas (`filaDeArranque`, sin filas, saca el turno del
+FEN) y las pendientes de la planilla decían "·" en el tiempo, que ya está
+en el PGN (`pendientes()` lleva `seg`). El de UX: las pendientes se veían
+más claras que las jugadas del rival ya analizadas (a .55), así que lo que
+terminaba se apagaba; van a `opacity: .4`, la de un deshabilitado (§1.7),
+y su número también (si no, "9." quedaba más claro que la jugada). Y
+la pestaña Resumen se elegía con el teclado: ahora es `disabled` a medias
+(`.pestanas > button:disabled`, .4) y vuelve a Jugadas. Decidió que la curva
+con la caja vacía a la derecha y la pestaña apagada (en vez de escondida)
+están bien. La prevención es `amedias.mjs` (§2, "La partida a medias") y
+`APRENDIZAJES.md`. Dos cosas leves a Arreglos: "Analizando N de M" cuenta
+posiciones y no jugadas, y un posible fantasma de "Tres mejores" durante el
+análisis, sin verificar.
 
 **v1.16.1 [PC], la tabla con tarjeta y "Tu color"** (hecha como v1.15.1 y
 juntada con la v1.16, que llegó en el medio) (Juan, 1-dic, sobre

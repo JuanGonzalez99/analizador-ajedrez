@@ -118,7 +118,9 @@ function mostrarVista(v, opc) {
   const cargando = actual === "partida" && !HAY.partida;
   ver("zonaRevision", (HAY.partida || cargando) && actual === "partida");
   $("zonaRevision").classList.toggle("cargando", cargando);
-  ver("zonaResumen", HAY.partida && actual === "partida");
+  /* a medias no hay resumen (v1.17): la precisión y las medianas necesitan
+     la partida entera; en la compu la pestaña queda apagada */
+  ver("zonaResumen", HAY.partida && actual === "partida" && !(R && R.parcial));
   ver("zonaMes", actual === "mes");
   ver("zonaEstado", actual === "inicio" || OCUPADO);
   /* la tarjeta está apenas hay algo analizado del mes, aunque las
@@ -606,11 +608,15 @@ async function evaluarPosiciones(fens, prof, onProg, opc = {}) {
   const previas = retomar ? await cache.posLeer(claves) : new Map();
   const evs = await repartir(fens, motores, async (m, fen, i) => {
     if (CANCELAR) throw new Error("cancelado");
-    if (previas.has(claves[i])) return previas.get(claves[i]);
-    const t = performance.now();
-    const ev = await m.analizar(fen, prof, opc.limpiar);
-    tiempos.push(performance.now() - t);
-    if (retomar) cache.posGuardar(claves[i], ev);
+    let ev = previas.get(claves[i]);
+    if (!ev) {
+      const t = performance.now();
+      ev = await m.analizar(fen, prof, opc.limpiar);
+      tiempos.push(performance.now() - t);
+      if (retomar) cache.posGuardar(claves[i], ev);
+    }
+    /* cada posición apenas sale, para ver la partida a medias (v1.17) */
+    if (opc.alEvaluar) opc.alEvaluar(i, ev);
     return ev;
   }, onProg, opc);
   if (retomar) cache.posLimpiar(claves);
@@ -741,7 +747,33 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
     const d = derivarFilas(jugadas, fens, h.evs, libro, 0, $("modo").value, tiempos, MATE_VISTA());
     r = { filas: d.filas, apertura: d.apertura, evs: h.evs, revisadas: h.extra, profBase: prof };
   } else {
-    const evs = await evaluarPosiciones(fens, prof, (h, t) => prog(h, t, "análisis"), opc);
+    /* LA PARTIDA A MEDIAS (v1.17): con `opc.alParcial`, cada vez que una
+       jugada tiene sus dos evaluaciones (la de antes y la de después) se arman
+       las filas que se completaron, en orden, y se avisa. Es solo para
+       mirar: lo que se guarda y se devuelve sale de `derivarFilas` de una vez,
+       como siempre. El barrido y el híbrido no lo tienen: ahí las filas
+       cambian después de la primera pasada. */
+    let alEvaluar = null;
+    if (opc.alParcial) {
+      const evsP = new Array(fens.length), filasP = [];
+      let apP = "";
+      const avisar = () => opc.alParcial({ filas: filasP, apertura: apP, evs: evsP,
+                                           cab, jugadas, fens, cadencia, tiempos });
+      alEvaluar = (i, ev) => {
+        evsP[i] = ev;
+        const a = filasP.length;
+        let b = a;
+        while (b < jugadas.length && evsP[b] && evsP[b + 1]) b++;
+        if (b === a) return;
+        const d = derivarTramo(jugadas, fens, evsP, libro, a, b, MODO(), tiempos, MATE_VISTA());
+        filasP.push(...d.filas);
+        if (d.apertura) apP = d.apertura;
+        avisar();
+      };
+      avisar();
+    }
+    const evs = await evaluarPosiciones(fens, prof, (h, t) => prog(h, t, "análisis"),
+                                        alEvaluar ? Object.assign({}, opc, { alEvaluar }) : opc);
     const d = derivarFilas(jugadas, fens, evs, libro, 0, $("modo").value, tiempos, MATE_VISTA());
     r = { filas: d.filas, apertura: d.apertura, evs, revisadas: 0, profBase: prof };
   }

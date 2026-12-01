@@ -26,7 +26,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados } from "./tira.mjs";
+import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado } from "./tira.mjs";
+import { revisarAMedias } from "./amedias.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
    la partida de prueba y el motor de mentira viven en `falso.mjs`, y levantar
@@ -269,6 +270,9 @@ console.log("inicial:", JSON.stringify(await pg.evaluate(() => ({
   perdida: document.getElementById("mPerdida").textContent,
 }))));
 await foto("revision-inicio");
+{ const a = await apagadosATeclado(pg);
+  console.log("apagados al teclado, la Partida:", JSON.stringify(a), "(tiene que ser [])");
+  if (a.length) console.log("OJO: botones apagados al alcance del teclado en la Partida: " + a.join(", ")); }
 console.log("toque, partida:".padEnd(16), JSON.stringify(await toques()));
 console.log("títulos, partida:".padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
 await pg.click(await pasar("sig"));
@@ -1429,6 +1433,9 @@ console.log("eval de fábrica:", JSON.stringify(
 await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });
 await pg.waitForTimeout(300);
 await foto("inicio");
+{ const a = await apagadosATeclado(pg);
+  console.log("apagados al teclado, el inicio:", JSON.stringify(a), "(tiene que ser [])");
+  if (a.length) console.log("OJO: botones apagados al alcance del teclado en el inicio: " + a.join(", ")); }
 console.log("toque, inicio:".padEnd(16), JSON.stringify(await toques()));
 console.log("títulos, inicio:".padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
 const cab = () => pg.evaluate(() => {
@@ -2444,5 +2451,12 @@ for (const [w] of COMPU) {
   const tapan = Object.entries(aire).filter(([, a]) => a !== null && a < 8).map(([k, a]) => `${k} (${a})`);
   if (tapan.length) console.log("OJO: una hoja tapa o pega al tablero: " + tapan.join(", "));
 }
-console.log("listo: capturas/");
 await cerrar();
+/* la partida a medias contra la terminada (v1.17, `amedias.mjs`): con
+   reloj, y desde un FEN con negras */
+{
+  const { resumen, ojos } = await revisarAMedias();
+  console.log("a medias:", JSON.stringify(resumen), "(difiere 0, contraste maxNoTocable ≤ minTocable, apagados [])");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+console.log("listo: capturas/");

@@ -146,6 +146,17 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null } = {
    se abrió la app (ver `abrirApp`). Tiene que ser []. */
 export const anillosConMouse = pg => pg.evaluate(() => window.__anillos || []);
 
+/* LOS BOTONES APAGADOS AL ALCANCE DEL TECLADO (revisor de UX, v1.17; causa
+   A): un apagado hecho solo con CSS —opacidad y `pointer-events: none`—
+   deja afuera el mouse pero no el Tab y el Enter. Devuelve los botones a la
+   vista que se ven apagados (opacidad < 1, propia o heredada) y no tocan con
+   el mouse, sin `disabled` ni `aria-disabled`. Tiene que ser []. */
+export const apagadosATeclado = pg => pg.evaluate(() => [...document.querySelectorAll("button")].filter(b => {
+  if (!b.getClientRects().length || b.disabled || b.getAttribute("aria-disabled") === "true" || b.tabIndex < 0) return false;
+  let op = 1; for (let e = b; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+  return op < 1 && getComputedStyle(b).pointerEvents === "none";
+}).map(b => "#" + (b.id || b.className || b.tagName)));
+
 /* TODO TEXTO QUE NO ENTRA EN SU CAJA, en cualquier elemento visible: con
    "…" o cortado por un `overflow` que no deja ver el resto (revisor de UX,
    v1.8: la variante B de la Partida salió con su fila de datos rota y nadie

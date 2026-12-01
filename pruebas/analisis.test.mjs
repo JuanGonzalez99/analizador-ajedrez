@@ -2783,9 +2783,11 @@ test("la tira lleva la partida entera, no una ventana", () => {
      prueba fija es eso: o la partida entera, o hasta donde arrancó la prueba. */
   /* (desde la v0.171 corta solo si la variante va en la tira: en la compu
      va en la planilla y la tira lleva la partida entera) */
-  assert.ok(html.includes("const hasta = varEnTira ? PRUEBA.desde0 : R.filas.length;"),
+  assert.ok(html.includes("const hasta = varEnTira ? PRUEBA.desde0 : conPend.length;"),
     "o entera, o hasta donde se abrió la prueba");
-  assert.ok(html.includes("$(\"tiraSc\").innerHTML = R.filas.slice(0, hasta).map((x, i) =>"),
+  /* (desde la v1.17, a medias, con las pendientes después de las filas) */
+  assert.ok(html.includes("const conPend = R.parcial ? R.filas.concat(pendientes()) : R.filas;"));
+  assert.ok(html.includes("$(\"tiraSc\").innerHTML = conPend.slice(0, hasta).map((x, i) =>"),
     "se dibujan TODAS las filas hasta ahí");
   /* LA LISTA VERTICAL VOLVIÓ EN LA v0.80, pero no acá: vive en la columna de al
      lado, que SOLO existe de 1000 px para arriba. Lo que la v0.74 decidió —en
@@ -4081,7 +4083,7 @@ test("en la compu la variante va en la planilla y sale de la tira (v0.171)", () 
   /* una sola marca de "estás acá": con la variante en la planilla, la tira no
      la repite; y la planilla la pone debajo del renglón de donde sale */
   assert.ok(html.includes("const varEnLista = varAbajo && alPanel && formaJugadas().clase === \"planilla\";"));
-  assert.ok(html.includes("(varEnTira ? laVarianteEnLaTira() : varAbajo ? \"\" : cierreDeLaTira(fin, R.filas))"));
+  assert.ok(html.includes("(varEnTira ? laVarianteEnLaTira() : varAbajo ? \"\" : cierre)"));
   assert.ok(html.includes("lista.querySelector(`span[data-i=\"${PRUEBA.desde0}\"]`)"));
   assert.ok(/function laVarianteEnLaPlanilla\(\)[\s\S]{0,400}fenDeLaJugada\(p\.desde0\)/.test(html),
     "el número sale del FEN de arranque");
@@ -4133,6 +4135,47 @@ test("la precision rapida del inicio da lo mismo que derivarFilas", () => {
     assert.equal(de(rapidas), de(filas), "lado " + lado);
   }
   assert.equal(rapidas.filter(f => f.cat === "libro").length, 4);
+});
+
+test("la partida a medias, armada de a tramos, da lo mismo que de una vez (v1.17)", () => {
+  /* Mientras se analiza, la Partida se arma con `derivarTramo` a medida que
+     las jugadas tienen sus dos evaluaciones. Si un tramo diera distinto que
+     `derivarFilas` entera, la tarjeta diría una cosa a medias y otra al
+     terminar. Con las cinco partidas de prueba (reloj, mate, ahogado, desde
+     una posición), con libro y nombres, mates, segundas, la mejor jugada a
+     veces la jugada (Mejor, sacrificios, recapturas) y cortes de todo largo. */
+  let semilla = 7;
+  const azar = () => (semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (const nom of ["de-prueba", "reloj", "mate", "ahogado", "doble"]) {
+    const pgn = fs.readFileSync(new URL(`./partida-${nom}.pgn`, import.meta.url), "utf8");
+    const { jugadas, fens, tiempos } = A.prepararPartida(pgn);
+    const evs = fens.map((f, i) => {
+      const j = jugadas[i];
+      const uci = j ? j.from + j.to + (j.promotion || "") : null;
+      const mate = i % 11 === 5 ? (i % 2 ? 2 : -3) : null;
+      return { cp: mate ? null : Math.round(400 * Math.sin(i * 1.3)), mate,
+               mejor: uci && i % 3 === 0 ? uci : "a1a2",
+               segunda: i % 4 ? { cp: Math.round(300 * Math.cos(i)), mate: null } : null };
+    });
+    const libro = { pos: new Set(fens.slice(1, 6).map(A.claveLibro)),
+                    nombres: { [A.claveLibro(fens[2])]: "Una", [A.claveLibro(fens[4])]: "Otra" } };
+    for (const modo of ["critico", "amigable"]) {
+      const entera = A.derivarFilas(jugadas, fens, evs, libro, 0, modo, tiempos, 5);
+      for (let vuelta = 0; vuelta < 2; vuelta++) {
+        const filas = [];
+        let ap = "", a = 0;
+        while (a < jugadas.length) {
+          const b = Math.min(jugadas.length, a + 1 + Math.floor(azar() * (vuelta === 0 ? 1 : 9)));
+          const d = A.derivarTramo(jugadas, fens, evs, libro, a, b, modo, tiempos, 5);
+          filas.push(...d.filas);
+          if (d.apertura) ap = d.apertura;
+          a = b;
+        }
+        assert.equal(JSON.stringify(filas), JSON.stringify(entera.filas), `${nom}, ${modo}, vuelta ${vuelta}`);
+        assert.equal(ap, entera.apertura, `${nom}: la apertura`);
+      }
+    }
+  }
 });
 
 /* --- v0.177: dos frases y un veredicto (revisor de ajedrez) --- */

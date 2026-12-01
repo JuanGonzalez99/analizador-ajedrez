@@ -614,22 +614,65 @@ async function analizarElegida() {
   const tEntrar = setTimeout(() => {
     if ((VISTA === "inicio" || VISTA === "posicion") && OCUPADO) { fui = true; irAPantalla("partida"); }
   }, 300);
+  /* LA PARTIDA A MEDIAS (v1.17, "Velocidad del análisis"): apenas se sabe
+     que no sale de la caché, la Partida se arma con el tablero y todas las
+     jugadas pendientes ("…" en gris, como lo que espera al motor en una
+     variante), y cada jugada se prende cuando tiene sus dos evaluaciones. Se
+     navega, se lee la tarjeta y la curva crece de izquierda a derecha.
+     Lo que necesita la partida entera —el resumen, el cierre de la tira— no
+     está hasta el final. `RP` es esa partida a medias; si al terminar `R`
+     sigue siendo ella, se queda la jugada que estabas mirando. Si falla o se
+     para, vuelve la `R` de antes, como hasta la v1.16. */
+  const R_ANTES = R;
+  let RP = null, vivo = true, tPint = 0, tRep = null;
+  const repintar = () => {
+    tRep = null;
+    if (vivo && R === RP) { tPint = performance.now(); pintarParcial(); }
+  };
+  const alParcial = p => {
+    if (!vivo) return;
+    if (!RP) {
+      RP = { filas: p.filas, cab: p.cab, apertura: p.apertura, id: ELEGIDA_ID,
+             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos,
+             evs: p.evs, revs: [], parcial: true, total: p.jugadas.length, meta: ELEGIDA_META };
+      if (ELEGIDA_YO) RP.yo = ELEGIDA_YO;
+      R = RP;
+      IDX = -1;
+      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+      HAY.partida = true;
+      pintarRevision();
+      mostrarVista();
+      return;
+    }
+    RP.apertura = p.apertura;
+    /* a lo sumo un repintado cada 400 ms: en el celu pintar la tira entera
+       en cada posición se comería lo que gana */
+    if (!tRep) tRep = setTimeout(repintar, Math.max(0, 400 - (performance.now() - tPint)));
+  };
   try {
     const prof = +$("prof").value;
     estado("Levantando el motor\u2026");
-    R = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID, (hechas, total, fase) => {
+    const r = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID, (hechas, total, fase) => {
       estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
                                  : sinHtml(`${fase}: ${hechas} de ${total}`), true);
       progreso(hechas / total);
-    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules });
+    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules, alParcial });
+    vivo = false;
+    clearTimeout(tRep);
+    const aMedias = !!RP && R === RP;
+    R = r;
     /* `analizarPartida` no lo sabe ni tiene por qué: recibe un PGN suelto. El
        camino del mes lo pega igual pero por su cuenta (`r.meta = g`), y por eso
        el motivo salía ahí y no acá. */
     R.meta = ELEGIDA_META;
     if (ELEGIDA_YO) R.yo = ELEGIDA_YO;
     progreso(1);
-    IDX = -1;
-    GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+    /* venía a medias: la jugada que mirabas y el giro que elegiste se quedan */
+    if (aMedias) IDX = Math.min(IDX, R.filas.length - 1);
+    else {
+      IDX = -1;
+      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+    }
     pintarResumen(prof);
     pintarRevision();
     clearTimeout(tEntrar);
@@ -642,6 +685,9 @@ async function analizarElegida() {
     pintarFilas();
     refrescarCache();
   } catch (e) {
+    vivo = false;
+    clearTimeout(tRep);
+    if (RP && R === RP) { R = R_ANTES; HAY.partida = false; }
     estado(e.aviso ? e.message : "No se pudo: " + e.message);
     window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
   }

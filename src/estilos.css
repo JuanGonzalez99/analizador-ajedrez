@@ -926,6 +926,12 @@
   .tira .jg.inv { color: var(--inventada); }
   /* la que todavía está en la cola: se ve, pero no dice un veredicto que no tiene */
   .tira .jg.inv.pend { color: var(--tenue); }
+  /* y las de la partida que el análisis todavía no alcanzó (v1.17): lo mismo,
+     sin poder tocarlas */
+  .tira .jg.pend:not(.inv), .jugadas .jg.pend:not(.inv) { color: var(--tenue); opacity: .4; cursor: default; }
+  .tira .jg.pend:not(.inv) .sm { display: none; }
+  /* y su número, que si no queda más claro que la jugada */
+  .tira .np:has(+ .jg.pend:not(.inv)), .jugadas > div:has(> .jg.pend:not(.inv)):not(:has(> .jg[data-i])) > .np { opacity: .4; }
   /* la última de la variante —la recién probada— sale del desvanecido de 24
      del borde derecho: sin esto quedaba pegada a "›" (v0.182; en la compu
      desde la v0.171, con la misma medida). */

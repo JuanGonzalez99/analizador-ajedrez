@@ -9,8 +9,8 @@ tacha acá, en el mismo commit.
 **Estado (28-nov-2026).** La etapa 1 cerró con la v1.0 (22-nov) y la etapa 2
 el 25-nov. **La etapa en curso es "La compu, hecha para la compu"** (Juan,
 27-nov); después sigue Posiciones (etapa 4). Aparte, y fuera de la tarea
-nocturna, está "Velocidad del análisis" (1-dic), que se hace en una sesión
-en la compu de Juan. Lo ya hecho, con todo su
+nocturna, estuvo "Velocidad del análisis" (1-dic), hecha entera el mismo
+día en una sesión en la compu de Juan (v1.12 a v1.17). Lo ya hecho, con todo su
 detalle, vive en `HOJA-DE-RUTA-HECHO.md`: no se lee cada noche.
 
 ## Cómo entra lo nuevo (Juan, 20-nov-2026)
@@ -125,7 +125,8 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
       entre un 5 y un 15% menos en el Mes: medirlo con un mes entero sin
       caché, antes y después. Parar y el progreso ("Analizando 3 de 20")
       tienen que seguir andando: correr `mono -- --n 3`.
-- [ ] **Que la partida se vea mientras se analiza** (a Juan le copa). Hoy
+- [x] ~~**Que la partida se vea mientras se analiza**~~ (hecho en la v1.17:
+      el tablero a los 0,3 s en vez de a los 5,8 s, cifras idénticas) (a Juan le copa). Hoy
       la vista Partida aparece cuando están todas las posiciones. Mostrar
       las jugadas a medida que tienen sus dos evaluaciones (la de antes y la
       de después) y, las demás, como pendientes. Es velocidad que se siente,
@@ -248,6 +249,21 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       tarjeta y asoma cuadrado en las esquinas. `overflow: hidden` en la
       tarjeta de la lista o el radio en la última fila; y que `mirar`
       fotografíe y mida cada fila con foco y apretada (causa A).
+- [ ] **"Analizando 16 de 37" cuenta posiciones, no jugadas** (revisor de
+      ajedrez, v1.17; leve, ya estaba). Desde la v1.17 la planilla está al
+      lado con 36 jugadas y 15 prendidas, y el número no cierra a la vista.
+      Contar jugadas con sus dos evaluaciones, que es lo que se prende
+      (`analizarElegida`, `src/inicio.js`, con lo que avisa `alParcial`); el
+      Mes sigue contando partidas. Un texto de progreso cuenta en la unidad
+      que se ve.
+- [ ] **A verificar: "Tres mejores" deja renglones "Pensando…" durante el
+      análisis** (revisor de ajedrez, v1.17, leído en el código y no
+      probado: su script lo frenó el entorno). Con "Tres mejores" prendido
+      de una partida anterior, `pintarAlternativas` no pide nada mientras
+      `TRABAJANDO`, y al terminar `pintarRevision` corre antes de
+      `ocupado(false)`: el fantasma quedaría hasta navegar. Probarlo con
+      `amedias.mjs` y la opción prendida; si es así, pedir las tres mejores
+      al soltar el trabajo.
 
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 

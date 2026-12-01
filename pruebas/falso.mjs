@@ -36,7 +36,11 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099 } = {}) {
      imposible. Nunca afirmar de memoria una posición: verificarla acá. */
   if (!j.load_pgn(PGN)) { console.error("el PGN de prueba no es legal"); process.exit(1); }
   const jugadas = j.history({ verbose: true });
-  const c = new Chess();
+  /* desde el FEN si la partida lo trae (v1.17, partida-negras): con
+     `new Chess()` a secas las posiciones salían de la inicial y el motor de
+     mentira no conocía ninguna */
+  const fenPgn = (PGN.match(/\[FEN "([^"]*)"\]/) || [])[1];
+  const c = fenPgn ? new Chess(fenPgn) : new Chess();
   const fens = [c.fen()];
   for (const m of jugadas) { c.move(m.san); fens.push(c.fen()); }
 

@@ -144,6 +144,34 @@ paso 0).
 
 ## Registro
 
+**v1.17, la partida a medias decía cinco cosas que al terminar no decía
+(revisores de ajedrez y de UX, antes del push; causas A, B, C y F).** La
+prueba de unidad garantizaba que las filas a medias son las finales, y la
+medición en Chrome comparó las cifras al terminar: nadie comparó la
+PANTALLA a medias con la terminada (C). Así se colaron los puntos de la
+curva ubicados contra la caja entera y no contra el dibujo angostado (15.
+Qh5+ corrido 47 px), "Juegan las blancas" en una partida que arranca con
+negras mientras no había filas (`filaDeArranque` sacaba el turno de la
+primera fila, con "w" de respaldo; A, el estado sin filas no existía antes)
+y el "·" de "no se midió" en el tiempo de las pendientes, que ya está en el
+PGN (F). Y dos de UX: el gris de las pendientes se comparó con el de la
+variante y no con el que ya significaba otra cosa en la misma tira (el
+rival a .55), así que lo que terminaba de analizarse se apagaba (B); y la
+pestaña Resumen apagada solo con `pointer-events` se elegía con el teclado
+(A). Prevenciones, contra la causa: `pruebas/amedias.mjs`, que `mirar` corre
+al final, analiza con el motor de mentira demorado (la primera posición más
+lenta, para leer la inicial sin filas), corta a medias y compara cada pieza
+de cada jugada ya analizada —tarjeta, cuadritos, barra, celda de la tira y
+de la planilla con el tiempo, x de cada marca de la curva, la inicial—
+contra la misma jugada al terminar, con reloj y desde un FEN con negras
+(`partida-negras.pgn`, nueva; el motor de mentira ahora arranca desde el
+FEN); probado metiendo de vuelta cada uno de los tres errores. En la misma
+pasada mide el contraste efectivo: nada que no se toca más claro que algo
+que sí. Y `apagadosATeclado()` (tira.mjs), que `mirar` corre también en el
+inicio y en la Partida, avisa de todo botón que se ve apagado y no toca con
+el mouse sin `disabled` ni `aria-disabled`. La regla de fondo: lo que dibuja
+una posición sin fila saca turno y número del FEN, nunca de `R.filas[0]`.
+
 **v1.15, la final no se podía comparar con la variante (Juan, 1-dic;
 causas B y C).** "¿Por qué se ve tan distinta la tabla de la A de la que
 quedó?": la tira se dibujó con 32 partidas inventadas y la captura final
