@@ -514,6 +514,8 @@
   :is(#partidas, #mesLista) :is(.prec, .fecha) { font-size: var(--t-leyenda); color: var(--tenue); flex: none;
                                       font-variant-numeric: tabular-nums; }
   :is(#partidas, #mesLista) .fecha { margin-left: auto; padding-left: var(--e-2); }
+  /* [PC] lo que solo lleva la tabla de la compu (v1.15): en el celu no está */
+  :is(#partidas, #mesLista) :is(.lado, .elo, .cad, .ap), .cabTabla, .pasoMes { display: none; }
   /* la lista del Mes, la misma fila del inicio y sin su caja con scroll: al
      fondo de la página un scroll adentro de otro solo estorba (v0.128). Los 8
      de arriba: sin leyenda corta, la caja quedaba a 2 del título */
@@ -1543,6 +1545,88 @@
     :is(#partidas, #mesLista) .prec { grid-column: 3; text-align: left; }
     :is(#partidas, #mesLista) .fecha { grid-column: 4; text-align: right; margin-left: 0; padding-left: 0; }
   }
+
+  /* [PC] EL INICIO COMO TABLA (v1.15; la A del revisor entre tres, con sus
+     ajustes: B dejaba la columna del mes con ~480 vacíos abajo, C partía la
+     lista con un renglón por día). Después de buscar, arriba una franja de
+     un renglón —el mes como título con sus flechas y el recuento debajo; a la
+     derecha Analizar y Estadísticas, de 36— y abajo la tabla a todo el ancho,
+     sin tarjeta, con rayas, encabezado y la fila entera que se ilumina. La
+     apertura es la última columna y se lleva lo que sobra: el ancho se usa en
+     el nombre entero, no en huecos entre los datos (DISENO §1.12). Sin tope
+     hasta 1800. La pantalla de entrada (antes de buscar) queda como estaba. */
+  @media (min-width: 1000px) {
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) { max-width: none; padding-right: 24px; }
+    body.conBarra:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) { padding-left: 104px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) :is(.soloInicio, #zonaEstado) { max-width: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid { display: block; max-width: 1800px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid .iniIzq { display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+                          column-gap: var(--e-4); align-items: center; position: static; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > * { grid-column: 1 / -1; max-width: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > .cabInicio { grid-row: 1; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaPegar { grid-row: 2; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaMeses { grid-column: 1; grid-row: 3; margin: 0;
+                              display: grid; grid-template-columns: 32px auto 32px minmax(0, 1fr);
+                              column-gap: var(--e-1); align-items: center; justify-items: start; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado, #tarjetaMes) { align-self: start; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado) { grid-column: 2; grid-row: 3; margin: 0; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado { width: 260px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaAnalizar { justify-self: end; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #tarjetaMes { grid-column: 3; grid-row: 3; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+                   border: 1px solid var(--linea); border-radius: var(--r-chico); background: var(--superficie);
+                   color: var(--texto); font-size: 20px; line-height: 1; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes:disabled { opacity: .35; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses { width: auto; field-sizing: content; border: 0; background-color: transparent;
+                          font-size: var(--t-titulo); padding: 0 28px 0 8px; height: 36px; min-height: 36px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidasMarcador { grid-column: 1 / -1; margin: var(--e-1) 0 0; white-space: nowrap; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaAnalizar .botonMes { margin: 0; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #analizarMes { width: auto; height: 36px; padding: 0 var(--e-4); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes { display: inline-flex; width: auto; height: 36px; margin: 0; padding: 0 var(--e-3);
+                     border: 1px solid var(--linea); border-radius: var(--r-control); gap: var(--e-2); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes > span:first-child { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes b { font-size: var(--t-secundario); font-weight: 600; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes small { font-size: var(--t-leyenda); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes small:not(:empty)::before { content: "\00b7\00a0"; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes .flecha { font-size: 18px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaPartidas { margin-top: var(--e-6); }
+  }
+  /* LA TABLA, en el inicio y en "Partida por partida" del Mes (cuatro
+     columnas ahí: la cadencia ya está elegida arriba y la apertura no entra
+     en 640). Una grilla con subgrid: cada fila usa las columnas de la lista
+     entera, así el rival mide lo que el nombre más largo y nada queda suelto. */
+  @media (min-width: 1000px) {
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista, #mesLista.lista { display: grid; background: none; border: 0; border-radius: 0; margin-top: 0;
+                          column-gap: var(--e-4); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista { grid-template-columns: 10px fit-content(16em) max-content max-content max-content max-content minmax(0, 1fr); }
+    #mesLista.lista { grid-template-columns: 10px fit-content(16em) max-content max-content minmax(0, 1fr); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div, #mesLista > div { grid-column: 1 / -1; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > :is(div[data-i], .cabTabla), #mesLista > :is(div[data-i], .cabTabla) {
+      display: grid; grid-template-columns: subgrid; align-items: center; min-height: 40px; box-sizing: border-box;
+      padding: 0 var(--e-3); border-bottom: 1px solid var(--linea); column-gap: var(--e-4); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > *, #mesLista.lista > div > * { grid-column: auto; margin: 0; padding: 0; }
+    #mesLista :is(.cad, .ap), #mesLista .cabTabla > :nth-child(n+6) { display: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .lado, #mesLista .lado { display: block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box;
+                                     justify-self: end; }
+    :is(#partidas, #mesLista) .lado.w { background: var(--texto); }
+    :is(#partidas, #mesLista) .lado.b { background: var(--fondo); border: 1px solid var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .elo, #mesLista .elo { display: inline; margin-left: var(--e-2); color: var(--tenue);
+                                     font-size: var(--t-leyenda); font-variant-numeric: tabular-nums; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas :is(.cad, .ap) { display: block; color: var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] :is(.prec:not([data-n]), .fecha, .cad, .ap), #mesLista > div[data-i] :is(.prec:not([data-n]), .fecha) { font-size: var(--t-secundario); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    :is(#partidas, #mesLista) .prec { text-align: right; }
+    :is(#partidas, #mesLista) .fecha { text-align: left; }
+    :is(#partidas, #mesLista) > div .prec[data-n] { font-size: 0; }
+    :is(#partidas, #mesLista) > div .prec[data-n]::after { content: attr(data-n); font-size: var(--t-secundario); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla, #mesLista > div.cabTabla { display: grid; min-height: 32px; cursor: default;
+                      font-size: var(--t-leyenda); font-weight: 600; color: var(--tenue); }
+    /* en el Mes, el encabezado de sus vecinas: las tablas del Mes lo llevan
+       en el color del texto y en negrita */
+    #mesLista .cabTabla { font-size: var(--t-secundario); font-weight: 700; color: var(--texto); }
+    :is(#partidas, #mesLista) .cabTabla > .prec { font-size: inherit; color: inherit; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div:not([data-i]):not(.cabTabla) { padding: var(--e-3); }
+  }
   /* QUE ALGO PASE AL PASAR EL MOUSE (v0.82). Hasta acá el archivo no tenía NI
      UNA regla `:hover` —cero, contadas— y en una compu eso se siente muerto:
      nada avisa que se puede tocar. Reportado como "no responde nada".
@@ -1929,7 +2013,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.14.1 · 1-12";
+  window.VERSION = "v1.15 · 1-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2190,7 +2274,7 @@
   <textarea id="pgn" placeholder="Pegá acá el PGN"></textarea>
   <div class="fila" style="margin-top:8px"><button id="usarPgn">Usar este PGN</button></div>
 </div>
-<div id="zonaMeses" class="oculto soloInicio"><select id="meses" aria-label="Mes"></select>
+<div id="zonaMeses" class="oculto soloInicio"><button type="button" id="mesAnt" class="pasoMes" aria-label="Mes anterior" title="Mes anterior (←)">&lsaquo;</button><select id="meses" aria-label="Mes"></select><button type="button" id="mesSig" class="pasoMes" aria-label="Mes siguiente" title="Mes siguiente (→)">&rsaquo;</button>
   <p class="resumenInicio oculto" id="partidasMarcador"></p></div>
 
 <div id="zonaAnalizar" class="oculto soloInicio">
@@ -5548,6 +5632,9 @@ const SCROLL = { inicio: 0, mes: 0 };
    botón dice cuántas faltan. */
 const PREC = new Map();
 let ESCANEADO = false;
+/* [PC] la apertura de cada partida, por id, para la columna de la tabla de la
+   compu (v1.15): el nombre del libro hasta donde la partida lo siguió */
+const APERT = new Map();
 
 function mostrarVista(v, opc) {
   opc = opc || {};
@@ -7979,6 +8066,7 @@ let CARGA = 0;
 async function cargarMes(url) {
   const yo = ++CARGA;
   PREC.clear(); ESCANEADO = false;
+  pintarPasoMes();
   /* el botón del mes se va mientras carga (v0.178.3, lo encontró el mono):
      quedaba el del mes anterior, "faltan 12" sobre una lista que decía
      "Cargando…", y tocarlo analizaba las partidas del mes que ya no se ve */
@@ -8090,12 +8178,34 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const rival = lado === "w" ? n : lado === "b" ? b : `${b} vs ${n}`;
   const fin = lado ? (PALABRA_FIN[resultadoDeLado(lado, g.white.result ? g : null, cab)] || "")
     : g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "Tablas";
+  /* [PC] LO QUE SOLO VE LA TABLA DE LA COMPU (v1.15): el color con que jugó
+     el rival (un punto antes del nombre, como chess.com y lichess), su elo,
+     la cadencia y la apertura. En el celu van escondidos y la fila se ve
+     igual que desde la v0.120. "sin analizar" lleva `sinDato`: en la tabla
+     se lee como la raya de las tablas del Mes. */
+  const ladoRival = lado === "w" ? "b" : lado === "b" ? "w" : "";
+  const elo = lado === "w" ? g.black.rating : lado === "b" ? g.white.rating : "";
+  const cad = leerCadencia({ TimeControl: g.time_control || (cab && cab.TimeControl) ||
+    ((g.pgn || "").match(/\[TimeControl "([^"]*)"\]/) || [])[1] || "" });
+  const ap = APERT.get(idPartida(g)) || "";
+  const num = typeof prec === "number";
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
-    `<span class="rival">${sinHtml(rival || "?")}</span><span class="res">${fin}</span>` +
-    `<span class="prec"${typeof prec === "number" ? ' title="tu precisión"' : rara ? ' title="no se analiza todavía"' : ""}>` +
-    `${typeof prec === "number" ? "prec.\u00a0" + prec : prec}</span>` +
-    `<span class="fecha">${g.end_time ? fechaCorta(g.end_time) : ""}</span></div>`;
+    `<i class="lado${ladoRival ? " " + ladoRival : ""}"${ladoRival ? ` title="jugó con ${ladoRival === "w" ? "blancas" : "negras"}"` : ""}></i>` +
+    `<span class="rival">${sinHtml(rival || "?")}${elo ? `<span class="elo">${elo}</span>` : ""}</span><span class="res">${fin}</span>` +
+    /* data-n: lo que dice la celda en la tabla de la compu (el número solo,
+       o la raya de "sin analizar"); el texto del celu no se parte, porque
+       partirlo en dos piezas le corre el interletrado un píxel */
+    `<span class="prec"${num ? ` data-n="${prec}"` : prec === "sin analizar" ? ' data-n="\u2014"' : ""}` +
+    `${num ? ' title="tu precisión"' : rara ? ' title="no se analiza todavía"'
+      : prec === "sin analizar" ? ' title="sin analizar · se analiza al abrirla"' : ""}>` +
+    `${num ? "prec.\u00a0" + prec : prec}</span>` +
+    `<span class="fecha">${g.end_time ? fechaCorta(g.end_time) : ""}</span>` +
+    `<span class="cad">${cad ? cad.nombre : ""}</span><span class="ap" title="${sinHtml(ap)}">${sinHtml(ap)}</span></div>`;
 }
+/* [PC] el encabezado de la tabla: en el celu no se ve */
+const cabTabla = (conMas = true) => `<div class="cabTabla" aria-hidden="true"><span></span><span>Rival</span>` +
+  `<span>Resultado</span><span class="prec">Precisión</span><span>Fecha</span>` +
+  (conMas ? "<span>Cadencia</span><span>Apertura</span>" : "") + "</div>";
 
 /* LA FILA (v0.120): rival · cómo terminó · tu precisión o "sin analizar" ·
    fecha. Sin color en el resultado: el color de la app es de las jugadas. La
@@ -8112,10 +8222,60 @@ function pintarFilas() {
       : typeof p === "number" ? Math.round(p) : p);
     return filaDePartida(g, i, prec, id === vista, null, !!rara);
   }).join("");
+  $("partidas").insertAdjacentHTML("afterbegin", cabTabla());
+  buscarAperturas();
   $("partidas").querySelectorAll("div[data-i]").forEach(d => {
     d.onclick = seguro("abrir la partida", () => abrirPartida(PARTIDAS[+d.dataset.i]));
   });
 }
+
+/* [PC] LA APERTURA DE LA TABLA (v1.15). Sale del libro recorriendo las
+   jugadas, sin motor, así que vale también para las sin analizar. Solo en la
+   compu, que es donde se ve la columna, y de a una partida por vuelta para no
+   trabar nada mientras se dibuja: el nombre llega a su celda, que es la
+   última y la elástica, y no corre nada. */
+let APERT_CORRE = false;
+async function buscarAperturas() {
+  if (APERT_CORRE || !AJ_COMPU()) return;
+  APERT_CORRE = true;
+  try {
+    const libro = await cargarLibro();
+    for (;;) {
+      const i = PARTIDAS.findIndex(g => !APERT.has(idPartida(g)));
+      if (i < 0) break;
+      const g = PARTIDAS[i], id = idPartida(g);
+      let nombre = "";
+      try {
+        const { fens } = prepararPartida(g.pgn, g.rules);
+        for (let k = 1; k < fens.length; k++) {
+          const c = claveLibro(fens[k]);
+          /* como `derivarFilas`, sin cortar al salir: una transposición vuelve */
+          if (libro.pos.has(c) && libro.nombres[c]) nombre = libro.nombres[c];
+        }
+      } catch (e) { /* una variante o un PGN que no se lee: sin apertura */ }
+      APERT.set(id, aperturaEs(nombre).largo);
+      document.querySelectorAll(`#partidas div[data-i="${i}"] .ap`).forEach(c => { c.textContent = c.title = APERT.get(id); });
+      await new Promise(ok => setTimeout(ok, 0));
+    }
+  } finally { APERT_CORRE = false; }
+}
+if (typeof window !== "undefined") window.matchMedia("(min-width: 1000px)").addEventListener("change", () => buscarAperturas());
+
+/* [PC] EL MES SE PASA CON FLECHAS (v1.15, revisor): "‹ Octubre 2026 ›", y el
+   título abre la lista. Las opciones van de la más nueva a la más vieja. */
+function pasarMes(dir) {
+  const s = $("meses"), j = s.selectedIndex - dir;
+  if (s.disabled || j < 0 || j >= s.options.length) return;
+  s.selectedIndex = j;
+  s.dispatchEvent(new Event("change"));
+}
+function pintarPasoMes() {
+  const s = $("meses");
+  $("mesAnt").disabled = s.disabled || s.selectedIndex >= s.options.length - 1;
+  $("mesSig").disabled = s.disabled || s.selectedIndex <= 0;
+}
+$("mesAnt").onclick = () => pasarMes(-1);
+$("mesSig").onclick = () => pasarMes(1);
 
 /* TOCAR LA FILA ENTRA (v0.120), como en chess.com: si es la que acabás de
    ver, la abre; si no, la analiza (la caché la devuelve al toque si ya
@@ -8168,6 +8328,7 @@ function ocupado(si) {
      `cargarMes`, que deja `MES` en null, y el Mes se rompía ("No se pudo:
      Cannot read properties of null"). */
   $("meses").disabled = si;
+  pintarPasoMes();
   pintarBotonMes();
   mostrarVista();
   if (si) CANCELAR = false;
@@ -9811,6 +9972,7 @@ function pintarLista(cad) {
                          : typeof p === "number" ? Math.round(p) : p,
                          false, r.cab);
   }).join("");
+  if ($("mesLista").innerHTML) $("mesLista").insertAdjacentHTML("afterbegin", cabTabla(false));
   {
     const rs = MES.resultados.filter(delRitmo);
     const ps = rs.filter(r => !esAsistida(r)).map(precisionDe).filter(p => typeof p === "number").map(Math.round);
@@ -11541,6 +11703,19 @@ document.addEventListener("keydown", seguro("teclas", ev => {
      Enter o Espacio la abren, igual que el clic. */
   if ((tecla === "Enter" || tecla === " ") && ev.target.matches && ev.target.matches(".lista > div[data-i]")) {
     ev.preventDefault(); ev.target.click(); return;
+  }
+  /* [PC] ↑ ↓ RECORREN LAS FILAS DE LA TABLA (v1.15, revisor) con el foco en
+     una, y ← → pasan de mes en el inicio, como las flechas del título */
+  if ((tecla === "ArrowUp" || tecla === "ArrowDown") && !ev.ctrlKey && !ev.altKey && !ev.metaKey &&
+      ev.target.matches && ev.target.matches(".lista > div[data-i]")) {
+    const otra = tecla === "ArrowDown" ? ev.target.nextElementSibling : ev.target.previousElementSibling;
+    if (otra && otra.matches("div[data-i]")) { ev.preventDefault(); otra.focus(); }
+    return;
+  }
+  if ((tecla === "ArrowLeft" || tecla === "ArrowRight") && !ev.ctrlKey && !ev.altKey && !ev.metaKey &&
+      VISTA === "inicio" && AJ_COMPU() && !ev.target.matches("input, select, textarea") &&
+      !$("zonaMeses").classList.contains("oculto")) {
+    ev.preventDefault(); pasarMes(tecla === "ArrowRight" ? 1 : -1); return;
   }
   /* LA LISTA DE JUGADAS SE RECORRE CON ↑ ↓, INICIO Y FIN (v0.153, [PC]) cuando
      tiene el foco: es una lista vertical y ←/→ ya pasan desde cualquier lado.

@@ -298,7 +298,7 @@ Cuenta estimada: 4 a 6 noches.
       final, girar), cada uno con su atajo en el título al pasar el mouse, y
       una tecla `?` que muestra todos los atajos (←/→, Inicio/Fin, n, Esc ya
       andan y no lo dice nada: hay 4 `title` en todo el HTML).
-- [ ] **El inicio como tabla**: la lista de partidas con columnas
+- [x] ~~**El inicio como tabla**~~ (hecho en la v1.15: la A del revisor entre tres, con el mes con flechas de la C; también "Partida por partida" del Mes): la lista de partidas con columnas
       (rival y elo, color, resultado, precisión, apertura, cadencia, fecha),
       encabezados y la fila entera iluminada al pasar el mouse; el mes, el
       botón de analizar y Estadísticas en una franja arriba, a todo el ancho.
@@ -826,3 +826,14 @@ Pendientes que estaban anotados solo en el traspaso.
       UX, v1.11): la columna de las negras termina en ~1428 y el panel
       sigue hasta 1727; es el ancho sobrante entre datos de §1.12. ¿Qué
       ancho le toca a la planilla y qué hace el panel con el resto?
+- [ ] **Las partidas donde no jugás, en la tabla** (revisor de UX, v1.15):
+      la fila "X vs Y" dice "1-0" en Resultado, un glifo al lado de
+      "Ganada", y no lleva punto de color; y el recuento la cuenta como
+      "sin resultado conocido" aunque el resultado está a la vista (el texto
+      contradice la fila). ¿Cómo se muestra una partida ajena en una tabla
+      pensada desde tu lado? Puede venir de antes y del celu: mirarlo ahí.
+- [ ] **[PC] Dónde viven en la compu lo global y la cuenta** (revisor de UX,
+      v1.15): en el inicio, "usuario · cambiar" y la tuerca se llevan un
+      renglón de 52 para algo que se toca una vez. Si la tuerca es de toda
+      la app, quizás va en el riel, y la franja de cada pantalla queda solo
+      para esa pantalla.

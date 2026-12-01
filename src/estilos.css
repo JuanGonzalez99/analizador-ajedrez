@@ -508,6 +508,8 @@
   :is(#partidas, #mesLista) :is(.prec, .fecha) { font-size: var(--t-leyenda); color: var(--tenue); flex: none;
                                       font-variant-numeric: tabular-nums; }
   :is(#partidas, #mesLista) .fecha { margin-left: auto; padding-left: var(--e-2); }
+  /* [PC] lo que solo lleva la tabla de la compu (v1.15): en el celu no está */
+  :is(#partidas, #mesLista) :is(.lado, .elo, .cad, .ap), .cabTabla, .pasoMes { display: none; }
   /* la lista del Mes, la misma fila del inicio y sin su caja con scroll: al
      fondo de la página un scroll adentro de otro solo estorba (v0.128). Los 8
      de arriba: sin leyenda corta, la caja quedaba a 2 del título */

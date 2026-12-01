@@ -229,6 +229,7 @@ let CARGA = 0;
 async function cargarMes(url) {
   const yo = ++CARGA;
   PREC.clear(); ESCANEADO = false;
+  pintarPasoMes();
   /* el botón del mes se va mientras carga (v0.178.3, lo encontró el mono):
      quedaba el del mes anterior, "faltan 12" sobre una lista que decía
      "Cargando…", y tocarlo analizaba las partidas del mes que ya no se ve */
@@ -340,12 +341,34 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const rival = lado === "w" ? n : lado === "b" ? b : `${b} vs ${n}`;
   const fin = lado ? (PALABRA_FIN[resultadoDeLado(lado, g.white.result ? g : null, cab)] || "")
     : g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "Tablas";
+  /* [PC] LO QUE SOLO VE LA TABLA DE LA COMPU (v1.15): el color con que jugó
+     el rival (un punto antes del nombre, como chess.com y lichess), su elo,
+     la cadencia y la apertura. En el celu van escondidos y la fila se ve
+     igual que desde la v0.120. "sin analizar" lleva `sinDato`: en la tabla
+     se lee como la raya de las tablas del Mes. */
+  const ladoRival = lado === "w" ? "b" : lado === "b" ? "w" : "";
+  const elo = lado === "w" ? g.black.rating : lado === "b" ? g.white.rating : "";
+  const cad = leerCadencia({ TimeControl: g.time_control || (cab && cab.TimeControl) ||
+    ((g.pgn || "").match(/\[TimeControl "([^"]*)"\]/) || [])[1] || "" });
+  const ap = APERT.get(idPartida(g)) || "";
+  const num = typeof prec === "number";
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
-    `<span class="rival">${sinHtml(rival || "?")}</span><span class="res">${fin}</span>` +
-    `<span class="prec"${typeof prec === "number" ? ' title="tu precisión"' : rara ? ' title="no se analiza todavía"' : ""}>` +
-    `${typeof prec === "number" ? "prec.\u00a0" + prec : prec}</span>` +
-    `<span class="fecha">${g.end_time ? fechaCorta(g.end_time) : ""}</span></div>`;
+    `<i class="lado${ladoRival ? " " + ladoRival : ""}"${ladoRival ? ` title="jugó con ${ladoRival === "w" ? "blancas" : "negras"}"` : ""}></i>` +
+    `<span class="rival">${sinHtml(rival || "?")}${elo ? `<span class="elo">${elo}</span>` : ""}</span><span class="res">${fin}</span>` +
+    /* data-n: lo que dice la celda en la tabla de la compu (el número solo,
+       o la raya de "sin analizar"); el texto del celu no se parte, porque
+       partirlo en dos piezas le corre el interletrado un píxel */
+    `<span class="prec"${num ? ` data-n="${prec}"` : prec === "sin analizar" ? ' data-n="\u2014"' : ""}` +
+    `${num ? ' title="tu precisión"' : rara ? ' title="no se analiza todavía"'
+      : prec === "sin analizar" ? ' title="sin analizar · se analiza al abrirla"' : ""}>` +
+    `${num ? "prec.\u00a0" + prec : prec}</span>` +
+    `<span class="fecha">${g.end_time ? fechaCorta(g.end_time) : ""}</span>` +
+    `<span class="cad">${cad ? cad.nombre : ""}</span><span class="ap" title="${sinHtml(ap)}">${sinHtml(ap)}</span></div>`;
 }
+/* [PC] el encabezado de la tabla: en el celu no se ve */
+const cabTabla = (conMas = true) => `<div class="cabTabla" aria-hidden="true"><span></span><span>Rival</span>` +
+  `<span>Resultado</span><span class="prec">Precisión</span><span>Fecha</span>` +
+  (conMas ? "<span>Cadencia</span><span>Apertura</span>" : "") + "</div>";
 
 /* LA FILA (v0.120): rival · cómo terminó · tu precisión o "sin analizar" ·
    fecha. Sin color en el resultado: el color de la app es de las jugadas. La
@@ -362,10 +385,60 @@ function pintarFilas() {
       : typeof p === "number" ? Math.round(p) : p);
     return filaDePartida(g, i, prec, id === vista, null, !!rara);
   }).join("");
+  $("partidas").insertAdjacentHTML("afterbegin", cabTabla());
+  buscarAperturas();
   $("partidas").querySelectorAll("div[data-i]").forEach(d => {
     d.onclick = seguro("abrir la partida", () => abrirPartida(PARTIDAS[+d.dataset.i]));
   });
 }
+
+/* [PC] LA APERTURA DE LA TABLA (v1.15). Sale del libro recorriendo las
+   jugadas, sin motor, así que vale también para las sin analizar. Solo en la
+   compu, que es donde se ve la columna, y de a una partida por vuelta para no
+   trabar nada mientras se dibuja: el nombre llega a su celda, que es la
+   última y la elástica, y no corre nada. */
+let APERT_CORRE = false;
+async function buscarAperturas() {
+  if (APERT_CORRE || !AJ_COMPU()) return;
+  APERT_CORRE = true;
+  try {
+    const libro = await cargarLibro();
+    for (;;) {
+      const i = PARTIDAS.findIndex(g => !APERT.has(idPartida(g)));
+      if (i < 0) break;
+      const g = PARTIDAS[i], id = idPartida(g);
+      let nombre = "";
+      try {
+        const { fens } = prepararPartida(g.pgn, g.rules);
+        for (let k = 1; k < fens.length; k++) {
+          const c = claveLibro(fens[k]);
+          /* como `derivarFilas`, sin cortar al salir: una transposición vuelve */
+          if (libro.pos.has(c) && libro.nombres[c]) nombre = libro.nombres[c];
+        }
+      } catch (e) { /* una variante o un PGN que no se lee: sin apertura */ }
+      APERT.set(id, aperturaEs(nombre).largo);
+      document.querySelectorAll(`#partidas div[data-i="${i}"] .ap`).forEach(c => { c.textContent = c.title = APERT.get(id); });
+      await new Promise(ok => setTimeout(ok, 0));
+    }
+  } finally { APERT_CORRE = false; }
+}
+if (typeof window !== "undefined") window.matchMedia("(min-width: 1000px)").addEventListener("change", () => buscarAperturas());
+
+/* [PC] EL MES SE PASA CON FLECHAS (v1.15, revisor): "‹ Octubre 2026 ›", y el
+   título abre la lista. Las opciones van de la más nueva a la más vieja. */
+function pasarMes(dir) {
+  const s = $("meses"), j = s.selectedIndex - dir;
+  if (s.disabled || j < 0 || j >= s.options.length) return;
+  s.selectedIndex = j;
+  s.dispatchEvent(new Event("change"));
+}
+function pintarPasoMes() {
+  const s = $("meses");
+  $("mesAnt").disabled = s.disabled || s.selectedIndex >= s.options.length - 1;
+  $("mesSig").disabled = s.disabled || s.selectedIndex <= 0;
+}
+$("mesAnt").onclick = () => pasarMes(-1);
+$("mesSig").onclick = () => pasarMes(1);
 
 /* TOCAR LA FILA ENTRA (v0.120), como en chess.com: si es la que acabás de
    ver, la abre; si no, la analiza (la caché la devuelve al toque si ya
@@ -418,6 +491,7 @@ function ocupado(si) {
      `cargarMes`, que deja `MES` en null, y el Mes se rompía ("No se pudo:
      Cannot read properties of null"). */
   $("meses").disabled = si;
+  pintarPasoMes();
   pintarBotonMes();
   mostrarVista();
   if (si) CANCELAR = false;

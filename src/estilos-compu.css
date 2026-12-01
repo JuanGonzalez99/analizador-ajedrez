@@ -431,6 +431,88 @@
     :is(#partidas, #mesLista) .prec { grid-column: 3; text-align: left; }
     :is(#partidas, #mesLista) .fecha { grid-column: 4; text-align: right; margin-left: 0; padding-left: 0; }
   }
+
+  /* [PC] EL INICIO COMO TABLA (v1.15; la A del revisor entre tres, con sus
+     ajustes: B dejaba la columna del mes con ~480 vacíos abajo, C partía la
+     lista con un renglón por día). Después de buscar, arriba una franja de
+     un renglón —el mes como título con sus flechas y el recuento debajo; a la
+     derecha Analizar y Estadísticas, de 36— y abajo la tabla a todo el ancho,
+     sin tarjeta, con rayas, encabezado y la fila entera que se ilumina. La
+     apertura es la última columna y se lleva lo que sobra: el ancho se usa en
+     el nombre entero, no en huecos entre los datos (DISENO §1.12). Sin tope
+     hasta 1800. La pantalla de entrada (antes de buscar) queda como estaba. */
+  @media (min-width: 1000px) {
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) { max-width: none; padding-right: 24px; }
+    body.conBarra:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) { padding-left: 104px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) :is(.soloInicio, #zonaEstado) { max-width: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid { display: block; max-width: 1800px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid .iniIzq { display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+                          column-gap: var(--e-4); align-items: center; position: static; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > * { grid-column: 1 / -1; max-width: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > .cabInicio { grid-row: 1; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaPegar { grid-row: 2; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaMeses { grid-column: 1; grid-row: 3; margin: 0;
+                              display: grid; grid-template-columns: 32px auto 32px minmax(0, 1fr);
+                              column-gap: var(--e-1); align-items: center; justify-items: start; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado, #tarjetaMes) { align-self: start; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado) { grid-column: 2; grid-row: 3; margin: 0; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado { width: 260px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaAnalizar { justify-self: end; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #tarjetaMes { grid-column: 3; grid-row: 3; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+                   border: 1px solid var(--linea); border-radius: var(--r-chico); background: var(--superficie);
+                   color: var(--texto); font-size: 20px; line-height: 1; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes:disabled { opacity: .35; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses { width: auto; field-sizing: content; border: 0; background-color: transparent;
+                          font-size: var(--t-titulo); padding: 0 28px 0 8px; height: 36px; min-height: 36px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidasMarcador { grid-column: 1 / -1; margin: var(--e-1) 0 0; white-space: nowrap; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaAnalizar .botonMes { margin: 0; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #analizarMes { width: auto; height: 36px; padding: 0 var(--e-4); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes { display: inline-flex; width: auto; height: 36px; margin: 0; padding: 0 var(--e-3);
+                     border: 1px solid var(--linea); border-radius: var(--r-control); gap: var(--e-2); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes > span:first-child { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes b { font-size: var(--t-secundario); font-weight: 600; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes small { font-size: var(--t-leyenda); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes small:not(:empty)::before { content: "\00b7\00a0"; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes .flecha { font-size: 18px; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaPartidas { margin-top: var(--e-6); }
+  }
+  /* LA TABLA, en el inicio y en "Partida por partida" del Mes (cuatro
+     columnas ahí: la cadencia ya está elegida arriba y la apertura no entra
+     en 640). Una grilla con subgrid: cada fila usa las columnas de la lista
+     entera, así el rival mide lo que el nombre más largo y nada queda suelto. */
+  @media (min-width: 1000px) {
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista, #mesLista.lista { display: grid; background: none; border: 0; border-radius: 0; margin-top: 0;
+                          column-gap: var(--e-4); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista { grid-template-columns: 10px fit-content(16em) max-content max-content max-content max-content minmax(0, 1fr); }
+    #mesLista.lista { grid-template-columns: 10px fit-content(16em) max-content max-content minmax(0, 1fr); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div, #mesLista > div { grid-column: 1 / -1; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > :is(div[data-i], .cabTabla), #mesLista > :is(div[data-i], .cabTabla) {
+      display: grid; grid-template-columns: subgrid; align-items: center; min-height: 40px; box-sizing: border-box;
+      padding: 0 var(--e-3); border-bottom: 1px solid var(--linea); column-gap: var(--e-4); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > *, #mesLista.lista > div > * { grid-column: auto; margin: 0; padding: 0; }
+    #mesLista :is(.cad, .ap), #mesLista .cabTabla > :nth-child(n+6) { display: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .lado, #mesLista .lado { display: block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box;
+                                     justify-self: end; }
+    :is(#partidas, #mesLista) .lado.w { background: var(--texto); }
+    :is(#partidas, #mesLista) .lado.b { background: var(--fondo); border: 1px solid var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .elo, #mesLista .elo { display: inline; margin-left: var(--e-2); color: var(--tenue);
+                                     font-size: var(--t-leyenda); font-variant-numeric: tabular-nums; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas :is(.cad, .ap) { display: block; color: var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] :is(.prec:not([data-n]), .fecha, .cad, .ap), #mesLista > div[data-i] :is(.prec:not([data-n]), .fecha) { font-size: var(--t-secundario); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    :is(#partidas, #mesLista) .prec { text-align: right; }
+    :is(#partidas, #mesLista) .fecha { text-align: left; }
+    :is(#partidas, #mesLista) > div .prec[data-n] { font-size: 0; }
+    :is(#partidas, #mesLista) > div .prec[data-n]::after { content: attr(data-n); font-size: var(--t-secundario); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla, #mesLista > div.cabTabla { display: grid; min-height: 32px; cursor: default;
+                      font-size: var(--t-leyenda); font-weight: 600; color: var(--tenue); }
+    /* en el Mes, el encabezado de sus vecinas: las tablas del Mes lo llevan
+       en el color del texto y en negrita */
+    #mesLista .cabTabla { font-size: var(--t-secundario); font-weight: 700; color: var(--texto); }
+    :is(#partidas, #mesLista) .cabTabla > .prec { font-size: inherit; color: inherit; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div:not([data-i]):not(.cabTabla) { padding: var(--e-3); }
+  }
   /* QUE ALGO PASE AL PASAR EL MOUSE (v0.82). Hasta acá el archivo no tenía NI
      UNA regla `:hover` —cero, contadas— y en una compu eso se siente muerto:
      nada avisa que se puede tocar. Reportado como "no responde nada".

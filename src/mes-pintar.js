@@ -301,6 +301,7 @@ function pintarLista(cad) {
                          : typeof p === "number" ? Math.round(p) : p,
                          false, r.cab);
   }).join("");
+  if ($("mesLista").innerHTML) $("mesLista").insertAdjacentHTML("afterbegin", cabTabla(false));
   {
     const rs = MES.resultados.filter(delRitmo);
     const ps = rs.filter(r => !esAsistida(r)).map(precisionDe).filter(p => typeof p === "number").map(Math.round);

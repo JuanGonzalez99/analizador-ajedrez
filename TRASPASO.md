@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.14.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.15**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -494,7 +494,7 @@ el orden en que se juntan:
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
-| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida`, `pintarFilas`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` |
+| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` |
 | `mes.js` | `correrMes`, banco de pruebas, todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
@@ -5192,6 +5192,46 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.15 [PC], el inicio como tabla** (etapa "La compu, hecha para la
+compu"). Tres variantes dibujadas a 1000, 1280, 1366 y 1920 con 32
+partidas inventadas: A, franja arriba y tabla a todo el ancho; B, la
+columna del mes y la tabla al lado; C, el mes con flechas y la tabla
+partida por día. El revisor eligió la A con ajustes (B dejaba ~480 vacíos
+bajo Estadísticas; C duplicaba el largo con un renglón por día, pero su mes
+con flechas pasó a la A). Lo que quedó, solo desde 1000 y solo después de
+buscar (`body:not(.enVista)…:has(#zonaMeses:not(.oculto))`; la pantalla de
+entrada sigue con sus dos columnas): (1) una franja de un renglón:
+"‹ Octubre 2026 ›" (el select sin borde, como título, que abre la lista
+nativa colgada de él; `#mesAnt`/`#mesSig`, `pasarMes`, `pintarPasoMes`,
+apagados en las puntas y mientras se analiza, igual que `#meses`) con el
+recuento debajo, y a la derecha Analizar (36) y Estadísticas como botón
+de un renglón ("Estadísticas · 5 partidas analizadas ›"); (2) la tabla sin
+tarjeta, con rayas, encabezado chico y tenue, filas de 40, la fila entera
+iluminada y la marca de la última vista: un punto con el color del rival
+(título "jugó con blancas"), rival y elo, Resultado, Precisión (a la
+derecha; "sin analizar" se lee "—" con su título), Fecha, Cadencia y
+Apertura, que es la última y se lleva lo que sobra. Sin tope hasta 1800.
+Grilla con `subgrid`: cada fila usa las columnas de la lista, y el rival
+mide `fit-content(16em)`. (3) La apertura sale del libro recorriendo las
+jugadas (`buscarAperturas`, de a una partida por vuelta y solo en la compu;
+`APERT` en `motor.js`), también para las sin analizar; la cadencia, del
+`time_control` o del PGN. (4) ↑ ↓ recorren las filas con el foco en una y
+← → pasan de mes en el inicio (en el título de las flechas). (5) "Partida
+por partida" del Mes es la misma tabla con cuatro columnas (Rival,
+Resultado, Precisión, Fecha) y el encabezado de sus vecinas. **En el celu
+nada cambia**: lo nuevo de la fila (`.lado`, `.elo`, `.cad`, `.ap`, el
+encabezado `.cabTabla`, las flechas) va escondido, y el número de la tabla
+sale de `data-n` con `::after` porque partir "prec. 85" en dos piezas le
+corría el interletrado un píxel (lo vio la comparación byte a byte). **Se
+acepta** que el inicio de la compu ya no comparta el esqueleto del Mes
+(v0.145: la lista del inicio y "Partida por partida" en la misma columna):
+la franja es lo que pide el ítem. Capturas que cambian solas entre dos
+corridas de la misma versión (medido el 1-dic): `mes-varias`,
+`encadenadas` y `ancho-1366-ajustes`; en la comparación byte a byte se
+descartan mirando que también difieran entre dos corridas de la base. En la segunda vuelta el revisor aprobó con dos
+correcciones: Analizar contra el borde derecho de su celda (`justify-self:
+end`; la celda mide los 260 de la barra) y el encabezado en 32, no en 40.
 
 **v1.14.1, el mono sin ruido, y cambiar de mes ya no rompe el Mes**
 (antes del tercer ítem de "Velocidad del análisis", para poder confiar en el

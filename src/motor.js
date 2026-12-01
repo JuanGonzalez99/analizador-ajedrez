@@ -68,6 +68,9 @@ const SCROLL = { inicio: 0, mes: 0 };
    botón dice cuántas faltan. */
 const PREC = new Map();
 let ESCANEADO = false;
+/* [PC] la apertura de cada partida, por id, para la columna de la tabla de la
+   compu (v1.15): el nombre del libro hasta donde la partida lo siguió */
+const APERT = new Map();
 
 function mostrarVista(v, opc) {
   opc = opc || {};

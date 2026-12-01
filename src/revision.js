@@ -1153,6 +1153,19 @@ document.addEventListener("keydown", seguro("teclas", ev => {
   if ((tecla === "Enter" || tecla === " ") && ev.target.matches && ev.target.matches(".lista > div[data-i]")) {
     ev.preventDefault(); ev.target.click(); return;
   }
+  /* [PC] ↑ ↓ RECORREN LAS FILAS DE LA TABLA (v1.15, revisor) con el foco en
+     una, y ← → pasan de mes en el inicio, como las flechas del título */
+  if ((tecla === "ArrowUp" || tecla === "ArrowDown") && !ev.ctrlKey && !ev.altKey && !ev.metaKey &&
+      ev.target.matches && ev.target.matches(".lista > div[data-i]")) {
+    const otra = tecla === "ArrowDown" ? ev.target.nextElementSibling : ev.target.previousElementSibling;
+    if (otra && otra.matches("div[data-i]")) { ev.preventDefault(); otra.focus(); }
+    return;
+  }
+  if ((tecla === "ArrowLeft" || tecla === "ArrowRight") && !ev.ctrlKey && !ev.altKey && !ev.metaKey &&
+      VISTA === "inicio" && AJ_COMPU() && !ev.target.matches("input, select, textarea") &&
+      !$("zonaMeses").classList.contains("oculto")) {
+    ev.preventDefault(); pasarMes(tecla === "ArrowRight" ? 1 : -1); return;
+  }
   /* LA LISTA DE JUGADAS SE RECORRE CON ↑ ↓, INICIO Y FIN (v0.153, [PC]) cuando
      tiene el foco: es una lista vertical y ←/→ ya pasan desde cualquier lado.
      Solo con el foco ahí, porque sin él ↑ ↓ e Inicio/Fin mueven la página. */
