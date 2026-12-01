@@ -1054,6 +1054,29 @@ async function repartir(items, obreros, tarea, onProg, opc) {
     hechas++; if (onProg) onProg(hechas, items.length);
   };
 
+  /* CON TURNERO (v1.16, "Velocidad del análisis"): los obreros no son de
+     esta tanda sino de un turnero que comparten varias (`turnero`, abajo).
+     `n` sigue diciendo cuántas posiciones de esta tanda corren a la vez, y
+     cada una pide un obrero y lo devuelve al terminar. Cuando la última
+     posición ya salió (las demás todavía pueden estar calculándose) avisa
+     con `alAgotar`: el Mes arranca ahí la partida siguiente, que usa los
+     obreros que esta va soltando en vez de dejarlos parados. */
+  if (opc && opc.turnero) {
+    const t = opc.turnero;
+    let sig = 0, avisado = false;
+    await Promise.all(Array.from({ length: n }, async () => {
+      while (!roto) {
+        const i = sig++;
+        if (i >= items.length) return;
+        if (sig >= items.length && !avisado) { avisado = true; if (opc.alAgotar) opc.alAgotar(); }
+        const o = await t.tomar();
+        try { if (!roto) await hacer(o, i); }
+        finally { t.devolver(o); }
+      }
+    }));
+    return res;
+  }
+
   if (opc && opc.bloques) {
     const tam = Math.ceil(items.length / n);
     await Promise.all(usados.map(async (o, k) => {
@@ -1071,6 +1094,16 @@ async function repartir(items, obreros, tarea, onProg, opc) {
     }));
   }
   return res;
+}
+
+/* Un turnero de obreros para varias tandas a la vez (v1.16): `tomar` da uno
+   libre o espera al primero que se devuelva, por orden de llegada. */
+function turnero(obreros) {
+  const libres = obreros.slice(), esperan = [];
+  return {
+    tomar: () => libres.length ? Promise.resolve(libres.shift()) : new Promise(ok => esperan.push(ok)),
+    devolver: o => { const w = esperan.shift(); if (w) w(o); else libres.push(o); }
+  };
 }
 
 /* identidad de una partida para la caché: la de chess.com si la hay, y si no

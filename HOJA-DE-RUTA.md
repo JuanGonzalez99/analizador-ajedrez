@@ -110,7 +110,8 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
       `motor N arrancó en X ms` en el celu: si son décimas, no vale la pena y
       se tacha diciendo eso. Ojo con `variante.js` y `inicio.js`, que también
       llaman a `pool.asegurar` y le pueden cambiar el MultiPV.
-- [ ] **Que el Mes no frene entre partida y partida.** Hoy `correrMes`
+- [x] ~~**Que el Mes no frene entre partida y partida.**~~ (hecho en la v1.16:
+      −37% en un mes de prueba de partidas cortas, cifras idénticas) Hoy `correrMes`
       (`src/mes.js`) analiza las partidas de a una: `analizarPartida` termina
       cuando termina su posición más lenta, y mientras tanto los demás
       motores esperan sin hacer nada. Al final de cada partida se pierde

@@ -43,22 +43,60 @@ async function correrMes(desdeCero, soloCache) {
   const deTodas = soloCache || !pend;
   const total = deTodas ? PARTIDAS.slice(desde, hasta).filter(g => !varianteRara(g.pgn, g.rules)).length : pend;
   let n = 0;
+  const saltear = g => (soloCache && !yaEsta(g)) || varianteRara(g.pgn, g.rules);
+  /* cuántas de las que cuentan van antes de cada una: con dos partidas a la
+     vez, cada una sabe su tramo de la barra sin esperar a la anterior */
+  const baseDe = {};
+  for (let i = desde, b = 0; i < hasta; i++) {
+    const g = PARTIDAS[i];
+    if (saltear(g)) continue;
+    baseDe[i] = b;
+    if (deTodas || !yaEsta(g)) b++;
+  }
+  /* la barra solo avanza: la partida siguiente avisa su progreso mientras la
+     anterior termina, y sin esto la barra iba y volvía */
+  let tope = 0;
+  const avanzar = f => { if (f > tope) { tope = f; progreso(f); } };
+  let vivo = true;
+
+  /* UNA SOLA COLA PARA VARIAS PARTIDAS (v1.16, "Velocidad del análisis").
+     Antes cada partida esperaba a su posición más lenta con los otros
+     motores parados, y eso pasaba al final de cada una. Ahora los motores
+     van a un turnero (`turnero`, bloque de análisis) y, cuando se repartió
+     la última posición de una partida, arranca la siguiente con los que se
+     van soltando. Se guardan, pintan y cuentan en orden, igual que antes.
+     Solo con memoria limpia (cada posición da lo mismo en cualquier motor y
+     en cualquier orden, §4.1), sin barrido ni bloques y con MultiPV fijo:
+     dos partidas en fases distintas se pisarían el MultiPV del motor. */
+  const opcBase = opcionesDePantalla();
+  const solapar = !soloCache && opcBase.limpiar && !opcBase.barrido && !opcBase.bloques &&
+                  typeof opcBase.multipv === "number";
+  let turno = null;
+  const lanzadas = new Map();
+  const proxima = i => { for (let j = i + 1; j < hasta; j++) if (!saltear(PARTIDAS[j])) return j; return hasta; };
+  const lanzar = i => {
+    if (i >= hasta || lanzadas.has(i)) return;
+    const g = PARTIDAS[i], cuenta = deTodas || !yaEsta(g), tp = performance.now();
+    lanzadas.set(i, analizarPartida(g.pgn, prof, idPartida(g), (hechas, t) => {
+      if (vivo && cuenta) avanzar((baseDe[i] + hechas / t) / total);
+    }, { ...opcBase, rules: g.rules, turnero: turno, alAgotar: turno ? () => lanzar(proxima(i)) : null })
+      /* nunca rechaza: una que corre adelantada y se corta con Parar no
+         tiene a nadie esperándola */
+      .then(r => ({ r, tp }), e => ({ e, tp })));
+  };
 
   try {
+    if (solapar) turno = turnero(await pool.asegurar(+$("motores").value || 1, opcBase.multipv, +$("hashMotor").value || 16));
     for (let i = desde; i < hasta; i++) {
       if (CANCELAR) break;
       const g = PARTIDAS[i];
-      if ((soloCache && !yaEsta(g)) || varianteRara(g.pgn, g.rules)) { MES.hechas = i + 1; continue; }
+      if (saltear(g)) { MES.hechas = i + 1; continue; }
       const cuenta = deTodas || !yaEsta(g);
-      const base = n;
       if (cuenta) { n++; estado(`Analizando ${n} de ${total}`); }
-      const tp = performance.now();
-      let r = null;
-      try {
-        r = await analizarPartida(g.pgn, prof, idPartida(g), (hechas, t) => {
-          if (cuenta) progreso((base + hechas / t) / total);
-        }, { ...opcionesDePantalla(), rules: g.rules });
-      } catch (e) {
+      lanzar(i);
+      const { r, e, tp } = await lanzadas.get(i);
+      lanzadas.delete(i);
+      if (e) {
         if (CANCELAR) break;
         window.LOG.add("!", `partida ${i + 1} salteada: ${e.message || e}`);
       }
@@ -70,7 +108,7 @@ async function correrMes(desdeCero, soloCache) {
           `${Math.round(performance.now() - tp)} ms${r.deCache ? " (de caché)" : ""}`);
       }
       MES.hechas = i + 1;
-      progreso(n / total);
+      avanzar(n / total);
       pintarMes(prof);
       HAY.mes = true;
       if (!fui) { fui = true; irAPantalla("mes"); } else mostrarVista();
@@ -94,6 +132,7 @@ async function correrMes(desdeCero, soloCache) {
     estado("No se pudo: " + e.message);
     window.LOG.add("ERR", "mes: " + (e.message || e));
   }
+  vivo = false;
   ocupado(false);
 }
 
