@@ -5,3 +5,7 @@ node_modules/
 capturas/
 pruebas/maqueta-*.mjs
 viejas/
+
+# lo que deja nube/analizar.mjs cuando se lo prueba a mano
+/salida/
+/previo/

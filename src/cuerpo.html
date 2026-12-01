@@ -79,6 +79,12 @@
     <button id="barrido" class="chico">Cuántos motores rinden</button>
     <button id="salirDev" class="chico">Salir del modo dev</button>
   </div>
+  <!-- LA NUBE (v1.18): la frase se carga una vez y queda en el celu; desde
+       ahí la app trae sola lo analizado en GitHub Actions al abrirse -->
+  <div class="fila solo-dev" style="margin-top:8px">
+    <input id="fraseNube" type="text" autocomplete="off" spellcheck="false" placeholder="Frase de la nube" aria-label="Frase de la nube">
+    <button id="traerNube" class="chico">Traer de la nube</button>
+  </div>
 </div>
 
 <!-- EL ESTADO DEL TRABAJO VIVE APARTE (v0.110): en el inicio se ve siempre,

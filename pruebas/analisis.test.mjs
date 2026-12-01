@@ -4556,3 +4556,21 @@ test("variantes: varianteRara las nombra y prepararPartida las dice sin rejugar"
   assert.throws(() => A.prepararPartida('[Variant "Crazyhouse"]\n\n1. e4 e5 2. Nf3 Nc6 3. N@e5 *'), e => e.aviso);
   assert.equal(A.prepararPartida('[Variant "Standard"]\n\n1. e4 e5 *').jugadas.length, 2);
 });
+
+test("la nube: lo que cifra el script lo abre la app, y con otra frase no (v1.18)", async () => {
+  /* `cifrarNube` vive en nube/analizar.mjs (la app nunca cifra) y
+     `descifrarNube`, `claveNube` y `nombreNube` en el bloque puro: si los
+     dos lados se separan, la app no puede leer lo que deja Actions */
+  const { cifrarNube } = await import("../nube/analizar.mjs");
+  const datos = { v: 1, partidas: { "url:abc|d16|limpio|sf18lite": { evs: [{ cp: 12, mate: null, mejor: "e2e4",
+    segunda: { cp: 3, mate: null, mov: "d2d4" }, tercera: null }], n: 1, profBase: 16, revs: [] } } };
+  const k = await A.claveNube("caballo azul de prueba");
+  const c = await cifrarNube(datos, k);
+  assert.deepEqual(await A.descifrarNube(c, k), datos);
+  await assert.rejects(A.descifrarNube(c, await A.claveNube("otra frase")));
+  assert.ok(!new TextDecoder().decode(c).includes("e2e4"), "lo de adentro no se lee");
+  const n = await A.nombreNube("caballo azul de prueba");
+  assert.match(n, /^[0-9a-f]{24}\.bin$/);
+  assert.equal(n, await A.nombreNube("caballo azul de prueba"));
+  assert.notEqual(n, await A.nombreNube("otra frase"));
+});

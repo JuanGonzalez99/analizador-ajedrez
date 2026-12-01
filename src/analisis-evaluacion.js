@@ -1156,3 +1156,36 @@ function normalizarPgn(texto) {
   return cuerpo ? cab + "\n\n" + cuerpo : cab;
 }
 
+
+/* ============ la nube (v1.18) ============
+   El análisis que hace GitHub Actions (`nube/analizar.mjs`) llega en un
+   archivo público pero CIFRADO: la rama `datos` del repo es pública y el
+   archivo no tiene que decir de quién es ni qué contiene. La clave sale de
+   una frase que Juan eligió y cargó en dos lugares: como secreto del repo y
+   una vez en el celu. El nombre del archivo también sale de la frase, así
+   que no lleva el usuario. Viven en el bloque puro para que el script y la
+   app usen LITERALMENTE el mismo código (el script lo saca de index.html con
+   `extraer.mjs`); lo único que está solo en el script es cifrar
+   (`cifrarNube`, nube/analizar.mjs), que la app no hace nunca, y una prueba
+   de unidad cifra con él y descifra con esto. Usan `crypto.subtle` y
+   `CompressionStream`, que están igual en el navegador y en Node. */
+const SAL_NUBE = "analizador-ajedrez/nube/v1";
+async function claveNube(frase) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(frase), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", iterations: 310000,
+                                   salt: new TextEncoder().encode(SAL_NUBE) },
+                                 base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function nombreNube(frase) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SAL_NUBE + "|nombre|" + frase));
+  return [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("") + ".bin";
+}
+async function porElCano(bytes, transformacion) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(transformacion)).arrayBuffer());
+}
+/* lo cifrado es: 12 bytes al azar (el vector) y después el JSON comprimido
+   y cifrado. Con otra frase, AES-GCM no descifra: tira, y quien llama dice "la frase no coincide" */
+async function descifrarNube(bytes, clave) {
+  const plano = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, clave, bytes.slice(12));
+  return JSON.parse(new TextDecoder().decode(await porElCano(new Uint8Array(plano), new DecompressionStream("gzip"))));
+}

@@ -2040,7 +2040,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.17.2 · 1-12";
+  window.VERSION = "v1.18 · 1-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2344,6 +2344,12 @@
     <button id="banco" class="chico">Comparar configuraciones</button>
     <button id="barrido" class="chico">Cuántos motores rinden</button>
     <button id="salirDev" class="chico">Salir del modo dev</button>
+  </div>
+  <!-- LA NUBE (v1.18): la frase se carga una vez y queda en el celu; desde
+       ahí la app trae sola lo analizado en GitHub Actions al abrirse -->
+  <div class="fila solo-dev" style="margin-top:8px">
+    <input id="fraseNube" type="text" autocomplete="off" spellcheck="false" placeholder="Frase de la nube" aria-label="Frase de la nube">
+    <button id="traerNube" class="chico">Traer de la nube</button>
   </div>
 </div>
 
@@ -3961,6 +3967,39 @@ function normalizarPgn(texto) {
   return cuerpo ? cab + "\n\n" + cuerpo : cab;
 }
 
+
+/* ============ la nube (v1.18) ============
+   El análisis que hace GitHub Actions (`nube/analizar.mjs`) llega en un
+   archivo público pero CIFRADO: la rama `datos` del repo es pública y el
+   archivo no tiene que decir de quién es ni qué contiene. La clave sale de
+   una frase que Juan eligió y cargó en dos lugares: como secreto del repo y
+   una vez en el celu. El nombre del archivo también sale de la frase, así
+   que no lleva el usuario. Viven en el bloque puro para que el script y la
+   app usen LITERALMENTE el mismo código (el script lo saca de index.html con
+   `extraer.mjs`); lo único que está solo en el script es cifrar
+   (`cifrarNube`, nube/analizar.mjs), que la app no hace nunca, y una prueba
+   de unidad cifra con él y descifra con esto. Usan `crypto.subtle` y
+   `CompressionStream`, que están igual en el navegador y en Node. */
+const SAL_NUBE = "analizador-ajedrez/nube/v1";
+async function claveNube(frase) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(frase), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", iterations: 310000,
+                                   salt: new TextEncoder().encode(SAL_NUBE) },
+                                 base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function nombreNube(frase) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SAL_NUBE + "|nombre|" + frase));
+  return [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("") + ".bin";
+}
+async function porElCano(bytes, transformacion) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(transformacion)).arrayBuffer());
+}
+/* lo cifrado es: 12 bytes al azar (el vector) y después el JSON comprimido
+   y cifrado. Con otra frase, AES-GCM no descifra: tira, y quien llama dice "la frase no coincide" */
+async function descifrarNube(bytes, clave) {
+  const plano = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, clave, bytes.slice(12));
+  return JSON.parse(new TextDecoder().decode(await porElCano(new Uint8Array(plano), new DecompressionStream("gzip"))));
+}
 /* ============ la explicación de la jugada ============ */
 
 /* Cada pieza con su artículo. El género cambia —"el caballo", "la torre"— y
@@ -5980,6 +6019,11 @@ const cache = {
     this.fallos++;
     return null;
   },
+  /* una entrada que ya trae su clave: la que llega de la nube (v1.18) */
+  async poner(clave, datos) {
+    try { await this._tx("readwrite", s => s.put(Object.assign({}, datos, { clave, fecha: Date.now() }))); }
+    catch (e) { window.LOG.add("!", "caché poner: " + (e.message || e)); }
+  },
   async guardar(id, prof, variante, datos) {
     try {
       await this._tx("readwrite", s => s.put(
@@ -7990,6 +8034,48 @@ $("cacheBorrar").onclick = seguro("borrar caché", async () => {
   await cache.borrarTodo();
   await refrescarCache();
   window.LOG.add("·", "caché borrada");
+});
+
+/* LA NUBE (v1.18). GitHub Actions analiza las partidas con el mismo motor
+   (`nube/analizar.mjs`) y deja el resultado cifrado en la rama `datos`. Con
+   la frase cargada, la app lo baja al abrirse y al volver a ella (a lo sumo
+   cada 10 minutos), lo descifra y guarda en la caché lo que no tenía, como
+   si lo hubiera analizado ella: la clave y las evaluaciones son las mismas
+   (comprobado con `nube/comparar.mjs`). Lo que ya estaba no se toca. Sin
+   frase no pide nada. */
+const URL_NUBE = "https://raw.githubusercontent.com/JuanGonzalez99/analizador-ajedrez/datos/";
+let NUBE_PEDIDA = 0;
+async function traerDeLaNube(aMano) {
+  let frase = null;
+  try { frase = localStorage.getItem("fraseNube"); } catch (e) { /* incógnito */ }
+  if (!frase || cache.roto) return;
+  NUBE_PEDIDA = Date.now();
+  const decir = (t, tipo) => { window.LOG.add(tipo || "·", "nube: " + t); if (aMano) estado(t.charAt(0).toUpperCase() + t.slice(1) + "."); };
+  let r;
+  try { r = await fetch(URL_NUBE + await nombreNube(frase) + "?t=" + Math.floor(Date.now() / 60000)); }
+  catch (e) { decir("no se pudo bajar"); return; }
+  if (r.status === 404) { decir("todavía no hay nada analizado"); return; }
+  if (!r.ok) { decir("contestó " + r.status); return; }
+  let datos;
+  try { datos = await descifrarNube(new Uint8Array(await r.arrayBuffer()), await claveNube(frase)); }
+  catch (e) { decir("la frase no coincide con la del repo", "!"); return; }
+  const ya = new Set(await cache.claves());
+  const nuevas = Object.entries(datos.partidas || {}).filter(([k]) => !ya.has(k));
+  for (const [k, e] of nuevas) await cache.poner(k, e);
+  decir(`${nuevas.length} partidas nuevas de ${Object.keys(datos.partidas || {}).length}`);
+  if (nuevas.length) {
+    refrescarCache();
+    if (PARTIDAS.length && !OCUPADO) marcarAnalizadas(CARGA);
+  }
+}
+$("fraseNube").value = (() => { try { return localStorage.getItem("fraseNube") || ""; } catch (e) { return ""; } })();
+$("traerNube").onclick = seguro("nube", () => {
+  try { localStorage.setItem("fraseNube", $("fraseNube").value.trim()); } catch (e) { /* incógnito */ }
+  return traerDeLaNube(true);
+});
+setTimeout(() => traerDeLaNube(false), 1500);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && Date.now() - NUBE_PEDIDA > 600000) traerDeLaNube(false);
 });
 
 /* el enlace abre y cierra lo mismo, y lo dice (v0.126, revisor) */

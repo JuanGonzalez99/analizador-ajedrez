@@ -1,0 +1,59 @@
+# EL ANÁLISIS EN LA NUBE (v1.18): cada hora, o a mano desde la pestaña
+# Actions (también desde la app de GitHub del celu, "Run workflow"),
+# analiza las partidas nuevas con nube/analizar.mjs y deja el resultado
+# CIFRADO en la rama `datos`, que se reescribe entera cada vez (no junta
+# historia y no toca main, así que no despliega nada). La app lo baja al
+# abrirse si tiene cargada la frase. Los secretos CHESS_USUARIO y
+# FRASE_NUBE los carga Juan en Settings → Secrets and variables → Actions.
+name: Análisis en la nube
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      meses:
+        description: "Meses a analizar, separados por coma (por ejemplo 2026/11,2026/10). Vacío: el actual y el anterior."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nube
+  cancel-in-progress: false
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lo que ya estaba analizado
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: datos
+          path: previo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Analizar
+        env:
+          USUARIO: ${{ secrets.CHESS_USUARIO }}
+          FRASE: ${{ secrets.FRASE_NUBE }}
+          MESES: ${{ inputs.meses }}
+        run: node nube/analizar.mjs --previo previo --salida salida
+      - name: Publicar en la rama datos
+        if: hashFiles('salida/cambio') != ''
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd salida
+          rm cambio
+          git init -q
+          git checkout -q -b datos
+          git add -A
+          git -c user.name="nube" -c user.email="nube@users.noreply.github.com" commit -qm "análisis cifrado"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" datos

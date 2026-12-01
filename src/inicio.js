@@ -49,6 +49,48 @@ $("cacheBorrar").onclick = seguro("borrar caché", async () => {
   window.LOG.add("·", "caché borrada");
 });
 
+/* LA NUBE (v1.18). GitHub Actions analiza las partidas con el mismo motor
+   (`nube/analizar.mjs`) y deja el resultado cifrado en la rama `datos`. Con
+   la frase cargada, la app lo baja al abrirse y al volver a ella (a lo sumo
+   cada 10 minutos), lo descifra y guarda en la caché lo que no tenía, como
+   si lo hubiera analizado ella: la clave y las evaluaciones son las mismas
+   (comprobado con `nube/comparar.mjs`). Lo que ya estaba no se toca. Sin
+   frase no pide nada. */
+const URL_NUBE = "https://raw.githubusercontent.com/JuanGonzalez99/analizador-ajedrez/datos/";
+let NUBE_PEDIDA = 0;
+async function traerDeLaNube(aMano) {
+  let frase = null;
+  try { frase = localStorage.getItem("fraseNube"); } catch (e) { /* incógnito */ }
+  if (!frase || cache.roto) return;
+  NUBE_PEDIDA = Date.now();
+  const decir = (t, tipo) => { window.LOG.add(tipo || "·", "nube: " + t); if (aMano) estado(t.charAt(0).toUpperCase() + t.slice(1) + "."); };
+  let r;
+  try { r = await fetch(URL_NUBE + await nombreNube(frase) + "?t=" + Math.floor(Date.now() / 60000)); }
+  catch (e) { decir("no se pudo bajar"); return; }
+  if (r.status === 404) { decir("todavía no hay nada analizado"); return; }
+  if (!r.ok) { decir("contestó " + r.status); return; }
+  let datos;
+  try { datos = await descifrarNube(new Uint8Array(await r.arrayBuffer()), await claveNube(frase)); }
+  catch (e) { decir("la frase no coincide con la del repo", "!"); return; }
+  const ya = new Set(await cache.claves());
+  const nuevas = Object.entries(datos.partidas || {}).filter(([k]) => !ya.has(k));
+  for (const [k, e] of nuevas) await cache.poner(k, e);
+  decir(`${nuevas.length} partidas nuevas de ${Object.keys(datos.partidas || {}).length}`);
+  if (nuevas.length) {
+    refrescarCache();
+    if (PARTIDAS.length && !OCUPADO) marcarAnalizadas(CARGA);
+  }
+}
+$("fraseNube").value = (() => { try { return localStorage.getItem("fraseNube") || ""; } catch (e) { return ""; } })();
+$("traerNube").onclick = seguro("nube", () => {
+  try { localStorage.setItem("fraseNube", $("fraseNube").value.trim()); } catch (e) { /* incógnito */ }
+  return traerDeLaNube(true);
+});
+setTimeout(() => traerDeLaNube(false), 1500);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && Date.now() - NUBE_PEDIDA > 600000) traerDeLaNube(false);
+});
+
 /* el enlace abre y cierra lo mismo, y lo dice (v0.126, revisor) */
 function verPgn(abierto) {
   ver("zonaPegar", abierto);

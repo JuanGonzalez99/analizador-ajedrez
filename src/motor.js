@@ -342,6 +342,11 @@ const cache = {
     this.fallos++;
     return null;
   },
+  /* una entrada que ya trae su clave: la que llega de la nube (v1.18) */
+  async poner(clave, datos) {
+    try { await this._tx("readwrite", s => s.put(Object.assign({}, datos, { clave, fecha: Date.now() }))); }
+    catch (e) { window.LOG.add("!", "caché poner: " + (e.message || e)); }
+  },
   async guardar(id, prof, variante, datos) {
     try {
       await this._tx("readwrite", s => s.put(

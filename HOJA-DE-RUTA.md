@@ -125,6 +125,14 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
       entre un 5 y un 15% menos en el Mes: medirlo con un mes entero sin
       caché, antes y después. Parar y el progreso ("Analizando 3 de 20")
       tienen que seguir andando: correr `mono -- --n 3`.
+- [x] ~~**El análisis en la nube**~~ (hecho en la v1.18: GitHub Actions con el
+      mismo motor, cifras idénticas, cifrado) (Juan, 1-dic). Quedan:
+      - [ ] ⏸ espera a Juan: cargar los secretos `CHESS_USUARIO` y
+        `FRASE_NUBE`, correr el workflow a mano con su mes de noviembre y
+        cargar la frase en el celu (fila del modo dev). Ver en el registro
+        de la corrida si chess.com contestó y cuánto tardó.
+      - [ ] Llevar la frase del modo dev a Ajustes, con el revisor de UX,
+        cuando se vea que la nube sirve.
 - [x] ~~**Cuántos motores en el celu**~~ (medido por Juan el 1-dic: se quedan
       4, porque 6 y 8 tardan lo mismo; v1.17.2) (sumado el 1-dic). En la
       compu quedó medido y aplicado en la v1.17.1: hasta 8 motores, −36% en

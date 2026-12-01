@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.17.2**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.18**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -502,14 +502,14 @@ el orden en que se juntan:
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
 | `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el temporizador de 6 s, panel de diagnóstico |
 | `cuerpo.html` | el HTML de las tres pantallas, Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas y el pie; abre `<script type="module">` |
-| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
+| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
-| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17) |
+| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
@@ -5207,6 +5207,48 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.18, el análisis en la nube** (Juan, 1-dic: "¿no se puede hacer que se
+mida en un server rápido?"; eligió gratis, con el usuario como secreto y el
+archivo cifrado). **GitHub Actions** (gratis porque el repo es público)
+corre `.github/workflows/nube.yml` cada hora y a mano ("Run workflow", con
+meses opcionales): `nube/analizar.mjs` baja las partidas del mes en curso y
+el anterior de chess.com, analiza cada posición con **el mismo
+`stockfish-18-lite-single.wasm` de la app, corriendo en Node** (copiado como
+`.cjs` a una carpeta temporal, porque el repo es módulo ES) y con la misma
+conversación que `Motor` (memoria limpia, MultiPV 2, Hash 16, profundidad
+16, la lectura de las líneas copiada de `Motor.analizar`), y arma las mismas
+entradas que `cache.guardar` (clave `id|d16|limpio|sf18lite`). Una posición
+repetida entre partidas se analiza una sola vez (con memoria limpia da lo
+mismo). **Las cifras son idénticas a las de la app**: `nube/comparar.mjs`
+analiza el mes de mentira de 10 partidas que se midió en el Chrome de Juan
+y da la misma huella, `b797321977715641` (244 posiciones, 74 distintas, 5 s
+con 12 núcleos). El resultado va **cifrado** (AES-GCM, clave PBKDF2 de una
+frase de Juan; el nombre del archivo también sale de la frase, así que no
+dice de quién es) a la rama **`datos`**, que se reescribe entera en cada
+corrida: no junta historia ni toca `main`, así que no despliega. Lo que no
+cambió no se vuelve a publicar, y lo ya analizado no se repite (lee el
+archivo anterior). Los secretos `CHESS_USUARIO` y `FRASE_NUBE` los carga
+Juan en el repo; sin ellos el workflow termina bien, sin mails de falla, y
+nada de lo que imprime dice el usuario ni las partidas (los registros de
+Actions son públicos). Descifrar, la clave y el nombre viven en el bloque
+puro, así que la app y el script usan el mismo código; cifrar está solo en
+el script (la app nunca cifra) y una prueba de unidad cifra con uno y
+descifra con el otro. **La app** (`traerDeLaNube`): con la frase cargada (por
+ahora en la fila del modo dev, "Frase de la nube" y "Traer de la nube"; queda
+en el aparato), baja el archivo de `raw.githubusercontent.com` al abrirse y
+al volver a ella (a lo sumo cada 10 minutos), lo descifra y guarda con
+`cache.poner` lo que no tenía; si no está analizando, vuelve a mirar el mes a
+la vista (`marcarAnalizadas`). Si el Mes está corriendo, cada partida mira la
+caché antes de analizarse, así que lo bajado igual se usa. Con otra frase
+dice "La frase no coincide con la del repo"; sin archivo, "todavía no hay
+nada analizado". Probado en el Chrome de la compu: con un archivo de tres
+partidas, la frase mala avisa, la buena las carga con su precisión, el botón
+del Mes desaparece y abrir una sale de la caché sin motor; y sin la rama,
+el pedido real a GitHub contesta 404 sin errores. `mono -- --n 2` limpio.
+**Falta**: que Juan cargue los secretos y la primera corrida de verdad (ahí
+se ve si chess.com contesta desde las máquinas de GitHub y cuánto tarda un
+mes entero con sus 4 núcleos).
 
 **v1.17.2, en el celu se quedan 4 motores** (medido por Juan el 1-dic en
 su celu, 8 núcleos, con "Cuántos motores rinden" sobre una partida suya de
