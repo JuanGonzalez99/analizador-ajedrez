@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.12**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.13**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -423,7 +423,7 @@ y el botón del mes, y atajaba un error y su primo):
 11. Sin error de verdad, no hay cartel de error (`#errores` oculta y sin
     `hubo-error` con el módulo arrancado; 25-nov, revisor de código). Nació
     en rojo (semilla 1) y quedó verde con el arreglo de la v1.0.9.
-12. Sin trabajo, la pantalla no queda prendida; con trabajo, sí (v1.12). El
+12. Sin trabajo, la pantalla no queda prendida ni suena; con trabajo, sí (v1.12, el sonido en la v1.13). El
     mono reemplaza `navigator.wakeLock` por uno falso que cuenta las pedidas.
     Validada contra dos versiones rotas a propósito (una que nunca la
     suelta, otra que nunca la pide): cada una la rompió en el primer
@@ -482,11 +482,11 @@ el orden en que se juntan:
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas`, `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir`, el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB), clase `Motor`, `evaluarPosiciones`, aperturas, `analizarPartida` |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `evaluarPosiciones`, aperturas, `analizarPartida` |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
-| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida`, `pintarFilas`, `abrirPartida`, `ocupado` (y la pantalla prendida mientras analiza: `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` |
+| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida`, `pintarFilas`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` |
 | `mes.js` | `correrMes`, banco de pruebas, todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
@@ -638,8 +638,8 @@ No volver a proponerlas sin datos nuevos:
   (variante, Posiciones).
 
 Lo que sí se va a probar, sin cambiar ninguna cifra, está en
-`HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): la Wake Lock en el celu
-(hecha en la v1.12), prender los motores al abrir la app, una sola cola de
+`HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): que el celu no corte el
+análisis (v1.12 y v1.13), prender los motores al abrir la app, una sola cola de
 posiciones para el Mes y ver la partida mientras se analiza.
 
 ---
@@ -5184,6 +5184,49 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.13, irse a otra app ya no tira el análisis** ("Velocidad del
+análisis", primer ítem, segunda vuelta). La v1.12 no le servía a Juan: él
+se va a otra app mientras analiza (dejar el celu quieto *"no es un caso de
+uso realista"*), y medido en su celu el 30-nov: el análisis se congela en la
+posición donde quedó; si vuelve antes de 2 minutos sigue; si tarda más, al
+volver sale "el motor 3 no respondió"; y a los pocos minutos Android cierra
+la pestaña, al volver recarga y la partida a medio analizar se perdió. Tres
+cambios:
+- **`plazoActivo`** (`src/motor.js`) reemplaza los dos plazos de 120 s del
+  motor (arrancar y cada posición). Suma de a un segundo y un salto entre
+  dos vueltas cuenta como mucho dos: el rato congelado no cuenta. El error
+  del 30-nov era nuestro: el `setTimeout` contaba el reloj de pared y al
+  volver vencía en el acto. No se pudo probar congelando de verdad (desde
+  la herramienta no se congela una pestaña): es corto y se lee.
+- **Cada posición se guarda apenas sale** (`cache.posGuardar`, en el mismo
+  almacén con la clave `pos|fen|d|m|h|versión`; `claves` y `contar` no las
+  ven, y no hubo que subir la versión de la base). `evaluarPosiciones` las
+  lee antes de repartir y saltea las que estaban; al terminar la tanda se
+  borran, y las de un análisis abandonado se tiran a la semana. Solo con
+  `retomar` (lo pone `analizarPartida`, así que el Mes también) y memoria
+  limpia. **Ninguna cifra cambia**, medido en Chrome: partida de reloj
+  analizada entera, después cortada con Parar (20 de 37 guardadas) y
+  retomada (2,3 s en vez de 5,8): evaluaciones y revisiones idénticas byte a
+  byte. Y recargando la página a los 2,5 s, al volver a pedirla retomó 10 de
+  37. El registro dice `retomado: N de M posiciones ya estaban`. Retomar no
+  es solo: después de una recarga hay que volver a tocar la partida o el Mes.
+- **Un sonido que no se oye mientras analiza** (`prenderSonido`,
+  `src/inicio.js`): un tono de 15 Hz en un WAV de 6 s armado en el momento,
+  en bucle. Chrome no congela una pestaña que suena (así andan las radios
+  web); los 6 s son porque por debajo de 5 Chrome no muestra el control de
+  reproducción y sin él Android cierra igual. Solo en pantallas táctiles
+  (`pointer: coarse`). En Chrome de compu, con el táctil simulado, suena
+  (6,0 s, en bucle) y se apaga al terminar. **Si funciona en el celu de
+  Juan no está probado**: es un experimento. Costos conocidos: aparece
+  "reproduciendo" (título "Analizando partidas") y puede pausar la música
+  de otra app.
+`mono` le dice a la app que la pantalla es táctil (solo a `matchMedia`, el
+CSS no se entera) y cuenta los sonidos: reglas "suena sin trabajo" y
+"trabaja sin sonido", con los mismos plazos que las de la pantalla; la
+primera, validada contra una versión que nunca lo apaga. En 12 recorridos
+no saltaron (salieron solo los `Failed to fetch` de la compu de Juan, que
+están igual en la v1.12).
 
 **v1.12, la pantalla no se apaga mientras analiza** ("Velocidad del
 análisis", primer ítem; Juan: *"lo necesito ya"*). Con la pantalla apagada

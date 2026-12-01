@@ -296,6 +296,7 @@ const esconderBarra = () => {
    profundidad y la versión del motor: números de distinta profundidad no se
    comparan (§D regla 11), así que tampoco se reutilizan. */
 const MOTOR_VER = "sf18lite";
+const POS_CACHE = "pos|";
 const cache = {
   db: null, roto: false, aciertos: 0, fallos: 0,
   async abrir() {
@@ -347,16 +348,91 @@ const cache = {
      mezclar —números de distinta profundidad no se comparan (§5.3)— pero sí
      para avisar que existen y que por eso no aparecen. */
   async claves() {
-    try { return await this._tx("readonly", s => s.getAllKeys()) || []; }
+    try { return (await this._tx("readonly", s => s.getAllKeys()) || []).filter(k => !String(k).startsWith(POS_CACHE)); }
     catch (e) { return []; }
   },
   async contar() {
-    try { return await this._tx("readonly", s => s.count()) || 0; } catch (e) { return 0; }
+    try {
+      const todo = await this._tx("readonly", s => s.count()) || 0;
+      return todo - (await this._tx("readonly", s => s.count(IDBKeyRange.bound(POS_CACHE, POS_CACHE + "\uffff"))) || 0);
+    } catch (e) { return 0; }
+  },
+  /* LAS POSICIONES SUELTAS (v1.13): cada posición se guarda apenas el motor
+     la termina, para que irse a otra app no tire el trabajo. Android congela
+     la pestaña y a los pocos minutos la cierra: al volver se recarga y la
+     partida a medio analizar se perdía entera. Ahora, al volver a pedirla,
+     las posiciones que ya estaban salen de acá y el motor sigue desde ahí.
+     Viven en el mismo almacén que las partidas, con la clave empezando en
+     "pos|" (y `claves`/`contar` no las cuentan): así no hace falta subir la
+     versión de la base, que con una pestaña vieja abierta queda bloqueada.
+     Se borran al terminar la tanda; las de un análisis que no se retomó se
+     tiran a la semana. Solo con memoria limpia (§4.1): ahí cada posición da
+     lo mismo analizada sola que en la tanda, así que retomar no cambia
+     ninguna cifra. */
+  async posLeer(claves) {
+    const res = new Map();
+    try {
+      const db = await this.abrir();
+      if (!db || !claves.length) return res;
+      await new Promise((ok, no) => {
+        const t = db.transaction("evs", "readonly"), st = t.objectStore("evs");
+        const viejo = Date.now() - 7 * 864e5;
+        for (const k of claves) st.get(k).onsuccess = ev => {
+          const v = ev.target.result;
+          if (v && v.ev && v.fecha > viejo) res.set(k, v.ev);
+        };
+        t.oncomplete = ok; t.onerror = () => no(t.error);
+      });
+    } catch (e) { window.LOG.add("!", "caché posiciones: " + (e.message || e)); }
+    return res;
+  },
+  posGuardar(clave, ev) {
+    this._tx("readwrite", s => s.put({ clave, fecha: Date.now(), ev }))
+      .catch(e => window.LOG.add("!", "caché posición: " + (e.message || e)));
+  },
+  async posLimpiar(claves) {
+    try {
+      const db = await this.abrir();
+      if (!db) return;
+      await new Promise(ok => {
+        const t = db.transaction("evs", "readwrite"), st = t.objectStore("evs");
+        for (const k of claves) st.delete(k);
+        /* y las de análisis abandonados hace más de una semana */
+        const viejo = Date.now() - 7 * 864e5;
+        st.openCursor(IDBKeyRange.bound(POS_CACHE, POS_CACHE + "\uffff")).onsuccess = ev => {
+          const c = ev.target.result;
+          if (!c) return;
+          if (!(c.value.fecha > viejo)) c.delete();
+          c.continue();
+        };
+        t.oncomplete = ok; t.onerror = ok;
+      });
+    } catch (e) { /* se borran la próxima */ }
   },
   async borrarTodo() {
     try { await this._tx("readwrite", s => s.clear()); } catch (e) {}
   }
 };
+
+/* UN PLAZO QUE NO CUENTA EL TIEMPO CONGELADO (v1.13). Con la app en segundo
+   plano Android congela la pestaña: los Workers y los temporizadores se
+   paran juntos. Un `setTimeout` de 120 s cuenta el reloj de pared, así que
+   al volver después de dos minutos vencía en el acto y daba por muerto a un
+   motor que estaba bien ("el motor 3 no respondió", Juan, 30-nov, a los
+   652 s). Acá se suma de a un segundo, y un salto grande entre dos vueltas
+   —la pestaña estuvo congelada— cuenta como mucho dos. Si la pestaña sigue
+   viva en segundo plano (el sonido de `pedirPantalla`), cuenta normal: un
+   motor colgado de verdad se detecta igual. Devuelve con qué cancelarlo. */
+function plazoActivo(ms, alVencer) {
+  let usado = 0, antes = performance.now();
+  const t = setInterval(() => {
+    const ahora = performance.now();
+    usado += Math.min(ahora - antes, 2000);
+    antes = ahora;
+    if (usado >= ms) { clearInterval(t); alVencer(); }
+  }, 1000);
+  return () => clearInterval(t);
+}
 
 /* ============ motor ============
    Antes era un objeto único. Ahora es una clase y hay varios: las posiciones
@@ -375,15 +451,12 @@ class Motor {
       this.oyentes.slice().forEach(f => f(s));
     };
     await new Promise((ok, no) => {
-      const t = Date.now();
-      const fn = s => { if (s.startsWith("uciok")) { quitar(); clearInterval(p); ok(); } };
+      const fn = s => { if (s.startsWith("uciok")) { quitar(); clearInterval(p); soltar(); ok(); } };
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       this.oyentes.push(fn);
       this.w.postMessage("uci");
-      const p = setInterval(() => {
-        if (Date.now() - t > 120000) { quitar(); clearInterval(p); no(new Error("el motor " + this.i + " no arrancó")); }
-        else this.w.postMessage("uci");
-      }, 700);
+      const p = setInterval(() => this.w.postMessage("uci"), 700);
+      const soltar = plazoActivo(120000, () => { quitar(); clearInterval(p); no(new Error("el motor " + this.i + " no arrancó")); });
     });
     /* la tabla del motor. Con la memoria limpiándose en cada posición puede no
        servir de nada: es justo lo que mide el barrido. */
@@ -414,7 +487,7 @@ class Motor {
             };
           }
         } else if (s.startsWith("bestmove")) {
-          quitar(); clearTimeout(corte);
+          quitar(); soltar();
           const uno = linea[1] || { cp: 0, mate: null, mov: null };
           /* `tercera` es simétrica de `segunda` y viene en null salvo con MultiPV 3,
              que hoy pide una sola cosa: el panel de alternativas (v0.89). El
@@ -434,7 +507,7 @@ class Motor {
       };
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       this.oyentes.push(fn);
-      const corte = setTimeout(() => { quitar(); no(new Error("el motor " + this.i + " no respondió")); }, 120000);
+      const soltar = plazoActivo(120000, () => { quitar(); no(new Error("el motor " + this.i + " no respondió")); });
       if (limpiar) this.w.postMessage("ucinewgame");
       this.w.postMessage("position fen " + fen + (movs && movs.length ? " moves " + movs.join(" ") : ""));
       this.w.postMessage("go depth " + prof);
@@ -478,16 +551,27 @@ async function evaluarPosiciones(fens, prof, onProg, opc = {}) {
   const pedidos = opc.motores || +$("motores").value || 1;
   const n = Math.max(1, Math.min(pedidos, fens.length));
   const hash = opc.hash || +$("hashMotor").value || 16;
-  const motores = await pool.asegurar(n, typeof opc.multipv === "number" ? opc.multipv : 2, hash);
+  const mpv = typeof opc.multipv === "number" ? opc.multipv : 2;
+  const motores = await pool.asegurar(n, mpv, hash);
   const tiempos = [];
   const t0 = performance.now();
-  const evs = await repartir(fens, motores, async (m, fen) => {
+  /* retomar lo que quedó de un análisis cortado (ver `cache.posLeer`). La
+     clave lleva todo lo que puede cambiar la evaluación de una posición. */
+  const retomar = !!(opc.retomar && opc.limpiar);
+  const claveDe = fen => `${POS_CACHE}${fen}|d${prof}|m${mpv}|h${hash}|${MOTOR_VER}`;
+  const claves = retomar ? fens.map(claveDe) : [];
+  const previas = retomar ? await cache.posLeer(claves) : new Map();
+  const evs = await repartir(fens, motores, async (m, fen, i) => {
     if (CANCELAR) throw new Error("cancelado");
+    if (previas.has(claves[i])) return previas.get(claves[i]);
     const t = performance.now();
     const ev = await m.analizar(fen, prof, opc.limpiar);
     tiempos.push(performance.now() - t);
+    if (retomar) cache.posGuardar(claves[i], ev);
     return ev;
   }, onProg, opc);
+  if (retomar) cache.posLimpiar(claves);
+  if (previas.size) window.LOG.add("·", `retomado: ${previas.size} de ${fens.length} posiciones ya estaban`);
   window.LOG.add("·", `${fens.length} posiciones a profundidad ${prof} en ` +
     `${Math.round(performance.now() - t0)} ms · ${n} motores · ` +
     `${opc.bloques ? "bloques" : "salteado"} · MultiPV ${opc.multipv || 2}` +
@@ -604,6 +688,8 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
   }
   if (guardado) window.LOG.add("!", "caché descartada por largo distinto en " + id);
 
+  /* cada posición se guarda al salir, para retomar si se corta (v1.13) */
+  opc = Object.assign({}, opc, { retomar: true });
   let r;
   if (opc.barrido && prof > 13) {
     r = await analizarConBarrido(jugadas, fens, prof, libro, prog, opc, tiempos);

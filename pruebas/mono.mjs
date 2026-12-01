@@ -130,7 +130,7 @@ await new Promise(r => srv.listen(PUERTO, r));
        repite solo al arrancar. (afuera; en los recorridos con chess.js lento)
    11. Sin error de verdad, no hay cartel de error. (adentro; uno de cada
        cuatro recorridos demora chess.js 7 s, como un celu con mala señal)
-   12. Sin trabajo, la pantalla no queda prendida; con trabajo, sí. (adentro)
+   12. Sin trabajo, la pantalla no queda prendida ni suena; con trabajo, sí. (adentro)
 
    Corren ADENTRO de la página cada 50 ms. Una regla rota cuenta recién si
    sigue rota un rato (300 ms, o lo que diga): entre dos líneas de código la
@@ -221,6 +221,10 @@ const VIGIA = () => {
       { que: `quedan ${window.__pantallas} pedidas sin nada corriendo`, plazo: 500 },
     "trabaja sin pedir la pantalla": () => ocupado() && window.__pantallas === 0 &&
       { que: "Parar a la vista y la pantalla sin pedir", plazo: 3000 },
+    "suena sin trabajo": () => !ocupado() && window.__sonando > 0 &&
+      { que: `quedan ${window.__sonando} sonidos andando sin nada corriendo`, plazo: 500 },
+    "trabaja sin sonido": () => ocupado() && window.__sonando === 0 &&
+      { que: "Parar a la vista y sin el sonido que evita que se congele", plazo: 3000 },
     /* 5. NADA SE SALE DEL ANCHO: sin scroll de costado */
     "se sale del ancho": () => {
       const d = document.scrollingElement;
@@ -341,6 +345,23 @@ async function recorrido(sem, nav) {
         ok(t);
       }, Math.random() * 200)),
     }) });
+    /* EL SONIDO (v1.13): la app lo prende solo en pantallas táctiles, así que
+       el mono dice que la pantalla lo es (solo a la app: el CSS no se entera)
+       y cuenta cuántos suenan (regla "suena sin trabajo") */
+    const mm = window.matchMedia.bind(window);
+    /* un objeto nuevo y no el de verdad con `matches` pisado: es un getter */
+    window.matchMedia = q => q !== "(pointer: coarse)" ? mm(q) : { matches: true, media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} };
+    window.__sonando = 0;
+    const play0 = HTMLMediaElement.prototype.play, pause0 = HTMLMediaElement.prototype.pause;
+    HTMLMediaElement.prototype.play = function () {
+      if (!this.__suena) { this.__suena = true; window.__sonando++; }
+      return play0.call(this).catch(() => {});
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      if (this.__suena) { this.__suena = false; window.__sonando--; }
+      return pause0.call(this);
+    };
     try { localStorage.setItem("usuario", u); } catch (e) { /* nada */ }
   }, P.cabPgn("White", "Blancas"));
   await ctx.addInitScript(`window.addEventListener("load", ${VIGIA.toString()});`);

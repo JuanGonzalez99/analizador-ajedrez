@@ -84,8 +84,11 @@ y los veredictos tienen que dar idénticos, que es el control de corrección del
 `motor N arrancó en X ms`) y se anota en el traspaso con las cifras de antes y
 de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
 
-- [x] ~~**Que el celu no corte el análisis**~~ (hecho en la v1.12; falta
-      probarlo en el celu de Juan) (Juan: *"lo necesito ya"*; va
+- [x] ~~**Que el celu no corte el análisis**~~ (v1.12, la Wake Lock, que
+      no alcanzó: Juan se va a otra app y ahí Chrome congela igual. v1.13:
+      el plazo del motor no cuenta el rato congelado, cada posición se
+      guarda y se retoma, y un sonido inaudible para que Android no congele
+      la pestaña; falta ver en el celu de Juan si el sonido alcanza) (Juan: *"lo necesito ya"*; va
       primero). Hoy, si la pantalla se apaga o se cambia de app en medio del
       Mes, Android congela los Workers: parece lento y en realidad está parado.
       Pedir la Wake Lock de pantalla (`navigator.wakeLock.request("screen")`)

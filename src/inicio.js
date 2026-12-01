@@ -415,7 +415,57 @@ function ocupado(si) {
   pintarBotonMes();
   mostrarVista();
   if (si) CANCELAR = false;
-  if (si) pedirPantalla(); else soltarPantalla();
+  if (si) { pedirPantalla(); prenderSonido(); } else { soltarPantalla(); apagarSonido(); }
+}
+
+/* UN SONIDO QUE NO SE OYE, PARA QUE ANDROID NO CONGELE EL ANÁLISIS (v1.13).
+   La Wake Lock (abajo) no sirve para lo que hace Juan: él se va a otra app
+   mientras analiza, y ahí Chrome congela la pestaña (Workers incluidos) y a
+   los pocos minutos la cierra (medido en su celu, 30-nov). Lo único que una
+   página puede hacer contra eso es reproducir audio: Chrome no congela una
+   pestaña que suena, que es como andan las radios web en segundo plano. Es
+   un tono de 15 Hz, por debajo de lo que se oye y de lo que un parlante de
+   celu puede mover, en un archivo de 6 s en bucle (Chrome no muestra el
+   control de reproducción por sonidos de menos de 5 s, y sin ese control
+   Android cierra la pestaña igual). Se prende y apaga con el trabajo, igual
+   que la Wake Lock. Solo en pantallas táctiles: en la compu una pestaña
+   escondida sigue analizando y el ícono de parlante en la pestaña confundiría.
+   Costo conocido: mientras suena, Android muestra "reproduciendo" y puede
+   pausar la música de otra app. `mono` vigila que no quede sonando sin
+   trabajo ("suena sin trabajo"). */
+let SONIDO = null;
+function tonoGrave() {
+  const hz = 8000, seg = 6, n = hz * seg;
+  const b = new DataView(new ArrayBuffer(44 + n * 2));
+  const txt = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  txt(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); txt(8, "WAVE");
+  txt(12, "fmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, hz, true); b.setUint32(28, hz * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true);
+  txt(36, "data"); b.setUint32(40, n * 2, true);
+  /* 15 Hz × 6 s = 90 vueltas enteras: el bucle empalma sin chasquido */
+  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.round(1600 * Math.sin(2 * Math.PI * 15 * i / hz)), true);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+function prenderSonido() {
+  try {
+    if (!matchMedia("(pointer: coarse)").matches) return;
+    if (!SONIDO) { SONIDO = new Audio(tonoGrave()); SONIDO.loop = true; }
+    if (!SONIDO.paused) return;
+    if ("mediaSession" in navigator && window.MediaMetadata)
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "Analizando partidas", artist: "Analizador" });
+    const s = SONIDO;
+    s.play().then(() => {
+      /* si el trabajo terminó mientras arrancaba, se apaga apenas suena */
+      if (!TRABAJANDO) s.pause();
+      else window.LOG.add("·", "sonido prendido (para que no se congele)");
+    }).catch(e => {
+      /* AbortError: se apagó antes de que arrancara, que está bien */
+      if (!e || e.name !== "AbortError") window.LOG.add("·", "no se pudo prender el sonido: " + (e && e.message || e));
+    });
+  } catch (e) { window.LOG.add("·", "sin sonido: " + (e && e.message || e)); }
+}
+function apagarSonido() {
+  if (SONIDO && !SONIDO.paused) { SONIDO.pause(); window.LOG.add("·", "sonido apagado"); }
 }
 
 /* QUE EL CELU NO CORTE EL ANÁLISIS (v1.12, Juan: "lo necesito ya"). Con la
