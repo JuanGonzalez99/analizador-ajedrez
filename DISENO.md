@@ -415,6 +415,17 @@ Cada entrada: qué, si le copa o no, y el porqué con sus palabras cuando las
 hay. Las primeras salen del historial del traspaso.
 
 ### Le copa
+- **La tabla del inicio de la compu de la v1.16.1** (1-dic-2026): *"me
+  gusta cómo quedó"*. Es decir: la franja de un renglón (el mes como título
+  con ‹ ›, el recuento debajo, Analizar y Estadísticas a la derecha) y la
+  tabla adentro de su tarjeta, con encabezado chico, filas de 40 que se
+  iluminan, las columnas repartidas en todo el ancho (Rival con elo · Tu
+  color · Resultado · Precisión · Apertura · Cadencia · Fecha a la derecha)
+  y el punto con SU color en una columna rotulada. *Lectura mía:* lo que
+  la distinguía de la v1.15 era que todo dato dice de quién es, que conserva
+  la tarjeta que ya había elegido, y que el ancho se reparte entre los datos
+  en vez de quedar vacío a un costado. Vale para toda tabla de la compu que
+  venga.
 - **La A de la v1.8: la cabecera de la jugada en una sola pieza** (28-nov-2026):
   *"la A quedó bien"*. Tarjeta, datos con divisores y las tres mejores en una
   tarjeta, con el borde de la categoría de punta a punta.
