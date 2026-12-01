@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.14**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.14.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -457,6 +457,14 @@ y tres por cada regla rota—; en tiempo, ~45 s por recorrido. No va en
 `npm test` por eso: se corre una pasada corta después de tocar algo que corre
 solo, y **los miércoles la tarea nocturna corre 30** (`TAREA-NOCTURNA.md`). La semilla repite el recorrido casi igual pero no byte a
 byte: el reloj de verdad mete ruido.
+
+**Una regla que salta "por el entorno" se investiga el mismo día** (1-dic,
+v1.14.1), aunque salga igual con la versión vieja. En la compu de Juan
+"error en la consola: Failed to fetch" salía en uno de cada tres recorridos
+y se lo dio por ruido: era la app, que anotaba como error los pedidos que
+corta su propia recarga, y abajo tapaba un error real (cambiar de mes con
+el Mes corriendo, `APRENDIZAJES.md`). Un ruido que se acepta deja ciega a
+la regla para todo lo que la rompa después.
 
 **Cuando aparece un error que el mono no vio**, la pregunta es qué regla
 rompió, y se suma a `REGLAS` en `mono.mjs` con su porqué. Si una regla salta
@@ -5184,6 +5192,22 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.14.1, el mono sin ruido, y cambiar de mes ya no rompe el Mes**
+(antes del tercer ítem de "Velocidad del análisis", para poder confiar en el
+mono). Dos arreglos y una mejora del mono. (1) `mostrarError`
+(`src/registro.js`) no anota nada desde `pagehide` (y vuelve con
+`pageshow`): al recargar, los pedidos en vuelo rechazan con "Failed to
+fetch" y quedaban como errores en el cartel y en el registro guardado. Era
+el ruido del mono en la compu de Juan, uno de cada tres recorridos; en 9
+recorridos después, ninguno. (2) `ocupado` apaga también `#meses`, el
+selector de la entrada: la v0.177.1 apagó los meses del de las
+estadísticas y no este, que es el mismo estado. Con el Mes corriendo,
+volver al inicio y cambiar de mes pasaba por `cargarMes`, que deja `MES` en
+null, y el Mes se rompía ("No se pudo: Cannot read properties of null").
+Lo encontró el mono en la primera tanda sin ruido (semilla 434500). (3) La
+regla "cartel de error falso" dice qué línea `ERR` del registro lo prendió
+cuando el cartel está vacío. Por qué se escapó, en `APRENDIZAJES.md`.
 
 **v1.14, los motores se prenden al abrir la app** ("Velocidad del
 análisis", segundo ítem). Antes `pool.asegurar` creaba los Workers con el

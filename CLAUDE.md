@@ -257,6 +257,10 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
   chequeo"). Tarda ~45 s por recorrido y cuesta una línea de salida: correrlo
   (`-- --n 3`) después de tocar algo que corre solo —el mes, Parar, la carga,
   cambiar de pantalla—. Si se escapa un error, se suma la regla que rompió.
+  **Y una regla que salta "por el entorno" se investiga el mismo día**,
+  aunque salga igual con la versión vieja (1-dic, v1.14.1): el "Failed to
+  fetch" que se dio por ruido de la compu de Juan era de la app y tapaba un
+  error real.
 - **Se pushea derecho a `main`, sin rama ni PR**, así que **cada push es un
   deploy en vivo**.
 - **La rama `claude/*` que asigna la sesión se ignora**, no se pregunta por ella

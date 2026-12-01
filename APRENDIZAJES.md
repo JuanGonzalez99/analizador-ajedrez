@@ -123,6 +123,26 @@ paso 0).
 
 ## Registro
 
+**v1.14.1, cambiar de mes con el Mes corriendo lo rompía, y el mono lo
+tenía tapado (causas B y E).** El mono saltaba con "error en la consola:
+Failed to fetch" en uno de cada tres recorridos en la compu de Juan, y en la
+sesión del 30-nov y 1-dic se lo dio por "ruido de la compu" sin investigar,
+porque salía igual con la versión vieja (E). Era la app: al recargar, los
+pedidos en vuelo se cortan y `mostrarError` los anotaba como errores de
+verdad. Sacado ese ruido, en la primera tanda saltó un error real que
+estaba abajo: "mes: Cannot read properties of null". La v0.177.1 había
+decidido que otro mes no se elige mientras se analiza y apagó los meses
+del selector de las estadísticas, pero no `#meses`, el de la entrada, que
+es el mismo estado (B: la regla se aplicó solo donde nació). Prevenciones,
+contra la causa: (1) en la app, nada que corte la propia salida de la
+página cuenta como error (`registro.js`, desde `pagehide`); (2) en el
+traspaso (§2, el mono) y en `CLAUDE.md`, **una regla del mono que salta
+"por el entorno" se investiga ese mismo día**, aunque salga igual con la
+versión vieja: si el ruido queda, tapa cualquier error real que rompa la
+misma regla, en cualquier pantalla; (3) "cartel de error falso" dice qué
+línea `ERR` del registro lo prendió, porque con el cartel vacío no se podía
+diagnosticar.
+
 **chess.com bloqueado dos noches por una errata del entorno (Juan, 1-dic;
 causa D).** El 29-nov Juan cargó a mano el sitio en el entorno y quedó
 `api.chees.com`; nadie lo probó en el momento, porque se supuso que una

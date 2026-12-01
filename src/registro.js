@@ -1,4 +1,4 @@
-  window.VERSION = "v1.14 · 1-12";
+  window.VERSION = "v1.14.1 · 1-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -119,9 +119,20 @@
   document.getElementById("logLimpiar").onclick = function () {
     LOG.lineas = []; LOG.guardar(); LOG.pintar();
   };
-  window.addEventListener("pagehide", function () { LOG.guardar(); });
+  /* LO QUE CORTA LA PROPIA SALIDA NO ES UN ERROR (v1.14.1). Al recargar o
+     irse, el navegador corta los pedidos en vuelo (chess.com, el mes, los
+     HEAD del diagnóstico) y cada uno rechaza con "Failed to fetch": caían
+     acá como errores de verdad y quedaban en el registro guardado. El mono
+     lo veía en uno de cada tres recorridos (los que recargan con algo
+     bajando) y ese ruido tapaba la regla "error en la consola". Desde
+     `pagehide` no se anota nada; `pageshow` lo vuelve a abrir si la página
+     vuelve del caché de ida y vuelta. */
+  var SALIENDO = false;
+  window.addEventListener("pagehide", function () { SALIENDO = true; LOG.guardar(); });
+  window.addEventListener("pageshow", function () { SALIENDO = false; });
 
   window.mostrarError = function (donde, e) {
+    if (SALIENDO) return;
     var t = (e && (e.message || e.reason && e.reason.message || e.reason)) || e;
     document.documentElement.classList.add("hubo-error");
     caja.classList.remove("oculto");

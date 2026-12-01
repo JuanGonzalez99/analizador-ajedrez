@@ -211,7 +211,9 @@ const VIGIA = () => {
        "error en la consola"; esta mira el cartel con el módulo ya andando. */
     "cartel de error falso": () => window.MODULO_OK &&
       (!$("errores").classList.contains("oculto") || document.documentElement.classList.contains("hubo-error")) &&
-      { que: "con el módulo arrancado se ve el cartel rojo: " + ($("errores").textContent || "").slice(0, 80), plazo: 500 },
+      { que: "con el módulo arrancado se ve el cartel rojo: " + (($("errores").textContent || "").slice(0, 80) ||
+          /* sin texto en el cartel, la marca la puso una línea ERR del registro: se dice cuál */
+          ((window.LOG && window.LOG.lineas || []).filter(l => / ERR /.test(l)).pop() || "").slice(0, 120)), plazo: 500 },
     /* 12. SIN TRABAJO, LA PANTALLA NO QUEDA PRENDIDA (v1.12): el Wake Lock se
        pide mientras corre el motor y se suelta al terminar o con Parar. Una
        que quede pedida le gasta la batería al celu. Y al revés, con plazo

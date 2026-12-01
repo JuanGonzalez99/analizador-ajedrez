@@ -412,6 +412,12 @@ function ocupado(si) {
   ver("detener", si);
   const meses = $("fuente").querySelector("optgroup");
   if (meses) meses.disabled = si;
+  /* Y EL DE LA ENTRADA, que es el mismo estado (v1.14.1, lo encontró el
+     mono): la v0.177.1 apagó los meses del selector de las estadísticas y
+     se olvidó de este. Cambiar de mes acá con el Mes corriendo pasaba por
+     `cargarMes`, que deja `MES` en null, y el Mes se rompía ("No se pudo:
+     Cannot read properties of null"). */
+  $("meses").disabled = si;
   pintarBotonMes();
   mostrarVista();
   if (si) CANCELAR = false;
