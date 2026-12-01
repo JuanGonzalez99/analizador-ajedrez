@@ -95,6 +95,12 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       v1.15: el foco que se le describió no entraba en el recorte): que el
       ayudante de capturas de `tira.mjs` avise cuando el elemento con foco o
       con hover cae fuera del recorte. Atrapa toda captura de estado.
+- [ ] **El número pegado al texto de la columna de al lado** (revisor de
+      UX, v1.15.1; causa A: la Precisión, a la derecha, a 24 de la Apertura,
+      a la izquierda, se leía como una frase): en toda grilla o tabla de la
+      compu, OJO si una celda alineada a la derecha queda a menos de 32 px
+      de la siguiente alineada a la izquierda. Atrapa las tablas del Mes, el
+      Resumen y las que vengan.
 - [ ] **El encabezado que mide lo mismo que una fila** (revisor de UX,
       v1.15; causa G: una regla con `:is()` le ganaba en especificidad a la
       del encabezado): `mirar` imprime el alto del encabezado y de la fila

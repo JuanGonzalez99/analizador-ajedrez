@@ -1592,39 +1592,58 @@
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaPartidas { margin-top: var(--e-6); }
   }
   /* LA TABLA, en el inicio y en "Partida por partida" del Mes (cuatro
-     columnas ahí: la cadencia ya está elegida arriba y la apertura no entra
-     en 640). Una grilla con subgrid: cada fila usa las columnas de la lista
-     entera, así el rival mide lo que el nombre más largo y nada queda suelto. */
+     columnas de datos ahí: la cadencia ya está elegida arriba y la apertura
+     no entra en 640). Una grilla con subgrid: cada fila usa las columnas de
+     la lista entera, y el encabezado también.
+     v1.15.1 (Juan, sobre la v1.15): adentro de su tarjeta, como el inicio de
+     la v0.120 que le copó ("no me gusta que esté sin tarjeta"); las columnas
+     repartidas en todo el ancho, como la A de las variantes (con la apertura
+     última y elástica, a 1366 quedaban ~580 px vacíos a la derecha: los
+     nombres del libro en castellano son cortos); y el color es el TUYO, en
+     su columna "Tu color" (el del rival al lado de su nombre, a lo chess.com,
+     se leía como tuyo: el resto de la fila habla desde tu lado). El orden lo
+     pone `order`, no el HTML, para que la fila del celu no cambie. */
   @media (min-width: 1000px) {
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista, #mesLista.lista { display: grid; background: none; border: 0; border-radius: 0; margin-top: 0;
-                          column-gap: var(--e-4); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista { grid-template-columns: 10px fit-content(16em) max-content max-content max-content max-content minmax(0, 1fr); }
-    #mesLista.lista { grid-template-columns: 10px fit-content(16em) max-content max-content minmax(0, 1fr); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista, #mesLista.lista { display: grid; margin-top: 0; overflow: hidden;
+                          column-gap: var(--e-6); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista { grid-template-columns: minmax(14em, 2fr) minmax(max-content, .8fr) minmax(max-content, 1fr)
+                          minmax(max-content, 1fr) minmax(0, 2.4fr) minmax(max-content, 1fr) minmax(max-content, .8fr); }
+    #mesLista.lista { grid-template-columns: minmax(10em, 2fr) minmax(max-content, .8fr) minmax(max-content, 1fr)
+                          minmax(max-content, 1fr) minmax(max-content, .8fr); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div, #mesLista > div { grid-column: 1 / -1; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > :is(div[data-i], .cabTabla), #mesLista > :is(div[data-i], .cabTabla) {
       display: grid; grid-template-columns: subgrid; align-items: center; min-height: 40px; box-sizing: border-box;
-      padding: 0 var(--e-3); border-bottom: 1px solid var(--linea); column-gap: var(--e-4); }
+      padding: 0 var(--e-4); column-gap: var(--e-6); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > *, #mesLista.lista > div > * { grid-column: auto; margin: 0; padding: 0; }
-    #mesLista :is(.cad, .ap), #mesLista .cabTabla > :nth-child(n+6) { display: none; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .lado, #mesLista .lado { display: block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box;
-                                     justify-self: end; }
+    :is(#partidas, #mesLista) > div > .rival { order: 1; }
+    :is(#partidas, #mesLista) > div > .lado { order: 2; }
+    :is(#partidas, #mesLista) > div > .res { order: 3; }
+    :is(#partidas, #mesLista) > div > .prec { order: 4; }
+    /* la cifra de Precisión va a la derecha y la apertura arranca a la izquierda:
+       sin aire extra se leían juntas ("85 Apertura italiana", revisor) */
+    :is(#partidas, #mesLista) > div > .ap { order: 5; padding-left: var(--e-6); }
+    :is(#partidas, #mesLista) > div > .cad { order: 6; }
+    :is(#partidas, #mesLista) > div > .fecha { order: 7; text-align: right; }
+    #mesLista :is(.cad, .ap) { display: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] > .lado, #mesLista > div[data-i] > .lado { display: block; width: 10px; height: 10px;
+                                     border-radius: 50%; box-sizing: border-box; justify-self: start; }
     :is(#partidas, #mesLista) .lado.w { background: var(--texto); }
     :is(#partidas, #mesLista) .lado.b { background: var(--fondo); border: 1px solid var(--tenue); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .elo, #mesLista .elo { display: inline; margin-left: var(--e-2); color: var(--tenue);
                                      font-size: var(--t-leyenda); font-variant-numeric: tabular-nums; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas :is(.cad, .ap) { display: block; color: var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] > :is(.cad, .ap) { display: block; color: var(--tenue); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] :is(.prec:not([data-n]), .fecha, .cad, .ap), #mesLista > div[data-i] :is(.prec:not([data-n]), .fecha) { font-size: var(--t-secundario); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-    :is(#partidas, #mesLista) .prec { text-align: right; }
-    :is(#partidas, #mesLista) .fecha { text-align: left; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    :is(#partidas, #mesLista) > div > .prec { text-align: right; }
     :is(#partidas, #mesLista) > div .prec[data-n] { font-size: 0; }
     :is(#partidas, #mesLista) > div .prec[data-n]::after { content: attr(data-n); font-size: var(--t-secundario); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla, #mesLista > div.cabTabla { display: grid; min-height: 32px; cursor: default;
                       font-size: var(--t-leyenda); font-weight: 600; color: var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla > *, #mesLista > div.cabTabla > * { display: block; font-size: inherit; color: inherit; font-weight: inherit; }
+    #mesLista > div.cabTabla > :is(.cad, .ap) { display: none; }
     /* en el Mes, el encabezado de sus vecinas: las tablas del Mes lo llevan
        en el color del texto y en negrita */
-    #mesLista .cabTabla { font-size: var(--t-secundario); font-weight: 700; color: var(--texto); }
-    :is(#partidas, #mesLista) .cabTabla > .prec { font-size: inherit; color: inherit; }
+    #mesLista > div.cabTabla { font-size: var(--t-secundario); font-weight: 700; color: var(--texto); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div:not([data-i]):not(.cabTabla) { padding: var(--e-3); }
   }
   /* QUE ALGO PASE AL PASAR EL MOUSE (v0.82). Hasta acá el archivo no tenía NI
@@ -2013,7 +2032,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.15 · 1-12";
+  window.VERSION = "v1.15.1 · 1-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -8178,19 +8197,18 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const rival = lado === "w" ? n : lado === "b" ? b : `${b} vs ${n}`;
   const fin = lado ? (PALABRA_FIN[resultadoDeLado(lado, g.white.result ? g : null, cab)] || "")
     : g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "Tablas";
-  /* [PC] LO QUE SOLO VE LA TABLA DE LA COMPU (v1.15): el color con que jugó
-     el rival (un punto antes del nombre, como chess.com y lichess), su elo,
-     la cadencia y la apertura. En el celu van escondidos y la fila se ve
-     igual que desde la v0.120. "sin analizar" lleva `sinDato`: en la tabla
-     se lee como la raya de las tablas del Mes. */
-  const ladoRival = lado === "w" ? "b" : lado === "b" ? "w" : "";
+  /* [PC] LO QUE SOLO VE LA TABLA DE LA COMPU (v1.15): tu color (un punto,
+     en su columna "Tu color", v1.15.1), el elo del rival, la cadencia y la
+     apertura. En el celu van escondidos y la fila se ve igual que desde la
+     v0.120. "sin analizar" se lee en la tabla como la raya de las tablas
+     del Mes (`data-n`). */
   const elo = lado === "w" ? g.black.rating : lado === "b" ? g.white.rating : "";
   const cad = leerCadencia({ TimeControl: g.time_control || (cab && cab.TimeControl) ||
     ((g.pgn || "").match(/\[TimeControl "([^"]*)"\]/) || [])[1] || "" });
   const ap = APERT.get(idPartida(g)) || "";
   const num = typeof prec === "number";
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
-    `<i class="lado${ladoRival ? " " + ladoRival : ""}"${ladoRival ? ` title="jugó con ${ladoRival === "w" ? "blancas" : "negras"}"` : ""}></i>` +
+    `<i class="lado${lado ? " " + lado : ""}"${lado ? ` title="jugaste con ${lado === "w" ? "blancas" : "negras"}"` : ""}></i>` +
     `<span class="rival">${sinHtml(rival || "?")}${elo ? `<span class="elo">${elo}</span>` : ""}</span><span class="res">${fin}</span>` +
     /* data-n: lo que dice la celda en la tabla de la compu (el número solo,
        o la raya de "sin analizar"); el texto del celu no se parte, porque
@@ -8203,9 +8221,9 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
     `<span class="cad">${cad ? cad.nombre : ""}</span><span class="ap" title="${sinHtml(ap)}">${sinHtml(ap)}</span></div>`;
 }
 /* [PC] el encabezado de la tabla: en el celu no se ve */
-const cabTabla = (conMas = true) => `<div class="cabTabla" aria-hidden="true"><span></span><span>Rival</span>` +
-  `<span>Resultado</span><span class="prec">Precisión</span><span>Fecha</span>` +
-  (conMas ? "<span>Cadencia</span><span>Apertura</span>" : "") + "</div>";
+const cabTabla = (conMas = true) => `<div class="cabTabla" aria-hidden="true"><span class="lado">Tu color</span>` +
+  `<span class="rival">Rival</span><span class="res">Resultado</span><span class="prec">Precisión</span>` +
+  `<span class="fecha">Fecha</span>` + (conMas ? `<span class="cad">Cadencia</span><span class="ap">Apertura</span>` : "") + "</div>";
 
 /* LA FILA (v0.120): rival · cómo terminó · tu precisión o "sin analizar" ·
    fecha. Sin color en el resultado: el color de la app es de las jugadas. La

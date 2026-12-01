@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.15**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.15.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5192,6 +5192,23 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.15.1 [PC], la tabla con tarjeta y "Tu color"** (Juan, 1-dic, sobre
+la v1.15, de día). Con las mismas 32 partidas lado a lado se vio que la
+final dejaba ~580 px vacíos a la derecha a 1366 (la apertura, última y
+elástica, tiene nombres cortos en castellano), que el punto del color del
+rival se leía como suyo y que sin tarjeta no le copaba (DISENO §2, No le
+copa). Ahora: la tabla vuelve a su tarjeta (`.lista`, con `overflow:
+hidden` para el redondeado); las columnas se reparten en todo el ancho con
+`fr`, en el orden de la A: Rival (con su elo) · Tu color · Resultado ·
+Precisión · Apertura · Cadencia · Fecha (a la derecha); el punto es el
+color con que jugaste ("jugaste con blancas"), en su columna con
+encabezado. El orden lo pone `order` en CSS y el HTML de la fila sigue
+igual, para que el celu no cambie (igual al byte salvo la versión). El Mes,
+lo mismo con Rival · Tu color · Resultado · Precisión · Fecha. Revisor: aprobado; la Apertura
+lleva 24 de relleno a la izquierda para que la cifra de Precisión no se
+lea pegada a ella. **Se acepta** que en el Mes la tarjeta meta el texto
+16 px respecto de sus vecinas: la lista ya iba en tarjeta antes de la v1.15.
 
 **v1.15 [PC], el inicio como tabla** (etapa "La compu, hecha para la
 compu"). Tres variantes dibujadas a 1000, 1280, 1366 y 1920 con 32

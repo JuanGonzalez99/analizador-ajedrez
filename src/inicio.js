@@ -341,19 +341,18 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const rival = lado === "w" ? n : lado === "b" ? b : `${b} vs ${n}`;
   const fin = lado ? (PALABRA_FIN[resultadoDeLado(lado, g.white.result ? g : null, cab)] || "")
     : g.white.result === "win" ? "1-0" : g.black.result === "win" ? "0-1" : "Tablas";
-  /* [PC] LO QUE SOLO VE LA TABLA DE LA COMPU (v1.15): el color con que jugó
-     el rival (un punto antes del nombre, como chess.com y lichess), su elo,
-     la cadencia y la apertura. En el celu van escondidos y la fila se ve
-     igual que desde la v0.120. "sin analizar" lleva `sinDato`: en la tabla
-     se lee como la raya de las tablas del Mes. */
-  const ladoRival = lado === "w" ? "b" : lado === "b" ? "w" : "";
+  /* [PC] LO QUE SOLO VE LA TABLA DE LA COMPU (v1.15): tu color (un punto,
+     en su columna "Tu color", v1.15.1), el elo del rival, la cadencia y la
+     apertura. En el celu van escondidos y la fila se ve igual que desde la
+     v0.120. "sin analizar" se lee en la tabla como la raya de las tablas
+     del Mes (`data-n`). */
   const elo = lado === "w" ? g.black.rating : lado === "b" ? g.white.rating : "";
   const cad = leerCadencia({ TimeControl: g.time_control || (cab && cab.TimeControl) ||
     ((g.pgn || "").match(/\[TimeControl "([^"]*)"\]/) || [])[1] || "" });
   const ap = APERT.get(idPartida(g)) || "";
   const num = typeof prec === "number";
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
-    `<i class="lado${ladoRival ? " " + ladoRival : ""}"${ladoRival ? ` title="jugó con ${ladoRival === "w" ? "blancas" : "negras"}"` : ""}></i>` +
+    `<i class="lado${lado ? " " + lado : ""}"${lado ? ` title="jugaste con ${lado === "w" ? "blancas" : "negras"}"` : ""}></i>` +
     `<span class="rival">${sinHtml(rival || "?")}${elo ? `<span class="elo">${elo}</span>` : ""}</span><span class="res">${fin}</span>` +
     /* data-n: lo que dice la celda en la tabla de la compu (el número solo,
        o la raya de "sin analizar"); el texto del celu no se parte, porque
@@ -366,9 +365,9 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
     `<span class="cad">${cad ? cad.nombre : ""}</span><span class="ap" title="${sinHtml(ap)}">${sinHtml(ap)}</span></div>`;
 }
 /* [PC] el encabezado de la tabla: en el celu no se ve */
-const cabTabla = (conMas = true) => `<div class="cabTabla" aria-hidden="true"><span></span><span>Rival</span>` +
-  `<span>Resultado</span><span class="prec">Precisión</span><span>Fecha</span>` +
-  (conMas ? "<span>Cadencia</span><span>Apertura</span>" : "") + "</div>";
+const cabTabla = (conMas = true) => `<div class="cabTabla" aria-hidden="true"><span class="lado">Tu color</span>` +
+  `<span class="rival">Rival</span><span class="res">Resultado</span><span class="prec">Precisión</span>` +
+  `<span class="fecha">Fecha</span>` + (conMas ? `<span class="cad">Cadencia</span><span class="ap">Apertura</span>` : "") + "</div>";
 
 /* LA FILA (v0.120): rival · cómo terminó · tu precisión o "sin analizar" ·
    fecha. Sin color en el resultado: el color de la app es de las jugadas. La

@@ -616,6 +616,22 @@ hay. Las primeras salen del historial del traspaso.
   elige.
 
 ### No le copa
+- **La tabla del inicio de la compu sin tarjeta, y el punto del color
+  del rival** (1-dic-2026, sobre la v1.15): *"no me queda del todo claro
+  si el color es el mío o el del rival. Y creo que no me gusta que esté sin
+  tarjeta"*. Eligió, entre lo que se le propuso, la tarjeta de vuelta, las
+  columnas repartidas en todo el ancho y una columna "Tu color" con su
+  color (v1.15.1). *Lectura mía:* (1) en una tabla contada desde su lado
+  ("Ganada", su precisión) todo lo que no dice de quién es se lee como
+  suyo: la costumbre de chess.com de poner el color junto al nombre sirve
+  cuando se ven los dos jugadores, no uno; un dato del otro va rotulado.
+  (2) La tarjeta es la forma de la lista que le copó en la v0.120; el
+  revisor la sacó para que se pareciera a las tablas del Mes, y eso no
+  alcanza para pisar algo que eligió él. (3) Con la apertura última y
+  elástica la mitad derecha quedaba vacía: el sobrante se reparte entre
+  las columnas, no se lo lleva una sola que no lo usa. *Se le pasó* al
+  revisor y a quien programa porque la captura final salió con otros datos
+  que la variante (`APRENDIZAJES.md`).
 - **Ajustes como menú colgado con pastillas, en la compu** (28-nov-2026,
   v1.9; *duda, no rechazo*): *"no sé si me copa el menú así. Por ahora
   dejalo, más adelante vemos qué hacemos"*. Queda como está y no se toca

@@ -478,39 +478,58 @@
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaPartidas { margin-top: var(--e-6); }
   }
   /* LA TABLA, en el inicio y en "Partida por partida" del Mes (cuatro
-     columnas ahí: la cadencia ya está elegida arriba y la apertura no entra
-     en 640). Una grilla con subgrid: cada fila usa las columnas de la lista
-     entera, así el rival mide lo que el nombre más largo y nada queda suelto. */
+     columnas de datos ahí: la cadencia ya está elegida arriba y la apertura
+     no entra en 640). Una grilla con subgrid: cada fila usa las columnas de
+     la lista entera, y el encabezado también.
+     v1.15.1 (Juan, sobre la v1.15): adentro de su tarjeta, como el inicio de
+     la v0.120 que le copó ("no me gusta que esté sin tarjeta"); las columnas
+     repartidas en todo el ancho, como la A de las variantes (con la apertura
+     última y elástica, a 1366 quedaban ~580 px vacíos a la derecha: los
+     nombres del libro en castellano son cortos); y el color es el TUYO, en
+     su columna "Tu color" (el del rival al lado de su nombre, a lo chess.com,
+     se leía como tuyo: el resto de la fila habla desde tu lado). El orden lo
+     pone `order`, no el HTML, para que la fila del celu no cambie. */
   @media (min-width: 1000px) {
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista, #mesLista.lista { display: grid; background: none; border: 0; border-radius: 0; margin-top: 0;
-                          column-gap: var(--e-4); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista { grid-template-columns: 10px fit-content(16em) max-content max-content max-content max-content minmax(0, 1fr); }
-    #mesLista.lista { grid-template-columns: 10px fit-content(16em) max-content max-content minmax(0, 1fr); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista, #mesLista.lista { display: grid; margin-top: 0; overflow: hidden;
+                          column-gap: var(--e-6); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista { grid-template-columns: minmax(14em, 2fr) minmax(max-content, .8fr) minmax(max-content, 1fr)
+                          minmax(max-content, 1fr) minmax(0, 2.4fr) minmax(max-content, 1fr) minmax(max-content, .8fr); }
+    #mesLista.lista { grid-template-columns: minmax(10em, 2fr) minmax(max-content, .8fr) minmax(max-content, 1fr)
+                          minmax(max-content, 1fr) minmax(max-content, .8fr); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div, #mesLista > div { grid-column: 1 / -1; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > :is(div[data-i], .cabTabla), #mesLista > :is(div[data-i], .cabTabla) {
       display: grid; grid-template-columns: subgrid; align-items: center; min-height: 40px; box-sizing: border-box;
-      padding: 0 var(--e-3); border-bottom: 1px solid var(--linea); column-gap: var(--e-4); }
+      padding: 0 var(--e-4); column-gap: var(--e-6); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > *, #mesLista.lista > div > * { grid-column: auto; margin: 0; padding: 0; }
-    #mesLista :is(.cad, .ap), #mesLista .cabTabla > :nth-child(n+6) { display: none; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .lado, #mesLista .lado { display: block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box;
-                                     justify-self: end; }
+    :is(#partidas, #mesLista) > div > .rival { order: 1; }
+    :is(#partidas, #mesLista) > div > .lado { order: 2; }
+    :is(#partidas, #mesLista) > div > .res { order: 3; }
+    :is(#partidas, #mesLista) > div > .prec { order: 4; }
+    /* la cifra de Precisión va a la derecha y la apertura arranca a la izquierda:
+       sin aire extra se leían juntas ("85 Apertura italiana", revisor) */
+    :is(#partidas, #mesLista) > div > .ap { order: 5; padding-left: var(--e-6); }
+    :is(#partidas, #mesLista) > div > .cad { order: 6; }
+    :is(#partidas, #mesLista) > div > .fecha { order: 7; text-align: right; }
+    #mesLista :is(.cad, .ap) { display: none; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] > .lado, #mesLista > div[data-i] > .lado { display: block; width: 10px; height: 10px;
+                                     border-radius: 50%; box-sizing: border-box; justify-self: start; }
     :is(#partidas, #mesLista) .lado.w { background: var(--texto); }
     :is(#partidas, #mesLista) .lado.b { background: var(--fondo); border: 1px solid var(--tenue); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .elo, #mesLista .elo { display: inline; margin-left: var(--e-2); color: var(--tenue);
                                      font-size: var(--t-leyenda); font-variant-numeric: tabular-nums; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas :is(.cad, .ap) { display: block; color: var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] > :is(.cad, .ap) { display: block; color: var(--tenue); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] :is(.prec:not([data-n]), .fecha, .cad, .ap), #mesLista > div[data-i] :is(.prec:not([data-n]), .fecha) { font-size: var(--t-secundario); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-    :is(#partidas, #mesLista) .prec { text-align: right; }
-    :is(#partidas, #mesLista) .fecha { text-align: left; }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    :is(#partidas, #mesLista) > div > .prec { text-align: right; }
     :is(#partidas, #mesLista) > div .prec[data-n] { font-size: 0; }
     :is(#partidas, #mesLista) > div .prec[data-n]::after { content: attr(data-n); font-size: var(--t-secundario); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla, #mesLista > div.cabTabla { display: grid; min-height: 32px; cursor: default;
                       font-size: var(--t-leyenda); font-weight: 600; color: var(--tenue); }
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla > *, #mesLista > div.cabTabla > * { display: block; font-size: inherit; color: inherit; font-weight: inherit; }
+    #mesLista > div.cabTabla > :is(.cad, .ap) { display: none; }
     /* en el Mes, el encabezado de sus vecinas: las tablas del Mes lo llevan
        en el color del texto y en negrita */
-    #mesLista .cabTabla { font-size: var(--t-secundario); font-weight: 700; color: var(--texto); }
-    :is(#partidas, #mesLista) .cabTabla > .prec { font-size: inherit; color: inherit; }
+    #mesLista > div.cabTabla { font-size: var(--t-secundario); font-weight: 700; color: var(--texto); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div:not([data-i]):not(.cabTabla) { padding: var(--e-3); }
   }
   /* QUE ALGO PASE AL PASAR EL MOUSE (v0.82). Hasta acá el archivo no tenía NI
