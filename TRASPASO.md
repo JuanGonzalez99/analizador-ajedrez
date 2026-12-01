@@ -5217,8 +5217,13 @@ cambios:
   web); los 6 s son porque por debajo de 5 Chrome no muestra el control de
   reproducción y sin él Android cierra igual. Solo en pantallas táctiles
   (`pointer: coarse`). En Chrome de compu, con el táctil simulado, suena
-  (6,0 s, en bucle) y se apaga al terminar. **Si funciona en el celu de
-  Juan no está probado**: es un experimento. Costos conocidos: aparece
+  (6,0 s, en bucle) y se apaga al terminar. **Funciona en el celu de Juan**
+  (1-dic, Android 10, Chrome 158): Mes de 50 partidas, Juan en otra app, y
+  al volver a los 515 s (el registro lo marca porque la Wake Lock se vuelve
+  a pedir) había analizado de la 2 a la 20 sin un hueco entre partida y
+  partida, con medianas de 1,3 a 3,0 s por posición contra 1,7 de la
+  primera con la app a la vista: en segundo plano anda a la misma
+  velocidad, o casi. Costos conocidos: aparece
   "reproduciendo" (título "Analizando partidas") y puede pausar la música
   de otra app.
 `mono` le dice a la app que la pantalla es táctil (solo a `matchMedia`, el
