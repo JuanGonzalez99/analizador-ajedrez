@@ -101,7 +101,8 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
       tiene que pasar nada. Se prueba en el celu: arrancar el Mes, dejarlo
       quieto más tiempo que el apagado de pantalla y ver que siga avanzando.
       Que `mono` vigile que no quede pedida sin trabajo en curso.
-- [ ] **Prender los motores al abrir la app.** Hoy `pool.asegurar`
+- [x] ~~**Prender los motores al abrir la app.**~~ (hecho en la v1.14: en el
+      celu arrancaban en ~2 s; en la compu se ahorró lo medido, ~0,45 s) Hoy `pool.asegurar`
       (`src/motor.js`) crea los Workers recién con el primer análisis, y
       cada uno carga el WASM de 7 MB en ese momento. Arrancarlos cuando la
       app termina de cargar, con la cantidad y el Hash de la pantalla, sin

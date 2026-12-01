@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.13**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.14**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -482,7 +482,7 @@ el orden en que se juntan:
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas`, `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir`, el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `evaluarPosiciones`, aperturas, `analizarPartida` |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones`, aperturas, `analizarPartida` |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
@@ -639,7 +639,7 @@ No volver a proponerlas sin datos nuevos:
 
 Lo que sí se va a probar, sin cambiar ninguna cifra, está en
 `HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): que el celu no corte el
-análisis (v1.12 y v1.13), prender los motores al abrir la app, una sola cola de
+análisis (v1.12 y v1.13), prender los motores al abrir la app (v1.14), una sola cola de
 posiciones para el Mes y ver la partida mientras se analiza.
 
 ---
@@ -5184,6 +5184,27 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.14, los motores se prenden al abrir la app** ("Velocidad del
+análisis", segundo ítem). Antes `pool.asegurar` creaba los Workers con el
+primer análisis y cada uno cargaba el WASM de 7 MB en ese momento. Medido
+antes de hacerlo, en los registros del celu de Juan del 20-nov al 1-dic:
+"motor N arrancó en" da de 0,4 a 2,9 s, casi siempre ~2; no eran décimas,
+así que valía. `prenderMotores` (`src/motor.js`) los arranca con la página
+ya cargada y el navegador libre (`requestIdleCallback`, con 2 s de tope),
+con la cantidad y el Hash de la pantalla y MultiPV 2; si alguien los pidió
+antes, no hace nada. Para que un análisis pedido a mitad del arranque no
+use motores a medio prender (le llegaba la posición antes que el Hash),
+cada motor guarda su arranque en `listo` y `asegurar` espera siempre el de
+todos los que va a usar; uno que no arranca sale de la lista; y `terminar`
+corta un arranque en curso (`_parar`), que antes seguía mandando "uci" a un
+Worker ya cerrado. **Medido en el Chrome de la compu de Juan**, partida de
+reloj sin caché, tocando Analizar 3 s después de abrir: 6,21 / 6,13 / 6,31 s
+con la v1.13 y 5,77 / 5,74 / 5,58 con la v1.14 (los motores ahí arrancan en
+~0,42 s, que es lo que se ahorró). En el celu tendría que ahorrar ~2 s en
+el primer análisis de cada visita. Tocando Analizar a los 152 ms, con los
+motores todavía arrancando: arrancaron 4 y no 8, sin errores. Ninguna cifra
+cambia: el motor recibe las mismas opciones.
 
 **v1.13, irse a otra app ya no tira el análisis** ("Velocidad del
 análisis", primer ítem, segunda vuelta). La v1.12 no le servía a Juan: él

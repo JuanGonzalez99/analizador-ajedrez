@@ -455,9 +455,13 @@ class Motor {
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       this.oyentes.push(fn);
       this.w.postMessage("uci");
-      const p = setInterval(() => this.w.postMessage("uci"), 700);
+      const p = setInterval(() => { if (this.w) this.w.postMessage("uci"); }, 700);
       const soltar = plazoActivo(120000, () => { quitar(); clearInterval(p); no(new Error("el motor " + this.i + " no arrancó")); });
+      /* apagado mientras arrancaba (`pool.reiniciar`): se corta acá y no
+         sigue mandando "uci" a un Worker que ya no está */
+      this._parar = () => { quitar(); clearInterval(p); soltar(); no(new Error("motor apagado")); };
     });
+    this._parar = null;
     /* la tabla del motor. Con la memoria limpiándose en cada posición puede no
        servir de nada: es justo lo que mide el barrido. */
     this.w.postMessage("setoption name Hash value " + (hash || 16));
@@ -466,7 +470,11 @@ class Motor {
 
   multiPV(n) { if (this.w) this.w.postMessage("setoption name MultiPV value " + n); }
 
-  terminar() { if (this.w) { this.w.terminate(); this.w = null; this.oyentes = []; } }
+  terminar() {
+    this.apagado = true;
+    if (this._parar) this._parar();
+    if (this.w) { this.w.terminate(); this.w = null; this.oyentes = []; }
+  }
 
   /* `movs` (v1.1, Posiciones): las jugadas desde `fen`, para que el motor
      vea la historia; el análisis no las pasa */
@@ -520,13 +528,24 @@ const pool = {
   async asegurar(n, multipv, hash) {
     if (hash && this.hash !== null && hash !== this.hash) this.reiniciar();
     this.hash = hash || 16;
-    const faltan = [];
+    /* CADA MOTOR GUARDA SU ARRANQUE (`listo`) y se lo espera siempre, no solo
+       quien lo creó (v1.14): desde que los motores se prenden al abrir la app
+       (`prenderMotores`), un análisis puede pedirlos mientras todavía
+       arrancan, y sin esperar le mandaba la posición antes que el Hash. Uno
+       que no arranca sale de la lista, para que el próximo pedido lo vuelva a
+       crear en vez de heredar la falla. */
     for (let i = this.motores.length; i < n; i++) {
       const m = new Motor(i + 1);
+      m.listo = m.arrancar(this.hash).catch(e => {
+        if (m.apagado) return;
+        m.terminar();
+        const k = this.motores.indexOf(m);
+        if (k >= 0) this.motores.splice(k, 1);
+        throw e;
+      });
       this.motores.push(m);
-      faltan.push(m);
     }
-    if (faltan.length) await Promise.all(faltan.map(m => m.arrancar(this.hash)));
+    await Promise.all(this.motores.slice(0, n).map(m => m.listo));
     if (multipv !== this.mpv) {
       this.motores.forEach(m => m.multiPV(multipv));
       this.mpv = multipv;
@@ -540,6 +559,27 @@ const pool = {
     this.motores = []; this.mpv = null; this.hash = null;
   }
 };
+
+/* PRENDER LOS MOTORES AL ABRIR LA APP (v1.14, "Velocidad del análisis").
+   Cada motor carga el WASM de 7 MB al arrancar, y en el celu de Juan eso
+   tarda de 0,4 a 2,9 s (casi siempre ~2: registros del 20-nov al 1-dic),
+   que antes se pagaban al tocar la primera partida. Se arrancan cuando la
+   página terminó de cargar y el navegador está libre, con la cantidad y el
+   Hash de la pantalla y MultiPV 2, que es el del análisis (si pide otro, lo
+   cambia `asegurar`). No frena nada de lo que se dibuja: el WASM se compila
+   dentro de cada Worker. Si alguien pide motores antes, `asegurar` ya los
+   crea y acá no se hace nada. */
+function prenderMotores() {
+  const arrancar = () => {
+    if (pool.motores.length) return;
+    const n = +$("motores").value || 1, hash = +$("hashMotor").value || 16;
+    pool.asegurar(n, 2, hash).catch(e => window.LOG.add("!", "motores al abrir: " + (e.message || e)));
+  };
+  const libre = () => window.requestIdleCallback ? requestIdleCallback(arrancar, { timeout: 2000 }) : setTimeout(arrancar, 500);
+  if (document.readyState === "complete") libre();
+  else window.addEventListener("load", libre, { once: true });
+}
+prenderMotores();
 
 let CANCELAR = false;
 /* Hay trabajo del motor en curso. Lo pone `ocupado()` y lo mira el tablero para
