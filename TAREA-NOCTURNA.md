@@ -131,6 +131,11 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    dirección. Como mucho dos tandas; si sigue en "ninguna", no se aplica nada
    y se cuenta en el resumen, con las tiras. Lo que se aplica va igual al
    resumen **con la tira de todas y cuál ganó**, para que Juan pueda elegir
+   otra. **Y lo que quedó se le manda con los mismos datos que las
+   variantes y pegado a la que ganó, en la misma imagen** (Juan, 1-dic,
+   sobre la v1.15: la tira tenía 32 partidas inventadas y la final, 12
+   copias de la misma, y no se podían comparar; con los mismos datos se vio
+   que la final dejaba media pantalla vacía).
    otra. **En un ítem de compu, a Juan se le manda solo la de 1366**
    (`-juntas-1366`; Juan, 28-nov: "no hace falta que mandes las variantes en
    cada resolución"); las de 1920 y los cortes las mira quien programa y el

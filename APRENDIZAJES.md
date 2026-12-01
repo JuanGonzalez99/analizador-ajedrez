@@ -138,6 +138,18 @@ paso 0).
 
 ## Registro
 
+**v1.15, la final no se podía comparar con la variante (Juan, 1-dic;
+causas B y C).** "¿Por qué se ve tan distinta la tabla de la A de la que
+quedó?": la tira se dibujó con 32 partidas inventadas y la captura final
+salió de la app con 12 copias de la misma partida, así que la diferencia
+de datos tapaba la de diseño. Puestas lado a lado con los mismos datos se
+vio lo que ninguna medida marcó: con la apertura como última columna
+elástica y nombres cortos, la mitad derecha queda vacía (el vacío a un
+costado no lo ve porque las rayas de las filas llegan al borde). Prevención:
+paso en `TAREA-NOCTURNA.md` (paso 3): lo que quedó se fotografía con los
+mismos datos que las variantes y en la misma imagen que la que ganó. Atrapa
+todo ajuste posterior a la elección que cambie la forma, en toda pantalla.
+
 **v1.15, el inicio como tabla (revisor de UX, dos vueltas).** (1) La
 variante A llegó con un tope de 1240 y 576 vacíos a la derecha a 1920:
 la regla ya estaba en DISENO §2, pero `pantallas()` no medía el ancho y la
