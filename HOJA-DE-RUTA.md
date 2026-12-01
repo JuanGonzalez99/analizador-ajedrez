@@ -9,9 +9,8 @@ tacha acá, en el mismo commit.
 **Estado (28-nov-2026).** La etapa 1 cerró con la v1.0 (22-nov) y la etapa 2
 el 25-nov. **La etapa en curso es "La compu, hecha para la compu"** (Juan,
 27-nov); después sigue Posiciones (etapa 4). Aparte, y fuera de la tarea
-nocturna, está "Velocidad del análisis" (1-dic): sus cuatro ítems
-quedaron hechos el mismo día (v1.12 a v1.17) y queda medir los motores en
-el celu de Juan. Lo ya hecho, con todo su
+nocturna, estuvo "Velocidad del análisis" (1-dic), hecha entera el mismo
+día en una sesión en la compu de Juan (v1.12 a v1.17.2). Lo ya hecho, con todo su
 detalle, vive en `HOJA-DE-RUTA-HECHO.md`: no se lee cada noche.
 
 ## Cómo entra lo nuevo (Juan, 20-nov-2026)
@@ -126,7 +125,8 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
       entre un 5 y un 15% menos en el Mes: medirlo con un mes entero sin
       caché, antes y después. Parar y el progreso ("Analizando 3 de 20")
       tienen que seguir andando: correr `mono -- --n 3`.
-- [ ] **Cuántos motores en el celu** ⏸ espera a Juan (sumado el 1-dic). En la
+- [x] ~~**Cuántos motores en el celu**~~ (medido por Juan el 1-dic: se quedan
+      4, porque 6 y 8 tardan lo mismo; v1.17.2) (sumado el 1-dic). En la
       compu quedó medido y aplicado en la v1.17.1: hasta 8 motores, −36% en
       el mes de prueba con las cifras idénticas. En el celu la sugerida sigue
       con techo 4. Juan corre en su celu, con `?dev=1`, una de sus partidas y

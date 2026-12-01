@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.17.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.17.2**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5207,6 +5207,19 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.17.2, en el celu se quedan 4 motores** (medido por Juan el 1-dic en
+su celu, 8 núcleos, con "Cuántos motores rinden" sobre una partida suya de
+49 posiciones a profundidad 16). 1 motor 63,4 s, 2 32,7, 3 26,6, 4 22,0, 6
+22,4 y 8 22,1; la sugerida repetida al final, 24,6 (el celu se calentó un
+12% en los cinco minutos, así que 6 y 8, que corrieron después, están algo
+castigados, pero no lo suficiente para ganarle a 4). Pasados 4 motores cada
+posición tarda más (mediana 1,6 s con 4, 2,6 con 6 y 3,2 con 8): los núcleos
+rápidos ya están ocupados y los que quedan son lentos. Así que el techo de 4
+del celu se queda, ahora medido, y solo cambia el comentario de
+`src/inicio.js`. De paso: una posición en el celu tarda unas tres veces lo
+que en la compu (mediana 1,25 s con un motor, contra 0,44), y el motor
+arranca en 1,9 s la primera vez y en 0,7 con el archivo ya bajado.
 
 **v1.17.1, hasta 8 motores en la compu** (Juan, 1-dic: "¿podemos
 probar esto?", sobre afinar cuántos motores usa cada aparato). El barrido del

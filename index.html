@@ -2040,7 +2040,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.17.1 · 1-12";
+  window.VERSION = "v1.17.2 · 1-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -7961,8 +7961,13 @@ let FUENTE = "mes";    /* de dónde salen las tablas: "mes" o "todo" */
    EN LA COMPU, HASTA 8 (v1.17.1, medido con "Cuántos motores rinden" en la
    de Juan, 10 núcleos, partida-reloj a profundidad 16): 4 motores 5,9 s, 6
    4,3 s y 8 3,7 s, con las cifras idénticas en todas las filas. Se dejan
-   dos núcleos libres y nunca se sugiere menos que antes. En el celu sigue
-   el techo de 4 hasta medirlo ahí (la pantalla con dedo, como el sonido). */
+   dos núcleos libres y nunca se sugiere menos que antes.
+   EN EL CELU, 4 (v1.17.2, medido igual en el de Juan, 8 núcleos, una
+   partida suya de 49 posiciones): 1 motor 63,4 s, 2 32,7, 3 26,6, 4 22,0,
+   6 22,4 y 8 22,1. Pasados 4 no gana nada: cada posición tarda más (mediana
+   1,6 s con 4, 2,6 con 6, 3,2 con 8), señal de que los núcleos rápidos ya
+   están ocupados y los que quedan son lentos, y solo suma memoria, batería
+   y calor. Se reconoce por la pantalla con dedo, como el sonido. */
 (function () {
   const nucleos = navigator.hardwareConcurrency || 2;
   const antes = Math.max(1, Math.min(4, nucleos - 1));
