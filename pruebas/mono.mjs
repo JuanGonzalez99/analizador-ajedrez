@@ -214,19 +214,25 @@ const VIGIA = () => {
       { que: "con el módulo arrancado se ve el cartel rojo: " + (($("errores").textContent || "").slice(0, 80) ||
           /* sin texto en el cartel, la marca la puso una línea ERR del registro: se dice cuál */
           ((window.LOG && window.LOG.lineas || []).filter(l => / ERR /.test(l)).pop() || "").slice(0, 120)), plazo: 500 },
-    /* 12. SIN TRABAJO, LA PANTALLA NO QUEDA PRENDIDA (v1.12): el Wake Lock se
-       pide mientras corre el motor y se suelta al terminar o con Parar. Una
-       que quede pedida le gasta la batería al celu. Y al revés, con plazo
-       largo (una partida de la caché prende y apaga Parar al toque): si
-       trabaja 3 s seguidos sin pedirla, el celu corta el análisis. */
-    "pantalla prendida sin trabajo": () => !ocupado() && window.__pantallas > 0 &&
-      { que: `quedan ${window.__pantallas} pedidas sin nada corriendo`, plazo: 500 },
-    "trabaja sin pedir la pantalla": () => ocupado() && window.__pantallas === 0 &&
-      { que: "Parar a la vista y la pantalla sin pedir", plazo: 3000 },
-    "suena sin trabajo": () => !ocupado() && window.__sonando > 0 &&
-      { que: `quedan ${window.__sonando} sonidos andando sin nada corriendo`, plazo: 500 },
-    "trabaja sin sonido": () => ocupado() && window.__sonando === 0 &&
-      { que: "Parar a la vista y sin el sonido que evita que se congele", plazo: 3000 },
+    /* 12. LO QUE SE TOMA PARA TRABAJAR SE SUELTA AL TERMINAR, Y SE TOMA
+       MIENTRAS SE TRABAJA (v1.12 y v1.13; generalizada en el repaso del
+       1-dic: eran cuatro reglas, dos por recurso). Cada recurso que la app
+       pide mientras corre el motor —el Wake Lock, el sonido que evita que
+       Android congele la pestaña— se cuenta en `__tomados[nombre]` desde
+       su API falsa (abajo, en el addInitScript). Uno que quede tomado le
+       gasta la batería al celu; uno que falte con 3 s de trabajo seguido
+       deja que el celu corte el análisis. Un recurso nuevo se suma contando
+       en `__tomados` y ya queda vigilado por las dos. */
+    "queda tomado sin trabajo": () => {
+      if (ocupado()) return false;
+      const k = Object.keys(window.__tomados).find(k => window.__tomados[k] > 0);
+      return k && { que: `quedan ${window.__tomados[k]} de "${k}" sin nada corriendo`, plazo: 500, clave: k };
+    },
+    "trabaja sin tomar": () => {
+      if (!ocupado()) return false;
+      const k = Object.keys(window.__tomados).find(k => window.__tomados[k] === 0);
+      return k && { que: `Parar a la vista y sin "${k}"`, plazo: 3000, clave: k };
+    },
     /* 5. NADA SE SALE DEL ANCHO: sin scroll de costado */
     "se sale del ancho": () => {
       const d = document.scrollingElement;
@@ -335,33 +341,32 @@ async function recorrido(sem, nav) {
      las filas dicen "X vs Y · analizada" y la precisión no se ve nunca */
   await ctx.addInitScript(u => {
     Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 4 });
-    /* UN WAKE LOCK FALSO que cuenta cuántas quedan pedidas (regla "pantalla
-       prendida sin trabajo", v1.12): el de Chromium headless no deja ver eso */
-    window.__pantallas = 0;
+    /* UN WAKE LOCK FALSO que cuenta cuántas quedan pedidas (regla "queda tomado sin
+       trabajo", v1.12): el de Chromium headless no deja ver eso */
+    window.__tomados = { pantalla: 0, sonido: 0 };
     Object.defineProperty(navigator, "wakeLock", { get: () => ({
       request: () => new Promise(ok => setTimeout(() => {
-        window.__pantallas++;
+        window.__tomados.pantalla++;
         const t = new EventTarget();
         t.released = false;
-        t.release = async () => { if (!t.released) { t.released = true; window.__pantallas--; t.dispatchEvent(new Event("release")); } };
+        t.release = async () => { if (!t.released) { t.released = true; window.__tomados.pantalla--; t.dispatchEvent(new Event("release")); } };
         ok(t);
       }, Math.random() * 200)),
     }) });
     /* EL SONIDO (v1.13): la app lo prende solo en pantallas táctiles, así que
        el mono dice que la pantalla lo es (solo a la app: el CSS no se entera)
-       y cuenta cuántos suenan (regla "suena sin trabajo") */
+       y cuenta cuántos suenan (misma regla) */
     const mm = window.matchMedia.bind(window);
     /* un objeto nuevo y no el de verdad con `matches` pisado: es un getter */
     window.matchMedia = q => q !== "(pointer: coarse)" ? mm(q) : { matches: true, media: q, onchange: null,
       addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} };
-    window.__sonando = 0;
     const play0 = HTMLMediaElement.prototype.play, pause0 = HTMLMediaElement.prototype.pause;
     HTMLMediaElement.prototype.play = function () {
-      if (!this.__suena) { this.__suena = true; window.__sonando++; }
+      if (!this.__suena) { this.__suena = true; window.__tomados.sonido++; }
       return play0.call(this).catch(() => {});
     };
     HTMLMediaElement.prototype.pause = function () {
-      if (this.__suena) { this.__suena = false; window.__sonando--; }
+      if (this.__suena) { this.__suena = false; window.__tomados.sonido--; }
       return pause0.call(this);
     };
     try { localStorage.setItem("usuario", u); } catch (e) { /* nada */ }

@@ -75,10 +75,6 @@ principio) o se junta con otra que ya lo cubra. Lo que cambió va al registro
 en una línea por tanda y al resumen de la mañana. **Nada de esto cambia la
 app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
 
-- [ ] **Tanda 4 · el mono y `npm test`** (`pruebas/mono.mjs`,
-      `pruebas/estaticos.mjs`, `pruebas/analisis.test.mjs`): las reglas y
-      pruebas que nacieron de un error, con la misma pregunta.
-
 - [ ] **`mirar` avisa de lo que pasa de renglón sin más aire afuera que
       adentro**: en todo control con hijos en más de un renglón (chips,
       pastillas, botones, cuadritos), OJO si el espacio entre sus renglones
@@ -122,6 +118,22 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Repaso, tanda 4: el mono y `npm test` (1-dic).** Las reglas del mono ya
+eran casi todas de causa ("sin trabajo nada dice que trabaja", "lo que se
+repite cuadra", "nada se mueve solo"); las cuatro de la v1.12 y la v1.13
+(pantalla y sonido, dos por recurso) pasan a dos sobre `__tomados`: "queda
+tomado sin trabajo" y "trabaja sin tomar", que vigilan cualquier recurso
+nuevo que se cuente ahí. En `estaticos.mjs` los chequeos 7bis a 7nonies y
+los de la tarjeta buscan el código exacto de una decisión: guardan lo que
+Juan eligió y quedan así; pero los dos de "la tarjeta no cambia de alto" y
+el "modo mejores" de `mirar` eran contra el caso, y su causa (algo de la
+Partida que crece según la jugada) pasa a una medida: `quietoAlPasar()` en
+`mirar` recorre la partida entera y mide el alto de toda caja hasta tres
+niveles adentro de la Partida y el lugar del tablero, en el celu y en cada
+monitor. Atrapa toda tarjeta, cabecera o renglón que cambie de alto, también
+los que no existen. `analisis.test.mjs` son pruebas de unidad de casos de
+ajedrez: el caso ES la prueba, no se toca.
 
 **v1.14.1, cambiar de mes con el Mes corriendo lo rompía, y el mono lo
 tenía tapado (causas B y E).** El mono saltaba con "error en la consola:

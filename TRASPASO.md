@@ -5295,7 +5295,9 @@ en el celu para saber que anduvo. **Ninguna cifra cambia**: no toca el motor.
 (la 12): "pantalla prendida sin trabajo" (500 ms) y, al revés, "trabaja sin
 pedir la pantalla" (3 s, por las partidas de la caché que prenden y apagan
 Parar al toque), validadas contra dos versiones rotas a propósito (§2, el
-cuarto chequeo). Probado además en el Chrome de la compu de Juan: la pide al
+cuarto chequeo). (Desde el 1-dic las cuatro reglas de la pantalla y el sonido son dos,
+"queda tomado sin trabajo" y "trabaja sin tomar", que recorren
+`__tomados`: un recurso nuevo se vigila contándolo ahí.) Probado además en el Chrome de la compu de Juan: la pide al
 arrancar, la suelta al terminar (37 posiciones en 5,8 s) y con Parar, y la
 vuelve a pedir cuando la pestaña vuelve a estar visible (simulado: desde la
 herramienta no se puede esconder la pestaña de verdad). En `mono -- --n 9`

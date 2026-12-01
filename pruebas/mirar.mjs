@@ -88,6 +88,52 @@ async function atajosQueAndan(donde) {
   return muertas;
 }
 
+/* AL PASAR JUGADAS, NADA CAMBIA DE ALTO (repaso, tanda 4, 1-dic; causa C).
+   Nació de dos chequeos estáticos escritos contra el caso —la tarjeta del
+   veredicto (v0.149) y la de la variante (v0.164) buscan su CSS exacto— y de
+   uno de `mirar` que mide solo la zona de las mejores (v1.8). Contra la
+   causa: recorre la partida entera con → y mide el alto de cada pieza de la
+   Partida a la vista (toda caja hasta tres niveles adentro de #zonaRevision) y el
+   lugar del tablero; si alguno cambia, OJO con cuál y entre qué altos.
+   Atrapa toda tarjeta, cabecera o renglón que crezca según la jugada, en el
+   celu y en cada tamaño de compu, también los que todavía no existen.
+   Vuelve a la jugada donde estaba. */
+async function quietoAlPasar(donde) {
+  const medir = () => pg.evaluate(() => {
+    const z = document.getElementById("zonaRevision");
+    /* hasta tres niveles adentro, solo cajas (no texto suelto) */
+    const piezas = [];
+    const bajar = (e, n) => { for (const h of e.children) {
+      if (!h.getClientRects().length || /^inline/.test(getComputedStyle(h).display)) continue;
+      piezas.push(h); if (n < 3) bajar(h, n + 1);
+    } };
+    bajar(z, 1);
+    const m = {};
+    for (const e of piezas) {
+      const cl = String(e.className).split(" ")[0];
+      const k = e.id ? "#" + e.id : `#${e.parentElement.closest("[id]").id} ${e.tagName.toLowerCase()}${cl ? "." + cl : ""}`;
+      m[k] = Math.round(e.getBoundingClientRect().height);
+    }
+    m["lugar del tablero"] = Math.round(document.getElementById("tablero").getBoundingClientRect().top + scrollY);
+    return m;
+  });
+  const idx = await pg.evaluate(() => { const s = document.querySelector("#tiraSc .jg.sel[data-i]"); return s ? +s.dataset.i : -1; });
+  await pg.keyboard.press("Home"); await pg.waitForTimeout(120);
+  const altos = {};
+  let n = 0;
+  for (;; n++) {
+    for (const [k, v] of Object.entries(await medir())) (altos[k] = altos[k] || new Set()).add(v);
+    if (await pg.evaluate(() => document.getElementById("sig").disabled) || n > 400) break;
+    await pg.keyboard.press("ArrowRight"); await pg.waitForTimeout(40);
+  }
+  await pg.keyboard.press("Home"); await pg.waitForTimeout(80);
+  for (let i = -1; i < idx; i++) await pg.keyboard.press("ArrowRight");
+  await pg.waitForTimeout(150);
+  const cambian = Object.entries(altos).filter(([, s]) => s.size > 1).map(([k, s]) => `${k} (${[...s].sort((a, b) => a - b).join(", ")})`);
+  console.log(`quieto al pasar ${donde}:`.padEnd(22), `${n + 1} jugadas, ${Object.keys(altos).length} piezas, ${cambian.length} cambian`);
+  if (cambian.length) console.log(`OJO: en ${donde}, al pasar jugadas cambia de alto: ${cambian.join("; ")}`);
+}
+
 /* SE ESTACIONA EL PUNTERO ANTES DE CADA CAPTURA (v0.82). Sin esto la captura
    depende de dónde haya quedado el mouse: al agregar las reglas de hover, seis
    capturas del celular cambiaron porque el puntero seguía encima del último
@@ -235,6 +281,7 @@ await pg.evaluate(() => {
   window.scrollBy(0, -8);
 });
 await foto("revision-arriba");
+await quietoAlPasar("el celu");
 
 /* LAS TRES UBICACIONES DE LA EXPLICACIÓN (v0.64), sobre la misma jugada: es lo
    único que cambia entre las tres capturas. La jugada NO se elige a ojo —se
@@ -2239,6 +2286,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.keyboard.press("End"); await pg.waitForTimeout(150);
     const fin = await pg.evaluate(() => ["ctlPri", "ctlAnt", "ctlSig", "ctlFin"].map(id => document.getElementById(id).disabled ? 0 : 1).join(""));
     if (ini !== "0011" || fin !== "1100") console.log(`OJO: a ${w} la barra bajo el tablero no se apaga en las puntas: inicial ${ini}, final ${fin} (1 = prendido)`);
+    await quietoAlPasar(`la Partida a ${w}`);
     await pg.keyboard.press("Home");
     for (let i = 0; i < 29; i++) await pg.keyboard.press("ArrowRight");
   });
