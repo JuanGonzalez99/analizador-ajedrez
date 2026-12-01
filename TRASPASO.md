@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.11.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.12**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -423,6 +423,11 @@ y el botón del mes, y atajaba un error y su primo):
 11. Sin error de verdad, no hay cartel de error (`#errores` oculta y sin
     `hubo-error` con el módulo arrancado; 25-nov, revisor de código). Nació
     en rojo (semilla 1) y quedó verde con el arreglo de la v1.0.9.
+12. Sin trabajo, la pantalla no queda prendida; con trabajo, sí (v1.12). El
+    mono reemplaza `navigator.wakeLock` por uno falso que cuenta las pedidas.
+    Validada contra dos versiones rotas a propósito (una que nunca la
+    suelta, otra que nunca la pide): cada una la rompió en el primer
+    recorrido.
 
 Lo específico de la app queda en dos listas chicas de `mono.mjs`: `EN_CURSO`
 (las palabras con que dice que trabaja) y `CUADRAN` (los números que se
@@ -481,7 +486,7 @@ el orden en que se juntan:
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
-| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida`, `pintarFilas`, `abrirPartida`, `analizarElegida` |
+| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida`, `pintarFilas`, `abrirPartida`, `ocupado` (y la pantalla prendida mientras analiza: `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` |
 | `mes.js` | `correrMes`, banco de pruebas, todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
@@ -633,9 +638,9 @@ No volver a proponerlas sin datos nuevos:
   (variante, Posiciones).
 
 Lo que sí se va a probar, sin cambiar ninguna cifra, está en
-`HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): la Wake Lock en el celu,
-prender los motores al abrir la app, una sola cola de posiciones para el Mes
-y ver la partida mientras se analiza.
+`HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): la Wake Lock en el celu
+(hecha en la v1.12), prender los motores al abrir la app, una sola cola de
+posiciones para el Mes y ver la partida mientras se analiza.
 
 ---
 
@@ -5179,6 +5184,37 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.12, la pantalla no se apaga mientras analiza** ("Velocidad del
+análisis", primer ítem; Juan: *"lo necesito ya"*). Con la pantalla apagada
+o la app en segundo plano Android congela los Workers, y el Mes parecía
+lento cuando en realidad estaba parado. `ocupado(true)` pide la Wake Lock de
+pantalla (`navigator.wakeLock.request("screen")`) y `ocupado(false)` la
+suelta: es el único lugar por donde pasan todos los finales, el bueno, Parar
+y los de error. El navegador la suelta solo cuando la pestaña se esconde, así
+que `visibilitychange` la vuelve a pedir si sigue habiendo trabajo. Pedirla es
+asíncrono: si el trabajo terminó mientras tanto, se suelta apenas llega, y no
+se piden dos a la vez. Donde no hay API no pasa nada; si el navegador la
+niega, va una línea al registro y nada más. El registro dice
+"pantalla prendida mientras analiza" y "pantalla suelta", que es lo que se mira
+en el celu para saber que anduvo. **Ninguna cifra cambia**: no toca el motor.
+`mono` trae un Wake Lock falso que cuenta las pedidas y dos reglas nuevas
+(la 12): "pantalla prendida sin trabajo" (500 ms) y, al revés, "trabaja sin
+pedir la pantalla" (3 s, por las partidas de la caché que prenden y apagan
+Parar al toque), validadas contra dos versiones rotas a propósito (§2, el
+cuarto chequeo). Probado además en el Chrome de la compu de Juan: la pide al
+arrancar, la suelta al terminar (37 posiciones en 5,8 s) y con Parar, y la
+vuelve a pedir cuando la pestaña vuelve a estar visible (simulado: desde la
+herramienta no se puede esconder la pestaña de verdad). En `mono -- --n 9`
+las reglas nuevas no saltaron nunca. Saltaron "error en la consola" con
+`Failed to fetch` (3 de 9) y una vez "recargar pierde": las dos salen igual
+con el `index.html` de la v1.11.1, así que no son de este cambio (la de la
+consola, en esta compu, aparece en 0 s con la semilla 968783).
+**Lo que no prueba nada de esto**: que el celu de Juan no
+congele igual con la pantalla prendida pero la app en segundo plano (cambiar
+de app sigue frenando el análisis; la Wake Lock solo evita que la pantalla
+se apague sola). Eso se prueba en el celu: arrancar el Mes, dejarlo quieto
+más que el apagado de pantalla y ver que siga avanzando.
 
 **v1.11.1, la primera jugada de cada lado ya no dice "0s"** (Arreglos;
 §4duotrigies). chess.com y lichess no largan el reloj hasta la primera

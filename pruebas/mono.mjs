@@ -130,6 +130,7 @@ await new Promise(r => srv.listen(PUERTO, r));
        repite solo al arrancar. (afuera; en los recorridos con chess.js lento)
    11. Sin error de verdad, no hay cartel de error. (adentro; uno de cada
        cuatro recorridos demora chess.js 7 s, como un celu con mala señal)
+   12. Sin trabajo, la pantalla no queda prendida; con trabajo, sí. (adentro)
 
    Corren ADENTRO de la página cada 50 ms. Una regla rota cuenta recién si
    sigue rota un rato (300 ms, o lo que diga): entre dos líneas de código la
@@ -211,6 +212,15 @@ const VIGIA = () => {
     "cartel de error falso": () => window.MODULO_OK &&
       (!$("errores").classList.contains("oculto") || document.documentElement.classList.contains("hubo-error")) &&
       { que: "con el módulo arrancado se ve el cartel rojo: " + ($("errores").textContent || "").slice(0, 80), plazo: 500 },
+    /* 12. SIN TRABAJO, LA PANTALLA NO QUEDA PRENDIDA (v1.12): el Wake Lock se
+       pide mientras corre el motor y se suelta al terminar o con Parar. Una
+       que quede pedida le gasta la batería al celu. Y al revés, con plazo
+       largo (una partida de la caché prende y apaga Parar al toque): si
+       trabaja 3 s seguidos sin pedirla, el celu corta el análisis. */
+    "pantalla prendida sin trabajo": () => !ocupado() && window.__pantallas > 0 &&
+      { que: `quedan ${window.__pantallas} pedidas sin nada corriendo`, plazo: 500 },
+    "trabaja sin pedir la pantalla": () => ocupado() && window.__pantallas === 0 &&
+      { que: "Parar a la vista y la pantalla sin pedir", plazo: 3000 },
     /* 5. NADA SE SALE DEL ANCHO: sin scroll de costado */
     "se sale del ancho": () => {
       const d = document.scrollingElement;
@@ -319,6 +329,18 @@ async function recorrido(sem, nav) {
      las filas dicen "X vs Y · analizada" y la precisión no se ve nunca */
   await ctx.addInitScript(u => {
     Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 4 });
+    /* UN WAKE LOCK FALSO que cuenta cuántas quedan pedidas (regla "pantalla
+       prendida sin trabajo", v1.12): el de Chromium headless no deja ver eso */
+    window.__pantallas = 0;
+    Object.defineProperty(navigator, "wakeLock", { get: () => ({
+      request: () => new Promise(ok => setTimeout(() => {
+        window.__pantallas++;
+        const t = new EventTarget();
+        t.released = false;
+        t.release = async () => { if (!t.released) { t.released = true; window.__pantallas--; t.dispatchEvent(new Event("release")); } };
+        ok(t);
+      }, Math.random() * 200)),
+    }) });
     try { localStorage.setItem("usuario", u); } catch (e) { /* nada */ }
   }, P.cabPgn("White", "Blancas"));
   await ctx.addInitScript(`window.addEventListener("load", ${VIGIA.toString()});`);

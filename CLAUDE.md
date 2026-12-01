@@ -225,6 +225,18 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
   **En una sesión remota hay que correr `npm install` primero** —el repo se
   clona limpio y Playwright no viene—; son 2 segundos, pero sin eso `mirar`
   explota con `ERR_MODULE_NOT_FOUND` y se pierde una corrida en descubrirlo.
+- **En la compu de Juan (Windows), dos trampas** (30-nov-2026, v1.12):
+  el checkout venía con `core.autocrlf=true` y los finales CRLF rompen las
+  pruebas (cortan funciones buscando `"
+}
+"`) y `juntar` (compara con el
+  commit, que está en LF). Se arregla con `git config core.autocrlf false` y
+  volviendo a sacar los archivos. Y `npx playwright install chromium` se
+  cuelga descomprimiendo `chrome.dll` con Node 26 (Playwright 1.49): se
+  descomprime el zip a mano con `tar.exe` de Windows en
+  `%LOCALAPPDATA%\ms-playwright\chromium-1148` (y el headless shell en
+  `chromium_headless_shell-1148`) y se crea `INSTALLATION_COMPLETE` en cada
+  uno. Ya quedó hecho; vale si se reinstala.
 - `npm run frases` recorre todas las jugadas legales (como buena y como error) de las partidas de
   prueba y lista lo que la tarjeta dice distinto del último commit (`-- ref`
   para otro). ~25 s; correrlo después de tocar la explicación (v1.0.4).

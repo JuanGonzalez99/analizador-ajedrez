@@ -1929,7 +1929,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.11.1 · 30-11";
+  window.VERSION = "v1.12 · 30-11";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -8028,7 +8028,43 @@ function ocupado(si) {
   pintarBotonMes();
   mostrarVista();
   if (si) CANCELAR = false;
+  if (si) pedirPantalla(); else soltarPantalla();
 }
+
+/* QUE EL CELU NO CORTE EL ANÁLISIS (v1.12, Juan: "lo necesito ya"). Con la
+   pantalla apagada o la app en segundo plano, Android congela los Workers: el
+   Mes parecía lento y en realidad estaba parado. Mientras hay trabajo del
+   motor se pide que la pantalla no se apague (Wake Lock), y se suelta al
+   terminar o con Parar, que pasan los dos por `ocupado(false)`.
+   - El navegador la suelta SOLO cuando la pestaña se esconde: al volver se
+     pide de nuevo si el análisis sigue (`visibilitychange`).
+   - Donde no hay API (Firefox viejo, http sin TLS) no pasa nada, ni un aviso.
+   - Pedirla es asíncrono: si mientras tanto terminó el trabajo, se suelta
+     apenas llega; y no se piden dos a la vez (PIDIENDO).
+   `mono` vigila que no quede pedida sin trabajo ("pantalla prendida sin
+   trabajo"). */
+let PANTALLA = null, PIDIENDO = false;
+async function pedirPantalla() {
+  if (PANTALLA || PIDIENDO || !TRABAJANDO || !navigator.wakeLock || document.visibilityState !== "visible") return;
+  PIDIENDO = true;
+  let c = null;
+  try { c = await navigator.wakeLock.request("screen"); }
+  catch (e) { window.LOG.add("·", "no se pudo dejar la pantalla prendida: " + (e && e.message || e)); }
+  PIDIENDO = false;
+  if (!c) return;
+  if (!TRABAJANDO) { c.release().catch(() => {}); return; }
+  PANTALLA = c;
+  c.addEventListener("release", () => { if (PANTALLA === c) PANTALLA = null; });
+  window.LOG.add("·", "pantalla prendida mientras analiza");
+}
+function soltarPantalla() {
+  const c = PANTALLA;
+  PANTALLA = null;
+  if (c) { c.release().catch(() => {}); window.LOG.add("·", "pantalla suelta"); }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") pedirPantalla();
+});
 $("detener").onclick = () => { CANCELAR = true; estado("Deteniendo\u2026"); };
 
 async function analizarElegida() {

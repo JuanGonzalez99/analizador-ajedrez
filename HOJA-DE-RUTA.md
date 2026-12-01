@@ -84,7 +84,8 @@ y los veredictos tienen que dar idénticos, que es el control de corrección del
 `motor N arrancó en X ms`) y se anota en el traspaso con las cifras de antes y
 de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
 
-- [ ] **Que el celu no corte el análisis** (Juan: *"lo necesito ya"*; va
+- [x] ~~**Que el celu no corte el análisis**~~ (hecho en la v1.12; falta
+      probarlo en el celu de Juan) (Juan: *"lo necesito ya"*; va
       primero). Hoy, si la pantalla se apaga o se cambia de app en medio del
       Mes, Android congela los Workers: parece lento y en realidad está parado.
       Pedir la Wake Lock de pantalla (`navigator.wakeLock.request("screen")`)
@@ -225,6 +226,16 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       la presencia de algún `%clk` en la partida, no por algún tiempo
       medido (`revision.js`, `pintarRevision`, y `mes-pintar.js`), con un
       solo predicado para los dos.
+- [ ] **Parar en una partida dice "No se pudo: cancelado"** (visto al
+      probar la v1.12 en Chrome; ya estaba antes). Pegar un PGN, Analizar y
+      tocar Parar: el estado queda en "No se pudo: cancelado", el registro
+      lo anota como `ERR` y se prende `hubo-error`, que destapa el
+      diagnóstico como si hubiera fallado algo. Parar no es un error: el
+      `catch` de `analizarElegida` (`src/inicio.js`) tiene que reconocer el
+      "cancelado" de `CANCELAR` (`src/motor.js`) y decir lo mismo que el Mes
+      cuando se lo para, sin `ERR`. Que `mono` lo ataje: con Parar, la regla
+      "cartel de error falso" mire también `hubo-error` (hoy lo mira, pero
+      el recorrido casi no para partidas sueltas).
 - [ ] **[celu] La fila tocada pinta su fondo fuera del redondeado** (revisor
       de UX, v1.9.2, visto en la captura y no medido): la última fila de la
       lista, tocada, lleva el fondo claro hasta el borde de abajo de la
