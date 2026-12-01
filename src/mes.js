@@ -153,18 +153,28 @@ const CONFIGS = [
   { nombre: "MultiPV 2 sin limpiar", opc: {} }
 ];
 
-/* Barrido de motores y memoria. Con la memoria limpia cada posición se analiza
-   sola, así que cambiar la CANTIDAD de motores no debería mover ni un decimal:
-   las filas con el mismo Hash tienen que dar idénticas, y si no, hay un
-   problema. Cambiar el Hash sí puede mover algo, porque altera la búsqueda. */
-const BARRIDO = [];
-for (const hash of [1, 16])
-  for (const motores of [2, 4, 6, 8])
-    BARRIDO.push({ nombre: `Hash ${hash} · ${motores} motores`,
-                   opc: { limpiar: true, hash, motores } });
+/* CUÁNTOS MOTORES RINDEN EN ESTE APARATO (v1.17.1; "Velocidad del
+   análisis", Juan, 1-dic). Con la memoria limpia cada posición se analiza
+   sola, así que la CANTIDAD de motores no puede mover ni un decimal: todas
+   las filas tienen que dar idénticas, y si no, hay un problema. Lo que
+   cambia es el tiempo, y en un celu no es obvio: los núcleos son de dos o
+   tres velocidades, y pasados los rápidos un motor más puede frenar al
+   resto. Se prueban 1, 2, 3, 4, 6 y 8, hasta los núcleos que dice el
+   navegador, con el Hash de siempre (16). La primera y la última son la
+   sugerida: si la última tarda más, el aparato se calentó y frenó en el
+   medio, y las del final están castigadas. Hasta la v1.17 esto barría
+   también Hash 1, que contestaba otra pregunta (si el Hash mueve cifras). */
+function barridoDeMotores() {
+  const nucleos = navigator.hardwareConcurrency || 2;
+  const sug = +$("motores").value || 1;
+  const otros = [1, 2, 3, 4, 6, 8].filter(n => n <= Math.max(nucleos, sug) && n !== sug);
+  return [sug, ...otros, sug].map((motores, k, l) => ({
+    nombre: `${motores} motor${motores > 1 ? "es" : ""}${k === 0 ? " (el de ahora)" : k === l.length - 1 ? " (otra vez)" : ""}`,
+    opc: { limpiar: true, hash: 16, motores } }));
+}
 
 $("banco").onclick = seguro("banco", () => correrBanco(CONFIGS, "configuraciones"));
-$("barrido").onclick = seguro("barrido", () => correrBanco(BARRIDO, "motores y memoria"));
+$("barrido").onclick = seguro("barrido", () => correrBanco(barridoDeMotores(), "motores"));
 
 async function correrBanco(lista, queCompara) {
   if (!ELEGIDA) { estado("Elegí una partida primero."); return; }
@@ -178,6 +188,13 @@ async function correrBanco(lista, queCompara) {
       if (CANCELAR) break;
       pool.reiniciar();
       window.LOG.add("·", `banco: arranca "${c.nombre}"`);
+      /* el reloj arranca con los motores ya prendidos (v1.17.1): desde la
+         v1.14 se prenden al abrir la app, así que el arranque no es parte
+         de lo que se espera al analizar, y en el celu son ~2 s que
+         castigaban parejo a todas las filas */
+      await pool.asegurar(c.opc.motores || +$("motores").value || 1,
+                          typeof c.opc.multipv === "number" ? c.opc.multipv : 2,
+                          c.opc.hash || +$("hashMotor").value || 16);
       const t0 = performance.now();
       const r = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID,
         (h, t, fase) => {
@@ -211,15 +228,16 @@ async function correrBanco(lista, queCompara) {
 
 function pintarBanco(filas, prof, queCompara) {
   const base = filas[0];
-  const esMotores = queCompara === "motores y memoria";
+  const esMotores = queCompara === "motores";
   $("tituloBanco").textContent = esMotores
-    ? "Barrido de motores y memoria" : "Comparación de configuraciones";
+    ? "Cuántos motores rinden" : "Comparación de configuraciones";
   $("capBanco").textContent = esMotores
-    ? "Compara motores y memoria sobre la misma partida, no partidas entre sí. " +
-      `Profundidad ${prof}, modo ${nombreModo()}, todas con memoria limpia. ` +
-      "Las cuatro filas de un mismo Hash tienen que dar precisión, mediana y graves " +
-      "IDÉNTICAS: la cantidad de motores no puede cambiar un veredicto. Entre Hash " +
-      "distintos sí puede cambiar algo, porque el Hash altera cómo busca el motor."
+    ? "Compara cuántos motores a la vez sobre la misma partida, en este aparato " +
+      `(${navigator.hardwareConcurrency || "?"} núcleos). Profundidad ${prof}, ` +
+      `modo ${nombreModo()}, Hash 16 y memoria limpia. Todas las filas tienen que dar ` +
+      "precisión, mediana y graves IDÉNTICAS: la cantidad de motores no puede cambiar " +
+      "un veredicto. La primera y la última son la misma: si la última tarda bastante " +
+      "más, el aparato se calentó en el medio. Dejá la app adelante hasta que termine."
     : "Compara configuraciones sobre la misma partida, no partidas entre sí. " +
       `Motores: ${$("motores").value}, modo ${nombreModo()}. ` +
       "Los motores se reinician entre corrida y corrida. " +

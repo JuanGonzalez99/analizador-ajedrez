@@ -14,10 +14,17 @@ let TODO = null;       /* filas flacas de todo lo analizado, o null */
 let FUENTE = "mes";    /* de dónde salen las tablas: "mes" o "todo" */
 
 /* cuántos motores ofrecer: el techo real es la memoria del teléfono, así que
-   se puede subir o bajar a mano y medir con el registro */
+   se puede subir o bajar a mano y medir con el registro.
+   EN LA COMPU, HASTA 8 (v1.17.1, medido con "Cuántos motores rinden" en la
+   de Juan, 10 núcleos, partida-reloj a profundidad 16): 4 motores 5,9 s, 6
+   4,3 s y 8 3,7 s, con las cifras idénticas en todas las filas. Se dejan
+   dos núcleos libres y nunca se sugiere menos que antes. En el celu sigue
+   el techo de 4 hasta medirlo ahí (la pantalla con dedo, como el sonido). */
 (function () {
   const nucleos = navigator.hardwareConcurrency || 2;
-  const sug = Math.max(1, Math.min(4, nucleos - 1));
+  const antes = Math.max(1, Math.min(4, nucleos - 1));
+  const conDedo = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  const sug = conDedo ? antes : Math.max(antes, Math.min(8, nucleos - 2));
   $("motores").innerHTML = [1, 2, 3, 4, 6, 8]
     .map(n => `<option value="${n}" ${n === sug ? "selected" : ""}>${n}</option>`).join("");
   window.LOG.add("·", `núcleos ${nucleos}, motores sugeridos ${sug}`);

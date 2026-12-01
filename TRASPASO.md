@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.17**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.17.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -510,7 +510,7 @@ el orden en que se juntan:
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
 | `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17) |
-| `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas, todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
+| `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
@@ -5207,6 +5207,25 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.17.1, hasta 8 motores en la compu** (Juan, 1-dic: "¿podemos
+probar esto?", sobre afinar cuántos motores usa cada aparato). El barrido del
+modo dev ("Barrer motores y memoria", que probaba Hash 1 y 16 con 2, 4, 6 y
+8) pasó a contestar esa pregunta: **"Cuántos motores rinden"**
+(`barridoDeMotores`, `mes.js`) corre la partida elegida con 1, 2, 3, 4, 6 y
+8 motores, hasta los núcleos que dice el navegador, con Hash 16, y empieza y
+termina con la sugerida para ver si el aparato se calentó en el medio. El
+banco ahora cronometra con los motores ya prendidos (desde la v1.14 se
+prenden al abrir la app). **Medido en el Chrome de la compu de Juan** (10
+núcleos, `partida-reloj`, profundidad 16): 1 motor 15,2 s, 2 10,2, 3 7,1, 4
+5,9 (y 5,9 al repetir), 6 4,3 y 8 3,7, con precisión, mediana y veredictos
+idénticos en las siete filas. La sugerida tenía techo 4 en todos lados ("el
+techo real es la memoria del teléfono"); **en la compu ahora es hasta 8**,
+dejando dos núcleos libres y sin bajar nunca de la de antes (con 10
+núcleos, 8). En el mes de prueba de 10 partidas: 20,6 s con 4 y 13,2 s con 8
+(−36%), con **la misma huella** de todas las evaluaciones. **En el celu
+sigue el techo de 4** hasta medirlo ahí con el mismo botón (`?dev=1`): sus
+núcleos son de dos o tres velocidades y no se puede suponer.
 
 **v1.17, la partida se ve mientras se analiza** ("Velocidad del
 análisis", cuarto ítem; a Juan le copa). Antes, al tocar una partida sin
