@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse } from "./tira.mjs";
+import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados } from "./tira.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
    la partida de prueba y el motor de mentira viven en `falso.mjs`, y levantar
@@ -2163,6 +2163,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       MON[`${nombre} ${w}`].pisa = await colgadoPisa();
       MON[`${nombre} ${w}`].letra = await letraDistinta();
       MON[`${nombre} ${w}`].casi = await casiAlineado();
+      MON[`${nombre} ${w}`].vacio = await vacioALosCostados(pg);
       await juntarElegidos(`${nombre} ${w}`);
       const tabs = await pg.evaluate(z => [...document.querySelectorAll(z)]
         .flatMap(e => [...e.querySelectorAll("[role=tab]")])
@@ -2327,6 +2328,12 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
        pone el alto de la ventana, no una columna (Posiciones, v1.6.1) */
     const llena = v.tablero && v.tablero >= h - 130;
     if (w === 1920 && !/^mes/.test(k) && !llena && v.usa < w * .75) console.log(`OJO: a ${k} lo dibujado ocupa ${v.usa} de ${w} (columna centrada, §1.12)`);
+    /* y el vacío a un costado en todo tamaño (revisor de UX, 1-dic): un
+       contenido topado y corrido a la izquierda no es una columna centrada,
+       y la medida de arriba no lo veía a 1366 */
+    if (v.vacio && !/^mes/.test(k) && !llena)
+      for (const lado of ["izq", "der"])
+        if (v.vacio[lado] > v.vacio.util * .2) console.log(`OJO: a ${k} quedan ${v.vacio[lado]} px vacíos a la ${lado === "izq" ? "izquierda" : "derecha"} (${Math.round(v.vacio[lado] / v.vacio.util * 100)} % del ancho útil, §1.12)`);
     if (v.letra && v.letra.length) console.log(`OJO: a ${k} un botón adentro de un texto no lleva su letra (mayúsculas, espaciado o tamaño): ${v.letra.join(", ")}`);
     if (v.casi && v.casi.length) console.log(`OJO: a ${k} la cabecera queda casi alineada con el tablero (1 a 12 px): ${v.casi.join(", ")}`);
     if (v.pisa && v.pisa.length) console.log(`OJO: a ${k} lo que cuelga pisa o pega a un vecino (menos de 8): ${v.pisa.join(", ")}`);

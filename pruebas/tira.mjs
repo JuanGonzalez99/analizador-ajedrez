@@ -461,6 +461,21 @@ async function medirPantalla(pg, medir) {
    `pantallas()` y `mirar.mjs`: si se suma un tamaño, se suma acá. */
 export const COMPU = [[1000, 800], [1280, 800], [1366, 768], [1920, 1080]];
 
+/* Cuánto queda vacío a cada lado de lo dibujado, sin contar el riel ni lo
+   fijo: { izq, der, util }. La usan `pantallas()` y `mirar`. */
+export const vacioALosCostados = pg => pg.evaluate(() => {
+  const riel = document.getElementById("navMod");
+  const r0 = riel && riel.getClientRects().length && getComputedStyle(riel).position === "fixed" && riel.getBoundingClientRect().height > innerHeight / 2
+    ? riel.getBoundingClientRect().right : 0;
+  const rs = [...document.body.querySelectorAll("*")]
+    .filter(e => e.offsetParent !== null && getComputedStyle(e).position !== "fixed" && !(riel && riel.contains(e)))
+    .map(e => e.getBoundingClientRect())
+    .filter(r => r.width > 0 && r.height > 0 && r.width < innerWidth * .95 && r.right > 0 && r.top < innerHeight);
+  if (!rs.length) return { izq: 0, der: 0, util: innerWidth - r0 };
+  return { izq: Math.round(Math.min(...rs.map(r => r.left)) - r0),
+           der: Math.round(innerWidth - Math.max(...rs.map(r => r.right))), util: Math.round(innerWidth - r0) };
+});
+
 export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, salida,
                                       medir = null, espera = 250, navegador = null,
                                       scrollY = 0, anchos = COMPU,
@@ -495,7 +510,7 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
     await pg.waitForTimeout(espera);
   }
   for (const v of variantes) {
-    const cortes = {}, sobra = {};
+    const cortes = {}, sobra = {}, vacio = {};
     await pg.evaluate(({ fn, v }) => new Function("v", fn)(v),
                       { fn: `(${aplicar})(v)`, v });
     await pg.waitForTimeout(espera);
@@ -547,6 +562,7 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
         await pg.screenshot({ path: `${base}-${w}-css.png`, scale: "css" });
         cortes[w] = await recortados(pg, cortesOk);
         sobra[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+        vacio[w] = await vacioALosCostados(pg);
       }
       await pg.setViewportSize(vp);
       await pg.waitForTimeout(espera);
@@ -578,6 +594,16 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
     });
     medidas.at(-1).dejaFuera = Object.fromEntries(Object.entries(sobra)
       .map(([w, x]) => [w, x - (sobra0[w] || 0)]).filter(([, d]) => d > 0));
+    /* EL VACÍO A UN COSTADO (revisor de UX, 1-dic; causa D en apariencia:
+       la regla de "800 vacíos a 1920" ya estaba en DISENO §2, pero ninguna
+       medida de las variantes la miraba, y la A del inicio llegó con un tope
+       de 1240 y 576 vacíos a la derecha). En cada tamaño de compu, OJO si más
+       del 20 % del ancho útil (sin el riel) queda vacío de un lado. Atrapa
+       toda variante topada, centrada o corrida a un costado, en toda pantalla. */
+    medidas.at(-1).vacio = vacio;
+    for (const [w, x] of Object.entries(vacio))
+      for (const lado of ["izq", "der"])
+        if (x[lado] > x.util * .2) console.log(`OJO: la variante ${v.clave} deja ${x[lado]} px vacíos a la ${lado === "izq" ? "izquierda" : "derecha"} a ${w} (${Math.round(x[lado] / x.util * 100)} % del ancho útil)`);
     for (const [w, d] of Object.entries(medidas.at(-1).dejaFuera))
       console.log(`OJO: la variante ${v.clave} deja ${d} px más fuera de la ventana a ${w}`);
     for (const [k, l] of Object.entries(medidas.at(-1).recortaNuevo))

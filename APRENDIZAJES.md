@@ -80,7 +80,26 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       pastillas, botones, cuadritos), OJO si el espacio entre sus renglones
       es igual o mayor que el que lo separa del siguiente control (revisor
       de UX, v1.9; causa D). Atrapa toda fila que pase de renglón, en
-      cualquier pantalla.
+      cualquier pantalla. **Y el huérfano** (revisor de UX, v1.15: en la
+      variante A del inicio, a 1000, Estadísticas cayó sola en un tercer
+      renglón): en toda fila flex con `flex-wrap`, OJO si un hijo cae en
+      otro renglón y queda alineado contra otro borde que sus hermanos, a
+      cada lado de cada corte de `@media`, en `mirar` y en `pantallas()`.
+- [ ] **El paso desparejo entre hermanos** (revisor de UX, v1.15; causa A:
+      Analizar y Estadísticas a 49 con un gap de 16, porque la celda medía
+      lo de la barra): en toda fila de controles hermanos (mismo padre flex
+      o grid, misma altura), OJO si los huecos entre vecinos difieren en más
+      de 8 px del gap o entre sí. Atrapa barras de herramientas, pastillas y
+      cabeceras en toda pantalla.
+- [ ] **La captura recortada que deja afuera el estado** (revisor de UX,
+      v1.15: el foco que se le describió no entraba en el recorte): que el
+      ayudante de capturas de `tira.mjs` avise cuando el elemento con foco o
+      con hover cae fuera del recorte. Atrapa toda captura de estado.
+- [ ] **El encabezado que mide lo mismo que una fila** (revisor de UX,
+      v1.15; causa G: una regla con `:is()` le ganaba en especificidad a la
+      del encabezado): `mirar` imprime el alto del encabezado y de la fila
+      de toda tabla hecha de filas (`.cabTabla` y las que vengan) y avisa si
+      son iguales.
 
 - [ ] **`pantallas()` y `mirar` cuentan la sobrecarga** (revisión del
       criterio, 29-nov; causa D en la compu, cinco veces en tres días con
@@ -118,6 +137,23 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.15, el inicio como tabla (revisor de UX, dos vueltas).** (1) La
+variante A llegó con un tope de 1240 y 576 vacíos a la derecha a 1920:
+la regla ya estaba en DISENO §2, pero `pantallas()` no medía el ancho y la
+medida de `mirar` solo veía columnas centradas a 1920 (causa D en
+apariencia, C de verdad). Prevención aplicada: `vacioALosCostados()` en
+`tira.mjs`, que `pantallas()` corre por variante y `mirar` por monitor: OJO
+si más del 20 % del ancho útil queda vacío de un lado. Atrapa toda pantalla
+topada, centrada o corrida, en todo tamaño (ya marca Armar a 1920, que
+estaba en otro OJO). (2) A 1000 la franja de la A se partía con Estadísticas
+huérfana; (3) en la segunda vuelta, Analizar y Estadísticas a 49 con gap de
+16 y el encabezado en 40 en vez de 32 por especificidad; (4) una captura
+recortada que no mostraba el foco que se describía. Las cuatro medidas son
+código que no entra esta noche: a pendientes, arriba. Y lo que vio quien
+programa: partir "prec. 85" en dos piezas le corría el interletrado un píxel
+en el celu (lo atrapó la comparación byte a byte, que para eso está); el
+número de la tabla sale de `data-n`.
 
 **Repaso, tanda 4: el mono y `npm test` (1-dic).** Las reglas del mono ya
 eran casi todas de causa ("sin trabajo nada dice que trabaja", "lo que se
