@@ -123,6 +123,18 @@ paso 0).
 
 ## Registro
 
+**chess.com bloqueado dos noches por una errata del entorno (Juan, 1-dic;
+causa D).** El 29-nov Juan cargó a mano el sitio en el entorno y quedó
+`api.chees.com`; nadie lo probó en el momento, porque se supuso que una
+sesión de día no prueba lo que ve la tarea nocturna. Es al revés: la red es
+del entorno, y las dos corren en "Analizador ajedrez". Y la tarea, que no ve
+el entorno, adivinó la causa ("el entorno viejo") en vez de decir lo que el
+403 sí dice. Prevenciones: en `CLAUDE.md`, todo cambio de entorno se prueba
+con el pedido real desde una sesión en ese entorno; en `TAREA-NOCTURNA.md`,
+un 403 del proxy se reporta con su renglón y se pide revisar la lista, sin
+suponer. Atrapan cualquier sitio, variable o script de arranque nuevo, no
+solo chess.com.
+
 **v1.11, la barra bajo el tablero (revisor de UX; causas A y G).** Los
 atajos al pie del menú salían también desde la tuerca del inicio, donde no
 hacen nada: el mismo menú se abre desde dos tuercas y se miró desde una.

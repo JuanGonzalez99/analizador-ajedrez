@@ -215,6 +215,16 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
 - `npm test` antes de dar nada por bueno: pruebas de unidad más chequeos
   estáticos sobre el HTML. Desde el 28-nov el push lo corre solo y no sale
   en rojo (gancho `pruebas/ganchos/pre-push`, prendido al arrancar la sesión).
+- **Todo cambio en el entorno de nube se prueba en el momento, con el pedido
+  real**, antes de darlo por hecho: un sitio permitido, una variable, el
+  script de arranque. También los que Juan hace a mano en Configuración: se
+  le pide a una sesión que los pruebe. La prueba vale si la sesión corre en
+  **el mismo entorno, "Analizador ajedrez"** (lo dice `get_environment`): la
+  lista de sitios es del entorno, no del tipo de sesión, así que lo que pasa
+  de día pasa de noche; lo que cambia en la tarea son las herramientas, no
+  la red. Desde "Default" no prueba nada. Pasó el 29-nov: quedó cargado
+  `api.chees.com` y la tarea nocturna se chocó con un 403 dos noches
+  seguidas (`APRENDIZAJES.md`).
 - `npm run mirar` abre la app en un Chromium headless y saca capturas. Hay
   varias partidas de prueba: `npm run mirar mate`, `npm run mirar ahogado`.
   **Desde la v0.92 el arranque vive en dos módulos** y `mirar.mjs` lo usa en

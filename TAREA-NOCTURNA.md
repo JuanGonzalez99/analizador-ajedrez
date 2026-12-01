@@ -51,6 +51,13 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    primero en esa sección, con la salida de
    `curl -s -o /dev/null -w "%{http_code}" https://api.chess.com/pub/player/mewonex/games/archives`,
    y se usan las partidas de `pruebas/`.
+   **Un 403 del proxy (`CONNECT tunnel failed`, o los renglones
+   `[agent-proxy]` al final de la salida) quiere decir que la lista de
+   sitios del entorno no lo deja pasar**: se copia ese renglón tal cual y se
+   pide que una sesión de día revise la lista con `get_environment`. **No se
+   adivina la causa**: la tarea no ve la configuración del entorno, y el
+   30-nov supuso "corre en el entorno viejo" cuando corría en el correcto
+   con el sitio mal escrito. Vale para cualquier sitio, no solo chess.com.
    **Los miércoles: la revisión de código** (decisión de Juan, 18-nov-2026).
    Lanzá el agente `revisor-codigo` (`.claude/agents/revisor-codigo.md`) con
    la zona que dice la perilla "Revisor de código" de `HOJA-DE-RUTA.md`. Lo
