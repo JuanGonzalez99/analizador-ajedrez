@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.15.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.16.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -487,7 +487,7 @@ el orden en que se juntan:
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
 | `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el temporizador de 6 s, panel de diagnóstico |
 | `cuerpo.html` | el HTML de las tres pantallas, Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas y el pie; abre `<script type="module">` |
-| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas`, `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir`, el reloj (`leerCadencia`, `segundosPensados`), la curva |
+| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas`, `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones`, aperturas, `analizarPartida` |
@@ -495,7 +495,7 @@ el orden en que se juntan:
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
 | `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` |
-| `mes.js` | `correrMes`, banco de pruebas, todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
+| `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas, todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
@@ -648,7 +648,7 @@ No volver a proponerlas sin datos nuevos:
 Lo que sí se va a probar, sin cambiar ninguna cifra, está en
 `HOJA-DE-RUTA.md`, "Velocidad del análisis" (1-dic): que el celu no corte el
 análisis (v1.12 y v1.13), prender los motores al abrir la app (v1.14), una sola cola de
-posiciones para el Mes y ver la partida mientras se analiza.
+posiciones para el Mes (v1.16) y ver la partida mientras se analiza.
 
 ---
 
@@ -5193,7 +5193,8 @@ cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se a
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
-**v1.15.1 [PC], la tabla con tarjeta y "Tu color"** (Juan, 1-dic, sobre
+**v1.16.1 [PC], la tabla con tarjeta y "Tu color"** (hecha como v1.15.1 y
+juntada con la v1.16, que llegó en el medio) (Juan, 1-dic, sobre
 la v1.15, de día). Con las mismas 32 partidas lado a lado se vio que la
 final dejaba ~580 px vacíos a la derecha a 1366 (la apertura, última y
 elástica, tiene nombres cortos en castellano), que el punto del color del
@@ -5209,6 +5210,41 @@ lo mismo con Rival · Tu color · Resultado · Precisión · Fecha. Revisor: apr
 lleva 24 de relleno a la izquierda para que la cifra de Precisión no se
 lea pegada a ella. **Se acepta** que en el Mes la tarjeta meta el texto
 16 px respecto de sus vecinas: la lista ya iba en tarjeta antes de la v1.15.
+
+**v1.16, el Mes no frena entre partida y partida** ("Velocidad del
+análisis", tercer ítem). Antes `correrMes` analizaba de a una partida y cada
+una terminaba con su posición más lenta, con los otros motores parados.
+Ahora los motores van a un **turnero** (`turnero`, en el bloque de
+análisis): `repartir` con `opc.turnero` pide un motor por posición y lo
+devuelve al terminar, y cuando la última posición de la partida ya salió
+avisa con `opc.alAgotar`. Ahí `correrMes` arranca la siguiente (`lanzar`,
+`proxima`), que usa los motores que se van soltando. Como mucho van dos a la
+vez. Se guardan, pintan, cuentan y anotan en orden, igual que antes:
+"Analizando 3 de 20" es la más vieja sin terminar, y la barra solo avanza
+(`avanzar`), porque la siguiente avisa su progreso mientras la anterior
+termina. La promesa de cada partida nunca rechaza: una adelantada que corta
+Parar no tiene a nadie esperándola. **Solo con memoria limpia, sin barrido
+ni bloques y con MultiPV fijo**: con memoria limpia cada posición da lo
+mismo en cualquier motor y en cualquier orden (§4.1); con barrido o
+híbrido, dos partidas en fases distintas se pisarían el MultiPV del motor,
+así que esas configuraciones de banco siguen de a una. **Medido en el Chrome
+de la compu de Juan**: un mes de mentira de 10 partidas (las cinco de
+prueba, dos veces), sin caché, 4 motores: 34,2 y 34,1 s con la v1.15, 20,7 y
+22,0 s con la v1.16 (−37%), con **la huella de todas las evaluaciones y
+revisiones idéntica** (SHA-256 de las entradas de la caché ordenadas). Las
+de prueba son cortas (8 a 115 posiciones), donde la cola de cada partida
+pesa más: en un mes de verdad la ganancia será menor; la hoja de ruta
+calculaba de 5 a 15%. Una prueba de unidad arma dos tandas con un turnero de
+dos obreros y mira que la segunda arranque al agotarse la primera, avance
+mientras la lenta sigue y nunca use más obreros que los del turnero (para
+verla, `extraer.mjs` ahora toma también las `async function` del bloque).
+`mono -- --n 9` limpio, y sus meses de 5 y 12 partidas sí corren dos a la
+vez. **Lo que el mono no ve**: una versión rota sin la guarda `vivo` (el
+progreso de la adelantada después de Parar) pasó 8 recorridos, y tampoco
+falló en Chrome con el motor de verdad parando en cuatro momentos: los
+motores que suelta la partida cortada pasan a la adelantada, que choca con
+`CANCELAR` y se calla sola. La guarda queda para el caso raro en que la
+adelantada ya tiene todos los motores en la mano.
 
 **v1.15 [PC], el inicio como tabla** (etapa "La compu, hecha para la
 compu"). Tres variantes dibujadas a 1000, 1280, 1366 y 1920 con 32

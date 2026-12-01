@@ -112,6 +112,32 @@ test("mediana con cantidad par promedia los dos del medio", () => {
   assert.equal(A.mediana([3, 1, 2]), 2);
 });
 
+test("dos tandas comparten un turnero sin pasarse de obreros, y la segunda arranca al agotarse la primera (v1.16)", async () => {
+  /* dos obreros para dos tandas: la primera tiene una posición lenta al
+     final; la segunda arranca con `alAgotar` y usa el obrero que la
+     primera suelta, en vez de esperar a que termine la lenta */
+  const t = A.turnero(["m1", "m2"]);
+  let ocupados = 0, max = 0, segunda = null;
+  const tarea = demora => async (o, x) => {
+    ocupados++; max = Math.max(max, ocupados);
+    await new Promise(r => setTimeout(r, demora(x)));
+    ocupados--;
+    return x * 10;
+  };
+  const orden = [];
+  const primera = A.repartir([1, 2, 3], ["m1", "m2"], tarea(x => x === 3 ? 60 : 5), null, {
+    turnero: t,
+    alAgotar: () => { orden.push("agotada"); segunda = A.repartir([4, 5], ["m1", "m2"], tarea(() => 5), () => orden.push("avanza"), { turnero: t }); }
+  });
+  const r1 = await primera;
+  assert.ok(segunda, "la segunda arrancó antes de que terminara la primera");
+  assert.deepEqual(orden.slice(0, 1), ["agotada"]);
+  assert.ok(orden.includes("avanza"), "la segunda avanzó mientras la lenta de la primera seguía");
+  assert.deepEqual(r1, [10, 20, 30], "cada resultado en su lugar");
+  assert.deepEqual(await segunda, [40, 50]);
+  assert.ok(max <= 2, `nunca más obreros que los del turnero (llegó a ${max})`);
+});
+
 /* --- categorías --- */
 
 test("categorizar: libro gana a todo lo demás", () => {

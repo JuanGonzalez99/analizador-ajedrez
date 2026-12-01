@@ -13,7 +13,7 @@ function partes(html) {
   const ini = html.indexOf(INICIO), fin = html.indexOf(FIN);
   if (ini < 0 || fin < 0) throw new Error("no están los marcadores del bloque de análisis");
   const bloque = html.slice(ini, fin);
-  const nombres = [...bloque.matchAll(/^(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)]
+  const nombres = [...bloque.matchAll(/^(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)]
     .map(m => m[1]);
   return { bloque, nombres };
 }
