@@ -88,9 +88,13 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    Leé `CLAUDE.md` y `HOJA-DE-RUTA.md` enteros, `NORTE.md` y `DISENO.md` por
    encima, y del traspaso **solo** §10 y las secciones que toque el ítem.
 2. **Elegir el trabajo.** El primer ítem sin tachar de **la etapa en curso**
-   de `HOJA-DE-RUTA.md` que no esté marcado `⏸ espera a Juan`; y, como mucho
-   uno por noche, el primero de "Arreglos". Si todo lo que queda de la etapa
-   espera a Juan, el primero de "Relleno". Si todo espera a Juan, **no hagas
+   de `HOJA-DE-RUTA.md` que no esté marcado `⏸ espera a Juan`; y de segundo,
+   alternando noche por medio (Juan, 2-dic), el primero de "Arreglos" o el
+   primero de "La compu, lo que quedó" (en "Tandas"): el resumen dice cuál
+   tocó la última vez. Si el de compu es de la misma pantalla que el de la
+   etapa, el siguiente de compu. Si una tanda de "Tandas" está a medias
+   porque la hizo una sesión de día, se sigue desde lo que quedó sin tachar.
+   Si todo lo que queda de la etapa espera a Juan, el primero de "Relleno". Si todo espera a Juan, **no hagas
    nada**: el resumen de la mañana dice eso y nada más.
    **Cuántos:** hasta dos ítems por noche, con la regla de la perilla "Por
    noche" de `HOJA-DE-RUTA.md`: el segundo solo si el primero quedó aprobado
@@ -243,6 +247,8 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    dudas no se guardan en la hoja (Juan, 20-nov).
 
 ## El resumen de la mañana
+
+Dice, en una línea, si el segundo ítem de la noche fue de Arreglos o de compu (lo lee la noche siguiente para alternar).
 
 Es el **último mensaje de la sesión**, y es lo único que Juan lee.
 **Todos los ítems van numerados** —también los de cada sección, con

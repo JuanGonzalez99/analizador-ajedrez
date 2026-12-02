@@ -2,7 +2,10 @@
 
 **Hacia dónde va el proyecto está en `NORTE.md`**, y el orden en
 `HOJA-DE-RUTA.md`. El sistema de diseño y los gustos de Juan, en `DISENO.md`.
-Lo que hace cada noche la tarea programada, en `TAREA-NOCTURNA.md`. Lo ya
+Lo que hace cada noche la tarea programada, en `TAREA-NOCTURNA.md`. **Si
+Juan pide "hacé la tanda X"**, es una de las "Tandas" de `HOJA-DE-RUTA.md`
+(2-dic): Arreglos y Relleno agrupados por zona para una sesión de día, una
+versión por tanda, con sus revisores. Lo ya
 hecho de la hoja de ruta vive en `HOJA-DE-RUTA-HECHO.md`, que no se lee cada
 noche.
 

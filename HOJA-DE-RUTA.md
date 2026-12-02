@@ -8,7 +8,9 @@ tacha acá, en el mismo commit.
 
 **Estado (2-dic-2026).** La etapa 1 cerró con la v1.0 (22-nov) y la etapa 2
 el 25-nov. "La compu, hecha para la compu" (Juan, 27-nov) cerró con la v1.20
-(2-dic). **La etapa en curso es Posiciones (etapa 4)**. Aparte, y fuera de la tarea
+(2-dic). **La etapa en curso es Posiciones (etapa 4)**; noche por medio, el
+segundo ítem es de compu ("Tandas"), y Arreglos y Relleno se hacen también
+de día, por tandas. Aparte, y fuera de la tarea
 nocturna, estuvo "Velocidad del análisis" (1-dic), hecha entera el mismo
 día en una sesión en la compu de Juan (v1.12 a v1.17.2). Lo ya hecho, con todo su
 detalle, vive en `HOJA-DE-RUTA-HECHO.md`: no se lee cada noche.
@@ -24,10 +26,12 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   veredicto mal puesto, algo que se rompe), verificado y no supuesto → al
   final de **"Arreglos"**.
 - **Un lavado de cara, un retoque, una limpieza de código o una idea** →
-  al final de **"Relleno"**. Relleno no pasa nunca adelante de la etapa en
-  curso: se toma solo si todo lo que queda de la etapa espera a Juan, o si
-  el revisor de rumbo sube un ítem (como mucho uno por semana, diciendo por
-  qué).
+  al final de **"Relleno"**. De noche, Relleno no pasa adelante de la etapa
+  en curso: se toma solo si todo lo que queda de la etapa espera a Juan, o
+  si el revisor de rumbo sube un ítem (como mucho uno por semana, diciendo
+  por qué). Desde el 2-dic, los [PC] tienen su lugar noche por medio ("La
+  compu, lo que quedó"), y **de día se hace por tandas** ("Tandas"): lo
+  nuevo se suma también a la tanda que le toque.
 - **Lo que pide Juan** va donde él diga; si no dice, donde recomiende quien lo
   anota, y se cuenta en el resumen.
 - **Un ítem cita pedazo y función, nunca un número de renglón** (revisor
@@ -65,9 +69,102 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   correcciones en el medio. Si después de las dos vueltas de corrección el
   revisor sigue sin aprobar, para ahí y lo cuenta en el resumen.
   Nunca se deja nada a medio hacer sin commitear: mejor uno solo y entero que
-  dos a medias. **De los dos, como mucho uno sale de "Arreglos"**: el otro es
-  de la etapa en curso (20-nov), para que los arreglos no vuelvan a frenar lo
-  nuevo.
+  dos a medias. **El primero es de la etapa en curso** (20-nov), para que
+  los arreglos no vuelvan a frenar lo nuevo. **El segundo se alterna**
+  (Juan, 2-dic): una noche el primero de "Arreglos", la siguiente el
+  primero de "La compu, lo que quedó" (abajo, en "Tandas"), y así. Cuál
+  tocó la última vez lo dice el último resumen; si la lista que toca está
+  vacía, se toma de la otra. **Si el de compu es de la misma pantalla que
+  el de la etapa de esa noche, se toma el siguiente de compu**, para que no
+  se pisen.
+
+## Tandas (Juan, 2-dic) · para sesiones de día, y la lista de compu de las noches
+
+Arreglos y Relleno crecían más rápido de lo que se vaciaban: Relleno se toma
+solo cuando la etapa espera a Juan, y llegó a 55. Juan, 2-dic: *"no hace
+falta esperar que lo haga todo la tarea nocturna"*. Estas tandas juntan lo
+que cae en el mismo código o la misma pantalla, para hacerlo **en una sesión
+de día por tanda** (una sesión con todo se queda sin contexto a mitad):
+Juan abre una sesión nueva y dice "hacé la tanda X". Cada tanda es una
+versión, con sus revisores y sus capturas, y tacha sus ítems donde viven
+(Arreglos o Relleno). Los ítems se nombran por su título en negrita; el
+detalle está en el ítem. Lo que se suma después a Arreglos o Relleno va a la
+tanda que le corresponda, o a "Sueltos". **Orden sugerido**: la tarjeta, la
+Partida en la compu, el motor, el inicio y el celu, el Mes; el resto cuando
+se pueda.
+
+- [ ] **La tarjeta** (lo que dice mal o a medias; con el revisor de
+      ajedrez y `npm run frases` antes y después de cada familia).
+      De Arreglos: "Las frases engañosas de la tarjeta", "H3: «Genial, era
+      la única» con la segunda ganando igual", "«Genial» que dice «La
+      posición pasa de ganando a parejo»", "En un error grave, lo que lo
+      define queda afuera de las dos frases", "«Había X, que se llevaba el
+      peón» cuando tu jugada comió lo mismo o más", "«Era la única… El rival
+      erró y lo cobraste» en un cambio de damas". De Relleno ("La tarjeta y
+      las tablas" y sueltos): "La clavada que no funciona, dicha con su
+      matiz", "El orden de las frases con lo que de verdad gana la clavada",
+      "La clavada vieja que la jugada cobra", "Atacar una pieza sin defensa
+      con algo que vale igual o más", "«El rival tiene Kg8.» cuando es su
+      única jugada legal", "«Ganaba 2 peones en el cambio» cuando es la
+      calidad", "«Destapa» también cuando la pieza destapada es más cara que
+      su atacante", "La clavada de un peón", "«Se planta» con un caballo en
+      la columna a". "La jerga en las frases" va al final y espera la
+      respuesta que pide. Y la prevención pendiente de `APRENDIZAJES.md`
+      "`frases` avisa cuando la tarjeta se contradice", primero.
+- [ ] **La Partida en la compu** (es también la cabeza de "La compu, lo que
+      quedó"): "[PC] La Partida y Armar no entran en la notebook de verdad",
+      "[PC] La tabla del Resumen no entra a 1366", "[PC] La pantalla de la
+      Partida a 1920", "[PC] La planilla a 1920 con ~300 vacíos a la
+      derecha", "[PC] La jugada elegida en la planilla lleva dos marcas",
+      "[PC] La barra de evaluación y la curva pesan más que la tarjeta",
+      "[PC] Al probar la primera de las tres mejores, la lista baja 21 px".
+      Las ideas de Juan "El tiempo por jugada como gráfico" y "[PC] El reloj
+      chiquito al lado de las piezas comidas" se miran al rediseñar el
+      panel, pero él dijo "no para ahora".
+- [ ] **El motor y el progreso** (con `mono -- --n 3`): "Un pedido al motor
+      se puede quedar con la respuesta del anterior" (con la prevención
+      pendiente "El motor de mentira se porta como el de verdad", primero),
+      "Parar en una partida dice «No se pudo: cancelado»", "«Analizando 16 de
+      37» cuenta posiciones, no jugadas", "A verificar: «Tres mejores» deja
+      renglones «Pensando…» durante el análisis".
+- [ ] **El inicio y el celu**: "[celu] La fila tocada pinta su fondo fuera
+      del redondeado", "El inicio con usuario guardado mientras la app
+      arranca", "[celu] El estado del inicio aparece arriba de la lista y la
+      empuja", "[celu] Ajustes de la Partida tapa el tablero", "[PC]
+      «Precisión» a 24 de «Apertura» en el encabezado de la tabla del
+      inicio", "[PC] Dónde viven en la compu lo global y la cuenta", "Dónde
+      vive la versión" (con "[PC] La versión cambia de lugar entre
+      Posiciones y Armar"), "El anillo de foco en «Listo» después de un Esc",
+      "El toque de 48 en lo que ya estaba", "[PC] El tema como muestras en el
+      menú de Ajustes".
+- [ ] **El Mes** (se puede juntar con la etapa "Estadísticas del Mes"):
+      "La precisión del Mes, entera en todos lados", "«Mediana 0.00» del Mes
+      no dice de qué", "El renglón técnico de la cabecera del Mes", "[PC] La
+      fila de «Partida por partida» estirada a 640", "Las partidas donde no
+      jugás, en la tabla".
+- [ ] **Limpieza de código** (invisible: las capturas del celu y de la
+      compu, iguales al byte): "Partir `src/revision.js`", "Recortar los
+      comentarios de historia del CSS", "Limpieza de comentarios y restos
+      (interno)", "Limpiezas del revisor de código (2-dic)".
+- [ ] **Animaciones**: la sección "Que se sienta bien" entera, con la
+      pieza que se mueve de "Que el motor no conteste al instante" (etapa
+      4), que la necesita.
+- **Posiciones y Armar no son tanda: entran a la etapa 4**, que es la que
+  sigue (último ítem de la etapa).
+- **Sueltos**, cuando sobre una sesión: "El cierre de la tira", "La lista
+  de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
+  pasada de la compu", "El Berserk de lichess en «Pensó»", "«Sin reloj» en
+  una partida con reloj de una jugada por lado".
+
+**La compu, lo que quedó** (la lista del segundo lugar de las noches, una
+noche sí y otra no): los [PC] de arriba en este orden, que es cuánto se
+sienten: la notebook, el Resumen a 1366, la Partida a 1920, la planilla a
+1920, las dos marcas de la jugada, la barra y la curva, el salto de las tres
+mejores, «Precisión» pegada a «Apertura», la fila de "Partida por partida",
+la versión que cambia de lugar, dónde viven lo global y la cuenta, el tema
+como muestras. Si una sesión de día hace la tanda de la Partida, las noches
+siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá: son de
+la etapa 4.
 
 ---
 
@@ -426,6 +523,18 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       se mueve, la casilla, la idea?), después se dibuja.
       Con la fila de tres acciones (Deshacer, Pista, Analizar) en un solo
       renglón a 386: variantes junto con la Pista (revisor de UX, v1.5).
+- [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
+      etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
+      por la pantalla que tocan, o al final si no: "Armar dice «Lista para
+      jugar» con el que mueve en mate o ahogado" y "[celu] El menú Nueva
+      partida en el orden Otra vez, Desde la inicial, Armar…" (Arreglos);
+      "Posiciones: elegir la pieza al coronar", "Posiciones: avisar que hay
+      jugadas atrás", "[PC] Posiciones con teclado", "Arrastrar piezas en
+      Posiciones y en Armar", "Lavado de cara: Posiciones vacía", "[PC]
+      Posiciones y Armar de 1000 a ~1280 desperdician el alto", "[PC] Armar
+      a 1920×1080, centrada y con el tablero topado en 640", "Un PGN pegado
+      con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
+      `Variant`" (Relleno). Se tachan donde viven.
 - [ ] Que el profe pueda mandar links: un texto para su proyecto de claude.ai
       que le explique el formato.
 
@@ -598,9 +707,10 @@ a Arreglos o a Relleno según lo que sea.
 
 ## Relleno
 
-Lavados de cara, retoques, limpiezas e ideas. **No pasan adelante de la etapa
-en curso** (ver "Cómo entra lo nuevo"). El revisor de rumbo los ordena y
-archiva los que pierden sentido.
+Lavados de cara, retoques, limpiezas e ideas. **De noche no pasan adelante
+de la etapa en curso** (ver "Cómo entra lo nuevo"), salvo los [PC] de "La
+compu, lo que quedó". **De día se hacen por tandas** (arriba, "Tandas"). El
+revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Retoques y lavados de cara
 
