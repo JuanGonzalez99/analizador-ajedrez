@@ -429,7 +429,33 @@ Práctica y Lecciones, que también son "jugar desde una posición".
 - [ ] Que el profe pueda mandar links: un texto para su proyecto de claude.ai
       que le explique el formato.
 
-## Estadísticas del Mes (pedidos de Juan, 20-nov) · después de Posiciones
+## La tarjeta cuenta ideas (pedido de Juan, 15-nov) · después de Posiciones
+
+Juan lo pidió el 15-nov como trabajo aparte (*"se anota y no se empieza"*) y
+el 2-dic eligió cuándo: después de Posiciones y antes de las estadísticas del
+Mes. Hasta entonces esperaba a Juan. Que la tarjeta cuente intenciones y no
+solo lo que pasó: "amenaza mate", qué amenaza el rival, como las amenazas de
+chess.com. Es lo más difícil de la tarjeta, porque decir "la idea era…" pide
+entender la táctica y no solo comparar evaluaciones: **primero el criterio**.
+Todo va con revisor de ajedrez, y `npm run frases` después de cada cambio.
+
+- [ ] **El criterio, con el revisor de ajedrez**: cuándo se dice una idea,
+      cómo sin que suene a elogio, qué hacer cuando hay más de una, y qué
+      amenazas se nombran ("amenaza mate", qué amenaza el rival). Con casos
+      verificados con chess.js en partidas reales de Juan, y se elige su
+      recomendación. Sale un texto en `TRASPASO.md`, no código.
+- [ ] **La idea detrás de la pieza que se pierde** (Juan, 17-nov, sobre la
+      v0.163): hoy, si la pieza movida queda comible, no se dice nada de lo
+      que lograba. Juan: *"está bien que se marque el error primero, pero
+      quizás se puede señalar la idea"* — "Tu torre queda comible en e1. La
+      idea era clavar el caballo contra la dama."
+- [ ] **Qué amenaza el rival y "amenaza mate"**, con el criterio de arriba.
+- [ ] **La coronación que es un sacrificio que funciona** (revisor de
+      ajedrez, v0.178.4). Si coronar desvía una pieza y gana, la cuenta del
+      cambio la ve "perdida" y la tarjeta calla "Coronás" (bien), pero no dice
+      qué gana.
+
+## Estadísticas del Mes (pedidos de Juan, 20-nov) · después de las ideas de la tarjeta
 
 - [ ] **"Por tramo" pasa a etapas: apertura, juego medio y final** (Juan,
       20-nov: *"en vez de 'de la 1 a la 10' se podría poner 'en apertura'"*).
@@ -567,30 +593,6 @@ a Arreglos o a Relleno según lo que sea.
       adelante vemos qué hacemos"*. Cuando lo retome, se le llevan variantes
       a 1366 (las de la v1.9 están descritas en `TRASPASO.md`, v1.9). Va
       junto con los grupos de Ajustes y el tema como muestras.
-
-### Que la tarjeta cuente ideas (pedido de Juan, 15-nov)
-
-Lo único de la tarjeta que espera, y no espera una elección: Juan lo pidió
-como trabajo aparte, *"se anota y no se empieza"*. Arranca cuando él diga.
-Lo que salió de la revisión de las evaluaciones del 14 y 15-nov y no espera
-a nadie se mudó el 28-nov a Arreglos (las engañosas, H3) y a Relleno (la
-clavada que no funciona): estaba marcado `⏸` de antes de la regla del 20-nov.
-
-- [ ] ⏸ espera a que Juan diga cuándo · **Que la tarjeta cuente ideas e
-      intenciones**, no solo lo que pasó: "amenaza mate", qué amenaza el
-      rival, como las amenazas de chess.com.
-      - **La coronación que es un sacrificio que funciona** (revisor de
-        ajedrez, v0.178.4). Si coronar desvía una pieza y gana, la cuenta del
-        cambio la ve "perdida" y la tarjeta calla "Coronás" (bien), pero no dice
-        qué gana. Pide entender la táctica.
-      - **La idea detrás de la pieza que se pierde** (Juan, 17-nov, sobre la
-        v0.163): hoy, si la pieza movida queda comible, no se dice nada de lo
-        que lograba. Juan: *"está bien que se marque el error primero, pero
-        quizás se puede señalar la idea"* — "Tu torre queda comible en e1. La
-        idea era clavar el caballo contra la dama." El revisor de ajedrez
-        propone el criterio (cuándo decir la idea, cómo sin que suene a
-        elogio, qué hacer con más de una) con casos verificados con chess.js,
-        y se elige su recomendación.
 
 ---
 
