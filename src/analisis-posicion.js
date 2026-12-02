@@ -423,11 +423,28 @@ function observarJugada(f, fenAntes = null) {
        dama de c1 y la dama de c1". */
     const queda = f.uci.length > 4 ? f.uci[4] : f.pieza;
     const vistas = new Set();
+    /* …O UNA PIEZA SIN DEFENSA (tanda de la tarjeta, 2-dic; revisor de
+       ajedrez, 22-nov): atacar algo que vale igual o menos es una oferta de
+       cambio, pero si nadie lo defiende no hay cambio que ofrecer: el rival
+       tiene que hacer algo. 10.Bg5 contra el caballo de f6 decía solo "El
+       rival tiene Nd7.", la respuesta a una amenaza que no se nombraba. Solo
+       piezas: un peón sin defensa a tiro es lo de todas las jugadas. */
+    const tabAtk = new Chess(f.fen).board();
+    /* y que nadie pueda comerse a la que la ataca sin perder (revisor de
+       ajedrez, v1.21: 8.Qxf6 "Ataca la torre de h8" con Nxf6): si no, es un
+       cambio ofrecido */
+    const elRival = mio === "w" ? "b" : "w";
+    const meCuida = atacantesDe(tabAtk, donde, mio).length > 0;
+    const sinDefensa = sq => !atacantesDe(tabAtk, sq, elRival).length &&
+      !atacantesDe(tabAtk, donde, elRival).some(a => !meCuida || (VALOR[a.pieza] || 0) <= (VALOR[queda] || 0));
     const amenazadas = j.moves({ verbose: true })
       .filter(m => m.from === donde && m.captured && m.captured !== "k" &&
-                   (VALOR[m.captured] || 0) > (VALOR[queda] || 0))
+                   ((VALOR[m.captured] || 0) > (VALOR[queda] || 0) ||
+                    (m.captured !== "p" && sinDefensa(m.to))))
       .filter(m => !vistas.has(m.to) && vistas.add(m.to))
-      .map(m => ({ sq: m.to, pieza: m.captured }));
+      .map(m => (VALOR[m.captured] || 0) > (VALOR[queda] || 0)
+        ? { sq: m.to, pieza: m.captured }
+        : { sq: m.to, pieza: m.captured, sinDefensa: true });
 
     /* 2. QUÉ PIEZAS MÍAS QUEDAN COLGADAS, y sobre todo CUÁLES CAMBIARON.
 
@@ -466,6 +483,21 @@ function observarJugada(f, fenAntes = null) {
       const pasos = [deDonde];
       if (f.pieza === "p" && deDonde[0] !== donde[0] && !new Chess(fenAntes).get(donde))
         pasos.push(donde[0] + deDonde[1]);
+      /* LA DESCUBIERTA SOBRE UNA PIEZA CARA (tanda de la tarjeta, 2-dic;
+         revisor de ajedrez, v1.7.1): con el motivo "menor" —la dama a tiro de
+         una torre— también puede ser que la jugada le abrió la línea. Bxa7 en
+         `r3r1k1/p4ppp/8/8/8/4B3/4Q1PP/6K1 w` destapa la dama a la torre de
+         e8, y la tarjeta decía "queda a tiro", sin decir cómo. Es destape si
+         ANTES ese atacante más barato no la veía y su línea pasa por donde
+         estaba la que se movió. */
+      for (const c of nuevas) if (c.motivo === "menor") {
+        const antes = new Set(atacantesDe(tabEran, c.sq, rival).map(a => a.sq));
+        const linea = atacantesDe(tabSon, c.sq, rival)
+          .filter(a => !antes.has(a.sq) && (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0) &&
+                       pasos.some(x => enElMedio(a.sq, x, c.sq)))
+          .sort((a, b) => (VALOR[a.pieza] || 0) - (VALOR[b.pieza] || 0))[0];
+        if (linea) { c.destapada = true; c.por = linea.pieza; }
+      }
       for (const c of nuevas) if (c.motivo === "sinDefensa") {
         const atkAntes = atacantesDe(tabEran, c.sq, rival);
         const defAntes = atacantesDe(tabEran, c.sq, mio)
@@ -545,6 +577,16 @@ function observarJugada(f, fenAntes = null) {
        contra su rey solo come sobre la línea de su clavada. */
     const puedeComer = (tab, sq, aQuien) =>
       atacantesDe(tab, aQuien, rival).some(a => a.sq === sq);
+    /* LA CLAVADA DE UN PEÓN, solo si el peón tenía algo para comer (tanda de
+       la tarjeta, 2-dic; pasada del domingo 29-nov): 15 de 22 clavadas eran
+       de peón, todas reales y casi nunca importaban ("Clava el peón de f2
+       contra el rey" en una grave). Si en una de sus dos diagonales hay una
+       pieza mía, la clavada le saca esa captura. */
+    const peonUtil = (tab, sq, color) => {
+      const c = "abcdefgh".indexOf(sq[0]), r = 8 - +sq[1] + (color === "w" ? -1 : 1);
+      return r >= 0 && r < 8 && [c - 1, c + 1].some(k => k >= 0 && k < 8 &&
+        tab[r][k] && tab[r][k].color !== color);
+    };
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
       const p = tablero[r][c];
       if (!p || p.color !== rival || p.type === "k") continue;
@@ -558,9 +600,18 @@ function observarJugada(f, fenAntes = null) {
          "Clava la torre contra el rey" con Qe1 Rxe1 era elogiar perder la dama
          (v0.163, revisor de ajedrez). */
       const quien = tablero[8 - +por[1]]["abcdefgh".indexOf(por[0])];
-      if (puedeComer(tablero, sq, por) &&
-          (VALOR[quien.type] >= VALOR[p.type] || !atacantesDe(tablero, por, mio).length)) continue;
-      clavadas.push({ sq, pieza: p.type, contra: "k", por });
+      /* …Y DESDE LA TANDA DE LA TARJETA (2-dic) SE DICE CON SU MATIZ: Juan,
+         17-nov, "¿no es clavada igual?". Sigue siendo clavada; lo que no vale
+         es callar que el rival se la puede sacar de encima. `comeAlQue` lo
+         marca y la tarjeta agrega "pero puede comerse a la que clava". */
+      /* con la que clava sin defensa no hay matiz que valga: se la comen
+         gratis (revisor de ajedrez, v1.21: 12.Rxa8 y Qxa8), y se calla */
+      const defendida = atacantesDe(tablero, por, mio).length > 0;
+      if (puedeComer(tablero, sq, por) && !defendida) continue;
+      const comeAlQue = puedeComer(tablero, sq, por) && VALOR[quien.type] >= VALOR[p.type];
+      if (p.type === "p" && !peonUtil(tablero, sq, p.color)) continue;
+      clavadas.push(comeAlQue ? { sq, pieza: p.type, contra: "k", por, comeAlQue }
+                              : { sq, pieza: p.type, contra: "k", por });
     }
     /* Y CONTRA LA DAMA (v0.162, Juan): la clavada relativa. Detrás de la pieza
        está la dama rival, y lo que clava es una torre o un alfil, o una dama
@@ -601,6 +652,7 @@ function observarJugada(f, fenAntes = null) {
       if (clavadas.some(x => x.sq === sq)) continue;
       const por = contraDama(f.fen, tablero, sq);
       if (!por) continue;
+      if (p.type === "p" && !peonUtil(tablero, sq, p.color)) continue;
       /* antes: la misma pieza en la misma casilla, y la dama donde estaba */
       if (tabAntes) {
         const q = tabAntes[r][c];
@@ -614,7 +666,11 @@ function observarJugada(f, fenAntes = null) {
       !(fenAntes && esPasado(new Chess(fenAntes).board(), deDonde, mio));
     /* la columna abierta la toman la torre y la dama; un caballo en una columna
        sin peones no significa nada */
-    const columna = (f.pieza === "r" || f.pieza === "q") &&
+    /* …y no si ya estaba en esa columna (tanda de la tarjeta, 2-dic): Re1-e4
+       por la columna e no la toma, ya la tenía (31 de 73 en la pasada del
+       domingo 29-nov) */
+    const yaEstaba = !!deDonde && deDonde[0] === donde[0];
+    const columna = (f.pieza === "r" || f.pieza === "q") && !yaEstaba &&
                     columnaAbierta(tablero, donde) ? donde[0] : null;
 
     /* 4. LO DE LA v0.77. Todo lo de acá es barrer el tablero: ni un FEN cargado
@@ -625,7 +681,7 @@ function observarJugada(f, fenAntes = null) {
     const torreODama = f.pieza === "r" || f.pieza === "q";
 
     /* la semiabierta la toman la torre y la dama, igual que la abierta */
-    const semiabierta = torreODama && columnaSemiabierta(tablero, donde, mio)
+    const semiabierta = torreODama && !yaEstaba && columnaSemiabierta(tablero, donde, mio)
                         ? donde[0] : null;
 
     /* el peón que ACABA de quedar aislado es el que se movió: los demás ya lo
@@ -670,7 +726,9 @@ function observarJugada(f, fenAntes = null) {
        no plantarse (revisor de ajedrez, v1.0.6)—; si fue tranquila, solo
        si el rival gana: Nd5 apoyado en e4 contra un Nf6 es el puesto de
        manual, y cambiarlo le cuesta una pieza (revisor, v1.5.1) */
-    const plantado = f.pieza === "n" && estaPlantado(tablero, donde, mio) &&
+    /* ni en las columnas a y h (pasada del domingo 29-nov, 22.Nxa5): el
+       caballo del borde no es un puesto, es "caballo en el borde" */
+    const plantado = f.pieza === "n" && !"ah".includes(donde[0]) && estaPlantado(tablero, donde, mio) &&
       !(tAntes && estaPlantado(tAntes, deDonde, mio)) &&
       !seLaLlevan(f.fen, donde, !/x/.test(f.san || "")) ? donde : null;
 

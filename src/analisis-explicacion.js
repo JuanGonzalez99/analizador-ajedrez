@@ -32,14 +32,51 @@ const enPeones = n => n === 1 ? "un peón" : `${n} peones`;
      —cobrás la dama pero entregás la torre—, así que se dice el saldo.
    `gana` es el neto y `VALOR[comida]` el bruto: que sean distintos ES la
    definición de que hubo recaptura, así que no hace falta calcularla de nuevo. */
-const loQueSeLlevaba = cap => {
+/* LA CALIDAD SE LLAMA ASÍ (tanda de la tarjeta, 2-dic; revisor de ajedrez,
+   22-nov): torre por pieza menor da 2 de saldo, y "ganaba 2 peones en el
+   cambio" era cierto en la cuenta y falso en el tablero (8 de 13). Y EL PEÓN
+   QUE IBA A CORONAR se dice (pasada del domingo 29-nov, 44...Rxe3): "se
+   llevaba el peón" no explica por qué perderlo pesa tanto. `sq` es la casilla
+   de la captura y `deQuien` el color de lo comido. */
+/* Y EN GENERAL SE DICE QUÉ SE CAMBIA (revisor de ajedrez, v1.21: "ganaba
+   4 peones en el cambio" era dama por torre, y "2 peones" caballo por peón):
+   si el saldo es lo comido menos la que come, se nombran las dos. La que
+   come sale de la primera letra de la jugada. */
+const saldoDelCambio = cap => {
+  const come = /^[NBRQK]/.test(cap.san || "") ? cap.san[0].toLowerCase() : "p";
+  if (cap.comida && cap.gana === (VALOR[cap.comida] || 0) - (VALOR[come] || 0)) {
+    if (cap.comida === "r" && (come === "n" || come === "b")) return "ganaba la calidad";
+    return `ganaba ${PIEZA_EL[cap.comida]} por ${PIEZA_UN[come]}`;
+  }
+  return `ganaba ${enPeones(cap.gana)} en el cambio`;
+};
+const loQueSeLlevaba = (cap, sq = null, deQuien = null) => {
   const bruto = VALOR[cap.comida] || 0;
-  return cap.comida && cap.gana === bruto
-    ? `se llevaba ${PIEZA_EL[cap.comida] || "material"}`
-    : `ganaba ${enPeones(cap.gana)} en el cambio`;
+  if (!(cap.comida && cap.gana === bruto)) return saldoDelCambio(cap);
+  if (cap.comida === "p" && sq && deQuien && +sq[1] === (deQuien === "w" ? 7 : 2))
+    return `se llevaba el peón de ${sq}, a punto de coronar`;
+  return `se llevaba ${PIEZA_EL[cap.comida] || "material"}`;
 };
 
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* LAS PIEZAS DE UN CAMBIO, CON LAS IGUALES JUNTAS (tanda de la tarjeta,
+   2-dic; revisor de UX): "tu caballo por un peón y un peón" se lee como un
+   error de tipeo. Las repetidas van en plural con su número —"por dos
+   peones", "tus dos torres"— y el resto como siempre. `forma` es "tu", "el"
+   o "un", como las tres tablas de arriba. */
+const PIEZA_PLURAL = { p: "peones", n: "caballos", b: "alfiles", r: "torres", q: "damas" };
+const NUMERO = ["", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho"];
+function nombrarPiezas(ts, forma) {
+  const tabla = forma === "tu" ? PIEZA_TU : forma === "el" ? PIEZA_EL : PIEZA_UN;
+  const cuantas = new Map();
+  for (const t of ts) cuantas.set(t, (cuantas.get(t) || 0) + 1);
+  return [...cuantas].map(([t, n]) => {
+    if (n === 1 || !PIEZA_PLURAL[t]) return tabla[t] || "una pieza";
+    const art = forma === "tu" ? "tus " : forma === "el" ? (t === "r" || t === "q" ? "las " : "los ") : "";
+    return `${art}${NUMERO[n] || n} ${PIEZA_PLURAL[t]}`;
+  }).join(" y ");
+}
 
 /* La explicación redactada de una jugada: lo que la tarjeta dice ADEMÁS de la
    frase fija de la categoría. Hoy "Empeora la posición" es igual para las 400
@@ -155,9 +192,8 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
     mecanismo = { txt: `${mayus(pieza)} queda comible en ${donde}.`,
                   marca: "queda comible", sq: donde };
   else if (f.colgada && f.perdida >= 0.5) {
-    const nom = (ts, tabla) => ts.map(t => tabla[t] || "una pieza").join(" y ");
-    mecanismo = { txt: `Pierde material en el cambio: ${nom(obs.cambio.mias, mio ? PIEZA_TU : PIEZA_EL)}` +
-                       ` por ${nom(obs.cambio.suyas, PIEZA_UN)}.`,
+    mecanismo = { txt: `Pierde material en el cambio: ${nombrarPiezas(obs.cambio.mias, mio ? "tu" : "el")}` +
+                       ` por ${nombrarPiezas(obs.cambio.suyas, "un")}.`,
                   marca: "en el cambio", sq: donde };
   }
   /* Tiene recaptura, pero el cambio pierde (20-nov, revisor de ajedrez): con
@@ -171,9 +207,8 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
     mecanismo = { txt: `${mayus(pieza)} queda comible en ${donde}.`,
                   marca: "queda comible", sq: donde };
   else if (cambioDice) {
-    const nom = (ts, tabla) => ts.map(t => tabla[t] || "una pieza").join(" y ");
-    mecanismo = { txt: `Pierde material en el cambio: ${nom(obs.cambio.mias, mio ? PIEZA_TU : PIEZA_EL)}` +
-                       ` por ${nom(obs.cambio.suyas, PIEZA_UN)}.`,
+    mecanismo = { txt: `Pierde material en el cambio: ${nombrarPiezas(obs.cambio.mias, mio ? "tu" : "el")}` +
+                       ` por ${nombrarPiezas(obs.cambio.suyas, "un")}.`,
                   marca: "en el cambio", sq: donde };
   }
   else if (f.tomoConOtra && f.perdida >= 0.5 && f.cap)
@@ -190,11 +225,13 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
     const c = obs.nuevas[0];
     /* "Sin defender" solo cuando es eso: una pieza defendida que ataca algo
        que vale menos está en peligro por otro motivo, y se dice cuál (v0.133). */
-    mecanismo = c.motivo === "menor"
-      ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} queda a tiro de ${PIEZA_UN[c.por] || "una pieza"}.`,
-          marca: "a tiro", sq: c.sq }
-      : c.destapada
+    /* la descubierta va primero: también con el motivo "menor" (tanda de la
+       tarjeta, 2-dic) */
+    mecanismo = c.destapada
       ? { txt: `Destapa ${suya(c.pieza)} de ${c.sq}: queda a tiro de ${PIEZA_UN[c.por] || "una pieza"}.`,
+          marca: "a tiro", sq: c.sq }
+      : c.motivo === "menor"
+      ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} queda a tiro de ${PIEZA_UN[c.por] || "una pieza"}.`,
           marca: "a tiro", sq: c.sq }
       : c.sinDefensaAntes
       ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} queda a tiro de ${PIEZA_UN[c.por] || "una pieza"}.`,
@@ -244,15 +281,67 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
     if (c && c.sq !== mecanismo.sq && (VALOR[c.pieza] || 0) > valeMec) {
       const tiro = `queda a tiro de ${PIEZA_UN[c.por] || "una pieza"}.`;
       /* las mismas frases y el mismo orden que el mecanismo de `nuevas` */
-      mecanismo = c.motivo === "menor"
-        ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} ${tiro}`, marca: "a tiro", sq: c.sq }
-        : c.destapada
+      mecanismo = c.destapada
         ? { txt: `Destapa ${suya(c.pieza)} de ${c.sq}: ${tiro}`, marca: "a tiro", sq: c.sq }
+        : c.motivo === "menor"
+        ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} ${tiro}`, marca: "a tiro", sq: c.sq }
         : c.sinDefensaAntes
         ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} ${tiro}`, marca: "a tiro", sq: c.sq }
         : { txt: `${mayus(suya(c.pieza))} de ${c.sq} queda sin defender.`, marca: "sin defender", sq: c.sq };
     }
   }
+
+  /* SI EL MOTOR NO COME DE ENTRADA (tanda de la tarjeta, 2-dic; pasada del
+     domingo 29-nov): los dos desempates de arriba miran adónde va la primera
+     jugada del rival, y en 40...Bxf3 el motor contesta Qf5+, que no come, y
+     después cae la torre de e7: la tarjeta nombraba un peón. Cuando la
+     respuesta es un jaque que no come, se nombra lo que más vale entre las que siguen y
+     las que quedan colgadas, si vale más que lo que nombra el mecanismo. */
+  /* Solo si esa primera es un JAQUE, el intermedio de manual: una jugada
+     tranquila del motor puede ser porque lo colgado no se pierde (la dama de
+     c7 de v1.2.2, con la prueba que lo cuida). */
+  const comeDeEntrada = !!(f.mejorRival && f.fen && new Chess(f.fen).get(f.mejorRival.slice(2, 4)));
+  const jaqueDeEntrada = !!(f.mejorRival && f.fen && /\+$/.test((() => {
+    try { const m = new Chess(f.fen).move({ from: f.mejorRival.slice(0, 2), to: f.mejorRival.slice(2, 4),
+                                            promotion: f.mejorRival[4] }); return m ? m.san : ""; }
+    catch (e) { return ""; } })()));
+  if (obs && f.perdida >= 2 && f.mejorRival && !comeDeEntrada && jaqueDeEntrada &&
+      !(mecanismo && !mecanismo.sq)) {
+    const sigue = new Set((obs.siguen || []).map(x => x.sq));
+    const c = [...(obs.siguen || []), ...(obs.nuevas || [])]
+      .filter(x => (VALOR[x.pieza] || 0) >= 3)
+      .sort((a, b) => (VALOR[b.pieza] || 0) - (VALOR[a.pieza] || 0))[0];
+    const queda = (f.uci || "").length > 4 ? f.uci[4] : f.pieza;
+    const valeMec = !mecanismo ? -1
+      : mecanismo.sq === donde ? (obs.cambio ? obs.cambio.neto : (VALOR[queda] || 0))
+      : (VALOR[([...(obs.nuevas || []), ...(obs.siguen || [])].find(x => x.sq === mecanismo.sq) || {}).pieza] || 0);
+    if (c && (!mecanismo || mecanismo.sq !== c.sq) && (VALOR[c.pieza] || 0) > valeMec) {
+      const tiro = `${sigue.has(c.sq) ? "sigue" : "queda"} a tiro de ${PIEZA_UN[c.por] || "una pieza"}.`;
+      mecanismo = sigue.has(c.sq)
+        ? (c.motivo === "menor"
+            ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} ${tiro}`, marca: "sigue a tiro", sq: c.sq }
+            : { txt: `${mayus(suya(c.pieza))} sigue comible en ${c.sq}.`, marca: "sigue comible", sq: c.sq })
+        : c.destapada
+        ? { txt: `Destapa ${suya(c.pieza)} de ${c.sq}: ${tiro}`, marca: "a tiro", sq: c.sq }
+        : c.motivo === "menor" || c.sinDefensaAntes
+        ? { txt: `${mayus(suya(c.pieza))} de ${c.sq} ${tiro}`, marca: "a tiro", sq: c.sq }
+        : { txt: `${mayus(suya(c.pieza))} de ${c.sq} queda sin defender.`, marca: "sin defender", sq: c.sq };
+    }
+  }
+
+  /* LA MEJOR DEL MOTOR NO TIENE MECANISMO (tanda de la tarjeta, 2-dic; lo
+     atrapó `frases` con motor): el mecanismo dice qué salió mal, y con la
+     mejor no salió nada mal —la pérdida que aparezca es ruido entre dos
+     búsquedas, como en `categorizar` (v0.134)—. 14.Nxh7 Brillante decía "Tu
+     caballo queda comible en h7, y aun así es la mejor. Tu caballo queda
+     comible en h7.": el mérito ya lo cuenta. Tampoco la Excelente, que casi
+     no pierde: "Deja mate forzado en 9 en contra" ahí es un mate que ya
+     estaba y el motor vio recién en la posición siguiente. */
+  /* …pero lo que la pieza "logra" se sigue callando si queda comible (la
+     regla de la v0.163, más abajo, lee esto): 14.Nxh7 Brillante decía "Ataca
+     la torre de f8" con Kxh7 de respuesta (revisor de ajedrez, v1.21) */
+  const mecanismoVisto = mecanismo;
+  if (["brillante", "genial", "mejor", "excelente"].includes(f.cat)) mecanismo = null;
 
   /* 2. LO QUE LA JUGADA SALVA, que es el espejo del anterior y lo que faltaba
      para poder decir algo de las jugadas del rival: "tu rival defendió su peón
@@ -287,7 +376,8 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
                    `${mejorSan ? `, con ${mejorSan}` : ""}.`,
               marca: mejorSan || "mate forzado", uci: f.mejor };
   else if (f.oportunidad && f.oportunidad.tipo === "material")
-    habia = { txt: `Había ${f.oportunidad.san}, que ${loQueSeLlevaba(f.oportunidad)}.`,
+    habia = { txt: `Había ${f.oportunidad.san}, que ` +
+                   `${loQueSeLlevaba(f.oportunidad, (f.mejor || "").slice(2, 4) || null, f.turno === "w" ? "b" : "w")}.`,
               marca: f.oportunidad.san, uci: f.mejor };
 
   /* 4. EL MÉRITO, para las buenas.
@@ -332,12 +422,14 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
        se puede aprender de una tarjeta, y es lo que chess.com resalta. */
     ataque = { txt: `Es un ataque doble: ${piezaEn(a.pieza, a.sq)} y ` +
                     `${piezaEn(b.pieza, b.sq)}.`,
-               marca: "ataque doble", sq: [a.sq, b.sq] };
+               marca: "ataque doble", sq: [a.sq, b.sq], de: donde };
   } else if (obs && obs.amenazadas.length === 1) {
     const a = obs.amenazadas[0];
     const queda = (f.uci || "").length > 4 ? f.uci[4] : f.pieza;
-    ataque = { txt: `Ataca ${piezaEn(a.pieza, a.sq)} con ${PIEZA_UN[queda] || "una pieza"}.`,
-               marca: "Ataca", sq: a.sq };
+    ataque = a.sinDefensa
+      ? { txt: `Ataca ${piezaEn(a.pieza, a.sq)}, que está sin defender.`, marca: "Ataca", sq: a.sq, de: donde }
+      : { txt: `Ataca ${piezaEn(a.pieza, a.sq)} con ${PIEZA_UN[queda] || "una pieza"}.`,
+          marca: "Ataca", sq: a.sq, de: donde };
   }
 
   /* 5bis. LO QUE SE VE EN LA POSICIÓN. Los tres van en UN solo lugar y no en tres
@@ -374,9 +466,26 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   /* LA CLAVADA DICE CONTRA QUÉ (v0.162, Juan): contra el rey —la pieza no
      se puede mover de la línea— o contra la dama, que es la que queda detrás
      y se pierde si la pieza se corre. */
-  const fraseClavada = c => conValor({ txt: `Clava ${piezaEn(c.pieza, c.sq)} contra ` +
-                                            `${c.contra === "q" ? "la dama" : "el rey"}.`,
-                                       marca: "Clava", sq: c.sq }, c.pieza);
+  /* CUÁNTO GANA UNA CLAVADA (tanda de la tarjeta, 2-dic; revisor, v0.177):
+     la clavada menos la que clava si la clavada está defendida —Bb5 contra un
+     caballo cuidado por el peón no gana nada, y salía antes que "Defiende tu
+     peón de a4"—; entera si no. La que se puede comer a la que clava no gana
+     nada, y se dice con su matiz (Juan, 17-nov). */
+  const tabC = obs && f.fen ? new Chess(f.fen).board() : null;
+  const valeClavada = c => {
+    if (c.comeAlQue || !tabC) return 0;
+    const v = VALOR[c.pieza] || 0, rival = f.turno === "w" ? "b" : "w";
+    const quien = tabC[8 - +c.por[1]]["abcdefgh".indexOf(c.por[0])];
+    return atacantesDe(tabC, c.sq, rival).length ? Math.max(0, v - (VALOR[quien && quien.type] || 0)) : v;
+  };
+  const fraseClavada = c => {
+    const fr = { txt: `Clava ${piezaEn(c.pieza, c.sq)} contra ` +
+                      `${c.contra === "q" ? "la dama" : "el rey"}` +
+                      `${c.comeAlQue ? ", pero puede comerse a la que clava" : ""}.`,
+                 marca: "Clava", sq: c.sq, de: c.por };
+    vale.set(fr, valeClavada(c));
+    return fr;
+  };
   /* SI LA QUE CLAVA ES LA QUE QUEDA COMIBLE, LA CLAVADA NO SE DICE (v0.163,
      revisor de ajedrez): "Tu torre queda comible en e1. Clava el caballo
      contra la dama." elogia algo que se pierde en la jugada siguiente, el
@@ -387,10 +496,23 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      ataque, ni la clavada desde ahí, ni la columna, la séptima o el caballo
      plantado—: se pierde en la jugada siguiente. La tarjeta queda con lo que
      se pierde y la mejor. */
-  const cuelga = !!(mecanismo && (mecanismo.marca === "queda comible" ||
-                                  mecanismo.marca === "en el cambio"));
+  /* Y TAMBIÉN SI LA MEJOR RESPUESTA DEL RIVAL SE LA COME (revisor de
+     ajedrez, v1.21): es la misma regla con lo que el motor ve. 8.Qxf6 decía
+     "Ataca la torre de h8, que está sin defender" y venía Nxf6; 10.Nxc6
+     "Ataca la dama de d8" con Nxc6 de respuesta; 12.Rxa8 "Clava la dama"
+     con Qxa8. En un cambio, la pieza que entra se va enseguida. */
+  /* Solo si comerla no le cuesta al rival: la pieza estaba sin defensa, o
+     la que come vale lo mismo o menos. d4 contra el alfil de c5 con Bxd4
+     Nxd4 sigue siendo un ataque que funcionó. */
+  const tabR = f.mejorRival && f.fen ? new Chess(f.fen).board() : null;
+  const casR = sq => tabR[8 - +sq[1]]["abcdefgh".indexOf(sq[0])];
+  const laComen = !!(tabR && f.mejorRival.slice(2, 4) === donde && casR(f.mejorRival.slice(0, 2)) &&
+    (!atacantesDe(tabR, donde, f.turno).length ||
+     (VALOR[casR(f.mejorRival.slice(0, 2)).type] || 0) <= (VALOR[(f.uci || "").length > 4 ? f.uci[4] : f.pieza] || 0)));
+  const cuelga = laComen || !!(mecanismoVisto && (mecanismoVisto.marca === "queda comible" ||
+                                                  mecanismoVisto.marca === "en el cambio"));
   if (cuelga) ataque = null;
-  const clavadas = (o.clavadas || []).filter(c => !(cuelga && c.por === mecanismo.sq));
+  const clavadas = (o.clavadas || []).filter(c => !(cuelga && c.por === donde));
   if (clavadas.length) fuertes.push(fraseClavada(clavadas[0]));
   /* CLAVAR YA ES ATACAR (v0.162; Juan: "¿no queda mejor 'clava' en lugar de
      'ataca', ya que clavar implica atacar?"). Si la pieza atacada es la misma
@@ -403,6 +525,14 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
       const k = fuertes.findIndex(x => x.marca === "Clava" && x.sq === c.sq);
       if (k >= 0) fuertes.splice(k, 1);
     }
+  }
+  /* ATRAPAR TAMBIÉN ES ATACAR: si lo atacado es la pieza atrapada, va la
+     frase de atrapar en el lugar del ataque, como con la clavada (tanda de la
+     tarjeta, 2-dic: con el ataque a lo que está sin defender, "Ataca el alfil"
+     le ganaba el lugar a "Atrapa el alfil"). */
+  if (ataque && !Array.isArray(ataque.sq) && o.atrapada && ataque.sq === o.atrapada.sq) {
+    const k = fuertes.findIndex(x => x.marca === "Atrapa");
+    if (k >= 0) ataque = fuertes.splice(k, 1)[0];
   }
   if (o.descubierta)
     fuertes.push({ txt: `Descubre ${piezaEn(o.descubierta.pieza, o.descubierta.sq)} sobre ` +
@@ -430,10 +560,10 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
 
   if (o.plantado && !cuelga)
     menores.push({ txt: `El caballo de ${o.plantado} se planta: ningún peón lo puede echar.`,
-                   marca: "se planta", sq: o.plantado });
+                   marca: "se planta", sq: o.plantado, de: donde });
   if (o.septima && !cuelga)
     menores.push({ txt: `La torre entra en la séptima.`,
-                   marca: "la séptima", sq: o.septima });
+                   marca: "la séptima", sq: o.septima, de: donde });
   if (o.sinDamas)
     menores.push({ txt: `Se van las damas del tablero.`, marca: "las damas" });
   if (o.conectadas)
@@ -441,10 +571,10 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
                    marca: "conectadas", sq: o.conectadas });
   if (o.columna && !cuelga)
     menores.push({ txt: `Toma la columna abierta ${o.columna}.`,
-                   marca: "columna abierta", sq: donde });
+                   marca: "columna abierta", sq: donde, de: donde });
   if (o.semiabierta && !cuelga)
     menores.push({ txt: `Toma la columna semiabierta ${o.semiabierta}.`,
-                   marca: "columna semiabierta", sq: donde });
+                   marca: "columna semiabierta", sq: donde, de: donde });
   if (o.pasadoContra)
     menores.push({ txt: `Queda un peón pasado en contra en ${o.pasadoContra}.`,
                    marca: "pasado en contra", sq: o.pasadoContra });
@@ -486,10 +616,15 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      acababa de errar: Rxd6 lo cobraba" es la misma jugada dos veces seguidas
      (23 de 1.075 tarjetas). Queda "Había", que dice además qué se ganaba. */
   const ecoHabia = !!(habia && mejorSan && habia.txt.includes(mejorSan));
-  const llegada = c.rivalErro && mio && mejorSan && !ecoHabia
+  /* "lo cobraba" solo si la mejor come algo, y no si la jugada ya comió lo
+     mismo o más (revisor de ajedrez, v1.21: "Qd7 lo cobraba", y 8.Qxb8, que
+     se cobró un caballo); ahí queda "La mejor era…" */
+  const llegada = c.rivalErro && mio && mejorSan && !ecoHabia && /x/.test(mejorSan) && !f.comioIgual
       ? { txt: `El rival acababa de errar: ${mejorSan} lo cobraba.`,
           marca: mejorSan, uci: f.mejor }
-    : c.rivalErro && mio && !mejorSan
+    /* no en un cambio parejo (tanda de la tarjeta, 2-dic): retomar lo mismo
+       que te comieron no cobra ningún error, es el cambio que había */
+    : c.rivalErro && mio && !mejorSan && !f.cambioParejo
       ? { txt: `El rival erró y lo cobraste.`, marca: "lo cobraste" }
     : c.salioDelLibro
       ? { txt: `Acá se terminó la teoría.`, marca: "la teoría" } : null;
@@ -523,7 +658,17 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   if (hayNumeros && !f.remate && !f.mateContra && f.mateDe === null) {
     const a = banda(f.franja);
     const b = banda((f.turno === "w" ? f.evalBlancas : -f.evalBlancas) / 100);
-    if (a !== b) rumbo = { txt: `La posición pasa de ${a} a ${b}.`, marca: b };
+    /* EL RUMBO NO CONTRADICE A LA CATEGORÍA (tanda de la tarjeta, 2-dic;
+       lo atrapó `frases` con motor): la mejor del motor no puede empeorar
+       nada —la bajada es ruido entre dos búsquedas, el mismo de la v0.134—, y
+       "Excelente. La posición pasa de ganando a parejo" se contradice. Las
+       buenas solo dicen la subida; las malas, solo la bajada. */
+    const orden = ["perdiendo", "parejo", "ganando"];
+    const sube = orden.indexOf(b) > orden.indexOf(a);
+    const buena = ["brillante", "genial", "mejor", "excelente", "bien"].includes(f.cat);
+    const mala = ["imprecision", "error", "grave", "omision"].includes(f.cat);
+    if (a !== b && !(buena && !sube) && !(mala && sube))
+      rumbo = { txt: `La posición pasa de ${a} a ${b}.`, marca: b };
   }
 
   /* 7. LA ALTERNATIVA, y va última de las que hablan de esta jugada: el
@@ -542,7 +687,7 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   const queHacia = (f.cap && mejorSan && f.cap.san === mejorSan)
     ? (f.cap.gana >= (VALOR[f.cap.comida] || 0)
         ? `, que se llevaba ${PIEZA_UN[f.cap.comida] || "una pieza"}`
-        : `, que ganaba ${f.cap.gana} ${f.cap.gana === 1 ? "peón" : "peones"} en el cambio`)
+        : `, que ${saldoDelCambio(f.cap)}`)
     : "";
   /* Y NO SE REPITE con la frase de arriba: si la llegada ya nombró la mejor
      —"el rival acababa de errar: Bb5 lo cobraba"—, decir después "la mejor era
@@ -558,7 +703,11 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      de una variante: te nombra la jugada que vas a querer probar en el tablero.
      Va al final porque casi siempre hay una, así que si fuera antes taparía a
      todo lo demás. Se calla con la partida terminada: no hay respuesta que dar. */
-  const respuesta = (sanRival && !f.remate)
+  /* Y NO CUANDO ES LA ÚNICA LEGAL (tanda de la tarjeta, 2-dic): "El rival
+     tiene Kg8." tras un jaque que deja una sola salida no es una respuesta
+     que haya que encontrar; es la que hay. */
+  const unicaDelRival = !!(sanRival && f.fen && new Chess(f.fen).moves().length === 1);
+  const respuesta = (sanRival && !f.remate && !unicaDelRival)
     ? { txt: `El rival tiene ${sanRival}.`, marca: sanRival, uci: f.mejorRival,
         deDespues: true } : null;
 
@@ -594,18 +743,41 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      hasta parece buena"). "Había" es lo que define la categoría —había mate
      o material y se dejó pasar—, y estaba séptima en el orden: con dos
      ranuras ganaban "Ataca la dama" y "Clava la dama", que suenan a elogio. */
-  const primero = f.cat === "omision" && habia ? [habia] : [];
+  /* EN LAS MALAS, LO QUE LAS DEFINE VA ANTES QUE CUALQUIER MÉRITO (tanda de
+     la tarjeta, 2-dic; pasada del domingo 29-nov). En un Error o un Grave,
+     "Había X" estaba después del mérito, lo salvado, el ataque y la clavada:
+     4...Rah6 (pierde 10) decía "Saca la torre…" y no nombraba Qxc7, que se
+     llevaba la dama, y una frase de elogio salía en el 41 % de las malas.
+     Ahora: lo que se pierde, lo que había, el error del rival que se dejó
+     pasar, el rumbo y la mejor; lo que la jugada "logra" queda para la ranura
+     que sobre. Sin pérdida armada, "Había" va primero, con su "En cambio"
+     como en la Omisión. */
+  const esMala = ["error", "grave", "omision"].includes(f.cat);
+  const primero = habia && (f.cat === "omision" || (esMala && !mecanismo)) ? [habia] : [];
   /* LO QUE SE SALVA VA DESPUÉS DE LO QUE GANA MÁS (v0.177): si la clavada o
      la pieza atrapada valen más que lo salvado, van primero. */
   const valeSalvada = salvada && obs ? VALOR[obs.salvadas[0].pieza] || 0 : 0;
   const ganaMas = p => !!p && (vale.get(p) || 0) > valeSalvada;
   const salvaDespues = !!salvada && (ganaMas(ataque) || ganaMas(posicional));
-  const partes = [...primero, merito, mecanismo, salvaDespues ? null : salvada, ataque, posicional,
-          salvaDespues ? salvada : null,
-          ranuras >= 2 ? llegada : null,
-          primero.length ? null : habia, rumbo, alternativa, menor, respuesta]
+  const logros = [merito, salvaDespues ? null : salvada, ataque, posicional,
+                  salvaDespues ? salvada : null];
+  const partes = (esMala
+    ? [...primero, mecanismo, primero.length ? null : habia, ranuras >= 2 ? llegada : null,
+       rumbo, alternativa, ...logros, menor, respuesta]
+    : [...primero, merito, mecanismo, ...logros.slice(1),
+       ranuras >= 2 ? llegada : null,
+       primero.length ? null : habia, rumbo, alternativa, menor, respuesta])
     .filter(Boolean).slice(0, ranuras >= 3 ? 3 : 2);
-  return primero.length ? enCambio(partes) : partes;
+  /* "En cambio," solo delante de lo que la jugada logró: delante del rumbo
+     o de la mejor ("En cambio, la posición pasa de ganando a parejo") no
+     contrasta nada (tanda de la tarjeta, 2-dic) */
+  const esLogro = p => [...logros, menor].includes(p);
+  const salen = primero.length && esLogro(partes[1]) ? enCambio(partes) : partes;
+  /* lo armado, haya entrado o no: lo lee `frases` para avisar cuando lo que
+     define la tarjeta queda afuera (pruebas/frases-motor.mjs). No enumerable:
+     para la app sigue siendo una lista de frases. */
+  Object.defineProperty(salen, "todas", { value: { mecanismo, habia, merito, rumbo, alternativa } });
+  return salen;
 }
 
 /* "EN CAMBIO, " DESPUÉS DE "HABÍA" (v0.161, revisor). "Había exd4, que se

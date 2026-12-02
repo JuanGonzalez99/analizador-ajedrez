@@ -93,7 +93,7 @@ tanda que le corresponda, o a "Sueltos". **Orden sugerido**: la tarjeta, la
 Partida en la compu, el motor, el inicio y el celu, el Mes; el resto cuando
 se pueda.
 
-- [ ] **La tarjeta** (lo que dice mal o a medias; con el revisor de
+- [x] ~~**La tarjeta**~~ (hecha en la v1.21, 2-dic; afuera la clavada vieja, que pide dos jugadas, y la jerga, que espera) (lo que dice mal o a medias; con el revisor de
       ajedrez y `npm run frases` antes y después de cada familia).
       De Arreglos: "Las frases engañosas de la tarjeta", "H3: «Genial, era
       la única» con la segunda ganando igual", "«Genial» que dice «La
@@ -284,7 +284,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       lado "da 0 aunque se haya pensado una décima", y el código recorta en
       0). Falta mostrar "·" en esa jugada.
 
-- [ ] **Las frases engañosas de la tarjeta** (revisión de las evaluaciones,
+- [x] ~~**Las frases engañosas de la tarjeta**~~ (hecho en la v1.21, tanda de la tarjeta: columna con la pieza que ya estaba, 29 → 0; mérito en las malas, 14 → 4 y segundas; la calidad; la única legal del rival. "Queda comible tras comer igual" ya era 0) (revisión de las evaluaciones,
       14 y 15-nov; números en `TRASPASO.md` §8). Ciertas a medias, que es
       peor que callar: "Toma la columna abierta" con la torre que ya estaba
       ahí (55 de 71); "Tu X queda comible" justo después de comer algo que
@@ -298,12 +298,12 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       64 de 157 (41 %); "ganaba 2 peones en el cambio" cuando es la calidad,
       8 de 13; "El rival tiene X" cuando es su única legal, 4.
 
-- [ ] **H3: "Genial, era la única" con la segunda ganando igual**
+- [x] ~~**H3: "Genial, era la única" con la segunda ganando igual**~~ (hecho en la v1.21, tanda de la tarjeta: el hueco en probabilidad, `UNICA_PCT`)
       (revisión de las evaluaciones). El hueco se mide en centipeones: con
       mate y la segunda en +7 dice "Era la única" (4 de 31), y con +7 se
       gana igual. Medirlo en probabilidad de ganar.
 
-- [ ] **"Genial" que dice "La posición pasa de ganando a parejo"**
+- [x] ~~**"Genial" que dice "La posición pasa de ganando a parejo"**~~ (hecho en la v1.21, tanda de la tarjeta: cruce solo hacia arriba, y el rumbo que no contradice a la categoría)
       (pasada del domingo 29-nov, revisor de ajedrez): 3 de 32 Geniales en
       10 partidas. `esGenial` da true en el cruce ganando→parejo porque
       `cruce` solo excluye terminar en "perdiendo", y su comentario dice
@@ -312,8 +312,8 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `1r4k1/2p2pp1/1np1b3/4P3/p1Pr1P2/B2PR1NP/P7/R5K1 w`, 11.c4 en
       `r1bqkr2/ppp2p1p/2n1p1p1/1B1n4/1b1QN3/5N2/PP3PPP/R1B2K1R w q`.
       Con su prueba de los seis pasos entre bandas. *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
-- [ ] **En un error grave, lo que lo define queda afuera de las dos
-      frases** (pasada del domingo 29-nov). 4...Rah6 en
+- [x] ~~**En un error grave, lo que lo define queda afuera de las dos
+      frases**~~ (hecho en la v1.21, tanda de la tarjeta: orden propio de las malas; el jaque del motor que no come) (pasada del domingo 29-nov). 4...Rah6 en
       `1nbqkbnr/1pQpppp1/r7/7p/8/4P3/PPPP1PPP/RNB1KBNR b KQk` (pierde 10)
       dice "El caballo sigue comible en b8. Saca la torre…" y no nombra
       Qxc7, que se llevaba la dama; 23.Nc6 en
@@ -324,15 +324,15 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       error, grave y omisión, "Había X" va antes de cualquier mérito; si el
       motor no come de entrada, se nombra lo que más vale entre `siguen` y
       `nuevas`.
-- [ ] **"Había X, que se llevaba el peón" cuando tu jugada comió lo mismo
-      o más** (pasada del domingo 29-nov): 8 en 848 tarjetas.
+- [x] ~~**"Había X, que se llevaba el peón" cuando tu jugada comió lo mismo
+      o más**~~ (hecho en la v1.21, tanda de la tarjeta: `comioIgual`, con su fila en la tabla del Mes) (pasada del domingo 29-nov): 8 en 848 tarjetas.
       21...Bxe2 en `rn2r1k1/p4qbp/bppn2p1/3Ppp2/1P1P4/2P4P/P1BNNPP1/1RBQR1K1 b`
       comió un caballo y dice "Había cxd5, que se llevaba el peón";
       `tomoConOtra` solo mira la misma casilla. En "Capturas que estaban
       disponibles", 7 de 11 "Tomé otra" comieron igual o más. Callarlo si
       lo que dejaste no supera lo que comiste, y no contarlo como no visto
       en la tabla. *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
-- [ ] **"Era la única… El rival erró y lo cobraste" en un cambio de damas**
+- [x] ~~**"Era la única… El rival erró y lo cobraste" en un cambio de damas**~~ (hecho en la v1.21, tanda de la tarjeta: `esRecaptura` por material, solo piezas, y `cambioParejo`)
       (pasada del domingo 29-nov): 22.Nxa5 Bxd3 en
       `2rr2k1/p3bpp1/5n1p/Nb2p3/PP1P1B2/3Q1N1P/2B2PP1/R5K1 b`: `esRecaptura`
       exige la misma casilla. Retomar el mismo valor que te acaban de comer
@@ -394,6 +394,15 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       al primero de Arreglos (guarda cifras falsas para siempre); lo decide
       el revisor de rumbo o Juan.*
 
+- [ ] **[PC] La tarjeta crece entre 1000 y ~1045 de ancho** (revisor de
+      UX, v1.21; ya estaba). Ahí la columna de la compu le deja al texto de
+      la tarjeta 312 a 327 px, menos que el celu más angosto (330 a 386), y
+      algunas frases ocupan tres renglones en "media" (8 a 1000, 1 a 1040):
+      la tarjeta crece 18 px y `#jugadas` salta al pasar jugadas. Desde 1050
+      no pasa. Que esa columna le dé al texto 330 px como mínimo, o que lo
+      reservado (`--rExp`) salga del ancho que de verdad tiene la tarjeta.
+      Con la medida de `mirar` de "Lo reservado en renglones" (pendiente de
+      `APRENDIZAJES.md`).
 - [ ] **Armar dice "Lista para jugar" con el que mueve en mate o ahogado**
       (revisor de UX, v1.19; ya estaba). Llevar a Armar la posición del
       final (mate en f7, mueven negras) deja Jugar prendido:
@@ -864,28 +873,28 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
 
-- [ ] **La clavada que no funciona, dicha con su matiz** (Juan, 17-nov,
+- [x] ~~**La clavada que no funciona, dicha con su matiz**~~ (hecho en la v1.21, tanda de la tarjeta: "…, pero se puede comer a la que clava", contra el rey) (Juan, 17-nov,
       sobre la v0.163, que la resolvió callando). La pieza clavada puede
       comerse a la que clava (torre contra torre): sigue siendo clavada
       (Juan: *"¿no es clavada igual?"*) y Juan prefiere decirla: "Clava la
       torre… pero puede comerse a la que clava". El revisor de ajedrez fija
       cuándo con casos de chess.js.
 
-- [ ] **El orden de las frases con lo que de verdad gana la clavada**
+- [x] ~~**El orden de las frases con lo que de verdad gana la clavada**~~ (hecho en la v1.21, tanda de la tarjeta: la clavada menos la que clava si está defendida)
       (revisor de ajedrez, v0.177). Hoy la clavada vale lo que la pieza
       clavada; mejor la clavada menos la que clava: en
       `r3k3/1p6/2n5/8/P7/8/8/4KB2 w`, f1b5 sale "Clava el caballo…" antes que
       "Salva tu peón de a4" y el caballo está defendido. Y en las de libro el
       orden viejo sigue (salvar antes que el ataque).
 
-- [ ] **La clavada vieja que la jugada cobra** (revisor de ajedrez, v0.178).
+- [ ] **La clavada vieja que la jugada cobra** (quedó afuera de la tanda de la tarjeta, v1.21: pide ver DOS jugadas, y la fila trae solo la primera de la línea del motor. Regla propuesta: guardar la segunda jugada de la línea del rival —el `pv` ya viene en la salida del motor—, y decirla si la clavada vieja sigue y, tras esa respuesta, la clavada o la de atrás quedan en `colgadasDe`. Cambia lo que guarda la caché: se decide con `nube/comparar.mjs`) (revisor de ajedrez, v0.178).
       Hoy solo se dicen las clavadas nuevas. En `7k/8/4qr2/8/3Bn3/8/8/4Q1K1 w`,
       Bxf6+ cobra la clavada del caballo de e4 (que ya estaba: tras cualquier
       respuesta cae el caballo o la dama), y la tarjeta solo dice "El rival
       tiene Qxf6", que suena a que se pierde el alfil. Decir "el caballo de e4
       sigue clavado y cae" cuando la jugada la aprovecha. Revisor de ajedrez sí.
 
-- [ ] **Atacar una pieza sin defensa con algo que vale igual o más**
+- [x] ~~**Atacar una pieza sin defensa con algo que vale igual o más**~~ (hecho en la v1.21, tanda de la tarjeta: piezas, y no si se pueden comer a la atacante)
       (revisor de ajedrez, 22-nov). 10.Bg5 en
       `r1b1k2r/ppp2p1p/2np1n2/8/2B1P3/2N5/PPP2PPP/R1B1K2R w KQkq - 0 10` solo
       dice "El rival tiene Nd7." (la respuesta a una amenaza que no nombra);
@@ -893,10 +902,10 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       Propuesta: "Ataca el caballo de f6, que está sin defender." Va contra
       la regla de §4octodecies (atacar algo que vale igual o menos es oferta
       de cambio): sin defensa no lo es.
-- [ ] **"El rival tiene Kg8." cuando es su única jugada legal** (revisor de
+- [x] ~~**"El rival tiene Kg8." cuando es su única jugada legal**~~ (hecho en la v1.21, tanda de la tarjeta: se calla) (revisor de
       ajedrez, 22-nov; tras 15.Qh5+ en
       `r1bq1r2/ppp1nppk/3p4/3P3Q/2B4R/8/PP3PPP/R5K1 b - - 1 15`). Callarla.
-- [ ] **"Ganaba 2 peones en el cambio" cuando es la calidad** (revisor de
+- [x] ~~**"Ganaba 2 peones en el cambio" cuando es la calidad**~~ (hecho en la v1.21, tanda de la tarjeta: "ganaba la calidad") (revisor de
       ajedrez, 22-nov). En `1nbqkbnr/1ppppppp/r7/p6Q/8/4P3/PPPP1PPP/RNB1KBNR w KQk - 2 3`
       había Bxa6 (torre por alfil): decir "ganaba la calidad".
 
@@ -965,8 +974,8 @@ Pendientes que estaban anotados solo en el traspaso.
       cuelga, pero el análisis no sirve. Pasarlo por `problemaDelFen` (hoy
       en `posicion.js`) y decir "la posición de arranque no es válida".
 
-- [ ] **"Destapa" también cuando la pieza destapada es más cara que su
-      atacante** (revisor de ajedrez, v1.7.1). `observarJugada` calcula
+- [x] ~~**"Destapa" también cuando la pieza destapada es más cara que su
+      atacante**~~ (hecho en la v1.21, tanda de la tarjeta: con el motivo "menor" si la línea pasa por donde estaba la que se movió) (revisor de ajedrez, v1.7.1). `observarJugada` calcula
       `destapada` solo para el motivo "sin defensa"; con el motivo "menor"
       (la dama a tiro de una torre) no. Bxa7 en
       `r3r1k1/p4ppp/8/8/8/4B3/4Q1PP/6K1 w` es una descubierta de libro sobre
@@ -1015,11 +1024,11 @@ Pendientes que estaban anotados solo en el traspaso.
       renglones en negrita, y baja Estadísticas y la fila que uno acaba de
       tocar. Pide forma: ¿dónde va un aviso de una fila para leerse al lado
       de lo tocado sin mover la lista bajo el dedo?
-- [ ] **La clavada de un peón** (pasada del domingo 29-nov): 15 de las 22
+- [x] ~~**La clavada de un peón**~~ (hecho en la v1.21, tanda de la tarjeta: solo si el peón tenía una pieza para comer; "tapar" no se mide) (pasada del domingo 29-nov): 15 de las 22
       clavadas de 10 partidas son de peón, todas reales, y casi nunca
       importan ("Clava el peón de f2 contra el rey" en una grave). Decirla
       solo si el peón tenía algo útil para hacer: comer o tapar.
-- [ ] **"Se planta" con un caballo en la columna a** (22.Nxa5, pasada del
+- [x] ~~**"Se planta" con un caballo en la columna a**~~ (hecho en la v1.21, tanda de la tarjeta: ni en la a ni en la h; y el peón "a punto de coronar") (22.Nxa5, pasada del
       domingo 29-nov), y **"Había Bxe7, que se llevaba el peón" sin decir
       que estaba por coronar** (44...Rxe3).
 - [ ] **[PC] Armar a 1920×1080, centrada y con el tablero topado en 640**

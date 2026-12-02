@@ -277,7 +277,7 @@ function pintarBanco(filas, prof, queCompara) {
    flacas pesa menos que un mes con todo. */
 const CAMPOS_FLACOS = ["n", "cats", "perdida", "precision", "franja", "pieza",
                        "esCaptura", "colgada", "capBuena", "tomoBuena",
-                       "tomoConOtra", "seg"];
+                       "tomoConOtra", "comioIgual", "seg"];
 
 function adelgazar(f) {
   const o = {};

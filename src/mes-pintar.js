@@ -22,13 +22,17 @@ function pintarDetalle(todas, porPartida, tiempo) {
     "material, qué se hizo. Es la pregunta de cuántas veces había material a " +
     "la vista y no se vio. La columna Malas es un control: la primera fila " +
     "tiene que dar cero, porque jugar la mejor jugada no puede perder nada. " +
-    "La segunda fila NO es material perdido: cobraste lo mismo, con otra " +
-    "pieza; lo que cueste eso lo dice la columna Malas.",
+    "La segunda y la tercera fila NO son material perdido: cobraste lo mismo " +
+    "con otra pieza, o comiste otra cosa que valía igual o más; lo que cueste " +
+    "eso lo dice la columna Malas.",
     /* (este texto ahora vive detrás del ?, no encima de la tabla) */
     [Object.assign(tasa(conCap.filter(f => f.tomoBuena), "La vi y la tomé"),
                    { canario: true }),
      tasa(conCap.filter(f => f.tomoConOtra), "La tomé con otra pieza"),
-     tasa(conCap.filter(f => !f.tomoBuena && !f.tomoConOtra && f.esCaptura), "Tomé otra"),
+     /* comer otra cosa que vale igual o más no es no verla (tanda de la
+        tarjeta, 2-dic): va aparte de "Tomé otra", que es la que se perdió */
+     tasa(conCap.filter(f => f.comioIgual), "Tomé otra de igual o más valor"),
+     tasa(conCap.filter(f => !f.tomoBuena && !f.tomoConOtra && !f.comioIgual && f.esCaptura), "Tomé otra"),
      tasa(conCap.filter(f => !f.tomoBuena && !f.tomoConOtra && !f.esCaptura), "No capturé")],
     "Situación");
   const vi = conCap.filter(f => f.tomoBuena).length;

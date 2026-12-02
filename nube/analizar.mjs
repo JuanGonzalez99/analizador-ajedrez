@@ -37,7 +37,7 @@ export const claveDe = id => `${id}|d${PROF}|${VARIANTE}|${MOTOR_VER}`;
 
 /* el motor de la app es CommonJS y el repo es módulo ES: se copia como .cjs
    junto a su wasm, en una carpeta temporal, y corre como programa UCI */
-function prepararMotor() {
+export function prepararMotor() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sf-"));
   fs.copyFileSync(path.join(RAIZ, "stockfish-18-lite-single.js"), path.join(dir, "stockfish-18-lite-single.cjs"));
   fs.copyFileSync(path.join(RAIZ, "stockfish-18-lite-single.wasm"), path.join(dir, "stockfish-18-lite-single.wasm"));
@@ -48,7 +48,7 @@ function prepararMotor() {
    el Hash, el MultiPV, y por posición "ucinewgame", "position fen" y
    "go depth". La lectura de las líneas es la de `Motor.analizar`, copiada
    tal cual; si alguna vez cambia allá, `comparar.mjs` lo nota. */
-class MotorNode {
+export class MotorNode {
   constructor(exe, i) {
     this.i = i;
     this.p = spawn(process.execPath, [exe], { stdio: ["pipe", "pipe", "ignore"] });
@@ -196,4 +196,4 @@ async function principal() {
               `${Math.round(r.ms / 1000)} s con ${r.motores} motores; ${Object.keys(datos.partidas).length} en total`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) principal().catch(e => { console.error(e.message || e); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal().catch(e => { console.error(e.message || e); process.exit(1); });

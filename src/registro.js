@@ -1,4 +1,4 @@
-  window.VERSION = "v1.20 · 2-12";
+  window.VERSION = "v1.21 · 2-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.

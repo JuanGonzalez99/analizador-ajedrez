@@ -126,7 +126,7 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       primera medida contra "sobrecargado", que hoy no atrapa ningún
       número; vale para Ajustes, Nueva partida y lo que venga.
 
-- [ ] **`frases` avisa cuando la tarjeta se contradice** (pasada de
+- [x] ~~**`frases` avisa cuando la tarjeta se contradice**~~ (hecho en la v1.21: la pasada con motor de `pruebas/frases-motor.mjs`, seis reglas por clase de tarjeta y no por caso, y `npm test` exige cero sobre la caché; al estrenarla atrapó dos clases que nadie había listado: la mejor del motor con una frase de pérdida y la misma frase dos veces) (pasada de
       ajedrez del domingo 29-nov; causas E, C y D: "Genial" con "pasa de
       ganando a parejo", y graves donde "Había X" no entra en las dos
       frases). En todas las jugadas: OJO si la categoría es buena (Genial,
@@ -136,6 +136,23 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       donde la mejor del rival es un jaque que después gana una pieza de
       `siguen`. Atrapa toda categoría que contradiga su propia frase y todo
       desempate que mire solo la primera jugada del rival.
+- [ ] **Las palabras de las categorías no se usan para otra cosa**
+      (revisor de UX, v1.21; causa D: "una marca, un significado" estaba
+      escrita para marcas, no para palabras; la fila nueva del Mes salió
+      "Tomé otra igual o mejor" y "mejor" ya es la del motor). Un chequeo
+      estático en `npm test`: rótulos de tabla, encabezados y opciones de
+      select que usen Mejor, Genial, Brillante, Excelente, Error, Grave,
+      Omisión, Libro o "la única" fuera de su sentido, con una lista blanca
+      ("La mejor era…"). Atrapa toda fila o rótulo futuro.
+- [ ] **Lo reservado en renglones se mide con los textos más largos**
+      (revisor de UX, v1.21; causas C y G: la reserva de la tarjeta, v0.149,
+      se midió a 386 y la columna de la compu vino después, más angosta; y
+      "habla … masLarga" de `mirar` cuenta caracteres, no renglones). En
+      `mirar`, por cada zona con `min-height: calc(… * 1lh)`, meter los
+      textos más largos del corpus de `frases` y medir con un `Range` si la
+      zona crece, a 386 y a los dos lados de cada `@media`. Atrapa `#vExp`,
+      `#pExp`, `#pSub` y toda reserva futura en una columna que cambie de
+      ancho.
 - [ ] **El mono vigila que lo prometido se cumpla** (revisor de ajedrez,
       v1.9.2; causa B): lo que dice "faltan N", "Seguir con N más" o
       "Analizando n de N" tiene que ser igual a lo que después se analiza.
@@ -175,6 +192,21 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.21, la tanda de la tarjeta (revisores de ajedrez y de UX; causas B,
+G, D y C).** El de ajedrez encontró que apagar el mecanismo en las buenas
+apagó también "queda comible" (G: una regla puesta para un caso, Nxh7, sin
+mirar qué más leía ese campo); que "sin defender" se decía de lo que el
+rival come gratis con algo igual (B: el predicado miraba defensores y no
+atacantes); que `comioIgual` comparaba bruto contra neto (D: dos medidas de
+lo mismo en dos unidades); y que "ganaba la calidad" cubría solo el caso que
+lo destapó (C). El de UX, la palabra "mejor" usada en una fila del Mes que no
+es la del motor (D) y la reserva de renglones medida en un ancho que ya no es
+el angosto (C y G). Se aplicó: tres reglas nuevas en `contradicciones` de
+`pruebas/frases-motor.mjs` (logro de la pieza que el rival se come, mala con
+el rumbo para arriba, cambio nombrable dicho en peones), que miran toda
+tarjeta y no el caso; y dos a pendientes (las palabras de las categorías, la
+reserva medida con los textos más largos).
 
 **v1.20, hover y foco (revisor de UX, primera vuelta; causas D, A, F y C).**
 `sinEstados` daba por bueno cualquier foco que cambiara algo, y el anillo

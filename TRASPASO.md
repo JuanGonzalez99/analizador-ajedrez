@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.20**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.21**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -193,7 +193,17 @@ para recorrer las 2.312 jugadas legales de las partidas de prueba y listar lo
 que la tarjeta dice distinto del último commit, sin motor (cubre
 `observarJugada`, no lo que depende de la evaluación). Con `--frase texto`
 (v1.0.6) lista además todas las jugadas donde la tarjeta de ahora dice ese
-texto, cambien o no.
+texto, cambien o no. **Desde la v1.21 tiene una segunda pasada con el motor de
+verdad** (`pruebas/frases-motor.mjs`): las partidas de prueba, doce armadas
+por Stockfish con errores sembrados (`pruebas/frases/armadas.pgn`, las arma
+`pruebas/frases-armar.mjs`) y los casos que citó la hoja de ruta, con las
+evaluaciones guardadas en `pruebas/frases-motor.json` (el mismo motor y los
+mismos comandos que la nube: dan igual en cualquier compu; solo se analiza lo
+que falta). Arma ~950 tarjetas como `pintarRevision`, lista lo que cambió y
+marca **OJO** lo que se contradice: una buena con el rumbo para abajo o con
+una frase de pérdida, una mala sin su "Había" o sin su pérdida, una mala que
+solo elogia, la misma marca dos veces. `npm test` corre las mismas reglas
+sobre la caché y exige cero, más los casos de la hoja uno por uno.
 
 `pruebas/tira.mjs` es la cuarta pieza y no se corre sola: son funciones que
 usan las maquetas y `mirar.mjs` para comparar variantes de un pedazo de
@@ -5207,6 +5217,77 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.21, la tanda de la tarjeta** (Juan, 2-dic: "hacé la tanda de la
+tarjeta"; primera de las "Tandas" de `HOJA-DE-RUTA.md`, en una sesión de
+día). Primero la prevención pendiente de `APRENDIZAJES.md` ("`frases` avisa
+cuando la tarjeta se contradice", la pasada con motor de §2, que el 29-nov
+hizo a mano el revisor), y con ella medido antes y después en 953 tarjetas.
+Lo que cambió, por familia:
+- **La categoría** (`derivarFilas`, `esGenial`): Genial por cruce solo
+  hacia una banda mejor (había Geniales que "pasan de ganando a parejo"; la
+  15.Bb5 de la variante de `mirar` era una). "Era la única" se mide en
+  probabilidad de ganar (`UNICA_PCT`, los mismos 150 cp pasados a puntos
+  desde la pareja, 13,5): mate contra +7 ya no lo es (H3); de 38 Geniales
+  quedan 20. `esRecaptura` también retomando el mismo valor en otra casilla,
+  solo piezas (22.Nxa5 Bxd3, cambio de damas); `cambioParejo` calla "El
+  rival erró y lo cobraste" ahí. `comioIgual`: comer algo que vale lo mismo
+  o más que lo que ganaba neto la captura del motor no es dejarla pasar (ni
+  "Había", ni Omisión); en la tabla del Mes va en una fila propia, "Tomé otra
+  de igual o más valor" (lo eligió el revisor de UX: "mejor" ya es la del motor), entre "La tomé con otra pieza" y "Tomé otra", y viaja en
+  la fila flaca.
+- **El orden en las malas** (`partesDeLaExplicacion`): en Error, Grave y
+  Omisión, lo que se pierde, lo que había, el error del rival dejado pasar,
+  el rumbo y la mejor van antes que cualquier logro de la jugada (4...Rah6
+  ya nombra Qxc7; la frase de elogio en una mala bajó de 14 a 4 en las 953,
+  y las que quedan van segundas con "En cambio"). "En cambio," solo delante
+  de un logro. El rumbo no contradice a la categoría (buenas, solo la
+  subida; malas, solo la bajada), y la mejor del motor y la Excelente no
+  llevan mecanismo (14.Nxh7 decía "queda comible" dos veces). Si la mejor del
+  rival es un jaque que no come, se nombra lo más valioso de `siguen` y
+  `nuevas` (40...Bxf3 Qf5+: la torre de e7).
+- **Frases**: "ganaba la calidad"; "se llevaba el peón de b7, a punto de
+  coronar"; "El rival tiene X." se calla si es su única legal; "Ataca el
+  caballo de f6, que está sin defender." (pieza sin defensa que no puede
+  comerse a la atacante, aunque valga igual); si lo atacado está atrapado,
+  "Atrapa" en el lugar del ataque; "Destapa tu dama…" también con el motivo
+  "menor" (Bxa7); "Toma la columna" no con la pieza que ya estaba en ella
+  (29 de 84 → 0); "se planta" no en las columnas a y h.
+- **Clavadas**: contra el rey, la que se puede comer a la que clava se dice
+  con su matiz, "…, pero se puede comer a la que clava" (Juan, 17-nov);
+  vale lo que gana —la clavada menos la que clava si está defendida— para el
+  orden (Bb5 contra el caballo defendido va después de "Defiende tu peón");
+  la de un peón, solo si el peón tenía una pieza para comer.
+- **Lo que no**: "La clavada vieja que la jugada cobra" (Bxf6+) pide ver dos
+  jugadas y la fila trae solo la primera de la línea del motor: queda en
+  Relleno con la regla propuesta. "La jerga en las frases" espera la
+  respuesta que pide. "Tu X queda comible tras comer lo mismo o más" ya no
+  salía (0 en 953): lo resolvió la v1.2.3.
+- **Lo que corrigió el revisor de ajedrez** sobre lo de arriba, ya
+  aplicado: (1) "que está sin defender" no se dice de una pieza que el
+  rival come o cambia sin perder (el atacante que vale igual o menos);
+  (2) sacarle el mecanismo a la mejor del motor apagaba también "queda
+  comible": ahora se guarda (`mecanismoVisto`) y la pieza que la mejor del
+  rival come —sin defensa, o con algo que vale igual o menos— sigue contando
+  como colgada (`laComen`, 8.Qxf6 y d4/Bxd4), y las clavadas que la jugada
+  cobra se filtran por la pieza que clava; (3) el matiz de la clavada es
+  "…, pero puede comerse a la que clava", y si la que clava está sin
+  defender la clavada no se dice; (4) `comioIgual` compara **neto contra
+  neto** (lo que comió menos lo que el rival recupera en esa casilla, contra
+  lo que ganaba la del motor): Bxd5 gratis con Rxd4 también gratis es comer
+  igual, Bxd5 exd5 no. **Con eso 21...Bxe2 Qxe2 vuelve a ser un cambio y
+  no comer igual** (si la del motor gana algo, vuelve "Había…"); (5) el
+  saldo nombra las dos piezas siempre que el cambio es justo eso ("ganaba
+  la calidad", "ganaba la dama por una torre"), no solo en el caso que lo
+  destapó; y la llegada "lo cobraba" solo cuando la mejor come algo.
+- **Tres reglas más en `contradicciones`** (la prevención del revisor,
+  contra la causa y no contra el caso): un logro de la pieza que la mejor
+  del rival se come sin perder; una mala con el rumbo para arriba; y un
+  cambio que se podía nombrar dicho en peones. Más los casos de la hoja
+  (17, con los dos Bxd5 y 8.Qxf6), con su assert en `npm test`.
+`frases` sin motor: 505 de 6.190 cambian (casi todas la columna, el peón
+clavado y el ataque a lo que está sin defender); con motor, 163 de 956 y 0
+contradicciones. La tarjeta más larga sigue en 116 caracteres.
 
 **v1.20, [PC] hover y foco en todo lo que se clickea** (último ítem de la
 etapa "La compu, hecha para la compu"; `DISENO.md` §1.10 dejaba los estados

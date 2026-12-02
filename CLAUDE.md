@@ -257,7 +257,11 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
   uno. Ya quedó hecho; vale si se reinstala.
 - `npm run frases` recorre todas las jugadas legales (como buena y como error) de las partidas de
   prueba y lista lo que la tarjeta dice distinto del último commit (`-- ref`
-  para otro). ~25 s; correrlo después de tocar la explicación (v1.0.4).
+  para otro). Desde la v1.21 hace además una pasada **con el motor de
+  verdad** (evaluaciones guardadas en `pruebas/frases-motor.json`, ~950
+  tarjetas) y marca **OJO** cada tarjeta que se contradice; tiene que dar 0,
+  y `npm test` lo exige. ~2 min; correrlo después de tocar la explicación o
+  la categoría (v1.0.4).
   Con `-- --frase texto` lista además todas las jugadas donde sale ese texto
   (v1.0.6): para mirar entera la frase que se arregla.
 - **El análisis en la nube** (v1.18) vive en `nube/` y

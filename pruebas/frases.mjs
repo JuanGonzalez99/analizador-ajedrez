@@ -86,3 +86,35 @@ for (const n of pgns) {
 console.log(`\n${jugadas} jugadas legales en ${vistas.size} posiciones de ${pgns.length} partidas; ` +
             `${distintas} frases (de ${jugadas * 2}: buena y error) dicen otra cosa que ${ref}.` +
             (frase ? ` "${frase}" sale en ${conFrase}.` : ""));
+
+/* CON EL MOTOR DE VERDAD (tanda de la tarjeta, 2-dic): las partidas de prueba
+   y los casos de la hoja de ruta, con las evaluaciones de Stockfish guardadas
+   en frases-motor.json. Lista lo que dice distinto de `ref` y, sobre todo, lo
+   que se contradice (OJO): ver pruebas/frases-motor.mjs. */
+const FM = await import("./frases-motor.mjs");
+const armadas = fs.readFileSync(new URL("frases/armadas.pgn", dir), "utf8").split("\n\n\n").filter(s => s.trim())
+  .map((pgn, i) => [`armada ${i + 1}`, pgn]);
+const partidas = FM.partidasDe(A, [...pgns.map(n => [n, fs.readFileSync(new URL(n, dir), "utf8")]), ...armadas]);
+const cache = await FM.evaluar(partidas, s => console.log(s));
+let tarjetasM = 0, distintasM = 0, ojos = 0;
+const porRegla = {};
+for (const p of partidas) {
+  const nuevas = FM.tarjetas(A, p, cache);
+  let viejas = [];
+  try { viejas = FM.tarjetas(viejo, p, cache); } catch (e) { /* otra forma */ }
+  nuevas.forEach((t, i) => {
+    tarjetasM++;
+    const lugar = `${p.de} ${t.f.n}${t.f.turno === "w" ? "." : "..."}${t.f.san} [${t.f.cat}]`;
+    const a = viejas[i] ? `${viejas[i].txt} [${viejas[i].f.cat}]` : "";
+    const b = `${t.txt} [${t.f.cat}]`;
+    if (frase && t.txt.includes(frase)) console.log(`[${frase}] motor ${lugar}\n  ${t.txt}`);
+    if (a !== b) { distintasM++; console.log(`motor ${lugar}  ${t.antes}\n  antes: ${a}\n  ahora: ${b}`); }
+    for (const c of FM.contradicciones(t)) {
+      ojos++; porRegla[c.replace(/ \(".*/, "")] = (porRegla[c.replace(/ \(".*/, "")] || 0) + 1;
+      console.log(`OJO ${c}: ${lugar}  ${t.antes}\n  ${t.txt}`);
+    }
+  });
+}
+console.log(`con motor: ${tarjetasM} tarjetas (${partidas.filter(p => p.caso).length} casos de la hoja); ` +
+            `${distintasM} dicen otra cosa que ${ref}; ${ojos} se contradicen` +
+            (ojos ? ` (${Object.entries(porRegla).map(([k, v]) => `${k}: ${v}`).join(", ")})` : "") + ".");

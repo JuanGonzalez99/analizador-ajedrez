@@ -401,6 +401,10 @@ const CORTES = {
    toda partida ganada se llenaría de omisiones por mates de quince jugadas. */
 const MATE_A_LA_VISTA = 3;
 
+/* el hueco de "la única", en puntos de probabilidad: 150 centipeones desde
+   la posición pareja (ver `derivarFilas`, H3) */
+const UNICA_PCT = winPct(150) - winPct(0);
+
 /* bandas de la posición, en peones y desde el lado del que mueve */
 const banda = x => x <= -2 ? "perdiendo" : x >= 2 ? "ganando" : "parejo";
 
@@ -409,8 +413,12 @@ function esGenial(d) {
   /* Genial: la única jugada que sostiene la posición, O la que cambia de banda.
      La segunda mitad venía de chess.com y nos faltaba, y es justo el momento
      que el apéndice marca como más peligroso: el cruce a posición ganada. */
-  const cruce = banda(d.antesMio) !== banda(d.despuesMio) &&
-                banda(d.despuesMio) !== "perdiendo";
+  /* SOLO HACIA UNA BANDA MEJOR (tanda de la tarjeta, 2-dic; pasada del
+     domingo 29-nov): de ganando a parejo también es "cambiar de banda", y
+     salían Geniales que decían "La posición pasa de ganando a parejo" (3 de
+     32). Perdiendo→parejo, perdiendo→ganando y parejo→ganando, nada más. */
+  const orden = ["perdiendo", "parejo", "ganando"];
+  const cruce = orden.indexOf(banda(d.despuesMio)) > orden.indexOf(banda(d.antesMio));
   /* Una RECAPTURA no es un hallazgo, y era el falso positivo que destapó el
      usuario: recapturar con un peón salía "Genial".
 
@@ -824,13 +832,20 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
        correr el motor, que es lo único caro de todo esto.
        El 150 está elegido para disparar "Genial" y no significa nada más, así
        que para cualquier otra pregunta hay que mirar el número, no el sí/no. */
-    let huecoSegunda = null;
+    let huecoSegunda = null, huecoPct = null;
     if (evs[i].segunda) {
       const a1 = aBlancas(evs[i], turno);
       const a2 = aBlancas({ cp: evs[i].segunda.cp, mate: evs[i].segunda.mate }, turno);
       huecoSegunda = Math.abs(a1 - a2);
+      huecoPct = Math.abs(winPct(a1) - winPct(a2));
     }
-    const unicaBuena = huecoSegunda !== null && huecoSegunda >= 150;
+    /* "LA ÚNICA" SE MIDE EN PROBABILIDAD DE GANAR (H3, tanda de la tarjeta,
+       2-dic): en centipeones, mate contra +7 es un hueco de 300 y salía
+       "Genial, era la única" (4 de 31), y con +7 se gana igual. El corte es
+       el mismo 150 de siempre, pero pasado a puntos de probabilidad desde la
+       posición pareja (13,5): ahí da lo mismo que antes, y lejos de cero —donde
+       los centipeones ya no cambian quién gana— deja de disparar. */
+    const unicaBuena = huecoPct !== null && huecoPct >= UNICA_PCT;
     const legales = new Chess(fens[i]).moves().length;
     /* Recaptura: el rival COMIÓ en una casilla y vos comés de vuelta ahí.
 
@@ -845,8 +860,18 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
        suelta y ahí no existe `jugadas[i - 1]`: sin eso, una recaptura revisada
        a más profundidad se colaría como Genial sin que nadie lo vea. */
     const anterior = i > 0 ? jugadas[i - 1] : previa;
-    const esRecaptura = !!(j.captured && anterior && anterior.captured &&
-                           anterior.to === j.to);
+    /* LO MISMO SE COMPARA POR MATERIAL (tanda de la tarjeta, 2-dic; pasada
+       del domingo 29-nov): retomar lo mismo que te acaban de comer es una
+       recaptura aunque sea en otra casilla. 22.Nxa5 Bxd3, un cambio de damas,
+       salía "Genial, era la única". Solo con piezas: un peón por otro en la
+       otra punta del tablero no es recuperar nada (frases con motor). */
+    const vComido = anterior && anterior.captured ? VALOR[anterior.captured] || 0 : 0;
+    const esRecaptura = !!(j.captured && vComido &&
+                           (anterior.to === j.to ||
+                            (vComido >= 3 && vComido === (VALOR[j.captured] || 0))));
+    /* y si lo que retomás no vale más que lo que te comieron, es un cambio
+       parejo: "el rival erró y lo cobraste" no lo dice (22.Nxa5 Bxd3) */
+    const cambioParejo = esRecaptura && (VALOR[j.captured] || 0) <= vComido;
 
     /* Los tres mecanismos se calculan SIEMPRE, no solo cuando la jugada salió
        mal: para saber si un mecanismo es peligroso hace falta también cuántas
@@ -866,6 +891,15 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
        Se compara la casilla de destino, que es donde estaba el material. */
     const tomoConOtra = !!capB && !esMejor && !!j.captured &&
                         j.to === evs[i].mejor.slice(2, 4);
+    /* COMER OTRA COSA QUE VALE IGUAL O MÁS tampoco es dejarla pasar (tanda
+       de la tarjeta, 2-dic; pasada del domingo 29-nov): 21...Bxe2 comió un
+       caballo y decía "Había cxd5, que se llevaba el peón" (8 en 848
+       tarjetas). Se compara lo que ganaste contra lo que ganaba la mejor. */
+    /* Neto contra neto (revisor de ajedrez, v1.21): a lo comido se le resta
+       lo que el rival recupera en esa casilla. Bxd5 exd5 con el caballo de d4
+       gratis para Rxd4 es dejar pasar el caballo, no "comer igual". */
+    const comioIgual = !!capB && !esMejor && !!j.captured && !tomoConOtra &&
+                       (VALOR[j.captured] || 0) - cambioEn(fens[i + 1], j.to).neto >= capB.gana;
 
     let oportunidad = null;
     const eMate = evs[i].mate;
@@ -892,7 +926,7 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
        que capturar otra cosa tapaba la omisión; y la que decidía si había algo
        era la heurística de material a un ply, que llamaba ganadoras a capturas
        que el motor desaconseja. */
-    if (!oportunidad && !tomoBuena && !tomoConOtra && capB)
+    if (!oportunidad && !tomoBuena && !tomoConOtra && !comioIgual && capB)
       oportunidad = { tipo: "material", san: capB.san, gana: capB.gana,
                       comida: capB.comida };
 
@@ -995,7 +1029,7 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
          variante: la jugada que te nombra es la que vas a querer probar. */
       mejorRival: evs[i + 1] ? evs[i + 1].mejor : null,
       pieza: j.piece, esCaptura: !!j.captured, colgada,
-      capBuena: !!capB, tomoBuena, tomoConOtra,
+      capBuena: !!capB, tomoBuena, tomoConOtra, comioIgual,
       /* Para REDACTAR, no para medir: `explicarJugada` los necesita
          estructurados. Hasta la v0.63 lo único que salía de acá eran las
          señales, que son texto ya armado y no se pueden volver a redactar.
@@ -1003,14 +1037,14 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
          que trabaja sobre filas enteras. */
       oportunidad, cap: capB, mateContra,
       /* una sola jugada legal: no hubo decisión. Solo lo usa la revisión. */
-      forzada: legales === 1, esRecaptura,
+      forzada: legales === 1, esRecaptura, cambioParejo,
       /* Para medir: ninguna TABLA los usa todavía y por eso NO están en
          CAMPOS_FLACOS —un año de filas flacas tiene que pesar poco—.
          Van los TRES y no solo el hueco: `huecoSegunda` queda en null cuando el
          motor no devuelve segunda, y una razón de que no la devuelva es que
          haya UNA SOLA jugada legal. Sin `legales` al lado, la posición más
          forzada posible cae en el grupo de "no sé", que es el equivocado.
-         `unicaBuena` es el hueco ya comparado contra 150, o sea la mitad de
+         `unicaBuena` es el hueco ya comparado (en probabilidad, H3), o sea la mitad de
          "Genial" que SÍ significa "no había otra": la explicación la necesita
          para no llamarle "la única" a un Genial que entró por cruce de banda.
          Emitirla es lo que §8 pedía para poder estratificar por dificultad. */

@@ -686,7 +686,7 @@ test("las filas llevan el segundo de su jugada", () => {
 
 test("el segundo viaja en la fila flaca", () => {
   /* Si no, "todo lo analizado" perderia la columna sin decir por que. */
-  assert.ok(html.includes('"tomoConOtra", "seg"'));
+  assert.ok(html.includes('"tomoConOtra", "comioIgual", "seg"'));
 });
 
 /* --- desglose de desenlaces, v0.47 --- */
@@ -1079,7 +1079,7 @@ test("las cuatro filas del reparto son excluyentes y cubren todo el grupo", () =
 /* --- Omisión con el mismo juez, v23 --- */
 
 test("Omisión por material la decide el motor, no la heurística", () => {
-  assert.ok(html.includes("if (!oportunidad && !tomoBuena && !tomoConOtra && capB)"));
+  assert.ok(html.includes("if (!oportunidad && !tomoBuena && !tomoConOtra && !comioIgual && capB)"));
   assert.ok(!html.includes("capDisp"), "quedó la variable de la definición vieja");
 });
 
@@ -1129,8 +1129,9 @@ test("la fila lleva el hueco crudo entre la mejor y la segunda", () => {
   const { filas } = A.derivarFilas(jugadas, fens, evs, { pos: new Set(), nombres: {} });
   assert.equal(filas[0].huecoSegunda, 140, "200 contra 60");
   assert.equal(filas[1].huecoSegunda, null, "sin segunda no hay hueco, y null no es cero");
-  /* el sí/no sigue saliendo del mismo número */
-  assert.ok(html.includes("const unicaBuena = huecoSegunda !== null && huecoSegunda >= 150;"));
+  /* el sí/no sale del mismo hueco, pasado a probabilidad (H3, tanda de la
+     tarjeta): 140 desde +2 no llega */
+  assert.equal(filas[0].unicaBuena, false);
 });
 
 test("va legales junto al hueco, no el hueco solo", () => {
@@ -2077,9 +2078,9 @@ test("el material se cuenta en peones, y nunca dice qué pieza es", () => {
     [{ cp: 300, mate: null, mejor: "d1d8", segunda: null },
      { cp: -100, mate: null, mejor: "d8d1", segunda: null }]);
   const dice = A.explicarJugada(f, "Rxd8", true);
-  assert.ok(dice.includes("que ganaba 4 peones"), dice);
-  assert.ok(!/dama|torre|caballo|alfil/.test(dice.replace(/^.*?queda comible.*?\. /, "")),
-    "el valor no nombra la pieza: " + dice);
+  /* desde la v1.21 nombra las dos piezas cuando el saldo es exactamente lo
+     comido menos la que come (revisor de ajedrez): no inventa nada */
+  assert.ok(dice.includes("que ganaba la dama por una torre"), dice);
   assert.equal(A.enPeones(1), "un peón", "y en singular no dice 1 peones");
 });
 
@@ -2391,8 +2392,7 @@ test("una captura sin recaptura nombra la pieza; con recaptura, el saldo", () =>
      { cp: -100, mate: null, mejor: "d8d1", segunda: null }]);
   assert.equal(conRecaptura.oportunidad.gana, 4, "9 de la dama menos 5 de la torre");
   const dice = A.explicarJugada(conRecaptura, null, true);
-  assert.ok(dice.includes("ganaba 4 peones en el cambio"), dice);
-  assert.ok(!dice.includes("la dama"), "no puede nombrar una pieza que se paga: " + dice);
+  assert.ok(dice.includes("ganaba la dama por una torre"), "dice lo que se paga: " + dice);
 });
 
 test("la respuesta del rival sale de una evaluación que ya estaba hecha", () => {
@@ -2731,6 +2731,11 @@ test("sacar la línea de señales no pierde nada: la tarjeta ya lo dice todo", (
         conSenal++;
         const txt = A.explicarJugada(f, "Nf3", true, "Nc6", A.observarJugada(f, fens[i]));
         for (const s of f.senales) {
+          /* desde la tanda de la tarjeta (2-dic) la mejor del motor y la
+             Excelente no llevan mecanismo: la pérdida ahí es ruido, y
+             "Excelente. Tu caballo queda comible" se contradice */
+          if (["brillante", "genial", "mejor", "excelente"].includes(f.cat) &&
+              /^(la pieza movida|permite mate)/.test(s)) continue;
           const par = EQUIVALE.find(([re]) => re.test(s));
           if (!par || !par[1].test(txt)) {
             sinDecir++;
@@ -3260,12 +3265,19 @@ test("una frase menor no le puede ganar el lugar a una oportunidad perdida", () 
   /* Lo destapó una prueba de verdad: puesto arriba, "Pierde el enroque corto"
      tapaba a "había Bxd7, que ganaba 9 peones". El peso menor no es solo entre
      los conceptos: es en TODO el orden de la tarjeta. */
-  const orden = html.slice(html.indexOf("  const partes = [...primero, merito, mecanismo,"),
-                           html.indexOf("].filter(Boolean).slice(0, ranuras >= 3 ? 3 : 2);"));
-  assert.ok(orden.indexOf("menor") > orden.indexOf("habia"), "después de la oportunidad");
-  assert.ok(orden.indexOf("menor") > orden.indexOf("alternativa"), "y de la alternativa");
-  assert.ok(orden.indexOf("posicional") < orden.indexOf("habia"),
-    "pero la fuerte sigue yendo antes");
+  /* desde la tanda de la tarjeta (2-dic) hay dos órdenes: el de las malas y
+     el de las demás; en los dos la menor va después de lo que había */
+  const todo = html.slice(html.indexOf("  const partes = (esMala"),
+                          html.indexOf(".filter(Boolean).slice(0, ranuras >= 3 ? 3 : 2);"));
+  const [malas, demas] = todo.split("\n    : [");
+  for (const orden of [malas, demas]) {
+    assert.ok(orden.indexOf("menor") > orden.indexOf("habia"), "después de la oportunidad");
+    assert.ok(orden.indexOf("menor") > orden.indexOf("alternativa"), "y de la alternativa");
+  }
+  assert.ok(demas.indexOf("logros") < demas.indexOf("habia"),
+    "en las demás, la fuerte sigue yendo antes");
+  assert.ok(malas.indexOf("logros") > malas.indexOf("alternativa"),
+    "en las malas, lo que había y la mejor van antes que lo que la jugada logra");
 });
 
 /* --- los conceptos de la v0.77, uno por uno y con la posición verificada --- */
@@ -3431,6 +3443,8 @@ test("la mejor dice QUÉ HACÍA, y no se repite con el error del rival", () => {
   assert.equal(txt({ san: "Bxb5", gana: 3, comida: "n" }, { ranuras: 2 }),
                "La mejor era Bxb5, que se llevaba un caballo.");
   assert.equal(txt({ san: "Bxb5", gana: 2, comida: "r" }, { ranuras: 2 }),
+               "La mejor era Bxb5, que ganaba la calidad.");
+  assert.equal(txt({ san: "Bxb5", gana: 2, comida: "q" }, { ranuras: 2 }),
                "La mejor era Bxb5, que ganaba 2 peones en el cambio.");
   /* si la mejor no era una captura buena no se inventa nada */
   assert.equal(txt(null, { ranuras: 2 }), "La mejor era Bxb5.");
@@ -3646,7 +3660,9 @@ test("la dama que la jugada deja a tiro le gana a la pieza chica que cuelga (v1.
                     { cp: 690, mate: null, mejor: m, segunda: null }];
   const f = unaFila(antes, "Bxa7", evs("e8e2"));
   const t = A.explicarJugada(f, null, true, null, A.observarJugada(f, antes));
-  assert.ok(t.startsWith("Tu dama de e2 queda a tiro de una torre."), t);
+  /* y desde la tanda de la tarjeta dice cómo: la torre de e8 ya la veía,
+     pero por la columna e pasaba el alfil de e3 */
+  assert.ok(t.startsWith("Destapa tu dama de e2: queda a tiro de una torre."), t);
   /* si el motor come el alfil, la frase sigue siendo la del alfil */
   const g = unaFila(antes, "Bxa7", evs("a8a7"));
   const u = A.explicarJugada(g, null, true, null, A.observarJugada(g, antes));
@@ -3940,7 +3956,7 @@ test("en una omisión, lo que había va primero (v0.161)", () => {
   const obs = A.observarJugada(f, fens[0]);
   const comoOmision = A.partesDeLaExplicacion({ ...f, cat: "omision" }, "Rd5", true, null, obs, { ranuras: 1 });
   assert.match(comoOmision[0].txt, /^Había mate forzado en 8/, "la primera frase dice qué se dejó pasar");
-  assert.ok(html.includes('const primero = f.cat === "omision" && habia ? [habia] : [];'));
+  assert.ok(html.includes('const primero = habia && (f.cat === "omision" || (esMala && !mecanismo)) ? [habia] : [];'));
   /* la tarjeta de Juan, con dos ranuras: la segunda dice de quién habla */
   const h = { txt: "Había exd4, que se llevaba el caballo de d4.", marca: "exd4" };
   const at = { txt: "Ataca la dama de d2 con un alfil.", marca: "Ataca" };
@@ -4000,8 +4016,11 @@ test("no hay clavada si la clavada puede comer al que clava, ni se elogia la que
 });
 
 test("contra el rey, la clavada que se come gratis no se dice; y lo que cuelga no se elogia (v0.163)", () => {
-  /* Qe1 Rxe1 Kxe1: se cambia dama por torre; no es "clava la torre" */
-  assert.deepEqual(mirar("4k3/8/8/8/4r3/8/5K2/Q7 w - - 0 1", "a1e1").clavadas, []);
+  /* Qe1 Rxe1 Kxe1: se cambia dama por torre; no es "clava la torre" a secas.
+     Desde la tanda de la tarjeta (Juan, 17-nov: "¿no es clavada igual?") va
+     marcada `comeAlQue`, y la tarjeta lo dice con su matiz */
+  const cl = mirar("4k3/8/8/8/4r3/8/5K2/Q7 w - - 0 1", "a1e1").clavadas;
+  assert.ok(cl.length === 1 && cl[0].comeAlQue, JSON.stringify(cl));
   /* la de Juan, en chico, con la dama que come un alfil defendido: sí */
   assert.equal(mirar("4k3/8/8/8/4q3/8/5K2/R7 w - - 0 1", "a1e1").clavadas.length, 1);
   sinElogio("4k3/8/8/8/4q3/8/7K/R7 w - - 0 1", "a1e1", "r");
@@ -4283,7 +4302,39 @@ test("con el rival en jaque, la clavada que se come al que clava tampoco se dice
                             ["6k1/8/4b3/3N4/8/1B6/8/6K1 w - - 0 1", "d5f6"],
                             ["4q1k1/7p/8/4r3/4N3/8/8/4R1K1 w - - 0 1", "e4f6"],
                             ["4q1k1/8/8/4r3/4B3/8/8/4R1K1 w - - 0 1", "e4d5"]])
-    assert.deepEqual(mirar(fen, uci).clavadas, [], uci);
+    /* contra el rey, desde la tanda de la tarjeta, con su matiz; contra la
+       dama no hay clavada */
+    assert.ok(mirar(fen, uci).clavadas.every(c => c.comeAlQue && c.contra === "k"), uci);
+});
+
+test("la clavada que se come a la que clava se dice con su matiz (Juan, 17-nov)", () => {
+  /* la que clava, defendida por el peón de c2: sin defensa se la comen gratis
+     y no hay clavada que contar (revisor de ajedrez, v1.21) */
+  const antes = "6k1/8/4b3/3N4/8/1B6/2P5/6K1 w - - 0 1";
+  const j = new Chess(antes); const m = j.move("Nf4");
+  const f = { fen: j.fen(), uci: "d5f4", turno: "w", pieza: "n", san: m.san, n: 1, cat: "bien", perdida: 0 };
+  const txt = A.explicarJugada(f, null, true, null, A.observarJugada(f, antes), { ranuras: 3 });
+  assert.match(txt, /Clava el alfil de e6 contra el rey, pero puede comerse a la que clava\./, txt);
+  const sin = new Chess("6k1/8/4b3/3N4/8/1B6/8/6K1 w - - 0 1"); const m2 = sin.move("Nf4");
+  const g = { ...f, fen: sin.fen(), san: m2.san };
+  assert.ok(!/Clava/.test(A.explicarJugada(g, null, true, null,
+    A.observarJugada(g, "6k1/8/4b3/3N4/8/1B6/8/6K1 w - - 0 1"), { ranuras: 3 })), "la que clava, sin defensa");
+});
+
+test("lo que logra la pieza movida no se dice si la respuesta del rival se la come (v1.21)", () => {
+  /* 8.Qxf6 Nxf6: "Ataca la torre de h8" era un cambio de damas */
+  const antes = "r1b1k1nr/pppp1pQp/2n2q2/8/2B1P3/8/PPP2PPP/RNB1K2R w KQkq - 1 8";
+  const j = new Chess(antes); const m = j.move("Qxf6");
+  const f = { fen: j.fen(), uci: "g7f6", turno: "w", pieza: "q", san: m.san, n: 8, cat: "mejor",
+              perdida: 0, mejorRival: "g8f6" };
+  const txt = A.explicarJugada(f, null, true, "Nxf6", A.observarJugada(f, antes), { ranuras: 3 });
+  assert.ok(!/Ataca/.test(txt), txt);
+  /* y si comerla le cuesta (la que come vale más y está defendida), sí */
+  const a2 = "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 4 3";
+  const j2 = new Chess(a2); const m2 = j2.move("d4");
+  const g = { fen: j2.fen(), uci: "d2d4", turno: "w", pieza: "p", san: m2.san, n: 3, cat: "mejor",
+              perdida: 0, mejorRival: "c5d4" };
+  assert.match(A.explicarJugada(g, null, true, null, A.observarJugada(g, a2)), /Ataca el alfil de c5/);
 });
 
 test("coronar y perder la dama en el cambio no es perder material (20-nov)", () => {
@@ -4592,4 +4643,174 @@ test("la nube: lo que cifra el script lo abre la app, y con otra frase no (v1.18
   assert.match(n, /^[0-9a-f]{24}\.bin$/);
   assert.equal(n, await A.nombreNube("caballo azul de prueba"));
   assert.notEqual(n, await A.nombreNube("otra frase"));
+});
+
+
+/* --- tanda de la tarjeta (2-dic): Genial, la única, recapturas --- */
+
+/* una jugada suelta con sus dos evaluaciones, por `derivarFilas` */
+const filaDe = (fen, san, ev0, ev1, previa = null) => {
+  const r = new Chess(fen), j = r.move(san);
+  return A.derivarFilas([j], [fen, r.fen()], [ev0, ev1], { pos: new Set(), nombres: {} },
+                        0, "critico", null, A.MATE_A_LA_VISTA, previa).filas[0];
+};
+
+test("Genial por cruce solo hacia una banda mejor", () => {
+  /* 24.Rf1 de la pasada del domingo 29-nov: de ganando a parejo salía Genial
+     con "La posición pasa de ganando a parejo". Los seis pasos entre bandas. */
+  const base = { perdida: 0, caida: 0, esMejor: true, esLibro: false, entrega: false,
+                 unicaBuena: false, oportunidad: null, legales: 20, esRecaptura: false };
+  const pasos = [[-3, 0, true], [-3, 3, true], [0, 3, true],
+                 [3, 0, false], [3, -3, false], [0, -3, false]];
+  for (const [a, b, sale] of pasos)
+    assert.equal(A.esGenial({ ...base, antesMio: a, despuesMio: b }), sale, `${a} → ${b}`);
+});
+
+test("'la única' se mide en probabilidad: mate contra +7 no lo es (H3)", () => {
+  const fen = "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1";
+  const otra = { cp: -700, mate: null };
+  const f = filaDe(fen, "Ra8#", { cp: null, mate: 1, mejor: "a1a8", segunda: { cp: 700, mate: null, mov: "a1a7" } },
+                   { cp: null, mate: 0, mejor: null });
+  assert.equal(f.unicaBuena, false, "con +7 se gana igual");
+  assert.notEqual(f.cat, "genial");
+  /* y en la pareja, el corte de siempre: 150 desde cero sí, 140 no */
+  const g = filaDe("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", "e4",
+                   { cp: 0, mate: null, mejor: "e2e4", segunda: { cp: -150, mate: null, mov: "e2e3" } }, otra);
+  assert.equal(g.unicaBuena, true);
+  const h = filaDe("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", "e4",
+                   { cp: 0, mate: null, mejor: "e2e4", segunda: { cp: -140, mate: null, mov: "e2e3" } }, otra);
+  assert.equal(h.unicaBuena, false);
+});
+
+test("retomar lo mismo en otra casilla es una recaptura; si vale otra cosa, no", () => {
+  /* 22.Nxa5 Bxd3: cambio de damas en dos casillas (pasada del 29-nov) */
+  const fen = "2rr2k1/p3bpp1/5n1p/Nb2p3/PP1P1B2/3Q1N1P/2B2PP1/R5K1 b - - 0 22";
+  const ev = { cp: 0, mate: null, mejor: "b5d3", segunda: { cp: -900, mate: null, mov: "b5c4" } };
+  const sig = { cp: 0, mate: null, mejor: "c2d3" };
+  const f = filaDe(fen, "Bxd3", ev, sig, { captured: "q", to: "a5" });
+  assert.equal(f.esRecaptura, true, "dama por dama");
+  assert.notEqual(f.cat, "genial");
+  assert.equal(filaDe(fen, "Bxd3", ev, sig, { captured: "n", to: "a5" }).esRecaptura, false, "comieron un caballo");
+  assert.equal(filaDe(fen, "Bxd3", ev, sig, { captured: "p", to: "d3" }).esRecaptura, true, "la misma casilla, como antes");
+  assert.equal(filaDe(fen, "Bxd3", ev, sig, null).esRecaptura, false, "sin captura antes");
+  /* y "el rival erró y lo cobraste" no se dice de una recaptura */
+  const t = A.explicarJugada(f, null, true, null, null, { ranuras: 2, rivalErro: true });
+  assert.ok(!t.includes("lo cobraste"), t);
+});
+
+test("comer algo que vale igual o más no es dejar pasar la captura del motor", () => {
+  /* neto contra neto (revisor de ajedrez, v1.21): con el caballo de d4
+     gratis para Rxd4, Bxd5 gratis es comer igual; Bxd5 exd5 es un cambio y
+     deja pasar el caballo */
+  const ev = { cp: 300, mate: null, mejor: "d1d4", segunda: null };
+  const sig = { cp: 0, mate: null, mejor: null };
+  const gratis = filaDe("2r2rk1/p4ppp/8/3b4/3n4/1B6/P4PPP/3R1RK1 w - - 0 1", "Bxd5", ev, sig);
+  assert.equal(gratis.capBuena, true, "Rxd4 era una captura buena");
+  assert.equal(gratis.comioIgual, true, "un alfil gratis contra un caballo gratis");
+  assert.equal(gratis.oportunidad, null);
+  assert.ok(!A.explicarJugada(gratis, "Rxd4", true, null, null, { ranuras: 2 }).includes("Había"));
+  const cambio = filaDe("2r2rk1/p4ppp/4p3/3b4/3n4/1B6/P4PPP/3R1RK1 w - - 0 1", "Bxd5", ev, sig);
+  assert.equal(cambio.comioIgual, false, "exd5 lo recupera");
+  assert.equal(cambio.oportunidad && cambio.oportunidad.san, "Rxd4");
+  /* 21...Bxe2 Qxe2 también es un cambio: el peón de cxd5 era extra */
+  const fen2 = "rn2r1k1/p4qbp/bppn2p1/3Ppp2/1P1P4/2P4P/P1BNNPP1/1RBQR1K1 b - - 0 21";
+  const f = filaDe(fen2, "Bxe2", { cp: 0, mate: null, mejor: "c6d5", segunda: null }, { cp: 0, mate: null, mejor: "d1e2" });
+  assert.equal(f.comioIgual, false);
+  /* si lo que comió vale menos que lo que ganaba la mejor, tampoco */
+  const g = filaDe("4k3/8/8/3q4/8/p1N5/1P6/4K3 w - - 0 1", "bxa3",
+                   { cp: 900, mate: null, mejor: "c3d5", segunda: null }, { cp: 0, mate: null, mejor: null });
+  assert.equal(g.comioIgual, false, "un peón contra la dama");
+  assert.equal(g.oportunidad && g.oportunidad.san, "Nxd5");
+});
+
+test("el rumbo no contradice a la categoría", () => {
+  /* la mejor del motor con la banda para abajo es ruido entre dos búsquedas
+     (lo atrapó `frases` con motor, tanda de la tarjeta) */
+  const f = { cat: "mejor", turno: "w", franja: 2.5, evalBlancas: 150, mateDe: null, uci: "e2e4", pieza: "p" };
+  assert.ok(!A.explicarJugada(f, null, true, null, null, { ranuras: 3 }).includes("pasa de"));
+  assert.ok(A.explicarJugada({ ...f, evalBlancas: 250, franja: 1 }, null, true, null, null, { ranuras: 3 })
+    .includes("La posición pasa de parejo a ganando"));
+  assert.ok(A.explicarJugada({ ...f, cat: "error" }, null, true, null, null, { ranuras: 3 })
+    .includes("La posición pasa de ganando a parejo"));
+  assert.ok(!A.explicarJugada({ ...f, cat: "error", evalBlancas: 250, franja: 1 }, null, true, null, null, { ranuras: 3 })
+    .includes("pasa de"));
+});
+
+test("un peón por otro en otra casilla no es recaptura", () => {
+  const ev = { cp: 0, mate: null, mejor: "h2h4", segunda: null };
+  const f = filaDe("4k3/7p/8/8/8/1p6/P6P/4K3 w - - 0 1", "axb3", ev, ev, { captured: "p", to: "a2" });
+  assert.equal(f.esRecaptura, false, "el rival comió en a2 y vos en b3, peón por peón");
+});
+
+/* --- la tarjeta con el motor de verdad (tanda de la tarjeta, 2-dic) --- */
+
+test("con el motor de verdad, ninguna tarjeta se contradice (frases-motor.json)", async () => {
+  /* Las mismas reglas que `npm run frases` (pruebas/frases-motor.mjs), sobre
+     las evaluaciones guardadas: las partidas de prueba, las doce armadas y los
+     casos de la hoja de ruta. Lo que no está en la caché se saltea (se suma
+     corriendo `npm run frases`). */
+  const FM = await import("./frases-motor.mjs");
+  const { evs } = JSON.parse(fs.readFileSync(new URL("./frases-motor.json", import.meta.url), "utf8"));
+  const dir = new URL("./", import.meta.url);
+  const pgns = fs.readdirSync(dir).filter(n => n.endsWith(".pgn"))
+    .map(n => [n, fs.readFileSync(new URL(n, dir), "utf8")]);
+  const armadas = fs.readFileSync(new URL("./frases/armadas.pgn", import.meta.url), "utf8")
+    .split("\n\n\n").filter(s => s.trim()).map((p, i) => [`armada ${i + 1}`, p]);
+  const partidas = FM.partidasDe(A, [...pgns, ...armadas]).filter(p => p.fens.every(f => evs[f]));
+  let n = 0;
+  const malas = [], deCaso = {};
+  for (const p of partidas)
+    for (const t of FM.tarjetas(A, p, evs)) {
+      n++;
+      for (const c of FM.contradicciones(t)) malas.push(`${c}: ${p.de} ${t.f.san}: ${t.txt}`);
+      if (p.caso) deCaso[p.de] = t.txt;
+    }
+  assert.ok(n > 900, "se miraron pocas tarjetas: " + n);
+  assert.deepEqual(malas, []);
+  /* y los casos de la hoja, uno por uno */
+  const caso = k => deCaso[Object.keys(deCaso).find(x => x.includes(k))] || "";
+  assert.match(caso("4...Rah6"), /Había Qxc7, que se llevaba la dama/);
+  assert.match(caso("40...Bxf3"), /torre/, "el jaque del motor y después la torre");
+  assert.doesNotMatch(caso("Kg8"), /Kg8/, "la única legal del rival no se dice");
+  assert.match(caso("la calidad"), /ganaba la calidad/);
+  assert.doesNotMatch(caso("Bxd5 gratis"), /Había/, "comió un alfil gratis");
+  assert.match(caso("Bxd5 que se recupera"), /Había Rxd4/);
+  assert.doesNotMatch(caso("24.Rf1"), /pasa de ganando a parejo/);
+});
+
+test("la clavada vale lo que gana: menos la que clava si está defendida (v0.177, tanda de la tarjeta)", () => {
+  /* Bb5 contra el caballo de c6 defendido por el peón de b7: no gana nada, y
+     "Defiende tu peón de a4" va primero */
+  const antes = "r3k3/1p6/2n5/8/P7/8/8/4KB2 w - - 0 1";
+  const j = new Chess(antes); const m = j.move("Bb5");
+  const f = { fen: j.fen(), uci: "f1b5", turno: "w", pieza: "b", san: m.san, n: 1, cat: "mejor", perdida: 0 };
+  const txt = A.explicarJugada(f, null, true, null, A.observarJugada(f, antes), { ranuras: 2 });
+  assert.match(txt, /^Defiende tu peón de a4.*Clava el caballo de c6/, txt);
+});
+
+test("atacar una pieza sin defensa se dice aunque valga igual (revisor de ajedrez, 22-nov)", () => {
+  const antes = "r1b1k2r/ppp2p1p/2np1n2/8/2B1P3/2N5/PPP2PPP/R1B1K2R w KQkq - 0 10";
+  const j = new Chess(antes); const m = j.move("Bg5");
+  const f = { fen: j.fen(), uci: "c1g5", turno: "w", pieza: "b", san: m.san, n: 1, cat: "mejor", perdida: 0 };
+  const obs = A.observarJugada(f, antes);
+  assert.deepEqual(obs.amenazadas, [{ sq: "f6", pieza: "n", sinDefensa: true }]);
+  assert.match(A.explicarJugada(f, null, true, "Nd7", obs, { ranuras: 2 }),
+               /^Ataca el caballo de f6, que está sin defender\./);
+  /* un peón sin defensa no: es lo de todas las jugadas */
+  const a2 = "4k3/8/8/3p4/8/8/8/4KB2 w - - 0 1";
+  assert.deepEqual(mirar(a2, "f1c4").amenazadas, []);
+});
+
+test("la clavada de un peón solo si le saca una captura (pasada del 29-nov)", () => {
+  /* Bb5 clava el peón de d7 contra el rey; sin nada que comer, no se dice */
+  assert.deepEqual(mirar("4k3/3p4/8/8/8/8/8/4KB2 w - - 0 1", "f1b5").clavadas, []);
+  /* con un caballo mío en e6 que el peón comería, sí */
+  assert.equal(mirar("4k3/3p4/4N3/8/8/8/8/4KB2 w - - 0 1", "f1b5").clavadas.length, 1);
+});
+
+test("las piezas iguales de un cambio van juntas (revisor de UX, v1.21)", () => {
+  assert.equal(A.nombrarPiezas(["p", "p"], "un"), "dos peones");
+  assert.equal(A.nombrarPiezas(["r", "p", "p"], "tu"), "tu torre y tus dos peones");
+  assert.equal(A.nombrarPiezas(["r", "r"], "el"), "las dos torres");
+  assert.equal(A.nombrarPiezas(["n"], "un"), "un caballo");
 });
