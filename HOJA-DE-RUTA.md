@@ -297,6 +297,17 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       al primero de Arreglos (guarda cifras falsas para siempre); lo decide
       el revisor de rumbo o Juan.*
 
+- [ ] **Armar dice "Lista para jugar" con el que mueve en mate o ahogado**
+      (revisor de UX, v1.19; ya estaba). Llevar a Armar la posición del
+      final (mate en f7, mueven negras) deja Jugar prendido:
+      `problemaArmado` (`src/posicion.js`) no mira si el que mueve no tiene
+      jugadas. Decir "Las negras están en jaque mate" o "…ahogadas" y
+      apagar Jugar, con su prueba (mate y ahogado, de cada color).
+- [ ] **[celu] El menú Nueva partida en el orden Otra vez, Desde la
+      inicial, Armar, y "Mueven" de Armar con pastillas** (revisor de UX,
+      v1.19): en la compu ya va así lo segundo; lo primero espera porque
+      cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
+
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 
 Juan la usó un día en la compu: *"es una app de celu adaptada a PC… no
@@ -353,7 +364,7 @@ Cuenta estimada: 4 a 6 noches.
       botón de analizar y Estadísticas en una franja arriba, a todo el ancho.
       Con su estado antes de buscar (hoy, a 1280, una columna de 400
       pegada a la izquierda).
-- [ ] **Posiciones y Armar, de escritorio** (Juan, 27-nov: *"se sigue
+- [x] ~~**Posiciones y Armar, de escritorio**~~ (hecho en la v1.19: la A del revisor entre tres, el panel de la altura de las casillas con la planilla, menús colgados sin "Listo", Armar con el mismo tablero en el mismo lugar) (Juan, 27-nov: *"se sigue
       sintiendo como una adaptación del celu"*, después de la v1.6.1). Lo que
       `mirar` marca a 1366 y 1920: botones de dedo (Deshacer, Analizar, las
       opciones del menú, blancas/negras, Jugar), el "+" y el de nivel y color
@@ -663,6 +674,16 @@ archiva los que pierden sentido.
       los números). Y **los segundos de la planilla de la compu a 28 de la
       jugada siguiente** ("47s Bc5" se lee como una frase), a 1000, 1366 y
       1920. Mirar las dos con el revisor de UX.
+
+- [ ] **[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto**
+      (revisor de UX, v1.19; ya estaba): a 1000×800 el tablero mide 504 y
+      sobran ~280 abajo, porque el panel fijo de 336 se come el ancho. ¿En
+      ese tramo el panel se angosta (la planilla entra en ~260) o cambia de
+      forma para que el tablero tome el alto?
+- [ ] **[PC] La versión cambia de lugar entre Posiciones y Armar**
+      (revisor de UX, v1.19): centrada bajo el tablero en una, a la
+      izquierda en la otra; con el tablero ahora en el mismo lugar, es lo
+      único que salta. Que vaya igual en las dos.
 
 - [ ] **El tiempo por jugada como gráfico** (Juan, 28-nov, mirando lichess:
       lo rescata; no para ahora). Una barra por jugada (blancas arriba,

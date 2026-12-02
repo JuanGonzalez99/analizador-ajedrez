@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.18**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.19**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -506,14 +506,14 @@ el orden en que se juntan:
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
-| `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
+| `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
 | `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva`/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
@@ -5207,6 +5207,58 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.19, [PC] Posiciones y Armar, de escritorio** (Juan, 27-nov: *"se
+sigue sintiendo como una adaptación del celu… principalmente por los
+botones"*; ítem de la etapa "La compu, hecha para la compu"). El revisor de
+UX eligió la **A** entre tres, dibujadas sobre la app con 11 jugadas (B:
+nivel y color siempre a la vista y "Nueva partida" con tres enlaces, se
+descartó por sobrecargada y porque le comía lugar a la planilla; C: filas de
+jugadores en el panel y los controles en una barra bajo el tablero, porque
+achicaba el tablero de 704 a 660 y decía el nivel cuatro veces). Desde 1000:
+- **El costado es una tarjeta de la altura de las casillas** (arriba al ras
+  de a8, abajo al ras de h1), dibujada por el `::before` de la grilla de
+  `#zonaPosicion` (y de `#zonaArmar`) sin envase nuevo, así el celu no
+  cambia. La grilla mide lo que el tablero (`height: var(--ladoTab)`), y la
+  planilla toma el `1fr` con `contain: size` (si no, su contenido estiraba
+  la fila). `mirar` mide la tarjeta entera al ras (antes medía el botón y la
+  paleta).
+- **Cabecera**: el título, cómo va (`#posEstadoCompu`: solo el turno o
+  "Terminó"; el nivel lo dice el botón) y dos botones de 32 con texto,
+  "Nueva partida" y "Nivel 4 · blancas" (`#posNivelTxt`, `.txtCompu`, que
+  en el celu está escondido). Partir `#posEstado` en dos spans movía un
+  subpíxel en la captura del celu: por eso es un renglón aparte.
+- **La tira es una planilla** de tres columnas (número, blancas, negras),
+  con la última marcada con el acento al 14 % y la lista bajada hasta ella;
+  arrancando con negras, `jugadasPos` pone una celda vacía (`.vacio`,
+  escondida en el celu). No se toca, así que no lleva hover.
+- **El final** va adentro del panel, arriba del pie; **Deshacer y Analizar**,
+  al pie, de 36.
+- **Los menús**, colgados del botón y del ancho de la tarjeta, sin velo, sin
+  tirador, sin "Listo" y sin título (el botón del que cuelgan ya lo es):
+  Nueva partida son filas de 32 con hover, en el orden del celu (el revisor
+  pedía Otra vez, Desde la inicial, Armar en los dos; con `order` el Tab
+  iba en otro orden que el que se ve, y cambiar el HTML movía el celu, que
+  en este ítem no se toca: queda para cuando se toque el celu); los dos
+  botones quedan por encima del fondo que cierra (`z-index`), así tocar el
+  mismo cierra y tocar el otro cambia de menú (`alternarHojaPos`), y el
+  abierto lleva el fondo del hover. Nivel y color, pastillas
+  (`pastillasDe`, la de Ajustes generalizada; `data-corto` en la opción
+  para "1" y "8"). Abierto con el mouse, el foco va al menú sin anillo; con
+  teclado, a la pastilla marcada o a la primera fila.
+- **Armar con el tablero de Posiciones**: el mismo lado y el mismo lugar (a
+  1366: x 187, y 8, lado 704 en las dos; antes Armar iba en 179, 56, 640),
+  con lo que se deja de aceptar el salto de la v1.4. El camino va adentro
+  del panel (sin el margen del "‹" escondido), la paleta a 6 por fila de 44,
+  la goma con su texto ("Borrar"), "Mueven" con las mismas pastillas que
+  "Jugás con" (la misma elección, la misma forma; en el celu sigue el
+  segmentado) y Vaciar · Inicial · Jugar al pie. El
+  hueco entre "Mueven" y el pie **se acepta** como cuerpo del panel: el
+  revisor no quiere rellenarlo con algo que nadie pidió.
+Medido en 1000×800, 1366×768, 1366×650 y 1920×1080, con la planilla vacía,
+con 11 y 25 jugadas, arrancando con negras, con los dos menús y con el
+final: nada fuera de la ventana y la última jugada siempre a la vista. Las
+capturas del celu, iguales al byte salvo la versión.
 
 **v1.18, el análisis en la nube** (Juan, 1-dic: "¿no se puede hacer que se
 mida en un server rápido?"; eligió gratis, con el usuario como secreto y el

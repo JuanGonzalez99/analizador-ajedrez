@@ -1044,6 +1044,9 @@
   #posJugadas .n, #posJugadas.vacia { color: var(--tenue); }
   #posJugadas .n { margin-right: var(--e-1); }
   #posJugadas .j { margin-right: var(--e-2); }
+  #posJugadas .vacio { display: none; }
+  /* lo que solo dice la compu (v1.19: el texto de los botones de Posiciones) */
+  .txtCompu { display: none; }
   .posAcciones { margin: var(--e-3) 0 0; gap: var(--e-3); }
   /* secundario con ícono y texto, 44 a la vista y 48 de toque (§1.7) */
   #posDeshacer, #posAnalizar { min-height: 44px; display: inline-flex; align-items: center; gap: var(--e-2);
@@ -1772,20 +1775,87 @@
     #zonaPosicion:not(.oculto) { display: grid; grid-template-columns: var(--ladoTab) 336px;
                     column-gap: 32px; align-items: start; align-content: start; }
     #zonaPosicion svg.tab { max-width: var(--ladoTab); }
-    /* con `body.enVista` adelante: la regla del celu que lo pone en 0 tiene
-       esa especificidad y le ganaba (revisor, v1.6.1). Los redondos, al ras
-       de arriba de la casilla a8 */
-    body.enVista #zonaPosicion .cabvista { grid-column: 2; grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366); }
+    /* [PC] EL PANEL DE ESCRITORIO (v1.19; la A del revisor entre tres:
+       B dejaba nivel y color siempre a la vista, C achicaba el tablero y
+       ponía filas de jugadores). La columna pasa a ser una tarjeta de la
+       altura de las casillas —arriba al ras de a8, abajo al ras de h1—
+       dibujada por el ::before de la grilla, sin envase nuevo (el celu no
+       cambia): cabecera con el título, cómo va y dos botones con texto
+       (Nueva partida, "Nivel 4 · blancas"); la tira, una planilla de tres
+       columnas que toma el alto que sobra; el final; y Deshacer y Analizar
+       al pie. La grilla mide lo que el tablero, así el 1fr es de verdad. */
+    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto; row-gap: 0; }
+    #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
+                            margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
+                            border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+    #zonaPosicion.oculto::before { display: none; }
+    #posTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
+    #zonaPosicion > .cabvista, #posError, #posJugadas, #posFin, .posAcciones { grid-column: 2; margin: 0 1px !important; min-width: 0; }
+    body.enVista #zonaPosicion .cabvista { grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+      display: flex; flex-direction: column; align-items: stretch; gap: var(--e-3);
+      padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); }
+    #posError { grid-row: 2; padding: var(--e-3) var(--e-4); }
+    #posEstado { display: none; }
+    #zonaPosicion .txtCompu { display: inline; }
     #posJuego { display: contents; }
-    #posTablero { grid-column: 1; grid-row: 1 / span 6; margin-top: 0; }
-    #posJugadas, .posAcciones, #posFin, #posError { grid-column: 2; }
+    .posRedondos { display: flex; gap: var(--e-2); }
+    #btnPosAjustes, #btnPosNueva { width: auto; height: 32px; min-height: 0; border-radius: 16px; padding: 0 12px 0 8px;
+                   display: inline-flex; gap: 6px; align-items: center; font-size: var(--t-secundario);
+                   white-space: nowrap; transform: none; }
+    #btnPosAjustes::before, #btnPosNueva::before { inset: -2px 0; }
+    #btnPosAjustes svg, #btnPosNueva svg { width: 18px; height: 18px; }
+    /* la planilla: número, blancas, negras; la última, marcada con el
+       acento al 14 % (la marca de lo elegido de la app), con aire a los dos
+       lados; no se toca, así que no lleva hover */
+    #posJugadas { grid-row: 3; align-self: stretch; contain: size; height: auto; overflow-x: hidden; overflow-y: auto;
+                  display: grid; grid-template-columns: 44px 1fr 1fr; align-content: start;
+                  white-space: normal; line-height: 28px; padding: var(--e-1) var(--e-4) var(--e-1) 0;
+                  -webkit-mask-image: none; mask-image: none; scrollbar-width: thin; }
+    #posJugadas.corta { -webkit-mask-image: none; mask-image: none; }
+    #posJugadas .n { margin: 0; padding-left: var(--e-4); }
+    #posJugadas .j { margin: 0; padding-left: var(--e-2); font-weight: 600; border-radius: 6px; }
+    #posJugadas .vacio { display: block; }
+    #posJugadas .j:last-child { background: color-mix(in srgb, var(--acento) 14%, transparent); }
+    #posJugadas.vacia { display: block; padding: var(--e-3) var(--e-4); line-height: 20px; }
+    #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
+    .posAcciones { grid-row: 5; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+                   padding: var(--e-3) var(--e-4); border-top: 1px solid var(--linea); gap: var(--e-2); }
+    #posDeshacer, #posAnalizar, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
+    #posDeshacer svg, #posAnalizar svg { width: 18px; height: 18px; }
+    #posDeshacer::before, #posAnalizar::before, #posOtraVez::before { display: none; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
-    /* el menú: del ancho de la columna, sin velo (el fondo sigue tomando el
-       clic que lo cierra), con la sombra de lo que flota (§1.6) */
+    /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo,
+       sin tirador ni "Listo" (se cierra eligiendo, con Esc o clic afuera).
+       Nueva partida: filas de 32 con hover de fila entera, en el orden del
+       celu (Tab va en el orden en que se ven). Nivel y color: dos filas de
+       pastillas (las de Ajustes: `pastillasDe`), con el select escondido. */
     #hojaPos, #hojaNueva { right: auto; bottom: auto; width: 336px; max-width: none; margin: 0;
                            border: 1px solid var(--linea); border-radius: var(--r-tarjeta);
-                           padding-bottom: var(--e-4); }
-    #hojaPos .ajTirador, #hojaNueva .ajTirador { display: none; }
+                           padding: var(--e-3) var(--e-2) var(--e-2); display: flex; flex-direction: column;
+                           transition: none; animation: none; }
+    #hojaPos .ajTirador, #hojaNueva .ajTirador, #cerrarPos, #cerrarNueva { display: none; }
+    #hojaPos:focus, #hojaNueva:focus { outline: none; }
+    /* sin título: el botón del que cuelga ya lo es (revisor, v1.19) */
+    #hojaPos .ajCab, #hojaNueva .ajCab { display: none; }
+    #hojaPos, #hojaNueva { padding-top: var(--e-2); }
+    /* los dos botones quedan por encima del fondo que cierra: tocar el
+       mismo cierra, tocar el otro cambia de menú; abierto lleva el fondo
+       del hover (abierto no es elegido ni foco, §1.7) */
+    body.enPosicion .posRedondos { position: relative; z-index: 41; }
+    #btnPosAjustes[aria-expanded="true"], #btnPosNueva[aria-expanded="true"] { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
+    #hojaPos .ajCab, #hojaNueva .ajCab { padding: 0 var(--e-2) var(--e-2); margin: 0; }
+    #hojaPos .ajCab h2, #hojaNueva .ajCab h2 { font-size: var(--t-secundario); color: var(--tenue); font-weight: 600; }
+    #hojaNueva .posHojaBtn { min-height: 0; height: 32px; margin: 0; text-align: left; padding: 0 var(--e-2);
+                             background: transparent; border-radius: 6px; font-weight: 400; }
+    #hojaNueva .posHojaBtn::before { display: none; }
+    #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); }
+    #hojaNueva .posHojaBtn:disabled { color: var(--tenue); opacity: .5; }
+    #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
+                       padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
+    #hojaPos .ajFila > span { font-size: var(--t-secundario); color: var(--tenue); }
+    #hojaPos .ajFila select { display: none; }
+    #hojaPos .ajSeg { display: flex; gap: 4px; }
+    #hojaPos .ajSeg button { min-width: 32px; }
     body.enPosicion #fondoAjustes { background: transparent; }
   }
   /* [PC] AJUSTES COMO MENÚ COLGADO DE LA TUERCA (v1.9; `colgarAjustes`, en
@@ -1846,9 +1916,8 @@
      el tablero toma el alto (100vh − 120) hasta lo que deja el ancho del
      body (1110 como mucho, con 14 de cada lado, menos 336 + 32). Antes de
      1000 el body mide 700 como mucho y al costado no entra (con el corte en
-     768 se salía de la pantalla hasta 999; revisor de UX). Al pasar de Posiciones a Armar el tablero cambia
-     de tamaño y de lugar: **se acepta**, es otra pantalla y al costado no
-     entraba en el mismo lugar. De 700 a 999, apilado como en el celu, con el
+     768 se salía de la pantalla hasta 999; revisor de UX). Desde 1000, desde la v1.19, el tablero queda del
+     mismo tamaño y en el mismo lugar que en Posiciones (abajo). De 700 a 999, apilado como en el celu, con el
      tablero a 100vh − 400 para que entre sin scroll. */
   @media (min-width: 700px) {
     #zonaArmar { --ladoTab: clamp(360px, calc(100vh - 400px), 640px); max-width: var(--ladoTab); margin: 0 auto; }
@@ -1856,14 +1925,55 @@
     body.enArmar { padding-top: 8px; }
     body.enArmar .pie { max-width: clamp(360px, calc(100vh - 400px), 640px); margin-left: auto; margin-right: auto; }
   }
+  /* [PC] ARMAR CON EL TABLERO DE POSICIONES (v1.19): el mismo lado y el
+     mismo lugar que en Posiciones (Juan: que al pasar de una a otra el
+     tablero no cambie; se había aceptado en la v1.4), y el mismo panel de
+     la altura de las casillas: el camino arriba, la paleta grande (6 por
+     fila, que llena el ancho, y la goma con su texto), "Mueven", y Vaciar,
+     Inicial y Jugar al pie. El hueco del medio es el cuerpo del panel: no se
+     rellena con nada que no se pidió (revisor de UX). */
   @media (min-width: 1000px) {
-    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 120px, min(100vw, 1110px) - 400px), 640px);
-                 max-width: calc(var(--ladoTab) + 32px + 336px); }
-    #zonaArmar .armGrid { display: grid; grid-template-columns: var(--ladoTab) 336px; gap: 32px; align-items: start; }
-    #zonaArmar .armLado { padding-top: calc(var(--e-2) + var(--ladoTab) * 15 / 366); }
-    #zonaArmar #armPaleta { margin-top: 0; }
-    #zonaArmar .armMueven, #zonaArmar .armAcciones { margin-top: var(--e-6); }
-    body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 120px, min(100vw, 1110px) - 400px), 640px) + 368px); }
+    body.enArmar { max-width: none; padding-right: 24px; padding-bottom: 8px; }
+    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px);
+                 max-width: calc(var(--ladoTab) + 368px); }
+    #zonaArmar:not(.oculto) { display: grid; grid-template-columns: var(--ladoTab) 336px; column-gap: 32px;
+                 grid-template-rows: auto 1fr; height: var(--ladoTab); }
+    #zonaArmar::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
+                         margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
+                         border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+    #zonaArmar .armGrid { display: contents; }
+    #armTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
+    #zonaArmar svg.tab { max-width: var(--ladoTab); }
+    body.enVista #zonaArmar > .cabvista { grid-column: 2; grid-row: 1; margin: calc(var(--ladoTab) * 15 / 366 + 1px) 1px 0 !important;
+      padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); min-width: 0; }
+    #zonaArmar > .cabvista h2 { display: none; }
+    #zonaArmar .armLado { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: var(--e-6);
+                          margin: 0 1px calc(var(--ladoTab) * 15 / 366 + 1px); padding: var(--e-4); min-height: 0; }
+    #zonaArmar #armPaleta { margin-top: 0; grid-template-columns: repeat(6, 44px); gap: 7px; justify-content: start; }
+    #zonaArmar #armPaleta button:nth-child(-n+6), #zonaArmar #armPaleta button:nth-child(n+7):nth-child(-n+12) { grid-row: auto; }
+    #zonaArmar #armPaleta .armGoma { grid-row: 3; grid-column: 1 / span 3; aspect-ratio: auto; height: 36px;
+                                     display: inline-flex; gap: 6px; justify-content: flex-start; padding: 0 12px 0 8px; }
+    #zonaArmar #armPaleta .armGoma svg { width: 18px; height: 18px; }
+    #zonaArmar #armPaleta .armGoma .txtCompu { display: inline; font-size: var(--t-secundario); }
+    #zonaArmar .armMueven, #zonaArmar .armAcciones { margin: 0; }
+    #zonaArmar .armAcciones { margin-top: auto; }
+    #zonaArmar .armAcciones button { min-height: 0; height: 36px; }
+    /* "Mueven" con las pastillas del menú de nivel y color: la misma
+       elección (blancas o negras), la misma forma (revisor, v1.19) */
+    #zonaArmar .armSeg { border: 0; border-radius: 0; overflow: visible; gap: 4px; }
+    #zonaArmar .armSeg button { min-height: 32px; height: 32px; padding: 0 8px; border-radius: 16px;
+                                border: 1px solid var(--linea); background: transparent; color: var(--tenue);
+                                font-size: var(--t-secundario); font-weight: 400; }
+    #zonaArmar .armSeg button:hover { background: var(--elevada); color: var(--texto); }
+    #zonaArmar .armSeg button[aria-pressed="true"] { border-color: transparent; color: var(--texto); font-weight: 600;
+                                                     background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+    #zonaArmar .armSeg button::before, #zonaArmar .armAcciones .chico::before { display: none; }
+    body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
+  }
+  /* con el riel, Armar descuenta lo mismo que Posiciones (v1.19) */
+  @media (pointer: fine) and (min-width: 1000px) {
+    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px); }
+    body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px) + 368px); }
   }
 
   /* [PC] LA BARRA DE LOS MÓDULOS ES UN RIEL (v1.3.1, revisor de UX). Abajo,
@@ -1903,8 +2013,8 @@
      no aparece y desaparece. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conRiel #navMod { display: flex; }
-    body.conRiel:not(.enPartida) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
-    body.conRiel.enPartida { padding-left: 104px; }
+    body.conRiel:not(.enPartida):not(.enArmar) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    body.conRiel:is(.enPartida, .enArmar) { padding-left: 104px; }
     #zonaRevision { --riel: 104px; }
     #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
@@ -1912,9 +2022,6 @@
     /* y su <h2>, que vacío seguía sumando el `gap` de 10 de la cabecera: el
        título quedaba 10 a la derecha de las casillas (revisor de UX) */
     body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar)) { display: none; }
-    /* en Armar, el título al ras de las casillas, no de la caja del SVG (que
-       lleva 15 de 366 de margen para las coordenadas) */
-    body.conRiel #zonaArmar .cabTit { margin-left: calc(var(--ladoTab) * 15 / 366); }
     body.conRiel #zonaMes > .cabvista { display: none; }
     #zonaRevision > .parriba > .cabvista .cabTit { margin-left: var(--izqCurva, 30px); }
     .camino { display: inline; color: var(--tenue); font-weight: 400; }
@@ -1926,9 +2033,6 @@
     /* en el Mes va en el rótulo chico, no en la fila del selector: ahí
        empujaba la cadencia a otro renglón (el mes sigue siendo el título,
        Juan, v0.109) */
-    /* Armar descuenta el riel: a 1000 la grilla (tablero + 368) se salía 72
-       de costado; arriba de ~1300 queda igual que antes */
-    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 120px, min(100vw - 90px, 1110px) - 400px), 640px); }
   }
   /* [PC] la versión de Posiciones, bajo la columna y alineada a su borde
      (revisor, v1.3; flotaba en x 99, fuera de la columna) */
@@ -2040,7 +2144,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.18 · 1-12";
+  window.VERSION = "v1.19 · 2-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2631,7 +2735,7 @@
        se va con la barra de abajo -->
   <div class="cabvista">
     <div class="cabTit"><div class="l1"><span class="rival">Posición</span></div>
-      <div class="l2"><span id="posEstado" aria-live="polite"></span></div></div>
+      <div class="l2"><span id="posEstado" aria-live="polite"></span><span id="posEstadoCompu" class="txtCompu" aria-live="polite"></span></div></div>
     <!-- LO QUE SE ELIGE UNA VEZ, EN UNA HOJA (v1.2, lavado de cara con
          variantes: el revisor eligió D). El botón redondo es el pariente de la
          tuerca de la Partida, con las perillas acostadas que Juan había
@@ -2641,9 +2745,9 @@
          revisor eligió la C entre cuatro). El "+" arranca otra partida; las
          perillas ajustan la que está. -->
     <div class="posRedondos"><button id="btnPosNueva" class="redondo" aria-label="Nueva partida" title="Nueva partida" aria-expanded="false"
-            aria-controls="hojaNueva"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+            aria-controls="hojaNueva"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="txtCompu">Nueva partida</span></button>
     <button id="btnPosAjustes" class="redondo" aria-label="Nivel y color" title="Nivel y color" aria-expanded="false"
-            aria-controls="hojaPos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button></div></div>
+            aria-controls="hojaPos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="txtCompu" id="posNivelTxt"></span></button></div></div>
   <p id="posError" class="oculto"></p>
   <div id="posJuego">
     <div id="posTablero"></div>
@@ -2700,20 +2804,20 @@
 <div id="fondoAjustes" class="oculto"></div>
 <!-- LA HOJA DE POSICIONES (v1.2): la misma forma que la de Ajustes, con lo
      que se elige una vez. -->
-<div id="hojaPos" class="hoja oculto" role="dialog" aria-modal="true" aria-labelledby="tituloPos">
+<div id="hojaPos" class="hoja oculto" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloPos">
   <div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloPos">Nivel y color</h2>
     <button class="chico" id="cerrarPos">Listo</button></div>
   <!-- sin rótulos de grupo: dos para dos filas eran más armazón que
        contenido, y a 745 de alto la hoja quedaba pegada al tablero (revisor) -->
   <label class="ajFila"><span>Nivel del motor</span>
-    <select id="posNivel" class="chico"><option value="1">1, el más fácil</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8, el más fuerte</option></select></label>
+    <select id="posNivel" class="chico"><option value="1" data-corto="1">1, el más fácil</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" data-corto="8">8, el más fuerte</option></select></label>
   <label class="ajFila"><span>Jugás con</span>
     <select id="posColor" class="chico"><option value="w">blancas</option><option value="b">negras</option></select></label>
 </div>
 <!-- NUEVA PARTIDA (v1.6): desde dónde arranca, las tres del mismo peso (es
      un menú: el principal de la pantalla sigue siendo "Otra vez") -->
-<div id="hojaNueva" class="hoja oculto" role="dialog" aria-modal="true" aria-labelledby="tituloNueva">
+<div id="hojaNueva" class="hoja oculto" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloNueva">
   <div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloNueva">Nueva partida</h2>
     <button class="chico" id="cerrarNueva">Listo</button></div>
@@ -6821,8 +6925,12 @@ let TUERCA = "btnAjustes";
    "Listo" (se cierra con Esc, clic afuera o la tuerca) y elegir no cierra:
    son ocho ajustes, no un menú de una elección. */
 const AJ_COMPU = () => window.matchMedia("(min-width: 1000px)").matches;
-function pastillasAjustes() {
-  for (const s of $("hojaAjustes").querySelectorAll(".ajFila select")) {
+function pastillasAjustes() { pastillasDe($("hojaAjustes"), () => { pastillasAjustes(); colgarAjustes(); }); }
+/* lo mismo para cualquier menú con selects en `.ajFila` (desde la v1.19
+   también el de nivel y color de Posiciones); `despues` corre al elegir.
+   Una opción con `data-corto` muestra eso en la pastilla. */
+function pastillasDe(raiz, despues) {
+  for (const s of raiz.querySelectorAll(".ajFila select")) {
     let g = s.nextElementSibling;
     if (!g || !g.classList.contains("ajSeg")) {
       g = document.createElement("div");
@@ -6834,7 +6942,7 @@ function pastillasAjustes() {
         if (!b || s.value === b.dataset.v) return;
         s.value = b.dataset.v;
         s.dispatchEvent(new Event("change"));
-        pastillasAjustes(); colgarAjustes();
+        pastillasDe(raiz, despues); despues();
         if (document.activeElement !== b) b.focus();
       }));
       /* las flechas eligen adentro de la fila; Tab salta de fila en fila */
@@ -6859,7 +6967,7 @@ function pastillasAjustes() {
     }
     g.innerHTML = ops.map(o => {
       const si = o.value === s.value;
-      return `<button type="button" role="radio" data-v="${sinHtml(o.value)}" aria-checked="${si}" tabindex="${si ? 0 : -1}">${sinHtml(o.textContent)}</button>`;
+      return `<button type="button" role="radio" data-v="${sinHtml(o.value)}" aria-checked="${si}" tabindex="${si ? 0 : -1}">${sinHtml(o.dataset.corto || o.textContent)}</button>`;
     }).join("");
   }
 }
@@ -10509,7 +10617,10 @@ function jugadasPos() {
   const out = [];
   POS.sans.forEach((s, i) => {
     if (blancas) out.push(`<span class="n">${n}.</span><span class="j">${sinHtml(s)}</span>`);
-    else { out.push((i === 0 ? `<span class="n">${n}…</span>` : "") + `<span class="j">${sinHtml(s)}</span>`); n++; }
+    /* arrancando con negras, una celda vacía en el lugar de las blancas:
+       en la compu la tira es una planilla de tres columnas (v1.19); en el
+       celu no se ve */
+    else { out.push((i === 0 ? `<span class="n">${n}…</span><span class="j vacio"></span>` : "") + `<span class="j">${sinHtml(s)}</span>`); n++; }
     blancas = !blancas;
   });
   return out.join("");
@@ -10538,8 +10649,15 @@ function pintarPosicion() {
   /* el subtítulo: cómo va y el nivel; al terminar, solo cómo se juega
      (el resultado lo dice la tarjeta) */
   const como = "nivel " + NIVEL_POS + " · con " + (POS.yo === "w" ? "blancas" : "negras");
+  /* [PC] en la compu el botón ya dice "Nivel 4 · blancas" (v1.19): el
+     subtítulo dice solo cómo va, y lo del nivel queda para el celu, donde
+     el botón es un ícono (#posEstado en el celu, #posEstadoCompu en la
+     compu: partir el renglón en dos movía un subpíxel en el celu) */
+  const nivelTxt = "Nivel " + NIVEL_POS + " · " + (POS.yo === "w" ? "blancas" : "negras");
+  $("posNivelTxt").textContent = nivelTxt;
   $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
     : estadoPos() + " · nivel " + NIVEL_POS;
+  $("posEstadoCompu").textContent = POS.error ? "" : fin ? "Terminó" : estadoPos();
   ver("posError", !!POS.error);
   ver("posJuego", !POS.error);
   ver("btnPosAjustes", !POS.error);
@@ -10564,6 +10682,8 @@ function pintarPosicion() {
   /* un solo renglón que no crece: se ven las últimas, y el fundido avisa
      que hay más a la izquierda */
   tira.scrollLeft = tira.scrollWidth;
+  /* [PC] en la compu es una planilla que baja: la última jugada a la vista */
+  tira.scrollTop = tira.scrollHeight;
   tira.classList.toggle("corta", tira.scrollWidth > tira.clientWidth + 1);
   ver("posFin", !!fin);
   if (fin) {
@@ -10605,17 +10725,30 @@ function verHojaPos(abrir, cual = "hojaPos") {
   if (abrir && window.matchMedia("(min-width: 1000px)").matches) {
     const r = $(btn).getBoundingClientRect(), col = $("posJugadas").getBoundingClientRect();
     h.style.top = Math.round(r.bottom + 8) + "px";
-    h.style.left = Math.round(col.right - 336) + "px";
+    /* al borde izquierdo de la tarjeta del panel (la planilla va 1 px adentro, v1.19) */
+    h.style.left = Math.round(col.left - 1) + "px";
   } else { h.style.top = ""; h.style.left = ""; }
+  /* [PC] colgado no hay "Listo" (v1.19): el foco va a lo primero que se
+     elige (la pastilla marcada, o la primera fila prendida) */
+  if (abrir && h.style.top) {
+    pastillasDe(h, () => {});
+    /* abierto con el mouse, el foco va al menú (sin anillo), como Ajustes */
+    if (ENTRADA === "mouse") return h.focus();
+    const f = h.querySelector(".ajSeg [aria-checked=true]") || [...h.querySelectorAll(".posHojaBtn")].find(b => !b.disabled);
+    if (f) return f.focus();
+  }
   (abrir ? $(listo) : $(btn)).focus();
 }
 const hojaPosAbierta = () => !!HOJA_POS;
 /* [PC] el menú colgado no sigue a la columna si cambia la ventana: se
    cierra (revisor, v1.6.1). La hoja del celu no tiene `top` y no se toca. */
 window.addEventListener("resize", () => { if (HOJA_POS && $(HOJA_POS).style.top) verHojaPos(false); });
-$("btnPosAjustes").onclick = seguro("posición: la hoja", () => verHojaPos(true));
+/* [PC] el mismo botón cierra su menú, y el otro lo cambia (v1.19: en la
+   compu los dos quedan por encima del fondo) */
+const alternarHojaPos = cual => { const era = HOJA_POS; if (era) verHojaPos(false); if (era !== cual) verHojaPos(true, cual); };
+$("btnPosAjustes").onclick = seguro("posición: la hoja", () => alternarHojaPos("hojaPos"));
 $("cerrarPos").onclick = seguro("posición: cerrar la hoja", () => verHojaPos(false));
-$("btnPosNueva").onclick = seguro("posición: nueva partida", () => verHojaPos(true, "hojaNueva"));
+$("btnPosNueva").onclick = seguro("posición: nueva partida", () => alternarHojaPos("hojaNueva"));
 $("cerrarNueva").onclick = seguro("posición: cerrar nueva partida", () => verHojaPos(false));
 /* DESDE LA INICIAL (v1.6): con el mismo color, y sin el link de la que
    estaba (recargar abre la inicial, como desde la barra) */
@@ -10755,7 +10888,7 @@ $("armPaleta").innerHTML = PALETA.map(t =>
   `<button type="button" data-pz="${t}" aria-pressed="false" aria-label="${NOMBRE_PZ[t[1]]} ${t[0] === "w" ? "blanco" : "negro"}">` +
   `<svg viewBox="0 0 45 45" aria-hidden="true"><use href="#cb-${t}"/></svg></button>`).join("") +
   `<button type="button" data-pz="goma" class="armGoma" aria-pressed="false" aria-label="Borrar">` +
-  `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 20h12M5 16l9-9 5 5-6 6H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`;
+  `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 20h12M5 16l9-9 5 5-6 6H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="txtCompu">Borrar</span></button>`;
 
 function abrirArmar() {
   const fen = POS && !POS.error ? fenPos() : FEN_INICIAL;

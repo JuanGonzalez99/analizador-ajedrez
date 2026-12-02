@@ -1661,10 +1661,17 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   }
   await pg.setViewportSize({ width: 1000, height: 800 }); await pg.waitForTimeout(200);
   const margenDer1000 = await pg.evaluate(() => Math.round(innerWidth - document.getElementById("btnPosAjustes").getBoundingClientRect().right));
-  /* la cabecera de la columna al ras de la casilla a8 (revisor, v1.6.1: el
-     margen no se aplicaba y nadie lo medía; causa B) */
-  const alineaCab = await pg.evaluate(() => Math.round(document.getElementById("btnPosAjustes").getBoundingClientRect().top -
-    document.querySelector('#posTablero [data-sq="a8"]').getBoundingClientRect().top));
+  /* el panel del costado al ras de las casillas, arriba (la cabecera, 1 px
+     adentro del borde de la tarjeta) y abajo (la fila de Deshacer) (revisor,
+     v1.6.1: el margen no se aplicaba y nadie lo medía; causa B; desde la
+     v1.19 se mide la tarjeta entera, no el botón) */
+  const alineaCab = await pg.evaluate(() => {
+    const sq = [...document.querySelectorAll("#posTablero [data-sq]")].map(e => e.getBoundingClientRect());
+    const arriba = Math.min(...sq.map(r => r.top)), abajo = Math.max(...sq.map(r => r.bottom));
+    const cab = document.querySelector("#zonaPosicion > .cabvista").getBoundingClientRect();
+    const pie = document.querySelector("#zonaPosicion .posAcciones").getBoundingClientRect();
+    const a = Math.round(cab.top - 1 - arriba), b = Math.round(pie.bottom + 1 - abajo);
+    return Math.abs(a) >= Math.abs(b) ? a : b; });
   /* y un menú abierto se cierra si cambia la ventana: no sigue a la columna */
   await pg.click("#btnPosNueva"); await pg.waitForTimeout(150);
   await pg.setViewportSize({ width: 1100, height: 800 }); await pg.waitForTimeout(250);
@@ -1735,9 +1742,15 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     entra[w + "x" + h] = await pg.evaluate(() => {
       const sobra = document.documentElement.scrollHeight - innerHeight, ancho = document.documentElement.scrollWidth > innerWidth;
       const tab = document.querySelector("#armTablero svg").getBoundingClientRect();
-      const pal = document.getElementById("armPaleta").getBoundingClientRect();
-      /* la primera fila de casillas arranca 15/366 adentro del SVG */
-      const alLado = pal.left > tab.right ? Math.round(pal.top - (tab.top + tab.height * 15 / 366)) : null;
+      /* EL PANEL AL RAS DE LAS CASILLAS, arriba y abajo (v1.19: desde que
+         el costado es una tarjeta, se mide la tarjeta —su cabecera arriba,
+         lo último abajo, 1 px adentro del borde— y no la paleta). La
+         primera fila de casillas arranca 15/366 adentro del SVG. Es la
+         misma medida que la de Posiciones: `alRas` (abajo). */
+      const cab = document.querySelector("#zonaArmar > .cabvista").getBoundingClientRect();
+      const fin = document.querySelector("#zonaArmar .armLado").getBoundingClientRect();
+      const alLado = cab.left > tab.right ? Math.max(Math.abs(Math.round(cab.top - 1 - (tab.top + tab.height * 15 / 366))),
+        Math.abs(Math.round(fin.bottom + 1 - (tab.top + tab.height * 351 / 366)))) : null;
       /* el margen derecho del último control, no solo el scrollWidth */
       const der = Math.round(innerWidth - Math.max(...[...document.querySelectorAll("#zonaArmar button")].map(b => b.getBoundingClientRect().right)));
       return { sobra, ancho, alLado, der };
@@ -2342,7 +2355,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   {
     const QUE = { renglones: "pasa de renglón con más aire adentro que afuera", huerfano: "deja un huérfano en otro borde",
       paso: "tiene el paso desparejo entre hermanos", pegado: "pega un número al texto de la columna de al lado",
-      cabFila: "tiene el encabezado del alto de una fila" };
+      cabFila: "tiene el encabezado del alto de una fila", partido: "tiene el texto partido en dos renglones" };
     for (const [c, donde] of Object.entries(DISP)) { const [k, x] = c.split("|");
       console.log(`OJO: ${x} — ${QUE[k]} (en ${donde.join(", ")})`); }
   }

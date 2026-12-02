@@ -321,8 +321,12 @@ let TUERCA = "btnAjustes";
    "Listo" (se cierra con Esc, clic afuera o la tuerca) y elegir no cierra:
    son ocho ajustes, no un menú de una elección. */
 const AJ_COMPU = () => window.matchMedia("(min-width: 1000px)").matches;
-function pastillasAjustes() {
-  for (const s of $("hojaAjustes").querySelectorAll(".ajFila select")) {
+function pastillasAjustes() { pastillasDe($("hojaAjustes"), () => { pastillasAjustes(); colgarAjustes(); }); }
+/* lo mismo para cualquier menú con selects en `.ajFila` (desde la v1.19
+   también el de nivel y color de Posiciones); `despues` corre al elegir.
+   Una opción con `data-corto` muestra eso en la pastilla. */
+function pastillasDe(raiz, despues) {
+  for (const s of raiz.querySelectorAll(".ajFila select")) {
     let g = s.nextElementSibling;
     if (!g || !g.classList.contains("ajSeg")) {
       g = document.createElement("div");
@@ -334,7 +338,7 @@ function pastillasAjustes() {
         if (!b || s.value === b.dataset.v) return;
         s.value = b.dataset.v;
         s.dispatchEvent(new Event("change"));
-        pastillasAjustes(); colgarAjustes();
+        pastillasDe(raiz, despues); despues();
         if (document.activeElement !== b) b.focus();
       }));
       /* las flechas eligen adentro de la fila; Tab salta de fila en fila */
@@ -359,7 +363,7 @@ function pastillasAjustes() {
     }
     g.innerHTML = ops.map(o => {
       const si = o.value === s.value;
-      return `<button type="button" role="radio" data-v="${sinHtml(o.value)}" aria-checked="${si}" tabindex="${si ? 0 : -1}">${sinHtml(o.textContent)}</button>`;
+      return `<button type="button" role="radio" data-v="${sinHtml(o.value)}" aria-checked="${si}" tabindex="${si ? 0 : -1}">${sinHtml(o.dataset.corto || o.textContent)}</button>`;
     }).join("");
   }
 }

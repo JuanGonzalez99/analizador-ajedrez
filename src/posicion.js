@@ -201,7 +201,10 @@ function jugadasPos() {
   const out = [];
   POS.sans.forEach((s, i) => {
     if (blancas) out.push(`<span class="n">${n}.</span><span class="j">${sinHtml(s)}</span>`);
-    else { out.push((i === 0 ? `<span class="n">${n}…</span>` : "") + `<span class="j">${sinHtml(s)}</span>`); n++; }
+    /* arrancando con negras, una celda vacía en el lugar de las blancas:
+       en la compu la tira es una planilla de tres columnas (v1.19); en el
+       celu no se ve */
+    else { out.push((i === 0 ? `<span class="n">${n}…</span><span class="j vacio"></span>` : "") + `<span class="j">${sinHtml(s)}</span>`); n++; }
     blancas = !blancas;
   });
   return out.join("");
@@ -230,8 +233,15 @@ function pintarPosicion() {
   /* el subtítulo: cómo va y el nivel; al terminar, solo cómo se juega
      (el resultado lo dice la tarjeta) */
   const como = "nivel " + NIVEL_POS + " · con " + (POS.yo === "w" ? "blancas" : "negras");
+  /* [PC] en la compu el botón ya dice "Nivel 4 · blancas" (v1.19): el
+     subtítulo dice solo cómo va, y lo del nivel queda para el celu, donde
+     el botón es un ícono (#posEstado en el celu, #posEstadoCompu en la
+     compu: partir el renglón en dos movía un subpíxel en el celu) */
+  const nivelTxt = "Nivel " + NIVEL_POS + " · " + (POS.yo === "w" ? "blancas" : "negras");
+  $("posNivelTxt").textContent = nivelTxt;
   $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
     : estadoPos() + " · nivel " + NIVEL_POS;
+  $("posEstadoCompu").textContent = POS.error ? "" : fin ? "Terminó" : estadoPos();
   ver("posError", !!POS.error);
   ver("posJuego", !POS.error);
   ver("btnPosAjustes", !POS.error);
@@ -256,6 +266,8 @@ function pintarPosicion() {
   /* un solo renglón que no crece: se ven las últimas, y el fundido avisa
      que hay más a la izquierda */
   tira.scrollLeft = tira.scrollWidth;
+  /* [PC] en la compu es una planilla que baja: la última jugada a la vista */
+  tira.scrollTop = tira.scrollHeight;
   tira.classList.toggle("corta", tira.scrollWidth > tira.clientWidth + 1);
   ver("posFin", !!fin);
   if (fin) {
@@ -297,17 +309,30 @@ function verHojaPos(abrir, cual = "hojaPos") {
   if (abrir && window.matchMedia("(min-width: 1000px)").matches) {
     const r = $(btn).getBoundingClientRect(), col = $("posJugadas").getBoundingClientRect();
     h.style.top = Math.round(r.bottom + 8) + "px";
-    h.style.left = Math.round(col.right - 336) + "px";
+    /* al borde izquierdo de la tarjeta del panel (la planilla va 1 px adentro, v1.19) */
+    h.style.left = Math.round(col.left - 1) + "px";
   } else { h.style.top = ""; h.style.left = ""; }
+  /* [PC] colgado no hay "Listo" (v1.19): el foco va a lo primero que se
+     elige (la pastilla marcada, o la primera fila prendida) */
+  if (abrir && h.style.top) {
+    pastillasDe(h, () => {});
+    /* abierto con el mouse, el foco va al menú (sin anillo), como Ajustes */
+    if (ENTRADA === "mouse") return h.focus();
+    const f = h.querySelector(".ajSeg [aria-checked=true]") || [...h.querySelectorAll(".posHojaBtn")].find(b => !b.disabled);
+    if (f) return f.focus();
+  }
   (abrir ? $(listo) : $(btn)).focus();
 }
 const hojaPosAbierta = () => !!HOJA_POS;
 /* [PC] el menú colgado no sigue a la columna si cambia la ventana: se
    cierra (revisor, v1.6.1). La hoja del celu no tiene `top` y no se toca. */
 window.addEventListener("resize", () => { if (HOJA_POS && $(HOJA_POS).style.top) verHojaPos(false); });
-$("btnPosAjustes").onclick = seguro("posición: la hoja", () => verHojaPos(true));
+/* [PC] el mismo botón cierra su menú, y el otro lo cambia (v1.19: en la
+   compu los dos quedan por encima del fondo) */
+const alternarHojaPos = cual => { const era = HOJA_POS; if (era) verHojaPos(false); if (era !== cual) verHojaPos(true, cual); };
+$("btnPosAjustes").onclick = seguro("posición: la hoja", () => alternarHojaPos("hojaPos"));
 $("cerrarPos").onclick = seguro("posición: cerrar la hoja", () => verHojaPos(false));
-$("btnPosNueva").onclick = seguro("posición: nueva partida", () => verHojaPos(true, "hojaNueva"));
+$("btnPosNueva").onclick = seguro("posición: nueva partida", () => alternarHojaPos("hojaNueva"));
 $("cerrarNueva").onclick = seguro("posición: cerrar nueva partida", () => verHojaPos(false));
 /* DESDE LA INICIAL (v1.6): con el mismo color, y sin el link de la que
    estaba (recargar abre la inicial, como desde la barra) */
@@ -447,7 +472,7 @@ $("armPaleta").innerHTML = PALETA.map(t =>
   `<button type="button" data-pz="${t}" aria-pressed="false" aria-label="${NOMBRE_PZ[t[1]]} ${t[0] === "w" ? "blanco" : "negro"}">` +
   `<svg viewBox="0 0 45 45" aria-hidden="true"><use href="#cb-${t}"/></svg></button>`).join("") +
   `<button type="button" data-pz="goma" class="armGoma" aria-pressed="false" aria-label="Borrar">` +
-  `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 20h12M5 16l9-9 5 5-6 6H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`;
+  `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 20h12M5 16l9-9 5 5-6 6H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="txtCompu">Borrar</span></button>`;
 
 function abrirArmar() {
   const fen = POS && !POS.error ? fenPos() : FEN_INICIAL;

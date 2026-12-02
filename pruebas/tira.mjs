@@ -538,7 +538,8 @@ export const vacioALosCostados = pg => pg.evaluate(() => {
      derecha a menos de 32 px del de la siguiente, alineada a la izquierda
      (se lee como una frase). Solo a 1000 o más, donde hay columnas.
    - `cabFila`: el encabezado de una tabla hecha de filas que mide lo mismo
-     que una fila (no se distingue). */
+     que una fila (no se distingue).
+   - `partido`: un botón con el texto en más de un renglón. */
 export const disposicion = pg => pg.evaluate(() => {
   const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" &&
     e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0;
@@ -600,7 +601,12 @@ export const disposicion = pg => pg.evaluate(() => {
       const huecos = cs.slice(1).map((r, i) => r.left - cs[i].right);
       /* huecos enormes son puntas de un renglón (uno a cada lado), no un paso */
       if (huecos.some(h => h < -1 || h > 120)) continue;
-      const malo = Math.max(...huecos) - Math.min(...huecos) > 8 || (!repartido && huecos.some(h => Math.abs(h - gap) > 8));
+      /* un solo hueco grande con los demás (uno o más) iguales al gap es un
+         corte de grupo a propósito (el principal empujado a la punta), no
+         un paso desparejo */
+      const iguales = huecos.filter(h => Math.abs(h - gap) <= 2).length;
+      const corte = huecos.length >= 2 && iguales >= 1 && iguales === huecos.length - 1;
+      const malo = !corte && (Math.max(...huecos) - Math.min(...huecos) > 8 || (!repartido && huecos.some(h => Math.abs(h - gap) > 8)));
       if (malo) paso.push(`${nom(p)}: huecos ${huecos.map(Math.round).join(", ")} con gap ${Math.round(gap)}`);
     }
   }
@@ -638,8 +644,25 @@ export const disposicion = pg => pg.evaluate(() => {
       }
     }
   }
+  /* 6: un botón con el texto partido en dos renglones (revisor de UX, 2-dic:
+     en la C de Posiciones, a 1000, "Nueva / partida"; causa F). Todo botón
+     a la vista con texto: si las cajas de su texto caen en más de un
+     renglón, OJO. Atrapa cualquier botón, en cualquier pantalla y ancho. */
+  const partido = [];
+  for (const b of document.querySelectorAll("button")) {
+    if (!vis(b) || b.closest("svg")) continue;
+    /* solo el botón de UN texto: uno con título y subtítulo (la tarjeta del
+       Mes) va en dos renglones a propósito */
+    const rs = [], ts = [], w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) if (n.textContent.trim()) ts.push(n);
+    if (ts.length !== 1) continue;
+    { const g = document.createRange(); g.selectNodeContents(ts[0]); rs.push(...g.getClientRects()); }
+    const tops = rs.filter(r => r.width > 1).map(r => r.top).sort((a, c) => a - c)
+      .filter((t, i, l) => i === 0 || t - l[i - 1] > 4);
+    if (tops.length > 1 && b.textContent.trim().includes(" ")) partido.push(`${nom(b)} «${b.textContent.trim().slice(0, 20)}»`);
+  }
   const uno = l => [...new Set(l)];
-  return { renglones: uno(renglones), huerfano: uno(huerfano), paso: uno(paso), pegado: uno(pegado), cabFila: uno(cabFila) };
+  return { renglones: uno(renglones), huerfano: uno(huerfano), paso: uno(paso), pegado: uno(pegado), cabFila: uno(cabFila), partido: uno(partido) };
 });
 
 export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, salida,

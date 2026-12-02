@@ -1038,6 +1038,9 @@
   #posJugadas .n, #posJugadas.vacia { color: var(--tenue); }
   #posJugadas .n { margin-right: var(--e-1); }
   #posJugadas .j { margin-right: var(--e-2); }
+  #posJugadas .vacio { display: none; }
+  /* lo que solo dice la compu (v1.19: el texto de los botones de Posiciones) */
+  .txtCompu { display: none; }
   .posAcciones { margin: var(--e-3) 0 0; gap: var(--e-3); }
   /* secundario con ícono y texto, 44 a la vista y 48 de toque (§1.7) */
   #posDeshacer, #posAnalizar { min-height: 44px; display: inline-flex; align-items: center; gap: var(--e-2);

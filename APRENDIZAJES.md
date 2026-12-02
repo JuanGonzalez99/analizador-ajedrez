@@ -88,6 +88,34 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       encimados al mismo `Motor`. Atrapa todo cruce de respuestas, venga de
       Parar, del plazo vencido, de la cola del Mes, de retomar o de la nube.
 
+- [ ] **`pantallas()` fotografía cada variante en todos sus estados**
+      (revisor de UX, v1.19; causa A: las variantes de Posiciones se
+      dibujaron solo con la partida a mitad, sin menú abierto, vacía,
+      arrancando con negras ni terminada, y hubo que pedirlos después).
+      Que reciba `estados: [{ clave, antes, despues }]` y saque cada
+      variante en cada estado y tamaño, con sus medidas. Atrapa toda tanda
+      de cualquier pantalla.
+- [ ] **Lo actual de toda lista con scroll lleva su marca, y `mirar` lo
+      mide** (revisor de UX, v1.19; causa A: la última jugada de la planilla
+      quedaba cortada a 1000×800 y `fueraDeVista` no la veía porque no
+      tenía `.sel` ni `aria-current`). Que lo actual de toda lista
+      (`#posJugadas` y las que vengan) lleve `aria-current` y que `npm test`
+      avise de toda lista con scroll que pinte "lo último" sin esa marca.
+
+- [ ] **Los menús, probados como se usan** (revisor de UX, v1.19, segunda
+      vuelta; causas A, B y E). En `mirar`, en todo botón con
+      `aria-expanded`: con su menú abierto, `elementFromPoint` en su centro
+      y en el de sus hermanos tiene que dar ellos (OJO "el velo tapa al que
+      lo abrió"); su fondo y borde con `true` y `false` no pueden ser
+      iguales (OJO "abierto sin marca"); los enfocables del menú, en orden
+      de Tab, tienen que ir en el orden en que se ven (OJO "tab fuera de
+      orden", atrapa todo `order`, `*-reverse` o grilla reubicada); y si el
+      primer texto de lo que se abre es el nombre del botón, OJO "título
+      que repite el botón". Y en cada pantalla y lo que se abre desde ella,
+      los grupos de botones con el mismo conjunto de textos (blancas |
+      negras, 1–8) con clases o altos distintos: OJO "misma elección, dos
+      formas". Atrapa todo menú, desplegable o elección repetida que venga.
+
 - [ ] **`pantallas()` y `mirar` cuentan la sobrecarga** (revisión del
       criterio, 29-nov; causa D en la compu, cinco veces en tres días con
       una regla escrita cada vez): en cada variante y cada pantalla de
@@ -124,6 +152,21 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.19, Posiciones de escritorio (revisor de UX, primera vuelta; causas A
+y F).** Las variantes se dibujaron en un solo estado (a mitad, menú
+cerrado), y en la C los botones de la barra pasaban a dos renglones a 1000
+sin que `disposicion` lo dijera. Se aplicó: `disposicion` suma `partido`
+(todo botón con texto en más de un renglón, en toda pantalla y ancho); y
+la planilla se miró en todos los estados y en 1000, 1366×650, 1366 y 1920
+antes de la segunda vuelta. A pendientes: los estados en `pantallas()` y la
+marca de lo actual en toda lista con scroll. Y `disposicion` dejó de marcar
+como paso desparejo el corte de grupo a propósito (el principal empujado a
+la punta, como Jugar), que saltaba en Armar. En la segunda vuelta, el
+revisor encontró lo que solo se ve usando el menú (el Tab en otro orden que
+el que se ve, el fondo que tapaba al otro botón, el abierto sin marca, el
+título que repetía el botón) y la misma elección con dos formas: corregido,
+y las medidas a pendientes.
 
 **2-dic, prevenciones pendientes de la v1.9 y la v1.15 (causas A, D y G).**
 Una sola medida nueva en `tira.mjs`, `disposicion`, que barre todo envase

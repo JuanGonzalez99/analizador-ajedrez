@@ -652,20 +652,87 @@
     #zonaPosicion:not(.oculto) { display: grid; grid-template-columns: var(--ladoTab) 336px;
                     column-gap: 32px; align-items: start; align-content: start; }
     #zonaPosicion svg.tab { max-width: var(--ladoTab); }
-    /* con `body.enVista` adelante: la regla del celu que lo pone en 0 tiene
-       esa especificidad y le ganaba (revisor, v1.6.1). Los redondos, al ras
-       de arriba de la casilla a8 */
-    body.enVista #zonaPosicion .cabvista { grid-column: 2; grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366); }
+    /* [PC] EL PANEL DE ESCRITORIO (v1.19; la A del revisor entre tres:
+       B dejaba nivel y color siempre a la vista, C achicaba el tablero y
+       ponía filas de jugadores). La columna pasa a ser una tarjeta de la
+       altura de las casillas —arriba al ras de a8, abajo al ras de h1—
+       dibujada por el ::before de la grilla, sin envase nuevo (el celu no
+       cambia): cabecera con el título, cómo va y dos botones con texto
+       (Nueva partida, "Nivel 4 · blancas"); la tira, una planilla de tres
+       columnas que toma el alto que sobra; el final; y Deshacer y Analizar
+       al pie. La grilla mide lo que el tablero, así el 1fr es de verdad. */
+    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto; row-gap: 0; }
+    #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
+                            margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
+                            border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+    #zonaPosicion.oculto::before { display: none; }
+    #posTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
+    #zonaPosicion > .cabvista, #posError, #posJugadas, #posFin, .posAcciones { grid-column: 2; margin: 0 1px !important; min-width: 0; }
+    body.enVista #zonaPosicion .cabvista { grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+      display: flex; flex-direction: column; align-items: stretch; gap: var(--e-3);
+      padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); }
+    #posError { grid-row: 2; padding: var(--e-3) var(--e-4); }
+    #posEstado { display: none; }
+    #zonaPosicion .txtCompu { display: inline; }
     #posJuego { display: contents; }
-    #posTablero { grid-column: 1; grid-row: 1 / span 6; margin-top: 0; }
-    #posJugadas, .posAcciones, #posFin, #posError { grid-column: 2; }
+    .posRedondos { display: flex; gap: var(--e-2); }
+    #btnPosAjustes, #btnPosNueva { width: auto; height: 32px; min-height: 0; border-radius: 16px; padding: 0 12px 0 8px;
+                   display: inline-flex; gap: 6px; align-items: center; font-size: var(--t-secundario);
+                   white-space: nowrap; transform: none; }
+    #btnPosAjustes::before, #btnPosNueva::before { inset: -2px 0; }
+    #btnPosAjustes svg, #btnPosNueva svg { width: 18px; height: 18px; }
+    /* la planilla: número, blancas, negras; la última, marcada con el
+       acento al 14 % (la marca de lo elegido de la app), con aire a los dos
+       lados; no se toca, así que no lleva hover */
+    #posJugadas { grid-row: 3; align-self: stretch; contain: size; height: auto; overflow-x: hidden; overflow-y: auto;
+                  display: grid; grid-template-columns: 44px 1fr 1fr; align-content: start;
+                  white-space: normal; line-height: 28px; padding: var(--e-1) var(--e-4) var(--e-1) 0;
+                  -webkit-mask-image: none; mask-image: none; scrollbar-width: thin; }
+    #posJugadas.corta { -webkit-mask-image: none; mask-image: none; }
+    #posJugadas .n { margin: 0; padding-left: var(--e-4); }
+    #posJugadas .j { margin: 0; padding-left: var(--e-2); font-weight: 600; border-radius: 6px; }
+    #posJugadas .vacio { display: block; }
+    #posJugadas .j:last-child { background: color-mix(in srgb, var(--acento) 14%, transparent); }
+    #posJugadas.vacia { display: block; padding: var(--e-3) var(--e-4); line-height: 20px; }
+    #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
+    .posAcciones { grid-row: 5; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+                   padding: var(--e-3) var(--e-4); border-top: 1px solid var(--linea); gap: var(--e-2); }
+    #posDeshacer, #posAnalizar, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
+    #posDeshacer svg, #posAnalizar svg { width: 18px; height: 18px; }
+    #posDeshacer::before, #posAnalizar::before, #posOtraVez::before { display: none; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
-    /* el menú: del ancho de la columna, sin velo (el fondo sigue tomando el
-       clic que lo cierra), con la sombra de lo que flota (§1.6) */
+    /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo,
+       sin tirador ni "Listo" (se cierra eligiendo, con Esc o clic afuera).
+       Nueva partida: filas de 32 con hover de fila entera, en el orden del
+       celu (Tab va en el orden en que se ven). Nivel y color: dos filas de
+       pastillas (las de Ajustes: `pastillasDe`), con el select escondido. */
     #hojaPos, #hojaNueva { right: auto; bottom: auto; width: 336px; max-width: none; margin: 0;
                            border: 1px solid var(--linea); border-radius: var(--r-tarjeta);
-                           padding-bottom: var(--e-4); }
-    #hojaPos .ajTirador, #hojaNueva .ajTirador { display: none; }
+                           padding: var(--e-3) var(--e-2) var(--e-2); display: flex; flex-direction: column;
+                           transition: none; animation: none; }
+    #hojaPos .ajTirador, #hojaNueva .ajTirador, #cerrarPos, #cerrarNueva { display: none; }
+    #hojaPos:focus, #hojaNueva:focus { outline: none; }
+    /* sin título: el botón del que cuelga ya lo es (revisor, v1.19) */
+    #hojaPos .ajCab, #hojaNueva .ajCab { display: none; }
+    #hojaPos, #hojaNueva { padding-top: var(--e-2); }
+    /* los dos botones quedan por encima del fondo que cierra: tocar el
+       mismo cierra, tocar el otro cambia de menú; abierto lleva el fondo
+       del hover (abierto no es elegido ni foco, §1.7) */
+    body.enPosicion .posRedondos { position: relative; z-index: 41; }
+    #btnPosAjustes[aria-expanded="true"], #btnPosNueva[aria-expanded="true"] { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
+    #hojaPos .ajCab, #hojaNueva .ajCab { padding: 0 var(--e-2) var(--e-2); margin: 0; }
+    #hojaPos .ajCab h2, #hojaNueva .ajCab h2 { font-size: var(--t-secundario); color: var(--tenue); font-weight: 600; }
+    #hojaNueva .posHojaBtn { min-height: 0; height: 32px; margin: 0; text-align: left; padding: 0 var(--e-2);
+                             background: transparent; border-radius: 6px; font-weight: 400; }
+    #hojaNueva .posHojaBtn::before { display: none; }
+    #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); }
+    #hojaNueva .posHojaBtn:disabled { color: var(--tenue); opacity: .5; }
+    #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
+                       padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
+    #hojaPos .ajFila > span { font-size: var(--t-secundario); color: var(--tenue); }
+    #hojaPos .ajFila select { display: none; }
+    #hojaPos .ajSeg { display: flex; gap: 4px; }
+    #hojaPos .ajSeg button { min-width: 32px; }
     body.enPosicion #fondoAjustes { background: transparent; }
   }
   /* [PC] AJUSTES COMO MENÚ COLGADO DE LA TUERCA (v1.9; `colgarAjustes`, en
@@ -726,9 +793,8 @@
      el tablero toma el alto (100vh − 120) hasta lo que deja el ancho del
      body (1110 como mucho, con 14 de cada lado, menos 336 + 32). Antes de
      1000 el body mide 700 como mucho y al costado no entra (con el corte en
-     768 se salía de la pantalla hasta 999; revisor de UX). Al pasar de Posiciones a Armar el tablero cambia
-     de tamaño y de lugar: **se acepta**, es otra pantalla y al costado no
-     entraba en el mismo lugar. De 700 a 999, apilado como en el celu, con el
+     768 se salía de la pantalla hasta 999; revisor de UX). Desde 1000, desde la v1.19, el tablero queda del
+     mismo tamaño y en el mismo lugar que en Posiciones (abajo). De 700 a 999, apilado como en el celu, con el
      tablero a 100vh − 400 para que entre sin scroll. */
   @media (min-width: 700px) {
     #zonaArmar { --ladoTab: clamp(360px, calc(100vh - 400px), 640px); max-width: var(--ladoTab); margin: 0 auto; }
@@ -736,14 +802,55 @@
     body.enArmar { padding-top: 8px; }
     body.enArmar .pie { max-width: clamp(360px, calc(100vh - 400px), 640px); margin-left: auto; margin-right: auto; }
   }
+  /* [PC] ARMAR CON EL TABLERO DE POSICIONES (v1.19): el mismo lado y el
+     mismo lugar que en Posiciones (Juan: que al pasar de una a otra el
+     tablero no cambie; se había aceptado en la v1.4), y el mismo panel de
+     la altura de las casillas: el camino arriba, la paleta grande (6 por
+     fila, que llena el ancho, y la goma con su texto), "Mueven", y Vaciar,
+     Inicial y Jugar al pie. El hueco del medio es el cuerpo del panel: no se
+     rellena con nada que no se pidió (revisor de UX). */
   @media (min-width: 1000px) {
-    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 120px, min(100vw, 1110px) - 400px), 640px);
-                 max-width: calc(var(--ladoTab) + 32px + 336px); }
-    #zonaArmar .armGrid { display: grid; grid-template-columns: var(--ladoTab) 336px; gap: 32px; align-items: start; }
-    #zonaArmar .armLado { padding-top: calc(var(--e-2) + var(--ladoTab) * 15 / 366); }
-    #zonaArmar #armPaleta { margin-top: 0; }
-    #zonaArmar .armMueven, #zonaArmar .armAcciones { margin-top: var(--e-6); }
-    body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 120px, min(100vw, 1110px) - 400px), 640px) + 368px); }
+    body.enArmar { max-width: none; padding-right: 24px; padding-bottom: 8px; }
+    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px);
+                 max-width: calc(var(--ladoTab) + 368px); }
+    #zonaArmar:not(.oculto) { display: grid; grid-template-columns: var(--ladoTab) 336px; column-gap: 32px;
+                 grid-template-rows: auto 1fr; height: var(--ladoTab); }
+    #zonaArmar::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
+                         margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
+                         border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+    #zonaArmar .armGrid { display: contents; }
+    #armTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
+    #zonaArmar svg.tab { max-width: var(--ladoTab); }
+    body.enVista #zonaArmar > .cabvista { grid-column: 2; grid-row: 1; margin: calc(var(--ladoTab) * 15 / 366 + 1px) 1px 0 !important;
+      padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); min-width: 0; }
+    #zonaArmar > .cabvista h2 { display: none; }
+    #zonaArmar .armLado { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: var(--e-6);
+                          margin: 0 1px calc(var(--ladoTab) * 15 / 366 + 1px); padding: var(--e-4); min-height: 0; }
+    #zonaArmar #armPaleta { margin-top: 0; grid-template-columns: repeat(6, 44px); gap: 7px; justify-content: start; }
+    #zonaArmar #armPaleta button:nth-child(-n+6), #zonaArmar #armPaleta button:nth-child(n+7):nth-child(-n+12) { grid-row: auto; }
+    #zonaArmar #armPaleta .armGoma { grid-row: 3; grid-column: 1 / span 3; aspect-ratio: auto; height: 36px;
+                                     display: inline-flex; gap: 6px; justify-content: flex-start; padding: 0 12px 0 8px; }
+    #zonaArmar #armPaleta .armGoma svg { width: 18px; height: 18px; }
+    #zonaArmar #armPaleta .armGoma .txtCompu { display: inline; font-size: var(--t-secundario); }
+    #zonaArmar .armMueven, #zonaArmar .armAcciones { margin: 0; }
+    #zonaArmar .armAcciones { margin-top: auto; }
+    #zonaArmar .armAcciones button { min-height: 0; height: 36px; }
+    /* "Mueven" con las pastillas del menú de nivel y color: la misma
+       elección (blancas o negras), la misma forma (revisor, v1.19) */
+    #zonaArmar .armSeg { border: 0; border-radius: 0; overflow: visible; gap: 4px; }
+    #zonaArmar .armSeg button { min-height: 32px; height: 32px; padding: 0 8px; border-radius: 16px;
+                                border: 1px solid var(--linea); background: transparent; color: var(--tenue);
+                                font-size: var(--t-secundario); font-weight: 400; }
+    #zonaArmar .armSeg button:hover { background: var(--elevada); color: var(--texto); }
+    #zonaArmar .armSeg button[aria-pressed="true"] { border-color: transparent; color: var(--texto); font-weight: 600;
+                                                     background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+    #zonaArmar .armSeg button::before, #zonaArmar .armAcciones .chico::before { display: none; }
+    body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
+  }
+  /* con el riel, Armar descuenta lo mismo que Posiciones (v1.19) */
+  @media (pointer: fine) and (min-width: 1000px) {
+    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px); }
+    body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px) + 368px); }
   }
 
   /* [PC] LA BARRA DE LOS MÓDULOS ES UN RIEL (v1.3.1, revisor de UX). Abajo,
@@ -783,8 +890,8 @@
      no aparece y desaparece. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conRiel #navMod { display: flex; }
-    body.conRiel:not(.enPartida) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
-    body.conRiel.enPartida { padding-left: 104px; }
+    body.conRiel:not(.enPartida):not(.enArmar) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    body.conRiel:is(.enPartida, .enArmar) { padding-left: 104px; }
     #zonaRevision { --riel: 104px; }
     #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
@@ -792,9 +899,6 @@
     /* y su <h2>, que vacío seguía sumando el `gap` de 10 de la cabecera: el
        título quedaba 10 a la derecha de las casillas (revisor de UX) */
     body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar)) { display: none; }
-    /* en Armar, el título al ras de las casillas, no de la caja del SVG (que
-       lleva 15 de 366 de margen para las coordenadas) */
-    body.conRiel #zonaArmar .cabTit { margin-left: calc(var(--ladoTab) * 15 / 366); }
     body.conRiel #zonaMes > .cabvista { display: none; }
     #zonaRevision > .parriba > .cabvista .cabTit { margin-left: var(--izqCurva, 30px); }
     .camino { display: inline; color: var(--tenue); font-weight: 400; }
@@ -806,9 +910,6 @@
     /* en el Mes va en el rótulo chico, no en la fila del selector: ahí
        empujaba la cadencia a otro renglón (el mes sigue siendo el título,
        Juan, v0.109) */
-    /* Armar descuenta el riel: a 1000 la grilla (tablero + 368) se salía 72
-       de costado; arriba de ~1300 queda igual que antes */
-    #zonaArmar { --ladoTab: clamp(360px, min(100vh - 120px, min(100vw - 90px, 1110px) - 400px), 640px); }
   }
   /* [PC] la versión de Posiciones, bajo la columna y alineada a su borde
      (revisor, v1.3; flotaba en x 99, fuera de la columna) */
