@@ -21,12 +21,12 @@
      la misma hoja de ajustes que la de la Partida (una sola hoja). -->
 <div class="cabInicio soloInicio">
   <h1 class="deEntrada">Analizador de partidas</h1>
-  <p id="yaUsuario" class="oculto"><span id="yaUsuarioNombre"></span><span class="sep" aria-hidden="true">&middot;</span><button type="button" id="cambiarUsuario" aria-expanded="false">cambiar</button></p>
+  <p id="yaUsuario" class="oculto"><span id="yaUsuarioNombre"></span><span class="sep" aria-hidden="true">&middot;</span><button type="button" id="cambiarUsuario" class="enlace" aria-expanded="false">cambiar</button></p>
   <p class="n deEntrada">Analiza con Stockfish dentro de tu navegador. Solo sale de tu teléfono el pedido de las partidas.</p>
   <div class="fila deEntrada campo">
     <input id="usuario" placeholder="usuario de chess.com" spellcheck="false" autocapitalize="off">
     <button id="buscar">Buscar</button>
-    <button id="verPegar" aria-expanded="false" aria-controls="zonaPegar">o pegar un PGN</button>
+    <button id="verPegar" class="enlace" aria-expanded="false" aria-controls="zonaPegar">o pegar un PGN</button>
   </div>
   <button id="btnAjustesInicio" class="tuerca" aria-label="Ajustes" aria-expanded="false"
           aria-controls="hojaAjustes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="mTuercaI"><rect width="24" height="24" fill="#000"/><circle cx="12" cy="12" r="6.4" fill="#fff"/><g fill="#fff"><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(60 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(120 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(180 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(240 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(300 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#000"/></mask><rect width="24" height="24" fill="currentColor" mask="url(#mTuercaI)"/></svg></button>
@@ -72,7 +72,7 @@
   </div>
   <!-- SE ENTRA TOCANDO LA FILA (v0.120): "Analizar la partida" se fue. El
        botón del mes dice cuántas faltan y no está si no falta ninguna. -->
-  <div class="fila botonMes"><button id="analizarMes" class="oculto">Analizar el mes</button></div>
+  <div class="fila botonMes"><button id="analizarMes" class="btnPrincipal oculto">Analizar el mes</button></div>
   <div class="fila solo-dev" style="margin-top:8px">
     <button id="medir" class="chico">Copiar medición de Genial</button>
     <button id="banco" class="chico">Comparar configuraciones</button>
@@ -317,7 +317,7 @@
     <div class="resAncho" id="resAncho" role="tabpanel" aria-labelledby="tabResumen"><div class="tw"><table id="resumenAncho" data-traspuesta="resumen"></table></div></div>
   </aside>
   </div>
-  <div class="curva" id="curva" role="img"
+  <div class="curva" id="curva" role="img" data-teclado="← →"
        aria-label="Curva de quién va ganando a lo largo de la partida"></div>
   <div class="principal pabajo">
   <div class="metricas">
@@ -391,7 +391,7 @@
     <!-- el final, con peso, debajo de la fila: no la tapa ni la corre -->
     <div id="posFin" class="oculto" aria-live="polite">
       <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div></div>
-      <button id="posOtraVez">Otra vez</button>
+      <button id="posOtraVez" class="btnPrincipal">Otra vez</button>
     </div>
   </div>
 </div>
@@ -411,7 +411,7 @@
       <div id="armPaleta" role="group" aria-label="Piezas"></div>
       <div class="fila armMueven"><span id="armMuevenRot">Mueven</span>
         <span class="armSeg" role="group" aria-labelledby="armMuevenRot"><button type="button" id="armBlancas" aria-pressed="true">blancas</button><button type="button" id="armNegras" aria-pressed="false">negras</button></span></div>
-      <div class="fila armAcciones"><button type="button" class="chico" id="armVaciar">Vaciar</button><button type="button" class="chico" id="armInicial">Inicial</button><button type="button" id="armJugar">Jugar</button></div>
+      <div class="fila armAcciones"><button type="button" class="chico" id="armVaciar">Vaciar</button><button type="button" class="chico" id="armInicial">Inicial</button><button type="button" id="armJugar" class="btnPrincipal">Jugar</button></div>
     </div>
   </div>
 </div>

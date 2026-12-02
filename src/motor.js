@@ -37,8 +37,11 @@ function pintarExplicacion(id, partes, tocable = true) {
     const k = p.marca ? p.txt.indexOf(p.marca) : -1;
     if (!ref || k < 0) return `<span class="fr">${p.txt}</span>`;
     const enc = RESALTA && RESALTA.i === i ? " on" : "";
+    /* se llega con Tab y se prende con Enter o Espacio, como todo lo que se
+       toca (v1.20, DISENO.md §1.10) */
     return `<span class="fr">${p.txt.slice(0, k)}<span class="senala${enc}"${ref} ` +
-           `data-i="${i}">${p.marca}</span>${p.txt.slice(k + p.marca.length)}</span>`;
+           `data-i="${i}" role="button" tabindex="0" aria-pressed="${enc ? "true" : "false"}">${p.marca}</span>` +
+           `${p.txt.slice(k + p.marca.length)}</span>`;
   }).join(" ");
   el.querySelectorAll("span.senala").forEach(sp => {
     sp.onclick = seguro("señalar", () => {
@@ -49,6 +52,14 @@ function pintarExplicacion(id, partes, tocable = true) {
                   uci: sp.dataset.uci || null };
       pintarRevision();
     });
+    /* repintar rehace la frase: el foco vuelve a la misma marca, o el
+       teclado quedaría suelto en la página */
+    sp.onkeydown = ev => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault(); sp.click();
+      const otra = el.querySelector(`.senala[data-i="${sp.dataset.i}"]`);
+      if (otra) otra.focus();
+    };
   });
   return partes.length > 0;
 }

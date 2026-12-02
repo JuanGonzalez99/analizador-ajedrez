@@ -3028,13 +3028,32 @@ test("arrastrar la pieza no es un camino nuevo para mover", () => {
 test("las reglas de hover no existen para el dedo", () => {
   /* En una pantalla táctil el estado de hover queda PEGADO después de tocar:
      la última jugada tocada se vería iluminada como si estuviera elegida. */
-  const i = html.indexOf("@media (hover: hover)");
-  assert.ok(i > 0, "las reglas viven adentro de @media (hover: hover)");
-  const bloque = html.slice(i, html.indexOf("\n  }", i));
-  assert.ok(bloque.includes(":hover"), "y ahí adentro está el hover");
+  /* TODAS, no la primera (v1.20): siete reglas sueltas —el riel, el "‹",
+     los menús de la compu, el camino— vivían fuera, porque la prueba miraba
+     solo el primer bloque. Se recorre el CSS entero con la pila de llaves y
+     cada regla con `:hover` tiene que tener arriba un @media que diga
+     `hover: hover` o `pointer: fine`. Atrapa toda regla nueva, en cualquier
+     archivo de estilos. */
+  const css = html.slice(html.indexOf("<style"), html.lastIndexOf("</style>"))
+    .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " "));
+  const pila = [], sueltas = [], conHover = [];
+  let buf = "";
+  for (const ch of css) {
+    if (ch === "{") {
+      const sel = buf.trim(); pila.push(sel); buf = "";
+      if (/:hover/.test(sel) && !sel.startsWith("@")) {
+        const medias = pila.slice(0, -1).filter(p => p.startsWith("@media"));
+        if (!medias.some(m => /hover:\s*hover|pointer:\s*fine/.test(m))) sueltas.push(sel.slice(0, 70));
+        else conHover.push(sel);
+      }
+    } else if (ch === "}") { pila.pop(); buf = ""; }
+    else if (ch === ";") buf = "";
+    else buf += ch;
+  }
+  assert.deepEqual(sueltas, [], "toda regla :hover vive adentro de @media (hover: hover)");
   /* EL MOUSE SUBRAYA, NO RELLENA: rellenando más suave que la elegida, las dos
      se veían iguales en la captura y quedaban dos "estás acá". */
-  assert.ok(bloque.includes("box-shadow: inset 0 -2px 0"),
+  assert.ok(/\.jugadas \.jg:hover \{\s*box-shadow: inset 0 -2px 0/.test(html) && conHover.some(s => s.includes(".jugadas .jg:hover")),
     "la jugada bajo el mouse se subraya, no se rellena");
   assert.ok(!/\.jugadas > div:hover \{ background/.test(html),
     "y el renglón no se tiñe: ese tono ya significa 'acá'");

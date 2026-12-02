@@ -52,7 +52,7 @@ const curvaYTiempos = pg => pg.evaluate(() => {
 /* contraste efectivo (color por opacidad sobre el fondo) de cada clase de
    jugada: lo que no se toca no puede quedar más claro que lo que sí */
 const contrastes = pg => pg.evaluate(() => {
-  const rgb = s => (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+  const rgb = s => window.__aRgb(s);   // el lector compartido de `abrirApp`
   const lum = c => { const v = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const fondo = rgb(getComputedStyle(document.body).backgroundColor);
   const efectivo = el => {

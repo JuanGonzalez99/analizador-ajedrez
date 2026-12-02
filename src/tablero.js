@@ -702,14 +702,25 @@ function pintarAlternativas() {
      partida" a la otra, y dos cosas distintas con el mismo nombre confunden */
   const marca = u => u === base.uci ? (base.probada ? "probada" : "la jugada")
     : (u === base.real ? "la jugada" : "");
+  /* si el foco estaba en una fila, vuelve a la misma después de repintar:
+     la lista se rehace sola cuando llega el análisis, y el teclado quedaba
+     suelto en la página */
+  const conFoco = [...lista.children].indexOf(document.activeElement);
   lista.innerHTML = filas.map((x, i) =>
-    `<div class="alt${i === 0 ? " primera" : ""}${marca(x.uci) ? " jugada" : ""}">` +
+    /* la fila entera se toca, que es lo que promete su hover (§1.12; revisor,
+       v1.20: se iluminaba entera y solo la jugada respondía) */
+    `<div class="alt${i === 0 ? " primera" : ""}${marca(x.uci) ? " jugada" : ""}" role="button" tabindex="0">` +
     `<span class="an">${i + 1}</span>` +
-    `<span><span class="as" data-uci="${x.uci}" role="button" tabindex="0">${sanDeUci(fen, x.uci)}</span>` +
+    `<span><span class="as" data-uci="${x.uci}">${sanDeUci(fen, x.uci)}</span>` +
     (marca(x.uci) ? `<span class="aj">${marca(x.uci)}</span>` : "") + `</span>` +
     `<span class="ae">${textoEval({ cp: x.cp, mate: x.mate }, turno)}</span></div>`).join("");
-  lista.querySelectorAll("[data-uci]").forEach(sp => {
-    sp.onclick = seguro("probar alternativa", () => jugarAlternativa(sp.dataset.uci));
+  lista.querySelectorAll(".alt[role=button]").forEach((fila, i) => {
+    const uci = fila.querySelector("[data-uci]").dataset.uci;
+    fila.onclick = seguro("probar alternativa", () => jugarAlternativa(uci));
+    fila.onkeydown = ev => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); fila.click(); }
+    };
+    if (i === conFoco) fila.focus();
   });
 }
 /* Tocar una alternativa la PRUEBA EN LUGAR de la jugada: abre la variante desde

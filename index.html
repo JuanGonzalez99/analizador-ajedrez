@@ -80,10 +80,17 @@
   button { font: inherit; padding: 9px 15px; border: 1px solid transparent; background: var(--elevada);
            color: inherit; border-radius: var(--r-control); cursor: pointer; }
   button:disabled { opacity: .4; cursor: default; }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  /* en TODO lo enfocable, no solo en los controles nativos (v1.20, revisor:
+     lo que señala la frase, las tres mejores, el cuadrito y los títulos del
+     Mes salían con el anillo fino del navegador) */
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+  summary:focus-visible, [role=button]:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible {
     outline: 2px solid var(--acento); outline-offset: 2px; }
-  /* El principal de la pantalla: uno solo (§1.7). En la entrada es analizar. */
-  #analizarMes { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
+  /* El principal de la pantalla: uno solo (§1.7). En la entrada es analizar.
+     Es una clase y no tres `#id` desde la v1.20: con el fondo puesto por id,
+     el hover de los botones (§1.10) no le podía ganar y el principal era lo
+     único que no respondía al mouse. */
+  .btnPrincipal { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
   /* el chico, 36 a la vista (§1.7; medía 33). Los 3 px los pagan los márgenes
      de 10 → 8 de la vista de la jugada (v0.104) */
   button.chico, select.chico { padding: 5px 10px; font-size: 14px; }
@@ -190,7 +197,7 @@
   #navMod button[aria-current] { color: var(--texto); }
   #navMod button[aria-current] i { color: var(--acento);
                                    background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
-  #navMod button:not([aria-current]):hover i { background: var(--elevada); }
+  @media (hover: hover) { #navMod button:not([aria-current]):hover i { background: var(--elevada); } }
   /* lo último de la página (la versión al pie) no queda debajo de la barra:
      64 más 8. Con la barra escondida al fondo sobran 12 más que antes, y no
      los 64 enteros (revisor) */
@@ -397,8 +404,8 @@
      pantalla (x 4), que es donde `mirar` estaciona el puntero. El :not(:disabled)
      es para pesar más que `button:not(:disabled):hover`, que hasta la v0.123
      le ganaba y en la compu sí ponía el bloque gris (revisor). */
-  .volver:not(:disabled):hover, .volver:active, .volver:focus { background: none; }
-  .volver:hover { color: var(--acento); }
+  .volver:active, .volver:focus { background: none; }
+  @media (hover: hover) { .volver:not(:disabled):hover { background: none; color: var(--acento); } }
   .volver::before { content: ""; position: absolute; inset: -13px -10px -13px -4px; }
   .volver svg { width: 22px; height: 22px; flex: none; }
   /* La puerta al Mes desde el inicio: es tarjeta porque se toca */
@@ -449,7 +456,8 @@
   #verPegar { margin: 4px 100% 0 0; flex: none; white-space: nowrap; background: none; border: 0;
               padding: 0; min-height: 0; color: var(--acento); font-size: var(--t-secundario);
               line-height: 20px; position: relative; border-radius: 0; }
-  #verPegar:not(:disabled):hover, #verPegar:active { background: none; }
+  #verPegar:active { background: none; }
+  @media (hover: hover) { #verPegar:not(:disabled):hover { background: none; } }
   #verPegar::before { content: ""; position: absolute; inset: -12px -10px -16px; }
   /* [PC] desde 1000 (950 hasta la v0.128.2), donde el inicio tiene dos columnas, la fila del campo
      tiene tope de 300: termina en el mismo borde que la columna del mes, y el
@@ -1065,8 +1073,7 @@
   .posFinTxt { flex: 1; min-width: 0; }
   #posFinTit { font-size: var(--t-titulo); font-weight: 700; line-height: 1.2; }
   #posFinSub { font-size: var(--t-secundario); color: var(--tenue); margin-top: 2px; }
-  #posOtraVez { background: var(--acento); color: var(--sobre-acento); font-weight: 600;
-                min-height: 44px; flex: none; position: relative; }
+  #posOtraVez { min-height: 44px; flex: none; position: relative; }
   #posOtraVez::before { content: ""; position: absolute; inset: -2px 0; }
   /* en la hoja de Nueva partida, las tres a lo ancho (v1.6) */
   #hojaPos .ajCab, #hojaNueva .ajCab { margin-bottom: var(--e-2); }
@@ -1116,7 +1123,7 @@
   /* los chicos, 48 de toque (§1.7) */
   .armAcciones .chico { position: relative; }
   .armAcciones .chico::before { content: ""; position: absolute; inset: -6px 0; }
-  #armJugar { margin-left: auto; background: var(--acento); color: var(--sobre-acento); font-weight: 600;
+  #armJugar { margin-left: auto;
               min-height: 44px; padding: 0 var(--e-6); position: relative; }
   #armJugar::before { content: ""; position: absolute; inset: -2px 0; }
   /* lo que frena, en texto y no en tenue: se lee sin gritar (revisor) */
@@ -1414,7 +1421,8 @@
     .alt { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px;
            align-items: baseline; padding: 3px 4px; border-radius: var(--r-chico); }
     .alt .an { color: var(--tenue); font-size: var(--t-leyenda); }
-    .alt .as { font-weight: 600; cursor: pointer; }
+    .alt[role=button] { cursor: pointer; }
+    .alt .as { font-weight: 600; }
     .alt .ae { font-variant-numeric: tabular-nums; color: var(--tenue); font-size: var(--t-leyenda); }
     /* la primera ES la mejor jugada, la misma que ya pinta el cuadrito "Mejor":
        se marca con el verde de siempre y no con uno nuevo */
@@ -1588,6 +1596,8 @@
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes:disabled { opacity: .35; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses { width: auto; field-sizing: content; border: 0; background-color: transparent;
                           font-size: var(--t-titulo); padding: 0 28px 0 8px; height: 36px; min-height: 36px; }
+    @media (hover: hover) { body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses:hover {
+      background-color: var(--elevada); } }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidasMarcador { grid-column: 1 / -1; margin: var(--e-1) 0 0; white-space: nowrap; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaAnalizar .botonMes { margin: 0; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #analizarMes { width: auto; height: 36px; padding: 0 var(--e-4); }
@@ -1693,6 +1703,30 @@
        de cuatro: C era la banda con aire y radio, y D el subrayado, que en el
        sistema quiere decir "lo elegido". El "?" no cambia: tiene su toque. */
     .seccion > summary:hover::after { color: var(--texto); }
+    /* LO QUE FALTABA (v1.20, DISENO.md §1.10 "Estados"; lo encontró
+       `sinEstados` de tira.mjs, que desde ahí lo mide en toda pantalla).
+       El principal: su relleno se mezcla con el color de su texto, como el
+       de todo botón (en el acento el texto es oscuro, así que oscurece) */
+    .btnPrincipal:not(:disabled):hover { background: color-mix(in srgb, var(--sobre-acento) 12%, var(--acento)); }
+    /* los enlaces de texto ("cambiar", "o pegar un PGN"): se subrayan,
+       como los eslabones del camino */
+    .enlace:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
+    .quemide > summary:hover { color: var(--texto); }
+    /* lo que señala la frase: la raya de puntos se vuelve llena */
+    .senala:hover { border-bottom-style: solid; }
+    /* las piezas de la paleta, sobre la casilla clara: oscurece, que es el
+       color de lo que llevan adentro. La elegida no cambia (§1.10) */
+    #zonaArmar #armPaleta button:not([aria-pressed="true"]):not(.armGoma):hover {
+      background: color-mix(in srgb, var(--fondo) 12%, var(--casilla-clara)); }
+    #zonaArmar #armPaleta .armGoma:hover { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
+    /* "Ocultar" prendido: el 8 % sobre su propio relleno (revisor, v1.20) */
+    #btnAlts[aria-pressed="true"]:not(:disabled):hover {
+      background: color-mix(in srgb, var(--texto) 8%, color-mix(in srgb, var(--acento) 22%, var(--superficie))); }
+  }
+  /* LA TUERCA ABIERTA lleva el fondo del hover mientras su menú está abierto,
+     como los dos botones de Posiciones (§1.10; revisor, v1.20: no tenía marca) */
+  @media (min-width: 1000px) {
+    :is(#btnAjustes, #btnAjustesInicio)[aria-expanded="true"] { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
   }
   .resAncho { display: none; }
   .pie { font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-6) 0 0; }
@@ -1848,7 +1882,7 @@
     #hojaNueva .posHojaBtn { min-height: 0; height: 32px; margin: 0; text-align: left; padding: 0 var(--e-2);
                              background: transparent; border-radius: 6px; font-weight: 400; }
     #hojaNueva .posHojaBtn::before { display: none; }
-    #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); }
+    @media (hover: hover) { #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); } }
     #hojaNueva .posHojaBtn:disabled { color: var(--tenue); opacity: .5; }
     #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
                        padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
@@ -1898,7 +1932,7 @@
     .ajSeg button { min-height: 32px; padding: 0 8px; border-radius: 16px;
                     border: 1px solid var(--linea); background: transparent;
                     color: var(--tenue); font-size: var(--t-secundario); font-weight: 400; }
-    .ajSeg button:hover { background: var(--elevada); color: var(--texto); }
+    @media (hover: hover) { .ajSeg button:hover { background: var(--elevada); color: var(--texto); } }
     .ajSeg button[aria-checked="true"] { border-color: transparent; color: var(--texto); font-weight: 600;
                                          background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
   }
@@ -1964,7 +1998,7 @@
     #zonaArmar .armSeg button { min-height: 32px; height: 32px; padding: 0 8px; border-radius: 16px;
                                 border: 1px solid var(--linea); background: transparent; color: var(--tenue);
                                 font-size: var(--t-secundario); font-weight: 400; }
-    #zonaArmar .armSeg button:hover { background: var(--elevada); color: var(--texto); }
+    @media (hover: hover) { #zonaArmar .armSeg button:hover { background: var(--elevada); color: var(--texto); } }
     #zonaArmar .armSeg button[aria-pressed="true"] { border-color: transparent; color: var(--texto); font-weight: 600;
                                                      background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
     #zonaArmar .armSeg button::before, #zonaArmar .armAcciones .chico::before { display: none; }
@@ -2028,7 +2062,7 @@
     .camino .eslabon { background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit;
       font-weight: 400; color: inherit; cursor: pointer; border-radius: 2px;
       text-transform: inherit; letter-spacing: inherit; }
-    .camino .eslabon:hover { color: var(--texto); background: none; text-decoration: underline; text-underline-offset: 3px; }
+    @media (hover: hover) { .camino .eslabon:hover { color: var(--texto); background: none; text-decoration: underline; text-underline-offset: 3px; } }
     .camino .sepCam { margin: 0 6px; opacity: .7; }
     /* en el Mes va en el rótulo chico, no en la fila del selector: ahí
        empujaba la cadencia a otro renglón (el mes sigue siendo el título,
@@ -2060,6 +2094,10 @@
       border-radius: 0 0 var(--r-tarjeta) var(--r-tarjeta); }
     #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > div { background: none; border: 0; border-radius: 0; }
     #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > div + div { border-left: 1px solid var(--linea); }
+    /* sin borde, el hover del cuadrito que se toca (el borde, en el celu) es
+       un tinte, como el de las tres mejores (§1.10) */
+    @media (hover: hover) { #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > .tocable:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent); } }
     /* el mismo alto en toda la partida: en la inicial, las cuatro con raya */
     #zonaRevision > .pabajo > .metricas.enInicio > div:not(.leyInicio) { display: block; }
     #zonaRevision > .pabajo > .metricas.enInicio > .leyInicio { display: none; }
@@ -2144,7 +2182,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.19 · 2-12";
+  window.VERSION = "v1.20 · 2-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2391,12 +2429,12 @@
      la misma hoja de ajustes que la de la Partida (una sola hoja). -->
 <div class="cabInicio soloInicio">
   <h1 class="deEntrada">Analizador de partidas</h1>
-  <p id="yaUsuario" class="oculto"><span id="yaUsuarioNombre"></span><span class="sep" aria-hidden="true">&middot;</span><button type="button" id="cambiarUsuario" aria-expanded="false">cambiar</button></p>
+  <p id="yaUsuario" class="oculto"><span id="yaUsuarioNombre"></span><span class="sep" aria-hidden="true">&middot;</span><button type="button" id="cambiarUsuario" class="enlace" aria-expanded="false">cambiar</button></p>
   <p class="n deEntrada">Analiza con Stockfish dentro de tu navegador. Solo sale de tu teléfono el pedido de las partidas.</p>
   <div class="fila deEntrada campo">
     <input id="usuario" placeholder="usuario de chess.com" spellcheck="false" autocapitalize="off">
     <button id="buscar">Buscar</button>
-    <button id="verPegar" aria-expanded="false" aria-controls="zonaPegar">o pegar un PGN</button>
+    <button id="verPegar" class="enlace" aria-expanded="false" aria-controls="zonaPegar">o pegar un PGN</button>
   </div>
   <button id="btnAjustesInicio" class="tuerca" aria-label="Ajustes" aria-expanded="false"
           aria-controls="hojaAjustes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="mTuercaI"><rect width="24" height="24" fill="#000"/><circle cx="12" cy="12" r="6.4" fill="#fff"/><g fill="#fff"><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(60 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(120 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(180 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(240 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(300 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#000"/></mask><rect width="24" height="24" fill="currentColor" mask="url(#mTuercaI)"/></svg></button>
@@ -2442,7 +2480,7 @@
   </div>
   <!-- SE ENTRA TOCANDO LA FILA (v0.120): "Analizar la partida" se fue. El
        botón del mes dice cuántas faltan y no está si no falta ninguna. -->
-  <div class="fila botonMes"><button id="analizarMes" class="oculto">Analizar el mes</button></div>
+  <div class="fila botonMes"><button id="analizarMes" class="btnPrincipal oculto">Analizar el mes</button></div>
   <div class="fila solo-dev" style="margin-top:8px">
     <button id="medir" class="chico">Copiar medición de Genial</button>
     <button id="banco" class="chico">Comparar configuraciones</button>
@@ -2687,7 +2725,7 @@
     <div class="resAncho" id="resAncho" role="tabpanel" aria-labelledby="tabResumen"><div class="tw"><table id="resumenAncho" data-traspuesta="resumen"></table></div></div>
   </aside>
   </div>
-  <div class="curva" id="curva" role="img"
+  <div class="curva" id="curva" role="img" data-teclado="← →"
        aria-label="Curva de quién va ganando a lo largo de la partida"></div>
   <div class="principal pabajo">
   <div class="metricas">
@@ -2761,7 +2799,7 @@
     <!-- el final, con peso, debajo de la fila: no la tapa ni la corre -->
     <div id="posFin" class="oculto" aria-live="polite">
       <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div></div>
-      <button id="posOtraVez">Otra vez</button>
+      <button id="posOtraVez" class="btnPrincipal">Otra vez</button>
     </div>
   </div>
 </div>
@@ -2781,7 +2819,7 @@
       <div id="armPaleta" role="group" aria-label="Piezas"></div>
       <div class="fila armMueven"><span id="armMuevenRot">Mueven</span>
         <span class="armSeg" role="group" aria-labelledby="armMuevenRot"><button type="button" id="armBlancas" aria-pressed="true">blancas</button><button type="button" id="armNegras" aria-pressed="false">negras</button></span></div>
-      <div class="fila armAcciones"><button type="button" class="chico" id="armVaciar">Vaciar</button><button type="button" class="chico" id="armInicial">Inicial</button><button type="button" id="armJugar">Jugar</button></div>
+      <div class="fila armAcciones"><button type="button" class="chico" id="armVaciar">Vaciar</button><button type="button" class="chico" id="armInicial">Inicial</button><button type="button" id="armJugar" class="btnPrincipal">Jugar</button></div>
     </div>
   </div>
 </div>
@@ -5818,8 +5856,11 @@ function pintarExplicacion(id, partes, tocable = true) {
     const k = p.marca ? p.txt.indexOf(p.marca) : -1;
     if (!ref || k < 0) return `<span class="fr">${p.txt}</span>`;
     const enc = RESALTA && RESALTA.i === i ? " on" : "";
+    /* se llega con Tab y se prende con Enter o Espacio, como todo lo que se
+       toca (v1.20, DISENO.md §1.10) */
     return `<span class="fr">${p.txt.slice(0, k)}<span class="senala${enc}"${ref} ` +
-           `data-i="${i}">${p.marca}</span>${p.txt.slice(k + p.marca.length)}</span>`;
+           `data-i="${i}" role="button" tabindex="0" aria-pressed="${enc ? "true" : "false"}">${p.marca}</span>` +
+           `${p.txt.slice(k + p.marca.length)}</span>`;
   }).join(" ");
   el.querySelectorAll("span.senala").forEach(sp => {
     sp.onclick = seguro("señalar", () => {
@@ -5830,6 +5871,14 @@ function pintarExplicacion(id, partes, tocable = true) {
                   uci: sp.dataset.uci || null };
       pintarRevision();
     });
+    /* repintar rehace la frase: el foco vuelve a la misma marca, o el
+       teclado quedaría suelto en la página */
+    sp.onkeydown = ev => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault(); sp.click();
+      const otra = el.querySelector(`.senala[data-i="${sp.dataset.i}"]`);
+      if (otra) otra.focus();
+    };
   });
   return partes.length > 0;
 }
@@ -7306,14 +7355,25 @@ function pintarAlternativas() {
      partida" a la otra, y dos cosas distintas con el mismo nombre confunden */
   const marca = u => u === base.uci ? (base.probada ? "probada" : "la jugada")
     : (u === base.real ? "la jugada" : "");
+  /* si el foco estaba en una fila, vuelve a la misma después de repintar:
+     la lista se rehace sola cuando llega el análisis, y el teclado quedaba
+     suelto en la página */
+  const conFoco = [...lista.children].indexOf(document.activeElement);
   lista.innerHTML = filas.map((x, i) =>
-    `<div class="alt${i === 0 ? " primera" : ""}${marca(x.uci) ? " jugada" : ""}">` +
+    /* la fila entera se toca, que es lo que promete su hover (§1.12; revisor,
+       v1.20: se iluminaba entera y solo la jugada respondía) */
+    `<div class="alt${i === 0 ? " primera" : ""}${marca(x.uci) ? " jugada" : ""}" role="button" tabindex="0">` +
     `<span class="an">${i + 1}</span>` +
-    `<span><span class="as" data-uci="${x.uci}" role="button" tabindex="0">${sanDeUci(fen, x.uci)}</span>` +
+    `<span><span class="as" data-uci="${x.uci}">${sanDeUci(fen, x.uci)}</span>` +
     (marca(x.uci) ? `<span class="aj">${marca(x.uci)}</span>` : "") + `</span>` +
     `<span class="ae">${textoEval({ cp: x.cp, mate: x.mate }, turno)}</span></div>`).join("");
-  lista.querySelectorAll("[data-uci]").forEach(sp => {
-    sp.onclick = seguro("probar alternativa", () => jugarAlternativa(sp.dataset.uci));
+  lista.querySelectorAll(".alt[role=button]").forEach((fila, i) => {
+    const uci = fila.querySelector("[data-uci]").dataset.uci;
+    fila.onclick = seguro("probar alternativa", () => jugarAlternativa(uci));
+    fila.onkeydown = ev => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); fila.click(); }
+    };
+    if (i === conFoco) fila.focus();
   });
 }
 /* Tocar una alternativa la PRUEBA EN LUGAR de la jugada: abre la variante desde

@@ -102,6 +102,18 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null } = {
      entrada y dibuja contorno queda anotado, y `anillosConMouse()` lo lee.
      Lo usan `mirar` y cualquier maqueta que levante la app con esto. Los
      campos de texto no cuentan: ahí el anillo es lo correcto. */
+  /* UN SOLO LECTOR DE COLORES PARA TODAS LAS MEDIDAS (revisor de UX, v1.20;
+     causa F: un `color-mix` devuelve `color(srgb 0.8 0.79 0.74)` y cada
+     medida de contraste tenía su propio parser que lo leía como 0-255, así
+     que el contraste de la paleta dio 1). `window.__aRgb(s)` da [r, g, b] en
+     0-255 de `rgb()`, `rgba()` o `color(srgb …)`; lo usan `mirar` y
+     `amedias`, y lo tiene cualquier maqueta que levante la app con esto. */
+  await pg.addInitScript(() => {
+    window.__aRgb = s => {
+      const n = (String(s).match(/-?[\d.]+(e-?\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+      return /^color\(srgb/.test(s) ? n.map(v => v * 255) : n;
+    };
+  });
   await pg.addInitScript(() => {
     let ultimo = "";
     addEventListener("keydown", () => { ultimo = "tecla"; }, true);
@@ -156,6 +168,116 @@ export const apagadosATeclado = pg => pg.evaluate(() => [...document.querySelect
   let op = 1; for (let e = b; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity;
   return op < 1 && getComputedStyle(b).pointerEvents === "none";
 }).map(b => "#" + (b.id || b.className || b.tagName)));
+
+/* TODO LO QUE SE CLICKEA RESPONDE AL MOUSE Y AL TECLADO (DISENO.md §1.10,
+   "Estados"; v1.20). Hasta acá el hover se escribía componente por
+   componente y nadie medía cuál quedaba sin: una regla con `#id` que pone
+   el fondo le gana a `button:hover`, y así el principal, la paleta de Armar
+   o el "cambiar" no respondían. Contra la causa, no contra un botón: en la
+   pantalla que esté a la vista (y lo que tenga abierto), todo lo clickeable
+   —botones, campos, filas, `[role=button]`, lo que tenga `cursor: pointer`—
+   que esté arriba de todo en su centro se pasa con el mouse y se enfoca
+   como con Tab, y se compara su estilo (y el de sus hijos y `::before`/
+   `::after`) contra el de reposo. Devuelve:
+   - `sinHover`: no cambia nada al pasar el mouse.
+   - `sinFoco`: se enfoca y no se dibuja nada.
+   - `focoAjeno`: se dibuja algo, pero no el contorno de §1.7 (el anillo
+     fino del navegador, en lo que no es un control nativo).
+   - `sinTeclado`: se clickea y no se llega con Tab, ni vive adentro de
+     algo enfocable que lo maneje con flechas (la planilla), ni declara su
+     camino de teclado con `data-teclado` (la curva: ← →).
+   No cuentan lo elegido (tocarlo no hace nada: `aria-current`, `-checked`,
+   `-selected`, y el `aria-pressed` de una elección entre hermanos), lo
+   apagado ni el tablero, que tiene sus propias marcas. Un menú abierto sí
+   cuenta para el foco y el teclado (tocarlo lo cierra), pero no para el
+   hover: abierto ya lleva el fondo del hover. */
+export const sinEstados = (pg, espera = 60) => (async () => {
+  /* enfocar a mano con el mouse como última entrada lo anotaría como anillo
+     dibujado con el mouse (`abrirApp`): esa lista se guarda y se repone */
+  const anillos = await pg.evaluate(() => (window.__anillos || []).slice());
+  await pg.mouse.move(2, 2);
+  await pg.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+  const cs = await pg.evaluate(() => {
+    const SEL = "button, a[href], select, summary, input, [role=button], [role=tab], [role=radio], [role=option], [role=menuitem], [tabindex]:not([tabindex='-1'])";
+    const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+      return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth &&
+        c.visibility !== "hidden" && !e.disabled && e.getAttribute("aria-disabled") !== "true"; };
+    const todos = new Set(document.querySelectorAll(SEL));
+    for (const e of document.querySelectorAll("body *"))
+      if (getComputedStyle(e).cursor === "pointer" && !(e.parentElement && getComputedStyle(e.parentElement).cursor === "pointer")) todos.add(e);
+    /* un menú abierto no cuenta como elegido: tocarlo lo cierra (revisor,
+       v1.20), y abierto lleva el fondo del hover */
+    const elegido = e => e.matches("[aria-current]:not([aria-current=false]), [aria-checked=true], [aria-selected=true]") ||
+      e.getAttribute("aria-pressed") === "true" && [...e.parentElement.children].filter(h => h.hasAttribute("aria-pressed")).length > 1;
+    const out = [];
+    let k = 0;
+    for (const e of todos) {
+      if (!vis(e) || e.closest("svg") || elegido(e)) continue;
+      /* un contenedor enfocable que maneja a sus hijos con flechas (la
+         planilla) no se pasa entero: se pasan sus hijos */
+      if ([...todos].some(o => o !== e && e.contains(o) && vis(o))) continue;
+      const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const arriba = document.elementFromPoint(x, y);
+      if (!arriba || !(e === arriba || e.contains(arriba))) continue;
+      e.dataset.estado = ++k;
+      const texto = e.matches("input, select") ? (e.getAttribute("aria-label") || e.name || "") : (e.getAttribute("aria-label") || e.textContent || "");
+      const nombre = (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
+        (texto.trim() ? " «" + texto.trim().replace(/\s+/g, " ").slice(0, 14) + "»" : "");
+      const campo = e.matches("input:not([type=button]):not([type=checkbox]):not([type=radio]), textarea");
+      /* una elección con flechas (radio, pestañas): se llega al elegido con
+         Tab y a los demás con ← →, el "tabindex itinerante" */
+      const itinerante = e.matches("[role=radio], [role=tab], [role=option], [role=menuitem]") &&
+        [...e.parentElement.children].some(h => h.tabIndex >= 0);
+      const tecla = e.tabIndex >= 0 || itinerante ||
+        !!e.closest("[data-teclado]") || [...todos].some(o => o !== e && o.contains(e) && o.tabIndex >= 0);
+      out.push({ k, x, y, nombre, campo, tecla, abierto: e.getAttribute("aria-expanded") === "true" });
+    }
+    return out;
+  });
+  const foto = k => pg.evaluate(k => {
+    const e = document.querySelector(`[data-estado="${k}"]`);
+    const P = ["backgroundColor", "backgroundImage", "color", "borderTopColor", "borderBottomColor", "borderLeftColor",
+      "borderBottomStyle", "boxShadow", "textDecorationLine", "opacity", "outlineStyle", "outlineColor", "fill", "stroke", "filter"];
+    const s = [];
+    for (const x of [e, ...[...e.querySelectorAll("*")].slice(0, 40)]) {
+      const c = getComputedStyle(x); s.push(P.map(p => c[p]).join("|"));
+      for (const ps of ["::before", "::after"]) { const d = getComputedStyle(x, ps); if (d.content !== "none") s.push(P.map(p => d[p]).join("|")); }
+    }
+    return s.join("\n");
+  }, k);
+  /* EL FOCO ES EL DE §1.7, no cualquier cambio (revisor de UX, v1.20; causa
+     D: el anillo fino del navegador también "cambia algo"): contorno sólido
+     de 2 px en el acento, separado 2 (o -2, hacia adentro). */
+  const focoDeSistema = k => pg.evaluate(k => {
+    const e = document.querySelector(`[data-estado="${k}"]`), c = getComputedStyle(e);
+    const acento = getComputedStyle(document.documentElement).getPropertyValue("--acento").trim();
+    const a = window.__aRgb(c.outlineColor).map(Math.round).join(","), h = acento.match(/\w\w/g).map(x => parseInt(x, 16)).join(",");
+    return c.outlineStyle === "solid" && c.outlineWidth === "2px" && Math.abs(parseFloat(c.outlineOffset)) === 2 && a === h;
+  }, k);
+  const sinHover = [], sinFoco = [], sinTeclado = [], focoAjeno = [];
+  for (const c of cs) {
+    const reposo = await foto(c.k);
+    /* abierto, el botón ya lleva el fondo del hover (§1.10): pasar el mouse
+       no tiene por qué cambiarlo; que tenga marca lo mide otra cosa */
+    if (!c.campo && !c.abierto) {
+      await pg.mouse.move(c.x, c.y); await pg.waitForTimeout(espera);
+      if (await foto(c.k) === reposo) sinHover.push(c.nombre);
+      await pg.mouse.move(2, 2); await pg.waitForTimeout(espera);
+    }
+    if (!c.tecla) { sinTeclado.push(c.nombre); continue; }
+    const llego = await pg.evaluate(k => { const e = document.querySelector(`[data-estado="${k}"]`);
+      e.focus({ focusVisible: true }); return document.activeElement === e; }, c.k);
+    if (llego) {
+      await pg.waitForTimeout(espera);
+      if (await foto(c.k) === reposo) sinFoco.push(c.nombre);
+      else if (!c.campo && !await focoDeSistema(c.k)) focoAjeno.push(c.nombre);
+    }
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+  }
+  await pg.evaluate(a => { document.querySelectorAll("[data-estado]").forEach(e => delete e.dataset.estado);
+    window.__anillos = a; }, anillos);
+  return { medidos: cs.length, sinHover, sinFoco, sinTeclado, focoAjeno };
+})();
 
 /* TODO TEXTO QUE NO ENTRA EN SU CAJA, en cualquier elemento visible: con
    "…" o cortado por un `overflow` que no deja ver el resto (revisor de UX,

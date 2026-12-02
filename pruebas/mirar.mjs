@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte } from "./tira.mjs";
+import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, sinEstados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
@@ -41,6 +41,14 @@ import { revisarAMedias } from "./amedias.mjs";
    partida larga no llega nunca a ninguna de ellas —no termina ni en mate ni en
    tablas—, así que sin esto no había forma de mirarlas. Ahí vivió el bug del
    `mate 0`: la jugada que daba el mate salía "Omisión" y la barra decía "M0". */
+/* LOS OJO NUEVOS SE DICEN APARTE (revisor de UX, v1.20; causa F: un OJO de
+   Armar que nació en la v1.20 quedó entre los de siempre y nadie lo leyó).
+   Cada OJO se junta acá; al final se comparan con los de la corrida anterior
+   de la misma partida (`capturas/ojos-<partida>.txt`, sin los números, para
+   que un píxel de más no cuente como nuevo) y se imprimen los que no estaban. */
+const OJOS = [];
+{ const log = console.log;
+  console.log = (...a) => { const t = a.join(" "); if (t.startsWith("OJO")) OJOS.push(t); log(...a); }; }
 const FALSA = partidaFalsa({ cual: process.argv[2] || "de-prueba", puerto: 8099 });
 const { PGN, SUFIJO, jugadas, fens, forma, base, cabPgn } = FALSA;
 const { pg, salida: SALIDA, cerrar } = await abrirApp({ puerto: 8099, alto: 760, partida: FALSA });
@@ -1722,8 +1730,10 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   /* PIEZAS QUE NO SE LEEN SOBRE SU FONDO (revisor de UX, v1.4: la negra de
      Cburnett sobre --elevada da 1,6:1). El relleno de cada <use> negro
      contra el fondo del botón que la lleva, ≥ 3:1 */
+  /* el reposo, no el hover: el segundo toque deja el mouse encima */
+  await pg.mouse.move(2, 2); await pg.waitForTimeout(150);
   armar.contraste = await pg.evaluate(() => {
-    const lum = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(x => +x / 255)
+    const lum = c => { const m = window.__aRgb(c).map(x => +x / 255)
       .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
     let peor = 99;
     for (const b of document.querySelectorAll('#armPaleta [data-pz^="b"]')) {
@@ -2035,7 +2045,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
              tablero: tab ? Math.round(tab.getBoundingClientRect().width) : null,
              usa: Math.round(usa), dedo, icono, columna, listo, encab, relleno, partidas };
   }, [tab, zona]);
-  const MON = {};
+  const MON = {}, ESTADOS = {};
   /* `antes` corre después de cada cambio de tamaño: un menú abierto se
      cierra al cambiar la ventana (a propósito, v1.6.1), así que se abre de
      nuevo en cada monitor */
@@ -2203,6 +2213,10 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       MON[`${nombre} ${w}`].vacio = await vacioALosCostados(pg);
       juntarDisp(`${nombre} ${w}`, await disposicion(pg));
       await juntarElegidos(`${nombre} ${w}`);
+      /* hover, foco y teclado en todo lo clickeable (`sinEstados`, DISENO.md
+         §1.10): a 1366 alcanza, las reglas no dependen del ancho; después de
+         la foto, así no la cambia */
+      if (w === 1366) ESTADOS[nombre] = await sinEstados(pg);
       const tabs = await pg.evaluate(z => [...document.querySelectorAll(z)]
         .flatMap(e => [...e.querySelectorAll("[role=tab]")])
         .filter(t => t.offsetParent !== null).map(t => [t.id, t.getAttribute("aria-selected") === "true"]), zona);
@@ -2217,6 +2231,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
           const ahora = await visibles(zona);
           m.pierde = base.filter(b => !ahora.includes(b));
           MON[`${nombre}-${id} ${w}`] = m;
+          if (w === 1366) ESTADOS[`${nombre}-${id}`] = await sinEstados(pg);
         }
         /* y la vuelta: con la otra pestaña puesta se pasan jugadas (ida y
            vuelta, así la jugada queda la misma) y se vuelve; lo que se
@@ -2248,6 +2263,9 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
         m.cortado = await cortados(zona);
         m.fuera = await fueraDeVista(zona);
         MON[`${nombre}-${id} ${w}`] = m;
+        /* los estados prendidos también (revisor, v1.20; causa A: "Ocultar"
+           pintaba su fondo con un id y no respondía al mouse) */
+        if (w === 1366) ESTADOS[`${nombre}-${id}`] = await sinEstados(pg);
         await pg.click("#" + id); await pg.waitForTimeout(300);
       }
       if (extra) await extra(w);
@@ -2288,6 +2306,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     MON[`partida ${w}`].hojas.push(...await hojasAbajo());
     MON[`partida ${w}`].pisa.push(...await colgadoPisa());
     await fotoM(`ancho-${w}-ajustes`);
+    if (w === 1366) ESTADOS.ajustes = await sinEstados(pg);
     /* y desde la otra tuerca, la del inicio (el caso que se escapó) */
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
     await atras("Partida", "volverDeLaPartida"); await pg.waitForTimeout(400);
@@ -2358,6 +2377,14 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       cabFila: "tiene el encabezado del alto de una fila", partido: "tiene el texto partido en dos renglones" };
     for (const [c, donde] of Object.entries(DISP)) { const [k, x] = c.split("|");
       console.log(`OJO: ${x} — ${QUE[k]} (en ${donde.join(", ")})`); }
+  }
+  console.log("estados a 1366:", JSON.stringify(Object.fromEntries(Object.entries(ESTADOS).map(([k, v]) => [k, v.medidos]))),
+    "(clickeables pasados con el mouse y el foco, por pantalla)");
+  for (const [k, v] of Object.entries(ESTADOS)) {
+    if (v.sinHover.length) console.log(`OJO: en ${k} no responden al mouse (§1.10): ${v.sinHover.join(", ")}`);
+    if (v.sinFoco.length) console.log(`OJO: en ${k} no marcan el foco (§1.10): ${v.sinFoco.join(", ")}`);
+    if (v.sinTeclado.length) console.log(`OJO: en ${k} se clickean y no se llega con el teclado (§1.10): ${v.sinTeclado.join(", ")}`);
+    if (v.focoAjeno.length) console.log(`OJO: en ${k} el foco no es el de §1.7 (2 px de acento, separado 2): ${v.focoAjeno.join(", ")}`);
   }
   console.log("marcas de lo elegido:", JSON.stringify([...ELEGIDOS]), "(dos fondos como mucho)");
   if (ELEGIDOS.size > 2) console.log(`OJO: lo elegido se marca con ${ELEGIDOS.size} fondos distintos: ${[...ELEGIDOS.values()].join(", ")}`);
@@ -2496,5 +2523,14 @@ await cerrar();
   const { resumen, ojos } = await revisarAMedias();
   console.log("a medias:", JSON.stringify(resumen), "(difiere 0, contraste maxNoTocable ≤ minTocable, apagados [])");
   for (const o of ojos) console.log("OJO: " + o);
+}
+{
+  const sinNum = t => t.replace(/-?\d+([.,]\d+)?/g, "#");
+  const f = path.join(SALIDA, `ojos-${process.argv[2] || "de-prueba"}.txt`);
+  const antes = fs.existsSync(f) ? new Set(fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map(sinNum)) : null;
+  fs.writeFileSync(f, OJOS.join("\n") + "\n");
+  const nuevos = antes ? OJOS.filter(o => !antes.has(sinNum(o))) : [];
+  console.log(antes ? `OJO nuevos desde la corrida anterior: ${nuevos.length ? "\n  " + nuevos.join("\n  ") : "ninguno"}`
+                    : "OJO nuevos desde la corrida anterior: no hay corrida anterior guardada");
 }
 console.log("listo: capturas/");

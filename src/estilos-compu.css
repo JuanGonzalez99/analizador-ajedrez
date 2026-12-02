@@ -291,7 +291,8 @@
     .alt { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px;
            align-items: baseline; padding: 3px 4px; border-radius: var(--r-chico); }
     .alt .an { color: var(--tenue); font-size: var(--t-leyenda); }
-    .alt .as { font-weight: 600; cursor: pointer; }
+    .alt[role=button] { cursor: pointer; }
+    .alt .as { font-weight: 600; }
     .alt .ae { font-variant-numeric: tabular-nums; color: var(--tenue); font-size: var(--t-leyenda); }
     /* la primera ES la mejor jugada, la misma que ya pinta el cuadrito "Mejor":
        se marca con el verde de siempre y no con uno nuevo */
@@ -465,6 +466,8 @@
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes:disabled { opacity: .35; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses { width: auto; field-sizing: content; border: 0; background-color: transparent;
                           font-size: var(--t-titulo); padding: 0 28px 0 8px; height: 36px; min-height: 36px; }
+    @media (hover: hover) { body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses:hover {
+      background-color: var(--elevada); } }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidasMarcador { grid-column: 1 / -1; margin: var(--e-1) 0 0; white-space: nowrap; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaAnalizar .botonMes { margin: 0; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #analizarMes { width: auto; height: 36px; padding: 0 var(--e-4); }
@@ -570,6 +573,30 @@
        de cuatro: C era la banda con aire y radio, y D el subrayado, que en el
        sistema quiere decir "lo elegido". El "?" no cambia: tiene su toque. */
     .seccion > summary:hover::after { color: var(--texto); }
+    /* LO QUE FALTABA (v1.20, DISENO.md §1.10 "Estados"; lo encontró
+       `sinEstados` de tira.mjs, que desde ahí lo mide en toda pantalla).
+       El principal: su relleno se mezcla con el color de su texto, como el
+       de todo botón (en el acento el texto es oscuro, así que oscurece) */
+    .btnPrincipal:not(:disabled):hover { background: color-mix(in srgb, var(--sobre-acento) 12%, var(--acento)); }
+    /* los enlaces de texto ("cambiar", "o pegar un PGN"): se subrayan,
+       como los eslabones del camino */
+    .enlace:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
+    .quemide > summary:hover { color: var(--texto); }
+    /* lo que señala la frase: la raya de puntos se vuelve llena */
+    .senala:hover { border-bottom-style: solid; }
+    /* las piezas de la paleta, sobre la casilla clara: oscurece, que es el
+       color de lo que llevan adentro. La elegida no cambia (§1.10) */
+    #zonaArmar #armPaleta button:not([aria-pressed="true"]):not(.armGoma):hover {
+      background: color-mix(in srgb, var(--fondo) 12%, var(--casilla-clara)); }
+    #zonaArmar #armPaleta .armGoma:hover { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
+    /* "Ocultar" prendido: el 8 % sobre su propio relleno (revisor, v1.20) */
+    #btnAlts[aria-pressed="true"]:not(:disabled):hover {
+      background: color-mix(in srgb, var(--texto) 8%, color-mix(in srgb, var(--acento) 22%, var(--superficie))); }
+  }
+  /* LA TUERCA ABIERTA lleva el fondo del hover mientras su menú está abierto,
+     como los dos botones de Posiciones (§1.10; revisor, v1.20: no tenía marca) */
+  @media (min-width: 1000px) {
+    :is(#btnAjustes, #btnAjustesInicio)[aria-expanded="true"] { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
   }
   .resAncho { display: none; }
   .pie { font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-6) 0 0; }
@@ -725,7 +752,7 @@
     #hojaNueva .posHojaBtn { min-height: 0; height: 32px; margin: 0; text-align: left; padding: 0 var(--e-2);
                              background: transparent; border-radius: 6px; font-weight: 400; }
     #hojaNueva .posHojaBtn::before { display: none; }
-    #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); }
+    @media (hover: hover) { #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); } }
     #hojaNueva .posHojaBtn:disabled { color: var(--tenue); opacity: .5; }
     #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
                        padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
@@ -775,7 +802,7 @@
     .ajSeg button { min-height: 32px; padding: 0 8px; border-radius: 16px;
                     border: 1px solid var(--linea); background: transparent;
                     color: var(--tenue); font-size: var(--t-secundario); font-weight: 400; }
-    .ajSeg button:hover { background: var(--elevada); color: var(--texto); }
+    @media (hover: hover) { .ajSeg button:hover { background: var(--elevada); color: var(--texto); } }
     .ajSeg button[aria-checked="true"] { border-color: transparent; color: var(--texto); font-weight: 600;
                                          background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
   }
@@ -841,7 +868,7 @@
     #zonaArmar .armSeg button { min-height: 32px; height: 32px; padding: 0 8px; border-radius: 16px;
                                 border: 1px solid var(--linea); background: transparent; color: var(--tenue);
                                 font-size: var(--t-secundario); font-weight: 400; }
-    #zonaArmar .armSeg button:hover { background: var(--elevada); color: var(--texto); }
+    @media (hover: hover) { #zonaArmar .armSeg button:hover { background: var(--elevada); color: var(--texto); } }
     #zonaArmar .armSeg button[aria-pressed="true"] { border-color: transparent; color: var(--texto); font-weight: 600;
                                                      background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
     #zonaArmar .armSeg button::before, #zonaArmar .armAcciones .chico::before { display: none; }
@@ -905,7 +932,7 @@
     .camino .eslabon { background: none; border: 0; padding: 0; margin: 0; min-height: 0; font: inherit;
       font-weight: 400; color: inherit; cursor: pointer; border-radius: 2px;
       text-transform: inherit; letter-spacing: inherit; }
-    .camino .eslabon:hover { color: var(--texto); background: none; text-decoration: underline; text-underline-offset: 3px; }
+    @media (hover: hover) { .camino .eslabon:hover { color: var(--texto); background: none; text-decoration: underline; text-underline-offset: 3px; } }
     .camino .sepCam { margin: 0 6px; opacity: .7; }
     /* en el Mes va en el rótulo chico, no en la fila del selector: ahí
        empujaba la cadencia a otro renglón (el mes sigue siendo el título,
@@ -937,6 +964,10 @@
       border-radius: 0 0 var(--r-tarjeta) var(--r-tarjeta); }
     #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > div { background: none; border: 0; border-radius: 0; }
     #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > div + div { border-left: 1px solid var(--linea); }
+    /* sin borde, el hover del cuadrito que se toca (el borde, en el celu) es
+       un tinte, como el de las tres mejores (§1.10) */
+    @media (hover: hover) { #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > .tocable:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent); } }
     /* el mismo alto en toda la partida: en la inicial, las cuatro con raya */
     #zonaRevision > .pabajo > .metricas.enInicio > div:not(.leyInicio) { display: block; }
     #zonaRevision > .pabajo > .metricas.enInicio > .leyInicio { display: none; }

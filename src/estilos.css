@@ -74,10 +74,17 @@
   button { font: inherit; padding: 9px 15px; border: 1px solid transparent; background: var(--elevada);
            color: inherit; border-radius: var(--r-control); cursor: pointer; }
   button:disabled { opacity: .4; cursor: default; }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  /* en TODO lo enfocable, no solo en los controles nativos (v1.20, revisor:
+     lo que señala la frase, las tres mejores, el cuadrito y los títulos del
+     Mes salían con el anillo fino del navegador) */
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+  summary:focus-visible, [role=button]:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible {
     outline: 2px solid var(--acento); outline-offset: 2px; }
-  /* El principal de la pantalla: uno solo (§1.7). En la entrada es analizar. */
-  #analizarMes { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
+  /* El principal de la pantalla: uno solo (§1.7). En la entrada es analizar.
+     Es una clase y no tres `#id` desde la v1.20: con el fondo puesto por id,
+     el hover de los botones (§1.10) no le podía ganar y el principal era lo
+     único que no respondía al mouse. */
+  .btnPrincipal { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
   /* el chico, 36 a la vista (§1.7; medía 33). Los 3 px los pagan los márgenes
      de 10 → 8 de la vista de la jugada (v0.104) */
   button.chico, select.chico { padding: 5px 10px; font-size: 14px; }
@@ -184,7 +191,7 @@
   #navMod button[aria-current] { color: var(--texto); }
   #navMod button[aria-current] i { color: var(--acento);
                                    background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
-  #navMod button:not([aria-current]):hover i { background: var(--elevada); }
+  @media (hover: hover) { #navMod button:not([aria-current]):hover i { background: var(--elevada); } }
   /* lo último de la página (la versión al pie) no queda debajo de la barra:
      64 más 8. Con la barra escondida al fondo sobran 12 más que antes, y no
      los 64 enteros (revisor) */
@@ -391,8 +398,8 @@
      pantalla (x 4), que es donde `mirar` estaciona el puntero. El :not(:disabled)
      es para pesar más que `button:not(:disabled):hover`, que hasta la v0.123
      le ganaba y en la compu sí ponía el bloque gris (revisor). */
-  .volver:not(:disabled):hover, .volver:active, .volver:focus { background: none; }
-  .volver:hover { color: var(--acento); }
+  .volver:active, .volver:focus { background: none; }
+  @media (hover: hover) { .volver:not(:disabled):hover { background: none; color: var(--acento); } }
   .volver::before { content: ""; position: absolute; inset: -13px -10px -13px -4px; }
   .volver svg { width: 22px; height: 22px; flex: none; }
   /* La puerta al Mes desde el inicio: es tarjeta porque se toca */
@@ -443,7 +450,8 @@
   #verPegar { margin: 4px 100% 0 0; flex: none; white-space: nowrap; background: none; border: 0;
               padding: 0; min-height: 0; color: var(--acento); font-size: var(--t-secundario);
               line-height: 20px; position: relative; border-radius: 0; }
-  #verPegar:not(:disabled):hover, #verPegar:active { background: none; }
+  #verPegar:active { background: none; }
+  @media (hover: hover) { #verPegar:not(:disabled):hover { background: none; } }
   #verPegar::before { content: ""; position: absolute; inset: -12px -10px -16px; }
   /* [PC] desde 1000 (950 hasta la v0.128.2), donde el inicio tiene dos columnas, la fila del campo
      tiene tope de 300: termina en el mismo borde que la columna del mes, y el
@@ -1059,8 +1067,7 @@
   .posFinTxt { flex: 1; min-width: 0; }
   #posFinTit { font-size: var(--t-titulo); font-weight: 700; line-height: 1.2; }
   #posFinSub { font-size: var(--t-secundario); color: var(--tenue); margin-top: 2px; }
-  #posOtraVez { background: var(--acento); color: var(--sobre-acento); font-weight: 600;
-                min-height: 44px; flex: none; position: relative; }
+  #posOtraVez { min-height: 44px; flex: none; position: relative; }
   #posOtraVez::before { content: ""; position: absolute; inset: -2px 0; }
   /* en la hoja de Nueva partida, las tres a lo ancho (v1.6) */
   #hojaPos .ajCab, #hojaNueva .ajCab { margin-bottom: var(--e-2); }
@@ -1110,7 +1117,7 @@
   /* los chicos, 48 de toque (§1.7) */
   .armAcciones .chico { position: relative; }
   .armAcciones .chico::before { content: ""; position: absolute; inset: -6px 0; }
-  #armJugar { margin-left: auto; background: var(--acento); color: var(--sobre-acento); font-weight: 600;
+  #armJugar { margin-left: auto;
               min-height: 44px; padding: 0 var(--e-6); position: relative; }
   #armJugar::before { content: ""; position: absolute; inset: -2px 0; }
   /* lo que frena, en texto y no en tenue: se lee sin gritar (revisor) */

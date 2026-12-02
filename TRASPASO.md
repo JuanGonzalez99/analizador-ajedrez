@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.19**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.20**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5207,6 +5207,78 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.20, [PC] hover y foco en todo lo que se clickea** (último ítem de la
+etapa "La compu, hecha para la compu"; `DISENO.md` §1.10 dejaba los estados
+"para cuando se aplique"). Primero se midió y después se arregló: no es forma
+nueva sino aplicar un estado, así que no hubo variantes.
+- **La regla**, escrita en `DISENO.md` §1.10 "Estados": todo relleno se
+  mezcla con el color de su texto al pasar el mouse (8 %, el acento 12 %),
+  lo que no tiene relleno gana un fondo un paso más claro, los enlaces se
+  subrayan, las filas se iluminan enteras, **lo elegido no cambia** (tocarlo
+  no hace nada) y todo lo enfocable lleva el contorno de §1.7. Sin
+  transición, como el resto de la app.
+- **La medida**, `sinEstados` en `pruebas/tira.mjs`: en la pantalla a la
+  vista, todo lo clickeable que está arriba de todo (botones, campos,
+  `[role=button]`, lo que tiene `cursor: pointer`) se pasa con el mouse y se
+  enfoca como con Tab, y su estilo, el de sus hijos y sus `::before`/`::after`
+  se compara con el de reposo. `mirar` la corre a 1366 en cada pantalla de
+  monitor, cada pestaña y con Ajustes y Nueva partida abiertos (~120
+  clickeables, ~25 s), con OJO por lo que no responde al mouse, no marca el
+  foco o no se alcanza con el teclado. Guarda y repone la lista del anillo
+  con mouse de `abrirApp`, que si no se llenaba con sus propios focos.
+- **Lo que encontró**, de 115: el principal (`#armJugar`; `#analizarMes` y
+  `#posOtraVez` igual, sin estar a la vista en el recorrido), las doce piezas
+  y la goma de la paleta, el cuadrito de la mejor en la cabecera de la compu
+  (su hover era aclarar el borde, y ahí no tiene borde), "cambiar", el mes
+  como título del inicio (select sin borde), "Cómo se leen estos números" y
+  lo que señala la frase, que además no se alcanzaba con Tab. La causa de casi
+  todos: **una regla con `#id` que pone el fondo le gana a
+  `button:not(:disabled):hover`** (especificidad), así que el hover genérico
+  no llegaba. Por eso **el principal pasó a ser una clase**, `.btnPrincipal`
+  (no `.principal`: esa ya era de los tres bloques de la Partida, y el primer
+  intento les puso fondo verde; lo agarró la comparación byte a byte), con su
+  hover propio; los demás llevan el suyo con la especificidad del lugar.
+- **Lo que señala la frase** (`.senala`, `pintarExplicacion` en
+  `src/motor.js`): `role=button`, `tabindex=0` y `aria-pressed`, Enter o
+  Espacio lo prenden, y como repintar rehace la frase, el foco vuelve a la
+  misma marca. Al pasar el mouse la raya de puntos se vuelve llena.
+- **Primera vuelta del revisor, corregido**: el foco de §1.7 no llegaba a lo
+  que no es control nativo (salía el anillo fino del navegador en lo que
+  señala la frase, las tres mejores, el cuadrito y los `summary` del Mes): la
+  regla del contorno suma `summary`, `[role=button]` y `[tabindex]`.
+  "Ocultar" prendido no respondía al mouse (su fondo con id): el 8 % sobre su
+  relleno. **Las tres mejores**: la fila entera es el botón (`role`,
+  `tabindex` y el clic pasan de la jugada a la `.alt`, que es lo que promete
+  su hover), Enter y Espacio la prueban, y `pintarAlternativas` devuelve el
+  foco a la misma fila al repintar (la lista se rehace sola cuando llega el
+  análisis). La tuerca abierta (Partida e inicio) lleva el fondo del hover,
+  como los botones de Posiciones. Y la medida: `sinEstados` exige el
+  contorno de §1.7 (`focoAjeno`), mide los botones con su menú abierto (foco
+  y teclado; el hover no, abiertos ya lo llevan) y corre en cada prendido;
+  `window.__aRgb` en `abrirApp` lee `color(srgb …)` para todas las medidas
+  de contraste (el hover de la paleta había dejado el de Armar en 1); y
+  `mirar` dice al final los OJO nuevos desde la corrida anterior
+  (`capturas/ojos-<partida>.txt`).
+- **Lo que se acepta sin Tab propio**: las jugadas de la planilla (la
+  planilla es enfocable y se recorre con ↑ ↓), las opciones de Ajustes (← →,
+  el tabindex itinerante de `pastillasDe`) y la curva, que declara
+  `data-teclado="← →"`: tocarla es ir a una jugada, que las flechas ya hacen.
+- **Seis reglas `:hover` vivían fuera de `@media (hover: hover)`** (el riel,
+  el "‹", "o pegar un PGN", las filas de Nueva partida, las pastillas de
+  Ajustes y de Armar): en una pantalla táctil, o una tablet de más de 1000,
+  quedaban pegadas. La prueba "las reglas de hover no existen para el dedo" miraba
+  solo el primer bloque; ahora recorre todo el CSS con la pila de llaves y
+  exige un @media de `hover: hover` o `pointer: fine` arriba de cada una.
+Las capturas del celu, iguales al byte salvo la versión y el ruido conocido
+(`encadenadas`, `mes-varias`) y **`revision-inicio`, que se suma a ese
+ruido**: el suavizado de las flechas ‹ › de la tira tiene dos dibujos
+posibles. Salió distinta en las dos corridas de la v1.20 y se probó que no es
+el cambio: el código de la v1.19, corrido en un `mirar` cortado después de
+esa foto, da la misma imagen que la v1.20, byte a byte.
+El anillo de foco con mouse en `#btnPosNueva` y `#cerrarNueva` ya estaba en
+la v1.19 (corrida aparte): es el ítem de Relleno "El anillo de foco después
+de un Esc", no de esta versión.
 
 **v1.19, [PC] Posiciones y Armar, de escritorio** (Juan, 27-nov: *"se
 sigue sintiendo como una adaptación del celu… principalmente por los

@@ -291,12 +291,57 @@ El revisor lo marcó como lo que le falta para decidir cosas chicas solo:
 
 - **Colores del tablero:** última jugada, casilla elegida, jaque, flechas.
   `--marca` da 2,46 sobre la casilla oscura de A, así que hay que revisarla.
-- **Estados:** hover, apretado, fila elegida en tablas, opción elegida del
-  conmutador.
+- ~~**Estados:** hover, apretado, fila elegida en tablas, opción elegida del
+  conmutador.~~ Escritos abajo (v1.20), salvo el apretado.
 - **Aviso o error que no sea de categoría**, y el velo detrás de la hoja.
 - **Una tabla de componente → variable** para la vista de la jugada.
 
 Se escriben acá cuando se aplique la pantalla que los usa, no antes.
+
+#### Estados: hover y foco (v1.20)
+
+**Todo lo que se clickea responde al mouse y se alcanza con el teclado**, en
+toda pantalla y en lo que se abre. El hover vive solo adentro de
+`@media (hover: hover)`: en una pantalla táctil queda pegado después de
+tocar y se leería como lo elegido (`npm test` lo controla en todo el CSS).
+
+| qué | al pasar el mouse | por qué |
+|---|---|---|
+| botón con relleno (secundario, chico, ícono con fondo) | el relleno se mezcla un 8 % con el color de su texto: `--texto` sobre `--elevada` | es la "capa de estado" de siempre: el mismo gesto en todo relleno, sin un color nuevo |
+| el principal | lo mismo, 12 %: como su texto es oscuro, el acento oscurece | con 8 el acento casi no se mueve, porque es claro |
+| pieza de la paleta (sobre la casilla clara) | oscurece un 12 % hacia `--fondo` | el color de lo que lleva adentro; aclarar la crema no se ve |
+| pastilla, opción de menú, botón sin relleno | aparece un fondo un paso más claro que lo de atrás (`--elevada`; `--superficie` en la barra bajo el tablero, que está sobre el fondo) y el texto tenue pasa a `--texto` | lo que no tenía fondo lo gana; con borde, el borde queda |
+| enlace de texto ("cambiar", "o pegar un PGN", los eslabones del camino) | subrayado, separado 3 px | lo de la web; un bloque gris sobre texto se lee como campo |
+| lo que señala la frase | la raya de puntos se vuelve llena | ya tiene una raya; cambiarla alcanza |
+| fila de lista o tabla | la fila entera en `--elevada` | §1.12 |
+| jugada de la planilla o la tira | se subraya, no se rellena | el relleno es "estás acá" (v0.82) |
+| campo y select con borde | el borde se aclara al 45 % | el campo se distingue del botón por el borde (§1.7) |
+| select sin borde (el mes como título) | aparece `--elevada` detrás | no hay borde que aclarar |
+| cuadrito o tarjeta que se toca | con borde, el borde se aclara; sin borde (la cabecera de la compu), un tinte del 8 % | como las tres mejores |
+| título de sección que se abre | la flecha (o el texto, en "Cómo se leen") pasa a `--texto` | v0.155, a prueba |
+| **lo elegido** (la pestaña puesta, la opción marcada, el módulo actual, la opción prendida de una elección entre hermanos) | **no cambia** | tocarlo no hace nada; un interruptor solo (la mejor, "Ocultar" de las tres mejores) sí responde, porque se apaga: el 8 % sobre su propio relleno |
+| el botón con su menú abierto | se queda con el fondo del hover mientras está abierto | tocarlo lo cierra, así que no es "elegido"; es la convención de escritorio (la tuerca, Nueva partida, nivel y color) |
+| apagado | no cambia | §1.7 |
+
+- **Foco de teclado**: el contorno de §1.7 (2 px de `--acento`, separado
+  2 px, solo `:focus-visible`) en todo lo enfocable, sin excepción: también
+  en lo que no es un control nativo (`summary`, `[role=button]`, lo que
+  tiene `tabindex`), que si no sale con el anillo fino del navegador.
+- **El 8 % se mezcla sobre el relleno que tenga**, no sobre `--elevada`: un
+  fondo de componente se escribe con clase y no con `#id`, o el hover
+  genérico no le gana y hay que escribirle uno a mano (así salieron diez en
+  la v1.20).
+- **Lo que se ilumina entero se toca entero**: si el hover pinta la fila, la
+  fila es el botón (las tres mejores, v1.20).
+- **Lo que se clickea se alcanza con Tab**, o vive en algo enfocable que lo
+  maneja con flechas (la planilla, ↑ ↓; las elecciones de Ajustes, ← →), o
+  declara su camino con `data-teclado` (la curva: ← →, que es lo mismo que
+  tocarla). Lo que señala la frase se alcanza con Tab y se prende con Enter.
+- **Sin transición**: el hover es instantáneo, como el resto de la app hoy.
+  La duración corta de §1.8 (120) queda para cuando se anime algo.
+- **Se mide**: `sinEstados` de `pruebas/tira.mjs` pasa el mouse y el foco por
+  todo lo clickeable de cada pantalla de compu (y de lo que se abre) y
+  `mirar` dice con OJO lo que no cambia o no se alcanza.
 
 **Lo que decidió la pantalla de Revisión (v0.97):**
 

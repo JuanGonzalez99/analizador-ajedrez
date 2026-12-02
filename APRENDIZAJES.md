@@ -148,10 +148,45 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       resumen diga, por pantalla, los que llevan más de N corridas sin
       ítem en la hoja. Atrapa todo OJO que se volvió ruido de fondo.
 
+- [ ] **Lo que se enfoca se activa con Enter, y lo que se ilumina se toca**
+      (revisor de UX, v1.20; causas D y C: las tres mejores tenían Tab y
+      Enter no hacía nada, y se iluminaban enteras con una sola palabra que
+      respondía). Dos medidas más en `sinEstados` (`tira.mjs`): (a) a todo
+      `[role=button]` que no sea un control nativo, con el foco, Enter tiene
+      que cambiar algo de la página. **Apretarlo de verdad no sirve**: una
+      fila del inicio abre la partida y saca al arnés de la pantalla que
+      mide (se probó la noche de la v1.20). Camino posible: interceptar en
+      captura el `keydown` sintético y ver si alguien llama
+      `preventDefault`, o correr esa parte al final de cada pantalla y
+      volver con el camino de `mirar`. (b) Si al pasar el mouse cambia el
+      fondo de un ancestro más ancho que lo clickeable, clic en el centro de
+      ese ancestro: si no pasa nada, OJO "el hover promete más de lo que se
+      toca". Atrapan todo control armado con un span o un div y toda fila o
+      tarjeta con tinte de hover, en cualquier pantalla.
+
 Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`,
 paso 0).
 
 ## Registro
+
+**v1.20, hover y foco (revisor de UX, primera vuelta; causas D, A, F y C).**
+`sinEstados` daba por bueno cualquier foco que cambiara algo, y el anillo
+fino del navegador cambia algo: lo que señala la frase, las tres mejores, el
+cuadrito y los títulos del Mes salían con él (D). Corrió solo en la pantalla
+de base y las pestañas, no con "Ocultar" prendido, que pintaba su fondo con
+un id (A). Un OJO de Armar nacido en la versión quedó entre los de siempre
+(F): el contraste de la paleta dio 1 porque el hover nuevo devolvía
+`color(srgb …)` y cada medida tenía su parser. Y las tres mejores se
+iluminaban enteras y se tocaban en una palabra (C). Se aplicó: `sinEstados`
+exige el contorno de §1.7 (`focoAjeno`), mide lo abierto y corre también en
+cada prendido; `window.__aRgb` en `abrirApp`, un lector de colores para
+todas las medidas (`mirar` y `amedias`); y `mirar` guarda sus OJO en
+`capturas/ojos-<partida>.txt` y dice al final cuáles son nuevos desde la
+corrida anterior. En la regla (§1.10): el foco de §1.7 en todo lo enfocable
+y no solo en los controles nativos, el 8 % sobre el relleno que tenga (un
+fondo de componente con clase, no con id) y lo que se ilumina entero se toca
+entero. A pendientes: Enter en todo lo que se enfoca, y el hover que promete
+más de lo que se toca.
 
 **v1.19, Posiciones de escritorio (revisor de UX, primera vuelta; causas A
 y F).** Las variantes se dibujaron en un solo estado (a mitad, menú
