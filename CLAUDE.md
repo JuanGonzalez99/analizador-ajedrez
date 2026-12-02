@@ -13,9 +13,14 @@ describe. §10 tiene las reglas de trabajo.
 
 ## Cómo hablar con el usuario
 
-- **Todos los ítems de una respuesta van numerados** (Juan, 29-nov: *"así
-  me es fácil contestarte"*), con números corridos en toda la respuesta,
-  aunque esté partida en secciones, para que conteste "el 4".
+- **Los cambios hechos en la app van numerados** (Juan, 29-nov: *"así
+  me es fácil contestarte"*): cuando se cuenta lo que se cambió (una
+  versión nueva, el resumen de la mañana), con números corridos aunque
+  esté partido en secciones, para que conteste "el 4". Lo mismo las
+  opciones que se le ofrecen para elegir. **El resto de los mensajes no se
+  numera** (Juan, 2-dic: la regla del 29-nov se leyó como "todo mensaje
+  numerado" y no era eso): una charla, una explicación o un estado se
+  escriben en prosa, con viñetas si hace falta.
 
 - **No usar la herramienta de tarjeta de preguntas (`AskUserQuestion`).** En el
   celular del usuario **se tilda al responder**: queda colgada y hay que
