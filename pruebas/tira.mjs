@@ -282,6 +282,37 @@ export const espacios = (raiz, selector, minimo = 8, topear = true) => raiz.eval
 
    `aplicar` corre ADENTRO DEL NAVEGADOR, así que no puede usar variables de
    node: todo lo que necesite viaja en la variante. */
+/* LA FOTO DE UN PEDAZO QUE DEJA AFUERA EL ESTADO (revisor de UX, v1.15:
+   el foco que se le describió no entraba en el recorte; prevención del
+   2-dic). Fotografía `selector` y avisa con OJO si el elemento con foco o
+   con el mouse encima —el estado que se quiere mostrar— cae fuera del
+   recorte, entero o en parte. Atrapa toda captura de estado, en cualquier
+   maqueta: se usa en vez de `locator.screenshot()`. `dentro` limita qué
+   foco cuenta (la tira tapa la app: el foco de abajo no es de la foto). */
+export async function recorte(pg, selector, ruta, { escala = null, dentro = null } = {}) {
+  const fuera = await pg.evaluate(([sel, den]) => {
+    const c = document.querySelector(sel); if (!c) return [];
+    const q = c.getBoundingClientRect(), out = [];
+    /* el foco que se dibuja (el que deja un clic no es un estado de la foto)
+       y lo clickeable que tiene el mouse encima */
+    const foco = document.activeElement && document.activeElement.matches(":focus-visible") ? document.activeElement : null;
+    const hov = [...document.querySelectorAll(":hover")].reverse()
+      .find(e => e.matches("button, a[href], input, select, label, [role=tab], [role=button], [tabindex]"));
+    for (const [que, e] of [["el foco", foco], ["el mouse", hov]]) {
+      if (!e || e === document.body || e === document.documentElement || !e.getClientRects().length) continue;
+      if (den && !e.closest(den)) continue;
+      if (e.contains(c)) continue;
+      const r = e.getBoundingClientRect();
+      if (r.left < q.left - 1 || r.right > q.right + 1 || r.top < q.top - 1 || r.bottom > q.bottom + 1)
+        out.push(`${que} (${e.id ? "#" + e.id : e.tagName.toLowerCase()}) queda fuera de ${sel}`);
+    }
+    return out;
+  }, [selector, dentro]);
+  for (const f of fuera) console.log(`OJO: la captura ${ruta}: ${f}`);
+  await pg.locator(selector).screenshot({ path: ruta, ...(escala ? { scale: escala } : {}) });
+  return fuera;
+}
+
 export async function tira(pg, { selector, variantes, aplicar, nombre, salida,
                                  estilo = "", ampliar = null }) {
   const datos = variantes.map(v => ({ ...v }));
@@ -370,7 +401,7 @@ export async function tira(pg, { selector, variantes, aplicar, nombre, salida,
   const rutas = {};
   const sacar = async (n, escala) => {
     const p = `${salida}/${n}.png`;
-    await pg.locator("#tira").screenshot({ path: p, ...(escala ? { scale: escala } : {}) });
+    await recorte(pg, "#tira", p, { escala, dentro: "#tira" });
     return p;
   };
   rutas.mirar = await sacar(nombre + "-css", "css");
@@ -487,6 +518,130 @@ export const vacioALosCostados = pg => pg.evaluate(() => {
            der: Math.round(innerWidth - Math.max(...rs.map(r => r.right))), util: Math.round(innerWidth - r0) };
 });
 
+/* LA DISPOSICIÓN DE LO QUE VA EN FILA, en toda la página (prevenciones
+   pendientes de APRENDIZAJES.md, 2-dic; revisor de UX, v1.9 y v1.15, causas
+   A, D y G). No nombra ningún id: barre todo envase flex o grid a la vista,
+   así que atrapa toda fila de controles, tabla o grilla presente o futura,
+   en cualquier pantalla y a cualquier ancho. La usan `mirar` (en cada
+   monitor y a cada lado de cada corte de @media) y `pantallas()` (contra
+   su línea base: solo lo que la variante agrega). Devuelve cinco listas:
+   - `renglones`: una fila que pasa de renglón con tanto o más aire entre
+     sus renglones que el que la separa de lo siguiente (se lee como dos
+     grupos y lo de abajo, pegado al segundo).
+   - `huerfano`: en una fila que pasa de renglón, un hijo solo en el último
+     renglón y contra otro borde que sus hermanos (Estadísticas sola en un
+     tercer renglón, a la derecha).
+   - `paso`: controles hermanos del mismo alto en un renglón con huecos que
+     difieren entre sí, o del `gap` del envase, en más de 8 px (se mide el
+     control, no la celda que lo envuelve: la celda medía lo de la barra).
+   - `pegado`: en una tabla o grilla, el texto de una celda alineada a la
+     derecha a menos de 32 px del de la siguiente, alineada a la izquierda
+     (se lee como una frase). Solo a 1000 o más, donde hay columnas.
+   - `cabFila`: el encabezado de una tabla hecha de filas que mide lo mismo
+     que una fila (no se distingue). */
+export const disposicion = pg => pg.evaluate(() => {
+  const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" &&
+    e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0;
+  const nom = e => e.id ? "#" + e.id : "." + (e.classList[0] || e.tagName.toLowerCase());
+  const suelto = e => /absolute|fixed/.test(getComputedStyle(e).position);
+  const CONTROL = "button, a[href], input, select, textarea, label, [role=tab], [role=button], [tabindex]";
+  /* el control que se ve: el hijo mismo, o el único control adentro de una celda */
+  const caja = h => { if (h.matches(CONTROL)) return h.getBoundingClientRect();
+    const cs = [...h.querySelectorAll(CONTROL)].filter(vis);
+    return cs.length === 1 ? cs[0].getBoundingClientRect() : null; };
+  const filasDe = rs => { const out = [];
+    for (const r of [...rs].sort((a, b) => a.r.top - b.r.top)) {
+      /* mismo renglón si se superponen en vertical más de la mitad del más
+         bajo (con `align-items: center` los tops difieren: el separador) */
+      const f = out.find(f => Math.min(f[0].r.bottom, r.r.bottom) - Math.max(f[0].r.top, r.r.top) >
+        Math.min(f[0].r.height, r.r.height) / 2);
+      f ? f.push(r) : out.push([r]); }
+    return out.map(f => f.sort((a, b) => a.r.left - b.r.left)); };
+  const texto = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), out = [];
+    for (let n; (n = w.nextNode());) if (n.textContent.trim()) {
+      const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+      if (r.width) out.push(r); }
+    return out.length ? { left: Math.min(...out.map(r => r.left)), right: Math.max(...out.map(r => r.right)) } : null; };
+  const renglones = [], huerfano = [], paso = [], pegado = [], cabFila = [];
+  for (const p of document.querySelectorAll("body *")) {
+    if (p.closest("svg") || !vis(p)) continue;
+    const c = getComputedStyle(p);
+    if (!/flex|grid/.test(c.display)) continue;
+    const hijos = [...p.children].filter(h => vis(h) && !suelto(h)).map(h => ({ h, r: h.getBoundingClientRect() }));
+    if (hijos.length < 2) continue;
+    const enFila = /flex/.test(c.display) ? !/column/.test(c.flexDirection) : true;
+    if (!enFila) continue;
+    const fs = filasDe(hijos);
+    /* 1 y 1bis: lo que pasa de renglón (flex-wrap: wrap) */
+    if (/flex/.test(c.display) && /wrap/.test(c.flexWrap) && fs.length > 1) {
+      let entre = Infinity;
+      for (let i = 1; i < fs.length; i++)
+        entre = Math.min(entre, Math.min(...fs[i].map(x => x.r.top)) - Math.max(...fs[i - 1].map(x => x.r.bottom)));
+      const fondo = Math.max(...hijos.map(x => x.r.bottom));
+      let sig = null;
+      for (let e = p; e && e !== document.body && !sig; e = e.parentElement)
+        for (let s = e.nextElementSibling; s && !sig; s = s.nextElementSibling)
+          if (vis(s) && !suelto(s) && s.getBoundingClientRect().top >= fondo - 1) sig = s;
+      if (sig) { const afuera = sig.getBoundingClientRect().top - fondo;
+        if (entre >= afuera && afuera < 24) renglones.push(`${nom(p)}: ${Math.round(entre)} entre renglones, ${Math.round(afuera)} hasta ${nom(sig)}`); }
+      const ult = fs.at(-1);
+      /* un hijo que ocupa casi todo el renglón está ahí a propósito (un título
+         o una lista que baja entera), no quedó solo */
+      if (ult.length === 1 && fs[0].length > 1 && Math.abs(ult[0].r.left - fs[0][0].r.left) > 2 &&
+          ult[0].r.width < p.getBoundingClientRect().width * .6)
+        huerfano.push(`${nom(p)}: ${nom(ult[0].h)} solo en el renglón ${fs.length}, corrido ${Math.round(ult[0].r.left - fs[0][0].r.left)} px`);
+    }
+    /* 2: el paso entre controles hermanos */
+    const gap = parseFloat(c.columnGap) || 0, repartido = /space-|stretch/.test(c.justifyContent) && !/grid/.test(c.display);
+    for (const f of fs) {
+      const cs = f.map(x => caja(x.h));
+      if (cs.length < 2 || cs.some(r => !r)) continue;
+      if (cs.some(r => Math.abs(r.height - cs[0].height) > 1)) continue;
+      const huecos = cs.slice(1).map((r, i) => r.left - cs[i].right);
+      /* huecos enormes son puntas de un renglón (uno a cada lado), no un paso */
+      if (huecos.some(h => h < -1 || h > 120)) continue;
+      const malo = Math.max(...huecos) - Math.min(...huecos) > 8 || (!repartido && huecos.some(h => Math.abs(h - gap) > 8));
+      if (malo) paso.push(`${nom(p)}: huecos ${huecos.map(Math.round).join(", ")} con gap ${Math.round(gap)}`);
+    }
+  }
+  /* 4 y 5: tablas y grillas hechas de filas */
+  const tablas = [];
+  for (const t of document.querySelectorAll("table")) {
+    if (!vis(t)) continue;
+    const cab = t.querySelector("thead tr"), filas = [...t.querySelectorAll("tbody tr")].filter(vis);
+    if (filas.length) tablas.push({ n: nom(t), cab: cab && vis(cab) ? cab : null, filas });
+  }
+  for (const l of document.querySelectorAll("body *")) {
+    if (l.closest("svg, table") || !vis(l)) continue;
+    const gs = [...l.children].filter(h => vis(h) && getComputedStyle(h).display === "grid");
+    if (gs.length < 3) continue;
+    const cols = getComputedStyle(gs.at(-1)).gridTemplateColumns;
+    const mismas = gs.filter(g => getComputedStyle(g).gridTemplateColumns.split(" ").length === cols.split(" ").length);
+    if (mismas.length < 3 || cols.split(" ").length < 3) continue;
+    const resto = mismas.slice(1), cab = mismas[0].className !== resto[0].className &&
+      resto.every(g => g.className === resto[0].className) ? mismas[0] : null;
+    tablas.push({ n: nom(l), cab, filas: cab ? resto : mismas });
+  }
+  for (const { n, cab, filas } of tablas) {
+    if (cab && Math.abs(cab.getBoundingClientRect().height - filas[0].getBoundingClientRect().height) < 0.5)
+      cabFila.push(`${n}: encabezado y fila de ${Math.round(filas[0].getBoundingClientRect().height)}`);
+    if (innerWidth < 1000) continue;
+    for (const fila of [cab, ...filas.slice(0, 3)].filter(Boolean)) {
+      /* en el orden en que se ven, no el del DOM (la grilla reordena) */
+      const cel = [...fila.children].filter(vis).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      for (let i = 0; i + 1 < cel.length; i++) {
+        const a = getComputedStyle(cel[i]).textAlign, b = getComputedStyle(cel[i + 1]).textAlign;
+        if (!/right|end/.test(a) || !/left|start|justify/.test(b)) continue;
+        const ta = texto(cel[i]), tb = texto(cel[i + 1]);
+        if (ta && tb && tb.left - ta.right < 32 && tb.left - ta.right > -2)
+          pegado.push(`${n}: «${cel[i].textContent.trim().slice(0, 12)}» a ${Math.round(tb.left - ta.right)} de «${cel[i + 1].textContent.trim().slice(0, 12)}»`);
+      }
+    }
+  }
+  const uno = l => [...new Set(l)];
+  return { renglones: uno(renglones), huerfano: uno(huerfano), paso: uno(paso), pegado: uno(pegado), cabFila: uno(cabFila) };
+});
+
 export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, salida,
                                       medir = null, espera = 250, navegador = null,
                                       scrollY = 0, anchos = COMPU,
@@ -508,7 +663,7 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
      la A de la navegación cortaba el pie de la Partida a 1366×768 y ninguna
      medida lo decía; causa C). Contra la línea base: solo lo que la
      variante agrega. Atrapa toda variante que sume alto, en toda pantalla. */
-  const sobra0 = {};
+  const sobra0 = {}, disp0 = {};
   if (tamanos.length) {
     const vp = pg.viewportSize();
     for (const [w, h] of tamanos) {
@@ -516,12 +671,13 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
       await pg.waitForTimeout(espera);
       corte0[w] = await recortados(pg, cortesOk);
       sobra0[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      disp0[w] = await disposicion(pg);
     }
     await pg.setViewportSize(vp);
     await pg.waitForTimeout(espera);
   }
   for (const v of variantes) {
-    const cortes = {}, sobra = {}, vacio = {};
+    const cortes = {}, sobra = {}, vacio = {}, disp = {};
     await pg.evaluate(({ fn, v }) => new Function("v", fn)(v),
                       { fn: `(${aplicar})(v)`, v });
     await pg.waitForTimeout(espera);
@@ -574,6 +730,7 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
         cortes[w] = await recortados(pg, cortesOk);
         sobra[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
         vacio[w] = await vacioALosCostados(pg);
+        disp[w] = await disposicion(pg);
       }
       await pg.setViewportSize(vp);
       await pg.waitForTimeout(espera);
@@ -615,6 +772,13 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
     for (const [w, x] of Object.entries(vacio))
       for (const lado of ["izq", "der"])
         if (x[lado] > x.util * .2) console.log(`OJO: la variante ${v.clave} deja ${x[lado]} px vacíos a la ${lado === "izq" ? "izquierda" : "derecha"} a ${w} (${Math.round(x[lado] / x.util * 100)} % del ancho útil)`);
+    /* la disposición (`disposicion`, arriba): solo lo que la variante agrega */
+    medidas.at(-1).disposicion = {};
+    for (const [w, d] of Object.entries(disp)) for (const [k, l] of Object.entries(d)) {
+      const nuevo = l.filter(x => !(disp0[w] && disp0[w][k].includes(x)));
+      if (nuevo.length) { (medidas.at(-1).disposicion[w] = medidas.at(-1).disposicion[w] || {})[k] = nuevo;
+        console.log(`OJO: la variante ${v.clave} a ${w}, ${k}: ${nuevo.join("; ")}`); }
+    }
     for (const [w, d] of Object.entries(medidas.at(-1).dejaFuera))
       console.log(`OJO: la variante ${v.clave} deja ${d} px más fuera de la ventana a ${w}`);
     for (const [k, l] of Object.entries(medidas.at(-1).recortaNuevo))

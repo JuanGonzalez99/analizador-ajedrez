@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado } from "./tira.mjs";
+import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
@@ -153,7 +153,7 @@ const foto = async n => {
 const fotoDe = async (sel, n) => {
   await pg.mouse.move(2, 2);
   await pg.waitForTimeout(120);
-  await pg.locator(sel).screenshot({ path: path.join(SALIDA, n + ".png") });
+  await recorte(pg, sel, path.join(SALIDA, n + ".png"));
 };
 /* EL TOQUE, MEDIDO (prevención de la v1.1: los botones de 36 de Posiciones
    no los midió nadie). DISENO.md §1.7: área de toque de 48 en el celu,
@@ -2157,7 +2157,24 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
           return r.top < q.top - 1 || r.bottom > q.bottom - f + 1 ? [p.id || p.className.toString().split(" ")[0]] : [];
         } }
       return []; }), zona);
+  /* LA DISPOSICIÓN A CADA LADO DE CADA CORTE (prevenciones del 2-dic,
+     `disposicion` de tira.mjs): lo que pasa de renglón cambia justo en los
+     cortes de @media (700 y 1000) y en el celu angosto (386), así que se
+     mide ahí, sin fotos, además de en cada monitor. Se junta por pantalla y
+     se dice al final con OJO. */
+  const DISP = {};
+  const juntarDisp = (donde, d) => { for (const [k, l] of Object.entries(d)) for (const x of l) {
+    const c = `${k}|${x}`; (DISP[c] = DISP[c] || []).push(donde); } };
+  const CORTES = [[386, 760], [699, 800], [700, 800], [999, 800], [1000, 800]];
   const cadaMonitor = async (nombre, tab, zona, extra, antes) => {
+    for (const [w, h] of CORTES) {
+      await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(300);
+      await pg.evaluate(() => scrollTo(0, 0));
+      if (antes) await antes();
+      juntarDisp(`${nombre} ${w}`, await disposicion(pg));
+      /* en el celu lo abierto no se cierra al cambiar la ventana: se cierra acá */
+      if (antes) { await pg.keyboard.press("Escape"); await pg.waitForTimeout(200); }
+    }
     for (const [w, h] of MONITORES) {
       await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(400);
       await pg.evaluate(() => scrollTo(0, 0));
@@ -2171,6 +2188,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       MON[`${nombre} ${w}`].letra = await letraDistinta();
       MON[`${nombre} ${w}`].casi = await casiAlineado();
       MON[`${nombre} ${w}`].vacio = await vacioALosCostados(pg);
+      juntarDisp(`${nombre} ${w}`, await disposicion(pg));
       await juntarElegidos(`${nombre} ${w}`);
       const tabs = await pg.evaluate(z => [...document.querySelectorAll(z)]
         .flatMap(e => [...e.querySelectorAll("[role=tab]")])
@@ -2321,6 +2339,13 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await cadaMonitor("armar", "#armTablero svg", "#zonaArmar");
   await atras("Armar", "volverDeArmar"); await pg.waitForTimeout(300);
   await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(150);
+  {
+    const QUE = { renglones: "pasa de renglón con más aire adentro que afuera", huerfano: "deja un huérfano en otro borde",
+      paso: "tiene el paso desparejo entre hermanos", pegado: "pega un número al texto de la columna de al lado",
+      cabFila: "tiene el encabezado del alto de una fila" };
+    for (const [c, donde] of Object.entries(DISP)) { const [k, x] = c.split("|");
+      console.log(`OJO: ${x} — ${QUE[k]} (en ${donde.join(", ")})`); }
+  }
   console.log("marcas de lo elegido:", JSON.stringify([...ELEGIDOS]), "(dos fondos como mucho)");
   if (ELEGIDOS.size > 2) console.log(`OJO: lo elegido se marca con ${ELEGIDOS.size} fondos distintos: ${[...ELEGIDOS.values()].join(", ")}`);
   console.log("monitores:", JSON.stringify(MON),

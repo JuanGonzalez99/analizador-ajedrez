@@ -75,37 +75,18 @@ principio) o se junta con otra que ya lo cubra. Lo que cambió va al registro
 en una línea por tanda y al resumen de la mañana. **Nada de esto cambia la
 app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
 
-- [ ] **`mirar` avisa de lo que pasa de renglón sin más aire afuera que
-      adentro**: en todo control con hijos en más de un renglón (chips,
-      pastillas, botones, cuadritos), OJO si el espacio entre sus renglones
-      es igual o mayor que el que lo separa del siguiente control (revisor
-      de UX, v1.9; causa D). Atrapa toda fila que pase de renglón, en
-      cualquier pantalla. **Y el huérfano** (revisor de UX, v1.15: en la
-      variante A del inicio, a 1000, Estadísticas cayó sola en un tercer
-      renglón): en toda fila flex con `flex-wrap`, OJO si un hijo cae en
-      otro renglón y queda alineado contra otro borde que sus hermanos, a
-      cada lado de cada corte de `@media`, en `mirar` y en `pantallas()`.
-- [ ] **El paso desparejo entre hermanos** (revisor de UX, v1.15; causa A:
-      Analizar y Estadísticas a 49 con un gap de 16, porque la celda medía
-      lo de la barra): en toda fila de controles hermanos (mismo padre flex
-      o grid, misma altura), OJO si los huecos entre vecinos difieren en más
-      de 8 px del gap o entre sí. Atrapa barras de herramientas, pastillas y
-      cabeceras en toda pantalla.
-- [ ] **La captura recortada que deja afuera el estado** (revisor de UX,
-      v1.15: el foco que se le describió no entraba en el recorte): que el
-      ayudante de capturas de `tira.mjs` avise cuando el elemento con foco o
-      con hover cae fuera del recorte. Atrapa toda captura de estado.
-- [ ] **El número pegado al texto de la columna de al lado** (revisor de
-      UX, v1.15.1; causa A: la Precisión, a la derecha, a 24 de la Apertura,
-      a la izquierda, se leía como una frase): en toda grilla o tabla de la
-      compu, OJO si una celda alineada a la derecha queda a menos de 32 px
-      de la siguiente alineada a la izquierda. Atrapa las tablas del Mes, el
-      Resumen y las que vengan.
-- [ ] **El encabezado que mide lo mismo que una fila** (revisor de UX,
-      v1.15; causa G: una regla con `:is()` le ganaba en especificidad a la
-      del encabezado): `mirar` imprime el alto del encabezado y de la fila
-      de toda tabla hecha de filas (`.cabTabla` y las que vengan) y avisa si
-      son iguales.
+- [ ] **El motor de mentira se porta como el de verdad, y el mono vigila
+      que cada evaluación sea la de su posición** (revisor de código,
+      2-dic; causas C y F: el falso contesta al instante y nunca hace
+      esperar un pedido detrás de otro, así que el cruce de respuestas de
+      `Motor.analizar` tras Parar no podía pasar en las pruebas; y ya se
+      había arreglado lo mismo en Posiciones sin buscar dónde más vivía).
+      (a) `pruebas/falso.mjs`: un solo `go` por vez, los mensajes en cola
+      hasta su `bestmove`, y `LENTO` demora todas las posiciones; (b) regla
+      del mono: al terminar cada análisis, toda evaluación de la partida
+      coincide con la tabla del falso; (c) prueba de unidad con dos pedidos
+      encimados al mismo `Motor`. Atrapa todo cruce de respuestas, venga de
+      Parar, del plazo vencido, de la cola del Mes, de retomar o de la nube.
 
 - [ ] **`pantallas()` y `mirar` cuentan la sobrecarga** (revisión del
       criterio, 29-nov; causa D en la compu, cinco veces en tres días con
@@ -143,6 +124,29 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**2-dic, prevenciones pendientes de la v1.9 y la v1.15 (causas A, D y G).**
+Una sola medida nueva en `tira.mjs`, `disposicion`, que barre todo envase
+flex o grid a la vista sin nombrar ids y la usan `mirar` (en cada monitor y
+a 386, 699, 700, 999 y 1000, los dos lados de cada corte) y `pantallas()`
+(solo lo que la variante agrega): la fila que pasa de renglón con más aire
+adentro que afuera, el huérfano contra otro borde, el paso desparejo entre
+controles hermanos (midiendo el control, no la celda), el número a menos de
+32 del texto de la columna siguiente, y el encabezado del alto de una fila.
+Y `recorte()`, la foto de un pedazo que avisa si el foco visible o lo que
+tiene el mouse encima queda afuera; la usan `tira()` y `mirar`. Probadas
+sobre una página armada para que salte cada una. Con la app de hoy saltan
+dos, que van a Relleno: el encabezado "Precisión" a 24 de "Apertura" en la
+tabla del inicio de la compu y los segundos de la planilla a 28 de la
+jugada siguiente.
+
+**2-dic, revisor de código: un pedido al motor se podía quedar con la
+respuesta del anterior** (causas C y F). Tras Parar, los motores siguen
+calculando, y el pedido siguiente tomaba el primer `bestmove` que llegara:
+cifras corridas un lugar, guardadas en la caché. El falso no lo podía
+mostrar (contesta al instante, C) y el mismo cruce ya se había arreglado en
+Posiciones sin buscar dónde más vivía (F). El arreglo, a Arreglos; la
+prevención, a pendientes.
 
 **v1.17, la partida a medias decía cinco cosas que al terminar no decía
 (revisores de ajedrez y de UX, antes del push; causas A, B, C y F).** La

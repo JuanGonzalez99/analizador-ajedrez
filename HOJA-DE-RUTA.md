@@ -53,10 +53,10 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   de una partida (explicación, categorías, cuadritos, tablas, análisis), y una
   pasada sobre partidas reales los domingos (Juan, 17-nov).
 - **Revisor de código:** los miércoles, desde la tarea nocturna (Juan,
-  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 3,
-  el bloque de análisis, primera mitad** (`src/analisis-evaluacion.js`:
-  evaluación, categorías, `derivarFilas`; la 1, el CSS, se miró el 18-nov y la 2, el script clásico,
-  el 25-nov) (el orden está en `.claude/agents/revisor-codigo.md`).
+  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 4,
+  el bloque de análisis, segunda mitad** (`analisis-explicacion.js`,
+  `analisis-posicion.js`; la 1, el CSS, se miró el 18-nov, la 2, el script
+  clásico, el 25-nov, y la 3, `analisis-evaluacion.js`, el 2-dic) (el orden está en `.claude/agents/revisor-codigo.md`).
 - **Revisor de rumbo:** los sábados, desde la tarea nocturna (Juan, 20-nov):
   mira la hoja de ruta, el norte y estos documentos con mirada global, y los
   ordena (`.claude/agents/revisor-rumbo.md`).
@@ -281,6 +281,21 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `ocupado(false)`: el fantasma quedaría hasta navegar. Probarlo con
       `amedias.mjs` y la opción prendida; si es así, pedir las tres mejores
       al soltar el trabajo.
+
+- [ ] **Un pedido al motor se puede quedar con la respuesta del anterior**
+      (revisor de código, 2-dic; verificado con un motor falso de un hilo:
+      A, B, C, D dieron 111, 111, 222, 333). `Motor.analizar`
+      (`src/motor.js`) toma el primer `bestmove` que llega sin mirar de qué
+      pedido es; tras Parar los motores siguen calculando, y si enseguida se
+      abre otra partida, se analiza o se prueba una jugada, las cifras quedan
+      corridas un lugar y se guardan en la caché y en `posGuardar`. Igual
+      con el plazo de 120 s vencido. Que cada motor cuente los `go` y los
+      `bestmove` y cada pedido acepte solo las líneas de su número (y
+      `stop` al cancelar); el mismo cruce ya se arregló en `src/posicion.js`.
+      Con la prueba de dos pedidos encimados, `mono -- --n 3` y
+      `node nube/comparar.mjs` con la misma huella. *Recomendación: subirlo
+      al primero de Arreglos (guarda cifras falsas para siempre); lo decide
+      el revisor de rumbo o Juan.*
 
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 
@@ -642,6 +657,13 @@ archiva los que pierden sentido.
       números. ¿Dos columnas de categorías, filas de 20, columnas de ancho
       fijo al lado del rótulo? Con los ceros a la vista.
 
+- [ ] **[PC] "Precisión" a 24 de "Apertura" en el encabezado de la tabla
+      del inicio** (`disposicion` de `mirar`, 2-dic, a 1000, 1366 y 1920):
+      las filas tienen aire, el encabezado no (el rótulo es más largo que
+      los números). Y **los segundos de la planilla de la compu a 28 de la
+      jugada siguiente** ("47s Bc5" se lee como una frase), a 1000, 1366 y
+      1920. Mirar las dos con el revisor de UX.
+
 - [ ] **El tiempo por jugada como gráfico** (Juan, 28-nov, mirando lichess:
       lo rescata; no para ahora). Una barra por jugada (blancas arriba,
       negras abajo) con la línea del reloj que queda, como otra forma de la
@@ -685,6 +707,27 @@ archiva los que pierden sentido.
         (`tablas.js` abre con "Ya no hay mínimo para los porcentajes (v0.50)");
         y al principio de `tablas.js`, "Una fila por mecanismo…", pegado a otro:
         confirmar si le falta su código antes de borrarlo. Interno.
+
+- [ ] **Limpiezas del revisor de código (2-dic)**, todas internas:
+  - **La nube copia la clave y la lectura del motor** (`nube/analizar.mjs`:
+        `PROF`, `VARIANTE`, `MOTOR_VER`, `claveDe`, `MotorNode.analizar`,
+        contra `cache.clave` y `Motor.analizar` de `src/motor.js`): el día que
+        suba `MOTOR_VER`, la nube guarda claves que la app no lee y nadie se
+        entera. Pasar la lectura de las líneas al bloque puro (como
+        `claveNube`) y una prueba que compare `claveDe(id)` con la clave de la
+        app.
+  - **El selector de ~80 letras repetido 39 veces** en `src/estilos-compu.css`
+        (`body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto))`,
+        tabla del inicio y del Mes): anidarlas bajo uno solo. ~900 tokens;
+        capturas de compu idénticas.
+  - **Comentarios con relato en `src/analisis-evaluacion.js`**: el de
+        `entrega` en `derivarFilas` (función borrada en la v1.0.8), "EL MATE
+        EN CONTRA" ("Reportado desde el celular…"), el segundo párrafo de
+        `cambioEn`, la cabecera de la nube (repite la de `nube/analizar.mjs`);
+        y el de "Un mate forzado soltado es Omisión…" en `categorizar`, que va
+        pegado a `omiteMate`. ~1.000–1.500 tokens.
+  - **`src/tablas.js` filtra `f.cat !== "libro"` a mano** en la tasa de la
+        mejor: que use `fueraDelLibro`, como la precisión y la mediana.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
 
@@ -762,7 +805,7 @@ Pendientes que estaban anotados solo en el traspaso.
 
 ### Sueltos de los revisores (25 al 28-nov)
 
-- [ ] (Menor) **Partir `src/revision.js`** (revisor de código, 25-nov): es el
+- [ ] **Partir `src/revision.js`** (revisor de código, 25-nov; el 2-dic ya pasa los ~25.000 tokens, arriba del umbral de ~20.000): es el
       pedazo más grande (~20.000 tokens) y casi la mitad de abajo son gestos y
       teclado (desde el arrastre hasta las teclas): un `gestos.js` aparte, sumado a `ORDEN`. Interno, armado
       idéntico al byte.
