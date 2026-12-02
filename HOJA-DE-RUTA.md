@@ -6,9 +6,9 @@ El norte está en `NORTE.md`; esto es el orden. **Se toma siempre el primer
 (y, como mucho uno por noche, el primero de "Arreglos"). Al terminar uno se
 tacha acá, en el mismo commit.
 
-**Estado (28-nov-2026).** La etapa 1 cerró con la v1.0 (22-nov) y la etapa 2
-el 25-nov. **La etapa en curso es "La compu, hecha para la compu"** (Juan,
-27-nov); después sigue Posiciones (etapa 4). Aparte, y fuera de la tarea
+**Estado (2-dic-2026).** La etapa 1 cerró con la v1.0 (22-nov) y la etapa 2
+el 25-nov. "La compu, hecha para la compu" (Juan, 27-nov) cerró con la v1.20
+(2-dic). **La etapa en curso es Posiciones (etapa 4)**. Aparte, y fuera de la tarea
 nocturna, estuvo "Velocidad del análisis" (1-dic), hecha entera el mismo
 día en una sesión en la compu de Juan (v1.12 a v1.17.2). Lo ya hecho, con todo su
 detalle, vive en `HOJA-DE-RUTA-HECHO.md`: no se lee cada noche.
@@ -376,7 +376,7 @@ Cuenta estimada: 4 a 6 noches.
       entero en `DISENO.md` §1.12, no solo los botones.
       Y que al pasar de Posiciones a Armar el tablero no cambie de tamaño ni
       de lugar (se aceptó en la v1.4, con la columna de entonces).
-- [ ] **Hover y foco en todo lo que se clickea**, que es el estado que
+- [x] ~~**Hover y foco en todo lo que se clickea**~~ (hecho en la v1.20: la tabla de estados en `DISENO.md` §1.10, `sinEstados` midiéndolo en toda pantalla de compu, y unos quince arreglos; aprobado por el revisor en la segunda vuelta), que es el estado que
       `DISENO.md` §1.10 deja "para cuando se aplique": se escribe acá y se
       pasa por todas las pantallas.
 
@@ -862,7 +862,8 @@ Pendientes que estaban anotados solo en el traspaso.
       `r3r1k1/p4ppp/8/8/8/4B3/4Q1PP/6K1 w` es una descubierta de libro sobre
       la dama y la tarjeta dice "queda a tiro", que es cierto pero no dice cómo.
 
-- [ ] **El anillo de foco en "Listo" después de un Esc** (lo atrapó `mirar`
+- [ ] **El anillo de foco en "Listo" después de un Esc** (en la v1.20 sigue,
+      con otros nombres: `#btnPosNueva` y `#cerrarNueva`) (lo atrapó `mirar`
       la primera noche que lo midió, 28-nov). Cerrar el menú de Nueva
       partida con Esc y volver a abrirlo con el mouse deja el anillo de
       teclado en "Listo": Chrome hereda el foco visible del botón que ya lo
@@ -937,3 +938,10 @@ Pendientes que estaban anotados solo en el traspaso.
       renglón de 52 para algo que se toca una vez. Si la tuerca es de toda
       la app, quizás va en el riel, y la franja de cada pantalla queda solo
       para esa pantalla.
+- [ ] **[PC] Al probar la primera de las tres mejores, la lista baja 21 px**
+      (revisor de UX, v1.20; leve, ya estaba): `#altLista` pasa de y 248 a
+      269 al entrar en la variante probada, y después no se mueve más.
+      Desde la v1.20 la fila entera se toca, así que un segundo clic sin
+      mover el mouse cae en la fila de arriba y prueba otra jugada. Que lo
+      que aparece arriba al entrar en la variante tenga su lugar reservado,
+      o que aparezca debajo de la lista.

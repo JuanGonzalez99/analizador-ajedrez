@@ -163,6 +163,13 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       ese ancestro: si no pasa nada, OJO "el hover promete más de lo que se
       toca". Atrapan todo control armado con un span o un div y toda fila o
       tarjeta con tinte de hover, en cualquier pantalla.
+- [ ] **Lo que estaba bajo el puntero no se corre por el clic** (revisor de
+      UX, v1.20, segunda vuelta; causa A: las tres mejores bajan 21 px al
+      probar la primera y el segundo clic cae en otra fila). En el
+      recorrido de prendidos de `mirar` (y donde `sinEstados` clickee),
+      después de cada clic medir si el clickeable que quedó bajo el puntero
+      es el mismo y está en el mismo lugar. Atrapa toda lista o fila que se
+      mueva bajo el mouse por lo que uno acaba de hacer.
 
 Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`,
 paso 0).
