@@ -444,12 +444,18 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   const contra = salvada && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
     obs.amenazadas.find(a => obs.salvadas[0].desde.includes(a.sq));
   /* el ataque doble que ya la nombra dice más: ese se queda */
-  if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq))) {
+  if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq)) &&
+      !(contra.defendida && !contra.aTiro)) {
     const s = obs.salvadas[0], fem = "qr".includes(contra.pieza);
-    const delQue = `de ${PIEZA_EL[contra.pieza]}`.replace(/^de el /, "del ");
+    /* con su casilla, como toda pieza de la tarjeta (revisor de ajedrez,
+       v1.23.2): "del alfil de b2" */
+    const delQue = `de ${piezaEn(contra.pieza, contra.sq)}`.replace(/^de el /, "del ");
     const pieza = `${suya(s.pieza)} de ${s.sq}`;
-    salvada = contra.yaEstaba
-      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue ${fem ? "colgada" : "colgado"} en ${contra.sq}.`,
+    salvada = contra.yaEstaba && contra.defendida
+      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue a tiro de ${suya(contra.aTiro.pieza)} de ${contra.aTiro.sq}.`,
+          marca: "sigue a tiro", sq: contra.sq, de: donde }
+      : contra.yaEstaba
+      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue ${fem ? "colgada" : "colgado"}.`,
           marca: fem ? "colgada" : "colgado", sq: contra.sq, de: donde }
       : { txt: `Saca ${pieza} del alcance ${delQue} y, de paso, ${fem ? "la" : "lo"} ataca` +
                (contra.sinDefensa ? ": está sin defender." : "."),

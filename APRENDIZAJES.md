@@ -209,6 +209,17 @@ paso 0).
 
 ## Registro
 
+**v1.23.3, el contraataque (revisor de ajedrez; causas B y C).** La frase
+nueva de la v1.23.2 afirmaba "del alcance de X" y "colgado" sin medirlos: se
+probó con los casos que la pidieron y con `frases`, que no tiene ataques
+mutuos, varios atacantes ni piezas colgadas pero defendidas (C); y debajo,
+`comoSeSalva` ya decía "saca" con la pieza movida a una casilla que el
+atacante sigue mirando, probado en una sola rama (B). Se aplicó, contra la
+causa: una prueba al azar en `npm test` que verifica con chess.js toda
+afirmación sobre el estado de una pieza (fuera de alcance, colgada, sin
+defender), con las posiciones del revisor adentro para probar que atrapa; y
+"Saca" a Arreglos, con su chequeo para sumar a la misma prueba.
+
 **v1.23.2, "Ataca" lo que ya se ganaba (Juan, en la captura; causa B).**
 17...Rb8 decía "Ataca el alfil de b7, que está sin defender" con el alfil de
 c8 que ya se lo comía: la regla "lo que ya estaba no lo causó esta jugada"

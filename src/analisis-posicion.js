@@ -450,7 +450,16 @@ function observarJugada(f, fenAntes = null) {
          ya se ganaba, la amenaza no es de esta jugada. Es la regla de las
          colgadas —lo que ya estaba no lo causó esta jugada— para lo que se
          ataca. */
-      .map(a => fenAntes && cambioEn(fenAntes, a.sq).neto > 0 ? { ...a, yaEstaba: true } : a);
+      .map(a => {
+        if (!fenAntes || cambioEn(fenAntes, a.sq).neto <= 0) return a;
+        /* y si sigue colgada de verdad (revisor de ajedrez, v1.23.2: Nb3
+           contra la torre de d4 que cxd4 retoma decía "sigue colgada"): si
+           alguien la defiende, lo que sigue es que está a tiro de la primera
+           captura que gana */
+        if (!atacantesDe(tabAtk, a.sq, elRival).length) return { ...a, yaEstaba: true };
+        const m = cambioEn(conElTurnoDadoVuelta(f.fen), a.sq).linea[0];
+        return { ...a, yaEstaba: true, defendida: true, aTiro: m ? { pieza: m.piece, sq: m.from } : null };
+      });
 
     /* 2. QUÉ PIEZAS MÍAS QUEDAN COLGADAS, y sobre todo CUÁLES CAMBIARON.
 
@@ -557,6 +566,17 @@ function observarJugada(f, fenAntes = null) {
           enElMedio(a.sq, donde, c.sq)) ? "tapa" :
         c.motivo === "sinDefensa" && atacantesDe(tabDespues, c.sq, rivalDe).length ? "defiende" : null;
       const deEnroque = c => torreEnroque && c.sq === torreEnroque[0];
+      /* los que la ponían en peligro —con motivo "menor", solo los que valen
+         menos que ella— y que ya no llegan a donde fue (revisor de ajedrez,
+         v1.23.2: Ra4 contra la dama de d4, que sigue mirando a4, no la saca
+         "del alcance de la dama"; Ne4 con el peón de b4 y la dama de f6 la
+         sacaba "del alcance de la dama", y el peligro era el peón) */
+      const desdeDonde = c => {
+        const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
+        return atacantesDe(tabAntes, c.sq, rivalDe)
+          .filter(a => c.motivo !== "menor" || (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0))
+          .filter(a => !llegan.has(a.sq)).map(a => a.sq);
+      };
       salvadas = /#$/.test(f.san || "") ? [] :
         antes.filter(c => !son.has(c.sq) && c.sq !== donde)
              .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c), como: comoSeSalva(c),
@@ -564,7 +584,7 @@ function observarJugada(f, fenAntes = null) {
                           /* desde dónde la amenazaban, para el contraataque
                              ("Saca la torre del alcance del alfil y, de
                              paso, lo ataca", 3-dic) */
-                          ...(c.sq === deDonde ? { desde: atacantesDe(tabAntes, c.sq, rivalDe).map(a => a.sq) } : {}) }))
+                          ...(c.sq === deDonde ? { desde: desdeDonde(c) } : {}) }))
              .filter(c => !(deEnroque(c) && todasMias.some(x => x.sq === torreEnroque[1])))
              .filter(c => !(c.seFue && !deEnroque(c) && llegaEnPeligro))
              .filter(c => valeComida < (VALOR[c.pieza] || 0));

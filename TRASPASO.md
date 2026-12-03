@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.23.2**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.23.3**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5239,6 +5239,24 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.23.3, el contraataque dice solo lo cierto** (revisor de ajedrez sobre
+la v1.23.2, que ya estaba en vivo). Tres frases falsas en posiciones que
+ninguna prueba tenía: "del alcance de la dama" con la dama mirando todavía la
+casilla nueva (1.Ra4 contra Qd4, la torre defendida por b3); "del alcance de
+la dama" cuando el peligro era el peón (1.Ne4 con Pb4 y Qf6: `desde` juntaba
+todos los atacantes); y "sigue colgada" de una pieza defendida (1.Nb3 contra
+la torre de d4 que retoma c5). Ahora `desde` lleva solo los que daban el
+motivo (con "menor", los que valen menos) y que no llegan a la casilla nueva;
+la amenazada que ya se ganaba lleva `defendida` y `aTiro` (la primera captura
+de `cambioEn` con el turno dado vuelta), y la frase pasa a "…, que sigue a
+tiro de tu peón de e3"; y la pieza va con su casilla, como en toda la tarjeta
+("del alcance del alfil de b2", "del alfil de b7, que sigue colgado"). La
+prevención es una prueba al azar en `npm test` (tres partidas al azar más las
+cuatro posiciones del revisor, ~36 s): cada "del alcance de X", cada "colgado"
+y cada "está sin defender" se miden aparte con chess.js. Sobre la v1.23.2
+atrapa los tres. Lo que ya estaba —"Saca" a una casilla que el atacante sigue
+mirando— quedó en Arreglos.
 
 **v1.23.2, el contraataque en una frase** (Juan, 3-dic, sobre la captura de
 17...Rb8: *"se podría combinar y armar una frase más natural"*). Si la pieza

@@ -253,6 +253,15 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
+- [ ] **"Saca" a una casilla que el atacante sigue mirando** (revisor de
+      ajedrez, v1.23.2; leve, impreciso y no falso). `comoSeSalva` dice
+      "saca" siempre que la pieza se movió: `6k1/8/8/8/3q4/1P6/8/R6K w`,
+      1.Ra4 dice "Saca tu torre de a1, que estaba sin defender" y la dama
+      sigue mirando a4 (la torre quedó defendida por b3, no fuera de alcance).
+      Ahí lo cierto es otro verbo ("Lleva tu torre a una casilla defendida", a
+      decidir con el revisor). La prueba al azar de `npm test` ("lo que la
+      tarjeta afirma de una pieza se cumple") suma entonces el chequeo de
+      "Saca": ninguno de los que la ponían en peligro llega a la casilla nueva.
 - [x] ~~**Posiciones: el al paso con la casilla de origen ocupada**~~ (hecho en la v1.8.1, con la condición entera de Stockfish) (revisor
       de ajedrez, v1.1.2; leve). `4k3/4p3/8/3Pp3/8/8/8/4K3 w - e6 0 1`:
       `limpiarFen` deja e6 aunque e7 está ocupada; chess.js ofrece dxe6 y
