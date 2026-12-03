@@ -48,6 +48,13 @@ import { revisarLargos } from "./largos.mjs";
    de la misma partida (`capturas/ojos-<partida>.txt`, sin los números, para
    que un píxel de más no cuente como nuevo) y se imprimen los que no estaban. */
 const OJOS = [];
+/* LOS DIÁLOGOS QUE SE FOTOGRAFÍAN EN LA COMPU (v1.25, revisor de UX): la
+   fila nueva del sonido vivía en una hoja que ningún monitor abría, y quien
+   programó creyó que tenía captura (APRENDIZAJES, causa A). `fotoM` anota
+   cada `[role=dialog]` que se ve en la foto, y al final sale OJO por todo
+   diálogo de la app que no apareció en ninguna: vale para el que se sume
+   mañana en cualquier pantalla, sin listar ids a mano. */
+const DIALOGOS_VISTOS = new Set();
 { const log = console.log;
   console.log = (...a) => { const t = a.join(" "); if (t.startsWith("OJO")) OJOS.push(t); log(...a); }; }
 const FALSA = partidaFalsa({ cual: process.argv[2] || "de-prueba", puerto: 8099 });
@@ -1942,6 +1949,9 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.evaluate(() => document.activeElement && document.activeElement.blur());
     await pg.mouse.move(2, 2); await pg.waitForTimeout(300);
     await pg.screenshot({ path: path.join(SALIDA, n + SUFIJO + ".png"), scale: "css" });
+    for (const id of await pg.evaluate(() => [...document.querySelectorAll("[role=dialog]")]
+      .filter(d => d.id && d.getClientRects().length && getComputedStyle(d).visibility !== "hidden").map(d => d.id)))
+      DIALOGOS_VISTOS.add(id);
   };
   const medidaM = (tab, zona) => pg.evaluate(([t, z]) => {
     const tab = t && document.querySelector(t);
@@ -2444,6 +2454,13 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
   await pg.waitForTimeout(300);
   await cadaMonitor("posicion", "#posTablero svg", "#zonaPosicion");
+  /* el de nivel, color y sonido (v1.25): no se fotografiaba en ningún
+     monitor, ver `DIALOGOS_VISTOS`; antes que Nueva partida, que queda
+     abierta para tocar Armar */
+  await cadaMonitor("posicion-ajustes", "#posTablero svg", "#zonaPosicion", null, async () => {
+    await pg.click("#btnPosAjustes"); await pg.waitForTimeout(300);
+  });
+  await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
   /* el menú de Nueva partida abierto, y Armar: lo que de Posiciones no se
      veía en ningún monitor */
   await cadaMonitor("posicion-menu", "#posTablero svg", "#zonaPosicion", null, async () => {
@@ -2625,6 +2642,12 @@ for (const [w] of COMPU) {
   console.log("hojas sobre el tablero:", JSON.stringify(aire), "(aire ≥ 8 en todas)");
   const tapan = Object.entries(aire).filter(([, a]) => a !== null && a < 8).map(([k, a]) => `${k} (${a})`);
   if (tapan.length) console.log("OJO: una hoja tapa o pega al tablero: " + tapan.join(", "));
+}
+{
+  const faltan = (await pg.evaluate(() => [...document.querySelectorAll("[role=dialog]")].map(d => d.id)))
+    .filter(id => id && !DIALOGOS_VISTOS.has(id));
+  console.log("diálogos fotografiados en la compu:", [...DIALOGOS_VISTOS].join(", ") || "ninguno", "(faltan: [])");
+  for (const id of faltan) console.log(`OJO: el diálogo #${id} no sale abierto en ninguna captura de monitor (abrirlo con cadaMonitor)`);
 }
 await cerrar();
 /* la partida a medias contra la terminada (v1.17, `amedias.mjs`): con

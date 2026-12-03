@@ -84,7 +84,7 @@ if (!motor(1).includes("demora());")) { console.error("mono: el motor falso camb
 
 /* ---------- el servidor: la red también tarda, y desparejo ---------- */
 let RED = Math.random;
-const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm", ".wav": "audio/wav" };
 let MOTOR = motor(1);
 const srv = http.createServer((req, res) => {
   const ruta = decodeURIComponent(req.url.split("?")[0]);

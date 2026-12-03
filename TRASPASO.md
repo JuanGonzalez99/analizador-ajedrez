@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.24**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.25**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -541,7 +541,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena si se pidió, `sonarPos`, `SONIDO_POS`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
@@ -5241,6 +5241,66 @@ cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se a
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
+**v1.25, el sonido con grabaciones de verdad** (Juan, 3-dic: "hacé el
+sonido con una grabación de verdad"; el sintetizado de la v1.23 y cuatro
+más no le copaban, `DISENO.md` §2). Hecho desde la compu de Juan: la nube
+no llega a freesound.
+- **De dónde salen.** Solo grabaciones **CC0** de freesound (dominio
+  público: sin atribución obligatoria, sin condiciones para la app; los de
+  lichess no sirven, ver la hoja de ruta). Se bajaron las vistas previas
+  (mp3 de 128 kbps, que freesound deja bajar sin cuenta: para golpes de
+  0,2 s alcanza) y se cortaron en un Chromium headless (no hay ffmpeg en la
+  compu): `decodeAudioData`, detección de golpes por envolvente (salto de
+  15 dB sobre la mediana de los 60 ms anteriores, sin otro golpe en los
+  400 ms siguientes), corte con fundidos, normalizado de pico y WAV mono de
+  16 bits a 22.050 Hz. El script era andamio y no se commiteó.
+- **Las cinco familias**, una grabación cada una, para que los cuatro
+  sonidos de una letra suenen del mismo tablero:
+  A, JJTaynos, "Chess Pieces Move (Far)", https://freesound.org/s/733932/;
+  B, JJTaynos, "Chess Pieces Move (Close)", https://freesound.org/s/733927/;
+  C, Amatsuuu, "Chess_foley", https://freesound.org/s/629181/;
+  D, MattyCauldron, "Chess Pieces", https://freesound.org/s/765866/;
+  E, zachrau, "Moving piece on a boardgame", https://freesound.org/s/556387/.
+  Y los dos finales: el rey volteado (A, C y E), mht23SD, "Forcefully
+  knocking over chess piece, with roll", https://freesound.org/s/707342/,
+  y el botón del reloj (B y D), JJTaynos, "CLOCK PRESS Far-T002",
+  https://freesound.org/s/733931/.
+- **Cómo se armó cada uno**: mover, un golpe limpio de fuerza media
+  (0,22 s, pico a −6 dBFS); jaque, el golpe más fuerte de la misma toma
+  (0,30 s, −2); comer, dos golpes de la toma pegados a 70 ms, el segundo
+  más fuerte (tac-TAC, 0,33 s); fin, uno solo para mate y tablas (el
+  resultado lo dice la tarjeta): suena la jugada y 0,45 s después el fin.
+  Se eligió midiendo, sin escucharlos: que el golpe arranque en los
+  primeros 16 ms, que caiga a −40 dB antes de los 150 y que no haya otro
+  golpe atrás. 17 archivos, 276 KB en `sonidos/`; se baja solo la familia
+  elegida (~40 KB más el fin), al abrir Posiciones.
+- **Todas elegibles** (Juan, 3-dic: *"no me decido, podés dejar todos como
+  configurables?"*): la fila "Sonido al mover" de la hoja de Posiciones
+  pasa de "no | sí" a "no | A | B | C | D | E" (las letras de la página
+  donde las escuchó; en la compu, seis pastillas). Elegir una toca su
+  jugada, para comparar. **Prendido de fábrica con la A** (Juan, 3-dic). Se
+  guarda en `sonidoFam`, una clave nueva: la vieja `sonidoPos` era del
+  sintetizado, apagado de fábrica, y heredarla lo dejaba mudo.
+- **Por Web Audio, no `<audio>`**: arranca sin demora y no se mezcla con el
+  sonido mudo que cuida el análisis (`prenderSonido`), que el mono cuenta
+  por `<audio>`. Los archivos se bajan al abrir Posiciones y se decodifican
+  recién con el primer toque, que es cuando nace el contexto de audio; si
+  el motor juega primero y nunca hubo un toque (`userActivation`), no
+  suena, que es lo que haría igual el navegador.
+- **Probado** con una maqueta que juega mate (comer y fin), tablas por
+  material (comer y fin), un jaque y una jugada común sobre la app de
+  verdad y cuenta qué buffer arranca: cada jugada toca el suyo, cambiar a D
+  baja los de D y toca su mover, sin errores ni avisos en la consola. El
+  arnés (`tira.mjs`, `mono.mjs`) sirve `.wav` como `audio/wav`.
+- **El revisor de UX aprobó** las seis pastillas (a 1366 entran con el
+  mismo paso que las de Nivel; A–E mejor que 1–5, que chocarían con los
+  números de Nivel justo arriba) y levantó que el menú no tenía captura de
+  compu: `mirar` saca ahora `ancho-*-posicion-ajustes` y avisa de todo
+  diálogo que no salga abierto en ninguna foto de monitor
+  (`DIALOGOS_VISTOS`, `APRENDIZAJES.md`). Tocar la familia ya elegida no
+  vuelve a sonar (las pastillas no disparan `change` sobre el valor
+  actual): para comparar, se va y se vuelve (*se acepta*).
+
 **v1.24 [PC], la Partida nacida en la compu a 1920** (Relleno, "la
 nacida en la compu"; Juan, 3-dic: "hacelo en una rama aparte"). Se
 dibujó la C contra la A de la v1.22 a 1920×1080 y 1920×900, con y sin
@@ -5379,7 +5439,7 @@ consultando una tabla"*). Tres cosas en `posicion.js`:
   hizo él con dos toques y aparece donde la puso, como en el resto de la app
   (*se acepta* hasta la animación general de "Que se sienta bien", que
   decide la de todas).
-- **El sonido** (`sonarPos`): un golpe de madera armado con ruido filtrado
+- **El sonido** (`sonarPos`; reemplazado en la v1.25 por grabaciones de verdad): un golpe de madera armado con ruido filtrado
   por WebAudio (sin archivos), un poco más grave si come; suena al apoyarse
   la del motor y enseguida la de Juan. Apagado de fábrica: una tercera fila
   en la hoja de Posiciones, "Sonido al mover: no | sí" (en la compu,

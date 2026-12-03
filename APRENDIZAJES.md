@@ -209,6 +209,17 @@ paso 0).
 
 ## Registro
 
+**v1.25, el menú de nivel, color y sonido sin captura de compu (revisor
+de UX; causa A).** La fila "Sonido al mover" pasó a seis pastillas y quien
+programó le mandó al revisor las capturas `ancho-*-posicion-menu` creyendo
+que eran ese menú: eran el de Nueva partida. `mirar` abría `btnPosAjustes`
+en la compu solo para medir si pisaba algo, nunca lo fotografiaba. Se mira
+un solo estado de la zona (A). Prevención en `mirar`, contra la causa:
+`fotoM` anota cada `[role=dialog]` que sale abierto en una foto de
+monitor, y al final sale OJO por todo diálogo de la app que no apareció
+en ninguna. Atrapa cualquier hoja o menú que se sume mañana, en cualquier
+pantalla, sin listar ids a mano. Y se suma `ancho-*-posicion-ajustes`.
+
 **v1.24, la Partida en tres columnas (revisor de UX; causas D, C y A).**
 Tres cosas que ya estaban:
 - **El hueco del tablero a su panel era 43 y no 32 en tableros grandes**

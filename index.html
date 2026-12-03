@@ -2296,7 +2296,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.24 · 3-12";
+  window.VERSION = "v1.25 · 3-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2966,9 +2966,10 @@
     <select id="posNivel" class="chico"><option value="1" data-corto="1">1, el más fácil</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" data-corto="8">8, el más fuerte</option></select></label>
   <label class="ajFila"><span>Jugás con</span>
     <select id="posColor" class="chico"><option value="w">blancas</option><option value="b">negras</option></select></label>
-  <!-- v1.23: opcional y apagado de fábrica (Juan, 26-nov) -->
+  <!-- v1.25: cinco grabaciones de verdad para elegir, prendido de fábrica
+       con la A (Juan, 3-dic) -->
   <label class="ajFila"><span>Sonido al mover</span>
-    <select id="posSonido" class="chico"><option value="0">no</option><option value="1">sí</option></select></label>
+    <select id="posSonido" class="chico"><option value="no">no</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></label>
 </div>
 <!-- NUEVA PARTIDA (v1.6): desde dónde arranca, las tres del mismo peso (es
      un menú: el principal de la pantalla sigue siendo "Otra vez") -->
@@ -11049,9 +11050,14 @@ function problemaArmado(cas, turno) {
 
 let NIVEL_POS = 4;
 try { NIVEL_POS = Math.min(8, Math.max(1, +localStorage.getItem("nivelPos") || 4)); } catch (e) { /* incógnito */ }
-/* EL SONIDO AL MOVER (v1.23): opcional y apagado de fábrica (Juan, 26-nov) */
-let SONIDO_POS = false;
-try { SONIDO_POS = localStorage.getItem("sonidoPos") === "1"; } catch (e) { /* incógnito */ }
+/* EL SONIDO AL MOVER (v1.25): grabaciones de verdad, cinco familias para
+   elegir (A a E, las letras de la página donde Juan las escuchó, 3-dic: "no
+   me decido, podés dejar todos como configurables?") o ninguna. Prendido
+   de fábrica con la A (Juan, 3-dic). La clave es nueva (`sonidoFam`): la
+   vieja `sonidoPos` era del sonido sintetizado, apagado de fábrica. */
+const FAMILIAS_SON = ["A", "B", "C", "D", "E"];
+let SONIDO_POS = "A";
+try { const v = localStorage.getItem("sonidoFam"); if (v === "no" || FAMILIAS_SON.includes(v)) SONIDO_POS = v; } catch (e) { /* incógnito */ }
 
 function abrirPosicion(fen, opc) {
   opc = opc || {};
@@ -11063,6 +11069,7 @@ function abrirPosicion(fen, opc) {
   POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error,
           yo: opc.color === "w" || opc.color === "b" ? opc.color : turno };
   HAY.posicion = true;
+  cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
      vuelve a abrir) y la de abajo queda limpia, así "‹" y el atrás del
      celu vuelven al inicio sin el `#fen` y no la reabren. Si el link llegó
@@ -11222,7 +11229,7 @@ function pintarPosicion() {
   }
   $("posNivel").value = String(NIVEL_POS);
   $("posColor").value = POS.yo;
-  $("posSonido").value = SONIDO_POS ? "1" : "0";
+  $("posSonido").value = SONIDO_POS;
   $("posDeshacer").disabled = !hayJugadaMia();
   $("posReiniciar").disabled = !hayJugadaMia();
   $("posAnalizar").disabled = !hayJugadaMia();
@@ -11314,8 +11321,9 @@ function moverPos(uci, delMotor) {
   pintarPosicion();
   /* la del motor llega deslizándose y suena al apoyarse; la de Juan, que
      ya la vio en su toque, en el lugar y suena enseguida (v1.23) */
-  if (delMotor) setTimeout(() => sonarPos(!!m.captured), animarPos(m));
-  else sonarPos(!!m.captured);
+  const tipo = c.game_over() ? "fin" : c.in_check() ? "jaque" : m.captured ? "comer" : "mover";
+  if (delMotor) setTimeout(() => sonarPos(tipo, !!m.captured), animarPos(m));
+  else sonarPos(tipo, !!m.captured);
   turnoDelMotor();
 }
 
@@ -11359,30 +11367,59 @@ function animarPos(m) {
   return DURA_PIEZA;
 }
 
-/* EL SONIDO (v1.23): un golpe corto de madera, armado con ruido filtrado
-   (sin archivos que bajar), un poco más grave si come. El contexto de
-   audio nace con un toque de Juan (el selector, o su jugada), que es lo
-   que piden los navegadores para sonar. */
+/* EL SONIDO (v1.25): golpes de piezas de verdad sobre un tablero de
+   madera, grabados por otros y libres (CC0, freesound; autores y links en
+   el traspaso). Cada familia sale de una sola grabación: mover, comer (dos
+   golpes pegados), jaque (el golpe más fuerte) y fin, uno solo para mate y
+   tablas (el resultado lo dice la tarjeta): el rey volteado en A, C y E y
+   el botón del reloj en B y D. Al terminar suena la jugada y, un rato
+   después, el fin. Va por Web Audio y no por <audio>: arranca sin demora y
+   no se confunde con el sonido mudo que cuida el análisis (`prenderSonido`).
+   Se baja solo la familia elegida, al abrir Posiciones; el contexto de
+   audio nace recién con un toque de Juan (su jugada, o el selector), que es
+   lo que piden los navegadores para sonar, y ahí se decodifica. */
 let AUDIO_POS = null;
-function sonarPos(comio) {
-  if (!SONIDO_POS) return;
+const CRUDOS = {}, SONES = {};
+function archivosSon(fam) {
+  return { mover: fam + "-mover", comer: fam + "-comer", jaque: fam + "-jaque",
+           fin: "fin-" + ("ACE".includes(fam) ? "rey" : "reloj") };
+}
+function cargarSonidos() {
+  if (SONIDO_POS === "no" || !window.fetch) return;
+  for (const n of Object.values(archivosSon(SONIDO_POS))) {
+    if (CRUDOS[n]) continue;
+    CRUDOS[n] = fetch("sonidos/" + n + ".wav").then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.arrayBuffer();
+    });
+    CRUDOS[n].catch(e => { delete CRUDOS[n]; window.LOG.add("·", "posición: no bajó el sonido " + n + ": " + (e && e.message || e)); });
+  }
+}
+function tocarSon(n, demora) {
+  if (!CRUDOS[n]) return;
+  if (!SONES[n]) SONES[n] = CRUDOS[n].then(b => new Promise((ok, mal) => AUDIO_POS.decodeAudioData(b.slice(0), ok, mal)));
+  SONES[n].then(buf => {
+    const f = AUDIO_POS.createBufferSource();
+    f.buffer = buf;
+    f.connect(AUDIO_POS.destination);
+    f.start(AUDIO_POS.currentTime + (demora || 0));
+  }).catch(e => { delete SONES[n]; window.LOG.add("·", "posición: no suena " + n + ": " + (e && e.message || e)); });
+}
+function sonarPos(tipo, comio) {
+  if (SONIDO_POS === "no") return;
   try {
+    cargarSonidos();
     const A = window.AudioContext || window.webkitAudioContext;
     if (!A) return;
+    /* sin ningún toque todavía (juega primero el motor) no nace: el
+       navegador lo dejaría mudo y lo anota como error */
+    const ua = navigator.userActivation;
+    if (!AUDIO_POS && ua && !ua.hasBeenActive) return;
     if (!AUDIO_POS) AUDIO_POS = new A();
     if (AUDIO_POS.state === "suspended") AUDIO_POS.resume();
-    const ctx = AUDIO_POS, t = ctx.currentTime + 0.01, dura = 0.09;
-    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dura), ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
-    const ruido = ctx.createBufferSource();
-    ruido.buffer = buf;
-    const filtro = ctx.createBiquadFilter();
-    filtro.type = "bandpass"; filtro.frequency.value = comio ? 900 : 1400; filtro.Q.value = 1.2;
-    const vol = ctx.createGain();
-    vol.gain.value = comio ? 0.9 : 0.7;
-    ruido.connect(filtro).connect(vol).connect(ctx.destination);
-    ruido.start(t);
+    const a = archivosSon(SONIDO_POS);
+    if (tipo === "fin") { tocarSon(comio ? a.comer : a.mover); tocarSon(a.fin, 0.45); }
+    else tocarSon(a[tipo]);
   } catch (e) { window.LOG.add("·", "posición: sin sonido: " + (e && e.message || e)); }
 }
 
@@ -11477,11 +11514,11 @@ $("posNivel").onchange = seguro("posición: nivel", () => {
   pintarPosicion();
 });
 $("posSonido").onchange = seguro("posición: sonido", () => {
-  SONIDO_POS = $("posSonido").value === "1";
-  try { localStorage.setItem("sonidoPos", SONIDO_POS ? "1" : "0"); } catch (e) { /* incógnito */ }
-  /* al prenderlo suena una vez: así se sabe cómo suena (y el toque deja
+  SONIDO_POS = $("posSonido").value;
+  try { localStorage.setItem("sonidoFam", SONIDO_POS); } catch (e) { /* incógnito */ }
+  /* al elegir una familia suena su jugada: así se compara (y el toque deja
      sonar al navegador) */
-  sonarPos(false);
+  sonarPos("mover");
 });
 /* cambiar de color con la partida empezada sigue desde donde está: si ahora
    le toca al motor, juega */

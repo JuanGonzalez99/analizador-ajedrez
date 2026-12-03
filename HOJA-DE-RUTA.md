@@ -515,7 +515,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       mínimo que varíe (del orden de medio segundo a un segundo y medio, lo
       afina el revisor de UX), y la pieza que se mueve animada. El sonido,
       opcional y apagado de fábrica.
-- [ ] **El sonido, con una grabación de verdad** (Juan, 3-dic) · **en una
+- [x] ~~**El sonido, con una grabación de verdad**~~ (hecho en la v1.25: cinco familias A–E cortadas de grabaciones CC0 de freesound, todas elegibles en "Sonido al mover" porque Juan no se decidió, prendido de fábrica con la A; autores en el traspaso) (Juan, 3-dic) · **en una
       sesión en la compu de Juan, no de noche**: la nube no llega a
       freesound (403 del proxy) y desde la compu se llega a cualquier
       sitio. El de la v1.23 (ruido filtrado) y cuatro sintetizados más no
@@ -759,6 +759,12 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Retoques y lavados de cara
 
+- [ ] **[PC] El botón "Nivel 4 · blancas" esconde el sonido** (revisor de
+      UX, v1.25; viene de la v1.23): el menú que abre trae también "Sonido
+      al mover", y el rótulo no lo dice. Con el sonido prendido de fábrica,
+      quien lo quiera apagar en la compu tiene que adivinar dónde está.
+      ¿El sonido ajusta esta partida, como el nivel y el color, o es una
+      preferencia que dura (Ajustes, o su propio botón)?
 - [x] ~~**[PC] La barra de evaluación y la curva pesan más que la tarjeta**~~ (hecho en la v1.22, tanda de la Partida en la compu: el blanco de las dos en el tenue, solo en la compu, entre cuatro)
       (revisor, v0.179). En crema casi blanco son lo más luminoso de la
       pantalla, más que el veredicto (la regla de "la barra de progreso casi

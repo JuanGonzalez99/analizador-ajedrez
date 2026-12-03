@@ -49,7 +49,7 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null, anch
   const SALIDA = path.join(RAIZ, "capturas");
   fs.mkdirSync(SALIDA, { recursive: true });
   const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
-                  ".json": "application/json", ".wasm": "application/wasm" };
+                  ".json": "application/json", ".wasm": "application/wasm", ".wav": "audio/wav" };
   const srv = http.createServer((req, res) => {
     const ruta = decodeURIComponent(req.url.split("?")[0]);
     /* con `partida`, el servidor contesta además la API de chess.com y sirve un
