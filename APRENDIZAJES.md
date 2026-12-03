@@ -66,6 +66,14 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Del revisor de ajedrez sobre la v1.23.1** (causa B):
+- **"Trae X" contra el texto del PGN, en una tabla.** Una prueba de unidad
+  que, para cada PGN de `pruebas/*.pgn` más casos armados (daily con
+  `%clk`, `TimeControl "-"` con `%clk`, `%clk` sin TimeControl, cadencia
+  sin `%clk`), compare el estado de Pensó con una cuenta independiente
+  sobre el texto crudo (`/%clk/` y si `TimeControl` tiene "/" o "-").
+  Va con el arreglo de la daily, que cambia lo esperado.
+
 **Del revisor de UX sobre la v1.23** (causas F y C):
 - **Lo que se mueve no pasa por debajo de nada.** En `mirar`, en cada
   recorrido que dispare una animación con `transform`
@@ -220,6 +228,18 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.23.1, "sin reloj" (revisor de ajedrez; causa B).** El arreglo cubrió
+"trae `%clk`" pero no su cruce con "la cadencia se puede leer": una daily
+de chess.com trae `%clk` en cada jugada y dice "sin reloj" (ya pasaba; a
+Arreglos). Y la prueba nueva de ese cruce comparaba contra una expresión
+que repetía el código, así que pasaba con cualquiera. Regla en
+`revisor-ajedrez.md`: toda frase "trae / no trae X" se prueba contra el
+PGN crudo en cada combinación de sus condiciones, y lo esperado de los
+bordes va como literal (la prueba quedó con literales). Atrapa "sin
+cadencia", la apertura no reconocida y todo "no trae" futuro. La prueba
+de tabla que lo hace solo (cada PGN de `pruebas/` y los casos armados
+contra una cuenta independiente sobre el texto), a pendientes.
 
 **v1.23, el motor de Posiciones (revisor de UX; causas F y C).** La
 flecha de la jugada, dibujada encima de las piezas, tapaba a la pieza del

@@ -100,6 +100,14 @@ de memoria una posición de ajedrez").
 
 ## Cómo mirás
 
+- **Toda frase de estado que dice "trae X" o "no trae X"** (sin reloj, sin
+  cadencia, sin apertura, sin medir) se prueba contra el texto crudo del
+  PGN, en **cada combinación** de las condiciones que la arman (¿trae el
+  dato? ¿se puede leer?), nunca contra lo que se llegó a calcular; y en
+  las pruebas de unidad de los casos de borde, lo esperado va como
+  literal: una expresión que repite el código da verde siempre (v1.23.1:
+  la daily con `%clk` y cadencia ilegible decía "sin reloj", y su prueba
+  comparaba contra el mismo código; causa B).
 - **Probá posiciones, no leas código.** La lógica pura sale de
   `pruebas/extraer.mjs` (análisis: `observarJugada`, `partesDeLaExplicacion`,
   `explicarJugada`, `derivarFilas`, `categorizar`…) y de
