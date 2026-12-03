@@ -515,6 +515,21 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       mínimo que varíe (del orden de medio segundo a un segundo y medio, lo
       afina el revisor de UX), y la pieza que se mueve animada. El sonido,
       opcional y apagado de fábrica.
+- [ ] **El sonido, con una grabación de verdad** (Juan, 3-dic) · **en una
+      sesión en la compu de Juan, no de noche**: la nube no llega a
+      freesound (403 del proxy) y desde la compu se llega a cualquier
+      sitio. El de la v1.23 (ruido filtrado) y cuatro sintetizados más no
+      le copan (`DISENO.md` §2, "No le copa"); los de lichess no sirven:
+      "standard" figura como no libre, y los libres son AGPL (obliga a la
+      app entera) o no comerciales. Buscar en freesound.org grabaciones
+      CC0 de una pieza sobre un tablero de madera, y armar 3 o 4 opciones
+      de la misma familia para **mover, comer, jaque y fin de partida** (un
+      solo sonido de fin para mate y tablas: el resultado lo dice la
+      tarjeta). Se le mandan para escuchar y **elige Juan** (lo que se
+      escucha no lo decide un revisor, `DISENO.md` §3). Lo elegido va
+      recortado y liviano dentro de la app, con autor y link en el
+      traspaso, y **prendido de fábrica** (Juan, 3-dic), con la fila "Sonido
+      al mover" para apagarlo.
 - [ ] **Mandar lo jugado al profe** (Juan, 26-nov; el revisor de ajedrez
       llegó a lo mismo). Un botón que copia la posición, la partida en PGN
       y, si hay objetivo, si se cumplió; Juan lo pega en el proyecto del
