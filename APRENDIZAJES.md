@@ -66,6 +66,14 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Del revisor de UX sobre la v1.23** (causas F y C):
+- **Lo que se mueve no pasa por debajo de nada.** En `mirar`, en cada
+  recorrido que dispare una animación con `transform`
+  (`document.getAnimations()`), congelarla en el medio y listar los
+  elementos pintados después del que se mueve, con opacidad > 0, cuya
+  caja corta la del trayecto entero: OJO "lo que se mueve pasa por debajo
+  de X". Atrapa todo movimiento futuro tapado, en cualquier pantalla.
+
 **Cuatro del revisor de UX sobre la v1.22** (las otras dos se aplicaron ese
 día), cada una contra la causa:
 - **Quieto al encadenar** (causa A: el salto de las tres mejores se midió
@@ -212,6 +220,22 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.23, el motor de Posiciones (revisor de UX; causas F y C).** La
+flecha de la jugada, dibujada encima de las piezas, tapaba a la pieza del
+motor durante todo el deslizamiento, y ya decía adónde iba antes de que
+llegara. Quien programó lo tenía en su propia captura a mitad de la
+animación y miró que la pieza se moviera, no lo que tenía encima (F); y
+`mirar` no mira nada en movimiento (C). Arreglado en la versión (la flecha
+aparece cuando la pieza llega). La prevención, a pendientes, contra la
+causa: en `mirar`, todo lo que se anima con `transform` se congela en el
+medio y se listan los elementos pintados después, con opacidad, que
+cortan la caja del trayecto: "OJO: lo que se mueve pasa por debajo de X".
+Atrapa la animación general de la Partida bajo flechas, marcas o el
+flotante, y toda hoja que suba por debajo de una barra fija. Y una que se
+aplicó esa noche: la espera sorteada del motor quedaba a la vista de las
+capturas, así que `abrirApp` la fija (`window.__esperaPos`); vale para
+todo sorteo futuro que pase por la app: se fija en el arnés, en un lugar.
 
 **v1.22, la tanda de la Partida en la compu (quien programa; causa C).**
 "La Partida no entra en la notebook" se dio por la columna del tablero
