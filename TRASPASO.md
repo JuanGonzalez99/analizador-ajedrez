@@ -370,6 +370,24 @@ contraste efectivo de lo que no se toca contra lo que sí) y `apagados` [].
 mouse, sin `disabled`) corre además en el inicio y en la Partida. Probado
 metiendo de vuelta cada error que vino a atajar.
 
+**Las cuatro del revisor sobre la v1.22 (3-dic-2026, `APRENDIZAJES.md`).**
+Antes de la de a medias corre `revisarLargos()` (`pruebas/largos.mjs`), otra
+app con la partida de prueba y los dos jugadores de 25 letras
+(`partidaFalsa({ nombres })`): el renglón **"nombres largos y en serie"**
+tiene `cortado` (texto sin "…" o que deja ver menos de 110 px, en la Partida
+con cada pestaña, el inicio y el Mes, a 386 y en cada `COMPU`) y `seSale`
+(la tinta pasa el borde de su caja, o la página tiene scroll de costado),
+que tienen que dar `{}`, y `encadenar`: `quietoAlEncadenar()` (tira.mjs)
+toca en serie cada grupo de hermanos de la Partida (tres mejores, planilla,
+tira, botones de pasar) a 412, 1000, 1366 y 1920, de fábrica y con cada
+prendido, y avisa si el grupo o el tablero se mueven entre un toque y el
+siguiente. Y en cada monitor de la pasada de la compu, dos más:
+**"hover contra lo elegido"** (`hoverComoElegido()`, `:hover` forzado por
+CDP: el hover no dibuja la misma marca que `.sel`/`aria-*`; dos fondos
+cuentan si son de la misma familia de color) y `estirado` en "monitores"
+(`estirados()`: un número a más de 240 px de su rótulo o su jugada en el
+mismo renglón). Suma ~1,5 min.
+
 **Posiciones y el toque (26-nov-2026, prevención de la v1.1).** Al final de
 `mirar`, después del Mes de varias, se abre `#fen=<arranque de la partida>&color=w`,
 se juegan las blancas tocando el tablero y el falso contesta las negras: un

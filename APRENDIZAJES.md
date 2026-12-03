@@ -82,26 +82,6 @@ quedan en el registro.
   caja corta la del trayecto entero: OJO "lo que se mueve pasa por debajo
   de X". Atrapa todo movimiento futuro tapado, en cualquier pantalla.
 
-**Cuatro del revisor de UX sobre la v1.22** (las otras dos se aplicaron ese
-día), cada una contra la causa:
-- **Quieto al encadenar** (causa A: el salto de las tres mejores se midió
-  con la alternativa que trae el arnés, de un renglón). En `mirar`, en todo
-  grupo de hermanos que se tocan en serie (las tres mejores, la planilla, la
-  tira, las pastillas), tocar cada uno y medir el rectángulo del grupo y del
-  tablero: OJO si se mueve entre un toque y el siguiente.
-- **El hover no copia la marca de lo elegido** (causa F: la planilla quedó
-  con dos subrayados en el mismo renglón). Con `:hover` forzado por CDP
-  (`forcePseudoState`), comparar la propiedad que dibuja el hover con la de
-  `.sel`, `[aria-pressed=true]` y `[aria-current]` en cada lista o tabla:
-  OJO si son del mismo tipo (dos sombras inset abajo, dos fondos).
-- **El dato más largo** (causa A: el Resumen se miró con "Santico26"). Una
-  partida de `falso.mjs` con nombres de 25 caracteres (el tope de
-  chess.com), y `texto cortado` recorriendo con ella las pantallas de la
-  compu.
-- **Estirado** (causa B: las variantes de 1920 contestaron solo la pregunta
-  del ítem). En las capturas de la compu, OJO cuando en una misma fila un
-  número queda a más de 240 px de su rótulo o de su jugada.
-
 **Repaso de las prevenciones viejas, contra la causa** (Juan, 27-nov: lo
 anotado antes de esa regla probablemente esté escrito contra el caso). Una
 tanda por noche, en este orden, y cada una se borra de acá al terminarla.
@@ -256,6 +236,41 @@ flotante, y toda hoja que suba por debajo de una barra fija. Y una que se
 aplicó esa noche: la espera sorteada del motor quedaba a la vista de las
 capturas, así que `abrirApp` la fija (`window.__esperaPos`); vale para
 todo sorteo futuro que pase por la app: se fija en el arnés, en un lugar.
+
+**3-dic, las cuatro prevenciones del revisor de UX sobre la v1.22 (causas
+A, F y B).** Ninguna nombra un id; las tres medidas nuevas viven en
+`tira.mjs` y la pasada nueva en `largos.mjs`, que `mirar` corre con su
+propio navegador después de las capturas (las del celu, idénticas al byte).
+(1) **Quieto al encadenar** (`quietoAlEncadenar`): en la Partida, a 412,
+1000, 1366 y 1920, de fábrica y con cada prendido, todo grupo de
+clickeables hermanos (misma clase bajo el mismo dueño con id) se toca en
+serie y, ya quieto, se mide el dueño y el tablero; OJO si se mueven entre
+un toque y el siguiente. Atrapa toda lista o fila que salte bajo el dedo
+por lo que dice lo tocado (hoy: tres mejores, planilla, tira, botones de
+pasar; mañana lo que venga). (2) **El hover no copia lo elegido**
+(`hoverComoElegido`): en toda lista o tabla con algo elegido (`.sel` o
+`aria-*`), `:hover` forzado por CDP en un hermano y comparado por tipo de
+marca (fondo, subrayado, sombra adentro de cada lado, borde de cada lado)
+con la de lo elegido; dos fondos cuentan solo si son de la misma familia de
+color (el 10 contra 20 % de la v0.82 sí; el gris del hover contra el tinte
+del acento del riel, no). Probada al revés: con el subrayado de la v1.22 en
+la planilla da OJO. (3) **El dato más largo**: `partidaFalsa({ nombres })`
+con dos jugadores de 25 letras anchas, y la Partida (cada pestaña), el
+inicio y el Mes a 386 y en cada `COMPU`: OJO si un texto se corta sin "…",
+si el "…" deja ver menos de 110 px (la vara del rival, v1.9.2) o si la
+tinta se sale de su caja; atrapa todo lugar nuevo donde aparezca un
+nombre. (4) **Estirado** (`estirados`): en cada monitor y estado de la
+compu, un número a más de 240 px del texto con letras más cercano de su
+renglón, medido sobre la tinta y pasando por los números del medio;
+probada estirando la tabla del Resumen. Al estrenarse marcaron cuatro cosas
+reales (hallazgos para Arreglos de la hoja de ruta): las tres mejores a
+1366 se corren 18 px entre la segunda y la tercera (la explicación de dos
+renglones que el revisor ya había visto); a 1000 el Resumen deja ver 92 px
+de cada nombre largo; a 1920 las tres mejores dejan la evaluación a 658 px
+de su jugada (y una a 351 a 1366), y en el Mes "Cómo terminaron" y "Por
+ventaja antes de mover" dejan los números a 290–414 px de su rótulo a 1366
+y a 1920. Y un ruido que se ajustó al estrenarla: el número de la barra
+contra una jugada de la planilla, con el tablero en el medio.
 
 **v1.22, la tanda de la Partida en la compu (quien programa; causa C).**
 "La Partida no entra en la notebook" se dio por la columna del tablero

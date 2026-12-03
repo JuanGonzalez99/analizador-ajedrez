@@ -979,3 +979,257 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
 
   return { sueltas, juntas: juntas + ".png", mirar: juntas + "-css.png", medidas };
 }
+
+/* --- las cuatro del revisor de UX sobre la v1.22 (prevenciones del 3-dic) --- */
+
+/* EL HOVER NO COPIA LA MARCA DE LO ELEGIDO (causa F: la planilla quedó con
+   dos subrayados en el mismo renglón, el del mouse y el de "estás acá"). No
+   nombra ninguna lista: todo lo elegido a la vista (`.sel`, `aria-pressed`,
+   `aria-current`, `aria-selected`, `aria-checked`) que tiene hermanos de su
+   misma clase es una lista o una tabla. Se compara qué dibuja la marca de lo
+   elegido (lo elegido contra un hermano en reposo) con qué dibuja el hover
+   (el hermano en reposo contra el mismo con `:hover` forzado por CDP, él y
+   sus ancestros hasta la lista, como lo pone el mouse de verdad). Cada
+   diferencia se lleva a un TIPO de marca —fondo (de la misma familia de color), subrayado, sombra adentro
+   abajo/arriba/al costado, anillo, borde de un lado—; el color del texto y
+   el peso no cuentan, que cambian con todo. Devuelve, por lista, los tipos
+   de cada una y los que comparten (`comun`): es el mouse diciendo "acá
+   estás" sobre otra fila. Atrapa toda lista o tabla nueva, en cualquier
+   pantalla y estado. */
+export async function hoverComoElegido(pg) {
+  const listas = await pg.evaluate(() => {
+    const ELEG = ".sel, [aria-pressed=true], [aria-current]:not([aria-current=false]), [aria-selected=true], [aria-checked=true]";
+    const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
+    const clase = e => [...e.classList].find(c => c !== "sel") || "";
+    const out = [];
+    let k = 0;
+    for (const e of document.querySelectorAll(ELEG)) {
+      if (!vis(e) || e.closest("svg")) continue;
+      const lista = e.parentElement && (e.parentElement.parentElement || e.parentElement);
+      if (!lista) continue;
+      const c = clase(e);
+      const h = [...lista.querySelectorAll(e.tagName)].find(x => x !== e && clase(x) === c && vis(x) &&
+        !x.matches(ELEG) && !x.disabled && !x.contains(e) && !e.contains(x));
+      if (!h) continue;
+      const conId = e.parentElement.closest("[id]");
+      const nombre = `${conId ? "#" + conId.id + " " : ""}${e.tagName.toLowerCase()}${c ? "." + c : ""}`;
+      if (out.some(o => o.nombre === nombre)) continue;   // una por lista
+      e.dataset.hovE = ++k; h.dataset.hovH = k;
+      for (let a = h; a && a !== lista; a = a.parentElement) a.dataset.hovA = (a.dataset.hovA ? a.dataset.hovA + " " : "") + k;
+      out.push({ k, nombre });
+    }
+    return out;
+  });
+  if (!listas.length) return [];
+  /* la foto de lo que dibuja una marca: el elemento, sus hijos y sus ::before/::after */
+  const foto = sel => pg.evaluate(sel => {
+    const e = document.querySelector(sel);
+    const P = ["backgroundColor", "backgroundImage", "boxShadow", "textDecorationLine",
+      ...["Top", "Right", "Bottom", "Left"].flatMap(l => [`border${l}Color`, `border${l}Width`, `border${l}Style`])];
+    const s = [];
+    for (const x of [e, ...[...e.querySelectorAll("*")].slice(0, 30)])
+      for (const ps of [null, "::before", "::after"]) {
+        const c = getComputedStyle(x, ps);
+        if (ps && c.content === "none") { s.push(null); continue; }
+        s.push(Object.fromEntries(P.map(p => [p, c[p]])));
+      }
+    return s;
+  }, sel);
+  /* qué tipos de marca aparecen al pasar de `a` a `b` (se lee lo de `b`) */
+  const LADO = { Top: "arriba", Right: "derecha", Bottom: "abajo", Left: "izquierda" };
+  /* DOS FONDOS SON LA MISMA MARCA SI SON DE LA MISMA FAMILIA: el de la
+     planilla de la v0.82 era el 10 % contra el 20 % del mismo color, y en la
+     captura se veían iguales. Uno teñido (el 14 % del acento de lo elegido)
+     contra uno gris (el `--elevada` del hover, DISENO.md §1.10) son dos
+     marcas: el color dice cuál es la elegida a cualquier intensidad. Familia:
+     los dos casi grises (croma < 6 de 255) o el mismo tono (menos de 40°). */
+  const rgb = c => (String(c).match(/-?[\d.]+(e-?\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number)
+    .map(v => /^color\(srgb/.test(c) ? v * 255 : v);
+  const tono = c => { const [r, g, b] = rgb(c), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m;
+    const h = !d ? 0 : M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { croma: d, h: (h * 60 + 360) % 360 }; };
+  const familia = (c1, c2) => { const a = tono(c1), b = tono(c2);
+    if (a.croma < 6 || b.croma < 6) return a.croma < 6 && b.croma < 6;
+    const dh = Math.abs(a.h - b.h); return Math.min(dh, 360 - dh) < 40; };
+  const tipos = (a, b) => {
+    const t = new Set();
+    b.forEach((y, i) => {
+      const x = a[i];
+      if (!y || !x) return;
+      if (x.backgroundColor !== y.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(y.backgroundColor))
+        t.add("fondo " + y.backgroundColor);
+      if (x.backgroundImage !== y.backgroundImage && y.backgroundImage !== "none") t.add("fondo con imagen");
+      if (x.textDecorationLine !== y.textDecorationLine && /underline/.test(y.textDecorationLine)) t.add("subrayado");
+      if (x.boxShadow !== y.boxShadow && y.boxShadow !== "none")
+        for (const sh of y.boxShadow.split(/,(?![^(]*\))/)) {
+          const [dx = 0, dy = 0, , sp = 0] = (sh.replace(/rgba?\([^)]*\)|color\([^)]*\)/g, "").match(/-?[\d.]+px/g) || []).map(parseFloat);
+          if (!/inset/.test(sh)) t.add("sombra afuera");
+          else if (dy < 0) t.add("sombra adentro abajo");
+          else if (dy > 0) t.add("sombra adentro arriba");
+          else if (dx) t.add("sombra adentro al costado");
+          else if (sp) t.add("anillo adentro");
+        }
+      for (const l of Object.keys(LADO))
+        if ((x[`border${l}Color`] !== y[`border${l}Color`] || x[`border${l}Width`] !== y[`border${l}Width`] ||
+             x[`border${l}Style`] !== y[`border${l}Style`]) && y[`border${l}Style`] !== "none" && parseFloat(y[`border${l}Width`]) > 0)
+          t.add("borde " + LADO[l]);
+    });
+    return t;
+  };
+  const cdp = await pg.context().newCDPSession(pg);
+  await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const out = [];
+  try {
+    for (const { k, nombre } of listas) {
+      const reposo = await foto(`[data-hov-h="${k}"]`);
+      const marca = tipos(reposo, await foto(`[data-hov-e="${k}"]`));
+      const { root } = await cdp.send("DOM.getDocument", { depth: 0 });
+      const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: `[data-hov-a~="${k}"]` });
+      for (const nodeId of nodeIds) await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["hover"] });
+      const hover = tipos(reposo, await foto(`[data-hov-h="${k}"]`));
+      for (const nodeId of nodeIds) await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
+      const igual = (x, y) => x === y || x.startsWith("fondo ") && y.startsWith("fondo ") && familia(x.slice(6), y.slice(6));
+      const corto = l => [...new Set([...l].map(x => x.startsWith("fondo ") ? (tono(x.slice(6)).croma < 6 ? "fondo gris" : "fondo teñido") : x))];
+      out.push({ nombre, marca: corto(marca), hover: corto(hover),
+        comun: corto([...hover].filter(x => [...marca].some(y => igual(x, y)))) });
+    }
+  } finally {
+    await pg.evaluate(() => document.querySelectorAll("[data-hov-e], [data-hov-h], [data-hov-a]").forEach(e => {
+      delete e.dataset.hovE; delete e.dataset.hovH; delete e.dataset.hovA; }));
+    await cdp.detach();
+  }
+  return out;
+}
+
+/* ESTIRADO (causa B: las variantes de 1920 contestaron solo la pregunta del
+   ítem, y en una fila el número quedaba lejísimo de lo que cuenta). En toda
+   la página, cada texto que es un número (con signo, decimales, % o
+   minutos) contra el texto con letras más cercano EN SU MISMO RENGLÓN —su
+   rótulo, o la jugada en la planilla—, medido sobre la tinta (un `Range`, no
+   la caja de la celda, que en una tabla estirada llega hasta el otro). Si el
+   más cercano queda a más de `tope` px (el hueco más grande del camino, si
+   en el medio hay otros números), se lee como dos cosas sueltas.
+   Renglón: centros a menos de medio alto y altos parecidos (así el número
+   grande de un cuadrito no se junta con el rótulo chico de otro), y en el
+   medio del hueco algo de los dos (la fila, una celda), no otra pieza de la
+   pantalla: el número de la barra no es de la planilla. No nombra
+   ninguna tabla: atrapa toda fila o grilla que se estire en un monitor, en
+   cualquier pantalla. */
+export const estirados = (pg, tope = 240) => pg.evaluate(tope => {
+  const NUM = /^[+\-−±]?\d+([.,:]\d+)*\s*[%″']?$/, LETRA = /\p{L}/u;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? 1 : 3 });
+  const textos = [];
+  for (let n; (n = w.nextNode());) {
+    const p = n.parentElement;
+    if (!p || p.closest("svg, script, style") || getComputedStyle(p).visibility === "hidden") continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    const r = rg.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+    const t = n.textContent.trim().replace(/\s+/g, " ");
+    textos.push({ t, r, p, num: NUM.test(t), letra: LETRA.test(t) });
+  }
+  const nom = e => e.id ? "#" + e.id : "." + (e.classList[0] || e.tagName.toLowerCase());
+  const out = new Set();
+  for (const a of textos.filter(x => x.num)) {
+    const cy = (a.r.top + a.r.bottom) / 2;
+    const fila = textos.filter(b => { const h = Math.min(a.r.height, b.r.height), H = Math.max(a.r.height, b.r.height);
+      return Math.abs((b.r.top + b.r.bottom) / 2 - cy) <= h / 2 && H <= h * 1.6; }).sort((x, y) => x.r.left - y.r.left);
+    /* hacia cada lado, hasta el primer texto con letras; lo que cuenta es el
+       hueco más grande del camino (en una tabla de dos columnas de números,
+       el de la segunda llega a su rótulo pasando por el de la primera) */
+    const k = fila.indexOf(a);
+    let mejor = null;
+    for (const paso of [-1, 1]) {
+      let hueco = 0, prev = a;
+      for (let j = k + paso; j >= 0 && j < fila.length; j += paso) {
+        const b = fila[j];
+        hueco = Math.max(hueco, paso < 0 ? prev.r.left - b.r.right : b.r.left - prev.r.right);
+        if (b.letra) { if (!mejor || hueco < mejor.g) mejor = { b, g: hueco }; break; }
+        prev = b;
+      }
+    }
+    if (!mejor || mejor.g <= tope) continue;
+    /* y que el hueco sea de los dos: en el medio del camino tiene que haber
+       algo suyo (una celda o la fila que los tiene a los dos), no otra pieza
+       de la pantalla (el tablero entre el número de la barra y la planilla) */
+    const [i, d] = a.r.left < mejor.b.r.left ? [a, mejor.b] : [mejor.b, a];
+    const arriba = document.elementFromPoint((i.r.right + d.r.left) / 2, cy);
+    let comun = a.p; while (comun && !comun.contains(mejor.b.p)) comun = comun.parentElement;
+    const suyo = arriba && (arriba.contains(a.p) || arriba.contains(mejor.b.p) ||
+      arriba.parentElement === comun || arriba.parentElement && arriba.parentElement.parentElement === comun);
+    if (suyo) out.add(`${nom(mejor.b.p)} «${mejor.b.t.slice(0, 16)}» … ${nom(a.p)} «${a.t}» (${Math.round(mejor.g)})`);
+  }
+  return [...out].slice(0, 8);
+}, tope);
+
+/* QUIETO AL ENCADENAR (causa A: el salto de las tres mejores se midió con
+   la alternativa que trae el arnés, de un renglón, y probando una sola). En
+   `zona`, todo grupo de hermanos que se tocan en serie —clickeables a la
+   vista con la misma clase bajo el mismo dueño con id: las tres mejores, la
+   planilla, la tira, las pastillas, los botones de pasar, y los que vengan—
+   se toca uno por uno (hasta `cuantos`, repartidos) y después de cada toque,
+   ya quieto, se mide el rectángulo del dueño del grupo y el del tablero. Si
+   cambia entre un toque y el siguiente, lo que el dedo iba a tocar ya no
+   está ahí: OJO. El primer toque puede abrir algo (una variante); lo que se
+   compara es lo que queda DESPUÉS de cada uno. No cuentan lo que abre o
+   conmuta otra cosa (pestañas, menús, `aria-controls`), los campos ni lo de
+   adentro del tablero o la curva (svg). Devuelve { grupos, mueven }. */
+export async function quietoAlEncadenar(pg, zona, { cuantos = 4 } = {}) {
+  const grupos = await pg.evaluate(z => {
+    const raiz = document.querySelector(z);
+    if (!raiz) return [];
+    const vis = e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== "hidden"; };
+    const TOCA = "button, [role=button], [role=option], [role=radio], [data-i], [data-v], [data-uci]";
+    const tocable = e => e.matches(TOCA) ||
+      getComputedStyle(e).cursor === "pointer" && !(e.parentElement && getComputedStyle(e.parentElement).cursor === "pointer");
+    const NO = "svg *, [role=tab], [aria-controls], [aria-haspopup], [aria-expanded], :disabled, input, select, textarea, a[href], summary";
+    const clase = e => [...e.classList].find(c => c !== "sel") || "";
+    const g = {};
+    for (const e of raiz.querySelectorAll("*")) {
+      if (!vis(e) || e.matches(NO) || !tocable(e)) continue;
+      /* un tocable adentro de otro (lo de adentro de una fila) es el mismo toque */
+      const padre = e.parentElement.closest(TOCA);
+      if (padre && raiz.contains(padre)) continue;
+      const duenio = e.parentElement.closest("[id]");
+      if (!duenio) continue;
+      const sel = `${e.tagName.toLowerCase()}${clase(e) ? "." + CSS.escape(clase(e)) : ""}`;
+      (g[`#${duenio.id} ${sel}`] ||= { duenio: duenio.id, sel, n: 0 }).n++;
+    }
+    return Object.entries(g).filter(([, v]) => v.n > 1).map(([nombre, v]) => ({ nombre, ...v }));
+  }, zona);
+  const medir = d => pg.evaluate(([z, d]) => {
+    const r4 = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+    const tab = [...document.querySelectorAll(z + " svg")].find(v => v.querySelector("[data-sq]") && v.getClientRects().length);
+    return JSON.stringify({ grupo: r4(document.getElementById(d)), tablero: r4(tab) });
+  }, [zona, d]);
+  /* después de un toque, hasta que dos lecturas seguidas den lo mismo (el
+     motor de mentira demora 400 lo que no es de la partida) */
+  const quieto = async d => {
+    await pg.waitForTimeout(450);
+    let a = await medir(d);
+    for (let t = 0; t < 12; t++) { await pg.waitForTimeout(120); const b = await medir(d); if (a === b) return b; a = b; }
+    return a;
+  };
+  const mueven = [];
+  for (const gr of grupos) {
+    const idx = gr.n <= cuantos ? [...Array(gr.n).keys()]
+      : [...new Set([...Array(cuantos).keys()].map(i => Math.round(i * (gr.n - 1) / (cuantos - 1))))];
+    const lecturas = [];
+    for (const i of idx) {
+      const ok = await pg.evaluate(([d, s, i]) => {
+        const v = [...document.querySelectorAll(`#${CSS.escape(d)} ${s}`)].filter(e => e.getClientRects().length && !e.disabled);
+        if (!v[i]) return false;
+        v[i].click(); return true;
+      }, [gr.duenio, gr.sel, i]);
+      if (ok) lecturas.push([i, await quieto(gr.duenio)]);
+    }
+    for (let k = 1; k < lecturas.length; k++) if (lecturas[k][1] !== lecturas[k - 1][1]) {
+      const a = JSON.parse(lecturas[k - 1][1]), b = JSON.parse(lecturas[k][1]);
+      const que = ["grupo", "tablero"].filter(q => JSON.stringify(a[q]) !== JSON.stringify(b[q]))
+        .map(q => `${q} ${JSON.stringify(a[q])} → ${JSON.stringify(b[q])}`);
+      mueven.push(`${gr.nombre}, del toque ${lecturas[k - 1][0] + 1} al ${lecturas[k][0] + 1}: ${que.join(", ")}`);
+      break;
+    }
+  }
+  return { grupos: grupos.map(g => `${g.nombre} (${g.n})`), mueven };
+}

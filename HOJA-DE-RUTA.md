@@ -856,6 +856,23 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       vista), o la columna tiene que ser más angosta? Va con "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto" (etapa 4).
 
+- [ ] **[PC] Las tres mejores todavía se corren con una explicación de dos
+      renglones** (lo marcó `quietoAlEncadenar` al estrenarse, 3-dic; el
+      revisor de UX ya lo había visto en la v1.22): a 1366 la lista baja
+      18 px entre el segundo y el tercer toque. Que la tarjeta de la
+      variante reserve lo que pida el texto más largo, o que lo que crece
+      quede debajo de la lista.
+- [ ] **[PC] El Resumen deja ver 92 px de un nombre largo a 1000** (lo
+      marcó la pasada de nombres de 25 letras, 3-dic): por debajo de la
+      vara de 110 del rival.
+- [ ] **[PC] Las tres mejores dejan la evaluación lejos de su jugada**
+      (lo marcó `estirados`, 3-dic): a 658 px a 1920 y a 351 a 1366. Va
+      con "[PC] La pantalla de la Partida a 1920, la nacida en la compu".
+- [ ] **[PC] Las tablas del Mes con los números lejos de su rótulo** (lo
+      marcó `estirados`, 3-dic): "Cómo terminaron" y "Por ventaja antes de
+      mover" los dejan a 290–414 px a 1366 y a 1920. Va con "[PC] La fila
+      de «Partida por partida» estirada a 640" (tanda del Mes).
+
 ### Limpieza de código
 
 - [ ] **Recortar los comentarios de historia del CSS**, en tres noches por

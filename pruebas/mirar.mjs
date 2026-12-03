@@ -26,8 +26,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, sinEstados } from "./tira.mjs";
+import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
+import { revisarLargos } from "./largos.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
    la partida de prueba y el motor de mentira viven en `falso.mjs`, y levantar
@@ -2085,7 +2086,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
              tablero: tab ? Math.round(tab.getBoundingClientRect().width) : null,
              usa: Math.round(usa), dedo, icono, columna, listo, encab, relleno, partidas, alto, pie };
   }, [tab, zona]);
-  const MON = {}, ESTADOS = {};
+  const MON = {}, ESTADOS = {}, HOVER = {};
   /* `antes` corre después de cada cambio de tamaño: un menú abierto se
      cierra al cambiar la ventana (a propósito, v1.6.1), así que se abre de
      nuevo en cada monitor */
@@ -2258,6 +2259,12 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
          §1.10): a 1366 alcanza, las reglas no dependen del ancho; después de
          la foto, así no la cambia */
       if (w === 1366) ESTADOS[nombre] = await sinEstados(pg);
+      /* el hover no copia la marca de lo elegido (`hoverComoElegido`, 3-dic):
+         como `sinEstados`, a 1366 y después de la foto */
+      if (w === 1366) HOVER[nombre] = await hoverComoElegido(pg);
+      /* estirado (`estirados`, 3-dic): un número lejos de su rótulo o su
+         jugada, en cada monitor */
+      MON[`${nombre} ${w}`].estirado = await estirados(pg);
       const tabs = await pg.evaluate(z => [...document.querySelectorAll(z)]
         .flatMap(e => [...e.querySelectorAll("[role=tab]")])
         .filter(t => t.offsetParent !== null).map(t => [t.id, t.getAttribute("aria-selected") === "true"]), zona);
@@ -2273,6 +2280,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
           m.pierde = base.filter(b => !ahora.includes(b));
           MON[`${nombre}-${id} ${w}`] = m;
           if (w === 1366) ESTADOS[`${nombre}-${id}`] = await sinEstados(pg);
+          if (w === 1366) HOVER[`${nombre}-${id}`] = await hoverComoElegido(pg);
+          m.estirado = await estirados(pg);
         }
         /* y la vuelta: con la otra pestaña puesta se pasan jugadas (ida y
            vuelta, así la jugada queda la misma) y se vuelve; lo que se
@@ -2307,6 +2316,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
         /* los estados prendidos también (revisor, v1.20; causa A: "Ocultar"
            pintaba su fondo con un id y no respondía al mouse) */
         if (w === 1366) ESTADOS[`${nombre}-${id}`] = await sinEstados(pg);
+        if (w === 1366) HOVER[`${nombre}-${id}`] = await hoverComoElegido(pg);
+        m.estirado = await estirados(pg);
         await pg.click("#" + id); await pg.waitForTimeout(300);
       }
       if (extra) await extra(w);
@@ -2369,6 +2380,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     MON[`partida ${w}`].pisa.push(...await colgadoPisa());
     await fotoM(`ancho-${w}-ajustes`);
     if (w === 1366) ESTADOS.ajustes = await sinEstados(pg);
+    if (w === 1366) HOVER.ajustes = await hoverComoElegido(pg);
     /* y desde la otra tuerca, la del inicio (el caso que se escapó) */
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(200);
     await atras("Partida", "volverDeLaPartida"); await pg.waitForTimeout(400);
@@ -2449,6 +2461,13 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     if (v.focoAjeno.length) console.log(`OJO: en ${k} el foco no es el de §1.7 (2 px de acento, separado 2): ${v.focoAjeno.join(", ")}`);
   }
   console.log("marcas de lo elegido:", JSON.stringify([...ELEGIDOS]), "(dos fondos como mucho)");
+  { const l = {};
+    for (const [k, v] of Object.entries(HOVER)) for (const x of v) l[x.nombre] = `${x.marca.join("+") || "-"} / ${x.hover.join("+") || "-"}`;
+    console.log("hover contra lo elegido:", JSON.stringify(l), "(marca de lo elegido / del hover: ningún tipo en común)");
+    const vistos = new Set();
+    for (const [k, v] of Object.entries(HOVER)) for (const x of v) if (x.comun.length && !vistos.has(x.nombre)) {
+      vistos.add(x.nombre);
+      console.log(`OJO: en ${k}, el hover de ${x.nombre} dibuja la misma marca que lo elegido (${x.comun.join(", ")}): el mouse dice "estás acá" en otra fila`); } }
   if (ELEGIDOS.size > 2) console.log(`OJO: lo elegido se marca con ${ELEGIDOS.size} fondos distintos: ${[...ELEGIDOS.values()].join(", ")}`);
   console.log("monitores:", JSON.stringify(MON),
     "(sobra: px que hay que bajar, 0 = entra; tablero: lado; usa: ancho dibujado; hoja, ant, dedo, icono y columna, §1.12; capturas ancho-1366-* y ancho-1920-*)");
@@ -2474,6 +2493,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       for (const lado of ["izq", "der"])
         if (v.vacio[lado] > v.vacio.util * .2) console.log(`OJO: a ${k} quedan ${v.vacio[lado]} px vacíos a la ${lado === "izq" ? "izquierda" : "derecha"} (${Math.round(v.vacio[lado] / v.vacio.util * 100)} % del ancho útil, §1.12)`);
     if (v.letra && v.letra.length) console.log(`OJO: a ${k} un botón adentro de un texto no lleva su letra (mayúsculas, espaciado o tamaño): ${v.letra.join(", ")}`);
+    if (v.estirado && v.estirado.length) console.log(`OJO: a ${k} un número queda a más de 240 px de su rótulo o su jugada (estirado): ${v.estirado.join(", ")}`);
     if (v.casi && v.casi.length) console.log(`OJO: a ${k} la cabecera queda casi alineada con el tablero (1 a 12 px): ${v.casi.join(", ")}`);
     /* lo que tapa el panel de la Partida es un menú pasajero sobre lo de al
        lado del tablero: dato y no OJO (revisor de UX, v1.22); el tablero y
@@ -2593,6 +2613,14 @@ for (const [w] of COMPU) {
 await cerrar();
 /* la partida a medias contra la terminada (v1.17, `amedias.mjs`): con
    reloj, y desde un FEN con negras */
+/* la pasada aparte (3-dic, `largos.mjs`): con nombres de 25 letras, y el
+   tocar en serie de cada grupo de hermanos */
+{
+  const t0 = Date.now();
+  const { resumen, ojos } = await revisarLargos({ salvo: NO_SE_CORTA });
+  console.log("nombres largos y en serie:", JSON.stringify(resumen), `(${Math.round((Date.now() - t0) / 1000)} s; cortado y seSale {}, sin OJO al tocar en serie)`);
+  for (const o of ojos) console.log("OJO: " + o);
+}
 {
   const { resumen, ojos } = await revisarAMedias();
   console.log("a medias:", JSON.stringify(resumen), "(difiere 0, contraste maxNoTocable ≤ minTocable, apagados [])");
