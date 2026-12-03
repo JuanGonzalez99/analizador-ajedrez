@@ -107,6 +107,9 @@ function problemaArmado(cas, turno) {
 
 let NIVEL_POS = 4;
 try { NIVEL_POS = Math.min(8, Math.max(1, +localStorage.getItem("nivelPos") || 4)); } catch (e) { /* incógnito */ }
+/* EL SONIDO AL MOVER (v1.23): opcional y apagado de fábrica (Juan, 26-nov) */
+let SONIDO_POS = false;
+try { SONIDO_POS = localStorage.getItem("sonidoPos") === "1"; } catch (e) { /* incógnito */ }
 
 function abrirPosicion(fen, opc) {
   opc = opc || {};
@@ -277,6 +280,7 @@ function pintarPosicion() {
   }
   $("posNivel").value = String(NIVEL_POS);
   $("posColor").value = POS.yo;
+  $("posSonido").value = SONIDO_POS ? "1" : "0";
   $("posDeshacer").disabled = !hayJugadaMia();
   $("posReiniciar").disabled = !hayJugadaMia();
   $("posAnalizar").disabled = !hayJugadaMia();
@@ -358,7 +362,7 @@ $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   pintarPosicion();
 }));
 
-function moverPos(uci) {
+function moverPos(uci, delMotor) {
   const c = new Chess(fenPos());
   /* la coronación va a dama: elegir otra pieza queda para después (Relleno) */
   const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
@@ -366,18 +370,97 @@ function moverPos(uci) {
   POS.fens.push(c.fen()); POS.sans.push(m.san); POS.ucis.push(m.from + m.to + (m.promotion || ""));
   POS.desde = null;
   pintarPosicion();
+  /* la del motor llega deslizándose y suena al apoyarse; la de Juan, que
+     ya la vio en su toque, en el lugar y suena enseguida (v1.23) */
+  if (delMotor) setTimeout(() => sonarPos(!!m.captured), animarPos(m));
+  else sonarPos(!!m.captured);
   turnoDelMotor();
+}
+
+/* LA PIEZA DEL MOTOR SE DESLIZA (v1.23, Juan 26-nov: "jugaba rapidísimo,
+   pensé que ya estaba consultando una tabla"). El tablero ya está dibujado
+   con la posición nueva: la pieza (y la torre, si enroca) va de su casilla
+   vieja a la nueva con la duración media y la curva de entrada de §1.8. La
+   transformación CSS de un elemento SVG pisa a su atributo `transform`
+   mientras dura, en unidades del dibujo; al terminar manda el atributo de
+   nuevo. Va encima de las otras piezas (si no, pasa por debajo) y debajo
+   de la flecha, como queda quieta. Si se toca algo antes de que termine, el
+   tablero se redibuja y la pieza salta al final (§1.8). Sin movimiento si
+   el teléfono lo pide. La flecha de la jugada aparece cuando la pieza
+   llega, en seco: entera desde el arranque tapaba a la pieza y ya decía
+   adónde iba (revisor de UX, v1.23). Devuelve cuánto dura. */
+const DURA_PIEZA = 180;
+function animarPos(m) {
+  const svg = $("posTablero").querySelector("svg");
+  if (!svg || !svg.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  const g = GIRADO;
+  GIRADO = POS.yo === "b";
+  const xy = sq => [sqX("abcdefgh".indexOf(sq[0])), sqY(8 - +sq[1])];
+  const fila = m.from[1];
+  const tramos = [[m.from, m.to]];
+  if (m.flags.includes("k")) tramos.push(["h" + fila, "f" + fila]);
+  if (m.flags.includes("q")) tramos.push(["a" + fila, "d" + fila]);
+  const esc = (TAB_S / LADO_PIEZA).toFixed(4);
+  for (const [a, z] of tramos) {
+    const u = svg.querySelector(`use[data-pz="${z}"]`);
+    if (!u) continue;
+    const ult = [...svg.querySelectorAll("use[data-pz]")].pop();
+    if (ult !== u) ult.after(u);
+    const [ax, ay] = xy(a), [zx, zy] = xy(z);
+    u.animate([{ transform: `translate(${ax}px, ${ay}px) scale(${esc})` },
+               { transform: `translate(${zx}px, ${zy}px) scale(${esc})` }],
+              { duration: DURA_PIEZA, easing: "cubic-bezier(.2, 0, 0, 1)" });
+  }
+  for (const f of svg.querySelectorAll(":scope > path:not(.galon)"))
+    f.animate([{ opacity: 0 }, { opacity: 0 }], { duration: DURA_PIEZA });
+  GIRADO = g;
+  return DURA_PIEZA;
+}
+
+/* EL SONIDO (v1.23): un golpe corto de madera, armado con ruido filtrado
+   (sin archivos que bajar), un poco más grave si come. El contexto de
+   audio nace con un toque de Juan (el selector, o su jugada), que es lo
+   que piden los navegadores para sonar. */
+let AUDIO_POS = null;
+function sonarPos(comio) {
+  if (!SONIDO_POS) return;
+  try {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return;
+    if (!AUDIO_POS) AUDIO_POS = new A();
+    if (AUDIO_POS.state === "suspended") AUDIO_POS.resume();
+    const ctx = AUDIO_POS, t = ctx.currentTime + 0.01, dura = 0.09;
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dura), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    const ruido = ctx.createBufferSource();
+    ruido.buffer = buf;
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = "bandpass"; filtro.frequency.value = comio ? 900 : 1400; filtro.Q.value = 1.2;
+    const vol = ctx.createGain();
+    vol.gain.value = comio ? 0.9 : 0.7;
+    ruido.connect(filtro).connect(vol).connect(ctx.destination);
+    ruido.start(t);
+  } catch (e) { window.LOG.add("·", "posición: sin sonido: " + (e && e.message || e)); }
 }
 
 /* EL TURNO DEL MOTOR. Si cambió la posición mientras pensaba (deshacer,
    empezar de nuevo, cambiar de color), lo que contesta se tira: `PENSANDO`
    es el número del turno, y cada cambio lo sube. */
+/* QUE NO CONTESTE AL INSTANTE (v1.23): en los niveles bajos el motor
+   contesta en decenas de ms y parecía leer una tabla (Juan, 26-nov). Cada
+   jugada espera un rato distinto, contado desde que le tocó: si pensó más,
+   no se suma nada. */
+/* `__esperaPos` la fija el arnés (`tira.mjs`), para que las capturas no
+   dependan del sorteo */
+const ESPERA_POS = window.__esperaPos || [500, 1500];
 async function turnoDelMotor() {
   if (POS.error) return;
   const fen = fenPos();
   const c = juegoPos();
   if (c.game_over() || c.turn() === POS.yo) return;
   const yo = ++PENSANDO;
+  const t0 = performance.now(), espera = ESPERA_POS[0] + Math.random() * (ESPERA_POS[1] - ESPERA_POS[0]);
   try {
     if (!MOTOR_POS) { MOTOR_POS = new Motor("posición"); }
     await MOTOR_POS.arrancar(16);
@@ -390,7 +473,10 @@ async function turnoDelMotor() {
     const r = await PEDIDO_POS;
     PEDIDO_POS = null;
     if (yo !== PENSANDO || fenPos() !== fen || !r.mejor) return;
-    moverPos(r.mejor);
+    const falta = espera - (performance.now() - t0);
+    if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
+    if (yo !== PENSANDO || fenPos() !== fen) return;
+    moverPos(r.mejor, true);
   } catch (e) {
     PEDIDO_POS = null;
     window.mostrarError("posición: el motor", e);
@@ -447,6 +533,13 @@ $("posNivel").onchange = seguro("posición: nivel", () => {
   NIVEL_POS = +$("posNivel").value;
   try { localStorage.setItem("nivelPos", String(NIVEL_POS)); } catch (e) { /* incógnito */ }
   pintarPosicion();
+});
+$("posSonido").onchange = seguro("posición: sonido", () => {
+  SONIDO_POS = $("posSonido").value === "1";
+  try { localStorage.setItem("sonidoPos", SONIDO_POS ? "1" : "0"); } catch (e) { /* incógnito */ }
+  /* al prenderlo suena una vez: así se sabe cómo suena (y el toque deja
+     sonar al navegador) */
+  sonarPos(false);
 });
 /* cambiar de color con la partida empezada sigue desde donde está: si ahora
    le toca al motor, juega */

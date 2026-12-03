@@ -491,7 +491,7 @@ estaban para no romper las referencias de otros documentos. Es el más chico de 
 desde el primer día (el profe hoy manda links de lichess) y es la base de
 Práctica y Lecciones, que también son "jugar desde una posición".
 
-- [ ] **Que el motor no conteste al instante** (Juan, 26-nov: *"jugaba
+- [x] ~~**Que el motor no conteste al instante**~~ (hecho en la v1.23: espera sorteada de 0,5 a 1,5 s, la pieza del motor se desliza en 180 ms con la flecha al llegar, y "Sonido al mover" en la hoja, apagado de fábrica; la jugada de Juan no se anima, lo decide la animación general de "Que se sienta bien") (Juan, 26-nov: *"jugaba
       rapidísimo, pensé que ya estaba consultando una tabla"*). Un tiempo
       mínimo que varíe (del orden de medio segundo a un segundo y medio, lo
       afina el revisor de UX), y la pieza que se mueve animada. El sonido,
@@ -836,6 +836,14 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       de cada lado. En el celu se rechazó ocho veces (v0.93, `TRASPASO.md`
       §4duotrigies: costaba alto o tapaba piezas); en la compu ese renglón
       ya existe y no tapa nada. Leer §4duotrigies antes de dibujar.
+
+- [ ] **[PC] La columna de Posiciones, vacía mientras se juega** (revisor
+      de UX, v1.23; ya estaba): a 1366, con el menú cerrado, entre la lista
+      de jugadas y Deshacer/Analizar quedan ~450 px vacíos
+      (`ancho-1366-posicion`). ¿Qué tendría que vivir ahí mientras se juega
+      (la planilla en serio, lo que queda del objetivo, el nivel a la
+      vista), o la columna tiene que ser más angosta? Va con "[PC]
+      Posiciones y Armar de 1000 a ~1280 desperdician el alto" (etapa 4).
 
 ### Limpieza de código
 

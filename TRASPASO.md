@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.22**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.23**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -523,7 +523,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena si se pidió, `sonarPos`, `SONIDO_POS`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también el Resumen al lado de la planilla a 1920, `.resAlLado` y `--panelAncho`, v1.22)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
@@ -5221,6 +5221,38 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.23, el motor de Posiciones no contesta al instante** (etapa 4,
+primer ítem; Juan, 26-nov: *"jugaba rapidísimo, pensé que ya estaba
+consultando una tabla"*). Tres cosas en `posicion.js`:
+- **La espera**: `turnoDelMotor` sortea entre 500 y 1500 ms (`ESPERA_POS`)
+  al tocarle, y si el motor contestó antes espera lo que falta; si pensó
+  más, no suma nada. Mientras, la barra dice "Piensa el motor…" como
+  siempre. Deshacer, Otra vez o cambiar de color en la espera tiran la
+  respuesta igual que antes (`PENSANDO` y el FEN, mirados también después
+  de esperar).
+- **La pieza que se desliza** (`animarPos`): el tablero se dibuja ya con la
+  posición nueva y la pieza del motor (y la torre, si enroca) va de su
+  casilla vieja a la nueva con una animación CSS sobre el `<use>`, que en
+  SVG pisa al atributo `transform` mientras dura, en unidades del dibujo.
+  180 ms y la curva de entrada (§1.8, la duración media es "la pieza que se
+  mueve"). Va encima de las otras piezas y debajo de la flecha, que se
+  esconde mientras dura y aparece en seco cuando la pieza llega (revisor:
+  entera desde el arranque la tapaba y ya decía adónde iba). En el arnés la
+  espera es 0 (`window.__esperaPos`, que pone `abrirApp` de `tira.mjs`): una
+  captura a mitad de "Piensa el motor…" no puede depender del sorteo. Si se toca
+  algo antes de que termine, el tablero se redibuja y salta al final (§1.8);
+  con `prefers-reduced-motion`, nada. La jugada de Juan no se anima: ya la
+  hizo él con dos toques y aparece donde la puso, como en el resto de la app
+  (*se acepta* hasta la animación general de "Que se sienta bien", que
+  decide la de todas).
+- **El sonido** (`sonarPos`): un golpe de madera armado con ruido filtrado
+  por WebAudio (sin archivos), un poco más grave si come; suena al apoyarse
+  la del motor y enseguida la de Juan. Apagado de fábrica: una tercera fila
+  en la hoja de Posiciones, "Sonido al mover: no | sí" (en la compu,
+  pastillas, como las otras), guardada en `localStorage` (`sonidoPos`), y
+  la hoja pasa a llamarse "Nivel, color y sonido". Al prenderlo suena una
+  vez, que además es el toque que deja sonar al navegador.
 
 **v1.22 [PC], la tanda de la Partida en la compu** (Juan, 3-dic: "hacé
 la tanda de la partida en la compu"; siete ítems de Relleno, `HOJA-DE-RUTA.md`

@@ -108,6 +108,11 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null } = {
      que el contraste de la paleta dio 1). `window.__aRgb(s)` da [r, g, b] en
      0-255 de `rgb()`, `rgba()` o `color(srgb …)`; lo usan `mirar` y
      `amedias`, y lo tiene cualquier maqueta que levante la app con esto. */
+  /* LA ESPERA DEL MOTOR DE POSICIONES, FIJA (revisor de UX, v1.23): en la
+     app se sortea entre 500 y 1500 ms, y una captura a mitad de "Piensa el
+     motor…" cambiaría de una corrida a otra. En el arnés, sin espera: el
+     motor falso ya demora lo suyo, como antes de la v1.23. */
+  await pg.addInitScript(() => { window.__esperaPos = [0, 0]; });
   await pg.addInitScript(() => {
     window.__aRgb = s => {
       const n = (String(s).match(/-?[\d.]+(e-?\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
