@@ -209,6 +209,77 @@ paso 0).
 
 ## Registro
 
+**v1.24, la Partida en tres columnas (revisor de UX; causas D, C y A).**
+Tres cosas que ya estaban:
+- **El hueco del tablero a su panel era 43 y no 32 en tableros grandes**
+  (D): el comentario decía 32, pero se medía la caja del SVG y no la
+  casilla; con el tablero de más de ~683 el `max(4px, …)` se clavaba en 4
+  y el margen de las coordenadas seguía creciendo. Arreglado en la
+  versión. Prevención en `mirar` (`huecoTablero` de `tira.mjs`): en toda
+  pantalla con tablero, a 1000, 1366 y 1920, desde el borde de las
+  casillas hasta lo más cercano a la derecha, OJO si no da 32 ± 2. Atrapa
+  toda pantalla nueva con tablero, y el primer día marcó Posiciones y
+  Armar (32 + el margen del SVG, 54 a 75; a Relleno).
+- **A 1920 el Resumen de la v1.22 se salía del panel con nombres largos**
+  (C): adentro de `#resAncho`, que scrollea, y ni `seSale` (salta las
+  cajas con overflow) ni `cortes` (busca texto propio) lo veían. Se fue con
+  la forma nueva. Prevención en `largos.mjs`: toda caja a la vista que
+  scrollea de costado más de 1 px, salvo la tira. El primer día marcó tres
+  que ya estaban (la planilla con reloj a 1000, el Resumen del celu y la
+  lista del Mes con nombres largos), a Relleno.
+- **Con un nombre cortado, el "…" quedaba 9 px corrido de sus números**
+  (C): `largos.mjs` medía que se cortara con "…", no que siguiera
+  alineado. Arreglado con el Resumen repartido. Prevención en
+  `largos.mjs`: en toda tabla, el borde que alinea del texto visible del
+  encabezado contra el de la primera fila, ± 2.
+Y una de quien programó (A): la condición de las tres columnas se probó
+con la partida sin reloj y la barra horizontal, que es como salen las
+capturas de monitor de `mirar` (`abrirApp` arranca a 412); con la barra vertical, la de
+fábrica en la compu, y reloj, a 1920×1080 faltaban 0,3 px y volvía el
+panel de pestañas. Arreglado (el área se redondea). Prevención en
+`largos.mjs`: su pasada usa la partida con reloj y, de 1000 para arriba,
+la barra vertical; con eso marcó además el número de la barra que se pasa
+1,4 px de su caja.
+En la segunda vuelta el revisor encontró dos más, de esta versión:
+- **Con el análisis terminando en vivo, la curva quedaba vieja** (A): se
+  calculaba con el Resumen todavía escondido y el Resumen colgaba debajo
+  del tablero hasta la primera jugada. Toda medida analiza a 412 y después
+  agranda, y ese cambio de ventana recalcula. Arreglado (`mostrar` llama a
+  `altoCurva`). Prevención: `layoutViejo` de `tira.mjs` —dispara un
+  `resize` y mira qué se mueve— en cada monitor de `mirar`, y `largos.mjs`
+  abre ya a 1920×1080 y lo mide apenas termina. Atrapa toda ubicación por
+  JS a la que le falte un disparador (Girar, las tres mejores, la curva
+  abajo, lo que venga en Posiciones o el Mes).
+- **Con las tres mejores y la ventana baja, el Resumen se pasaba del pie
+  de las casillas** (A): se miró a 1080 y 900. Arreglado (`--altRes`, con
+  scroll). Prevención en `largos.mjs`: altos de 720 a 1080 de a 40, a
+  1366, 1600 y 1920, con cada botón prendido y apagado; nada del panel
+  pasa del pie de las casillas (o de la columna del tablero, con la curva
+  abajo). El primer día marcó la planilla en pestañas (a Relleno).
+- **El número pegado en la barra** (C): "entero" medía que no se cortara,
+  no el aire. Arreglado (barra a 36); `mirar` pide 2 px de cada lado.
+Y la barra a 36 dejó a 1920×1080 con lo de fábrica en el panel de
+pestañas, por 4 px, sin que ninguna medida lo marcara (lo vio quien
+programó, de casualidad, en la pasada que abre a 1920): ahora el tablero
+da hasta 8 px, y `largos.mjs` pide la forma de tres columnas a 1920×1080.
+Y esos 8 px del tablero, cambiados adentro del ResizeObserver del tablero,
+tiraban "ResizeObserver loop" al abrir una partida a 1920 con la barra
+vertical: lo atrapó `mirar` ("errores en el recorrido"), que es la medida
+que tenía que atraparlo. Arreglado de raíz: ese observador ubica en el
+cuadro siguiente, así ninguna cuenta futura que cambie el tablero puede
+volver a tirarlo.
+
+**v1.23.3, el contraataque (revisor de ajedrez; causas B y C).** La frase
+nueva de la v1.23.2 afirmaba "del alcance de X" y "colgado" sin medirlos: se
+probó con los casos que la pidieron y con `frases`, que no tiene ataques
+mutuos, varios atacantes ni piezas colgadas pero defendidas (C); y debajo,
+`comoSeSalva` ya decía "saca" con la pieza movida a una casilla que el
+atacante sigue mirando, probado en una sola rama (B). Se aplicó, contra la
+causa: una prueba al azar en `npm test` que verifica con chess.js toda
+afirmación sobre el estado de una pieza (fuera de alcance, colgada, sin
+defender), con las posiciones del revisor adentro para probar que atrapa; y
+"Saca" a Arreglos, con su chequeo para sumar a la misma prueba.
+
 **v1.23.2, "Ataca" lo que ya se ganaba (Juan, en la captura; causa B).**
 17...Rb8 decía "Ataca el alfil de b7, que está sin defender" con el alfil de
 c8 que ya se lo comía: la regla "lo que ya estaba no lo causó esta jugada"

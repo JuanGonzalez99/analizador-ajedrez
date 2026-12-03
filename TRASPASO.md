@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.23.2**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.24**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -542,7 +542,7 @@ el orden en que se juntan:
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena si se pidió, `sonarPos`, `SONIDO_POS`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
-| `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también el Resumen al lado de la planilla a 1920, `.resAlLado` y `--panelAncho`, v1.22)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
+| `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
@@ -567,10 +567,11 @@ mejores (`#alts`) se muda por DOM debajo de la curva: `.altsAbajo`, que pone
 Desde la v1.8, si no bajan, van adentro de la cabecera de la jugada
 (tarjeta, datos y las tres mejores en una pieza) y la planilla va en
 columnas fijas (sin encabezado desde la v1.8.2); ver §7, v1.8.
-Desde la v1.22, si al lado del grupo sobran 300 o más (1920×1080), el
-panel toma el ancho y la lateral se parte en planilla y Resumen, sin
-pestañas (`.resAlLado`), y la versión va al pie del riel en toda pantalla
-con riel (§7, v1.22).
+Desde la v1.22 la versión va al pie del riel en toda pantalla con riel
+(§7, v1.22). Desde la v1.24, si al costado del tablero entran planilla,
+24 y 400 (1920), la Partida va en tres columnas: tablero, la planilla a
+todo el alto y la jugada con la curva y el Resumen, sin pestañas
+(`.tresCol`; §7, v1.24). Reemplaza al panel ancho de la v1.22.
 Lo que sigue en este párrafo es la historia.
 Desde la v0.80 la vista Partida se parte en **dos columnas** (§4duovicies),
 **de 950 px para arriba desde la v0.118** (de 950 a 1109 la principal se achica
@@ -5240,6 +5241,88 @@ cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se a
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
+**v1.24 [PC], la Partida nacida en la compu a 1920** (Relleno, "la
+nacida en la compu"; Juan, 3-dic: "hacelo en una rama aparte"). Se
+dibujó la C contra la A de la v1.22 a 1920×1080 y 1920×900, con y sin
+reloj y con nombres largos, y el Resumen en tres formas a 1366; eligió el
+revisor de UX:
+- **Tres columnas** (`.tresCol`, la pone `ubicarCurva`): el tablero (lo
+  manda el alto, como siempre), la planilla a todo el alto de las
+  casillas (368 con reloj, 256 sin; `--colPl`) y la jugada con su
+  análisis en 400 a 480 (`--colAn`, el ancho de la tarjeta a 1366). Va si
+  al costado del tablero entran 32 + planilla + 24 + 400 + 24 al borde;
+  si no, el panel con pestañas. Lo que sobra se reparte a los costados
+  (`justify-content: center`). La lateral pasa a `display: contents` y
+  sus hijos van a la grilla de `#zonaRevision`: la planilla en la columna
+  2 (filas 2 al final) y el Resumen en la 3 (fila 5); la tira de la
+  lateral no va (con la planilla la variante se escribe adentro, v0.171).
+  La A se retiró entera
+  (`.resAlLado`, `--panelAncho`): estiraba la tarjeta a 826 y, con nombres
+  largos, el Resumen se salía del panel. La cuenta del área se redondea:
+  con la barra vertical (la de fábrica en la compu) y reloj, a 1920×1080
+  faltaban 0,3 px. Y si faltan hasta 8 px, los da el tablero
+  (`--ladoTres`): con la barra de 36 faltaban 4. La barra se mide a ella
+  misma (su ancho más el `gap` de 8), no "la fila menos el SVG", que mide
+  otra cosa mientras el tablero se redibuja. Y el ResizeObserver de
+  `.revtab` ubica en el cuadro siguiente (`requestAnimationFrame`): cambiar
+  el tablero adentro de su propio callback tiraba "ResizeObserver loop".
+- **La curva toma el alto que sobra** debajo de la jugada (`altoCurva`,
+  48 a 200, `--altCurva`), con 16 a la tarjeta y al Resumen; si con la
+  curva en 48 el Resumen igual se pasa del pie de las casillas (ventana
+  baja con las tres mejores), toma lo que queda con su scroll y el fundido
+  (`--altRes`). Se recalcula al ubicar, al pintar las tres mejores
+  (`pintarAlternativas` envuelve a `pintarAlternativasEn`), al terminar el
+  Resumen y cuando `mostrar` (`motor.js`) destapa `#zonaResumen` al
+  terminar el análisis (sin eso, con la ventana ya ancha, la curva se
+  calculaba con la tabla escondida y el Resumen colgaba debajo del
+  tablero hasta la primera jugada), y se mide después de
+  mover las tres mejores (si no, quedaba en 48 con un alto viejo). Medido:
+  la curva y el Resumen no se mueven en las 37 posiciones, con y sin las
+  tres mejores. Con un `ResizeObserver` sobre la cabecera saltaba
+  "ResizeObserver loop" (el del tablero cambia esas cajas, menos
+  profundas, en el mismo cuadro), que prendía el diagnóstico.
+- **32 desde la casilla hasta lo de al lado**, a cualquier tamaño:
+  `--mDer` (margen negativo de `.pmedio` cuando el margen del SVG pasa de
+  28) en la de dos columnas, y 24 de `column-gap` con `8px - --mTab` en
+  la de tres. Antes, con el tablero de más de ~683, quedaban 43.
+- **El Resumen reparte el ancho** (la R2): primera columna de 132, las de
+  los jugadores mitad y mitad, centradas, con 4 de relleno a los dos lados
+  (así el centro del "…" cae con el de los números). Reemplaza a las
+  columnas fijas de la v1.22, que dejaban ~150 al final.
+- **Las tres mejores con el número pegado a la jugada**, en la compu:
+  `.altLista` en grilla de 16 | max-content | 64 y cada fila en
+  `subgrid`.
+- **La barra vertical de la compu a 36** (era 32): "+2.67" quedaba pegado
+  a sus bordes, y ahora es la de fábrica.
+- `mirar` mide el hueco desde la casilla (`huecoTablero`), lo ubicado por
+  JS que se mueve con un `resize` (`layoutViejo`) y el aire del número de
+  la barra; `largos.mjs` abre ya a 1920×1080 (`abrirApp({ ancho })`) con la
+  partida con reloj y la barra vertical, y al terminar el análisis mide lo
+  viejo, el quieto al encadenar y que la forma sea la de tres columnas;
+  después barre altos de 720 a 1080 a 1366, 1600 y 1920 con cada botón
+  prendido (nada del panel pasa del pie de las casillas), y mide lo que
+  scrollea de costado y el encabezado alineado con sus números
+  (`APRENDIZAJES.md`). El celu no cambia: todo vive adentro de
+  `@media (min-width: 1000px)`.
+
+**v1.23.3, el contraataque dice solo lo cierto** (revisor de ajedrez sobre
+la v1.23.2, que ya estaba en vivo). Tres frases falsas en posiciones que
+ninguna prueba tenía: "del alcance de la dama" con la dama mirando todavía la
+casilla nueva (1.Ra4 contra Qd4, la torre defendida por b3); "del alcance de
+la dama" cuando el peligro era el peón (1.Ne4 con Pb4 y Qf6: `desde` juntaba
+todos los atacantes); y "sigue colgada" de una pieza defendida (1.Nb3 contra
+la torre de d4 que retoma c5). Ahora `desde` lleva solo los que daban el
+motivo (con "menor", los que valen menos) y que no llegan a la casilla nueva;
+la amenazada que ya se ganaba lleva `defendida` y `aTiro` (la primera captura
+de `cambioEn` con el turno dado vuelta), y la frase pasa a "…, que sigue a
+tiro de tu peón de e3"; y la pieza va con su casilla, como en toda la tarjeta
+("del alcance del alfil de b2", "del alfil de b7, que sigue colgado"). La
+prevención es una prueba al azar en `npm test` (tres partidas al azar más las
+cuatro posiciones del revisor, ~36 s): cada "del alcance de X", cada "colgado"
+y cada "está sin defender" se miden aparte con chess.js. Sobre la v1.23.2
+atrapa los tres. Lo que ya estaba —"Saca" a una casilla que el atacante sigue
+mirando— quedó en Arreglos.
+
 **v1.23.2, el contraataque en una frase** (Juan, 3-dic, sobre la captura de
 17...Rb8: *"se podría combinar y armar una frase más natural"*). Si la pieza
 que se va del peligro ataca a una de las que la amenazaban (`desde` en las
@@ -5257,6 +5340,7 @@ Sin motor, 111 tarjetas pierden un "Ataca" que ya estaba (evaluaciones falsas,
 varias quedan vacías). Si el ataque doble ya incluye a la que amenazaba, se
 queda el doble. Lo que sigue, juntar cualquier par de frases de la misma
 pieza, quedó en Relleno ("Dos frases sobre la misma pieza, en una").
+
 **v1.23.1, "sin reloj" lo dice el PGN** (Arreglos; revisor de ajedrez,
 v1.11.1). Con `1. e4 {[%clk 0:03:00]} e5 {[%clk 0:03:00]}` los dos relojes
 están intactos, todo da null ("no se midió", v1.11.1) y la partida se
@@ -5322,7 +5406,7 @@ la tanda de la partida en la compu"; siete ítems de Relleno, `HOJA-DE-RUTA.md`
   el revisor vio que eran los que dejaban el panel al ras de las casillas:
   volvieron. `mirar` dice ahora qué queda abajo (`abajo657`) y si el panel
   mide lo que las casillas (`alto`; ver `APRENDIZAJES.md`).
-- **A 1920, el Resumen al lado de la planilla (provisoria).** El bloque centrado dejaba
+- **A 1920, el Resumen al lado de la planilla (provisoria; reemplazada en la v1.24 por las tres columnas).** El bloque centrado dejaba
   ~200 vacíos a cada lado y la planilla usaba 240 de los 480 del panel. Se
   dibujaron dos contra la de hoy: A, el panel toma el ancho y abajo de la
   jugada van la planilla (a su ancho) y el Resumen, sin pestañas; B, tres

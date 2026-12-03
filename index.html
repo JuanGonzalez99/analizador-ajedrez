@@ -2193,17 +2193,17 @@
        del color de la categoría sobraba: en la planilla cada jugada ya dice
        la suya con el símbolo y el color, y el renglón tenue dice dónde estás. */
     .jugadas .jg.sel { background: none; }
-    /* EL RESUMEN EN COLUMNAS FIJAS AL LADO DEL RÓTULO, como la planilla: lo
-       que sobra va al final y no entre "Mejor" y su número. Al 34 % cada
-       jugador, los números quedaban tirados a los bordes del panel. */
-    #resumenAncho { width: auto; table-layout: auto; }
+    /* EL RESUMEN REPARTE EL ANCHO Y CENTRA LOS NÚMEROS BAJO SU NOMBRE
+       (v1.24, la R2 del revisor entre tres). Las columnas fijas de la v1.22
+       dejaban ~150 vacíos al final con nombres cortos y, con un nombre
+       cortado, el "…" quedaba 9 px corrido de sus números. En espejo
+       (blancas | categoría | negras, como chess.com) el nombre largo de las
+       blancas pisaba al de las negras. El nombre entero queda en `title`. */
+    #resumenAncho { width: 100%; table-layout: fixed; }
     #resumenAncho th:first-child { width: 132px; }
-    /* 96 como mínimo; con un nombre largo crece hasta la mitad de lo que
-       queda y recién ahí corta (revisor de UX: con 96 fijos cortaba
-       "Santiago_…" con 222 libres al lado) */
-    #resumenAncho th:not(:first-child) { min-width: 96px; width: 96px; }
-    #resumenAncho th:not(:first-child) > .nom { display: block; max-width: calc((var(--panel) - 132px - var(--e-6)) / 2);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; }
+    #resumenAncho tr > :not(:first-child) { text-align: center; padding-left: 4px; padding-right: 4px; }
+    #resumenAncho th:not(:first-child) > .nom { display: block; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }
     /* LA VARIANTE NO EMPUJA A LAS TRES MEJORES: al probar una, la tarjeta de
        la variante medía 13 más que la de la jugada (el renglón del "pierde")
        y los datos sumaban 8 de margen, así que la lista bajaba 21 y un
@@ -2212,29 +2212,68 @@
        variante mide 81 y con el margen de los datos llega a la misma línea. */
     #pExp { min-height: calc((var(--rExp, 2) - 1) * 1lh); }
     #pSub { margin-top: 0; }
-    /* A 1920 EL RESUMEN VA AL LADO DE LA PLANILLA. El bloque centrado dejaba
-       ~200 vacíos a cada lado y la planilla, 240 de 480. Si sobran 300 o más
-       al lado del panel (`ubicarCurva` pone `.resAlLado` y `--panelAncho`),
-       el panel toma el ancho y abajo de la jugada van la planilla y el
-       Resumen, sin pestañas: es lo que la pestaña escondía. Se dibujó
-       también el Resumen a la izquierda del tablero (tres columnas, como
-       lichess): en 300 se partían los rótulos y quedaba lejos de la
-       jugada. El tablero lo sigue mandando el alto. */
-    #zonaRevision.resAlLado { --panel: var(--panelAncho); padding-right: 10px; /* 24 al borde, como del riel */
-      --ladoTab: clamp(360px, calc(100vh - var(--altoCab) - 76px), 1000px); }
-    #zonaRevision.resAlLado.sinEvalH { --ladoTab: clamp(360px, calc(100vh - var(--altoCab) - 64px), 1000px); }
-    /* la planilla, a su ancho: las columnas fijas (352, o 240 sin reloj) más
-       los 14 de relleno y los 2 de borde de cada renglón. Escrito y no
-       `max-content`: el párrafo de una variante la estiraría. Con `#lateral`
-       y no la clase, para ganarle a la pestaña Resumen elegida antes */
-    #zonaRevision.resAlLado #lateral { display: grid; grid-template-columns: 368px minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--e-6); }
-    #zonaRevision.resAlLado #lateral.sinReloj { grid-template-columns: 256px minmax(0, 1fr); }
-    #zonaRevision.resAlLado #lateral > .pestanas { display: none; }
-    #zonaRevision.resAlLado #lateral > .jugadas { display: block; grid-column: 1; grid-row: 1; }
-    #zonaRevision.resAlLado #lateral > .resAncho { display: block; grid-column: 2; grid-row: 1;
-      min-height: 0; overflow-y: auto; margin-top: 0; }
-    #zonaRevision.resAlLado #lateral > .tira { grid-column: 1 / -1; grid-row: 2; }
+    /* EL HUECO DEL TABLERO AL PANEL ES 32 DESDE LA CASILLA, A CUALQUIER
+       TAMAÑO (v1.24, revisor). El `max(4px, …)` de la grilla se clavaba en 4
+       con el tablero de más de ~683 y el margen del SVG seguía creciendo: a
+       1920×1080 quedaban 43. El margen negativo devuelve lo que se pasa. */
+    #zonaRevision { --mDer: min(0px, calc(28px - var(--mTab))); }
+    #zonaRevision > .pmedio { margin-right: var(--mDer); }
+    #zonaRevision.curvaAbajo > .curva,
+    #zonaRevision.altsAbajo > .alts { width: calc(100% - var(--izqCurva, var(--mTab)) - var(--mTab) - var(--mDer)); }
+    /* LA PARTIDA NACIDA EN LA COMPU, A 1920 (v1.24; reemplaza al panel ancho
+       de la v1.22). Tres columnas: el tablero, la planilla a todo el alto de
+       las casillas y la jugada con su análisis en 400 a 480 —el ancho de la
+       tarjeta a 1366, así la pieza es la misma en los dos monitores—. La de
+       la v1.22 estiraba la tarjeta a 826, dejaba el "+7.33" a ~700 de su
+       jugada y con nombres largos el Resumen se salía del panel. Va si al
+       costado del tablero (que lo sigue mandando el alto) entran 32 +
+       planilla + 24 + 400 + 24 al borde: 848 con reloj, 736 sin
+       (`ubicarCurva` pone `.tresCol`, `--colPl` y `--colAn`). Si no, el
+       panel con pestañas de 1366. Lo que sobra se reparte a los costados:
+       tres columnas centradas no son una columna de celu. */
+    #zonaRevision.tresCol { --panel: var(--colAn); padding-right: 10px; /* 24 al borde, como del riel */
+      --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), var(--ladoTres, 1000px)), 1000px); --arrJ: 12px;
+      grid-template-columns: max-content var(--colPl) var(--colAn);
+      grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 24px; }
+    #zonaRevision.tresCol.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), var(--ladoTres, 1000px)), 1000px);
+      --arrJ: calc(10px + var(--mTab)); }
+    /* 32 desde la casilla a la planilla y 24 entre la planilla y el análisis:
+       el panel es una sola cosa y el tablero, otra */
+    #zonaRevision.tresCol > .pmedio { margin-right: calc(8px - var(--mTab)); }
+    #zonaRevision.tresCol > :is(.tarjetas, .pabajo, .curva) { grid-column: 3; }
+    /* LA CURVA TOMA EL ALTO QUE SOBRA abajo de la jugada (48 a 200, lo pone
+       `ubicarCurva` en `--altCurva`): a 1080 quedaban 248 vacíos debajo del
+       Resumen. 16 entre la tarjeta, la curva y el Resumen: menos que entre
+       columnas, más que entre renglones. */
+    #zonaRevision.tresCol > .curva { height: var(--altCurva, 46px); margin-top: var(--e-4); }
+    #zonaRevision.tresCol > .colLista, #zonaRevision.tresCol #lateral { display: contents; }
+    #zonaRevision.tresCol #lateral > .pestanas { display: none; }
+    /* la planilla, de las casillas de arriba a las de abajo: alto 0 y mínimo
+       el área menos los márgenes del tablero y el renglón de Girar */
+    #zonaRevision.tresCol #lateral > .jugadas { display: block; grid-column: 2; grid-row: 2 / -1;
+      align-self: stretch; margin-top: var(--arrJ); height: 0;
+      min-height: calc(100% - var(--arrJ) - var(--mTab) - 46px); }
+    /* la tira de la lateral no va: con la planilla la variante se escribe
+       adentro de la planilla (v0.171) y la tira solo vuelve con una
+       variante "abajo", que en la compu no pasa */
+    body:not(:has(#zonaResumen.oculto)) #zonaRevision.tresCol #lateral > .resAncho { display: block;
+      grid-column: 3; grid-row: 5; margin-top: var(--e-4); min-height: 0;
+      /* con la ventana baja y las tres mejores, la curva en 48 no alcanza:
+         el Resumen toma lo que queda hasta el pie de las casillas, con su
+         scroll y el fundido, como en la pestaña de 1366 (`--altRes`, lo
+         pone `altoCurva`) */
+      max-height: var(--altRes, none); overflow-y: auto; }
+    /* LAS TRES MEJORES, CADA NÚMERO PEGADO A SU JUGADA (v1.24, revisor): con
+       la jugada a la izquierda y el número al borde del panel quedaban a ~350
+       uno del otro. Las tres comparten columnas, así los números se alinean. */
+    #zonaRevision .altLista:not(:empty) { display: grid; grid-template-columns: 16px max-content 64px;
+      column-gap: 8px; justify-content: start; }
+    #zonaRevision .alt { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    #zonaRevision .alt .ae { text-align: right; }
+    /* LA BARRA VERTICAL A 36 (revisor, v1.24): "+2.67" en 11 px mide 31 y en
+       32 de barra quedaba pegado a los bordes. Ahora es la de fábrica de la
+       compu y se ve en toda Partida; los 4 px salen del tablero. */
+    .evalbar.ancha { width: 36px; }
   }
 </style>
 
@@ -2257,7 +2296,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.23.2 · 3-12";
+  window.VERSION = "v1.24 · 3-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -4710,12 +4749,18 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   const contra = salvada && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
     obs.amenazadas.find(a => obs.salvadas[0].desde.includes(a.sq));
   /* el ataque doble que ya la nombra dice más: ese se queda */
-  if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq))) {
+  if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq)) &&
+      !(contra.defendida && !contra.aTiro)) {
     const s = obs.salvadas[0], fem = "qr".includes(contra.pieza);
-    const delQue = `de ${PIEZA_EL[contra.pieza]}`.replace(/^de el /, "del ");
+    /* con su casilla, como toda pieza de la tarjeta (revisor de ajedrez,
+       v1.23.2): "del alfil de b2" */
+    const delQue = `de ${piezaEn(contra.pieza, contra.sq)}`.replace(/^de el /, "del ");
     const pieza = `${suya(s.pieza)} de ${s.sq}`;
-    salvada = contra.yaEstaba
-      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue ${fem ? "colgada" : "colgado"} en ${contra.sq}.`,
+    salvada = contra.yaEstaba && contra.defendida
+      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue a tiro de ${suya(contra.aTiro.pieza)} de ${contra.aTiro.sq}.`,
+          marca: "sigue a tiro", sq: contra.sq, de: donde }
+      : contra.yaEstaba
+      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue ${fem ? "colgada" : "colgado"}.`,
           marca: fem ? "colgada" : "colgado", sq: contra.sq, de: donde }
       : { txt: `Saca ${pieza} del alcance ${delQue} y, de paso, ${fem ? "la" : "lo"} ataca` +
                (contra.sinDefensa ? ": está sin defender." : "."),
@@ -5544,7 +5589,16 @@ function observarJugada(f, fenAntes = null) {
          ya se ganaba, la amenaza no es de esta jugada. Es la regla de las
          colgadas —lo que ya estaba no lo causó esta jugada— para lo que se
          ataca. */
-      .map(a => fenAntes && cambioEn(fenAntes, a.sq).neto > 0 ? { ...a, yaEstaba: true } : a);
+      .map(a => {
+        if (!fenAntes || cambioEn(fenAntes, a.sq).neto <= 0) return a;
+        /* y si sigue colgada de verdad (revisor de ajedrez, v1.23.2: Nb3
+           contra la torre de d4 que cxd4 retoma decía "sigue colgada"): si
+           alguien la defiende, lo que sigue es que está a tiro de la primera
+           captura que gana */
+        if (!atacantesDe(tabAtk, a.sq, elRival).length) return { ...a, yaEstaba: true };
+        const m = cambioEn(conElTurnoDadoVuelta(f.fen), a.sq).linea[0];
+        return { ...a, yaEstaba: true, defendida: true, aTiro: m ? { pieza: m.piece, sq: m.from } : null };
+      });
 
     /* 2. QUÉ PIEZAS MÍAS QUEDAN COLGADAS, y sobre todo CUÁLES CAMBIARON.
 
@@ -5651,6 +5705,17 @@ function observarJugada(f, fenAntes = null) {
           enElMedio(a.sq, donde, c.sq)) ? "tapa" :
         c.motivo === "sinDefensa" && atacantesDe(tabDespues, c.sq, rivalDe).length ? "defiende" : null;
       const deEnroque = c => torreEnroque && c.sq === torreEnroque[0];
+      /* los que la ponían en peligro —con motivo "menor", solo los que valen
+         menos que ella— y que ya no llegan a donde fue (revisor de ajedrez,
+         v1.23.2: Ra4 contra la dama de d4, que sigue mirando a4, no la saca
+         "del alcance de la dama"; Ne4 con el peón de b4 y la dama de f6 la
+         sacaba "del alcance de la dama", y el peligro era el peón) */
+      const desdeDonde = c => {
+        const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
+        return atacantesDe(tabAntes, c.sq, rivalDe)
+          .filter(a => c.motivo !== "menor" || (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0))
+          .filter(a => !llegan.has(a.sq)).map(a => a.sq);
+      };
       salvadas = /#$/.test(f.san || "") ? [] :
         antes.filter(c => !son.has(c.sq) && c.sq !== donde)
              .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c), como: comoSeSalva(c),
@@ -5658,7 +5723,7 @@ function observarJugada(f, fenAntes = null) {
                           /* desde dónde la amenazaban, para el contraataque
                              ("Saca la torre del alcance del alfil y, de
                              paso, lo ataca", 3-dic) */
-                          ...(c.sq === deDonde ? { desde: atacantesDe(tabAntes, c.sq, rivalDe).map(a => a.sq) } : {}) }))
+                          ...(c.sq === deDonde ? { desde: desdeDonde(c) } : {}) }))
              .filter(c => !(deEnroque(c) && todasMias.some(x => x.sq === torreEnroque[1])))
              .filter(c => !(c.seFue && !deEnroque(c) && llegaEnPeligro))
              .filter(c => valeComida < (VALOR[c.pieza] || 0));
@@ -6338,6 +6403,10 @@ function mostrarVista(v, opc) {
   /* a medias no hay resumen (v1.17): la precisión y las medianas necesitan
      la partida entera; en la compu la pestaña queda apagada */
   ver("zonaResumen", HAY.partida && actual === "partida" && !(R && R.parcial));
+  /* el Resumen que aparece al terminar el análisis cambia lo que le queda a
+     la curva de las tres columnas (revisor, v1.24: medido con la tabla
+     todavía escondida, quedaba colgando debajo del tablero) */
+  altoCurva();
   ver("zonaMes", actual === "mes");
   ver("zonaEstado", actual === "inicio" || OCUPADO);
   /* la tarjeta está apenas hay algo analizado del mes, aunque las
@@ -7701,7 +7770,10 @@ async function pedirAlternativas() {
     pintarAlternativas();
   }
 }
-function pintarAlternativas() {
+/* las tres mejores pedidas o escondidas cambian el alto de la cabecera de
+   la jugada, y con eso lo que le queda a la curva de las tres columnas */
+function pintarAlternativas() { pintarAlternativasEn(); altoCurva(); }
+function pintarAlternativasEn() {
   const lista = $("altLista"), bot = $("btnAlts");
   const base = baseDeAlternativas();
   $("altTit").textContent = base && base.san ? "En lugar de " + base.san : "Las mejores de acá";
@@ -11554,23 +11626,67 @@ function ubicarCurva() {
   const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76) - 62;
   /* el riel de la compu (v1.10) se come 104 del ancho, como en `--ladoTab` */
   const riel = barraFija() ? 104 : 0;
-  /* A 1920 EL RESUMEN VA AL LADO DE LA PLANILLA (v1.22, ver el CSS de
-     `.resAlLado`). Lo que sobra al lado del grupo de siempre —tablero,
-     hueco y panel— entre el riel (o los 14 sin riel) y 24 al borde
-     derecho; si son 300 o más, el panel se lo lleva, con un tope de 900. */
+  /* A 1920, LA PARTIDA EN TRES COLUMNAS (v1.24, ver el CSS de `.tresCol`).
+     Lo que queda al costado del tablero —que ahí lo manda solo el alto—
+     entre el riel (o los 14 sin riel) y 24 al borde derecho, con 32 de la
+     casilla a la planilla: si entran planilla, 24 y 400 de análisis, va. */
   const ancha = window.matchMedia(CORTE_ANCHO).matches;
-  const lado = Math.max(360, Math.min(vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76), vw - panel - 120 - riel, 1000));
+  const evalH = z.classList.contains("sinEvalH") ? 64 : 76;
+  const ladoAlto = Math.max(360, Math.min(vh - 48 - evalH, 1000));
   /* con la barra vertical (la forma "barra") la columna del tablero suma la
-     barra y su hueco: lo que mide la fila del tablero menos el tablero */
-  const rt = document.querySelector(".revtab"), sv = $("tablero").querySelector("svg.tab");
-  const barra = rt && sv && sv.getBoundingClientRect().width ? rt.getBoundingClientRect().width - sv.getBoundingClientRect().width : 0;
-  const libre = vw - (riel || 14) - 24 - barra - lado - Math.max(4, 32 - lado * 15 / 366) - panel;
-  const alLado = ancha && libre >= 300;
-  z.classList.toggle("resAlLado", alLado);
-  z.style.setProperty("--panelAncho", alLado ? Math.min(900, panel + libre) + "px" : "");
-  z.classList.toggle("curvaAbajo", ancha && !alLado &&
+     barra y su hueco de 8 (el `gap` de `.revtab`). La barra misma y no "la
+     fila menos el SVG": mientras el tablero se redibuja el SVG mide otra
+     cosa, y con eso las tres columnas se prendían y apagaban adentro del
+     ResizeObserver del tablero ("ResizeObserver loop", v1.24) */
+  const eb = $("evalbar"), bw = eb && eb.getClientRects().length ? eb.getBoundingClientRect().width : 0;
+  const barra = bw ? bw + 8 : 0;
+  const plan = $("lateral").classList.contains("sinReloj") ? 256 : 368;
+  /* redondeada: a 1920×1080 con la barra vertical y reloj faltaban 0,3 px
+     del margen del SVG, y por eso volvía el panel de pestañas */
+  const areaCon = l => Math.round(vw - (riel || 14) - 24 - barra - l - (32 - l * 15 / 366));
+  /* SI FALTAN HASTA 8 PX, LOS DA EL TABLERO (revisor, v1.24): con la barra
+     vertical de 36, la de fábrica, a 1920×1080 con reloj faltaban 4. Menos
+     del 1 % del tablero no se ve; más no: el tablero lo manda el alto */
+  let lado3 = ladoAlto;
+  const falta = plan + 24 + 400 - areaCon(ladoAlto);
+  if (falta > 0 && falta <= 8) lado3 = ladoAlto - Math.ceil(falta / (1 - 15 / 366));
+  const area = areaCon(lado3);
+  const tres = ancha && !z.classList.contains("solaTira") && area >= plan + 24 + 400;
+  z.classList.toggle("tresCol", tres);
+  z.style.setProperty("--ladoTres", tres && lado3 < ladoAlto ? lado3 + "px" : "");
+  z.style.setProperty("--colPl", tres ? plan + "px" : "");
+  z.style.setProperty("--colAn", tres ? Math.min(480, area - plan - 24) + "px" : "");
+  z.classList.toggle("curvaAbajo", ancha && !tres &&
     porAlto >= Math.min(vw - panel - 120 - riel, 1000));
   ubicarAlts();
+  altoCurva();
+}
+/* LA CURVA DE LAS TRES COLUMNAS TOMA EL ALTO QUE SOBRA (v1.24): de su
+   techo al pie de las casillas, menos el Resumen y sus 16, entre 48 y 200.
+   Se mide contra el pie de la jugada y no contra lo que mida la tarjeta de
+   cada una: la cabecera de la jugada tiene alto fijo (renglones reservados
+   de la explicación y de las tres mejores), así la curva no salta. Se
+   llama al ubicar (cada jugada y cada cambio de ventana), al pintar las
+   tres mejores y al terminar el Resumen. NO con un ResizeObserver sobre la
+   cabecera: el del tablero cambia esas cajas en el mismo cuadro y, como
+   son menos profundas, el navegador tira "ResizeObserver loop" (que prende
+   el diagnóstico). */
+function altoCurva() {
+  const z = $("zonaRevision"), c = $("curva"), sv = $("tablero").querySelector("svg.tab");
+  if (!z.classList.contains("tresCol")) { z.style.removeProperty("--altRes"); return z.style.removeProperty("--altCurva"); }
+  const rc = c.getBoundingClientRect(), s = sv && sv.getBoundingClientRect();
+  if (!rc.height || !s || !s.width) return;
+  const pie = s.bottom - s.width * 15 / 366, ra = $("resAncho");
+  /* `scrollHeight`: lo que mide entero, aunque ya esté topado */
+  const res = ra.offsetHeight ? ra.scrollHeight + 16 : 0;
+  const alto = Math.round(Math.max(48, Math.min(200, pie - rc.top - res)));
+  if (z.style.getPropertyValue("--altCurva") !== alto + "px") z.style.setProperty("--altCurva", alto + "px");
+  /* y si con la curva en 48 el Resumen igual se pasa del pie de las
+     casillas, toma lo que queda y scrollea (revisor, v1.24) */
+  const lugar = Math.floor(pie - rc.top - alto - 16);
+  if (res && res - 16 > lugar) z.style.setProperty("--altRes", lugar + "px");
+  else z.style.removeProperty("--altRes");
+  marcarMas(ra);
 }
 /* LAS TRES MEJORES BAJAN DEBAJO DE LA CURVA SI ENTRAN ENTERAS (v0.150, lavado
    de cara del revisor, v0.135: con la curva abajo sobraban ~175 px al pie del
@@ -12984,7 +13100,21 @@ window.matchMedia(CORTE_ANCHO).addEventListener("change", () => {
 });
 /* y la tira vuelve a centrar la elegida: con una variante abierta, achicar la
    ventana la dejaba tapada por el desvanecido (revisor, v0.125) */
-new ResizeObserver(() => { if (R && (IDX < 0 || R.filas[IDX])) { ubicarGirar(IDX < 0 ? null : R.filas[IDX]); centrarTira(); } }).observe(document.querySelector(".revtab"));
+/* en el cuadro siguiente y no adentro del callback (v1.24): lo que se ubica
+   puede cambiar el tamaño del tablero —las tres columnas le sacan hasta
+   8 px, `--ladoTres`— y cambiar lo observado adentro de su propio callback
+   es "ResizeObserver loop" (salía al abrir una partida a 1920 con la barra
+   vertical y reloj). En el cuadro siguiente el observador vuelve a avisar,
+   ya con las mismas cuentas, y queda quieto. */
+let girarPend = false;
+new ResizeObserver(() => {
+  if (girarPend) return;
+  girarPend = true;
+  requestAnimationFrame(() => {
+    girarPend = false;
+    if (R && (IDX < 0 || R.filas[IDX])) { ubicarGirar(IDX < 0 ? null : R.filas[IDX]); centrarTira(); }
+  });
+}).observe(document.querySelector(".revtab"));
 
 /* LAS PESTAÑAS DEL PANEL DE LA COMPU (v1.7): Jugadas o Resumen. La elegida
    se recuerda mientras dure la sesión (es una clase de la lateral, que no se
@@ -13047,7 +13177,8 @@ function pintarResumen(prof) {
       cuenta(B, k) + cuenta(N, k) + "</tr>").join("") + `</tbody>`;
   $("resumenAncho").title = $("capResumen").textContent;
   marcarMas($("resAncho"));
-
+  /* el Resumen terminado cambia lo que le queda a la curva (v1.24) */
+  altoCurva();
 }
 
 } catch (e) {

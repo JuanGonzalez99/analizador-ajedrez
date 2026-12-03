@@ -158,9 +158,8 @@ se pueda.
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no): los [PC] de arriba en este orden, que es cuánto se
-sienten: la Partida a 1920 "nacida en la compu" (variantes, v1.22),
-«Precisión» pegada a «Apertura», la fila de "Partida por partida", dónde viven lo global y la cuenta, el tema como muestras (lo de
-la Partida y la versión que cambiaba de lugar, hecho en la v1.22). Los [PC] de Posiciones y Armar no van acá: son de
+sienten: «Precisión» pegada a «Apertura», la fila de "Partida por partida", dónde viven lo global y la cuenta, el tema como muestras (lo de
+la Partida y la versión que cambiaba de lugar, hecho en la v1.22; la Partida a 1920, en la v1.24). Los [PC] de Posiciones y Armar no van acá: son de
 la etapa 4.
 
 ---
@@ -253,6 +252,15 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
+- [ ] **"Saca" a una casilla que el atacante sigue mirando** (revisor de
+      ajedrez, v1.23.2; leve, impreciso y no falso). `comoSeSalva` dice
+      "saca" siempre que la pieza se movió: `6k1/8/8/8/3q4/1P6/8/R6K w`,
+      1.Ra4 dice "Saca tu torre de a1, que estaba sin defender" y la dama
+      sigue mirando a4 (la torre quedó defendida por b3, no fuera de alcance).
+      Ahí lo cierto es otro verbo ("Lleva tu torre a una casilla defendida", a
+      decidir con el revisor). La prueba al azar de `npm test` ("lo que la
+      tarjeta afirma de una pieza se cumple") suma entonces el chequeo de
+      "Saca": ninguno de los que la ponían en peligro llega a la casilla nueva.
 - [x] ~~**Posiciones: el al paso con la casilla de origen ocupada**~~ (hecho en la v1.8.1, con la condición entera de Stockfish) (revisor
       de ajedrez, v1.1.2; leve). `4k3/4p3/8/3Pp3/8/8/8/4K3 w - e6 0 1`:
       `limpiarFen` deja e6 aunque e7 está ocupada; chess.js ofrece dxe6 y
@@ -789,7 +797,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       la hoja se titula "La partida", y armar una posición no es un ajuste
       de la partida: decidir por dónde se llega (revisor de UX, v1.4).
 
-- [ ] **[PC] La pantalla de la Partida a 1920, la nacida en la compu**
+- [x] ~~**[PC] La pantalla de la Partida a 1920, la nacida en la compu**~~ (hecho en la v1.24: la C del revisor, tres columnas —tablero, planilla a todo el alto, análisis de 400 a 480—; la A se retiró)
       (revisor de UX, v1.22: "variantes: ninguna"). La v1.22 dejó en vivo
       la A —el panel toma el ancho, planilla y Resumen lado a lado, sin
       pestañas (`.resAlLado`)—, mejor que la de antes pero con piezas del
@@ -864,8 +872,39 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       quede debajo de la lista.
 - [ ] **[PC] El Resumen deja ver 92 px de un nombre largo a 1000** (lo
       marcó la pasada de nombres de 25 letras, 3-dic): por debajo de la
-      vara de 110 del rival.
-- [ ] **[PC] Las tres mejores dejan la evaluación lejos de su jugada**
+      vara de 110 del rival. Con el Resumen repartido de la v1.24 deja 96.
+- [ ] **[PC] La planilla con reloj scrollea de costado a 1000** (lo
+      marcó la medida nueva de `largos.mjs`, v1.24, "scrollea de costado";
+      ya estaba): sus columnas fijas miden 368 y el panel, 340, así que
+      quedan 21 px escondidos con una barra de costado. Causa C: ninguna
+      medida miraba las cajas con `overflow` que esconden algo.
+- [ ] **El Resumen del celu scrollea de costado con nombres largos** (lo
+      marcó la misma medida, v1.24; ya estaba): a 386 la tabla mide 483 en
+      358.
+- [ ] **[PC] La lista del Mes scrollea de costado a 1000 con nombres
+      largos** (la misma medida, v1.24; ya estaba): `#mesLista` mide 501 en
+      448.
+- [ ] **[PC] Posiciones y Armar dejan 54 a 75 px del tablero al panel**
+      (lo marcó `huecoTablero`, v1.24; ya estaba): su grilla tiene
+      `column-gap: 32px` y el SVG suma su margen de coordenadas, así que
+      desde la casilla quedan 32 + `--mTab` (54 a 1000, 62 a 1366, 75 a
+      1920). La Partida lo resuelve desde la v1.24 con un margen negativo
+      (`--mDer`); va igual, y con revisor porque mueve las dos pantallas.
+- [ ] **[PC] La planilla de las pestañas no es la misma pieza que a 1920**
+      (revisor de UX, v1.24, lavado de cara): a 1920 mide 368 apretada; en
+      el panel de pestañas (1366 a ~1590) mide 470–480 con ~115 vacíos a la
+      derecha de los tiempos. ¿Mide lo mismo que en tres columnas, o las
+      columnas de jugada y tiempo se reparten el ancho con sentido?
+- [ ] **[PC] En pestañas, con las tres mejores y la ventana baja, la
+      planilla se pasa del tablero** (revisor de UX, v1.24; lo marca la
+      medida nueva de `largos.mjs`): 45 a 1366×720, 8 a 1366×760 y a
+      1600×760 (el `min-height` de 300). Va con la de arriba: qué cede
+      cuando el alto no da.
+- [x] ~~**[PC] El número de la barra vertical se pasa 1,4 px de su caja**~~ (hecho en la v1.24: la barra de la compu a 36)
+      (lo marcó `seSale` al medir con la barra de fábrica de la compu,
+      v1.24; ya estaba): "+2.67" en 11 px mide 31,4 en una caja de 30, y
+      toca el borde de la barra de 32.
+- [x] ~~**[PC] Las tres mejores dejan la evaluación lejos de su jugada**~~ (hecho en la v1.24: columnas compartidas, el número pegado a la jugada, a 1366 y a 1920)
       (lo marcó `estirados`, 3-dic): a 658 px a 1920 y a 351 a 1366. Va
       con "[PC] La pantalla de la Partida a 1920, la nacida en la compu".
 - [ ] **[PC] Las tablas del Mes con los números lejos de su rótulo** (lo

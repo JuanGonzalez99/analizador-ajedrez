@@ -223,16 +223,30 @@ chequear("el resumen va en la pestaña del panel", [
 
 /* 7septies-b. [PC] La tanda de la Partida en la compu (v1.22). La versión
    al pie del riel (con ella debajo de todo la Partida pedía bajar 103 a
-   1366×657), el Resumen al lado de la planilla cuando sobra ancho, la
+   1366×657), la
    jugada elegida con una sola marca y la variante que no corre la lista.
    `mirar` mide lo que se ve (`sobra657`, `abajo657`, las capturas a 1920). */
 chequear("la Partida de la compu de la v1.22", [
   ...(/body:is\(\.conRiel, \.conBarra\) \.pie \{ position: fixed;[^}]*width: 80px;/.test(html) ? [] : ["la versión no va al pie del riel"]),
   ...(/body\.conRiel:is\(\.enPartida, \.enArmar\) \{ padding-bottom: 0; \}/.test(html) ? [] : ["la Partida y Armar siguen con el relleno de la barra del celu"]),
-  ...(/z\.classList\.toggle\("resAlLado", alLado\)/.test(html) && /#zonaRevision\.resAlLado \{ --panel: var\(--panelAncho\);/.test(html) ? [] : ["falta el Resumen al lado de la planilla"]),
-  ...(/#zonaRevision\.resAlLado #lateral > \.pestanas \{ display: none; \}/.test(html) ? [] : ["con el Resumen al lado siguen las pestañas"]),
   ...(/\.jugadas \.jg\.sel \{ background: none; \}/.test(html) ? [] : ["la jugada elegida de la planilla lleva dos marcas"]),
   ...(/#pExp \{ min-height: calc\(\(var\(--rExp, 2\) - 1\) \* 1lh\); \}/.test(html) ? [] : ["la variante vuelve a correr las tres mejores"]),
+]);
+
+/* 7septies-bis. La Partida en tres columnas de la v1.24: a 1920 la planilla
+   va a todo el alto pegada al tablero y la jugada con su análisis en una
+   columna de 400 a 480 al lado, sin pestañas; la curva toma el alto que
+   sobra; el hueco del tablero al panel es 32 desde la casilla; el Resumen
+   reparte el ancho y centra; las tres mejores con el número pegado. `mirar`
+   mide lo que se ve (las capturas a 1920 y la medida del hueco). */
+chequear("la Partida en tres columnas de la v1.24", [
+  ...(/z\.classList\.toggle\("tresCol", tres\)/.test(html) && /area >= plan \+ 24 \+ 400/.test(html) ? [] : ["falta la decisión de las tres columnas"]),
+  ...(/#zonaRevision\.tresCol #lateral > \.pestanas \{ display: none; \}/.test(html) ? [] : ["en tres columnas siguen las pestañas"]),
+  ...(/Math\.min\(480, area - plan - 24\)/.test(html) ? [] : ["la columna del análisis no tiene tope de 480"]),
+  ...(/#zonaRevision > \.pmedio \{ margin-right: var\(--mDer\); \}/.test(html) ? [] : ["el hueco del tablero al panel crece con el tablero"]),
+  ...(/#resumenAncho \{ width: 100%; table-layout: fixed; \}/.test(html) ? [] : ["el Resumen no reparte el ancho"]),
+  ...(/grid-template-columns: 16px max-content 64px;/.test(html) ? [] : ["las tres mejores dejan el número lejos de su jugada"]),
+  ...(!/resAlLado/.test(html) ? [] : ["queda el panel ancho de la v1.22"]),
 ]);
 
 /* 7octies. "cambiar" no cambia la cabecera (v0.138): el renglón del usuario

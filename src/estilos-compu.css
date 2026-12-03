@@ -1063,17 +1063,17 @@
        del color de la categoría sobraba: en la planilla cada jugada ya dice
        la suya con el símbolo y el color, y el renglón tenue dice dónde estás. */
     .jugadas .jg.sel { background: none; }
-    /* EL RESUMEN EN COLUMNAS FIJAS AL LADO DEL RÓTULO, como la planilla: lo
-       que sobra va al final y no entre "Mejor" y su número. Al 34 % cada
-       jugador, los números quedaban tirados a los bordes del panel. */
-    #resumenAncho { width: auto; table-layout: auto; }
+    /* EL RESUMEN REPARTE EL ANCHO Y CENTRA LOS NÚMEROS BAJO SU NOMBRE
+       (v1.24, la R2 del revisor entre tres). Las columnas fijas de la v1.22
+       dejaban ~150 vacíos al final con nombres cortos y, con un nombre
+       cortado, el "…" quedaba 9 px corrido de sus números. En espejo
+       (blancas | categoría | negras, como chess.com) el nombre largo de las
+       blancas pisaba al de las negras. El nombre entero queda en `title`. */
+    #resumenAncho { width: 100%; table-layout: fixed; }
     #resumenAncho th:first-child { width: 132px; }
-    /* 96 como mínimo; con un nombre largo crece hasta la mitad de lo que
-       queda y recién ahí corta (revisor de UX: con 96 fijos cortaba
-       "Santiago_…" con 222 libres al lado) */
-    #resumenAncho th:not(:first-child) { min-width: 96px; width: 96px; }
-    #resumenAncho th:not(:first-child) > .nom { display: block; max-width: calc((var(--panel) - 132px - var(--e-6)) / 2);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; }
+    #resumenAncho tr > :not(:first-child) { text-align: center; padding-left: 4px; padding-right: 4px; }
+    #resumenAncho th:not(:first-child) > .nom { display: block; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }
     /* LA VARIANTE NO EMPUJA A LAS TRES MEJORES: al probar una, la tarjeta de
        la variante medía 13 más que la de la jugada (el renglón del "pierde")
        y los datos sumaban 8 de margen, así que la lista bajaba 21 y un
@@ -1082,27 +1082,66 @@
        variante mide 81 y con el margen de los datos llega a la misma línea. */
     #pExp { min-height: calc((var(--rExp, 2) - 1) * 1lh); }
     #pSub { margin-top: 0; }
-    /* A 1920 EL RESUMEN VA AL LADO DE LA PLANILLA. El bloque centrado dejaba
-       ~200 vacíos a cada lado y la planilla, 240 de 480. Si sobran 300 o más
-       al lado del panel (`ubicarCurva` pone `.resAlLado` y `--panelAncho`),
-       el panel toma el ancho y abajo de la jugada van la planilla y el
-       Resumen, sin pestañas: es lo que la pestaña escondía. Se dibujó
-       también el Resumen a la izquierda del tablero (tres columnas, como
-       lichess): en 300 se partían los rótulos y quedaba lejos de la
-       jugada. El tablero lo sigue mandando el alto. */
-    #zonaRevision.resAlLado { --panel: var(--panelAncho); padding-right: 10px; /* 24 al borde, como del riel */
-      --ladoTab: clamp(360px, calc(100vh - var(--altoCab) - 76px), 1000px); }
-    #zonaRevision.resAlLado.sinEvalH { --ladoTab: clamp(360px, calc(100vh - var(--altoCab) - 64px), 1000px); }
-    /* la planilla, a su ancho: las columnas fijas (352, o 240 sin reloj) más
-       los 14 de relleno y los 2 de borde de cada renglón. Escrito y no
-       `max-content`: el párrafo de una variante la estiraría. Con `#lateral`
-       y no la clase, para ganarle a la pestaña Resumen elegida antes */
-    #zonaRevision.resAlLado #lateral { display: grid; grid-template-columns: 368px minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--e-6); }
-    #zonaRevision.resAlLado #lateral.sinReloj { grid-template-columns: 256px minmax(0, 1fr); }
-    #zonaRevision.resAlLado #lateral > .pestanas { display: none; }
-    #zonaRevision.resAlLado #lateral > .jugadas { display: block; grid-column: 1; grid-row: 1; }
-    #zonaRevision.resAlLado #lateral > .resAncho { display: block; grid-column: 2; grid-row: 1;
-      min-height: 0; overflow-y: auto; margin-top: 0; }
-    #zonaRevision.resAlLado #lateral > .tira { grid-column: 1 / -1; grid-row: 2; }
+    /* EL HUECO DEL TABLERO AL PANEL ES 32 DESDE LA CASILLA, A CUALQUIER
+       TAMAÑO (v1.24, revisor). El `max(4px, …)` de la grilla se clavaba en 4
+       con el tablero de más de ~683 y el margen del SVG seguía creciendo: a
+       1920×1080 quedaban 43. El margen negativo devuelve lo que se pasa. */
+    #zonaRevision { --mDer: min(0px, calc(28px - var(--mTab))); }
+    #zonaRevision > .pmedio { margin-right: var(--mDer); }
+    #zonaRevision.curvaAbajo > .curva,
+    #zonaRevision.altsAbajo > .alts { width: calc(100% - var(--izqCurva, var(--mTab)) - var(--mTab) - var(--mDer)); }
+    /* LA PARTIDA NACIDA EN LA COMPU, A 1920 (v1.24; reemplaza al panel ancho
+       de la v1.22). Tres columnas: el tablero, la planilla a todo el alto de
+       las casillas y la jugada con su análisis en 400 a 480 —el ancho de la
+       tarjeta a 1366, así la pieza es la misma en los dos monitores—. La de
+       la v1.22 estiraba la tarjeta a 826, dejaba el "+7.33" a ~700 de su
+       jugada y con nombres largos el Resumen se salía del panel. Va si al
+       costado del tablero (que lo sigue mandando el alto) entran 32 +
+       planilla + 24 + 400 + 24 al borde: 848 con reloj, 736 sin
+       (`ubicarCurva` pone `.tresCol`, `--colPl` y `--colAn`). Si no, el
+       panel con pestañas de 1366. Lo que sobra se reparte a los costados:
+       tres columnas centradas no son una columna de celu. */
+    #zonaRevision.tresCol { --panel: var(--colAn); padding-right: 10px; /* 24 al borde, como del riel */
+      --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), var(--ladoTres, 1000px)), 1000px); --arrJ: 12px;
+      grid-template-columns: max-content var(--colPl) var(--colAn);
+      grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 24px; }
+    #zonaRevision.tresCol.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), var(--ladoTres, 1000px)), 1000px);
+      --arrJ: calc(10px + var(--mTab)); }
+    /* 32 desde la casilla a la planilla y 24 entre la planilla y el análisis:
+       el panel es una sola cosa y el tablero, otra */
+    #zonaRevision.tresCol > .pmedio { margin-right: calc(8px - var(--mTab)); }
+    #zonaRevision.tresCol > :is(.tarjetas, .pabajo, .curva) { grid-column: 3; }
+    /* LA CURVA TOMA EL ALTO QUE SOBRA abajo de la jugada (48 a 200, lo pone
+       `ubicarCurva` en `--altCurva`): a 1080 quedaban 248 vacíos debajo del
+       Resumen. 16 entre la tarjeta, la curva y el Resumen: menos que entre
+       columnas, más que entre renglones. */
+    #zonaRevision.tresCol > .curva { height: var(--altCurva, 46px); margin-top: var(--e-4); }
+    #zonaRevision.tresCol > .colLista, #zonaRevision.tresCol #lateral { display: contents; }
+    #zonaRevision.tresCol #lateral > .pestanas { display: none; }
+    /* la planilla, de las casillas de arriba a las de abajo: alto 0 y mínimo
+       el área menos los márgenes del tablero y el renglón de Girar */
+    #zonaRevision.tresCol #lateral > .jugadas { display: block; grid-column: 2; grid-row: 2 / -1;
+      align-self: stretch; margin-top: var(--arrJ); height: 0;
+      min-height: calc(100% - var(--arrJ) - var(--mTab) - 46px); }
+    /* la tira de la lateral no va: con la planilla la variante se escribe
+       adentro de la planilla (v0.171) y la tira solo vuelve con una
+       variante "abajo", que en la compu no pasa */
+    body:not(:has(#zonaResumen.oculto)) #zonaRevision.tresCol #lateral > .resAncho { display: block;
+      grid-column: 3; grid-row: 5; margin-top: var(--e-4); min-height: 0;
+      /* con la ventana baja y las tres mejores, la curva en 48 no alcanza:
+         el Resumen toma lo que queda hasta el pie de las casillas, con su
+         scroll y el fundido, como en la pestaña de 1366 (`--altRes`, lo
+         pone `altoCurva`) */
+      max-height: var(--altRes, none); overflow-y: auto; }
+    /* LAS TRES MEJORES, CADA NÚMERO PEGADO A SU JUGADA (v1.24, revisor): con
+       la jugada a la izquierda y el número al borde del panel quedaban a ~350
+       uno del otro. Las tres comparten columnas, así los números se alinean. */
+    #zonaRevision .altLista:not(:empty) { display: grid; grid-template-columns: 16px max-content 64px;
+      column-gap: 8px; justify-content: start; }
+    #zonaRevision .alt { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    #zonaRevision .alt .ae { text-align: right; }
+    /* LA BARRA VERTICAL A 36 (revisor, v1.24): "+2.67" en 11 px mide 31 y en
+       32 de barra quedaba pegado a los bordes. Ahora es la de fábrica de la
+       compu y se ve en toda Partida; los 4 px salen del tablero. */
+    .evalbar.ancha { width: 36px; }
   }

@@ -661,7 +661,10 @@ async function pedirAlternativas() {
     pintarAlternativas();
   }
 }
-function pintarAlternativas() {
+/* las tres mejores pedidas o escondidas cambian el alto de la cabecera de
+   la jugada, y con eso lo que le queda a la curva de las tres columnas */
+function pintarAlternativas() { pintarAlternativasEn(); altoCurva(); }
+function pintarAlternativasEn() {
   const lista = $("altLista"), bot = $("btnAlts");
   const base = baseDeAlternativas();
   $("altTit").textContent = base && base.san ? "En lugar de " + base.san : "Las mejores de acá";

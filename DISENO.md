@@ -430,6 +430,8 @@ toda pantalla nueva desde que se diseña, no como adaptación después:
 | listas | con columnas y encabezados, no filas de celu estiradas | el ancho sobrante entre los datos es la marca del celu estirado |
 | botones con ícono | con lugar al costado, el botón dice qué hace (ícono y texto). Solo ícono, lo universal: tuerca, girar, volver, cerrar, flechas | el "+" y el de nivel y color de Posiciones: en el celu el ícono ahorra lugar; en la compu sobra lugar y hay que adivinar |
 | menús | se cierran eligiendo, con Esc o clic afuera; las opciones son filas con hover, no botones apilados de 44 con un "Listo" | eso es el contenido de una hoja de celu metido en un menú |
+| cuando sobra ancho | se reparte en más columnas con su ancho de componente, no se estira una: a 1920 la Partida va en tres (tablero, planilla a todo el alto, la jugada en 400–480, el ancho que tiene a 1366) y lo que sobra va a los costados (v1.24) | una tarjeta de 826 o un número a 700 de su jugada es el celu estirado; la misma pieza tiene que verse igual en los dos monitores |
+| los huecos | 32 desde la casilla (no desde la caja del SVG) hasta lo de al lado del tablero; 24 entre columnas de un mismo panel; 16 entre piezas de una columna (v1.24) | lo que va junto se ve junto: el panel es una cosa y el tablero, otra |
 | al lado del tablero | un panel a la altura del tablero, con sus partes repartidas en ese alto (quién juega arriba y abajo, la planilla en el medio, los controles abajo), no cuatro cosas arriba y el resto vacío | lichess y chess.com: lo del costado mide lo que mide el tablero |
 
 **La referencia es lichess y chess.com de escritorio**: ante cada pantalla de
