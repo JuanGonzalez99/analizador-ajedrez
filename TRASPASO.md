@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.21**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.21.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5217,6 +5217,24 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.21.1, el contraataque en una frase** (Juan, 3-dic, sobre la captura de
+17...Rb8: *"se podría combinar y armar una frase más natural"*). Si la pieza
+que se va del peligro ataca a una de las que la amenazaban (`desde` en las
+salvadas que se fueron), una frase: "Saca tu torre de a1 del alcance del
+alfil y, de paso, lo ataca: está sin defender." (21.Rab1, armada 6). Y al
+mirarlo salió lo que había abajo: **"Ataca" no se fijaba si esa pieza ya se
+ganaba antes de la jugada** —el alfil de b7 ya lo comía el de c8—. Ahora cada
+amenazada lleva `yaEstaba` (`cambioEn(fenAntes, sq).neto > 0`) y esas no
+cuentan ni para "Ataca" ni para el ataque doble; en el contraataque se dice
+"…, que sigue colgado en b7". Es la regla de las colgadas (lo que ya estaba no
+lo causó esta jugada) aplicada a lo que se ataca. Con motor cambian 3 de 956:
+la del contraataque, 8.Qxb8 ("sigue colgado en c8", con "La mejor era Qxc8")
+y 23.Be4, que decía "Había Qxd5… En cambio, ataca la dama de d5" y ya no.
+Sin motor, 111 tarjetas pierden un "Ataca" que ya estaba (evaluaciones falsas,
+varias quedan vacías). Si el ataque doble ya incluye a la que amenazaba, se
+queda el doble. Lo que sigue, juntar cualquier par de frases de la misma
+pieza, quedó en Relleno ("Dos frases sobre la misma pieza, en una").
 
 **v1.21, la tanda de la tarjeta** (Juan, 2-dic: "hacé la tanda de la
 tarjeta"; primera de las "Tandas" de `HOJA-DE-RUTA.md`, en una sesión de

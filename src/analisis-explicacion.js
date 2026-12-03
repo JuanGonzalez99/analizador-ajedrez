@@ -416,20 +416,45 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      amenaza de verdad, porque el rival tiene que hacer algo. Atacar algo que
      vale igual o menos es una oferta de cambio, no una amenaza. */
   let ataque = null;
-  if (obs && obs.amenazadas.length >= 2) {
-    const [a, b] = obs.amenazadas;
+  /* Lo que ya se podía ganar antes de la jugada no lo ataca esta jugada
+     (`yaEstaba`, 3-dic): ni cuenta para el ataque doble ni se dice solo. */
+  const nuevasAm = obs ? obs.amenazadas.filter(a => !a.yaEstaba) : [];
+  if (obs && nuevasAm.length >= 2) {
+    const [a, b] = nuevasAm;
     /* Se nombra el concepto —"ataque doble"— en vez de describirlo: es lo que
        se puede aprender de una tarjeta, y es lo que chess.com resalta. */
     ataque = { txt: `Es un ataque doble: ${piezaEn(a.pieza, a.sq)} y ` +
                     `${piezaEn(b.pieza, b.sq)}.`,
                marca: "ataque doble", sq: [a.sq, b.sq], de: donde };
-  } else if (obs && obs.amenazadas.length === 1) {
-    const a = obs.amenazadas[0];
+  } else if (nuevasAm.length === 1) {
+    const a = nuevasAm[0];
     const queda = (f.uci || "").length > 4 ? f.uci[4] : f.pieza;
     ataque = a.sinDefensa
       ? { txt: `Ataca ${piezaEn(a.pieza, a.sq)}, que está sin defender.`, marca: "Ataca", sq: a.sq, de: donde }
       : { txt: `Ataca ${piezaEn(a.pieza, a.sq)} con ${PIEZA_UN[queda] || "una pieza"}.`,
           marca: "Ataca", sq: a.sq, de: donde };
+  }
+
+  /* 5ter. EL CONTRAATAQUE (Juan, 3-dic: "se podría combinar y armar una
+     frase más natural"). La pieza que se va del peligro y ataca justo a la
+     que la amenazaba es UNA idea, no dos datos: "Saca la torre de a8, que
+     estaba a tiro de un alfil. Ataca el alfil de b7…" pasa a una frase, y la
+     segunda ranura queda para otra cosa. Si esa pieza ya se ganaba antes de
+     la jugada, no es un ataque nuevo: se dice que sigue colgada. */
+  const contra = salvada && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
+    obs.amenazadas.find(a => obs.salvadas[0].desde.includes(a.sq));
+  /* el ataque doble que ya la nombra dice más: ese se queda */
+  if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq))) {
+    const s = obs.salvadas[0], fem = "qr".includes(contra.pieza);
+    const delQue = `de ${PIEZA_EL[contra.pieza]}`.replace(/^de el /, "del ");
+    const pieza = `${suya(s.pieza)} de ${s.sq}`;
+    salvada = contra.yaEstaba
+      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue ${fem ? "colgada" : "colgado"} en ${contra.sq}.`,
+          marca: fem ? "colgada" : "colgado", sq: contra.sq, de: donde }
+      : { txt: `Saca ${pieza} del alcance ${delQue} y, de paso, ${fem ? "la" : "lo"} ataca` +
+               (contra.sinDefensa ? ": está sin defender." : "."),
+          marca: "de paso", sq: [donde, contra.sq], de: donde };
+    if (ataque && ataque.sq === contra.sq) ataque = null;
   }
 
   /* 5bis. LO QUE SE VE EN LA POSICIÓN. Los tres van en UN solo lugar y no en tres

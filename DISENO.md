@@ -540,6 +540,11 @@ hay. Las primeras salen del historial del traspaso.
   §1.7; el revisor no la vuelve a marcar.
 - **El borde de la tarjeta con el color de la categoría**: dice más que un
   color fijo (v0.71, §4sexdecies).
+- **Una idea, una frase** (Juan, 3-dic, sobre 17...Rb8 "Saca la torre de
+  a8, que estaba a tiro de un alfil. Ataca el alfil de b7…"): *"se podría
+  combinar y armar una frase más natural"*. Cuando dos datos de la tarjeta
+  son la misma idea de ajedrez —escapar atacando al que amenazaba— van
+  juntos: se lee como lo diría alguien que juega, y libera una ranura.
 - **La jerga en los textos**: *"me gusta la jerga. Quizás podamos apuntar
   nuestras frases a ese lado"*, a partir de "los chanchos en la séptima"
   (§4octodecies).

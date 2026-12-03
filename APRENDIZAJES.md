@@ -193,6 +193,16 @@ paso 0).
 
 ## Registro
 
+**v1.21.1, "Ataca" lo que ya se ganaba (Juan, en la captura; causa B).**
+17...Rb8 decía "Ataca el alfil de b7, que está sin defender" con el alfil de
+c8 que ya se lo comía: la regla "lo que ya estaba no lo causó esta jugada"
+se escribió para las colgadas (v0.133) y nunca se llevó a lo atacado, ni
+cuando la v1.21 sumó el ataque a lo que está sin defender. Se aplicó: `yaEstaba`
+en las amenazadas, y en `contradicciones` la regla "un ataque a lo que ya se
+ganaba", medida aparte con chess.js para toda frase que diga que la jugada
+ataca algo; corrida sobre la v1.21 atrapa 23.Be4 ("Había Qxd5… En cambio,
+ataca la dama de d5"), que nadie había visto.
+
 **v1.21, la tanda de la tarjeta (revisores de ajedrez y de UX; causas B,
 G, D y C).** El de ajedrez encontró que apagar el mecanismo en las buenas
 apagó también "queda comible" (G: una regla puesta para un caso, Nxh7, sin

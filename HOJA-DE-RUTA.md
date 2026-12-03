@@ -873,6 +873,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
 
+- [ ] **Dos frases sobre la misma pieza, en una** (Juan, 3-dic: eligió
+      primero el contraataque, hecho en la v1.21.1, y "después vemos" esto):
+      "Defiende tu peón de a4 y clava el caballo de c6" en vez de dos
+      oraciones sueltas, cuando las dos partes las logra la pieza movida
+      (`de` igual) y juntas no pasan del largo de la tarjeta. Medir con
+      `frases` cuántas tarjetas lo tienen antes de escribir la regla; revisor
+      de ajedrez y de UX.
 - [x] ~~**La clavada que no funciona, dicha con su matiz**~~ (hecho en la v1.21, tanda de la tarjeta: "…, pero se puede comer a la que clava", contra el rey) (Juan, 17-nov,
       sobre la v0.163, que la resolvió callando). La pieza clavada puede
       comerse a la que clava (torre contra torre): sigue siendo clavada

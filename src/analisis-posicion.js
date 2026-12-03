@@ -444,7 +444,13 @@ function observarJugada(f, fenAntes = null) {
       .filter(m => !vistas.has(m.to) && vistas.add(m.to))
       .map(m => (VALOR[m.captured] || 0) > (VALOR[queda] || 0)
         ? { sq: m.to, pieza: m.captured }
-        : { sq: m.to, pieza: m.captured, sinDefensa: true });
+        : { sq: m.to, pieza: m.captured, sinDefensa: true })
+      /* …Y SI YA ESTABA (Juan, 3-dic, con 17...Rb8 "Ataca el alfil de b7"
+         que el alfil de c8 ya podía comer): si antes de la jugada esa pieza
+         ya se ganaba, la amenaza no es de esta jugada. Es la regla de las
+         colgadas —lo que ya estaba no lo causó esta jugada— para lo que se
+         ataca. */
+      .map(a => fenAntes && cambioEn(fenAntes, a.sq).neto > 0 ? { ...a, yaEstaba: true } : a);
 
     /* 2. QUÉ PIEZAS MÍAS QUEDAN COLGADAS, y sobre todo CUÁLES CAMBIARON.
 
@@ -554,7 +560,11 @@ function observarJugada(f, fenAntes = null) {
       salvadas = /#$/.test(f.san || "") ? [] :
         antes.filter(c => !son.has(c.sq) && c.sq !== donde)
              .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c), como: comoSeSalva(c),
-                          ...(deEnroque(c) ? { hacia: torreEnroque[1] } : {}) }))
+                          ...(deEnroque(c) ? { hacia: torreEnroque[1] } : {}),
+                          /* desde dónde la amenazaban, para el contraataque
+                             ("Saca la torre del alcance del alfil y, de
+                             paso, lo ataca", 3-dic) */
+                          ...(c.sq === deDonde ? { desde: atacantesDe(tabAntes, c.sq, rivalDe).map(a => a.sq) } : {}) }))
              .filter(c => !(deEnroque(c) && todasMias.some(x => x.sq === torreEnroque[1])))
              .filter(c => !(c.seFue && !deEnroque(c) && llegaEnPeligro))
              .filter(c => valeComida < (VALOR[c.pieza] || 0));

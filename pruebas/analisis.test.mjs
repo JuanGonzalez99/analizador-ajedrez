@@ -3735,7 +3735,7 @@ test("una pieza defendida pero a tiro de una menor se dice 'a tiro', no 'sin def
      al sacarlo de ahí, la tarjeta dice por qué estaba en peligro */
   const antes = "4k3/8/8/2p5/3B4/4P3/8/4K3 w - - 0 1";
   const o = mirar(antes, "d4f6");
-  assert.deepEqual(o.salvadas, [{ sq: "d4", pieza: "b", motivo: "menor", por: "p", seFue: true, como: "saca" }]);
+  assert.deepEqual(o.salvadas, [{ sq: "d4", pieza: "b", motivo: "menor", por: "p", seFue: true, como: "saca", desde: ["c5"] }]);
 });
 
 test("sacar una pieza en peligro a otra casilla en peligro no es sacarla", () => {
@@ -4813,4 +4813,25 @@ test("las piezas iguales de un cambio van juntas (revisor de UX, v1.21)", () => 
   assert.equal(A.nombrarPiezas(["r", "p", "p"], "tu"), "tu torre y tus dos peones");
   assert.equal(A.nombrarPiezas(["r", "r"], "el"), "las dos torres");
   assert.equal(A.nombrarPiezas(["n"], "un"), "un caballo");
+});
+
+test("el contraataque va en una frase, y lo que ya se ganaba no es un ataque (Juan, 3-dic)", () => {
+  const sig = { cp: 0, mate: null, mejor: null };
+  const tarjeta = (fen, san, cp = 0) => {
+    const f = filaDe(fen, san, { cp, mate: null, mejor: null, segunda: null }, sig);
+    return A.explicarJugada(f, san, true, null, A.observarJugada(f, fen), { ranuras: 2 });
+  };
+  /* 21.Rab1 (armada 6): el alfil de b2 atacaba la torre de a1, y Rb1 lo
+     ataca sin que nadie lo defienda */
+  const rab1 = tarjeta("r1r3k1/1b3p1p/pp3p2/3p4/7N/1P2P3/Pb1N1PPP/R2R2K1 w - - 8 21", "Rab1");
+  assert.match(rab1, /^Saca tu torre de a1 del alcance del alfil y, de paso, lo ataca: está sin defender\./);
+  assert.doesNotMatch(rab1, /Ataca el alfil/, "no lo dice dos veces");
+  /* 17...Rb8 (la variante de `mirar`): el alfil de b7 ya se lo podía comer
+     el de c8, así que la torre no lo ataca: sigue colgado */
+  const rb8 = tarjeta("r1bq1r2/pBp1nppk/3p4/3P4/4R3/8/PP3PPP/R2Q2K1 b - - 0 17", "Rb8");
+  assert.match(rb8, /^Saca tu torre de a8 del alcance del alfil, que sigue colgado en b7\./);
+  assert.doesNotMatch(rb8, /Ataca/);
+  /* y la dama, en femenino */
+  const nc6 = tarjeta("r1bqk1nr/pppp1ppp/8/4n3/2BQP3/8/PPP2PPP/RNB1K2R b KQkq - 0 6", "Nc6");
+  assert.match(nc6, /Saca tu caballo de e5 del alcance de la dama y, de paso, la ataca\./);
 });
