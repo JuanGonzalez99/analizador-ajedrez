@@ -688,6 +688,10 @@ hay. Las primeras salen del historial del traspaso.
   está bien, pero el sonido en sí no me gustó"*. Era ruido blanco filtrado
   en 1400 Hz (900 al comer), de 90 ms, armado a ciegas: nadie lo escuchó
   antes de que lo escuchara él. La idea queda; el sonido se cambia.
+  Después escuchó cuatro más, también sintetizados (madera grave, clic
+  agudo, toc hueco, pieza con rebote): *"no me copa ninguno"* (3-dic). O
+  sea: sintetizar a ciegas no llega; el sonido sale de una grabación de
+  verdad.
 - **La tabla del inicio de la compu sin tarjeta, y el punto del color
   del rival** (1-dic-2026, sobre la v1.15): *"no me queda del todo claro
   si el color es el mío o el del rival. Y creo que no me gusta que esté sin
