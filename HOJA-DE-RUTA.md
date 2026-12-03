@@ -111,7 +111,7 @@ se pueda.
       la columna a". "La jerga en las frases" va al final y espera la
       respuesta que pide. Y la prevención pendiente de `APRENDIZAJES.md`
       "`frases` avisa cuando la tarjeta se contradice", primero.
-- [ ] **La Partida en la compu** (es también la cabeza de "La compu, lo que
+- [x] ~~**La Partida en la compu**~~ (hecha en la v1.22, 3-dic; las dos ideas de Juan siguen en Relleno, "no para ahora"; 1920 vuelve a Relleno como "la nacida en la compu", con variantes) (es también la cabeza de "La compu, lo que
       quedó"): "[PC] La Partida y Armar no entran en la notebook de verdad",
       "[PC] La tabla del Resumen no entra a 1366", "[PC] La pantalla de la
       Partida a 1920", "[PC] La planilla a 1920 con ~300 vacíos a la
@@ -133,8 +133,8 @@ se pueda.
       empuja", "[celu] Ajustes de la Partida tapa el tablero", "[PC]
       «Precisión» a 24 de «Apertura» en el encabezado de la tabla del
       inicio", "[PC] Dónde viven en la compu lo global y la cuenta", "Dónde
-      vive la versión" (con "[PC] La versión cambia de lugar entre
-      Posiciones y Armar"), "El anillo de foco en «Listo» después de un Esc",
+      vive la versión" (solo el celu: en la compu va al pie del riel desde
+      la v1.22), "El anillo de foco en «Listo» después de un Esc",
       "El toque de 48 en lo que ya estaba", "[PC] El tema como muestras en el
       menú de Ajustes".
 - [ ] **El Mes** (se puede juntar con la etapa "Estadísticas del Mes"):
@@ -158,12 +158,9 @@ se pueda.
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no): los [PC] de arriba en este orden, que es cuánto se
-sienten: la notebook, el Resumen a 1366, la Partida a 1920, la planilla a
-1920, las dos marcas de la jugada, la barra y la curva, el salto de las tres
-mejores, «Precisión» pegada a «Apertura», la fila de "Partida por partida",
-la versión que cambia de lugar, dónde viven lo global y la cuenta, el tema
-como muestras. Si una sesión de día hace la tanda de la Partida, las noches
-siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá: son de
+sienten: la Partida a 1920 "nacida en la compu" (variantes, v1.22),
+«Precisión» pegada a «Apertura», la fila de "Partida por partida", dónde viven lo global y la cuenta, el tema como muestras (lo de
+la Partida y la versión que cambiaba de lugar, hecho en la v1.22). Los [PC] de Posiciones y Armar no van acá: son de
 la etapa 4.
 
 ---
@@ -340,7 +337,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       capturas del mismo valor en casillas distintas, con y sin recaptura
       (vale también para `tomoConOtra`). *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
 
-- [ ] **"Sin reloj" en una partida con reloj de una jugada por lado**
+- [x] ~~**"Sin reloj" en una partida con reloj de una jugada por lado**~~ (hecho en la v1.23.1: `reloj` del PGN y un solo predicado, `tieneReloj`; la daily, aparte)
       (revisor de ajedrez, v1.11.1; leve): con `1. e4 {[%clk 0:03:00]} e5
       {[%clk 0:03:00]}` todo sale null y el cuadrito dice "sin reloj" y el
       Mes la cuenta entre las que "no traen reloj". Decidir "sin reloj" por
@@ -413,6 +410,17 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       inicial, Armar, y "Mueven" de Armar con pastillas** (revisor de UX,
       v1.19): en la compu ya va así lo segundo; lo primero espera porque
       cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
+
+- [ ] **Una daily dice "Pensó: sin reloj" y el PGN trae reloj** (revisor
+      de ajedrez, v1.23.1; ya estaba): las daily de chess.com vienen con
+      `[TimeControl "1/259200"]` y `%clk` en cada jugada, pero
+      `leerCadencia` da null a propósito, así que `tieneReloj` da false.
+      Un estado propio cuando hay `%clk` y la cadencia no se lee: "Pensó:
+      diaria" (lo eligió el revisor); `"-"`, sin TimeControl con `%clk`,
+      "40/7200:3600" o "0+1", "sin medir". La planilla sigue sin columna de
+      tiempo. Cambia el literal de la prueba "con reloj es que el PGN trae
+      %clk" (`analisis.test.mjs`). Leve: `[%clk ::]` pasa `HMS` y se lee
+      como 0:00 (chess.com y lichess no lo generan).
 
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 
@@ -494,7 +502,7 @@ estaban para no romper las referencias de otros documentos. Es el más chico de 
 desde el primer día (el profe hoy manda links de lichess) y es la base de
 Práctica y Lecciones, que también son "jugar desde una posición".
 
-- [ ] **Que el motor no conteste al instante** (Juan, 26-nov: *"jugaba
+- [x] ~~**Que el motor no conteste al instante**~~ (hecho en la v1.23: espera sorteada de 0,5 a 1,5 s, la pieza del motor se desliza en 180 ms con la flecha al llegar, y "Sonido al mover" en la hoja, apagado de fábrica; la jugada de Juan no se anima, lo decide la animación general de "Que se sienta bien") (Juan, 26-nov: *"jugaba
       rapidísimo, pensé que ya estaba consultando una tabla"*). Un tiempo
       mínimo que varíe (del orden de medio segundo a un segundo y medio, lo
       afina el revisor de UX), y la pieza que se mueve animada. El sonido,
@@ -681,7 +689,12 @@ a Arreglos o a Relleno según lo que sea.
       el panel dice "estás en una variante" tres veces y de tres
       maneras (la tarjeta punteada, "En lugar de…" y el párrafo de la
       planilla). ¿Dónde vive eso en un solo lugar? Va con "la variante
-      como modo", que espera a Juan: se le llevan dibujadas juntas.
+      como modo", que espera a Juan: se le llevan dibujadas juntas. Y
+      (revisor de UX, v1.22): con la variante, los cuadritos quedan sueltos
+      y la caja de las tres mejores pegada abajo a 0, sin borde arriba y con
+      las esquinas rectas, porque está hecha para encastrar en la pieza de
+      la jugada. ¿La variante es la misma pieza (tarjeta, datos y mejores)
+      con otra marca en el borde?
 - [ ] ⏸ va con el dial · **Lavado de cara: los grupos de la hoja de Ajustes** (revisor, v0.160;
       celu y PC). "El tablero" tiene un solo renglón, "Cómo se ve la partida"
       dos, y "La explicación" queda vacía cuando se elijan los diales a prueba.
@@ -723,7 +736,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Retoques y lavados de cara
 
-- [ ] **[PC] La barra de evaluación y la curva pesan más que la tarjeta**
+- [x] ~~**[PC] La barra de evaluación y la curva pesan más que la tarjeta**~~ (hecho en la v1.22, tanda de la Partida en la compu: el blanco de las dos en el tenue, solo en la compu, entre cuatro)
       (revisor, v0.179). En crema casi blanco son lo más luminoso de la
       pantalla, más que el veredicto (la regla de "la barra de progreso casi
       blanca", `DISENO.md`). ¿Cuánto tiene que pesar la evaluación? Con
@@ -776,14 +789,25 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       la hoja se titula "La partida", y armar una posición no es un ajuste
       de la partida: decidir por dónde se llega (revisor de UX, v1.4).
 
-- [ ] **[PC] La pantalla de la Partida a 1920** (revisor de UX, v1.8). Sigue
+- [ ] **[PC] La pantalla de la Partida a 1920, la nacida en la compu**
+      (revisor de UX, v1.22: "variantes: ninguna"). La v1.22 dejó en vivo
+      la A —el panel toma el ancho, planilla y Resumen lado a lado, sin
+      pestañas (`.resAlLado`)—, mejor que la de antes pero con piezas del
+      celu estiradas: la tarjeta y las tres mejores a 826 ("Bb5" a ~700 de
+      su "+7.33"), cada dato de la fila a 206, y un hueco en L abajo a la
+      derecha mientras la planilla queda en 256×500. Dibujar contra la A una
+      C: la planilla como columna a todo el alto pegada al tablero (~24
+      filas en vez de 13 a 18) y a su derecha una columna de análisis de
+      ~430 con la tarjeta sin estirar, las tres mejores, la curva y el
+      Resumen abajo. A 1920×1080 y 1920×900 (el monitor con el navegador),
+      con y sin reloj, con nombres largos. No parchear la A antes. (revisor de UX, v1.8). Sigue
       siendo un bloque centrado con ~240 vacíos a cada lado y ~50 sobrantes
       abajo de los botones. ¿El tablero y el panel usan el ancho, o el panel
       crece hasta un tope y el sobrante va al costado del tablero?
-- [ ] **[PC] La jugada elegida en la planilla lleva dos marcas** (revisor de
+- [x] ~~**[PC] La jugada elegida en la planilla lleva dos marcas**~~ (hecho en la v1.22, tanda de la Partida en la compu: queda el subrayado del acento, lo elegido en toda la app) (revisor de
       UX, v1.8; ya estaba): la caja de la categoría y el subrayado del
       acento. ¿Cuál dice "elegida" y cuál "categoría", igual en toda la app?
-- [ ] **[PC] La tabla del Resumen no entra a 1366** (revisor de UX, v1.8;
+- [x] ~~**[PC] La tabla del Resumen no entra a 1366**~~ (hecho en la v1.22, tanda de la Partida en la compu: columnas fijas al lado del rótulo; a 1366×768 ya entraba entera desde la v1.8, y a 657 la sigue diciendo el fundido) (revisor de UX, v1.8;
       ya estaba): se corta en "Omisión" y las columnas de los dos jugadores
       quedan tiradas a los bordes, con el sobrante entre el rótulo y los
       números. ¿Dos columnas de categorías, filas de 20, columnas de ancho
@@ -801,11 +825,17 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       sobran ~280 abajo, porque el panel fijo de 336 se come el ancho. ¿En
       ese tramo el panel se angosta (la planilla entra en ~260) o cambia de
       forma para que el tablero tome el alto?
-- [ ] **[PC] La versión cambia de lugar entre Posiciones y Armar**
+- [x] ~~**[PC] La versión cambia de lugar entre Posiciones y Armar**~~ (hecho en la v1.22, tanda de la Partida en la compu: en toda pantalla de la compu va al pie del riel)
       (revisor de UX, v1.19): centrada bajo el tablero en una, a la
       izquierda en la otra; con el tablero ahora en el mismo lugar, es lo
       único que salta. Que vaya igual en las dos.
 
+- [ ] **El blanco de la evaluación en el celu** (revisor de UX, v1.22):
+      en la compu pasó al tenue porque era lo más luminoso de la pantalla;
+      en el celu sigue en el crema `#d9d5cc`. Mirar si la barra y la curva
+      del celu también le ganan a la tarjeta y, si es así, un solo valor en
+      los dos (una marca, un significado). Con la tira de muestras de la
+      v1.22 (`TRASPASO.md` §7).
 - [ ] **El tiempo por jugada como gráfico** (Juan, 28-nov, mirando lichess:
       lo rescata; no para ahora). Una barra por jugada (blancas arriba,
       negras abajo) con la línea del reloj que queda, como otra forma de la
@@ -817,6 +847,31 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       de cada lado. En el celu se rechazó ocho veces (v0.93, `TRASPASO.md`
       §4duotrigies: costaba alto o tapaba piezas); en la compu ese renglón
       ya existe y no tapa nada. Leer §4duotrigies antes de dibujar.
+
+- [ ] **[PC] La columna de Posiciones, vacía mientras se juega** (revisor
+      de UX, v1.23; ya estaba): a 1366, con el menú cerrado, entre la lista
+      de jugadas y Deshacer/Analizar quedan ~450 px vacíos
+      (`ancho-1366-posicion`). ¿Qué tendría que vivir ahí mientras se juega
+      (la planilla en serio, lo que queda del objetivo, el nivel a la
+      vista), o la columna tiene que ser más angosta? Va con "[PC]
+      Posiciones y Armar de 1000 a ~1280 desperdician el alto" (etapa 4).
+
+- [ ] **[PC] Las tres mejores todavía se corren con una explicación de dos
+      renglones** (lo marcó `quietoAlEncadenar` al estrenarse, 3-dic; el
+      revisor de UX ya lo había visto en la v1.22): a 1366 la lista baja
+      18 px entre el segundo y el tercer toque. Que la tarjeta de la
+      variante reserve lo que pida el texto más largo, o que lo que crece
+      quede debajo de la lista.
+- [ ] **[PC] El Resumen deja ver 92 px de un nombre largo a 1000** (lo
+      marcó la pasada de nombres de 25 letras, 3-dic): por debajo de la
+      vara de 110 del rival.
+- [ ] **[PC] Las tres mejores dejan la evaluación lejos de su jugada**
+      (lo marcó `estirados`, 3-dic): a 658 px a 1920 y a 351 a 1366. Va
+      con "[PC] La pantalla de la Partida a 1920, la nacida en la compu".
+- [ ] **[PC] Las tablas del Mes con los números lejos de su rótulo** (lo
+      marcó `estirados`, 3-dic): "Cómo terminaron" y "Por ventaja antes de
+      mover" los dejan a 290–414 px a 1366 y a 1920. Va con "[PC] La fila
+      de «Partida por partida» estirada a 640" (tanda del Mes).
 
 ### Limpieza de código
 
@@ -874,7 +929,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 ### La tarjeta y las tablas (revisor de ajedrez)
 
 - [ ] **Dos frases sobre la misma pieza, en una** (Juan, 3-dic: eligió
-      primero el contraataque, hecho en la v1.21.1, y "después vemos" esto):
+      primero el contraataque, hecho en la v1.23.2, y "después vemos" esto):
       "Defiende tu peón de a4 y clava el caballo de c6" en vez de dos
       oraciones sueltas, cuando las dos partes las logra la pieza movida
       (`de` igual) y juntas no pasan del largo de la tarjeta. Medir con
@@ -967,8 +1022,9 @@ Pendientes que estaban anotados solo en el traspaso.
       40) y que el renglón quede en `[]` o con la excepción escrita.
 - [ ] **Dónde vive la versión** (revisor de UX, v1.2; ya estaba). El
       "v1.2" al pie queda suelto debajo del contenido en todas las pantallas
-      del celu. ¿Al pie de la hoja de Ajustes (y de la de Posiciones) en vez
-      de flotar sobre el fondo? Ojo: es lo que Juan busca para saber si le
+      del celu (en la compu va al pie del riel desde la v1.22). ¿Al pie de
+      la hoja de Ajustes (y de la de Posiciones) en vez de flotar sobre el
+      fondo? Ojo: es lo que Juan busca para saber si le
       llegó el cambio; que siga a un toque.
 - [ ] **`mirar mate` y `mirar ahogado` se caen en la pasada de la compu**
       (26-nov; ya estaba). Las partidas cortas rompen un `waitFor` de `mirar.mjs` y
@@ -998,7 +1054,7 @@ Pendientes que estaban anotados solo en el traspaso.
       `tablero.js`). La línea `anillo de foco con mouse` de `mirar` tiene
       que quedar en [].
 
-- [ ] **[PC] La Partida y Armar no entran en la notebook de verdad** (lo
+- [x] ~~**[PC] La Partida y Armar no entran en la notebook de verdad**~~ (hecho en la v1.22, tanda de la Partida en la compu: lo de afuera era el renglón de la versión y los 60 de relleno del celu, no el tablero: la versión al pie del riel) (lo
       midió `mirar` la primera noche, 28-nov). A 1366×657, que es lo que
       deja el navegador en una pantalla de 1366×768, la Partida pide bajar
       103 px y Armar 38 (línea `monitores:`, `sobra657`). El tablero toma
@@ -1049,7 +1105,7 @@ Pendientes que estaban anotados solo en el traspaso.
       el reloj de la primera arranca en la mitad del inicial y
       `segundosPensados` lo toma como medido (90s en un 3+0). Leer el
       reloj de arranque de cada lado en vez de suponer `cad.base`.
-- [ ] **[PC] La planilla a 1920 con ~300 vacíos a la derecha** (revisor de
+- [x] ~~**[PC] La planilla a 1920 con ~300 vacíos a la derecha**~~ (hecho en la v1.22, tanda de la Partida en la compu: a su ancho, con el Resumen al lado; la forma definitiva va con "la nacida en la compu", arriba) (revisor de
       UX, v1.11): la columna de las negras termina en ~1428 y el panel
       sigue hasta 1727; es el ancho sobrante entre datos de §1.12. ¿Qué
       ancho le toca a la planilla y qué hace el panel con el resto?
@@ -1064,7 +1120,7 @@ Pendientes que estaban anotados solo en el traspaso.
       renglón de 52 para algo que se toca una vez. Si la tuerca es de toda
       la app, quizás va en el riel, y la franja de cada pantalla queda solo
       para esa pantalla.
-- [ ] **[PC] Al probar la primera de las tres mejores, la lista baja 21 px**
+- [x] ~~**[PC] Al probar la primera de las tres mejores, la lista baja 21 px**~~ (hecho en la v1.22, tanda de la Partida en la compu: la tarjeta de la variante mide lo mismo; si la explicación probada pide dos renglones, crece uno)
       (revisor de UX, v1.20; leve, ya estaba): `#altLista` pasa de y 248 a
       269 al entrar en la variante probada, y después no se mueve más.
       Desde la v1.20 la fila entera se toca, así que un segundo clic sin

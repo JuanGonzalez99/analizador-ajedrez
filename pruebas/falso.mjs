@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import { Chess } from "../chess.js";
 
-export function partidaFalsa({ cual = "de-prueba", puerto = 8099 } = {}) {
+export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null } = {}) {
   const CUAL = cual;
   /* Qué partida se mira: `npm run mirar <nombre>` lee `partida-<nombre>.pgn`.
      Hay más de una porque CÓMO TERMINA LA PARTIDA es una pantalla propia y la
@@ -26,7 +26,13 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099 } = {}) {
      tablas—, así que sin esto no había forma de mirarlas. Ahí vivió el bug del
      `mate 0`: la jugada que daba el mate salía "Omisión" y la barra decía "M0". */
 
-  const PGN = fs.readFileSync(new URL(`./partida-${CUAL}.pgn`, import.meta.url), "utf8");
+  let PGN = fs.readFileSync(new URL(`./partida-${CUAL}.pgn`, import.meta.url), "utf8");
+  /* EL DATO MÁS LARGO (prevención del 3-dic, revisor de UX sobre la v1.22;
+     causa A: el Resumen se miró con "Santico26"). `nombres: [blancas,
+     negras]` cambia los dos jugadores del PGN —y con eso el de la API y el
+     usuario que se busca—; lo usa la pasada aparte de `largos.mjs`, nunca la
+     de las capturas, que tienen que salir idénticas. */
+  if (nombres) PGN = PGN.replace(/\[White "[^"]*"\]/, `[White "${nombres[0]}"]`).replace(/\[Black "[^"]*"\]/, `[Black "${nombres[1]}"]`);
   const SUFIJO = CUAL === "de-prueba" ? "" : "-" + CUAL;
   /* --- las posiciones de la partida, y una evaluación inventada para cada una --- */
   const j = new Chess();

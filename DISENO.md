@@ -43,6 +43,7 @@ se dice con la luz, no con sombras**: lo que está más arriba es más claro.
 | `--casilla-oscura` | `#7f9466` | tablero | — |
 | `--marca` | `#3f5163` | lo que se dibuja con el botón derecho | (ya existe) |
 | el progreso | `--acento` sobre riel `--linea` | la barra de análisis, en el inicio y arriba de la Partida (v0.127) | 4,9 contra el riel |
+| la evaluación en la compu | blancas en `--tenue`, negras `#33373c` | la barra y la curva de la Partida desde 1000 (v1.22). En el crema `#d9d5cc` del celu eran lo más luminoso de la pantalla, como la barra de progreso blanca de antes | 4,7 entre los dos lados |
 
 **El borde de campo no es el que pidió el revisor.** Pidió `#6b6f75` "a 3:1",
 y lo da sobre el fondo (3,3) pero **no sobre la superficie (2,85)**, que es
@@ -349,7 +350,7 @@ tocar y se leería como lo elegido (`npm test` lo controla en todo el CSS).
 |---|---|---|
 | `--inventada` | `#b48ce0` | lo inventado (la prueba) como texto o borde: 6,1 sobre fondo. El violeta de la flecha, `#6a1b9a`, da 1,8 y queda solo en el tablero, donde sobre la casilla clara da 7,2 |
 | `--senal` | `#e8a33d` | lo que señala la frase: casilla, flecha y frase encendida (con texto `--fondo` encima). Mismo valor de antes, ahora con nombre |
-| lo elegido | subrayado de 2 px de `--acento` | en la tira, la variante y el conmutador. En la tira se suma al fondo de la categoría: uno dice qué fue, el otro dónde estás |
+| lo elegido | subrayado de 2 px de `--acento` | en la tira, la variante y el conmutador. En la tira se suma al fondo de la categoría: uno dice qué fue, el otro dónde estás. **En la planilla de la compu va solo** (v1.22): ahí cada jugada ya dice su categoría con el símbolo y el color, y el renglón tenue dice dónde estás; la caja era una segunda marca. Por eso ahí el mouse no subraya: enciende el texto (`--texto`) |
 | cuadrito encendido | borde `--acento`, fondo acento al 14% sobre superficie | |
 
 **Flechas, medidas sobre las casillas de A y todavía sin tocar:** la azul de

@@ -66,6 +66,22 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Del revisor de ajedrez sobre la v1.23.1** (causa B):
+- **"Trae X" contra el texto del PGN, en una tabla.** Una prueba de unidad
+  que, para cada PGN de `pruebas/*.pgn` más casos armados (daily con
+  `%clk`, `TimeControl "-"` con `%clk`, `%clk` sin TimeControl, cadencia
+  sin `%clk`), compare el estado de Pensó con una cuenta independiente
+  sobre el texto crudo (`/%clk/` y si `TimeControl` tiene "/" o "-").
+  Va con el arreglo de la daily, que cambia lo esperado.
+
+**Del revisor de UX sobre la v1.23** (causas F y C):
+- **Lo que se mueve no pasa por debajo de nada.** En `mirar`, en cada
+  recorrido que dispare una animación con `transform`
+  (`document.getAnimations()`), congelarla en el medio y listar los
+  elementos pintados después del que se mueve, con opacidad > 0, cuya
+  caja corta la del trayecto entero: OJO "lo que se mueve pasa por debajo
+  de X". Atrapa todo movimiento futuro tapado, en cualquier pantalla.
+
 **Repaso de las prevenciones viejas, contra la causa** (Juan, 27-nov: lo
 anotado antes de esa regla probablemente esté escrito contra el caso). Una
 tanda por noche, en este orden, y cada una se borra de acá al terminarla.
@@ -193,7 +209,7 @@ paso 0).
 
 ## Registro
 
-**v1.21.1, "Ataca" lo que ya se ganaba (Juan, en la captura; causa B).**
+**v1.23.2, "Ataca" lo que ya se ganaba (Juan, en la captura; causa B).**
 17...Rb8 decía "Ataca el alfil de b7, que está sin defender" con el alfil de
 c8 que ya se lo comía: la regla "lo que ya estaba no lo causó esta jugada"
 se escribió para las colgadas (v0.133) y nunca se llevó a lo atacado, ni
@@ -202,6 +218,93 @@ en las amenazadas, y en `contradicciones` la regla "un ataque a lo que ya se
 ganaba", medida aparte con chess.js para toda frase que diga que la jugada
 ataca algo; corrida sobre la v1.21 atrapa 23.Be4 ("Había Qxd5… En cambio,
 ataca la dama de d5"), que nadie había visto.
+**v1.23.1, "sin reloj" (revisor de ajedrez; causa B).** El arreglo cubrió
+"trae `%clk`" pero no su cruce con "la cadencia se puede leer": una daily
+de chess.com trae `%clk` en cada jugada y dice "sin reloj" (ya pasaba; a
+Arreglos). Y la prueba nueva de ese cruce comparaba contra una expresión
+que repetía el código, así que pasaba con cualquiera. Regla en
+`revisor-ajedrez.md`: toda frase "trae / no trae X" se prueba contra el
+PGN crudo en cada combinación de sus condiciones, y lo esperado de los
+bordes va como literal (la prueba quedó con literales). Atrapa "sin
+cadencia", la apertura no reconocida y todo "no trae" futuro. La prueba
+de tabla que lo hace solo (cada PGN de `pruebas/` y los casos armados
+contra una cuenta independiente sobre el texto), a pendientes.
+
+**v1.23, el motor de Posiciones (revisor de UX; causas F y C).** La
+flecha de la jugada, dibujada encima de las piezas, tapaba a la pieza del
+motor durante todo el deslizamiento, y ya decía adónde iba antes de que
+llegara. Quien programó lo tenía en su propia captura a mitad de la
+animación y miró que la pieza se moviera, no lo que tenía encima (F); y
+`mirar` no mira nada en movimiento (C). Arreglado en la versión (la flecha
+aparece cuando la pieza llega). La prevención, a pendientes, contra la
+causa: en `mirar`, todo lo que se anima con `transform` se congela en el
+medio y se listan los elementos pintados después, con opacidad, que
+cortan la caja del trayecto: "OJO: lo que se mueve pasa por debajo de X".
+Atrapa la animación general de la Partida bajo flechas, marcas o el
+flotante, y toda hoja que suba por debajo de una barra fija. Y una que se
+aplicó esa noche: la espera sorteada del motor quedaba a la vista de las
+capturas, así que `abrirApp` la fija (`window.__esperaPos`); vale para
+todo sorteo futuro que pase por la app: se fija en el arnés, en un lugar.
+
+**3-dic, las cuatro prevenciones del revisor de UX sobre la v1.22 (causas
+A, F y B).** Ninguna nombra un id; las tres medidas nuevas viven en
+`tira.mjs` y la pasada nueva en `largos.mjs`, que `mirar` corre con su
+propio navegador después de las capturas (las del celu, idénticas al byte).
+(1) **Quieto al encadenar** (`quietoAlEncadenar`): en la Partida, a 412,
+1000, 1366 y 1920, de fábrica y con cada prendido, todo grupo de
+clickeables hermanos (misma clase bajo el mismo dueño con id) se toca en
+serie y, ya quieto, se mide el dueño y el tablero; OJO si se mueven entre
+un toque y el siguiente. Atrapa toda lista o fila que salte bajo el dedo
+por lo que dice lo tocado (hoy: tres mejores, planilla, tira, botones de
+pasar; mañana lo que venga). (2) **El hover no copia lo elegido**
+(`hoverComoElegido`): en toda lista o tabla con algo elegido (`.sel` o
+`aria-*`), `:hover` forzado por CDP en un hermano y comparado por tipo de
+marca (fondo, subrayado, sombra adentro de cada lado, borde de cada lado)
+con la de lo elegido; dos fondos cuentan solo si son de la misma familia de
+color (el 10 contra 20 % de la v0.82 sí; el gris del hover contra el tinte
+del acento del riel, no). Probada al revés: con el subrayado de la v1.22 en
+la planilla da OJO. (3) **El dato más largo**: `partidaFalsa({ nombres })`
+con dos jugadores de 25 letras anchas, y la Partida (cada pestaña), el
+inicio y el Mes a 386 y en cada `COMPU`: OJO si un texto se corta sin "…",
+si el "…" deja ver menos de 110 px (la vara del rival, v1.9.2) o si la
+tinta se sale de su caja; atrapa todo lugar nuevo donde aparezca un
+nombre. (4) **Estirado** (`estirados`): en cada monitor y estado de la
+compu, un número a más de 240 px del texto con letras más cercano de su
+renglón, medido sobre la tinta y pasando por los números del medio;
+probada estirando la tabla del Resumen. Al estrenarse marcaron cuatro cosas
+reales (hallazgos para Arreglos de la hoja de ruta): las tres mejores a
+1366 se corren 18 px entre la segunda y la tercera (la explicación de dos
+renglones que el revisor ya había visto); a 1000 el Resumen deja ver 92 px
+de cada nombre largo; a 1920 las tres mejores dejan la evaluación a 658 px
+de su jugada (y una a 351 a 1366), y en el Mes "Cómo terminaron" y "Por
+ventaja antes de mover" dejan los números a 290–414 px de su rótulo a 1366
+y a 1920. Y un ruido que se ajustó al estrenarla: el número de la barra
+contra una jugada de la planilla, con el tablero en el medio.
+
+**v1.22, la tanda de la Partida en la compu (quien programa; causa C).**
+"La Partida no entra en la notebook" se dio por la columna del tablero
+desde la v1.11 (el revisor lo escribió así en el ítem) y lo único que
+quedaba afuera a 1366×657 era el renglón de la versión con los 60 de
+relleno de abajo, que son de la barra del celu: el arnés decía cuánto había
+que bajar y no qué, y se adivinó. Se aplicó en `mirar.mjs`: cuando
+`sobra657` da más de 0, `abajo657` nombra las hojas visibles que pasan el
+borde (sin contar lo que corta un contenedor con scroll propio, como la
+planilla) o, si no hay ninguna, el relleno del body. Vale para toda
+pantalla de monitor y por cualquier cosa que se pase; probada al revés
+(devolviendo la versión al pie dice `#verPie`, y sin ella, el relleno).
+El revisor de UX encontró después cinco más (causas F, C, B y A): sacar
+los 10 de margen de abajo del tablero dejó el panel 10 más corto que las
+casillas (F y C: se midió cuánto había que bajar y no qué sostenía ese
+margen); la versión no estaba en el riel en la Partida, el inicio ni
+Posiciones (B: la regla nació para `conRiel` y el riel también se muestra
+con `conBarra`; A: se miró solo Armar); la variante seguía saltando 19 con
+una explicación de dos renglones (A); el mouse de la planilla quedó con la
+misma marca que la elegida (F), y los nombres largos se cortaban (A). Se
+aplicaron en `mirar.mjs` las dos primeras: `alto` (en toda pantalla con
+tablero y panel al lado, cuánto se pasa o le falta el panel contra las
+casillas, con OJO si es más de 2) y "la versión en el riel" (en cada ancho,
+un solo lugar en todas las pantallas y adentro del riel). Las otras cuatro,
+a pendientes. Y `pisa` separa lo que tapa el panel (dato) del resto (OJO).
 
 **v1.21, la tanda de la tarjeta (revisores de ajedrez y de UX; causas B,
 G, D y C).** El de ajedrez encontró que apagar el mecanismo en las buenas

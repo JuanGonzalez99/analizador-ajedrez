@@ -753,8 +753,18 @@ function prepararPartida(pgn, rules) {
   }
   const cadencia = leerCadencia(cab);
   return { cab, jugadas, fens, cadencia,
-           tiempos: segundosPensados(base, jugadas, fens, cadencia) };
+           tiempos: segundosPensados(base, jugadas, fens, cadencia),
+           reloj: !!cadencia && base.get_comments().some(c => HMS.test(c.comment)) };
 }
+
+/* ¿LA PARTIDA TRAE RELOJ? (v1.23.1, revisor de ajedrez, v1.11.1). Lo dice
+   el PGN —algún `%clk`, con una cadencia que permita restarlo—, no si se
+   llegó a medir algún tiempo: con una jugada por lado los dos relojes
+   están intactos, todo da null (`segundosPensados`, "no se midió") y la
+   partida se contaba "sin reloj". Un solo predicado para la tarjeta, la
+   planilla y el Mes. Lo que no trae `reloj` (un objeto armado antes de
+   esto) cae a la cuenta vieja. */
+const tieneReloj = r => !!r && (r.reloj != null ? r.reloj : (r.tiempos || []).some(t => t != null));
 
 /* Arma las filas a partir de las evaluaciones. Todo lo de acá es derivable, y
    por eso la caché guarda `evs` y no las filas: si mañana cambia una regla de

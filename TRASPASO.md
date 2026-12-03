@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.21.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.23.2**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -370,6 +370,24 @@ contraste efectivo de lo que no se toca contra lo que sí) y `apagados` [].
 mouse, sin `disabled`) corre además en el inicio y en la Partida. Probado
 metiendo de vuelta cada error que vino a atajar.
 
+**Las cuatro del revisor sobre la v1.22 (3-dic-2026, `APRENDIZAJES.md`).**
+Antes de la de a medias corre `revisarLargos()` (`pruebas/largos.mjs`), otra
+app con la partida de prueba y los dos jugadores de 25 letras
+(`partidaFalsa({ nombres })`): el renglón **"nombres largos y en serie"**
+tiene `cortado` (texto sin "…" o que deja ver menos de 110 px, en la Partida
+con cada pestaña, el inicio y el Mes, a 386 y en cada `COMPU`) y `seSale`
+(la tinta pasa el borde de su caja, o la página tiene scroll de costado),
+que tienen que dar `{}`, y `encadenar`: `quietoAlEncadenar()` (tira.mjs)
+toca en serie cada grupo de hermanos de la Partida (tres mejores, planilla,
+tira, botones de pasar) a 412, 1000, 1366 y 1920, de fábrica y con cada
+prendido, y avisa si el grupo o el tablero se mueven entre un toque y el
+siguiente. Y en cada monitor de la pasada de la compu, dos más:
+**"hover contra lo elegido"** (`hoverComoElegido()`, `:hover` forzado por
+CDP: el hover no dibuja la misma marca que `.sel`/`aria-*`; dos fondos
+cuentan si son de la misma familia de color) y `estirado` en "monitores"
+(`estirados()`: un número a más de 240 px de su rótulo o su jugada en el
+mismo renglón). Suma ~1,5 min.
+
 **Posiciones y el toque (26-nov-2026, prevención de la v1.1).** Al final de
 `mirar`, después del Mes de varias, se abre `#fen=<arranque de la partida>&color=w`,
 se juegan las blancas tocando el tablero y el falso contesta las negras: un
@@ -523,8 +541,8 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
-| `revision.js` | la revisión de una partida: `ubicarCurva`/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena si se pidió, `sonarPos`, `SONIDO_POS`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también el Resumen al lado de la planilla a 1920, `.resAlLado` y `--panelAncho`, v1.22)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
@@ -549,6 +567,10 @@ mejores (`#alts`) se muda por DOM debajo de la curva: `.altsAbajo`, que pone
 Desde la v1.8, si no bajan, van adentro de la cabecera de la jugada
 (tarjeta, datos y las tres mejores en una pieza) y la planilla va en
 columnas fijas (sin encabezado desde la v1.8.2); ver §7, v1.8.
+Desde la v1.22, si al lado del grupo sobran 300 o más (1920×1080), el
+panel toma el ancho y la lateral se parte en planilla y Resumen, sin
+pestañas (`.resAlLado`), y la versión va al pie del riel en toda pantalla
+con riel (§7, v1.22).
 Lo que sigue en este párrafo es la historia.
 Desde la v0.80 la vista Partida se parte en **dos columnas** (§4duovicies),
 **de 950 px para arriba desde la v0.118** (de 950 a 1109 la principal se achica
@@ -5218,7 +5240,7 @@ cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se a
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
-**v1.21.1, el contraataque en una frase** (Juan, 3-dic, sobre la captura de
+**v1.23.2, el contraataque en una frase** (Juan, 3-dic, sobre la captura de
 17...Rb8: *"se podría combinar y armar una frase más natural"*). Si la pieza
 que se va del peligro ataca a una de las que la amenazaban (`desde` en las
 salvadas que se fueron), una frase: "Saca tu torre de a1 del alcance del
@@ -5235,6 +5257,124 @@ Sin motor, 111 tarjetas pierden un "Ataca" que ya estaba (evaluaciones falsas,
 varias quedan vacías). Si el ataque doble ya incluye a la que amenazaba, se
 queda el doble. Lo que sigue, juntar cualquier par de frases de la misma
 pieza, quedó en Relleno ("Dos frases sobre la misma pieza, en una").
+**v1.23.1, "sin reloj" lo dice el PGN** (Arreglos; revisor de ajedrez,
+v1.11.1). Con `1. e4 {[%clk 0:03:00]} e5 {[%clk 0:03:00]}` los dos relojes
+están intactos, todo da null ("no se midió", v1.11.1) y la partida se
+decía "sin reloj" en el cuadrito Pensó, la planilla perdía sus columnas y
+el Mes la contaba entre las que "no traen reloj". La suposición rota era
+"trae reloj = se midió algún tiempo". Ahora `prepararPartida` devuelve
+`reloj` (algún `%clk` y una cadencia que permita restarlo) y un solo
+predicado, `tieneReloj(r)` (en `analisis-evaluacion.js`), lo leen la
+tarjeta y la planilla (`hayReloj` de `revision.js`, también a medias) y
+el Mes (`relojes`, en paralelo a `cadencias`, en `delMesBruto`,
+`deTodoBruto` y `barrerCache`). Un objeto sin `reloj` cae a la cuenta
+vieja. Probado en la app: la de una jugada por lado dice "sin medir"; sin
+`%clk`, "sin reloj".
+
+**v1.23, el motor de Posiciones no contesta al instante** (etapa 4,
+primer ítem; Juan, 26-nov: *"jugaba rapidísimo, pensé que ya estaba
+consultando una tabla"*). Tres cosas en `posicion.js`:
+- **La espera**: `turnoDelMotor` sortea entre 500 y 1500 ms (`ESPERA_POS`)
+  al tocarle, y si el motor contestó antes espera lo que falta; si pensó
+  más, no suma nada. Mientras, la barra dice "Piensa el motor…" como
+  siempre. Deshacer, Otra vez o cambiar de color en la espera tiran la
+  respuesta igual que antes (`PENSANDO` y el FEN, mirados también después
+  de esperar).
+- **La pieza que se desliza** (`animarPos`): el tablero se dibuja ya con la
+  posición nueva y la pieza del motor (y la torre, si enroca) va de su
+  casilla vieja a la nueva con una animación CSS sobre el `<use>`, que en
+  SVG pisa al atributo `transform` mientras dura, en unidades del dibujo.
+  180 ms y la curva de entrada (§1.8, la duración media es "la pieza que se
+  mueve"). Va encima de las otras piezas y debajo de la flecha, que se
+  esconde mientras dura y aparece en seco cuando la pieza llega (revisor:
+  entera desde el arranque la tapaba y ya decía adónde iba). En el arnés la
+  espera es 0 (`window.__esperaPos`, que pone `abrirApp` de `tira.mjs`): una
+  captura a mitad de "Piensa el motor…" no puede depender del sorteo. Si se toca
+  algo antes de que termine, el tablero se redibuja y salta al final (§1.8);
+  con `prefers-reduced-motion`, nada. La jugada de Juan no se anima: ya la
+  hizo él con dos toques y aparece donde la puso, como en el resto de la app
+  (*se acepta* hasta la animación general de "Que se sienta bien", que
+  decide la de todas).
+- **El sonido** (`sonarPos`): un golpe de madera armado con ruido filtrado
+  por WebAudio (sin archivos), un poco más grave si come; suena al apoyarse
+  la del motor y enseguida la de Juan. Apagado de fábrica: una tercera fila
+  en la hoja de Posiciones, "Sonido al mover: no | sí" (en la compu,
+  pastillas, como las otras), guardada en `localStorage` (`sonidoPos`), y
+  la hoja pasa a llamarse "Nivel, color y sonido". Al prenderlo suena una
+  vez, que además es el toque que deja sonar al navegador.
+
+**v1.22 [PC], la tanda de la Partida en la compu** (Juan, 3-dic: "hacé
+la tanda de la partida en la compu"; siete ítems de Relleno, `HOJA-DE-RUTA.md`
+"Tandas"). Medido a 1000×800, 1280×800, 1366×768, 1366×657 y 1920×1080:
+- **La notebook (1366×657)**: la Partida pedía bajar 103. El ítem culpaba a
+  la columna del tablero, pero lo de arriba ya entraba (terminaba en 653):
+  lo único afuera era el renglón de la versión con los 60 de relleno de
+  abajo del body, que son de la barra del celu. **La versión va al pie del
+  riel** en toda pantalla con riel (`body:is(.conRiel, .conBarra) .pie`,
+  fija, 80 de ancho, 16 del borde: el riel se muestra con las dos clases, y
+  la regla del `--resIzq` de la Partida queda para cuando no hay riel), así
+  que no cambia de lugar entre pantallas (era otro ítem: centrada en
+  Posiciones, a la izquierda en Armar), y en la Partida y Armar el body
+  pierde ese relleno. Con la evaluación horizontal (que en la compu no es
+  la de fábrica) quedaban 2 px para bajar a 768: su fórmula de `--ladoTab`
+  resta 76 y no 70. Medido: 0 px para bajar en los cinco tamaños (eran 92 a
+  109). Primero se sacaron también los 10 de margen de abajo del tablero, y
+  el revisor vio que eran los que dejaban el panel al ras de las casillas:
+  volvieron. `mirar` dice ahora qué queda abajo (`abajo657`) y si el panel
+  mide lo que las casillas (`alto`; ver `APRENDIZAJES.md`).
+- **A 1920, el Resumen al lado de la planilla (provisoria).** El bloque centrado dejaba
+  ~200 vacíos a cada lado y la planilla usaba 240 de los 480 del panel. Se
+  dibujaron dos contra la de hoy: A, el panel toma el ancho y abajo de la
+  jugada van la planilla (a su ancho) y el Resumen, sin pestañas; B, tres
+  columnas con el Resumen a la izquierda del tablero, como lichess (en 300
+  se partían "Imprecisión" y "Error grave", y quedaba lejos de la jugada).
+  Quedó la A. `ubicarCurva` calcula lo que sobra al lado del grupo de
+  siempre (tablero, hueco y panel) entre el riel y 24 al borde; con 300 o
+  más pone `.resAlLado` y `--panelAncho` (el panel más lo que sobra, tope
+  900), y el CSS saca el ancho de la fórmula de `--ladoTab` (manda el
+  alto). Con la evaluación en barra vertical la columna del tablero suma la
+  barra y su hueco, y la cuenta lo lee del DOM (`.revtab` menos el
+  tablero): sin eso, en esa forma el grupo se pasaba 20 y quedaba a 4 del
+  riel (lo atrapó `rielPartida` de `mirar`). La curva abajo no se combina
+  con esto. A 1920×1080: el grupo va de
+  104 a 1896, el panel mide 826, la planilla 256 sin reloj (368 con) y el
+  Resumen el resto; el tablero sigue en 962. Debajo de ese ancho, todo
+  igual que antes (1366: panel de 473 con pestañas). **El revisor no la
+  aprobó como forma final** ("variantes: ninguna"): estira la tarjeta y las
+  tres mejores a 826 y deja un hueco en L; queda en vivo porque es mejor
+  que la de antes y no toca el celu, y vuelve a Relleno como "la nacida en
+  la compu", con una C (la planilla a todo el alto pegada al tablero y una
+  columna de análisis de ~430 al lado).
+- **El Resumen en columnas fijas**: rótulo de 132 y 96 por jugador como
+  mínimo, lo que sobra al final (como la planilla, §1.12); un nombre largo
+  hace crecer su columna hasta la mitad de lo que queda y recién ahí corta
+  con "…" (`.nom`, entero en el globito). Al 34 % por jugador los números
+  quedaban en los bordes. A 1366×768 la tabla ya entraba entera (desde la
+  v1.8, el ítem venía de antes); a 657 la sigue diciendo el fundido. La
+  medida "resumen en la pestaña" de `mirar` pide ahora la tabla al ras a la
+  izquierda y sin pasarse a la derecha (antes, al ras de los dos lados).
+- **La barra y la curva en el tenue**: el blanco de la evaluación pasa de
+  `#d9d5cc` a `--tenue` en `#zonaRevision` desde 1000 (`DISENO.md` §1.1).
+  Cuatro dibujadas: hoy (8,2:1 contra las negras), `#bdb9b0` (6,1), el
+  tenue (4,7) y `#8f8c86` (3,6, se embarraba). El celu queda como estaba.
+- **La jugada elegida de la planilla, una marca**: sin la caja de la
+  categoría, con el subrayado del acento (lo elegido en toda la app) y el
+  renglón tenue (`DISENO.md` §1.6). Y el mouse, que subrayaba al 45 %,
+  pasa a encender el texto (`--texto`): si no, eran dos subrayados en el
+  mismo renglón (revisor). En la tira no cambia nada.
+- **Probar una de las tres mejores ya no corre la lista**: `#prueba`
+  medía 102 contra 89 de `#veredicto` y los datos sumaban 8 de margen
+  fuera de la pieza (21). En la compu `#pExp` reserva un renglón menos y
+  `#pSub` va sin su margen: la variante mide 81 y la lista queda en el
+  mismo píxel (medido a 1366 y 1920). Con una explicación de dos renglones
+  crecía 19 y volvía al probar la siguiente (revisor): mientras dure la
+  variante, `#prueba` guarda el alto más grande que tuvo (`minHeight`, en
+  `pintarRevision`) y lo suelta al salir. Medido encadenando las tres en
+  las jugadas 6, 12, 20 y 29 a 1366: al entrar baja 0 o 19 (según la
+  explicación), después no vuelve; solo crece otra vez si una posterior
+  pide un renglón más (1 de 4: 249 → 267 en la tercera de la 29). El aspecto de la variante sigue esperando a Juan.
+- Las dos ideas de Juan del panel ("El tiempo por jugada como gráfico" y
+  el reloj chico al lado de las comidas) siguen en Relleno: "no para ahora".
 
 **v1.21, la tanda de la tarjeta** (Juan, 2-dic: "hacé la tanda de la
 tarjeta"; primera de las "Tandas" de `HOJA-DE-RUTA.md`, en una sesión de

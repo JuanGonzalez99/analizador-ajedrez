@@ -674,6 +674,41 @@ test("la primera de cada lado con el reloj intacto no se midió", () => {
   assert.deepEqual(A.prepararPartida(fen).tiempos, [null, null, 5]);
 });
 
+test("con reloj es que el PGN trae %clk, aunque no se haya medido nada", () => {
+  /* revisor de ajedrez, v1.11.1: con una jugada por lado los dos relojes
+     están intactos y todo da null ("no se midió"), pero la partida SÍ trae
+     reloj: el cuadrito tiene que decir "sin medir" y el Mes no puede
+     contarla entre las que no traen reloj. Un solo predicado, `tieneReloj`,
+     para la tarjeta, la planilla y el Mes. */
+  const una = '[White "a"]\n[Black "b"]\n[TimeControl "180"]\n\n' +
+    "1. e4 {[%clk 0:03:00]} e5 {[%clk 0:03:00]}";
+  const p = A.prepararPartida(una);
+  assert.deepEqual(p.tiempos, [null, null]);
+  assert.equal(p.reloj, true);
+  assert.equal(A.tieneReloj(p), true);
+  /* sin %clk, aunque haya cadencia */
+  const sin = A.prepararPartida('[White "a"]\n[Black "b"]\n[TimeControl "300"]\n\n1. e4 e5 2. Nf3');
+  assert.equal(sin.reloj, false);
+  assert.equal(A.tieneReloj(sin), false);
+  /* con %clk pero sin cadencia que permita restar (daily): hoy, sin reloj.
+     Literal a propósito (revisor de ajedrez, v1.23.1): la versión anterior
+     comparaba contra el mismo código y pasaba con cualquiera. Cuando se
+     arregle "La daily dice «sin reloj»" (Arreglos), cambia acá. */
+  const daily = A.prepararPartida('[White "a"]\n[Black "b"]\n[TimeControl "1/86400"]\n\n' +
+    "1. e4 {[%clk 23:59:00]} e5 {[%clk 23:00:00]}");
+  assert.equal(daily.reloj, false);
+  assert.equal(A.tieneReloj(daily), false);
+  /* desde una posición, la primera del que mueve con su reloj intacto */
+  const fen = A.prepararPartida('[White "a"]\n[Black "b"]\n[TimeControl "60"]\n[SetUp "1"]\n' +
+    '[FEN "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1"]\n\n1... Kd7 {[%clk 0:01:00]}');
+  assert.deepEqual(fen.tiempos, [null]);
+  assert.equal(A.tieneReloj(fen), true);
+  /* un objeto sin `reloj` (armado antes de la v1.23.1) cae a la cuenta vieja */
+  assert.equal(A.tieneReloj({ tiempos: [null, 3] }), true);
+  assert.equal(A.tieneReloj({ tiempos: [null, null] }), false);
+  assert.equal(A.tieneReloj(null), false);
+});
+
 test("las filas llevan el segundo de su jugada", () => {
   const pgn = '[White "a"]\n[Black "b"]\n[TimeControl "300"]\n\n' +
     "1. e4 {[%clk 0:04:58]} e5 {[%clk 0:04:55]}";
@@ -3058,8 +3093,12 @@ test("las reglas de hover no existen para el dedo", () => {
   assert.deepEqual(sueltas, [], "toda regla :hover vive adentro de @media (hover: hover)");
   /* EL MOUSE SUBRAYA, NO RELLENA: rellenando más suave que la elegida, las dos
      se veían iguales en la captura y quedaban dos "estás acá". */
-  assert.ok(/\.jugadas \.jg:hover \{\s*box-shadow: inset 0 -2px 0/.test(html) && conHover.some(s => s.includes(".jugadas .jg:hover")),
+  assert.ok(/\.tira \.jg:hover \{\s*box-shadow: inset 0 -2px 0/.test(html) && conHover.some(s => s.includes(".tira .jg:hover")),
     "la jugada bajo el mouse se subraya, no se rellena");
+  /* en la planilla, desde la v1.22, el subrayado es de la elegida: el mouse
+     enciende el texto (revisor de UX) */
+  assert.ok(/\.jugadas \.jg:not\(\.pend\):hover, \.jugadas \.jg\.inv:hover \{ color: var\(--texto\) !important; \}/.test(html),
+    "en la planilla el mouse enciende el texto, no subraya como la elegida");
   assert.ok(!/\.jugadas > div:hover \{ background/.test(html),
     "y el renglón no se tiñe: ese tono ya significa 'acá'");
 });
@@ -3112,8 +3151,8 @@ test("en la compu el tablero crece, pero lo limita el alto", () => {
      son la navegación— se van abajo del pliegue. Lo que manda es el alto. */
   /* desde la v0.123.1 lo de arriba del tablero sale de --altoCab */
   assert.ok(html.includes("#zonaRevision { --altoCab: 48px; }"), "el alto de la cabecera, en una variable");
-  assert.ok(html.includes("--ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px)), 1000px)"),
-    "el tablero se queda con lo que sobra de alto, o de ancho si la ventana es angosta (techo de 1000 desde la v1.7; v0.125; v0.132 sin la columna de las comidas y con su renglón abajo; v0.151, la barra en el renglón de las comidas: 10 menos)");
+  assert.ok(html.includes("--ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), calc(100vw - var(--panel) - 120px)), 1000px)"),
+    "el tablero se queda con lo que sobra de alto, o de ancho si la ventana es angosta (techo de 1000 desde la v1.7; v0.125; v0.132 sin la columna de las comidas y con su renglón abajo; v0.151, la barra en el renglón de las comidas: 10 menos; v1.22, 6 menos: sin la versión abajo, con 70 había que bajar 2 a 768)");
   /* Y CON LA BARRA VERTICAL SOBRAN 26 px MÁS (v0.86): la horizontal se suma al
      alto —16 de barra y 10 de margen— y la vertical lo comparte. Medido en el
      arnés a 1280x800: el lado pasa de 470 a 496. */
