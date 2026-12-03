@@ -269,6 +269,26 @@ que tenía que atraparlo. Arreglado de raíz: ese observador ubica en el
 cuadro siguiente, así ninguna cuenta futura que cambie el tablero puede
 volver a tirarlo.
 
+**v1.23.3, el contraataque (revisor de ajedrez; causas B y C).** La frase
+nueva de la v1.23.2 afirmaba "del alcance de X" y "colgado" sin medirlos: se
+probó con los casos que la pidieron y con `frases`, que no tiene ataques
+mutuos, varios atacantes ni piezas colgadas pero defendidas (C); y debajo,
+`comoSeSalva` ya decía "saca" con la pieza movida a una casilla que el
+atacante sigue mirando, probado en una sola rama (B). Se aplicó, contra la
+causa: una prueba al azar en `npm test` que verifica con chess.js toda
+afirmación sobre el estado de una pieza (fuera de alcance, colgada, sin
+defender), con las posiciones del revisor adentro para probar que atrapa; y
+"Saca" a Arreglos, con su chequeo para sumar a la misma prueba.
+
+**v1.23.2, "Ataca" lo que ya se ganaba (Juan, en la captura; causa B).**
+17...Rb8 decía "Ataca el alfil de b7, que está sin defender" con el alfil de
+c8 que ya se lo comía: la regla "lo que ya estaba no lo causó esta jugada"
+se escribió para las colgadas (v0.133) y nunca se llevó a lo atacado, ni
+cuando la v1.21 sumó el ataque a lo que está sin defender. Se aplicó: `yaEstaba`
+en las amenazadas, y en `contradicciones` la regla "un ataque a lo que ya se
+ganaba", medida aparte con chess.js para toda frase que diga que la jugada
+ataca algo; corrida sobre la v1.21 atrapa 23.Be4 ("Había Qxd5… En cambio,
+ataca la dama de d5"), que nadie había visto.
 **v1.23.1, "sin reloj" (revisor de ajedrez; causa B).** El arreglo cubrió
 "trae `%clk`" pero no su cruce con "la cadencia se puede leer": una daily
 de chess.com trae `%clk` en cada jugada y dice "sin reloj" (ya pasaba; a

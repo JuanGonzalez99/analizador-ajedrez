@@ -252,6 +252,15 @@ de después. Lo descartado en la misma charla está en el §4.5 del traspaso.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
+- [ ] **"Saca" a una casilla que el atacante sigue mirando** (revisor de
+      ajedrez, v1.23.2; leve, impreciso y no falso). `comoSeSalva` dice
+      "saca" siempre que la pieza se movió: `6k1/8/8/8/3q4/1P6/8/R6K w`,
+      1.Ra4 dice "Saca tu torre de a1, que estaba sin defender" y la dama
+      sigue mirando a4 (la torre quedó defendida por b3, no fuera de alcance).
+      Ahí lo cierto es otro verbo ("Lleva tu torre a una casilla defendida", a
+      decidir con el revisor). La prueba al azar de `npm test` ("lo que la
+      tarjeta afirma de una pieza se cumple") suma entonces el chequeo de
+      "Saca": ninguno de los que la ponían en peligro llega a la casilla nueva.
 - [x] ~~**Posiciones: el al paso con la casilla de origen ocupada**~~ (hecho en la v1.8.1, con la condición entera de Stockfish) (revisor
       de ajedrez, v1.1.2; leve). `4k3/4p3/8/3Pp3/8/8/8/4K3 w - e6 0 1`:
       `limpiarFen` deja e6 aunque e7 está ocupada; chess.js ofrece dxe6 y
@@ -958,6 +967,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
 
+- [ ] **Dos frases sobre la misma pieza, en una** (Juan, 3-dic: eligió
+      primero el contraataque, hecho en la v1.23.2, y "después vemos" esto):
+      "Defiende tu peón de a4 y clava el caballo de c6" en vez de dos
+      oraciones sueltas, cuando las dos partes las logra la pieza movida
+      (`de` igual) y juntas no pasan del largo de la tarjeta. Medir con
+      `frases` cuántas tarjetas lo tienen antes de escribir la regla; revisor
+      de ajedrez y de UX.
 - [x] ~~**La clavada que no funciona, dicha con su matiz**~~ (hecho en la v1.21, tanda de la tarjeta: "…, pero se puede comer a la que clava", contra el rey) (Juan, 17-nov,
       sobre la v0.163, que la resolvió callando). La pieza clavada puede
       comerse a la que clava (torre contra torre): sigue siendo clavada

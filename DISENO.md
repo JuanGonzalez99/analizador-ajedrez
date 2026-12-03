@@ -463,6 +463,12 @@ Cada entrada: qué, si le copa o no, y el porqué con sus palabras cuando las
 hay. Las primeras salen del historial del traspaso.
 
 ### Le copa
+- **La pieza del motor que se desliza y la espera antes de que juegue**
+  (3-dic-2026, sobre la v1.23 en Posiciones): *"la animación está muy
+  buena. El delay me parece acorde"*. 180 ms con la curva de entrada de
+  §1.8, la flecha recién cuando la pieza llega, y la espera sorteada entre
+  0,5 y 1,5 s. Es la primera animación de una pieza: sirve de molde para
+  la de "Que se sienta bien".
 - **La tabla del inicio de la compu de la v1.16.1** (1-dic-2026): *"me
   gusta cómo quedó"*. Es decir: la franja de un renglón (el mes como título
   con ‹ ›, el recuento debajo, Analizar y Estadísticas a la derecha) y la
@@ -543,6 +549,11 @@ hay. Las primeras salen del historial del traspaso.
   §1.7; el revisor no la vuelve a marcar.
 - **El borde de la tarjeta con el color de la categoría**: dice más que un
   color fijo (v0.71, §4sexdecies).
+- **Una idea, una frase** (Juan, 3-dic, sobre 17...Rb8 "Saca la torre de
+  a8, que estaba a tiro de un alfil. Ataca el alfil de b7…"): *"se podría
+  combinar y armar una frase más natural"*. Cuando dos datos de la tarjeta
+  son la misma idea de ajedrez —escapar atacando al que amenazaba— van
+  juntos: se lee como lo diría alguien que juega, y libera una ranura.
 - **La jerga en los textos**: *"me gusta la jerga. Quizás podamos apuntar
   nuestras frases a ese lado"*, a partir de "los chanchos en la séptima"
   (§4octodecies).
@@ -675,6 +686,10 @@ hay. Las primeras salen del historial del traspaso.
   elige.
 
 ### No le copa
+- **El sonido al mover de la v1.23** (3-dic-2026): *"la idea del sonido
+  está bien, pero el sonido en sí no me gustó"*. Era ruido blanco filtrado
+  en 1400 Hz (900 al comer), de 90 ms, armado a ciegas: nadie lo escuchó
+  antes de que lo escuchara él. La idea queda; el sonido se cambia.
 - **La tabla del inicio de la compu sin tarjeta, y el punto del color
   del rival** (1-dic-2026, sobre la v1.15): *"no me queda del todo claro
   si el color es el mío o el del rival. Y creo que no me gusta que esté sin
@@ -830,6 +845,14 @@ hay. Las primeras salen del historial del traspaso.
   veredicto, los cuadritos, la lista.
 
 ## 3. Lo que el revisor aprobó y a Juan no le copó
+
+- **El sonido al mover** (v1.23). El revisor aprobó la fila, el texto y
+  cuándo suena, y del sonido mismo no dijo nada. *Se le pasó*: no puede
+  escuchar, y quien programa tampoco; el sonido se eligió por una receta,
+  no por cómo suena. *Regla*: lo que se escucha no lo decide ningún
+  revisor. Se arman de 3 a 4 opciones como archivos de audio, se le mandan
+  a Juan para que las escuche en el celu, y elige él (es de las
+  decisiones que esperan a Juan, como la dirección visual).
 
 Lo que más enseña: no el gusto en sí (eso va en §2) sino **qué miró el revisor,
 qué se le pasó y la regla general que sale**. El revisor lo lee antes que nada.

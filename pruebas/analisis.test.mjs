@@ -3774,7 +3774,7 @@ test("una pieza defendida pero a tiro de una menor se dice 'a tiro', no 'sin def
      al sacarlo de ahí, la tarjeta dice por qué estaba en peligro */
   const antes = "4k3/8/8/2p5/3B4/4P3/8/4K3 w - - 0 1";
   const o = mirar(antes, "d4f6");
-  assert.deepEqual(o.salvadas, [{ sq: "d4", pieza: "b", motivo: "menor", por: "p", seFue: true, como: "saca" }]);
+  assert.deepEqual(o.salvadas, [{ sq: "d4", pieza: "b", motivo: "menor", por: "p", seFue: true, como: "saca", desde: ["c5"] }]);
 });
 
 test("sacar una pieza en peligro a otra casilla en peligro no es sacarla", () => {
@@ -4852,4 +4852,98 @@ test("las piezas iguales de un cambio van juntas (revisor de UX, v1.21)", () => 
   assert.equal(A.nombrarPiezas(["r", "p", "p"], "tu"), "tu torre y tus dos peones");
   assert.equal(A.nombrarPiezas(["r", "r"], "el"), "las dos torres");
   assert.equal(A.nombrarPiezas(["n"], "un"), "un caballo");
+});
+
+test("el contraataque va en una frase, y lo que ya se ganaba no es un ataque (Juan, 3-dic)", () => {
+  const sig = { cp: 0, mate: null, mejor: null };
+  const tarjeta = (fen, san, cp = 0) => {
+    const f = filaDe(fen, san, { cp, mate: null, mejor: null, segunda: null }, sig);
+    return A.explicarJugada(f, san, true, null, A.observarJugada(f, fen), { ranuras: 2 });
+  };
+  /* 21.Rab1 (armada 6): el alfil de b2 atacaba la torre de a1, y Rb1 lo
+     ataca sin que nadie lo defienda */
+  const rab1 = tarjeta("r1r3k1/1b3p1p/pp3p2/3p4/7N/1P2P3/Pb1N1PPP/R2R2K1 w - - 8 21", "Rab1");
+  assert.match(rab1, /^Saca tu torre de a1 del alcance del alfil de b2 y, de paso, lo ataca: está sin defender\./);
+  assert.doesNotMatch(rab1, /Ataca el alfil/, "no lo dice dos veces");
+  /* 17...Rb8 (la variante de `mirar`): el alfil de b7 ya se lo podía comer
+     el de c8, así que la torre no lo ataca: sigue colgado */
+  const rb8 = tarjeta("r1bq1r2/pBp1nppk/3p4/3P4/4R3/8/PP3PPP/R2Q2K1 b - - 0 17", "Rb8");
+  assert.match(rb8, /^Saca tu torre de a8 del alcance del alfil de b7, que sigue colgado\./);
+  assert.doesNotMatch(rb8, /Ataca/);
+  /* y la dama, en femenino */
+  const nc6 = tarjeta("r1bqk1nr/pppp1ppp/8/4n3/2BQP3/8/PPP2PPP/RNB1K2R b KQkq - 0 6", "Nc6");
+  assert.match(nc6, /Saca tu caballo de e5 del alcance de la dama de d4 y, de paso, la ataca\./);
+  /* los tres del revisor de ajedrez (v1.23.2). Ra4: la dama de d4 sigue
+     mirando a4 (la torre quedó defendida, no fuera de alcance) */
+  assert.doesNotMatch(tarjeta("6k1/8/8/8/3q4/1P6/8/R6K w - - 0 1", "Ra4"), /alcance/);
+  /* Ne4: el peligro era el peón de b4, no la dama de f6 */
+  const ne4 = tarjeta("6k1/8/5q2/8/1p6/2N5/3B4/6K1 w - - 0 1", "Ne4");
+  assert.doesNotMatch(ne4, /alcance de la dama/);
+  assert.match(ne4, /a tiro de un peón/);
+  /* Nb3: la torre de d4 la defiende el peón de c5, no está colgada */
+  const nb3 = tarjeta("6k1/pp6/8/2p5/3r4/4P3/3N4/6K1 w - - 0 1", "Nb3");
+  assert.doesNotMatch(nb3, /colgad/);
+  assert.match(nb3, /que sigue a tiro de tu peón de e3\./);
+});
+
+test("lo que la tarjeta afirma de una pieza se cumple en el tablero (al azar, chess.js)", () => {
+  /* La prevención del revisor de ajedrez (v1.23.2; causas B y C): las tres
+     frases falsas del contraataque salían en posiciones que ninguna prueba
+     tenía (ataque mutuo, varios atacantes, colgada pero defendida). Contra la
+     causa y no contra el caso: en partidas al azar, cada jugada legal, y lo
+     que afirma cada parte se mide aparte, con chess.js:
+     - "del alcance de X" (`desde` de la salvada): X ya no puede comer en la
+       casilla nueva, y con motivo "menor" vale menos que la pieza;
+     - "colgado/a" y "está sin defender" de una pieza del rival: hay una
+       captura después de la cual nadie retoma. */
+  let semilla = 20261203;
+  const azar = n => { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla % n; };
+  const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  /* las del revisor, para que los chequeos prueben que atrapan algo */
+  const posiciones = ["6k1/8/8/8/3q4/1P6/8/R6K w - - 0 1", "6k1/8/5q2/8/1p6/2N5/3B4/6K1 w - - 0 1",
+                      "6k1/pp6/8/2p5/3r4/4P3/3N4/6K1 w - - 0 1",
+                      "rnb1k1nr/1p1p1ppp/1bp1p3/p7/3N4/4q1PP/PP1PP3/1RBQKB1R w Kkq - 2 11"];
+  for (let g = 0; g < 3; g++) {
+    const r = new Chess();
+    for (let k = 0; k < 44 && r.moves().length; k++) {
+      if (k >= 8 && k % 2 === g % 2) posiciones.push(r.fen());
+      const ms = r.moves(); r.move(ms[azar(ms.length)]);
+    }
+  }
+  const dar = fen => { const p = fen.split(" "); p[1] = p[1] === "w" ? "b" : "w"; p[3] = "-"; return p.join(" "); };
+  const cuelga = (fen, sq) => {
+    const yo = new Chess(dar(fen));
+    return yo.moves({ verbose: true }).some(m => {
+      if (m.to !== sq || !m.captured) return false;
+      const r = new Chess(dar(fen)); r.move(m);
+      return !r.moves({ verbose: true }).some(x => x.to === sq);
+    });
+  };
+  const ev = { cp: 0, mate: null, mejor: null, segunda: null }, sig = { cp: 0, mate: null, mejor: null };
+  const malas = [];
+  let alcance = 0, colgadas = 0;
+  for (const fen of posiciones)
+    for (const m of new Chess(fen).moves({ verbose: true })) {
+      const f = filaDe(fen, m.san, ev, sig), obs = A.observarJugada(f, fen);
+      const partes = A.partesDeLaExplicacion(f, m.san, true, null, obs, { ranuras: 2 });
+      const s = obs.salvadas[0], donde = m.to, antes = new Chess(fen);
+      if (s && s.desde) for (const d of s.desde) {
+        alcance++;
+        if (new Chess(f.fen).moves({ verbose: true }).some(x => x.from === d && x.to === donde))
+          malas.push(`${fen} ${m.san}: ${d} sigue llegando a ${donde}`);
+        if (s.motivo === "menor" && VAL[antes.get(d).type] >= VAL[s.pieza])
+          malas.push(`${fen} ${m.san}: ${d} no era el peligro`);
+      }
+      for (const p of partes) {
+        const sqs = /colgad/.test(p.txt) ? [p.sq]
+                  : /está sin defender/.test(p.txt) ? [[].concat(p.sq).at(-1)] : [];
+        for (const sq of sqs) {
+          colgadas++;
+          if (!cuelga(f.fen, sq)) malas.push(`${fen} ${m.san}: "${p.txt}" y ${sq} se retoma`);
+        }
+      }
+    }
+  assert.ok(alcance > 10 && colgadas > 10, `pocos casos: ${alcance} alcances, ${colgadas} colgadas`);
+  console.log(`  al azar: ${posiciones.length} posiciones, ${alcance} alcances, ${colgadas} colgadas`);
+  assert.deepEqual(malas.slice(0, 8), []);
 });

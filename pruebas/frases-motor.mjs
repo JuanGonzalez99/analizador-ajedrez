@@ -181,6 +181,22 @@ export function contradicciones(t) {
         partes.some(p => p.de === aca && VAL[come.type] <= VAL[comida.type]))
       out.push("un logro de la pieza que el rival se come");
   }
+  /* un ataque que ya estaba (Juan, 3-dic; causa B: "lo que ya estaba no lo
+     causó esta jugada" se aplicaba a las colgadas y no a lo atacado): toda
+     frase que diga que la jugada ataca algo, si eso ya se ganaba antes de
+     jugarla. Medido aparte, con chess.js: una captura legal en esa casilla
+     que come algo más caro o algo que el rival no puede retomar. */
+  const yaSeGanaba = sq => new Chess(t.antes).moves({ verbose: true }).some(m => {
+    if (m.to !== sq || !m.captured) return false;
+    if (VAL[m.captured] > VAL[m.piece]) return true;
+    const r = new Chess(t.antes); r.move(m);
+    return !r.moves({ verbose: true }).some(x => x.to === sq);
+  });
+  for (const p of partes) {
+    if (!/\bataca\b|ataque doble/i.test(p.txt)) continue;
+    const blancos = p.marca === "de paso" ? [[].concat(p.sq).at(-1)] : [].concat(p.sq || []);
+    if (blancos.some(yaSeGanaba)) out.push("un ataque a lo que ya se ganaba");
+  }
   /* el espejo del rumbo: una mala con la banda para arriba */
   if (MALAS.includes(f.cat) && rumbo && BANDAS.indexOf(rumbo[2]) > BANDAS.indexOf(rumbo[1]))
     out.push(`${f.cat} con el rumbo para arriba`);

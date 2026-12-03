@@ -5305,6 +5305,42 @@ revisor de UX:
   (`APRENDIZAJES.md`). El celu no cambia: todo vive adentro de
   `@media (min-width: 1000px)`.
 
+**v1.23.3, el contraataque dice solo lo cierto** (revisor de ajedrez sobre
+la v1.23.2, que ya estaba en vivo). Tres frases falsas en posiciones que
+ninguna prueba tenía: "del alcance de la dama" con la dama mirando todavía la
+casilla nueva (1.Ra4 contra Qd4, la torre defendida por b3); "del alcance de
+la dama" cuando el peligro era el peón (1.Ne4 con Pb4 y Qf6: `desde` juntaba
+todos los atacantes); y "sigue colgada" de una pieza defendida (1.Nb3 contra
+la torre de d4 que retoma c5). Ahora `desde` lleva solo los que daban el
+motivo (con "menor", los que valen menos) y que no llegan a la casilla nueva;
+la amenazada que ya se ganaba lleva `defendida` y `aTiro` (la primera captura
+de `cambioEn` con el turno dado vuelta), y la frase pasa a "…, que sigue a
+tiro de tu peón de e3"; y la pieza va con su casilla, como en toda la tarjeta
+("del alcance del alfil de b2", "del alfil de b7, que sigue colgado"). La
+prevención es una prueba al azar en `npm test` (tres partidas al azar más las
+cuatro posiciones del revisor, ~36 s): cada "del alcance de X", cada "colgado"
+y cada "está sin defender" se miden aparte con chess.js. Sobre la v1.23.2
+atrapa los tres. Lo que ya estaba —"Saca" a una casilla que el atacante sigue
+mirando— quedó en Arreglos.
+
+**v1.23.2, el contraataque en una frase** (Juan, 3-dic, sobre la captura de
+17...Rb8: *"se podría combinar y armar una frase más natural"*). Si la pieza
+que se va del peligro ataca a una de las que la amenazaban (`desde` en las
+salvadas que se fueron), una frase: "Saca tu torre de a1 del alcance del
+alfil y, de paso, lo ataca: está sin defender." (21.Rab1, armada 6). Y al
+mirarlo salió lo que había abajo: **"Ataca" no se fijaba si esa pieza ya se
+ganaba antes de la jugada** —el alfil de b7 ya lo comía el de c8—. Ahora cada
+amenazada lleva `yaEstaba` (`cambioEn(fenAntes, sq).neto > 0`) y esas no
+cuentan ni para "Ataca" ni para el ataque doble; en el contraataque se dice
+"…, que sigue colgado en b7". Es la regla de las colgadas (lo que ya estaba no
+lo causó esta jugada) aplicada a lo que se ataca. Con motor cambian 3 de 956:
+la del contraataque, 8.Qxb8 ("sigue colgado en c8", con "La mejor era Qxc8")
+y 23.Be4, que decía "Había Qxd5… En cambio, ataca la dama de d5" y ya no.
+Sin motor, 111 tarjetas pierden un "Ataca" que ya estaba (evaluaciones falsas,
+varias quedan vacías). Si el ataque doble ya incluye a la que amenazaba, se
+queda el doble. Lo que sigue, juntar cualquier par de frases de la misma
+pieza, quedó en Relleno ("Dos frases sobre la misma pieza, en una").
+
 **v1.23.1, "sin reloj" lo dice el PGN** (Arreglos; revisor de ajedrez,
 v1.11.1). Con `1. e4 {[%clk 0:03:00]} e5 {[%clk 0:03:00]}` los dos relojes
 están intactos, todo da null ("no se midió", v1.11.1) y la partida se

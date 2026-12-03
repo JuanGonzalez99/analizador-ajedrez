@@ -4721,20 +4721,51 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      amenaza de verdad, porque el rival tiene que hacer algo. Atacar algo que
      vale igual o menos es una oferta de cambio, no una amenaza. */
   let ataque = null;
-  if (obs && obs.amenazadas.length >= 2) {
-    const [a, b] = obs.amenazadas;
+  /* Lo que ya se podía ganar antes de la jugada no lo ataca esta jugada
+     (`yaEstaba`, 3-dic): ni cuenta para el ataque doble ni se dice solo. */
+  const nuevasAm = obs ? obs.amenazadas.filter(a => !a.yaEstaba) : [];
+  if (obs && nuevasAm.length >= 2) {
+    const [a, b] = nuevasAm;
     /* Se nombra el concepto —"ataque doble"— en vez de describirlo: es lo que
        se puede aprender de una tarjeta, y es lo que chess.com resalta. */
     ataque = { txt: `Es un ataque doble: ${piezaEn(a.pieza, a.sq)} y ` +
                     `${piezaEn(b.pieza, b.sq)}.`,
                marca: "ataque doble", sq: [a.sq, b.sq], de: donde };
-  } else if (obs && obs.amenazadas.length === 1) {
-    const a = obs.amenazadas[0];
+  } else if (nuevasAm.length === 1) {
+    const a = nuevasAm[0];
     const queda = (f.uci || "").length > 4 ? f.uci[4] : f.pieza;
     ataque = a.sinDefensa
       ? { txt: `Ataca ${piezaEn(a.pieza, a.sq)}, que está sin defender.`, marca: "Ataca", sq: a.sq, de: donde }
       : { txt: `Ataca ${piezaEn(a.pieza, a.sq)} con ${PIEZA_UN[queda] || "una pieza"}.`,
           marca: "Ataca", sq: a.sq, de: donde };
+  }
+
+  /* 5ter. EL CONTRAATAQUE (Juan, 3-dic: "se podría combinar y armar una
+     frase más natural"). La pieza que se va del peligro y ataca justo a la
+     que la amenazaba es UNA idea, no dos datos: "Saca la torre de a8, que
+     estaba a tiro de un alfil. Ataca el alfil de b7…" pasa a una frase, y la
+     segunda ranura queda para otra cosa. Si esa pieza ya se ganaba antes de
+     la jugada, no es un ataque nuevo: se dice que sigue colgada. */
+  const contra = salvada && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
+    obs.amenazadas.find(a => obs.salvadas[0].desde.includes(a.sq));
+  /* el ataque doble que ya la nombra dice más: ese se queda */
+  if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq)) &&
+      !(contra.defendida && !contra.aTiro)) {
+    const s = obs.salvadas[0], fem = "qr".includes(contra.pieza);
+    /* con su casilla, como toda pieza de la tarjeta (revisor de ajedrez,
+       v1.23.2): "del alfil de b2" */
+    const delQue = `de ${piezaEn(contra.pieza, contra.sq)}`.replace(/^de el /, "del ");
+    const pieza = `${suya(s.pieza)} de ${s.sq}`;
+    salvada = contra.yaEstaba && contra.defendida
+      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue a tiro de ${suya(contra.aTiro.pieza)} de ${contra.aTiro.sq}.`,
+          marca: "sigue a tiro", sq: contra.sq, de: donde }
+      : contra.yaEstaba
+      ? { txt: `Saca ${pieza} del alcance ${delQue}, que sigue ${fem ? "colgada" : "colgado"}.`,
+          marca: fem ? "colgada" : "colgado", sq: contra.sq, de: donde }
+      : { txt: `Saca ${pieza} del alcance ${delQue} y, de paso, ${fem ? "la" : "lo"} ataca` +
+               (contra.sinDefensa ? ": está sin defender." : "."),
+          marca: "de paso", sq: [donde, contra.sq], de: donde };
+    if (ataque && ataque.sq === contra.sq) ataque = null;
   }
 
   /* 5bis. LO QUE SE VE EN LA POSICIÓN. Los tres van en UN solo lugar y no en tres
@@ -5552,7 +5583,22 @@ function observarJugada(f, fenAntes = null) {
       .filter(m => !vistas.has(m.to) && vistas.add(m.to))
       .map(m => (VALOR[m.captured] || 0) > (VALOR[queda] || 0)
         ? { sq: m.to, pieza: m.captured }
-        : { sq: m.to, pieza: m.captured, sinDefensa: true });
+        : { sq: m.to, pieza: m.captured, sinDefensa: true })
+      /* …Y SI YA ESTABA (Juan, 3-dic, con 17...Rb8 "Ataca el alfil de b7"
+         que el alfil de c8 ya podía comer): si antes de la jugada esa pieza
+         ya se ganaba, la amenaza no es de esta jugada. Es la regla de las
+         colgadas —lo que ya estaba no lo causó esta jugada— para lo que se
+         ataca. */
+      .map(a => {
+        if (!fenAntes || cambioEn(fenAntes, a.sq).neto <= 0) return a;
+        /* y si sigue colgada de verdad (revisor de ajedrez, v1.23.2: Nb3
+           contra la torre de d4 que cxd4 retoma decía "sigue colgada"): si
+           alguien la defiende, lo que sigue es que está a tiro de la primera
+           captura que gana */
+        if (!atacantesDe(tabAtk, a.sq, elRival).length) return { ...a, yaEstaba: true };
+        const m = cambioEn(conElTurnoDadoVuelta(f.fen), a.sq).linea[0];
+        return { ...a, yaEstaba: true, defendida: true, aTiro: m ? { pieza: m.piece, sq: m.from } : null };
+      });
 
     /* 2. QUÉ PIEZAS MÍAS QUEDAN COLGADAS, y sobre todo CUÁLES CAMBIARON.
 
@@ -5659,10 +5705,25 @@ function observarJugada(f, fenAntes = null) {
           enElMedio(a.sq, donde, c.sq)) ? "tapa" :
         c.motivo === "sinDefensa" && atacantesDe(tabDespues, c.sq, rivalDe).length ? "defiende" : null;
       const deEnroque = c => torreEnroque && c.sq === torreEnroque[0];
+      /* los que la ponían en peligro —con motivo "menor", solo los que valen
+         menos que ella— y que ya no llegan a donde fue (revisor de ajedrez,
+         v1.23.2: Ra4 contra la dama de d4, que sigue mirando a4, no la saca
+         "del alcance de la dama"; Ne4 con el peón de b4 y la dama de f6 la
+         sacaba "del alcance de la dama", y el peligro era el peón) */
+      const desdeDonde = c => {
+        const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
+        return atacantesDe(tabAntes, c.sq, rivalDe)
+          .filter(a => c.motivo !== "menor" || (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0))
+          .filter(a => !llegan.has(a.sq)).map(a => a.sq);
+      };
       salvadas = /#$/.test(f.san || "") ? [] :
         antes.filter(c => !son.has(c.sq) && c.sq !== donde)
              .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c), como: comoSeSalva(c),
-                          ...(deEnroque(c) ? { hacia: torreEnroque[1] } : {}) }))
+                          ...(deEnroque(c) ? { hacia: torreEnroque[1] } : {}),
+                          /* desde dónde la amenazaban, para el contraataque
+                             ("Saca la torre del alcance del alfil y, de
+                             paso, lo ataca", 3-dic) */
+                          ...(c.sq === deDonde ? { desde: desdeDonde(c) } : {}) }))
              .filter(c => !(deEnroque(c) && todasMias.some(x => x.sq === torreEnroque[1])))
              .filter(c => !(c.seFue && !deEnroque(c) && llegaEnPeligro))
              .filter(c => valeComida < (VALOR[c.pieza] || 0));
