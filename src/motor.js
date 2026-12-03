@@ -132,6 +132,10 @@ function mostrarVista(v, opc) {
   /* a medias no hay resumen (v1.17): la precisión y las medianas necesitan
      la partida entera; en la compu la pestaña queda apagada */
   ver("zonaResumen", HAY.partida && actual === "partida" && !(R && R.parcial));
+  /* el Resumen que aparece al terminar el análisis cambia lo que le queda a
+     la curva de las tres columnas (revisor, v1.24: medido con la tabla
+     todavía escondida, quedaba colgando debajo del tablero) */
+  altoCurva();
   ver("zonaMes", actual === "mes");
   ver("zonaEstado", actual === "inicio" || OCUPADO);
   /* la tarjeta está apenas hay algo analizado del mes, aunque las

@@ -17,23 +17,67 @@ function ubicarCurva() {
   const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76) - 62;
   /* el riel de la compu (v1.10) se come 104 del ancho, como en `--ladoTab` */
   const riel = barraFija() ? 104 : 0;
-  /* A 1920 EL RESUMEN VA AL LADO DE LA PLANILLA (v1.22, ver el CSS de
-     `.resAlLado`). Lo que sobra al lado del grupo de siempre —tablero,
-     hueco y panel— entre el riel (o los 14 sin riel) y 24 al borde
-     derecho; si son 300 o más, el panel se lo lleva, con un tope de 900. */
+  /* A 1920, LA PARTIDA EN TRES COLUMNAS (v1.24, ver el CSS de `.tresCol`).
+     Lo que queda al costado del tablero —que ahí lo manda solo el alto—
+     entre el riel (o los 14 sin riel) y 24 al borde derecho, con 32 de la
+     casilla a la planilla: si entran planilla, 24 y 400 de análisis, va. */
   const ancha = window.matchMedia(CORTE_ANCHO).matches;
-  const lado = Math.max(360, Math.min(vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76), vw - panel - 120 - riel, 1000));
+  const evalH = z.classList.contains("sinEvalH") ? 64 : 76;
+  const ladoAlto = Math.max(360, Math.min(vh - 48 - evalH, 1000));
   /* con la barra vertical (la forma "barra") la columna del tablero suma la
-     barra y su hueco: lo que mide la fila del tablero menos el tablero */
-  const rt = document.querySelector(".revtab"), sv = $("tablero").querySelector("svg.tab");
-  const barra = rt && sv && sv.getBoundingClientRect().width ? rt.getBoundingClientRect().width - sv.getBoundingClientRect().width : 0;
-  const libre = vw - (riel || 14) - 24 - barra - lado - Math.max(4, 32 - lado * 15 / 366) - panel;
-  const alLado = ancha && libre >= 300;
-  z.classList.toggle("resAlLado", alLado);
-  z.style.setProperty("--panelAncho", alLado ? Math.min(900, panel + libre) + "px" : "");
-  z.classList.toggle("curvaAbajo", ancha && !alLado &&
+     barra y su hueco de 8 (el `gap` de `.revtab`). La barra misma y no "la
+     fila menos el SVG": mientras el tablero se redibuja el SVG mide otra
+     cosa, y con eso las tres columnas se prendían y apagaban adentro del
+     ResizeObserver del tablero ("ResizeObserver loop", v1.24) */
+  const eb = $("evalbar"), bw = eb && eb.getClientRects().length ? eb.getBoundingClientRect().width : 0;
+  const barra = bw ? bw + 8 : 0;
+  const plan = $("lateral").classList.contains("sinReloj") ? 256 : 368;
+  /* redondeada: a 1920×1080 con la barra vertical y reloj faltaban 0,3 px
+     del margen del SVG, y por eso volvía el panel de pestañas */
+  const areaCon = l => Math.round(vw - (riel || 14) - 24 - barra - l - (32 - l * 15 / 366));
+  /* SI FALTAN HASTA 8 PX, LOS DA EL TABLERO (revisor, v1.24): con la barra
+     vertical de 36, la de fábrica, a 1920×1080 con reloj faltaban 4. Menos
+     del 1 % del tablero no se ve; más no: el tablero lo manda el alto */
+  let lado3 = ladoAlto;
+  const falta = plan + 24 + 400 - areaCon(ladoAlto);
+  if (falta > 0 && falta <= 8) lado3 = ladoAlto - Math.ceil(falta / (1 - 15 / 366));
+  const area = areaCon(lado3);
+  const tres = ancha && !z.classList.contains("solaTira") && area >= plan + 24 + 400;
+  z.classList.toggle("tresCol", tres);
+  z.style.setProperty("--ladoTres", tres && lado3 < ladoAlto ? lado3 + "px" : "");
+  z.style.setProperty("--colPl", tres ? plan + "px" : "");
+  z.style.setProperty("--colAn", tres ? Math.min(480, area - plan - 24) + "px" : "");
+  z.classList.toggle("curvaAbajo", ancha && !tres &&
     porAlto >= Math.min(vw - panel - 120 - riel, 1000));
   ubicarAlts();
+  altoCurva();
+}
+/* LA CURVA DE LAS TRES COLUMNAS TOMA EL ALTO QUE SOBRA (v1.24): de su
+   techo al pie de las casillas, menos el Resumen y sus 16, entre 48 y 200.
+   Se mide contra el pie de la jugada y no contra lo que mida la tarjeta de
+   cada una: la cabecera de la jugada tiene alto fijo (renglones reservados
+   de la explicación y de las tres mejores), así la curva no salta. Se
+   llama al ubicar (cada jugada y cada cambio de ventana), al pintar las
+   tres mejores y al terminar el Resumen. NO con un ResizeObserver sobre la
+   cabecera: el del tablero cambia esas cajas en el mismo cuadro y, como
+   son menos profundas, el navegador tira "ResizeObserver loop" (que prende
+   el diagnóstico). */
+function altoCurva() {
+  const z = $("zonaRevision"), c = $("curva"), sv = $("tablero").querySelector("svg.tab");
+  if (!z.classList.contains("tresCol")) { z.style.removeProperty("--altRes"); return z.style.removeProperty("--altCurva"); }
+  const rc = c.getBoundingClientRect(), s = sv && sv.getBoundingClientRect();
+  if (!rc.height || !s || !s.width) return;
+  const pie = s.bottom - s.width * 15 / 366, ra = $("resAncho");
+  /* `scrollHeight`: lo que mide entero, aunque ya esté topado */
+  const res = ra.offsetHeight ? ra.scrollHeight + 16 : 0;
+  const alto = Math.round(Math.max(48, Math.min(200, pie - rc.top - res)));
+  if (z.style.getPropertyValue("--altCurva") !== alto + "px") z.style.setProperty("--altCurva", alto + "px");
+  /* y si con la curva en 48 el Resumen igual se pasa del pie de las
+     casillas, toma lo que queda y scrollea (revisor, v1.24) */
+  const lugar = Math.floor(pie - rc.top - alto - 16);
+  if (res && res - 16 > lugar) z.style.setProperty("--altRes", lugar + "px");
+  else z.style.removeProperty("--altRes");
+  marcarMas(ra);
 }
 /* LAS TRES MEJORES BAJAN DEBAJO DE LA CURVA SI ENTRAN ENTERAS (v0.150, lavado
    de cara del revisor, v0.135: con la curva abajo sobraban ~175 px al pie del
@@ -1447,7 +1491,21 @@ window.matchMedia(CORTE_ANCHO).addEventListener("change", () => {
 });
 /* y la tira vuelve a centrar la elegida: con una variante abierta, achicar la
    ventana la dejaba tapada por el desvanecido (revisor, v0.125) */
-new ResizeObserver(() => { if (R && (IDX < 0 || R.filas[IDX])) { ubicarGirar(IDX < 0 ? null : R.filas[IDX]); centrarTira(); } }).observe(document.querySelector(".revtab"));
+/* en el cuadro siguiente y no adentro del callback (v1.24): lo que se ubica
+   puede cambiar el tamaño del tablero —las tres columnas le sacan hasta
+   8 px, `--ladoTres`— y cambiar lo observado adentro de su propio callback
+   es "ResizeObserver loop" (salía al abrir una partida a 1920 con la barra
+   vertical y reloj). En el cuadro siguiente el observador vuelve a avisar,
+   ya con las mismas cuentas, y queda quieto. */
+let girarPend = false;
+new ResizeObserver(() => {
+  if (girarPend) return;
+  girarPend = true;
+  requestAnimationFrame(() => {
+    girarPend = false;
+    if (R && (IDX < 0 || R.filas[IDX])) { ubicarGirar(IDX < 0 ? null : R.filas[IDX]); centrarTira(); }
+  });
+}).observe(document.querySelector(".revtab"));
 
 /* LAS PESTAÑAS DEL PANEL DE LA COMPU (v1.7): Jugadas o Resumen. La elegida
    se recuerda mientras dure la sesión (es una clase de la lateral, que no se
@@ -1510,7 +1568,8 @@ function pintarResumen(prof) {
       cuenta(B, k) + cuenta(N, k) + "</tr>").join("") + `</tbody>`;
   $("resumenAncho").title = $("capResumen").textContent;
   marcarMas($("resAncho"));
-
+  /* el Resumen terminado cambia lo que le queda a la curva (v1.24) */
+  altoCurva();
 }
 
 } catch (e) {

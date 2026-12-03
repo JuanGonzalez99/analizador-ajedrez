@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -1082,8 +1082,14 @@ const barra = () => pg.evaluate(() => {
   const b = document.getElementById("evalbar").getBoundingClientRect();
   const t = document.querySelector("svg.tab").getBoundingClientRect();
   const n = document.getElementById("evalnum");
+  /* entero Y CON AIRE (revisor de UX, v1.24; causa C): "+2.67" entraba
+     justo y quedaba pegado a los bordes de una barra de 32. La tinta (un
+     `Range`) a 2 px o más de cada borde de la barra */
+  const rg = document.createRange(); rg.selectNodeContents(n);
+  const k = rg.getBoundingClientRect(), aire = Math.min(k.left - b.left, b.right - k.right);
   return { texto: n.textContent, hastaElTablero: Math.round(t.left - b.right),
-           entero: n.scrollWidth <= Math.ceil(b.width), letra: getComputedStyle(n).fontSize };
+           entero: n.scrollWidth <= Math.ceil(b.width) && aire >= 2, aire: Math.round(aire * 10) / 10,
+           letra: getComputedStyle(n).fontSize };
 });
 const barraCorta = await barra();
 await pg.evaluate(() => { for (let i = 0; i < 30; i++) document.getElementById("sig").click(); });
@@ -2086,7 +2092,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
              tablero: tab ? Math.round(tab.getBoundingClientRect().width) : null,
              usa: Math.round(usa), dedo, icono, columna, listo, encab, relleno, partidas, alto, pie };
   }, [tab, zona]);
-  const MON = {}, ESTADOS = {}, HOVER = {};
+  const MON = {}, ESTADOS = {}, HOVER = {}, HUECOS = {};
   /* `antes` corre después de cada cambio de tamaño: un menú abierto se
      cierra al cambiar la ventana (a propósito, v1.6.1), así que se abre de
      nuevo en cada monitor */
@@ -2237,6 +2243,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       await pg.evaluate(() => scrollTo(0, 0));
       if (antes) await antes();
       juntarDisp(`${nombre} ${w}`, await disposicion(pg));
+      if (w >= 1000 && tab) HUECOS[`${nombre} ${w}`] = await huecoTablero(pg);
       /* en el celu lo abierto no se cierra al cambiar la ventana: se cierra acá */
       if (antes) { await pg.keyboard.press("Escape"); await pg.waitForTimeout(200); }
     }
@@ -2253,6 +2260,9 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       MON[`${nombre} ${w}`].letra = await letraDistinta();
       MON[`${nombre} ${w}`].casi = await casiAlineado();
       MON[`${nombre} ${w}`].vacio = await vacioALosCostados(pg);
+      if (tab) HUECOS[`${nombre} ${w}`] = await huecoTablero(pg);
+      /* no con algo abierto: el `resize` cierra los menús colgados */
+      if (!antes) MON[`${nombre} ${w}`].viejo = await layoutViejo(pg, zona);
       juntarDisp(`${nombre} ${w}`, await disposicion(pg));
       await juntarElegidos(`${nombre} ${w}`);
       /* hover, foco y teclado en todo lo clickeable (`sinEstados`, DISENO.md
@@ -2476,6 +2486,11 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     console.log("la versión en el riel:", JSON.stringify(Object.fromEntries(Object.entries(porAncho).map(([w, s]) => [w, [...s]]))), "(un solo lugar por ancho, adentro del riel)");
     for (const [w, s] of Object.entries(porAncho))
       if (s.size > 1 || [...s].some(x => x.includes("fuera"))) console.log(`OJO: a ${w} la versión cambia de lugar entre pantallas o sale del riel: ${[...s].join(" | ")}`); }
+  /* el hueco del tablero a lo de su derecha, desde la casilla h (v1.24,
+     `huecoTablero`): 32 ± 2 en toda pantalla con tablero y a todo ancho */
+  console.log("hueco del tablero:", JSON.stringify(Object.fromEntries(Object.entries(HUECOS).map(([k, v]) => [k, v && `${v.hueco} ${v.quien}`]))), "(32 desde la casilla, §1.5)");
+  for (const [k, v] of Object.entries(HUECOS))
+    if (v && Math.abs(v.hueco - 32) > 2) console.log(`OJO: a ${k} el tablero queda a ${v.hueco} de ${v.quien} desde la casilla (32, §1.5)`);
   for (const [k, v] of Object.entries(MON)) {
     const [w, h] = MONITORES.find(m => k.endsWith(" " + m[0]));
     if (v.tablero && v.sobra > 0) console.log(`OJO: a ${k} hay que bajar ${v.sobra} px para ver la pantalla entera`);
@@ -2492,6 +2507,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     if (v.vacio && !/^mes/.test(k) && !llena)
       for (const lado of ["izq", "der"])
         if (v.vacio[lado] > v.vacio.util * .2) console.log(`OJO: a ${k} quedan ${v.vacio[lado]} px vacíos a la ${lado === "izq" ? "izquierda" : "derecha"} (${Math.round(v.vacio[lado] / v.vacio.util * 100)} % del ancho útil, §1.12)`);
+    if (v.viejo && v.viejo.length) console.log(`OJO: a ${k} algo ubicado por JS se mueve con un resize (estaba viejo): ${v.viejo.join(" | ")}`);
     if (v.letra && v.letra.length) console.log(`OJO: a ${k} un botón adentro de un texto no lleva su letra (mayúsculas, espaciado o tamaño): ${v.letra.join(", ")}`);
     if (v.estirado && v.estirado.length) console.log(`OJO: a ${k} un número queda a más de 240 px de su rótulo o su jugada (estirado): ${v.estirado.join(", ")}`);
     if (v.casi && v.casi.length) console.log(`OJO: a ${k} la cabecera queda casi alineada con el tablero (1 a 12 px): ${v.casi.join(", ")}`);

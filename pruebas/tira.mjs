@@ -40,7 +40,7 @@
    su viewport es de ~420 x 810. Se dibuja a 412 x 760, que es el caso apretado
    —con la barra de direcciones a la vista—, porque es el que decide si algo
    entra. */
-export async function abrirApp({ puerto = 8098, alto = 900, partida = null } = {}) {
+export async function abrirApp({ puerto = 8098, alto = 900, partida = null, ancho = 412 } = {}) {
   const [{ chromium }, http, fs, path, { fileURLToPath }] = await Promise.all([
     import("playwright"), import("node:http"), import("node:fs"),
     import("node:path"), import("node:url"),
@@ -82,7 +82,9 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null } = {
      "/opt/pw-browsers/chromium/chrome-linux/chrome"]
       .find(p => fs.existsSync(p));
   const b = await chromium.launch(CH ? { executablePath: CH } : {});
-  const pg = await b.newPage({ viewport: { width: 412, height: alto }, deviceScaleFactor: 2 });
+  /* `ancho`: para abrir ya en la compu y que el análisis termine ahí, sin
+     un cambio de ventana que recalcule todo (revisor de UX, v1.24) */
+  const pg = await b.newPage({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 2 });
   pg.on("pageerror", e => console.log("PAGEERROR:", e.message));
   const cerrar = async () => { await b.close(); srv.close(); };
 
@@ -629,6 +631,54 @@ async function medirPantalla(pg, medir) {
    app y los dos monitores de verdad (DISENO.md §1.12). Uno solo para
    `pantallas()` y `mirar.mjs`: si se suma un tamaño, se suma acá. */
 export const COMPU = [[1000, 800], [1280, 800], [1366, 768], [1920, 1080]];
+
+/* EL HUECO DEL TABLERO A LO DE SU DERECHA, desde el borde de las casillas y
+   no desde la caja del SVG, que lleva 15 de 366 de margen para las
+   coordenadas (v1.24; revisor de UX, causa D: el comentario prometía 32 y a
+   1920×1080 se veían 43, porque nadie medía desde la casilla). Toma el
+   tablero más grande a la vista, en cualquier pantalla, y el elemento más
+   cercano a su derecha que comparta alto con las casillas: { hueco, quien }
+   o null. `mirar` lo pide en toda pantalla con tablero, a cada ancho de
+   compu, y marca OJO si no da 32 ± 2 (§1.5). */
+export const huecoTablero = pg => pg.evaluate(() => {
+  const [e, r] = [...document.querySelectorAll("svg")].filter(x => x.querySelector("[data-sq]") && x.getClientRects().length)
+    .map(x => [x, x.getBoundingClientRect()]).sort((a, b) => b[1].width - a[1].width)[0] || [];
+  if (!e) return null;
+  const m = r.width * 15 / 366, der = r.right - m, arr = r.top + m, ab = r.bottom - m;
+  let min = Infinity, quien = "";
+  for (const x of document.body.querySelectorAll("*")) {
+    if (x.contains(e) || e.contains(x) || x.closest("svg") || !x.getClientRects().length) continue;
+    const cs = getComputedStyle(x);
+    if (cs.position === "fixed" || cs.visibility === "hidden" || cs.opacity === "0") continue;
+    const b = x.getBoundingClientRect();
+    if (!b.width || !b.height || b.bottom <= arr || b.top >= ab || b.left < der - 2) continue;
+    if (b.left - der < min) { min = b.left - der;
+      quien = x.id ? "#" + x.id : typeof x.className === "string" && x.className ? "." + x.className.split(" ")[0] : x.tagName.toLowerCase(); }
+  }
+  return min === Infinity ? null : { hueco: Math.round(min), quien };
+});
+
+/* LO QUE EL JS UBICA Y NO SE RECALCULÓ (revisor de UX, v1.24; causa A: la
+   curva de las tres columnas se calculaba con el Resumen todavía escondido
+   y, como toda medida arranca a 412 y después agranda, el cambio de ventana
+   la arreglaba antes de que nadie la mirara). Fotografía las cajas a la
+   vista de la zona, dispara un `resize` —que vuelve a correr toda ubicación
+   por JS— y las vuelve a medir: lo que se mueve estaba viejo, le faltaba
+   un disparador. Devuelve hasta cinco "caja antes → después". La usan
+   `mirar` (en cada monitor) y `largos.mjs` (al terminar un análisis con la
+   ventana ya en la compu). */
+export async function layoutViejo(pg, zona) {
+  const foto = () => pg.evaluate(z => [...document.querySelectorAll(z)].flatMap(e => [e, ...e.querySelectorAll("*")])
+    .filter(e => e.getClientRects().length && !e.closest("svg") && getComputedStyle(e).position !== "fixed")
+    .map(e => { const r = e.getBoundingClientRect();
+      return `${e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}`; }), zona);
+  const a = await foto();
+  await pg.evaluate(() => dispatchEvent(new Event("resize")));
+  await pg.waitForTimeout(200);
+  const b = await foto();
+  if (a.length !== b.length) return [`cambió la cantidad de cajas (${a.length} → ${b.length})`];
+  return a.map((x, i) => x === b[i] ? null : `${x} → ${b[i].split(" ").slice(1).join(" ")}`).filter(Boolean).slice(0, 5);
+}
 
 /* Cuánto queda vacío a cada lado de lo dibujado, sin contar el riel ni lo
    fijo: { izq, der, util }. La usan `pantallas()` y `mirar`. */
