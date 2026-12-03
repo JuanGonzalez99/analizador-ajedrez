@@ -674,6 +674,41 @@ test("la primera de cada lado con el reloj intacto no se midió", () => {
   assert.deepEqual(A.prepararPartida(fen).tiempos, [null, null, 5]);
 });
 
+test("con reloj es que el PGN trae %clk, aunque no se haya medido nada", () => {
+  /* revisor de ajedrez, v1.11.1: con una jugada por lado los dos relojes
+     están intactos y todo da null ("no se midió"), pero la partida SÍ trae
+     reloj: el cuadrito tiene que decir "sin medir" y el Mes no puede
+     contarla entre las que no traen reloj. Un solo predicado, `tieneReloj`,
+     para la tarjeta, la planilla y el Mes. */
+  const una = '[White "a"]\n[Black "b"]\n[TimeControl "180"]\n\n' +
+    "1. e4 {[%clk 0:03:00]} e5 {[%clk 0:03:00]}";
+  const p = A.prepararPartida(una);
+  assert.deepEqual(p.tiempos, [null, null]);
+  assert.equal(p.reloj, true);
+  assert.equal(A.tieneReloj(p), true);
+  /* sin %clk, aunque haya cadencia */
+  const sin = A.prepararPartida('[White "a"]\n[Black "b"]\n[TimeControl "300"]\n\n1. e4 e5 2. Nf3');
+  assert.equal(sin.reloj, false);
+  assert.equal(A.tieneReloj(sin), false);
+  /* con %clk pero sin cadencia que permita restar (daily): hoy, sin reloj.
+     Literal a propósito (revisor de ajedrez, v1.23.1): la versión anterior
+     comparaba contra el mismo código y pasaba con cualquiera. Cuando se
+     arregle "La daily dice «sin reloj»" (Arreglos), cambia acá. */
+  const daily = A.prepararPartida('[White "a"]\n[Black "b"]\n[TimeControl "1/86400"]\n\n' +
+    "1. e4 {[%clk 23:59:00]} e5 {[%clk 23:00:00]}");
+  assert.equal(daily.reloj, false);
+  assert.equal(A.tieneReloj(daily), false);
+  /* desde una posición, la primera del que mueve con su reloj intacto */
+  const fen = A.prepararPartida('[White "a"]\n[Black "b"]\n[TimeControl "60"]\n[SetUp "1"]\n' +
+    '[FEN "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1"]\n\n1... Kd7 {[%clk 0:01:00]}');
+  assert.deepEqual(fen.tiempos, [null]);
+  assert.equal(A.tieneReloj(fen), true);
+  /* un objeto sin `reloj` (armado antes de la v1.23.1) cae a la cuenta vieja */
+  assert.equal(A.tieneReloj({ tiempos: [null, 3] }), true);
+  assert.equal(A.tieneReloj({ tiempos: [null, null] }), false);
+  assert.equal(A.tieneReloj(null), false);
+});
+
 test("las filas llevan el segundo de su jugada", () => {
   const pgn = '[White "a"]\n[Black "b"]\n[TimeControl "300"]\n\n' +
     "1. e4 {[%clk 0:04:58]} e5 {[%clk 0:04:55]}";

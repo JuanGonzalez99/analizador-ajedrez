@@ -261,11 +261,9 @@ function pendientes() {
              seg: (R.tiempos && R.tiempos[i] != null) ? R.tiempos[i] : null };
   });
 }
-/* "sin reloj" es de la partida: a medias se pregunta a los tiempos del PGN,
-   que están desde el principio, y no a las filas, que todavía no llegaron.
-   Terminada, lo de siempre (las dos cuentas dan lo mismo). */
-const hayReloj = () => R.parcial ? (R.tiempos || []).slice(0, R.total).some(t => t != null)
-                                 : R.filas.some(x => x.seg != null);
+/* "sin reloj" es de la partida: lo dice el PGN (`tieneReloj`, v1.23.1),
+   que está desde el principio, también a medias. */
+const hayReloj = () => tieneReloj(R);
 /* El repintado de cuando llegan jugadas: lo pide el análisis, no vos, así
    que la tira y la planilla se quedan donde las dejaste. */
 function pintarParcial() {

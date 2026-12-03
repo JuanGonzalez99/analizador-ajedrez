@@ -735,7 +735,7 @@ async function analizarHibrido(jugadas, fens, prof, onProg, opc) {
 }
 
 async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
-  const { cab, jugadas, fens, cadencia, tiempos } = prepararPartida(pgn, opc.rules);
+  const { cab, jugadas, fens, cadencia, tiempos, reloj } = prepararPartida(pgn, opc.rules);
   const libro = await cargarLibro();
   const vte = variante(opc);
   const prog = (h, t, fase) => { if (onProg) onProg(h, t, fase); };
@@ -748,7 +748,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
     const d = derivarFilas(jugadas, fens, guardado.evs, libro, 0, MODO(), tiempos, MATE_VISTA());
     (guardado.revs || []).forEach(r => { if (d.filas[r.i]) d.filas[r.i].rev = r.rev; });
     return { filas: d.filas, cab, apertura: d.apertura, id, deCache: true,
-             jugadas, fens, cadencia, tiempos, evs: guardado.evs, revs: guardado.revs || [],
+             jugadas, fens, cadencia, tiempos, reloj, evs: guardado.evs, revs: guardado.revs || [],
              profBase: guardado.profBase || prof, revisadas: (guardado.revs || []).length };
   }
   if (guardado) window.LOG.add("!", "caché descartada por largo distinto en " + id);
@@ -774,7 +774,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
       const evsP = new Array(fens.length), filasP = [];
       let apP = "";
       const avisar = () => opc.alParcial({ filas: filasP, apertura: apP, evs: evsP,
-                                           cab, jugadas, fens, cadencia, tiempos });
+                                           cab, jugadas, fens, cadencia, tiempos, reloj });
       alEvaluar = (i, ev) => {
         evsP[i] = ev;
         const a = filasP.length;
@@ -799,7 +799,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
       { evs: r.evs, n: r.evs.length, profBase: r.profBase, revs });
   }
   return { filas: r.filas, cab, apertura: r.apertura, id, deCache: false,
-           jugadas, fens, cadencia, tiempos, evs: r.evs,
+           jugadas, fens, cadencia, tiempos, reloj, evs: r.evs,
            revs: r.filas.map((f, i) => f.rev ? { i, rev: f.rev } : null).filter(Boolean),
            profBase: r.profBase, revisadas: r.revisadas };
 }

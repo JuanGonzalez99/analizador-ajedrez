@@ -93,7 +93,7 @@ function datosDeTablas() {
   porPartida.forEach(fs => todas.push(...fs));
   const tiempo = { cadencia: cad, censo, total: bruto.porPartida.length,
                    /* de ESTA cadencia, cuántas no traen reloj */
-                   sinReloj: idx.filter(i => !bruto.porPartida[i].some(f => f.seg != null)).length };
+                   sinReloj: idx.filter(i => !bruto.relojes[i]).length };
   return { todas, porPartida, tiempo, deTodo: bruto.deTodo,
            asistidas: bruto.asistidas,
            /* lo que queda afuera por cadencia: partidas del conjunto que no son
@@ -111,13 +111,14 @@ function deTodoBruto(modo) {
   return {
     porPartida: TODO.porPartida.map(fs => fs.map(f => Object.assign({}, f, { cat: cat(f) }))),
     cadencias: TODO.cadencias || TODO.porPartida.map(() => null),
+    relojes: TODO.relojes || TODO.porPartida.map(fs => fs.some(f => f.seg != null)),
     desenlaces: TODO.desenlaces || TODO.porPartida.map(() => ({ res: null, motivo: null })),
     asistidas: TODO.asistidas, deTodo: true,
   };
 }
 
 function delMesBruto() {
-  if (!MES) return { porPartida: [], cadencias: [], desenlaces: [], asistidas: 0, deTodo: false };
+  if (!MES) return { porPartida: [], cadencias: [], relojes: [], desenlaces: [], asistidas: 0, deTodo: false };
   const limpias = MES.resultados.filter(r => !esAsistida(r));
   /* el historial se cuenta sobre EXACTAMENTE las mismas partidas que los
      promedios, o los dos números hablarían de universos distintos */
@@ -125,6 +126,7 @@ function delMesBruto() {
   return {
     porPartida: conMias.map(filasDelUsuario),
     cadencias: conMias.map(r => r.cadencia || null),
+    relojes: conMias.map(tieneReloj),
     desenlaces: conMias.map(r => desenlace(ladoDelUsuario(r), r.meta, r.cab)),
     asistidas: MES.resultados.filter(esAsistida).length, deTodo: false,
   };

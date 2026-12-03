@@ -687,7 +687,7 @@ async function analizarElegida() {
     if (!vivo) return;
     if (!RP) {
       RP = { filas: p.filas, cab: p.cab, apertura: p.apertura, id: ELEGIDA_ID,
-             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos,
+             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos, reloj: p.reloj,
              evs: p.evs, revs: [], parcial: true, total: p.jugadas.length, meta: ELEGIDA_META };
       if (ELEGIDA_YO) RP.yo = ELEGIDA_YO;
       R = RP;

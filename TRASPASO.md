@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.23**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.23.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5221,6 +5221,20 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.23.1, "sin reloj" lo dice el PGN** (Arreglos; revisor de ajedrez,
+v1.11.1). Con `1. e4 {[%clk 0:03:00]} e5 {[%clk 0:03:00]}` los dos relojes
+están intactos, todo da null ("no se midió", v1.11.1) y la partida se
+decía "sin reloj" en el cuadrito Pensó, la planilla perdía sus columnas y
+el Mes la contaba entre las que "no traen reloj". La suposición rota era
+"trae reloj = se midió algún tiempo". Ahora `prepararPartida` devuelve
+`reloj` (algún `%clk` y una cadencia que permita restarlo) y un solo
+predicado, `tieneReloj(r)` (en `analisis-evaluacion.js`), lo leen la
+tarjeta y la planilla (`hayReloj` de `revision.js`, también a medias) y
+el Mes (`relojes`, en paralelo a `cadencias`, en `delMesBruto`,
+`deTodoBruto` y `barrerCache`). Un objeto sin `reloj` cae a la cuenta
+vieja. Probado en la app: la de una jugada por lado dice "sin medir"; sin
+`%clk`, "sin reloj".
 
 **v1.23, el motor de Posiciones no contesta al instante** (etapa 4,
 primer ítem; Juan, 26-nov: *"jugaba rapidísimo, pensé que ya estaba

@@ -337,7 +337,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       capturas del mismo valor en casillas distintas, con y sin recaptura
       (vale también para `tomoConOtra`). *Decidido de noche (29-nov) con la recomendación del revisor, sin Juan; si no le copa, se da vuelta.*
 
-- [ ] **"Sin reloj" en una partida con reloj de una jugada por lado**
+- [x] ~~**"Sin reloj" en una partida con reloj de una jugada por lado**~~ (hecho en la v1.23.1: `reloj` del PGN y un solo predicado, `tieneReloj`; la daily, aparte)
       (revisor de ajedrez, v1.11.1; leve): con `1. e4 {[%clk 0:03:00]} e5
       {[%clk 0:03:00]}` todo sale null y el cuadrito dice "sin reloj" y el
       Mes la cuenta entre las que "no traen reloj". Decidir "sin reloj" por
@@ -410,6 +410,17 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       inicial, Armar, y "Mueven" de Armar con pastillas** (revisor de UX,
       v1.19): en la compu ya va así lo segundo; lo primero espera porque
       cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
+
+- [ ] **Una daily dice "Pensó: sin reloj" y el PGN trae reloj** (revisor
+      de ajedrez, v1.23.1; ya estaba): las daily de chess.com vienen con
+      `[TimeControl "1/259200"]` y `%clk` en cada jugada, pero
+      `leerCadencia` da null a propósito, así que `tieneReloj` da false.
+      Un estado propio cuando hay `%clk` y la cadencia no se lee: "Pensó:
+      diaria" (lo eligió el revisor); `"-"`, sin TimeControl con `%clk`,
+      "40/7200:3600" o "0+1", "sin medir". La planilla sigue sin columna de
+      tiempo. Cambia el literal de la prueba "con reloj es que el PGN trae
+      %clk" (`analisis.test.mjs`). Leve: `[%clk ::]` pasa `HMS` y se lee
+      como 0:00 (chess.com y lichess no lo generan).
 
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 

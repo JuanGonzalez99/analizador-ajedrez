@@ -296,7 +296,7 @@ async function barrerCache(prof, opc, onProg) {
      por partida y el dato es uno solo. Va en paralelo a porPartida. */
   /* La cadencia, igual que el resultado, es UN dato por partida y no por fila:
      va en un arreglo paralelo a porPartida y no dentro de cada fila flaca. */
-  const porPartida = [], desenlaces = [], cadencias = [], hito = [];
+  const porPartida = [], desenlaces = [], cadencias = [], relojes = [], hito = [];
   let partidas = 0, mesesConDatos = 0, otraProf = 0, asistidas = 0;
 
   for (let m = 0; m < MESES.length; m++) {
@@ -333,6 +333,7 @@ async function barrerCache(prof, opc, onProg) {
       porPartida.push(mias.map(adelgazar));
       desenlaces.push(desenlace(ladoDelUsuario(falso), g, d.cab));
       cadencias.push(prep.cadencia);
+      relojes.push(prep.reloj);
       partidas++; enEste++;
     }
     if (enEste) { mesesConDatos++; hito.push(MESES[m].slice(-7).replace("/", "-")); }
@@ -340,7 +341,7 @@ async function barrerCache(prof, opc, onProg) {
 
   const filas = [];
   porPartida.forEach(fs => filas.push(...fs));
-  return { filas, porPartida, cadencias, desenlaces, partidas,
+  return { filas, porPartida, cadencias, relojes, desenlaces, partidas,
            meses: mesesConDatos, otraProf, asistidas,
            marcador: contarResultados(desenlaces.map(d => d.res)),
            prof, vte, desde: hito[0] || null, hasta: hito[hito.length - 1] || null };
