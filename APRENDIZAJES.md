@@ -66,6 +66,26 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Cuatro del revisor de UX sobre la v1.22** (las otras dos se aplicaron ese
+día), cada una contra la causa:
+- **Quieto al encadenar** (causa A: el salto de las tres mejores se midió
+  con la alternativa que trae el arnés, de un renglón). En `mirar`, en todo
+  grupo de hermanos que se tocan en serie (las tres mejores, la planilla, la
+  tira, las pastillas), tocar cada uno y medir el rectángulo del grupo y del
+  tablero: OJO si se mueve entre un toque y el siguiente.
+- **El hover no copia la marca de lo elegido** (causa F: la planilla quedó
+  con dos subrayados en el mismo renglón). Con `:hover` forzado por CDP
+  (`forcePseudoState`), comparar la propiedad que dibuja el hover con la de
+  `.sel`, `[aria-pressed=true]` y `[aria-current]` en cada lista o tabla:
+  OJO si son del mismo tipo (dos sombras inset abajo, dos fondos).
+- **El dato más largo** (causa A: el Resumen se miró con "Santico26"). Una
+  partida de `falso.mjs` con nombres de 25 caracteres (el tope de
+  chess.com), y `texto cortado` recorriendo con ella las pantallas de la
+  compu.
+- **Estirado** (causa B: las variantes de 1920 contestaron solo la pregunta
+  del ítem). En las capturas de la compu, OJO cuando en una misma fila un
+  número queda a más de 240 px de su rótulo o de su jugada.
+
 **Repaso de las prevenciones viejas, contra la causa** (Juan, 27-nov: lo
 anotado antes de esa regla probablemente esté escrito contra el caso). Una
 tanda por noche, en este orden, y cada una se borra de acá al terminarla.
@@ -192,6 +212,31 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.22, la tanda de la Partida en la compu (quien programa; causa C).**
+"La Partida no entra en la notebook" se dio por la columna del tablero
+desde la v1.11 (el revisor lo escribió así en el ítem) y lo único que
+quedaba afuera a 1366×657 era el renglón de la versión con los 60 de
+relleno de abajo, que son de la barra del celu: el arnés decía cuánto había
+que bajar y no qué, y se adivinó. Se aplicó en `mirar.mjs`: cuando
+`sobra657` da más de 0, `abajo657` nombra las hojas visibles que pasan el
+borde (sin contar lo que corta un contenedor con scroll propio, como la
+planilla) o, si no hay ninguna, el relleno del body. Vale para toda
+pantalla de monitor y por cualquier cosa que se pase; probada al revés
+(devolviendo la versión al pie dice `#verPie`, y sin ella, el relleno).
+El revisor de UX encontró después cinco más (causas F, C, B y A): sacar
+los 10 de margen de abajo del tablero dejó el panel 10 más corto que las
+casillas (F y C: se midió cuánto había que bajar y no qué sostenía ese
+margen); la versión no estaba en el riel en la Partida, el inicio ni
+Posiciones (B: la regla nació para `conRiel` y el riel también se muestra
+con `conBarra`; A: se miró solo Armar); la variante seguía saltando 19 con
+una explicación de dos renglones (A); el mouse de la planilla quedó con la
+misma marca que la elegida (F), y los nombres largos se cortaban (A). Se
+aplicaron en `mirar.mjs` las dos primeras: `alto` (en toda pantalla con
+tablero y panel al lado, cuánto se pasa o le falta el panel contra las
+casillas, con OJO si es más de 2) y "la versión en el riel" (en cada ancho,
+un solo lugar en todas las pantallas y adentro del riel). Las otras cuatro,
+a pendientes. Y `pisa` separa lo que tapa el panel (dato) del resto (OJO).
 
 **v1.21, la tanda de la tarjeta (revisores de ajedrez y de UX; causas B,
 G, D y C).** El de ajedrez encontró que apagar el mecanismo en las buenas

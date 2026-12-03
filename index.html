@@ -1183,7 +1183,7 @@
        vive en `#resAncho`, adentro de la lateral. */
     body.enVista:has(#zonaRevision:not(.oculto)) #zonaResumen { display: none; }
     /* y el pie arranca con la columna a, como toda la Partida ancha (v0.137) */
-    body.enVista:has(#zonaRevision:not(.oculto)) .pie { margin-left: var(--resIzq, 0); }
+    body.enVista:not(.conRiel):has(#zonaRevision:not(.oculto)) .pie { margin-left: var(--resIzq, 0); }
     /* LAS PESTAÑAS: la elegida, subrayada con el acento (borde, no el anillo
        del foco, §1.7); la otra responde al mouse. Sin el Resumen todavía
        (analizando) la pestaña queda deshabilitada y se ve la planilla. */
@@ -1372,7 +1372,7 @@
        v1.7: el techo pasó de 680 a 1000 y el panel de 380 a 480 (la Partida a
        la medida de la ventana): a 1920×1080 el tablero mide 962 y no 680, y a
        1366×768 manda el alto (650) y el panel gana el ancho que sobra. */
-    #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px)), 1000px); }
+    #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), calc(100vw - var(--panel) - 120px)), 1000px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px)), 1000px); }
     svg.tab { max-width: var(--ladoTab); }
     /* con la columna en `max-content` la caja necesita su ancho escrito: si no,
@@ -1687,10 +1687,15 @@
        subrayado no hay confusión posible a ninguna intensidad, porque son dos
        cosas distintas: el relleno es dónde estás, el subrayado es dónde está el
        mouse. Por eso tampoco se tiñe el renglón: ese tono ya significa "acá". */
-    .tira .jg:hover, .jugadas .jg:hover {
+    .tira .jg:hover {
       box-shadow: inset 0 -2px 0 color-mix(in srgb, currentColor 45%, transparent); }
+    /* EN LA PLANILLA, DESDE LA v1.22, EL MOUSE ENCIENDE EL TEXTO: la elegida
+       quedó solo con el subrayado del acento (una marca), y un subrayado al
+       45 % era otra vez la misma marca en el mismo renglón (revisor de UX). */
+    /* (con !important: el color de la categoría viene en el style de la jugada) */
+    .jugadas .jg:not(.pend):hover, .jugadas .jg.inv:hover { color: var(--texto) !important; }
     /* la que el análisis todavía no alcanzó no se toca, así que no responde (v1.17) */
-    .tira .jg.pend:not(.inv):hover, .jugadas .jg.pend:not(.inv):hover { box-shadow: none; }
+    .tira .jg.pend:not(.inv):hover { box-shadow: none; }
     .alt:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
     .tocable:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
     .tira > button:hover { color: inherit; }
@@ -2050,7 +2055,7 @@
     body.conRiel:not(.enPartida):not(.enArmar) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
     body.conRiel:is(.enPartida, .enArmar) { padding-left: 104px; }
     #zonaRevision { --riel: 104px; }
-    #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
+    #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
     body.conRiel :is(#volverDeLaPartida, #volverDelMes, #volverDeArmar) { display: none; }
     /* y su <h2>, que vacío seguía sumando el `gap` de 10 de la cabecera: el
@@ -2161,6 +2166,76 @@
   @media (min-width: 1000px) and (hover: hover) {
     .barraCtl > button:not(:disabled):hover { background: var(--superficie); }
   }
+
+  /* [PC] LA TANDA DE LA PARTIDA EN LA COMPU (v1.22, §7). Siete ítems de la
+     misma pantalla, cada uno con su porqué al lado. */
+  /* LA VERSIÓN AL PIE DEL RIEL. Con la versión debajo de todo (y los 60 de
+     relleno de abajo, que son de la barra del celu) la Partida pedía bajar
+     103 px a 1366×657, la notebook con el navegador, y 92 a 1920: lo de
+     arriba ya entraba, lo único de afuera era el "v1.21". En el riel queda
+     siempre en el mismo lugar, en todas las pantallas de la compu (también
+     Posiciones y Armar, donde cambiaba de lugar) y a un vistazo. */
+  @media (pointer: fine) and (min-width: 1000px) {
+    body:is(.conRiel, .conBarra) .pie { position: fixed; z-index: 31; left: 0; bottom: var(--e-4); width: 80px;
+                        max-width: none; margin: 0; text-align: center; }
+    body.conRiel:is(.enPartida, .enArmar) { padding-bottom: 0; }
+  }
+  @media (min-width: 1000px) {
+    /* LA BARRA Y LA CURVA, EN EL TENUE Y NO CASI BLANCAS: en crema casi
+       blanco (8,2:1 contra las negras) eran lo más luminoso de la pantalla,
+       más que el veredicto, como la barra de progreso antes de la v0.127.
+       Cuatro dibujadas: hoy, #bdb9b0, el tenue y #8f8c86 (3,6, se embarra).
+       En el tenue siguen leyéndose blancas (4,7:1 contra las negras). Solo
+       en la compu: en el celu son una tira de 16 al lado de todo lo demás. */
+    #zonaRevision { --eval-blancas: var(--tenue); }
+    /* LA JUGADA ELEGIDA, UNA SOLA MARCA: el subrayado del acento, que es "lo
+       elegido" en toda la app (la tira, las pestañas, el conmutador). La caja
+       del color de la categoría sobraba: en la planilla cada jugada ya dice
+       la suya con el símbolo y el color, y el renglón tenue dice dónde estás. */
+    .jugadas .jg.sel { background: none; }
+    /* EL RESUMEN EN COLUMNAS FIJAS AL LADO DEL RÓTULO, como la planilla: lo
+       que sobra va al final y no entre "Mejor" y su número. Al 34 % cada
+       jugador, los números quedaban tirados a los bordes del panel. */
+    #resumenAncho { width: auto; table-layout: auto; }
+    #resumenAncho th:first-child { width: 132px; }
+    /* 96 como mínimo; con un nombre largo crece hasta la mitad de lo que
+       queda y recién ahí corta (revisor de UX: con 96 fijos cortaba
+       "Santiago_…" con 222 libres al lado) */
+    #resumenAncho th:not(:first-child) { min-width: 96px; width: 96px; }
+    #resumenAncho th:not(:first-child) > .nom { display: block; max-width: calc((var(--panel) - 132px - var(--e-6)) / 2);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; }
+    /* LA VARIANTE NO EMPUJA A LAS TRES MEJORES: al probar una, la tarjeta de
+       la variante medía 13 más que la de la jugada (el renglón del "pierde")
+       y los datos sumaban 8 de margen, así que la lista bajaba 21 y un
+       segundo clic caía en otra fila. El "pierde" se come uno de los
+       renglones reservados de la explicación, sin los 2 de aire: la de la
+       variante mide 81 y con el margen de los datos llega a la misma línea. */
+    #pExp { min-height: calc((var(--rExp, 2) - 1) * 1lh); }
+    #pSub { margin-top: 0; }
+    /* A 1920 EL RESUMEN VA AL LADO DE LA PLANILLA. El bloque centrado dejaba
+       ~200 vacíos a cada lado y la planilla, 240 de 480. Si sobran 300 o más
+       al lado del panel (`ubicarCurva` pone `.resAlLado` y `--panelAncho`),
+       el panel toma el ancho y abajo de la jugada van la planilla y el
+       Resumen, sin pestañas: es lo que la pestaña escondía. Se dibujó
+       también el Resumen a la izquierda del tablero (tres columnas, como
+       lichess): en 300 se partían los rótulos y quedaba lejos de la
+       jugada. El tablero lo sigue mandando el alto. */
+    #zonaRevision.resAlLado { --panel: var(--panelAncho); padding-right: 10px; /* 24 al borde, como del riel */
+      --ladoTab: clamp(360px, calc(100vh - var(--altoCab) - 76px), 1000px); }
+    #zonaRevision.resAlLado.sinEvalH { --ladoTab: clamp(360px, calc(100vh - var(--altoCab) - 64px), 1000px); }
+    /* la planilla, a su ancho: las columnas fijas (352, o 240 sin reloj) más
+       los 14 de relleno y los 2 de borde de cada renglón. Escrito y no
+       `max-content`: el párrafo de una variante la estiraría. Con `#lateral`
+       y no la clase, para ganarle a la pestaña Resumen elegida antes */
+    #zonaRevision.resAlLado #lateral { display: grid; grid-template-columns: 368px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--e-6); }
+    #zonaRevision.resAlLado #lateral.sinReloj { grid-template-columns: 256px minmax(0, 1fr); }
+    #zonaRevision.resAlLado #lateral > .pestanas { display: none; }
+    #zonaRevision.resAlLado #lateral > .jugadas { display: block; grid-column: 1; grid-row: 1; }
+    #zonaRevision.resAlLado #lateral > .resAncho { display: block; grid-column: 2; grid-row: 1;
+      min-height: 0; overflow-y: auto; margin-top: 0; }
+    #zonaRevision.resAlLado #lateral > .tira { grid-column: 1 / -1; grid-row: 2; }
+  }
 </style>
 
 
@@ -2182,7 +2257,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.21 · 2-12";
+  window.VERSION = "v1.22 · 3-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -11332,10 +11407,24 @@ function ubicarCurva() {
   const z = $("zonaRevision");
   const vw = window.innerWidth, vh = window.innerHeight;
   const panel = Math.min(480, Math.max(340, 340 + (vw - 1000) * .364));
-  const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 70) - 62;
+  const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76) - 62;
   /* el riel de la compu (v1.10) se come 104 del ancho, como en `--ladoTab` */
   const riel = barraFija() ? 104 : 0;
-  z.classList.toggle("curvaAbajo", window.matchMedia(CORTE_ANCHO).matches &&
+  /* A 1920 EL RESUMEN VA AL LADO DE LA PLANILLA (v1.22, ver el CSS de
+     `.resAlLado`). Lo que sobra al lado del grupo de siempre —tablero,
+     hueco y panel— entre el riel (o los 14 sin riel) y 24 al borde
+     derecho; si son 300 o más, el panel se lo lleva, con un tope de 900. */
+  const ancha = window.matchMedia(CORTE_ANCHO).matches;
+  const lado = Math.max(360, Math.min(vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76), vw - panel - 120 - riel, 1000));
+  /* con la barra vertical (la forma "barra") la columna del tablero suma la
+     barra y su hueco: lo que mide la fila del tablero menos el tablero */
+  const rt = document.querySelector(".revtab"), sv = $("tablero").querySelector("svg.tab");
+  const barra = rt && sv && sv.getBoundingClientRect().width ? rt.getBoundingClientRect().width - sv.getBoundingClientRect().width : 0;
+  const libre = vw - (riel || 14) - 24 - barra - lado - Math.max(4, 32 - lado * 15 / 366) - panel;
+  const alLado = ancha && libre >= 300;
+  z.classList.toggle("resAlLado", alLado);
+  z.style.setProperty("--panelAncho", alLado ? Math.min(900, panel + libre) + "px" : "");
+  z.classList.toggle("curvaAbajo", ancha && !alLado &&
     porAlto >= Math.min(vw - panel - 120 - riel, 1000));
   ubicarAlts();
 }
@@ -12153,7 +12242,15 @@ function pintarRevision() {
     $("pTit").textContent = t.tit;
     $("pSub").textContent = t.sub;
     $("pExp").textContent = t.exp;   /* vacía y a la vista: guarda su lugar (v0.164) */
-  }
+    /* EN LA COMPU NO ACHICA MIENTRAS DURE LA VARIANTE (v1.22, revisor de
+       UX): con una explicación de dos renglones crecía 19 y, al probar la
+       alternativa siguiente, volvía; la lista de las tres mejores saltaba
+       entre un clic y el otro. Guarda el alto más grande desde que se
+       entró, y lo suelta al salir. */
+    const pr = $("prueba");
+    if (window.matchMedia(CORTE_ANCHO).matches)
+      pr.style.minHeight = Math.max(parseFloat(pr.style.minHeight) || 0, pr.offsetHeight) + "px";
+  } else $("prueba").style.minHeight = "";
   /* EL BOTÓN NOMBRA LA JUGADA que reemplaza —"En vez de Re1"—: sin eso no dice
      desde qué posición arranca, y el tablero saltando una jugada atrás al
      tocarlo se lee como un error. Con la variante abierta, es la única salida.
@@ -12798,8 +12895,11 @@ function pintarResumen(prof) {
   /* con las diez categorías, también las que dan 0 para los dos (Juan, sobre
      la v1.7: "no me gusta que se oculten los 0"); lo que no entra lo dice el
      fundido */
+  /* el nombre en un renglón que corta con "…" si no entra (v1.22), y entero
+     en el globito */
+  const nomCab = n => `<th title="${n}"><span class="nom">${n}</span></th>`;
   $("resumenAncho").innerHTML = `
-    <thead><tr><th></th><th>${cab.White || "Blancas"}</th><th>${cab.Black || "Negras"}</th></tr></thead>
+    <thead><tr><th></th>${nomCab(cab.White || "Blancas")}${nomCab(cab.Black || "Negras")}</tr></thead>
     <tbody><tr class="prec"><td>Precisi\u00f3n</td>${celdaPrec(B)}${celdaPrec(N)}</tr>` +
     ORDEN.map(k => `<tr><td><span style="color:var(--c-${k})">${CATEGORIAS[k].icono}</span> ${CATEGORIAS[k].nombre}</td>` +
       cuenta(B, k) + cuenta(N, k) + "</tr>").join("") + `</tbody>`;

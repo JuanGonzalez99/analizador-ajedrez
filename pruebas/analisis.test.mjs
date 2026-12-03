@@ -3058,8 +3058,12 @@ test("las reglas de hover no existen para el dedo", () => {
   assert.deepEqual(sueltas, [], "toda regla :hover vive adentro de @media (hover: hover)");
   /* EL MOUSE SUBRAYA, NO RELLENA: rellenando más suave que la elegida, las dos
      se veían iguales en la captura y quedaban dos "estás acá". */
-  assert.ok(/\.jugadas \.jg:hover \{\s*box-shadow: inset 0 -2px 0/.test(html) && conHover.some(s => s.includes(".jugadas .jg:hover")),
+  assert.ok(/\.tira \.jg:hover \{\s*box-shadow: inset 0 -2px 0/.test(html) && conHover.some(s => s.includes(".tira .jg:hover")),
     "la jugada bajo el mouse se subraya, no se rellena");
+  /* en la planilla, desde la v1.22, el subrayado es de la elegida: el mouse
+     enciende el texto (revisor de UX) */
+  assert.ok(/\.jugadas \.jg:not\(\.pend\):hover, \.jugadas \.jg\.inv:hover \{ color: var\(--texto\) !important; \}/.test(html),
+    "en la planilla el mouse enciende el texto, no subraya como la elegida");
   assert.ok(!/\.jugadas > div:hover \{ background/.test(html),
     "y el renglón no se tiñe: ese tono ya significa 'acá'");
 });
@@ -3112,8 +3116,8 @@ test("en la compu el tablero crece, pero lo limita el alto", () => {
      son la navegación— se van abajo del pliegue. Lo que manda es el alto. */
   /* desde la v0.123.1 lo de arriba del tablero sale de --altoCab */
   assert.ok(html.includes("#zonaRevision { --altoCab: 48px; }"), "el alto de la cabecera, en una variable");
-  assert.ok(html.includes("--ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 70px), calc(100vw - var(--panel) - 120px)), 1000px)"),
-    "el tablero se queda con lo que sobra de alto, o de ancho si la ventana es angosta (techo de 1000 desde la v1.7; v0.125; v0.132 sin la columna de las comidas y con su renglón abajo; v0.151, la barra en el renglón de las comidas: 10 menos)");
+  assert.ok(html.includes("--ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), calc(100vw - var(--panel) - 120px)), 1000px)"),
+    "el tablero se queda con lo que sobra de alto, o de ancho si la ventana es angosta (techo de 1000 desde la v1.7; v0.125; v0.132 sin la columna de las comidas y con su renglón abajo; v0.151, la barra en el renglón de las comidas: 10 menos; v1.22, 6 menos: sin la versión abajo, con 70 había que bajar 2 a 768)");
   /* Y CON LA BARRA VERTICAL SOBRAN 26 px MÁS (v0.86): la horizontal se suma al
      alto —16 de barra y 10 de margen— y la vertical lo comparte. Medido en el
      arnés a 1280x800: el lado pasa de 470 a 496. */

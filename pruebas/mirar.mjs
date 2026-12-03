@@ -1050,7 +1050,9 @@ for (const f of ["horizontal", "barra", "tarjeta"]) {
   })), "(1280×800; todo en 0)");
   /* el Resumen, en la pestaña del panel (v1.7; de la v0.137 a la v1.6 iba
      abajo, de la columna a al borde del panel), en las tres formas: la zona
-     de abajo escondida, y la tabla al ras del panel: 0 y 0 */
+     de abajo escondida, y la tabla al ras del panel a la izquierda (0) y sin
+     pasarse a la derecha (≤ 0): desde la v1.22 va en columnas fijas y lo que
+     sobra queda al final, como en la planilla */
   await pg.click("#tabResumen"); await pg.waitForTimeout(200);
   porForma[f + "Resumen"] = await pg.evaluate(() => {
     const t = document.getElementById("resumenAncho"), p = document.querySelector("#zonaRevision > .tarjetas").getBoundingClientRect();
@@ -1061,10 +1063,10 @@ for (const f of ["horizontal", "barra", "tarjeta"]) {
   });
   await pg.click("#tabJugadas"); await pg.waitForTimeout(150);
 }
-console.log("resumen en la pestaña:", JSON.stringify(["horizontal", "barra", "tarjeta"].map(f => porForma[f + "Resumen"])), "(1280×800; todo en 0)");
+console.log("resumen en la pestaña:", JSON.stringify(["horizontal", "barra", "tarjeta"].map(f => porForma[f + "Resumen"])), "(1280×800; izquierda 0, derecha ≤ 0)");
 for (const f of ["horizontal", "barra", "tarjeta"]) {
   const [a, b, e] = porForma[f + "Resumen"];
-  if (e !== "pestaña" || Math.abs(a) > 1 || Math.abs(b) > 1) console.log(`OJO: con la forma ${f} el Resumen no queda al ras del panel en su pestaña (${a}, ${b}, ${e})`);
+  if (e !== "pestaña" || Math.abs(a) > 1 || b > 1) console.log(`OJO: con la forma ${f} el Resumen no queda al ras del panel en su pestaña (${a}, ${b}, ${e})`);
 }
 console.log("lado del tablero:", JSON.stringify(porForma), "(compu, 800 de alto)");
 /* LA BARRA PEGADA AL TABLERO Y EL NÚMERO ENTERO ADENTRO. Las dos fallaron en la
@@ -2041,9 +2043,47 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       if (hueco > 0.5 || parseFloat(ca.borderBottomLeftRadius) > 0 || parseFloat(cb.borderTopLeftRadius) > 0)
         partidas.push(`${a.id || a.className} / ${b.id || b.className} (hueco ${Math.round(hueco)})`);
     }
+    /* LO DEL COSTADO MIDE LO QUE MIDE EL TABLERO (§1.12; revisor de UX,
+       v1.22, causas F y C: sacar 10 de margen dejó el panel 10 más corto que
+       las casillas y nadie lo medía). Las casillas, no el SVG (que trae las
+       letras): el panel es todo lo visible a la derecha del tablero cuyo
+       centro cae a la altura de las casillas; arriba y abajo, cuánto se
+       pasa (+) o le falta (−). Si debajo de la fila del tablero hay algo
+       apilado (la curva abajo, las mejores abajo), el panel termina con eso.
+       Vale para toda pantalla con tablero y panel al lado. */
+    let alto = null;
+    const sv = tab && (tab.matches("svg") ? tab : tab.querySelector("svg.tab"));
+    if (sv && sv.getBoundingClientRect().width) {
+      const s = sv.getBoundingClientRect(), m = s.width * 15 / 366;
+      const cas = { top: s.top + m, bottom: s.bottom - m, right: s.right - m };
+      /* lo que se ve: recortado por los contenedores con scroll propio (las
+         filas de la planilla que quedan arriba o abajo de su caja no cuentan) */
+      const visto = e => { const r = e.getBoundingClientRect(); let top = r.top, bottom = r.bottom;
+        for (let a = e.parentElement; a && a !== document.body; a = a.parentElement)
+          if (getComputedStyle(a).overflowY !== "visible") { const c = a.getBoundingClientRect(); top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom); }
+        return { left: r.left, right: r.right, top, bottom, width: r.width, height: bottom - top }; };
+      const todo = [...document.querySelectorAll(z)].flatMap(e => [...e.querySelectorAll("*")])
+        .filter(e => e.offsetParent !== null && getComputedStyle(e).position !== "fixed" && !e.closest("svg"))
+        .map(visto).filter(r => r.width > 0 && r.height > 0);
+      const der = todo.filter(r => r.left >= cas.right + 4 && (r.top + r.bottom) / 2 > cas.top && (r.top + r.bottom) / 2 < cas.bottom + 40);
+      if (der.length) {
+        const izqP = Math.min(...der.map(r => r.left));
+        const apilado = todo.filter(r => r.right <= izqP - 2 && r.top > s.bottom + 38).map(r => r.bottom);
+        const fin = apilado.length ? Math.max(...apilado) : cas.bottom;
+        alto = [Math.round(Math.min(...der.map(r => r.top)) - cas.top), Math.round(Math.max(...der.map(r => r.bottom)) - fin)];
+      }
+    }
+    /* LA VERSIÓN, ADENTRO DEL RIEL Y EN EL MISMO LUGAR EN TODAS (revisor de
+       UX, v1.22, causas B y A: la regla nació para `conRiel` y el riel
+       también se muestra con `conBarra`; y otra regla más específica la
+       corría en la Partida). Se juntan por ancho abajo. */
+    const pie = (() => { const p = document.getElementById("verPie"), n = document.getElementById("navMod");
+      if (!p || !p.getClientRects().length || getComputedStyle(n).display === "none") return null;
+      const a = p.getBoundingClientRect(), b = n.getBoundingClientRect();
+      return `${Math.round(a.left)},${Math.round(a.bottom - innerHeight)}` + (a.left >= b.left - 1 && a.right <= b.right + 1 ? "" : " fuera del riel"); })();
     return { sobra: Math.max(0, Math.round(fondo - innerHeight)),
              tablero: tab ? Math.round(tab.getBoundingClientRect().width) : null,
-             usa: Math.round(usa), dedo, icono, columna, listo, encab, relleno, partidas };
+             usa: Math.round(usa), dedo, icono, columna, listo, encab, relleno, partidas, alto, pie };
   }, [tab, zona]);
   const MON = {}, ESTADOS = {};
   /* `antes` corre después de cada cambio de tamaño: un menú abierto se
@@ -2123,7 +2163,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
         if (r.left >= m.left - 1.5 && r.right <= m.right + 1.5) continue;   // tapado entero
         const sep = Math.max(r.left - m.right, m.left - r.right);           // > 0 aire, < 0 pisa
         if (sep < 8 && (sep > -8 || r.left > m.left && r.left < m.right || r.right > m.left && r.right < m.right))
-          out.push(`#${d.id} y ${e.id ? "#" + e.id : "." + (e.classList[0] || e.tagName.toLowerCase())} (${Math.round(sep)})`);
+          out.push(`#${d.id} y ${e.id ? "#" + e.id : "." + (e.classList[0] || e.tagName.toLowerCase())} (${Math.round(sep)})` +
+            (e.closest("#zonaRevision > :is(.colLista, .pabajo, .tarjetas, .curva)") ? " panel" : ""));
       }
     }
     return [...new Set(out)];
@@ -2277,6 +2318,27 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       if (w === 1366) {
         await pg.setViewportSize({ width: w, height: 657 }); await pg.waitForTimeout(300);
         MON[`${nombre} ${w}`].sobra657 = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+        /* Y QUÉ ES LO QUE QUEDA ABAJO (v1.22; causa D): el OJO decía cuánto
+           y no qué, y el ítem de la notebook culpó a la columna del tablero
+           durante tres versiones cuando lo único afuera era el renglón de la
+           versión y los 60 de relleno del celu. Las hojas visibles (sin hijos
+           visibles) que pasan el borde, y si no hay ninguna, el relleno de
+           quién: atrapa cualquier pantalla que se pase, por lo que se pase. */
+        if (MON[`${nombre} ${w}`].sobra657 > 0) MON[`${nombre} ${w}`].abajo657 = await pg.evaluate(() => {
+          const vis = e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0 && getComputedStyle(e).visibility !== "hidden"; };
+          const nom = e => e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase();
+          /* el fondo que se ve: lo que corta un contenedor con scroll propio (la
+             planilla) no obliga a bajar la página */
+          const fondo = e => { let b = e.getBoundingClientRect().bottom;
+            for (let a = e.parentElement; a && a !== document.body; a = a.parentElement)
+              if (getComputedStyle(a).overflowY !== "visible") b = Math.min(b, a.getBoundingClientRect().bottom);
+            return b; };
+          const hojas = [...document.body.querySelectorAll("*")].filter(e => vis(e) && fondo(e) > innerHeight + 1 &&
+            getComputedStyle(e).position !== "fixed" && ![...e.children].some(vis)).map(nom);
+          if (hojas.length) return [...new Set(hojas)].slice(0, 6).join(", ");
+          const pb = parseFloat(getComputedStyle(document.body).paddingBottom);
+          return pb ? `el relleno de abajo del body (${pb})` : "nada visible: márgenes";
+        });
         await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(300);
         await pg.evaluate(() => scrollTo(0, 0));
       }
@@ -2390,10 +2452,15 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   if (ELEGIDOS.size > 2) console.log(`OJO: lo elegido se marca con ${ELEGIDOS.size} fondos distintos: ${[...ELEGIDOS.values()].join(", ")}`);
   console.log("monitores:", JSON.stringify(MON),
     "(sobra: px que hay que bajar, 0 = entra; tablero: lado; usa: ancho dibujado; hoja, ant, dedo, icono y columna, §1.12; capturas ancho-1366-* y ancho-1920-*)");
+  { const porAncho = {};
+    for (const [k, v] of Object.entries(MON)) if (v.pie) { const w = k.split(" ").pop(); (porAncho[w] ||= new Set()).add(v.pie); }
+    console.log("la versión en el riel:", JSON.stringify(Object.fromEntries(Object.entries(porAncho).map(([w, s]) => [w, [...s]]))), "(un solo lugar por ancho, adentro del riel)");
+    for (const [w, s] of Object.entries(porAncho))
+      if (s.size > 1 || [...s].some(x => x.includes("fuera"))) console.log(`OJO: a ${w} la versión cambia de lugar entre pantallas o sale del riel: ${[...s].join(" | ")}`); }
   for (const [k, v] of Object.entries(MON)) {
     const [w, h] = MONITORES.find(m => k.endsWith(" " + m[0]));
     if (v.tablero && v.sobra > 0) console.log(`OJO: a ${k} hay que bajar ${v.sobra} px para ver la pantalla entera`);
-    if (v.tablero && v.sobra657 > 0) console.log(`OJO: a ${k}×657 (la notebook con el navegador) hay que bajar ${v.sobra657} px`);
+    if (v.tablero && v.sobra657 > 0) console.log(`OJO: a ${k}×657 (la notebook con el navegador) hay que bajar ${v.sobra657} px: queda abajo ${v.abajo657}`);
     if (v.tablero && v.tablero < h - 130) console.log(`OJO: a ${k} el tablero mide ${v.tablero} con ${h} de alto (tablero chico, §1.12)`);
     /* el Mes no: es texto y tablas, y eso tiene un ancho de lectura (se
        juzga a ojo). Ni donde el tablero ya toma el alto: ahí el ancho lo
@@ -2408,7 +2475,14 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
         if (v.vacio[lado] > v.vacio.util * .2) console.log(`OJO: a ${k} quedan ${v.vacio[lado]} px vacíos a la ${lado === "izq" ? "izquierda" : "derecha"} (${Math.round(v.vacio[lado] / v.vacio.util * 100)} % del ancho útil, §1.12)`);
     if (v.letra && v.letra.length) console.log(`OJO: a ${k} un botón adentro de un texto no lleva su letra (mayúsculas, espaciado o tamaño): ${v.letra.join(", ")}`);
     if (v.casi && v.casi.length) console.log(`OJO: a ${k} la cabecera queda casi alineada con el tablero (1 a 12 px): ${v.casi.join(", ")}`);
-    if (v.pisa && v.pisa.length) console.log(`OJO: a ${k} lo que cuelga pisa o pega a un vecino (menos de 8): ${v.pisa.join(", ")}`);
+    /* lo que tapa el panel de la Partida es un menú pasajero sobre lo de al
+       lado del tablero: dato y no OJO (revisor de UX, v1.22); el tablero y
+       todo lo demás siguen siendo OJO */
+    const pisaPanel = (v.pisa || []).filter(x => x.endsWith(" panel")), pisaOjo = (v.pisa || []).filter(x => !x.endsWith(" panel"));
+    if (pisaOjo.length) console.log(`OJO: a ${k} lo que cuelga pisa o pega a un vecino (menos de 8): ${pisaOjo.join(", ")}`);
+    if (pisaPanel.length) console.log(`a ${k} lo que cuelga tapa parte del panel (se acepta, v1.22): ${pisaPanel.length} cajas`);
+    if (v.alto && (Math.abs(v.alto[0]) > 2 || Math.abs(v.alto[1]) > 2))
+      console.log(`OJO: a ${k} lo del costado no mide lo que el tablero (§1.12): arriba ${v.alto[0]}, abajo ${v.alto[1]} px contra las casillas`);
     if (v.hojas && v.hojas.length) console.log(`OJO: a ${k} ${v.hojas.join(", ")} sube desde abajo como hoja de celu (§1.12)`);
     if (v.ant >= 44) console.log(`OJO: a ${k} los botones de pasar jugadas miden ${v.ant} de alto: son de dedo (§1.12)`);
     if (v.dedo.length) console.log(`OJO: a ${k}, botones de dedo (44 o más de alto, §1.12): ${v.dedo.join(", ")}`);

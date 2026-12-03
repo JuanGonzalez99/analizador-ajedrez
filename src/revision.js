@@ -14,10 +14,24 @@ function ubicarCurva() {
   const z = $("zonaRevision");
   const vw = window.innerWidth, vh = window.innerHeight;
   const panel = Math.min(480, Math.max(340, 340 + (vw - 1000) * .364));
-  const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 70) - 62;
+  const porAlto = vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76) - 62;
   /* el riel de la compu (v1.10) se come 104 del ancho, como en `--ladoTab` */
   const riel = barraFija() ? 104 : 0;
-  z.classList.toggle("curvaAbajo", window.matchMedia(CORTE_ANCHO).matches &&
+  /* A 1920 EL RESUMEN VA AL LADO DE LA PLANILLA (v1.22, ver el CSS de
+     `.resAlLado`). Lo que sobra al lado del grupo de siempre —tablero,
+     hueco y panel— entre el riel (o los 14 sin riel) y 24 al borde
+     derecho; si son 300 o más, el panel se lo lleva, con un tope de 900. */
+  const ancha = window.matchMedia(CORTE_ANCHO).matches;
+  const lado = Math.max(360, Math.min(vh - 48 - (z.classList.contains("sinEvalH") ? 64 : 76), vw - panel - 120 - riel, 1000));
+  /* con la barra vertical (la forma "barra") la columna del tablero suma la
+     barra y su hueco: lo que mide la fila del tablero menos el tablero */
+  const rt = document.querySelector(".revtab"), sv = $("tablero").querySelector("svg.tab");
+  const barra = rt && sv && sv.getBoundingClientRect().width ? rt.getBoundingClientRect().width - sv.getBoundingClientRect().width : 0;
+  const libre = vw - (riel || 14) - 24 - barra - lado - Math.max(4, 32 - lado * 15 / 366) - panel;
+  const alLado = ancha && libre >= 300;
+  z.classList.toggle("resAlLado", alLado);
+  z.style.setProperty("--panelAncho", alLado ? Math.min(900, panel + libre) + "px" : "");
+  z.classList.toggle("curvaAbajo", ancha && !alLado &&
     porAlto >= Math.min(vw - panel - 120 - riel, 1000));
   ubicarAlts();
 }
@@ -835,7 +849,15 @@ function pintarRevision() {
     $("pTit").textContent = t.tit;
     $("pSub").textContent = t.sub;
     $("pExp").textContent = t.exp;   /* vacía y a la vista: guarda su lugar (v0.164) */
-  }
+    /* EN LA COMPU NO ACHICA MIENTRAS DURE LA VARIANTE (v1.22, revisor de
+       UX): con una explicación de dos renglones crecía 19 y, al probar la
+       alternativa siguiente, volvía; la lista de las tres mejores saltaba
+       entre un clic y el otro. Guarda el alto más grande desde que se
+       entró, y lo suelta al salir. */
+    const pr = $("prueba");
+    if (window.matchMedia(CORTE_ANCHO).matches)
+      pr.style.minHeight = Math.max(parseFloat(pr.style.minHeight) || 0, pr.offsetHeight) + "px";
+  } else $("prueba").style.minHeight = "";
   /* EL BOTÓN NOMBRA LA JUGADA que reemplaza —"En vez de Re1"—: sin eso no dice
      desde qué posición arranca, y el tablero saltando una jugada atrás al
      tocarlo se lee como un error. Con la variante abierta, es la única salida.
@@ -1480,8 +1502,11 @@ function pintarResumen(prof) {
   /* con las diez categorías, también las que dan 0 para los dos (Juan, sobre
      la v1.7: "no me gusta que se oculten los 0"); lo que no entra lo dice el
      fundido */
+  /* el nombre en un renglón que corta con "…" si no entra (v1.22), y entero
+     en el globito */
+  const nomCab = n => `<th title="${n}"><span class="nom">${n}</span></th>`;
   $("resumenAncho").innerHTML = `
-    <thead><tr><th></th><th>${cab.White || "Blancas"}</th><th>${cab.Black || "Negras"}</th></tr></thead>
+    <thead><tr><th></th>${nomCab(cab.White || "Blancas")}${nomCab(cab.Black || "Negras")}</tr></thead>
     <tbody><tr class="prec"><td>Precisi\u00f3n</td>${celdaPrec(B)}${celdaPrec(N)}</tr>` +
     ORDEN.map(k => `<tr><td><span style="color:var(--c-${k})">${CATEGORIAS[k].icono}</span> ${CATEGORIAS[k].nombre}</td>` +
       cuenta(B, k) + cuenta(N, k) + "</tr>").join("") + `</tbody>`;

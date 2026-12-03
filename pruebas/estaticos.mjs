@@ -221,6 +221,20 @@ chequear("el resumen va en la pestaña del panel", [
   ...(/\n  \.resAncho \{ display: none; \}/.test(html) ? [] : ["la tabla traspuesta no arranca escondida"]),
 ]);
 
+/* 7septies-b. [PC] La tanda de la Partida en la compu (v1.22). La versión
+   al pie del riel (con ella debajo de todo la Partida pedía bajar 103 a
+   1366×657), el Resumen al lado de la planilla cuando sobra ancho, la
+   jugada elegida con una sola marca y la variante que no corre la lista.
+   `mirar` mide lo que se ve (`sobra657`, `abajo657`, las capturas a 1920). */
+chequear("la Partida de la compu de la v1.22", [
+  ...(/body:is\(\.conRiel, \.conBarra\) \.pie \{ position: fixed;[^}]*width: 80px;/.test(html) ? [] : ["la versión no va al pie del riel"]),
+  ...(/body\.conRiel:is\(\.enPartida, \.enArmar\) \{ padding-bottom: 0; \}/.test(html) ? [] : ["la Partida y Armar siguen con el relleno de la barra del celu"]),
+  ...(/z\.classList\.toggle\("resAlLado", alLado\)/.test(html) && /#zonaRevision\.resAlLado \{ --panel: var\(--panelAncho\);/.test(html) ? [] : ["falta el Resumen al lado de la planilla"]),
+  ...(/#zonaRevision\.resAlLado #lateral > \.pestanas \{ display: none; \}/.test(html) ? [] : ["con el Resumen al lado siguen las pestañas"]),
+  ...(/\.jugadas \.jg\.sel \{ background: none; \}/.test(html) ? [] : ["la jugada elegida de la planilla lleva dos marcas"]),
+  ...(/#pExp \{ min-height: calc\(\(var\(--rExp, 2\) - 1\) \* 1lh\); \}/.test(html) ? [] : ["la variante vuelve a correr las tres mejores"]),
+]);
+
 /* 7octies. "cambiar" no cambia la cabecera (v0.138): el renglón del usuario
    se queda con la tuerca, el enlace pasa a "cancelar" y vuelve a plegar, y
    el renglón se achica en vez de tirar la tuerca abajo con un nombre largo. */

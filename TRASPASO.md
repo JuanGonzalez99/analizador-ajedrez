@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.21**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.22**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -524,7 +524,7 @@ el orden en que se juntan:
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
-| `revision.js` | la revisión de una partida: `ubicarCurva`/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
+| `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también el Resumen al lado de la planilla a 1920, `.resAlLado` y `--panelAncho`, v1.22)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
@@ -549,6 +549,10 @@ mejores (`#alts`) se muda por DOM debajo de la curva: `.altsAbajo`, que pone
 Desde la v1.8, si no bajan, van adentro de la cabecera de la jugada
 (tarjeta, datos y las tres mejores en una pieza) y la planilla va en
 columnas fijas (sin encabezado desde la v1.8.2); ver §7, v1.8.
+Desde la v1.22, si al lado del grupo sobran 300 o más (1920×1080), el
+panel toma el ancho y la lateral se parte en planilla y Resumen, sin
+pestañas (`.resAlLado`), y la versión va al pie del riel en toda pantalla
+con riel (§7, v1.22).
 Lo que sigue en este párrafo es la historia.
 Desde la v0.80 la vista Partida se parte en **dos columnas** (§4duovicies),
 **de 950 px para arriba desde la v0.118** (de 950 a 1109 la principal se achica
@@ -5217,6 +5221,79 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.22 [PC], la tanda de la Partida en la compu** (Juan, 3-dic: "hacé
+la tanda de la partida en la compu"; siete ítems de Relleno, `HOJA-DE-RUTA.md`
+"Tandas"). Medido a 1000×800, 1280×800, 1366×768, 1366×657 y 1920×1080:
+- **La notebook (1366×657)**: la Partida pedía bajar 103. El ítem culpaba a
+  la columna del tablero, pero lo de arriba ya entraba (terminaba en 653):
+  lo único afuera era el renglón de la versión con los 60 de relleno de
+  abajo del body, que son de la barra del celu. **La versión va al pie del
+  riel** en toda pantalla con riel (`body:is(.conRiel, .conBarra) .pie`,
+  fija, 80 de ancho, 16 del borde: el riel se muestra con las dos clases, y
+  la regla del `--resIzq` de la Partida queda para cuando no hay riel), así
+  que no cambia de lugar entre pantallas (era otro ítem: centrada en
+  Posiciones, a la izquierda en Armar), y en la Partida y Armar el body
+  pierde ese relleno. Con la evaluación horizontal (que en la compu no es
+  la de fábrica) quedaban 2 px para bajar a 768: su fórmula de `--ladoTab`
+  resta 76 y no 70. Medido: 0 px para bajar en los cinco tamaños (eran 92 a
+  109). Primero se sacaron también los 10 de margen de abajo del tablero, y
+  el revisor vio que eran los que dejaban el panel al ras de las casillas:
+  volvieron. `mirar` dice ahora qué queda abajo (`abajo657`) y si el panel
+  mide lo que las casillas (`alto`; ver `APRENDIZAJES.md`).
+- **A 1920, el Resumen al lado de la planilla (provisoria).** El bloque centrado dejaba
+  ~200 vacíos a cada lado y la planilla usaba 240 de los 480 del panel. Se
+  dibujaron dos contra la de hoy: A, el panel toma el ancho y abajo de la
+  jugada van la planilla (a su ancho) y el Resumen, sin pestañas; B, tres
+  columnas con el Resumen a la izquierda del tablero, como lichess (en 300
+  se partían "Imprecisión" y "Error grave", y quedaba lejos de la jugada).
+  Quedó la A. `ubicarCurva` calcula lo que sobra al lado del grupo de
+  siempre (tablero, hueco y panel) entre el riel y 24 al borde; con 300 o
+  más pone `.resAlLado` y `--panelAncho` (el panel más lo que sobra, tope
+  900), y el CSS saca el ancho de la fórmula de `--ladoTab` (manda el
+  alto). Con la evaluación en barra vertical la columna del tablero suma la
+  barra y su hueco, y la cuenta lo lee del DOM (`.revtab` menos el
+  tablero): sin eso, en esa forma el grupo se pasaba 20 y quedaba a 4 del
+  riel (lo atrapó `rielPartida` de `mirar`). La curva abajo no se combina
+  con esto. A 1920×1080: el grupo va de
+  104 a 1896, el panel mide 826, la planilla 256 sin reloj (368 con) y el
+  Resumen el resto; el tablero sigue en 962. Debajo de ese ancho, todo
+  igual que antes (1366: panel de 473 con pestañas). **El revisor no la
+  aprobó como forma final** ("variantes: ninguna"): estira la tarjeta y las
+  tres mejores a 826 y deja un hueco en L; queda en vivo porque es mejor
+  que la de antes y no toca el celu, y vuelve a Relleno como "la nacida en
+  la compu", con una C (la planilla a todo el alto pegada al tablero y una
+  columna de análisis de ~430 al lado).
+- **El Resumen en columnas fijas**: rótulo de 132 y 96 por jugador como
+  mínimo, lo que sobra al final (como la planilla, §1.12); un nombre largo
+  hace crecer su columna hasta la mitad de lo que queda y recién ahí corta
+  con "…" (`.nom`, entero en el globito). Al 34 % por jugador los números
+  quedaban en los bordes. A 1366×768 la tabla ya entraba entera (desde la
+  v1.8, el ítem venía de antes); a 657 la sigue diciendo el fundido. La
+  medida "resumen en la pestaña" de `mirar` pide ahora la tabla al ras a la
+  izquierda y sin pasarse a la derecha (antes, al ras de los dos lados).
+- **La barra y la curva en el tenue**: el blanco de la evaluación pasa de
+  `#d9d5cc` a `--tenue` en `#zonaRevision` desde 1000 (`DISENO.md` §1.1).
+  Cuatro dibujadas: hoy (8,2:1 contra las negras), `#bdb9b0` (6,1), el
+  tenue (4,7) y `#8f8c86` (3,6, se embarraba). El celu queda como estaba.
+- **La jugada elegida de la planilla, una marca**: sin la caja de la
+  categoría, con el subrayado del acento (lo elegido en toda la app) y el
+  renglón tenue (`DISENO.md` §1.6). Y el mouse, que subrayaba al 45 %,
+  pasa a encender el texto (`--texto`): si no, eran dos subrayados en el
+  mismo renglón (revisor). En la tira no cambia nada.
+- **Probar una de las tres mejores ya no corre la lista**: `#prueba`
+  medía 102 contra 89 de `#veredicto` y los datos sumaban 8 de margen
+  fuera de la pieza (21). En la compu `#pExp` reserva un renglón menos y
+  `#pSub` va sin su margen: la variante mide 81 y la lista queda en el
+  mismo píxel (medido a 1366 y 1920). Con una explicación de dos renglones
+  crecía 19 y volvía al probar la siguiente (revisor): mientras dure la
+  variante, `#prueba` guarda el alto más grande que tuvo (`minHeight`, en
+  `pintarRevision`) y lo suelta al salir. Medido encadenando las tres en
+  las jugadas 6, 12, 20 y 29 a 1366: al entrar baja 0 o 19 (según la
+  explicación), después no vuelve; solo crece otra vez si una posterior
+  pide un renglón más (1 de 4: 249 → 267 en la tercera de la 29). El aspecto de la variante sigue esperando a Juan.
+- Las dos ideas de Juan del panel ("El tiempo por jugada como gráfico" y
+  el reloj chico al lado de las comidas) siguen en Relleno: "no para ahora".
 
 **v1.21, la tanda de la tarjeta** (Juan, 2-dic: "hacé la tanda de la
 tarjeta"; primera de las "Tandas" de `HOJA-DE-RUTA.md`, en una sesión de
