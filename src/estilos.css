@@ -1112,6 +1112,13 @@
   #posDeshacer, #posAnalizar { min-height: 44px; display: inline-flex; align-items: center; gap: var(--e-2);
                  padding: 0 var(--e-4) 0 var(--e-3); position: relative; }
   #posDeshacer::before, #posAnalizar::before { content: ""; position: absolute; inset: -2px 0; }
+  /* COPIAR PARA EL PROFE (v1.28): chico, a 12 de la fila de arriba y a 20
+     de la tarjeta del final (revisor de UX: con 14/14 se leía como una sola
+     columna pareja). 36 a la vista y 48 de toque con el margen invisible. */
+  .posProfeFila { margin: var(--e-3) 0 0; }
+  #posProfe { display: inline-flex; align-items: center; gap: var(--e-2); position: relative; }
+  #posProfe::before { content: ""; position: absolute; inset: -6px 0; }
+  .posProfeFila + #posFin { margin-top: 20px; }
   /* EL FINAL CON PESO: el título grande hace el peso, no el color (revisor:
      un rojo para la derrota grita, y la app no gira alrededor de los
      errores). Borde de acento solo cuando ganaste. "Otra vez" es el único

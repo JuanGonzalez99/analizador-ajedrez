@@ -4469,11 +4469,11 @@ const posicion = (() => {
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8") +
     fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
-  return new Function("Chess", "let POS = null;\nconst fenPos = () => POS.fens[POS.fens.length - 1];\n" +
+  return new Function("Chess", "let POS = null, NIVEL_POS = 4;\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\n" +
     ["fenDelLink", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado"].map(tomar).join("\n") +
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; } };")(Chess);
+    "\nreturn { anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; } };")(Chess);
 })();
 
 test("Posiciones: el link de lichess y el FEN sin campos (v1.1)", () => {
@@ -5041,4 +5041,73 @@ test("motor de verdad: encimado y tras Parar da lo mismo que de a uno", async ()
     await assert.rejects(largo, /cancelado/);
     assert.equal(corto(await m.analizar(F[1], 10, true)), solos[1]);
   } finally { p.kill(); }
+});
+
+test("Posiciones: lo que se copia para el profe, en primera persona y en todo desenlace (v1.28)", () => {
+  const ponerJugadas = (inicial, yo, ucis, cambios = []) => {
+    const c = new Chess(inicial), fens = [inicial], sans = [];
+    for (const u of ucis) { sans.push(c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); fens.push(c.fen()); }
+    posicion.poner({ inicial, fens, sans, ucis, yo, desde: null, error: null, cambios });
+    return c;
+  };
+  /* terminada: el mate de la partida de prueba de Posiciones */
+  const mate = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
+  const fin = ponerJugadas(mate, "w", ["h5f7"]).fen();
+  const t = posicion.textoProfe("https://x.github.io/app/");
+  const [l1, l2, l3, l4, , ...pgn] = t.split("\n");
+  assert.equal(l1, "Posición: https://x.github.io/app/#fen=r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR_w_KQkq_-_4_4&nivel=4&color=w");
+  assert.equal(l2, "Juego con blancas contra el motor, nivel 4.");
+  assert.equal(l3, "Resultado: Gané (jaque mate en la jugada 4).");
+  /* los dos links reabren su posición, y el PGN se lee, termina en mate y cierra con el resultado */
+  assert.equal(posicion.fenDelLink(l1.slice(l1.indexOf("#"))), mate);
+  assert.equal(posicion.fenDelLink(l4.slice(l4.indexOf("#"))), fin);
+  const c = new Chess();
+  assert.ok(c.load_pgn(pgn.join("\n")), "el PGN se lee");
+  assert.ok(c.in_checkmate());
+  assert.match(pgn.join("\n"), /\[White "Yo"\]/);
+  assert.match(pgn.join("\n"), /Qxf7# 1-0\n?$/);
+  /* TODO DESENLACE, EN PRIMERA PERSONA (revisor de ajedrez, v1.28; causa B:
+     la frase de la tarjeta le habla a Juan, y esto lo lee el profe): ni
+     "Ganaste", ni "Perdiste", ni "Vos", y cada uno con su resultado */
+  const ini = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const casos = [
+    [mate, "w", ["h5f7"], "Gané (jaque mate en la jugada 4)"],
+    [ini, "w", ["f2f3", "e7e5", "g2g4", "d8h4"], "Perdí (jaque mate en la jugada 2)"],
+    ["r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 30", "b", ["a8a1"], "Gané (jaque mate en la jugada 30)"],
+    ["7k/8/6K1/8/8/8/8/5Q2 w - - 0 1", "w", ["f1f7"], "Tablas (por ahogado)"],
+    ["4k3/8/8/8/3b4/8/8/2B1K3 w - - 0 1", "w", ["c1e3", "d4e3"], "Tablas (no queda con qué dar mate)"],
+    /* la repetición con el al paso fantasma, que chess.js no ve y el reglamento sí */
+    [ini, "w", ["e2e4", "g8f6", "g1f3", "f6g8", "f3g1", "g8f6", "g1f3", "f6g8", "f3g1"], "Tablas (tres veces la misma posición)"],
+    [ini, "b", ["e2e4", "e7e5"], "Sin terminar, le toca al motor (blancas)"],
+    [ini, "w", ["e2e4", "e7e5"], "Sin terminar, me toca a mí (blancas)"],
+  ];
+  for (const [f, yo, ucis, res] of casos) {
+    ponerJugadas(f, yo, ucis);
+    const x = posicion.textoProfe("u");
+    assert.equal(x.split("\n")[2], "Resultado: " + res + ".", ucis.join(" "));
+    assert.doesNotMatch(x, /Ganaste|Perdiste|"Vos"/, ucis.join(" "));
+    const p = new Chess();
+    assert.ok(p.load_pgn(x.split("\n\n").slice(1).join("\n\n")), "el PGN se lee: " + ucis.join(" "));
+  }
+  ponerJugadas(ini, "b", ["e2e4", "e7e5"]);
+  assert.doesNotMatch(posicion.textoProfe("u"), /\[FEN/, "desde la inicial no lleva FEN");
+  assert.match(posicion.textoProfe("u"), /\[Result "\*"\]/);
+  /* EL COLOR CAMBIADO A MITAD (revisor de ajedrez, v1.28): no se afirma uno
+     solo de toda la partida, ni se ponen las jugadas a nombre del de ahora */
+  /* con anotarCambio de verdad: arranca con blancas y nivel 4, 1.e4 e5, pasa
+     a negras, 2.Nf3 Nc6, el motor al nivel 6 (revisor de ajedrez, v1.28: el
+     link del arranque iba con el color y el nivel del final) */
+  ponerJugadas(ini, "w", ["e2e4", "e7e5"]);
+  const P = posicion.posActual(); P.yo0 = "w"; P.nivel0 = 4;
+  P.yo = "b"; posicion.anotarCambio("pasé a negras");
+  for (const u of ["g1f3", "b8c6"]) { const c2 = new Chess(P.fens[P.fens.length - 1]); P.sans.push(c2.move({ from: u.slice(0, 2), to: u.slice(2, 4) }).san); P.ucis.push(u); P.fens.push(c2.fen()); }
+  posicion.nivel(6); posicion.anotarCambio("puse al motor en el nivel 6");
+  const z = posicion.textoProfe("u");
+  assert.equal(z.split("\n")[0], "Posición: u#fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR_w_KQkq_-_0_1&nivel=4&color=w");
+  assert.equal(z.split("\n")[1], "Juego con negras contra el motor, nivel 6. En el medio: en la jugada 2 pasé a negras; en la jugada 3 puse al motor en el nivel 6.");
+  assert.match(z.split("\n")[3], /&nivel=6&color=b$/);
+  assert.match(z, /Motor, nivel 4 y otros|Yo y el motor/);
+  posicion.nivel(4);
+  assert.match(z, /\[White "Yo y el motor"\]/);
+  assert.match(z, /\[Black "Yo y el motor"\]/);
 });

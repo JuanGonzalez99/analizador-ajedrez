@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.27**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.28**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -566,7 +566,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
@@ -5265,6 +5265,51 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.28, Copiar para el profe** (tarea nocturna, 4-dic; etapa 4, "Mandar
+lo jugado al profe"). En Posiciones, un renglón propio debajo de Deshacer
+y Analizar con "Copiar para el profe" (chico, ícono de copiar). Copia, en
+texto para pegar en el proyecto del profe en claude.ai (`textoProfe`,
+`posicion.js`): el link de la posición de arranque con el nivel y el
+color (`#fen=…_w_…&nivel=4&color=w`, que `fenDelLink` vuelve a abrir
+igual), "Juego con blancas contra el motor, nivel 4.", el resultado y
+"Cómo quedó" con el link de la posición actual (rearmarla jugando el PGN
+de memoria es lo que un modelo de lenguaje hace mal), y el PGN de
+`pgnDePos("Yo")`. **En primera persona** (revisor de ajedrez): habla Juan
+y lee el profe, así que "Gané (jaque mate en la jugada 4)", "Perdí (…)",
+"Tablas (por ahogado)", "Sin terminar, me toca a mí (blancas)" o "…, le
+toca al motor (negras)", nunca el "Ganaste" de la tarjeta. **El color y
+el nivel se pueden cambiar a mitad y la partida sigue**: `anotarCambio`
+guarda en `POS.cambios` "en la jugada 10 pasé a negras" o "puse al
+motor en el nivel 6", el link del arranque lleva el color y el nivel del
+arranque (`POS.yo0`, `POS.nivel0`) y el de cómo quedó, los de ahora,, el texto lo dice
+("En el medio: …") y, con el color cambiado, el PGN pone "Yo y el motor"
+en los dos lados en vez de atribuirle las jugadas al de ahora. **Se
+acepta** que Deshacer hasta antes de un cambio no lo borre de la lista:
+es raro y no afirma nada falso de lo que quedó. El PGN cierra ahora con el
+resultado después de las jugadas ("Qxf7# 1-0"), como pide el estándar; lo
+usa también Analizar, así que una partida de Posiciones ya analizada cambia
+de id y se vuelve a analizar una vez. Se puede a mitad de partida:
+trabarse es cuando más sirve el profe. Se apaga junto con Analizar sin
+jugadas de Juan. **La confirmación vive en el botón** (revisor de UX): 2 s
+con una tilde y "Copiado", en seco, y vuelve solo; el aviso de abajo
+tapaba la tarjeta del final en el celu y caía sobre el tablero en la
+compu. Sin portapapeles moderno usa el viejo (`execCommand`), y si
+tampoco, lo dice con el aviso (sin `alert`). El objetivo y si se cumplió
+entran con "El objetivo en el link".
+**Forma**: tres variantes con `pantallas()` —B en la tarjeta del final
+junto a "Otra vez", C redonda en la cabecera, D en su renglón— y una A
+(tercer botón en la fila) que a 412 pasaba a dos renglones. El revisor de
+UX eligió la D con ajustes: B solo existe al terminar y le partía el
+subtítulo al final (cinco renglones en la compu); C mezcla en la cabecera
+lo que ajusta la partida con lo que se la lleva afuera, y a 1366 se pasaba
+del panel. Ajustes: 12 de la fila y 20 a la tarjeta del final en el celu,
+el ícono de copiar y no el avión (que promete "enviar"), "Copiar para el
+profe" y no "Mandar" (no se manda nada). En la compu va en su fila de la
+grilla del panel (`grid-row: 6`), a 8 de Deshacer y Analizar, de 32.
+Para la Pista dejó una idea: ordenar por alcance, un renglón para jugar
+(Deshacer, Pista) y otro para llevarse la partida (Analizar, Copiar), como
+una de las variantes de esa tanda.
 
 **v1.27, la tanda del inicio y el celu** (Juan, 4-dic: "hacé la tanda de
 El inicio y el celu"; `HOJA-DE-RUTA.md`, "Tandas"). Ocho de los diez

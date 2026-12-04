@@ -1118,6 +1118,13 @@
   #posDeshacer, #posAnalizar { min-height: 44px; display: inline-flex; align-items: center; gap: var(--e-2);
                  padding: 0 var(--e-4) 0 var(--e-3); position: relative; }
   #posDeshacer::before, #posAnalizar::before { content: ""; position: absolute; inset: -2px 0; }
+  /* COPIAR PARA EL PROFE (v1.28): chico, a 12 de la fila de arriba y a 20
+     de la tarjeta del final (revisor de UX: con 14/14 se leía como una sola
+     columna pareja). 36 a la vista y 48 de toque con el margen invisible. */
+  .posProfeFila { margin: var(--e-3) 0 0; }
+  #posProfe { display: inline-flex; align-items: center; gap: var(--e-2); position: relative; }
+  #posProfe::before { content: ""; position: absolute; inset: -6px 0; }
+  .posProfeFila + #posFin { margin-top: 20px; }
   /* EL FINAL CON PESO: el título grande hace el peso, no el color (revisor:
      un rojo para la derrota grita, y la app no gira alrededor de los
      errores). Borde de acento solo cuando ganaste. "Otra vez" es el único
@@ -1895,13 +1902,13 @@
        (Nueva partida, "Nivel 4 · blancas"); la tira, una planilla de tres
        columnas que toma el alto que sobra; el final; y Deshacer y Analizar
        al pie. La grilla mide lo que el tablero, así el 1fr es de verdad. */
-    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto; row-gap: 0; }
+    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto; row-gap: 0; }
     #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
                             margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
                             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
     #zonaPosicion.oculto::before { display: none; }
     #posTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
-    #zonaPosicion > .cabvista, #posError, #posJugadas, #posFin, .posAcciones { grid-column: 2; margin: 0 1px !important; min-width: 0; }
+    #zonaPosicion > .cabvista, #posError, #posJugadas, #posFin, .posAcciones, .posProfeFila { grid-column: 2; margin: 0 1px !important; min-width: 0; }
     body.enVista #zonaPosicion .cabvista { grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
       display: flex; flex-direction: column; align-items: stretch; gap: var(--e-3);
       padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); }
@@ -1931,6 +1938,14 @@
     #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
     .posAcciones { grid-row: 5; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                    padding: var(--e-3) var(--e-4); border-top: 1px solid var(--linea); gap: var(--e-2); }
+    /* [PC] Copiar para el profe (v1.28): su renglón al pie, a 8 de
+       Deshacer y Analizar, chico de 32; el pie de la tarjeta pasa a él */
+    .posAcciones { margin-bottom: 0 !important; padding-bottom: var(--e-2); }
+    .posProfeFila { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+                    padding: 0 var(--e-4) var(--e-3); }
+    .posProfeFila + #posFin { margin-top: 0; }
+    #posProfe { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
+    #posProfe::before { inset: -2px 0; }
     #posDeshacer, #posAnalizar, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
     #posDeshacer svg, #posAnalizar svg { width: 18px; height: 18px; }
     #posDeshacer::before, #posAnalizar::before, #posOtraVez::before { display: none; }
@@ -2379,7 +2394,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.27 · 4-12";
+  window.VERSION = "v1.28 · 4-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3037,6 +3052,10 @@ try {
          terminar (ahí "Pista" va a entrar al lado). Analizar (v1.5) lleva lo
          jugado a la Partida, en cualquier momento -->
     <div class="fila posAcciones"><button id="posDeshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posAnalizar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Analizar</button></div>
+    <!-- COPIAR PARA EL PROFE (v1.28, etapa 4; el revisor eligió la D entre
+         tres): un renglón propio, aparte de las acciones de jugar, porque no
+         juega: se lleva lo jugado afuera. A mitad de partida también. -->
+    <div class="fila posProfeFila"><button type="button" id="posProfe" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="posProfeTxt" aria-live="polite">Copiar para el profe</span></button></div>
     <!-- el final, con peso, debajo de la fila: no la tapa ni la corre -->
     <div id="posFin" class="oculto" aria-live="polite">
       <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div></div>
@@ -11366,8 +11385,11 @@ function abrirPosicion(fen, opc) {
   if (!error) fen = limpiarFen(fen);
   if (opc.nivel) NIVEL_POS = opc.nivel;
   const turno = fen.split(" ")[1];
-  POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error,
+  POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error, cambios: [],
           yo: opc.color === "w" || opc.color === "b" ? opc.color : turno };
+  /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
+     el arranque, y los dos se pueden cambiar a mitad (v1.28) */
+  POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS;
   HAY.posicion = true;
   cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
@@ -11533,6 +11555,8 @@ function pintarPosicion() {
   $("posDeshacer").disabled = !hayJugadaMia();
   $("posReiniciar").disabled = !hayJugadaMia();
   $("posAnalizar").disabled = !hayJugadaMia();
+  /* sin jugadas de Juan no hay nada jugado que mandar: se apaga con Analizar */
+  $("posProfe").disabled = !hayJugadaMia();
   /* "Desde la inicial" apagado si ya se arrancó de ahí: haría lo mismo que
      "Otra vez" (revisor, v1.6) */
   $("posInicial").disabled = POS.inicial === FEN_INICIAL;
@@ -11786,7 +11810,7 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
 function deNuevoPos() {
   if (!POS) return;
   cancelarMotorPos();
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -11794,14 +11818,18 @@ function deNuevoPos() {
    va al análisis de siempre —tarjeta, curva, cuadritos—, como un PGN pegado
    pero sabiendo de qué lado jugó Juan. El "‹" de la Partida vuelve acá. Con
    la partida sin terminar el resultado va en "*". */
-function pgnDePos() {
+function pgnDePos(yo = "Vos") {
   const c = juegoPos();
   const res = c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
-  const motor = "Motor, nivel " + NIVEL_POS;
-  const cab = [["Event", "Posición"], ["White", POS.yo === "w" ? "Vos" : motor],
-    ["Black", POS.yo === "b" ? "Vos" : motor], ["Result", res]];
+  const motor = "Motor, nivel " + ((POS.cambios || []).some(c => /nivel/.test(c)) ? (POS.nivel0 || NIVEL_POS) + " y otros" : NIVEL_POS);
+  /* con el color cambiado a mitad, las jugadas de cada lado no son de uno
+     solo (revisor de ajedrez, v1.28): se dice así y no a nombre del de ahora */
+  const mezcla = (POS.cambios || []).some(c => / a (blancas|negras)$/.test(c));
+  const cab = [["Event", "Posición"], ["White", mezcla ? yo + " y el motor" : POS.yo === "w" ? yo : motor],
+    ["Black", mezcla ? yo + " y el motor" : POS.yo === "b" ? yo : motor], ["Result", res]];
   if (POS.inicial !== FEN_INICIAL) cab.push(["SetUp", "1"], ["FEN", POS.inicial]);
-  return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + c.pgn({ max_width: 0 }).split("\n\n").pop();
+  /* el marcador de cierre al final de las jugadas, como pide el PGN (revisor de ajedrez, v1.28) */
+  return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + c.pgn({ max_width: 0 }).split("\n\n").pop() + " " + res;
 }
 $("posAnalizar").onclick = seguro("posición: analizar", () => {
   if (!POS || POS.error || !hayJugadaMia()) return;
@@ -11811,11 +11839,78 @@ $("posAnalizar").onclick = seguro("posición: analizar", () => {
   ELEGIDA_META = null; ELEGIDA_YO = POS.yo;
   return analizarElegida();
 });
+/* COPIAR PARA EL PROFE (v1.28, etapa 4). Lo que Juan pega en el proyecto del
+   profe en claude.ai: el link de la posición de arranque (con el nivel y su
+   color, así el profe la puede reabrir igual), con qué color jugó, cómo
+   terminó o en qué punto quedó, y la partida en PGN (con su FEN en la
+   cabecera). A mitad de partida también: trabarse es cuando más sirve. El
+   objetivo y si se cumplió entran con "El objetivo en el link". */
+let PROFE_T = null;
+function textoProfe(base) {
+  const nom = c => c === "w" ? "blancas" : "negras";
+  /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
+  const link = (f, nv, yo) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo;
+  /* EN PRIMERA PERSONA (revisor de ajedrez, v1.28): habla Juan y lo lee el
+     profe; "Ganaste" de `finPos` es la tarjeta hablándole a Juan, y en el
+     proyecto del profe se leería como dicho a él */
+  const fin = finPos();
+  let res;
+  if (fin) res = { Ganaste: "Gané", Perdiste: "Perdí" }[fin.titulo] || fin.titulo;
+  if (fin) res += " (" + fin.sub[0].toLowerCase() + fin.sub.slice(1) + ")";
+  else {
+    const toca = fenPos().split(" ")[1];
+    res = toca === POS.yo ? "Sin terminar, me toca a mí (" + nom(toca) + ")" : "Sin terminar, le toca al motor (" + nom(toca) + ")";
+  }
+  /* el color y el nivel se pueden cambiar a mitad y la partida sigue: se
+     dice, para no afirmar uno solo de toda la partida */
+  const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
+  return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo) + "\n" +
+    "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + "." + cambios + "\n" +
+    "Resultado: " + res + ".\n" +
+    /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
+       que un modelo de lenguaje hace mal (revisor de ajedrez) */
+    "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo) + "\n\n" + pgnDePos("Yo") + "\n";
+}
+/* un cambio de color o de nivel con la partida empezada, con la jugada en que pasó */
+function anotarCambio(que) {
+  if (!POS || POS.fens.length < 2) return;
+  POS.cambios = (POS.cambios || []).concat("en la jugada " + fenPos().split(" ")[5] + " " + que);
+}
+$("posProfe").onclick = seguro("posición: copiar para el profe", () => {
+  if (!POS || POS.error || !hayJugadaMia()) return;
+  const t = textoProfe(location.origin + location.pathname);
+  /* LA CONFIRMACIÓN EN EL MISMO BOTÓN (revisor de UX, v1.28): el aviso de
+     abajo tapaba la tarjeta del final en el celu y caía sobre el tablero en
+     la compu, lejos del clic. 2 s con la tilde y "Copiado", en seco, y
+     vuelve solo; el aviso queda para el error. */
+  const ok = () => {
+    const b = $("posProfe"), svg = b.querySelector("svg");
+    if (!b.dataset.icono) b.dataset.icono = svg.innerHTML;
+    svg.innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    $("posProfeTxt").textContent = "Copiado";
+    clearTimeout(PROFE_T);
+    PROFE_T = setTimeout(() => { svg.innerHTML = b.dataset.icono; $("posProfeTxt").textContent = "Copiar para el profe"; }, 2000);
+  };
+  /* sin el portapapeles moderno (o si lo niega), el viejo con un área de
+     texto; si tampoco, se dice (alert no: en el celu tapa todo) */
+  const aMano = () => {
+    const a = document.createElement("textarea");
+    a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(a); a.select();
+    let hecho = false;
+    try { hecho = document.execCommand("copy"); } catch (e) { hecho = false; }
+    a.remove();
+    if (hecho) ok(); else avisar("No se pudo copiar: el navegador no lo deja");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, aMano);
+  else aMano();
+});
 /* desde la hoja se cierra, así se ve la posición de vuelta */
 $("posReiniciar").onclick = seguro("posición: de nuevo", () => { verHojaPos(false); deNuevoPos(); });
 $("posOtraVez").onclick = seguro("posición: otra vez", deNuevoPos);
 $("posNivel").onchange = seguro("posición: nivel", () => {
   NIVEL_POS = +$("posNivel").value;
+  anotarCambio("puse al motor en el nivel " + NIVEL_POS);
   try { localStorage.setItem("nivelPos", String(NIVEL_POS)); } catch (e) { /* incógnito */ }
   pintarPosicion();
 });
@@ -11832,6 +11927,7 @@ $("posColor").onchange = seguro("posición: color", () => {
   if (!POS) return;
   cancelarMotorPos();
   POS.yo = $("posColor").value; POS.desde = null;
+  anotarCambio("pasé a " + (POS.yo === "w" ? "blancas" : "negras"));
   pintarPosicion();
   turnoDelMotor();
 });

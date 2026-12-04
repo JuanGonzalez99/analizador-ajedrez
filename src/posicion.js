@@ -123,8 +123,11 @@ function abrirPosicion(fen, opc) {
   if (!error) fen = limpiarFen(fen);
   if (opc.nivel) NIVEL_POS = opc.nivel;
   const turno = fen.split(" ")[1];
-  POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error,
+  POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error, cambios: [],
           yo: opc.color === "w" || opc.color === "b" ? opc.color : turno };
+  /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
+     el arranque, y los dos se pueden cambiar a mitad (v1.28) */
+  POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS;
   HAY.posicion = true;
   cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
@@ -290,6 +293,8 @@ function pintarPosicion() {
   $("posDeshacer").disabled = !hayJugadaMia();
   $("posReiniciar").disabled = !hayJugadaMia();
   $("posAnalizar").disabled = !hayJugadaMia();
+  /* sin jugadas de Juan no hay nada jugado que mandar: se apaga con Analizar */
+  $("posProfe").disabled = !hayJugadaMia();
   /* "Desde la inicial" apagado si ya se arrancó de ahí: haría lo mismo que
      "Otra vez" (revisor, v1.6) */
   $("posInicial").disabled = POS.inicial === FEN_INICIAL;
@@ -543,7 +548,7 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
 function deNuevoPos() {
   if (!POS) return;
   cancelarMotorPos();
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -551,14 +556,18 @@ function deNuevoPos() {
    va al análisis de siempre —tarjeta, curva, cuadritos—, como un PGN pegado
    pero sabiendo de qué lado jugó Juan. El "‹" de la Partida vuelve acá. Con
    la partida sin terminar el resultado va en "*". */
-function pgnDePos() {
+function pgnDePos(yo = "Vos") {
   const c = juegoPos();
   const res = c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
-  const motor = "Motor, nivel " + NIVEL_POS;
-  const cab = [["Event", "Posición"], ["White", POS.yo === "w" ? "Vos" : motor],
-    ["Black", POS.yo === "b" ? "Vos" : motor], ["Result", res]];
+  const motor = "Motor, nivel " + ((POS.cambios || []).some(c => /nivel/.test(c)) ? (POS.nivel0 || NIVEL_POS) + " y otros" : NIVEL_POS);
+  /* con el color cambiado a mitad, las jugadas de cada lado no son de uno
+     solo (revisor de ajedrez, v1.28): se dice así y no a nombre del de ahora */
+  const mezcla = (POS.cambios || []).some(c => / a (blancas|negras)$/.test(c));
+  const cab = [["Event", "Posición"], ["White", mezcla ? yo + " y el motor" : POS.yo === "w" ? yo : motor],
+    ["Black", mezcla ? yo + " y el motor" : POS.yo === "b" ? yo : motor], ["Result", res]];
   if (POS.inicial !== FEN_INICIAL) cab.push(["SetUp", "1"], ["FEN", POS.inicial]);
-  return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + c.pgn({ max_width: 0 }).split("\n\n").pop();
+  /* el marcador de cierre al final de las jugadas, como pide el PGN (revisor de ajedrez, v1.28) */
+  return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + c.pgn({ max_width: 0 }).split("\n\n").pop() + " " + res;
 }
 $("posAnalizar").onclick = seguro("posición: analizar", () => {
   if (!POS || POS.error || !hayJugadaMia()) return;
@@ -568,11 +577,78 @@ $("posAnalizar").onclick = seguro("posición: analizar", () => {
   ELEGIDA_META = null; ELEGIDA_YO = POS.yo;
   return analizarElegida();
 });
+/* COPIAR PARA EL PROFE (v1.28, etapa 4). Lo que Juan pega en el proyecto del
+   profe en claude.ai: el link de la posición de arranque (con el nivel y su
+   color, así el profe la puede reabrir igual), con qué color jugó, cómo
+   terminó o en qué punto quedó, y la partida en PGN (con su FEN en la
+   cabecera). A mitad de partida también: trabarse es cuando más sirve. El
+   objetivo y si se cumplió entran con "El objetivo en el link". */
+let PROFE_T = null;
+function textoProfe(base) {
+  const nom = c => c === "w" ? "blancas" : "negras";
+  /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
+  const link = (f, nv, yo) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo;
+  /* EN PRIMERA PERSONA (revisor de ajedrez, v1.28): habla Juan y lo lee el
+     profe; "Ganaste" de `finPos` es la tarjeta hablándole a Juan, y en el
+     proyecto del profe se leería como dicho a él */
+  const fin = finPos();
+  let res;
+  if (fin) res = { Ganaste: "Gané", Perdiste: "Perdí" }[fin.titulo] || fin.titulo;
+  if (fin) res += " (" + fin.sub[0].toLowerCase() + fin.sub.slice(1) + ")";
+  else {
+    const toca = fenPos().split(" ")[1];
+    res = toca === POS.yo ? "Sin terminar, me toca a mí (" + nom(toca) + ")" : "Sin terminar, le toca al motor (" + nom(toca) + ")";
+  }
+  /* el color y el nivel se pueden cambiar a mitad y la partida sigue: se
+     dice, para no afirmar uno solo de toda la partida */
+  const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
+  return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo) + "\n" +
+    "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + "." + cambios + "\n" +
+    "Resultado: " + res + ".\n" +
+    /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
+       que un modelo de lenguaje hace mal (revisor de ajedrez) */
+    "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo) + "\n\n" + pgnDePos("Yo") + "\n";
+}
+/* un cambio de color o de nivel con la partida empezada, con la jugada en que pasó */
+function anotarCambio(que) {
+  if (!POS || POS.fens.length < 2) return;
+  POS.cambios = (POS.cambios || []).concat("en la jugada " + fenPos().split(" ")[5] + " " + que);
+}
+$("posProfe").onclick = seguro("posición: copiar para el profe", () => {
+  if (!POS || POS.error || !hayJugadaMia()) return;
+  const t = textoProfe(location.origin + location.pathname);
+  /* LA CONFIRMACIÓN EN EL MISMO BOTÓN (revisor de UX, v1.28): el aviso de
+     abajo tapaba la tarjeta del final en el celu y caía sobre el tablero en
+     la compu, lejos del clic. 2 s con la tilde y "Copiado", en seco, y
+     vuelve solo; el aviso queda para el error. */
+  const ok = () => {
+    const b = $("posProfe"), svg = b.querySelector("svg");
+    if (!b.dataset.icono) b.dataset.icono = svg.innerHTML;
+    svg.innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    $("posProfeTxt").textContent = "Copiado";
+    clearTimeout(PROFE_T);
+    PROFE_T = setTimeout(() => { svg.innerHTML = b.dataset.icono; $("posProfeTxt").textContent = "Copiar para el profe"; }, 2000);
+  };
+  /* sin el portapapeles moderno (o si lo niega), el viejo con un área de
+     texto; si tampoco, se dice (alert no: en el celu tapa todo) */
+  const aMano = () => {
+    const a = document.createElement("textarea");
+    a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(a); a.select();
+    let hecho = false;
+    try { hecho = document.execCommand("copy"); } catch (e) { hecho = false; }
+    a.remove();
+    if (hecho) ok(); else avisar("No se pudo copiar: el navegador no lo deja");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, aMano);
+  else aMano();
+});
 /* desde la hoja se cierra, así se ve la posición de vuelta */
 $("posReiniciar").onclick = seguro("posición: de nuevo", () => { verHojaPos(false); deNuevoPos(); });
 $("posOtraVez").onclick = seguro("posición: otra vez", deNuevoPos);
 $("posNivel").onchange = seguro("posición: nivel", () => {
   NIVEL_POS = +$("posNivel").value;
+  anotarCambio("puse al motor en el nivel " + NIVEL_POS);
   try { localStorage.setItem("nivelPos", String(NIVEL_POS)); } catch (e) { /* incógnito */ }
   pintarPosicion();
 });
@@ -589,6 +665,7 @@ $("posColor").onchange = seguro("posición: color", () => {
   if (!POS) return;
   cancelarMotorPos();
   POS.yo = $("posColor").value; POS.desde = null;
+  anotarCambio("pasé a " + (POS.yo === "w" ? "blancas" : "negras"));
   pintarPosicion();
   turnoDelMotor();
 });

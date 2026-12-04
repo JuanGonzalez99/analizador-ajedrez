@@ -707,13 +707,13 @@
        (Nueva partida, "Nivel 4 · blancas"); la tira, una planilla de tres
        columnas que toma el alto que sobra; el final; y Deshacer y Analizar
        al pie. La grilla mide lo que el tablero, así el 1fr es de verdad. */
-    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto; row-gap: 0; }
+    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto; row-gap: 0; }
     #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
                             margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
                             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
     #zonaPosicion.oculto::before { display: none; }
     #posTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
-    #zonaPosicion > .cabvista, #posError, #posJugadas, #posFin, .posAcciones { grid-column: 2; margin: 0 1px !important; min-width: 0; }
+    #zonaPosicion > .cabvista, #posError, #posJugadas, #posFin, .posAcciones, .posProfeFila { grid-column: 2; margin: 0 1px !important; min-width: 0; }
     body.enVista #zonaPosicion .cabvista { grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
       display: flex; flex-direction: column; align-items: stretch; gap: var(--e-3);
       padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); }
@@ -743,6 +743,14 @@
     #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
     .posAcciones { grid-row: 5; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                    padding: var(--e-3) var(--e-4); border-top: 1px solid var(--linea); gap: var(--e-2); }
+    /* [PC] Copiar para el profe (v1.28): su renglón al pie, a 8 de
+       Deshacer y Analizar, chico de 32; el pie de la tarjeta pasa a él */
+    .posAcciones { margin-bottom: 0 !important; padding-bottom: var(--e-2); }
+    .posProfeFila { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+                    padding: 0 var(--e-4) var(--e-3); }
+    .posProfeFila + #posFin { margin-top: 0; }
+    #posProfe { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
+    #posProfe::before { inset: -2px 0; }
     #posDeshacer, #posAnalizar, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
     #posDeshacer svg, #posAnalizar svg { width: 18px; height: 18px; }
     #posDeshacer::before, #posAnalizar::before, #posOtraVez::before { display: none; }

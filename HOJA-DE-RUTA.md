@@ -555,7 +555,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       recortado y liviano dentro de la app, con autor y link en el
       traspaso, y **prendido de fábrica** (Juan, 3-dic), con la fila "Sonido
       al mover" para apagarlo.
-- [ ] **Mandar lo jugado al profe** (Juan, 26-nov; el revisor de ajedrez
+- [x] ~~**Mandar lo jugado al profe**~~ (hecho en la v1.28: "Copiar para el profe" en su renglón, la D del revisor entre tres; el objetivo entra con su ítem) (Juan, 26-nov; el revisor de ajedrez
       llegó a lo mismo). Un botón que copia la posición, la partida en PGN
       y, si hay objetivo, si se cumplió; Juan lo pega en el proyecto del
       profe. Va después de "Analizar lo que jugaste".
@@ -964,6 +964,17 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       marcó `estirados`, 3-dic): "Cómo terminaron" y "Por ventaja antes de
       mover" los dejan a 290–414 px a 1366 y a 1920. Va con "[PC] La fila
       de «Partida por partida» estirada a 640" (tanda del Mes).
+
+- [ ] **[PC] Dónde aparece el aviso de un toque en la compu** (revisor de
+      UX, v1.28, lavado de cara): `#aviso` sale abajo al centro de la
+      ventana sin importar la pantalla, y en Posiciones y la Partida cae
+      sobre las coordenadas y las casillas del tablero, lejos del botón que
+      lo disparó; en el celu, sobre la tarjeta del final de Posiciones. La
+      v1.27 lo llevó a más pantallas. ¿Cuelga de la columna o del botón que
+      lo disparó, o hay un lugar fijo que no tape el tablero en ninguna
+      pantalla? `mirar` lo mide desde la v1.28 (línea `aviso encima:`): en
+      la Partida de la compu taparía la barra de controles bajo el tablero
+      (1366 y 1920), y en Posiciones del celu, el final y "Otra vez".
 
 ### Limpieza de código
 
