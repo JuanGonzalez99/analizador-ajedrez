@@ -150,6 +150,11 @@ const VIGIA = () => {
   window.__vista = vista;
   /* el texto que se VE (innerText ignora lo oculto), de la pantalla entera */
   const visible = () => document.body.innerText;
+  const saltear = (quien, por) => {
+    const k = quien + " (" + por + ")";
+    window.__salteadas = window.__salteadas || {};
+    window.__salteadas[k] = (window.__salteadas[k] || 0) + 1;
+  };
 
   /* LAS DOS LISTAS DE LA APP. EN_CURSO: las palabras con las que la app dice
      que está haciendo algo. "Cargando…" no va con Parar (cargar un mes no es
@@ -195,6 +200,10 @@ const VIGIA = () => {
     },
   ];
 
+  window.__cuadraron = CUADRAN.map(() => 0);
+  /* el nombre de cada una, para decir cuál no se aplicó: el último texto
+     entre comillas de su return */
+  window.__cuadranNombres = CUADRAN.map(f => (String(f).match(/"([^"]+)"\]/g) || ['"?"]']).pop().slice(1, -2));
   const REGLAS = {
     /* 1. SIN TRABAJO, NADA DICE QUE TRABAJA. Atajó el de Parar (v0.178.2): la
        barra y "Analizando 1 de 40" seguían con todo quieto. Con el plazo largo
@@ -213,7 +222,13 @@ const VIGIA = () => {
     },
     /* 2. LO QUE SE REPITE, CUADRA, y un "x de y" nunca se pasa */
     "no cuadra": () => {
-      for (const f of CUADRAN) { const r = f(); if (r && r[0] !== r[1]) return { que: `${r[2]}: ${r[0]} contra ${r[1]}`, clave: r[2] }; }
+      for (const f of CUADRAN) {
+        const r = f();
+        /* cuáles se aplicaron alguna vez: una que no se aplica en ningún
+           recorrido no mira nada (v1.27), y el final lo dice */
+        if (r) window.__cuadraron[CUADRAN.indexOf(f)] = 1;
+        if (r && r[0] !== r[1]) return { que: `${r[2]}: ${r[0]} contra ${r[1]}`, clave: r[2] };
+      }
       const m = visible().match(/(\d+) de (\d+)/g) || [];
       for (const x of m) { const [, a, b] = x.match(/(\d+) de (\d+)/); if (+a > +b) return { que: `dice "${x}"`, clave: "x de y" }; }
       return false;
@@ -278,6 +293,9 @@ const VIGIA = () => {
   };
   const desde = {};
   window.__rotas = [];
+  /* LO QUE SE SALTEÓ (v1.27): cada medida que no pudo mirar dice qué no
+     encontró, en vez de dar verde. Se junta como __rotas y sale al final. */
+  window.__salteadas = window.__salteadas || {};
   window.__marca = 0;   /* la última vez que el mono tocó algo, o que empezó/terminó un trabajo */
   window.__mut = 0;     /* cuántos cambios hubo en la pantalla: para "todo lo que se toca responde" */
   window.__trabajo = 0; /* cuántas veces empezó un trabajo: "ir y volver" solo compara si no corrió nada */
@@ -307,7 +325,10 @@ const VIGIA = () => {
     mirarCambio();
     for (const [nombre, regla] of Object.entries(REGLAS)) {
       let r = false;
-      try { r = regla(); } catch (e) { r = false; }
+      /* una regla que tira no rompe, pero tampoco miró (v1.27, APRENDIZAJES:
+         ninguna regla se saltea en silencio): casi siempre es que su
+         elemento ya no existe. Se cuenta y el resumen final lo dice. */
+      try { r = regla(); } catch (e) { r = false; saltear(nombre, "tiró: " + String(e.message || e).slice(0, 60)); }
       if (!r) { delete desde[nombre]; continue; }
       if (typeof r === "string") r = { que: r };
       const k = nombre + "|" + (r.clave || "");
@@ -354,7 +375,7 @@ const VIGIA = () => {
   setInterval(async () => {
     if (window.__rotas.some(x => x.regla === "evaluación ajena")) return;
     let todas = [];
-    try { todas = await leerBase(); } catch (e) { return; }
+    try { todas = await leerBase(); } catch (e) { saltear("evaluación ajena", "no se pudo leer la base"); return; }
     for (const x of todas) {
       let que = null;
       if (String(x.clave).startsWith("pos|")) {
@@ -385,7 +406,7 @@ const VIGIA = () => {
           window.__rotas.push({ regla: "se mueve solo", que: `en ${vista()} se movió (${quien || "?"}), ${e.value.toFixed(3)}`, t: performance.now() });
       }
     }).observe({ type: "layout-shift", buffered: false });
-  } catch (e) { /* sin layout-shift */ }
+  } catch (e) { saltear("se mueve solo", "el navegador no da layout-shift"); }
 };
 
 /* ---------- las acciones ---------- */
@@ -504,6 +525,14 @@ async function recorrido(sem, nav) {
   /* las reglas de la página se juntan antes de recargar (se pierden con ella) */
   const juntar = async () => {
     try { for (const x of await pg.evaluate(() => window.__rotas || [])) if (!rotas.some(y => y.regla === x.regla)) rotas.push(x); } catch (e) { /* recargando */ }
+    /* lo salteado y lo aplicado se suman y se vacían en la página, así una
+       recarga no lo pierde ni lo cuenta dos veces */
+    const sx = await pg.evaluate(() => { const r = { s: window.__salteadas || {}, c: window.__cuadraron || [], n: window.__cuadranNombres || [] };
+      window.__salteadas = {}; return r; }).catch(() => null);
+    if (sx) {
+      for (const [k, v] of Object.entries(sx.s)) SALTEADAS[k] = (SALTEADAS[k] || 0) + v;
+      sx.n.forEach((n, i) => { CUADRARON[n] = (CUADRARON[n] || 0) + (sx.c[i] || 0); });
+    }
   };
   const marcar = () => pg.evaluate(() => { window.__marca = performance.now(); }).catch(() => {});
   const leer = (f, x) => pg.evaluate(f, x).catch(() => null);
@@ -720,6 +749,7 @@ async function recorrido(sem, nav) {
       if (prometio != null) {
         const m = await pg.waitForFunction(() => (document.getElementById("estado").textContent.match(/Analizando \d+ de (\d+)/) || [])[1], null, { timeout: 3000 })
           .then(h => h.jsonValue()).catch(() => null);
+        if (m == null) SALTEADAS['conteo vs botón (no apareció "Analizando n de N" en 3 s)'] = (SALTEADAS['conteo vs botón (no apareció "Analizando n de N" en 3 s)'] || 0) + 1;
         if (m != null && +m !== prometio && prometio <= 50) rotas.push({ regla: "conteo vs botón", que: `el botón decía faltan ${prometio} y el conteo dice "de ${m}"` });
         prometio = null;
       }
@@ -759,6 +789,9 @@ const nav = await chromium.launch(fs.existsSync("/opt/pw-browsers/chromium") ? {
 const semillas = SEMILLA != null ? [+SEMILLA] : Array.from({ length: N }, () => Math.floor(Math.random() * 1e6));
 let malas = 0;
 const t0 = Date.now();
+/* lo que se salteó en todos los recorridos (v1.27, APRENDIZAJES: ninguna
+   regla se saltea en silencio) */
+const SALTEADAS = {}, CUADRARON = {};
 for (const s of semillas) {
   const { rotas, pasos } = await recorrido(s, nav);
   if (!rotas.length) continue;
@@ -768,6 +801,12 @@ for (const s of semillas) {
   if (process.env.REGISTRO) console.log(pasos.filter(p => p.startsWith("[registro]")).join(" | "));
 }
 await nav.close(); srv.close();
+{
+  const nunca = Object.keys(CUADRARON).filter(k => !CUADRARON[k]);
+  const lista = Object.entries(SALTEADAS).map(([k, v]) => `${k} ×${v}`)
+    .concat(nunca.map(k => `no cuadra: "${k}" no se aplicó en ningún recorrido`));
+  if (lista.length) console.log("mono: se salteó — " + lista.join(" · "));
+}
 console.log(`mono: ${semillas.length} recorridos en ${Math.round((Date.now() - t0) / 1000)} s, ` +
             (malas ? `${malas} con reglas rotas` : "ninguna regla rota"));
 process.exit(malas ? 1 : 0);

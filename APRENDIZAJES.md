@@ -191,18 +191,22 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       es el mismo y está en el mismo lugar. Atrapa toda lista o fila que se
       mueva bajo el mouse por lo que uno acaba de hacer.
 
-**De la tanda del inicio y el celu, v1.27** (causa C):
-- [ ] **Ninguna regla de los arneses se saltea en silencio.** La 6bis del
-      mono esperaba un elemento con `.catch(() => null)` y, cuando dejó de
-      verse, no corría y todo daba verde. Recorrer los `catch` de
-      `mono.mjs` y `mirar.mjs` que saltean una medida o una regla, y que
-      cada uno imprima qué no encontró. Atrapa toda regla que el cambio de
-      una pantalla deje sin punto de entrada.
-
 Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`,
 paso 0).
 
 ## Registro
+
+**Noche del 4-dic, la pendiente de la v1.27 (causa C).** Ninguna regla
+de los arneses se saltea en silencio: en el mono, una regla que tira
+(casi siempre porque su elemento ya no existe), la base que no se pudo
+leer, el navegador sin `layout-shift`, un "conteo vs botón" que no vio
+el "Analizando" y toda fila de "no cuadra" que no se aplicó en ningún
+recorrido salen en un renglón final, `mono: se salteó — …`. Probada en
+los dos lados: limpio no dice nada; con un id roto en una regla y en una
+fila, nombra las dos. `mirar.mjs` no tiene ningún `catch` que saltee una
+medida (el único es el de `localStorage` en incógnito); lo que sí puede
+pasar ahí es una medida que devuelve `[]` porque no encontró su elemento,
+y eso no lo atrapa esta: queda dicho para el domingo.
 
 **v1.27, la tanda del inicio y el celu (4-dic; quien programa).** Lo que
 ya estaba o se coló, con su porqué y lo que lo evita:

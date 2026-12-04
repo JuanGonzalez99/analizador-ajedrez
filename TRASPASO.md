@@ -531,6 +531,14 @@ rompió, y se suma a `REGLAS` en `mono.mjs` con su porqué. Si una regla salta
 sin error de verdad, se ajusta la regla, no se la apaga: el pie que bajaba 19
 px durante "Cargando…" (0,007) es por qué el corte de saltos está en 0,05.
 
+**Lo que no pudo mirar, lo dice** (4-dic, prevención de la v1.27): una
+regla que tira, la base que no se lee, el navegador sin `layout-shift`, un
+"conteo vs botón" sin "Analizando" a la vista y toda fila de `CUADRAN` que
+no se aplicó en ningún recorrido salen en un renglón final, `mono: se
+salteó — …`. Algunos son normales en una tanda corta (con `--n 2` puede no
+haber ningún conteo); lo que no puede pasar es que una regla tire siempre
+sin que nadie lo sepa.
+
 ---
 
 ## 3. Mapa del archivo
