@@ -152,7 +152,7 @@ alarga se ve, igual que una etapa.
       "Parar en una partida dice «No se pudo: cancelado»", "«Analizando 16 de
       37» cuenta posiciones, no jugadas", "A verificar: «Tres mejores» deja
       renglones «Pensando…» durante el análisis".
-- [ ] **El inicio y el celu**: "[celu] La fila tocada pinta su fondo fuera
+- [x] ~~**El inicio y el celu**~~ (hecha en la v1.27, 4-dic; afuera "el tema como muestras" y "dónde viven lo global y la cuenta", que van con el menú de Ajustes de la compu ⏸; de yapa, los avisos de Posiciones que no se veían y el toque de Girar que no llegaba al borde): "[celu] La fila tocada pinta su fondo fuera
       del redondeado", "El inicio con usuario guardado mientras la app
       arranca", "[celu] El estado del inicio aparece arriba de la lista y la
       empuja", "[celu] Ajustes de la Partida tapa el tablero", "[PC]
@@ -183,8 +183,8 @@ alarga se ve, igual que una etapa.
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no): los [PC] de arriba en este orden, que es cuánto se
-sienten: «Precisión» pegada a «Apertura», la fila de "Partida por partida", dónde viven lo global y la cuenta, el tema como muestras (lo de
-la Partida y la versión que cambiaba de lugar, hecho en la v1.22; la Partida a 1920, en la v1.24). Los [PC] de Posiciones y Armar no van acá: son de
+sienten: la fila de "Partida por partida" (lo de
+la Partida y la versión que cambiaba de lugar, hecho en la v1.22; la Partida a 1920, en la v1.24; «Precisión» pegada a «Apertura», en la v1.27; dónde viven lo global y la cuenta y el tema como muestras esperan con el menú de Ajustes ⏸). Los [PC] de Posiciones y Armar no van acá: son de
 la etapa 4.
 
 ---
@@ -387,7 +387,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       cuando se lo para, sin `ERR`. Que `mono` lo ataje: con Parar, la regla
       "cartel de error falso" mire también `hubo-error` (hoy lo mira, pero
       el recorrido casi no para partidas sueltas).
-- [ ] **[celu] La fila tocada pinta su fondo fuera del redondeado** (revisor
+- [x] ~~**[celu] La fila tocada pinta su fondo fuera del redondeado**~~ (hecho en la v1.27: `overflow: clip`; `mirar` aprieta el primero y el último de toda caja redondeada) (revisor
       de UX, v1.9.2, visto en la captura y no medido): la última fila de la
       lista, tocada, lleva el fondo claro hasta el borde de abajo de la
       tarjeta y asoma cuadrado en las esquinas. `overflow: hidden` en la
@@ -784,6 +784,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Retoques y lavados de cara
 
+- [ ] **[celu] El primer cuadro con usuario guardado no dice que algo viene**
+      (revisor de UX, v1.27): desde la v1.27 se ve "juancito · cambiar" y
+      debajo nada, hasta ~10 s con mala señal. Es honesto, pero no dice
+      "estoy trayendo tus partidas". ¿Qué se ve en ese rato que no salte
+      cuando llega el mes? Por ejemplo, el mismo renglón que después pone el
+      módulo. No puede decir "Cargando…", que es del mono.
+
 - [ ] **[PC] El botón "Nivel 4 · blancas" esconde el sonido** (revisor de
       UX, v1.25; viene de la v1.23): el menú que abre trae también "Sonido
       al mover", y el rótulo no lo dice. Con el sonido prendido de fábrica,
@@ -808,7 +815,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       "1 partida · 18 jugadas · prof 16 · crítico" arriba de lo que más se
       mira. ¿Hace falta a la vista, o va adentro de "Cómo se leen…"?
 
-- [ ] **El inicio con usuario guardado mientras la app arranca** (revisor
+- [x] ~~**El inicio con usuario guardado mientras la app arranca**~~ (hecho en la v1.27: un script clásico pliega la cabecera en el primer cuadro) (revisor
       de UX, v1.0.10; celu). Con mala señal se ven ~10 s el campo vacío y
       Buscar, y al arrancar salta a "juancito · cambiar" y busca sola: un
       salto que nadie tocó, y mientras tanto la app parece no acordarse de
@@ -867,7 +874,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       números. ¿Dos columnas de categorías, filas de 20, columnas de ancho
       fijo al lado del rótulo? Con los ceros a la vista.
 
-- [ ] **[PC] "Precisión" a 24 de "Apertura" en el encabezado de la tabla
+- [x] ~~**[PC] "Precisión" a 24 de "Apertura" en el encabezado de la tabla~~ (hecho en la v1.27, los dos: el aire de la apertura no ganaba nunca; los segundos, a 24) **
       del inicio** (`disposicion` de `mirar`, 2-dic, a 1000, 1366 y 1920):
       las filas tienen aire, el encabezado no (el rótulo es más largo que
       los números). Y **los segundos de la planilla de la compu a 28 de la
@@ -1098,14 +1105,14 @@ Pendientes que estaban anotados solo en el traspaso.
       pedazo más grande (~20.000 tokens) y casi la mitad de abajo son gestos y
       teclado (desde el arrastre hasta las teclas): un `gestos.js` aparte, sumado a `ORDEN`. Interno, armado
       idéntico al byte.
-- [ ] **El toque de 48 en lo que ya estaba** (la medida nueva de `mirar`,
+- [x] ~~**El toque de 48 en lo que ya estaba**~~ (hecho en la v1.27: ‹ ›, el "?" y Listo crecen con su margen invisible; los selects de 44 y Girar quedan como excepción escrita en `toques`) (la medida nueva de `mirar`,
       26-nov; ya estaba). El renglón "toque" marca, a 412: en la Partida
       "‹ ›" de 34×44 y Girar de 33×48; en el Mes los dos selects y el "?"
       de 44–45 de alto; en el inicio el select de meses de 45. §1.7 pide
       48 contando el `::before`/`::after` invisible. Que el revisor diga
       cuáles agrandar (los de la fila de la jugada tienen su excepción de
       40) y que el renglón quede en `[]` o con la excepción escrita.
-- [ ] **Dónde vive la versión** (revisor de UX, v1.2; ya estaba). El
+- [x] ~~**Dónde vive la versión**~~ (hecho en la v1.27: en el celu, al pie de Ajustes; el pie suelto, solo en el riel de la compu) (revisor de UX, v1.2; ya estaba). El
       "v1.2" al pie queda suelto debajo del contenido en todas las pantallas
       del celu (en la compu va al pie del riel desde la v1.22). ¿Al pie de
       la hoja de Ajustes (y de la de Posiciones) en vez de flotar sobre el
@@ -1129,7 +1136,7 @@ Pendientes que estaban anotados solo en el traspaso.
       `r3r1k1/p4ppp/8/8/8/4B3/4Q1PP/6K1 w` es una descubierta de libro sobre
       la dama y la tarjeta dice "queda a tiro", que es cierto pero no dice cómo.
 
-- [ ] **El anillo de foco en "Listo" después de un Esc** (en la v1.20 sigue,
+- [x] ~~**El anillo de foco en "Listo" después de un Esc**~~ (hecho en la v1.27: todo toque de mouse o dedo suelta el foco de teclado antes de ponerlo) (en la v1.20 sigue,
       con otros nombres: `#btnPosNueva` y `#cerrarNueva`) (lo atrapó `mirar`
       la primera noche que lo midió, 28-nov). Cerrar el menú de Nueva
       partida con Esc y volver a abrirlo con el mouse deja el anillo de
@@ -1152,7 +1159,7 @@ Pendientes que estaban anotados solo en el traspaso.
       v1.9): casillas de dos colores en vez de "Torneo" o "Nogal", que hay
       que conocer. No frena: con el menú al costado el tablero ya hace de
       muestra. Va con los grupos de Ajustes (⏸, el dial).
-- [ ] **[celu] Ajustes de la Partida tapa el tablero** (lo atrapó `mirar`
+- [x] ~~**[celu] Ajustes de la Partida tapa el tablero**~~ (hecho en la v1.27: la hoja arranca 8 debajo del tablero, se baja adentro y sin velo) (lo atrapó `mirar`
       la primera noche que midió toda hoja y no solo las de Posiciones,
       29-nov): a 412×745 la hoja que abre la tuerca empieza 333 px arriba
       del borde de abajo del tablero, así que el tema y las piezas se
@@ -1166,7 +1173,7 @@ Pendientes que estaban anotados solo en el traspaso.
       las jugadas estén en notación algebraica", que es falso. Con un FEN
       que no es la inicial, si falla un O-O o el campo de enroque es X-FEN
       ("GEge"), decir "parece de Chess960". Raro: lichess manda la cabecera.
-- [ ] **[celu] El estado del inicio aparece arriba de la lista y la empuja**
+- [x] ~~**[celu] El estado del inicio aparece arriba de la lista y la empuja**~~ (hecho en la v1.27: el aviso de un toque es un cartel al pie de la ventana, con Parar adentro cuando lo nombra)
       (revisor de UX, v1.9.2): un aviso que nace de tocar una fila ("Las
       partidas de Chess960…", "Esperá que termine…") sale arriba, en dos
       renglones en negrita, y baja Estadísticas y la fila que uno acaba de
@@ -1200,7 +1207,7 @@ Pendientes que estaban anotados solo en el traspaso.
       "sin resultado conocido" aunque el resultado está a la vista (el texto
       contradice la fila). ¿Cómo se muestra una partida ajena en una tabla
       pensada desde tu lado? Puede venir de antes y del celu: mirarlo ahí.
-- [ ] **[PC] Dónde viven en la compu lo global y la cuenta** (revisor de UX,
+- [ ] **[PC] Dónde viven en la compu lo global y la cuenta** (no entró en la tanda del inicio, v1.27: mover la tuerca al riel es decidir dónde vive Ajustes en la compu, y eso espera con el menú ⏸) (revisor de UX,
       v1.15): en el inicio, "usuario · cambiar" y la tuerca se llevan un
       renglón de 52 para algo que se toca una vez. Si la tuerca es de toda
       la app, quizás va en el riel, y la franja de cada pantalla queda solo

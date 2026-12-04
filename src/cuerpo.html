@@ -31,6 +31,23 @@
   <button id="btnAjustesInicio" class="tuerca" aria-label="Ajustes" aria-expanded="false"
           aria-controls="hojaAjustes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="mTuercaI"><rect width="24" height="24" fill="#000"/><circle cx="12" cy="12" r="6.4" fill="#fff"/><g fill="#fff"><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(60 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(120 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(180 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(240 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(300 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#000"/></mask><rect width="24" height="24" fill="currentColor" mask="url(#mTuercaI)"/></svg></button>
 </div>
+<!-- EL USUARIO GUARDADO SE VE EN EL PRIMER CUADRO (v1.27, revisor de UX
+     sobre la v1.0.10): con mala señal el módulo tarda ~10 s, y hasta la
+     v1.26 en ese rato se veían el campo vacío y Buscar, y después saltaba
+     solo a "juancito · cambiar": un salto que nadie tocó, y la app parecía
+     no acordarse de él. Este script clásico pliega la cabecera apenas
+     existe; el módulo, al arrancar, solo larga la búsqueda (`revision.js`). -->
+<script>
+try {
+  var uG = localStorage.getItem("usuario");
+  if (uG) {
+    document.body.classList.add("entradaCerrada");
+    document.getElementById("usuario").value = uG;
+    document.getElementById("yaUsuarioNombre").textContent = uG;
+    document.getElementById("yaUsuario").classList.remove("oculto");
+  }
+} catch (e) { /* incógnito */ }
+</script>
 <div id="zonaPegar" class="oculto soloInicio deEntrada">
   <textarea id="pgn" placeholder="Pegá acá el PGN"></textarea>
   <div class="fila" style="margin-top:8px"><button id="usarPgn">Usar este PGN</button></div>
@@ -435,9 +452,9 @@
 <!-- LA HOJA DE POSICIONES (v1.2): la misma forma que la de Ajustes, con lo
      que se elige una vez. -->
 <div id="hojaPos" class="hoja oculto" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloPos">
-  <div class="ajTirador"></div>
+  <div class="ajArriba"><div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloPos">Nivel, color y sonido</h2>
-    <button class="chico" id="cerrarPos">Listo</button></div>
+    <button class="chico" id="cerrarPos">Listo</button></div></div>
   <!-- sin rótulos de grupo: dos para dos filas eran más armazón que
        contenido, y a 745 de alto la hoja quedaba pegada al tablero (revisor) -->
   <label class="ajFila"><span>Nivel del motor</span>
@@ -451,10 +468,10 @@
 </div>
 <!-- NUEVA PARTIDA (v1.6): desde dónde arranca, las tres del mismo peso (es
      un menú: el principal de la pantalla sigue siendo "Otra vez") -->
-<div id="hojaNueva" class="hoja oculto" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloNueva">
-  <div class="ajTirador"></div>
+<div id="hojaNueva" class="hoja oculto" data-velo role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloNueva">
+  <div class="ajArriba"><div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloNueva">Nueva partida</h2>
-    <button class="chico" id="cerrarNueva">Listo</button></div>
+    <button class="chico" id="cerrarNueva">Listo</button></div></div>
   <!-- "Otra vez": la misma acción y el mismo nombre que en la tarjeta del
        final (vuelve al arranque de esta partida; revisor, v1.6) -->
   <button id="posReiniciar" class="posHojaBtn">Otra vez</button>
@@ -463,9 +480,9 @@
 </div>
 <div id="hojaAjustes" class="oculto" role="dialog" aria-modal="true" tabindex="-1"
      aria-labelledby="tituloAjustes">
-  <div class="ajTirador"></div>
+  <div class="ajArriba"><div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloAjustes">Ajustes</h2>
-    <button class="chico" id="cerrarAjustes">Listo</button></div>
+    <button class="chico" id="cerrarAjustes">Listo</button></div></div>
   <p class="ajGrupo">El tablero</p>
   <label class="ajFila"><span>Tema</span>
     <select id="tema" class="chico"></select></label>
@@ -544,6 +561,8 @@
      atribución razonable para el medio (CC BY-SA 3.0, §4bis). Juan lo pensaba
      como pantalla propia de "Acerca de", que queda anotada para cuando haya
      más que poner: ver HOJA-DE-RUTA.md. -->
+<!-- EL AVISO DE UN TOQUE (v1.27): flota al pie de la ventana, ver `avisar` -->
+<p id="aviso" class="oculto" role="status" aria-live="polite"></p>
 <p class="pie" id="verPie"></p>
 
 <script type="module">

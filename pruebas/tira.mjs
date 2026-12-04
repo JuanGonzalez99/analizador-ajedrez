@@ -165,6 +165,54 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null, anch
    se abrió la app (ver `abrirApp`). Tiene que ser []. */
 export const anillosConMouse = pg => pg.evaluate(() => window.__anillos || []);
 
+/* LO TOCADO QUE ASOMA POR UNA ESQUINA REDONDEADA (v1.27, revisor de UX
+   sobre la v1.9.2; causa A: la lista se juzgaba en reposo, nunca con una
+   fila apretada). No nombra ningún id: toda caja a la vista con radio y
+   `overflow: visible` cuyo primer o último hijo se toca (cursor de mano) se
+   prueba apretando ese hijo —el botón abajo sin soltar, y se suelta afuera
+   para que no sea un clic—. Si el hijo apretado pinta fondo y su radio en
+   esa esquina es menor que el de la caja, el fondo asoma cuadrado: OJO.
+   Atrapa cualquier lista, menú o tarjeta de filas, en cualquier pantalla. */
+export async function asomaEnEsquinas(pg) {
+  const casos = await pg.evaluate(() => {
+    const out = [];
+    const nom = e => e.id ? "#" + e.id : "." + (e.classList[0] || e.tagName.toLowerCase());
+    for (const c of document.querySelectorAll("body *")) {
+      const cs = getComputedStyle(c);
+      if (!c.getClientRects().length || cs.overflow !== "visible" || parseFloat(cs.borderTopLeftRadius) < 2) continue;
+      const hs = [...c.children].filter(h => h.getClientRects().length);
+      if (!hs.length) continue;
+      for (const [h, cual] of hs.length > 1 ? [[hs[0], "primero"], [hs.at(-1), "último"]] : [[hs[0], "único"]]) {
+        if (getComputedStyle(h).cursor !== "pointer") continue;
+        const r = h.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) continue;
+        h.dataset.asoma = out.length;
+        out.push({ caja: nom(c), cual, x: r.left + r.width / 2, y: r.top + r.height / 2,
+                   radio: parseFloat(cs.borderTopLeftRadius) });
+      }
+    }
+    return out;
+  });
+  const malos = [];
+  for (const [i, k] of casos.entries()) {
+    await pg.mouse.move(k.x, k.y);
+    await pg.mouse.down();
+    const v = await pg.evaluate(i => {
+      const h = document.querySelector(`[data-asoma="${i}"]`), cs = getComputedStyle(h);
+      const pinta = !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+      return { pinta, radio: Math.min(parseFloat(cs.borderTopLeftRadius), parseFloat(cs.borderBottomLeftRadius)) };
+    }, i);
+    /* soltar afuera no es clic, pero arrastra: deja texto seleccionado, y
+       las capturas que siguen saldrían pintadas de azul */
+    await pg.mouse.move(1, 1);
+    await pg.mouse.up();
+    await pg.evaluate(() => getSelection().removeAllRanges());
+    if (v.pinta && v.radio < k.radio - 1) malos.push(`${k.caja}: el ${k.cual}, apretado, pinta hasta las esquinas`);
+  }
+  await pg.evaluate(() => document.querySelectorAll("[data-asoma]").forEach(h => delete h.dataset.asoma));
+  return [...new Set(malos)];
+}
+
 /* LOS BOTONES APAGADOS AL ALCANCE DEL TECLADO (revisor de UX, v1.17; causa
    A): un apagado hecho solo con CSS —opacidad y `pointer-events: none`—
    deja afuera el mouse pero no el Tab y el Enter. Devuelve los botones a la
@@ -272,6 +320,12 @@ export const sinEstados = (pg, espera = 60) => (async () => {
       await pg.mouse.move(2, 2); await pg.waitForTimeout(espera);
     }
     if (!c.tecla) { sinTeclado.push(c.nombre); continue; }
+    /* COMO LLEGA EL TECLADO (v1.27): `focusVisible: true` Chrome no lo
+       lee, y el foco por código dibuja o no según con qué se tocó lo
+       último. Con el mouse como última entrada salían "sin foco" pantallas
+       enteras que con Tab lo marcan. Una tecla suelta (Shift no hace nada
+       en la app) deja al teclado como última entrada. */
+    await pg.keyboard.press("Shift");
     const llego = await pg.evaluate(k => { const e = document.querySelector(`[data-estado="${k}"]`);
       e.focus({ focusVisible: true }); return document.activeElement === e; }, c.k);
     if (llego) {

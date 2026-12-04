@@ -513,7 +513,12 @@
     :is(#partidas, #mesLista) > div > .prec { order: 4; }
     /* la cifra de Precisión va a la derecha y la apertura arranca a la izquierda:
        sin aire extra se leían juntas ("85 Apertura italiana", revisor) */
-    :is(#partidas, #mesLista) > div > .ap { order: 5; padding-left: var(--e-6); }
+    :is(#partidas, #mesLista) > div > .ap { order: 5; }
+    /* el aire, con el mismo selector largo que pone `padding: 0` a toda
+       celda (v1.27, `disposicion` de `mirar`): con el corto no ganaba nunca,
+       y el encabezado, donde "Precisión" llena su columna, quedaba a 24 de
+       "Apertura" */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > .ap { padding-left: var(--e-6); }
     :is(#partidas, #mesLista) > div > .cad { order: 6; }
     :is(#partidas, #mesLista) > div > .fecha { order: 7; text-align: right; }
     #mesLista :is(.cad, .ap) { display: none; }
@@ -607,7 +612,13 @@
     :is(#btnAjustes, #btnAjustesInicio)[aria-expanded="true"] { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
   }
   .resAncho { display: none; }
-  .pie { font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-6) 0 0; }
+  /* LA VERSIÓN SUELTA, SOLO EN EL RIEL (v1.27, revisor de UX sobre la v1.2):
+     en el celu el "v1.26" quedaba flotando debajo del contenido de todas las
+     pantallas, sin ser de ninguna. Ahí vive al pie de la hoja de Ajustes
+     ("Versión v1.27 · 4-12", a un toque de la tuerca, también desde la
+     Partida) y de la de Posiciones; el pie se ve solo en el riel de la
+     compu (abajo, v1.22). */
+  .pie { display: none; font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-6) 0 0; }
   /* LA BARRA DE TÍTULO DE LA PARTIDA (v0.123; lavado de cara del revisor,
      v0.111). Hasta acá: "‹ Partidas" arriba, y abajo, chico, "vs MewoneX
      (601)" con "1-0" en la otra punta y un hueco en el medio; la apertura no
@@ -782,6 +793,9 @@
                            padding: var(--e-3) var(--e-4) 10px;
                            max-height: calc(100vh - var(--topAj, 64px) - 16px); transition: none; animation: none; }
     #hojaAjustes.colgado .ajTirador, #hojaAjustes.colgado #cerrarAjustes { display: none; }
+    /* colgados no hay tirador ni Listo: la cabecera no se fija (v1.27) */
+    :is(#hojaAjustes.colgado, #hojaPos, #hojaNueva) .ajArriba { position: static; margin: 0; padding: 0; background: none; }
+    :is(#hojaAjustes.colgado, #hojaPos, #hojaNueva) .ajArriba::after { display: none; }
     #hojaAjustes.colgado:focus { outline: none; }
     #hojaAjustes.colgado .ajCab h2 { font-size: var(--t-secundario); }
     /* el área grande de los enlaces del crédito es de dedo, y en el menú se
@@ -911,6 +925,9 @@
      izquierda queda siempre a 24 o más del riel. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conBarra { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    /* el aviso de un toque (v1.27): con la barra hecha riel, abajo y a la
+       derecha del riel */
+    body:is(.conBarra, .conRiel) #aviso { bottom: var(--e-6); left: calc(80px + var(--e-6)); }
   }
   /* [PC] NAVEGAR COMO EN UNA APP DE ESCRITORIO (v1.10; la C del revisor de UX
      entre tres: A, el camino en un renglón arriba del título, sumaba alto en
@@ -998,9 +1015,14 @@
     /* pedidas, el botón dice "Ocultar" con el fondo del acento: prendido */
     #btnAlts[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 22%, var(--superficie)); }
 
-    .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 56px 112px 56px; gap: 0; }
-    .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 16px; }
+    /* los segundos de las blancas a 24 de la jugada de las negras y no a 16
+       (v1.27, `disposicion` de `mirar`): "47s Bc5" se leía como una frase.
+       El ancho total no cambia: los 8 salen de la columna de los segundos,
+       que con 48 entra "1:05" igual */
+    .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 48px 120px 56px; gap: 0; }
+    .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 24px; }
     .lateral.sinReloj .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 112px; }
+    .lateral.sinReloj .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 16px; }
     .lateral.sinReloj .jugadas.planilla .se { display: none; }
   }
   /* [PC] LA BARRA DE CONTROLES BAJO EL TABLERO Y LOS ATAJOS DEL MENÚ (v1.11,
@@ -1050,7 +1072,7 @@
      Posiciones y Armar, donde cambiaba de lugar) y a un vistazo. */
   @media (pointer: fine) and (min-width: 1000px) {
     body:is(.conRiel, .conBarra) .pie { position: fixed; z-index: 31; left: 0; bottom: var(--e-4); width: 80px;
-                        max-width: none; margin: 0; text-align: center; }
+                        max-width: none; margin: 0; text-align: center; display: block; }
     body.conRiel:is(.enPartida, .enArmar) { padding-bottom: 0; }
   }
   @media (min-width: 1000px) {

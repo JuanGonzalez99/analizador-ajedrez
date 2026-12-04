@@ -395,6 +395,24 @@ const verAjustes = (abrir, desde) => {
      inicio prometerían teclas que ahí no hacen nada (revisor) */
   h.classList.toggle("conAtajos", TUERCA === "btnAjustes");
   if (!colgado) { h.style.width = h.style.left = h.style.top = ""; h.style.removeProperty("--topAj"); }
+  /* EN LA PARTIDA DEL CELU, LA HOJA ARRANCA DEBAJO DEL TABLERO (v1.27; lo
+     atrapó `mirar` el 29-nov): entera tapaba 333 px del tablero, y el tema
+     se elegía sin verlo. Con el tablero a la vista la hoja se acorta a lo
+     que queda debajo (8 de aire, la regla de Posiciones) y lo demás se baja
+     adentro; "El tablero" es el primer grupo, así que el tema queda arriba.
+     Con menos de 180 libres no se achica más: con eso entran la cabecera,
+     el tema y el renglón de abajo asomando, que avisa que hay más. */
+  h.style.maxHeight = "";
+  let claro = false;
+  if (abrir && !colgado && TUERCA === "btnAjustes") {
+    const t = $("tablero").getBoundingClientRect();
+    if (t.height && t.bottom > 0 && t.bottom < innerHeight) {
+      const libre = Math.round(innerHeight - t.bottom - 8);
+      h.style.maxHeight = Math.max(180, libre) + "px";
+      claro = libre >= 180;
+    }
+  }
+  $("fondoAjustes").classList.toggle("claro", claro);
   if (colgado) pastillasAjustes();
   $("fondoAjustes").classList.toggle("oculto", !abrir);
   h.classList.toggle("oculto", !abrir);
@@ -412,7 +430,18 @@ const verAjustes = (abrir, desde) => {
 };
 /* con qué se tocó lo último: el mouse o el teclado */
 let ENTRADA = "";
-document.addEventListener("pointerdown", () => { ENTRADA = "mouse"; }, true);
+/* UN TOQUE DE MOUSE O DE DEDO APAGA EL FOCO DE TECLADO (v1.27; lo atrapó
+   `mirar` el 28-nov): después de un Esc el botón que abrió la hoja queda con
+   el foco visible, y Chrome se lo hereda a todo lo que reciba `.focus()`
+   por código, aunque el toque siguiente sea de mouse: el anillo aparecía en
+   "Listo" de cada hoja que mueve el foco al abrir. Se suelta el foco antes
+   de que el toque lo ponga de nuevo, que llega sin anillo. Los campos de
+   texto no: perderían el cursor, y en ellos el anillo es el borde. */
+document.addEventListener("pointerdown", () => {
+  ENTRADA = "mouse";
+  const a = document.activeElement;
+  if (a && a !== document.body && !a.matches("input, textarea, select, [contenteditable]") && a.matches(":focus-visible")) a.blur();
+}, true);
 document.addEventListener("keydown", () => { ENTRADA = "tecla"; }, true);
 /* [PC] el menú no sigue a la tuerca si cambia la ventana: se cierra, como
    el de Posiciones (v1.6.1) */

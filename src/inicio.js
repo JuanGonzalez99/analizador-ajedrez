@@ -502,14 +502,13 @@ async function abrirPartida(g) {
   if (!g) return;
   if (HAY.partida && R && R.meta && idPartida(R.meta) === idPartida(g)) { irAPantalla("partida"); return; }
   if (TRABAJANDO) {
-    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine la otra, o tocá Parar");
+    avisarOcupado();
     return;
   }
   /* una variante (960, 3-Check…) se dice y no se analiza: `rules` del JSON
      la nombra aunque el PGN no traiga `Variant` */
   const rara = varianteRara(g.pgn, g.rules);
-  if (rara) { estado(avisoVariante(rara).message); return; }
+  if (rara) { avisar(avisoVariante(rara).message); return; }
   ELEGIDA = g.pgn; ELEGIDA_ID = idPartida(g); ELEGIDA_META = g; ELEGIDA_YO = null;
   await analizarElegida();
 }
@@ -521,8 +520,7 @@ $("usarPgn").onclick = seguro("pgn", () => {
      arrancaba un segundo análisis encima del que corría, los dos con los
      mismos motores */
   if (TRABAJANDO) {
-    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine la otra, o tocá Parar");
+    avisarOcupado();
     return;
   }
   /* un PGN pegado no trae el JSON del mes, así que no hay motivo que mostrar */
@@ -564,7 +562,7 @@ function ocupado(si) {
   /* un aviso que contestaba un toque ("esperá que termine…, o tocá
      Parar") deja de valer cuando cambia lo que nombra (revisor de UX,
      v1.26: quedaba 2,4 s nombrando un Parar que ya no estaba) */
-  if (Date.now() < AVISO_HASTA) { AVISO_HASTA = 0; pintarEstado(ULTIMO_ESTADO); }
+  borrarAviso();
   mostrarVista();
   /* "Tres mejores" prendido espera a que el motor se suelte (v1.26,
      revisor de ajedrez): `pintarRevision` corre antes de esto, con el
@@ -663,7 +661,7 @@ document.addEventListener("visibilitychange", () => {
 });
 /* y cada motor suelta lo que pensaba (v1.26): si no, la terminaba igual y
    atrasaba lo que se pidiera enseguida */
-$("detener").onclick = () => { CANCELAR = true; pool.cortar(); AVISO_HASTA = 0; estado("Deteniendo\u2026"); };
+$("detener").onclick = () => { CANCELAR = true; pool.cortar(); borrarAviso(); estado("Deteniendo\u2026"); };
 
 async function analizarElegida() {
   if (!ELEGIDA) return;

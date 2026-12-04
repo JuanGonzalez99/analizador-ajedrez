@@ -312,6 +312,12 @@ function verHojaPos(abrir, cual = "hojaPos") {
   $(cual).classList.toggle("oculto", !abrir);
   $(btn).setAttribute("aria-expanded", abrir ? "true" : "false");
   HOJA_POS = abrir ? cual : null;
+  /* SIN VELO SI ARRANCA DEBAJO DEL TABLERO (v1.27, revisor de UX; DISENO,
+     "una hoja que cambia el tablero no lo tapa"): "Jugás con" lo cambia, y
+     el velo lo apagaba. Nueva partida lo conserva (`data-velo`): reemplaza
+     la partida. */
+  $("fondoAjustes").classList.toggle("claro", abrir && !$(cual).hasAttribute("data-velo") &&
+    $(cual).getBoundingClientRect().top >= $("posTablero").getBoundingClientRect().bottom);
   /* [PC] EN LA COMPU, UN MENÚ COLGADO DEL BOTÓN (v1.6.1, revisor de UX): la
      hoja que sube tapaba el tablero; acá cae debajo del redondo, alineada
      al borde derecho de la columna */

@@ -180,6 +180,10 @@
      página oscura el de antes apenas la apagaba y la hoja —que ahora es
      `--superficie`, un escalón arriba del fondo— no se despegaba de lo de atrás. */
   #fondoAjustes { position: fixed; inset: 0; background: var(--velo); z-index: 40; }
+  /* con la hoja debajo del tablero (v1.27, `verAjustes`), sin velo: la hoja
+     se acortó para que el tema se vea en el tablero, y el velo lo apagaba.
+     El fondo sigue ahí, transparente: un toque afuera cierra igual. */
+  #fondoAjustes.claro { background: none; }
   /* LA BARRA DE LOS MÓDULOS (v1.3, la C del revisor con sus ajustes). 64 de
      alto, debajo del velo (30 < 40). Lo activo se distingue por tres lados
      —la pastilla, el texto en --texto y el color—, no solo por el tono: acento
@@ -224,11 +228,27 @@
   .ajTirador { width: 36px; height: 4px; border-radius: 2px;
                background: var(--borde-campo); margin: 0 auto var(--e-2); }
   .ajCab { display: flex; align-items: center; justify-content: space-between; }
+  /* LA CABECERA DE LA HOJA QUEDA FIJA (v1.27, revisor de UX): con la hoja
+     de Ajustes acortada debajo del tablero, una pasada de dedo se llevaba el
+     tirador, el título y Listo, y lo que quedaba se leía como parte de la
+     página. Se baja solo lo de abajo. Los márgenes negativos cubren el
+     relleno de arriba de la hoja, así que en reposo no se mueve nada. */
+  .ajArriba { position: sticky; top: calc(-1 * var(--e-2)); z-index: 1; background: var(--superficie);
+              margin: calc(-1 * var(--e-2)) calc(-1 * var(--e-4)) 0; padding: var(--e-2) var(--e-4) 0; }
+  /* 8 de aire bajo Listo para lo que pasa por debajo al bajar: una franja
+     dibujada y no relleno, que no ocupa lugar (con relleno, el margen de la
+     cabecera de Nueva partida dejaba de colapsar y la hoja crecía 8). En
+     reposo cae sobre el aire que ya había: no cambia ni un píxel. */
+  .ajArriba::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
+                     height: var(--e-2); background: var(--superficie); }
   .ajCab h2 { margin: 0; }
   /* "Listo" es botón chico, 36 (§1.7); los selects son CAMPOS y van a 44, que
      son lo que más se toca acá y la hoja tiene lugar de sobra (lo pidió el
      revisor). Con 6 de relleno entre fila y fila quedan 12 de select a select. */
-  .ajCab .chico { min-height: 36px; }
+  .ajCab .chico { min-height: 36px; position: relative; }
+  /* el toque de 48 sin cambiar lo que se ve (v1.27, §1.7; lo marcaba el
+     renglón "toque" de `mirar` en todas las hojas) */
+  .ajCab .chico::before { content: ""; position: absolute; inset: -6px 0; }
   /* LA LÍNEA VA POR GRUPO Y NO POR PERILLA (v0.91.1). Con una raya entre cada
      dos perillas, las de un mismo grupo se leían tan separadas entre sí como de
      las del grupo de al lado, y los tres bloques dejaban de existir. Ahora la
@@ -517,7 +537,10 @@
      del texto se corría 109 px cuando el aviso lo reemplazaba ("…, o tocá
      Parar"), justo cuando la persona iba a tocarlo. Lo fijo queda fijo. */
   body:not(.enVista) #zonaEstado .fila { margin-left: auto; }
-  #partidas.lista { margin-top: var(--e-3); max-height: none; overflow: visible; }
+  /* `clip` y no `visible` (v1.27, revisor de UX sobre la v1.9.2): la fila
+     tocada pinta su fondo, y la última lo asomaba cuadrado por las esquinas
+     redondeadas de la caja. `clip` recorta sin hacer una caja con scroll. */
+  #partidas.lista { margin-top: var(--e-3); max-height: none; overflow: clip; }
   /* LA FILA, UN RENGLÓN (v0.120): rival · cómo terminó · tu precisión · fecha.
      El ritmo y el "Santico26 vs" se fueron: el usuario es siempre el mismo. */
   :is(#partidas, #mesLista) > div[data-i] { display: flex; align-items: baseline; gap: var(--e-2); white-space: nowrap; }
@@ -531,7 +554,7 @@
   /* la lista del Mes, la misma fila del inicio y sin su caja con scroll: al
      fondo de la página un scroll adentro de otro solo estorba (v0.128). Los 8
      de arriba: sin leyenda corta, la caja quedaba a 2 del título */
-  #mesLista.lista { max-height: none; overflow: visible; margin: var(--e-2) 0 var(--e-4); }
+  #mesLista.lista { max-height: none; overflow: clip; margin: var(--e-2) 0 var(--e-4); }
   .filaSeguir { margin-top: var(--e-4); }
   .filaSeguir:has(#seguirMes.oculto) { display: none; }
   /* la última vista se marca con la raya sola, sin negrita (una marca y no
@@ -553,6 +576,26 @@
      se apagan las transiciones un instante para que lo nuevo llegue quieto.
      La transición buena de verdad va en la etapa 3 ("que se sienta bien"). */
   body.quieto *, body.quieto *::before, body.quieto *::after { transition: none !important; }
+  /* EL AVISO DE UN TOQUE (v1.27, `avisar` en motor.js): un cartel al pie de
+     la ventana que no empuja nada. `--elevada` y no `--superficie`: flota
+     también sobre las tarjetas de la lista, que son superficie. Arriba de la
+     barra de los módulos cuando está (64 más 12). */
+  #aviso { position: fixed; left: var(--e-4); right: var(--e-4); bottom: var(--e-4); z-index: 45;
+           max-width: 480px; margin: 0 auto; box-sizing: border-box;
+           background: var(--elevada); color: var(--texto); border: 1px solid var(--linea);
+           border-radius: var(--r-tarjeta); box-shadow: var(--sombra-flota);
+           padding: var(--e-3) var(--e-4); font-size: var(--t-secundario); line-height: 20px; }
+  /* baja 1:1 con la barra cuando el scroll la esconde (`--barraOff`, que
+     pone `barraA`): pegado a un gesto, sin transición */
+  body.conBarra #aviso { bottom: calc(64px + var(--e-3) - var(--barraOff, 0px)); }
+  #aviso:not(.oculto) { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+  /* la acción del aviso ("Parar"): texto en el acento, sin relleno, con el
+     toque de 48 invisible */
+  .avisoAccion { flex: none; position: relative; background: none; border: 0; padding: 0; min-height: 0;
+                 color: var(--acento); font-size: var(--t-secundario); font-weight: 600; line-height: 20px; }
+  .avisoAccion::before { content: ""; position: absolute; inset: -14px -12px; }
+  .avisoAccion:active { background: none; }
+  @media (hover: hover) { .avisoAccion:not(:disabled):hover { background: none; text-decoration: underline; } }
   .ajVersion { margin: var(--e-4) 0 0; font-size: var(--t-leyenda); color: var(--tenue); }
   .ajCredito { margin: var(--e-1) 0 0; font-size: var(--t-leyenda); color: var(--tenue); }
   /* ÁREA DE TOQUE DE LOS DOS ENLACES (v0.143.1, revisor; §1.7 de DISENO). A 12,5 px
@@ -650,7 +693,8 @@
            width: 21px; height: 21px; font-size: 12px; line-height: 1; padding: 0;
            color: var(--tenue); vertical-align: middle; flex: none;
            position: relative; }
-  .ayuda::after { content: ""; position: absolute; inset: -12px; }
+  /* 14 y no 12 (v1.27): 21 + 24 daban 45, y §1.7 pide 48 */
+  .ayuda::after { content: ""; position: absolute; inset: -14px; }
   .ayuda[aria-expanded="true"] { background: var(--linea); color: inherit; }
   .ayudaPanel { display: block; border-left: 2px solid var(--linea);
                 padding-left: 10px; margin-top: 6px; }
@@ -743,7 +787,7 @@
      lo que se ve (DISENO §1.7): a lo ancho no hay más lugar sin pisar las
      casillas. */
   #btnGirarTab::after { content: ""; position: absolute; top: -2px; bottom: -2px;
-                        left: 0; right: -3px; }
+                        left: 0; right: calc(-1 * var(--alBorde, 3px)); }
   #btnGirarTab.pestana::after { right: 0; }
   /* Cuando el canal no alcanza ni para la pestaña (menos de 24),
      `ubicarGirar()` lo dice con esta clase y Girar vuelve a la fila. Medido
@@ -918,6 +962,16 @@
                    /* lo pone `medirTira()`: el vértice del chevron va al centro
                       de la mayúscula, no al del renglón */
                    transform: translateY(var(--galon, 0px)); }
+  /* EL TOQUE DE 48 EN ‹ › (v1.27, §1.7): medían 34×44. Crecen hacia el
+     borde de la pantalla (los 14 del margen) y 2 arriba y abajo, nunca hacia
+     la tira, que tiene sus jugadas al lado. En la compu la tira vive en el
+     panel y el mouse no lo necesita. */
+  @media (max-width: 999px) {
+    .tira > button { position: relative; }
+    .tira > button::before { content: ""; position: absolute; top: -2px; bottom: -2px; left: 0; right: 0; }
+    .tira > #ant::before { left: -14px; }
+    .tira > #sig::before { right: -14px; }
+  }
   .tira .np { color: var(--tenue); font-variant-numeric: tabular-nums; font-size: var(--t-leyenda);
               white-space: nowrap; padding: 4px 0; line-height: 1.2; }
   .tira .jg { white-space: nowrap; font-size: var(--t-leyenda); border-radius: var(--r-chico); cursor: pointer;
@@ -1647,7 +1701,12 @@
     :is(#partidas, #mesLista) > div > .prec { order: 4; }
     /* la cifra de Precisión va a la derecha y la apertura arranca a la izquierda:
        sin aire extra se leían juntas ("85 Apertura italiana", revisor) */
-    :is(#partidas, #mesLista) > div > .ap { order: 5; padding-left: var(--e-6); }
+    :is(#partidas, #mesLista) > div > .ap { order: 5; }
+    /* el aire, con el mismo selector largo que pone `padding: 0` a toda
+       celda (v1.27, `disposicion` de `mirar`): con el corto no ganaba nunca,
+       y el encabezado, donde "Precisión" llena su columna, quedaba a 24 de
+       "Apertura" */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > .ap { padding-left: var(--e-6); }
     :is(#partidas, #mesLista) > div > .cad { order: 6; }
     :is(#partidas, #mesLista) > div > .fecha { order: 7; text-align: right; }
     #mesLista :is(.cad, .ap) { display: none; }
@@ -1741,7 +1800,13 @@
     :is(#btnAjustes, #btnAjustesInicio)[aria-expanded="true"] { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
   }
   .resAncho { display: none; }
-  .pie { font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-6) 0 0; }
+  /* LA VERSIÓN SUELTA, SOLO EN EL RIEL (v1.27, revisor de UX sobre la v1.2):
+     en el celu el "v1.26" quedaba flotando debajo del contenido de todas las
+     pantallas, sin ser de ninguna. Ahí vive al pie de la hoja de Ajustes
+     ("Versión v1.27 · 4-12", a un toque de la tuerca, también desde la
+     Partida) y de la de Posiciones; el pie se ve solo en el riel de la
+     compu (abajo, v1.22). */
+  .pie { display: none; font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-6) 0 0; }
   /* LA BARRA DE TÍTULO DE LA PARTIDA (v0.123; lavado de cara del revisor,
      v0.111). Hasta acá: "‹ Partidas" arriba, y abajo, chico, "vs MewoneX
      (601)" con "1-0" en la otra punta y un hueco en el medio; la apertura no
@@ -1916,6 +1981,9 @@
                            padding: var(--e-3) var(--e-4) 10px;
                            max-height: calc(100vh - var(--topAj, 64px) - 16px); transition: none; animation: none; }
     #hojaAjustes.colgado .ajTirador, #hojaAjustes.colgado #cerrarAjustes { display: none; }
+    /* colgados no hay tirador ni Listo: la cabecera no se fija (v1.27) */
+    :is(#hojaAjustes.colgado, #hojaPos, #hojaNueva) .ajArriba { position: static; margin: 0; padding: 0; background: none; }
+    :is(#hojaAjustes.colgado, #hojaPos, #hojaNueva) .ajArriba::after { display: none; }
     #hojaAjustes.colgado:focus { outline: none; }
     #hojaAjustes.colgado .ajCab h2 { font-size: var(--t-secundario); }
     /* el área grande de los enlaces del crédito es de dedo, y en el menú se
@@ -2045,6 +2113,9 @@
      izquierda queda siempre a 24 o más del riel. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conBarra { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    /* el aviso de un toque (v1.27): con la barra hecha riel, abajo y a la
+       derecha del riel */
+    body:is(.conBarra, .conRiel) #aviso { bottom: var(--e-6); left: calc(80px + var(--e-6)); }
   }
   /* [PC] NAVEGAR COMO EN UNA APP DE ESCRITORIO (v1.10; la C del revisor de UX
      entre tres: A, el camino en un renglón arriba del título, sumaba alto en
@@ -2132,9 +2203,14 @@
     /* pedidas, el botón dice "Ocultar" con el fondo del acento: prendido */
     #btnAlts[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 22%, var(--superficie)); }
 
-    .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 56px 112px 56px; gap: 0; }
-    .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 16px; }
+    /* los segundos de las blancas a 24 de la jugada de las negras y no a 16
+       (v1.27, `disposicion` de `mirar`): "47s Bc5" se leía como una frase.
+       El ancho total no cambia: los 8 salen de la columna de los segundos,
+       que con 48 entra "1:05" igual */
+    .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 48px 120px 56px; gap: 0; }
+    .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 24px; }
     .lateral.sinReloj .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 112px; }
+    .lateral.sinReloj .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 16px; }
     .lateral.sinReloj .jugadas.planilla .se { display: none; }
   }
   /* [PC] LA BARRA DE CONTROLES BAJO EL TABLERO Y LOS ATAJOS DEL MENÚ (v1.11,
@@ -2184,7 +2260,7 @@
      Posiciones y Armar, donde cambiaba de lugar) y a un vistazo. */
   @media (pointer: fine) and (min-width: 1000px) {
     body:is(.conRiel, .conBarra) .pie { position: fixed; z-index: 31; left: 0; bottom: var(--e-4); width: 80px;
-                        max-width: none; margin: 0; text-align: center; }
+                        max-width: none; margin: 0; text-align: center; display: block; }
     body.conRiel:is(.enPartida, .enArmar) { padding-bottom: 0; }
   }
   @media (min-width: 1000px) {
@@ -2303,7 +2379,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.26 · 3-12";
+  window.VERSION = "v1.27 · 4-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2475,6 +2551,32 @@
   /* con un error de verdad no hay "arrancando" que valga: el aviso dice qué
      hacer (revisor de UX; el cartel rojo es técnico y Juan lee este) */
   var NO_ARRANCO = "La app no pudo arrancar: recargá la página.";
+  /* EL AVISO DE UN TOQUE (v1.27): el cartel al pie de la ventana (`#aviso`).
+     Vive acá y no en el módulo para que los toques de antes de que arranque
+     contesten igual que los de después (revisor de UX). `accion`, un botón
+     adentro: { texto, hacer }. Se va a los 4 s (6 con botón). El renglón
+     del estado queda para lo que está pasando. */
+  var avisoT = null;
+  window.borrarAviso = function () {
+    clearTimeout(avisoT); avisoT = null;
+    var a = document.getElementById("aviso");
+    if (a) a.classList.add("oculto");
+  };
+  window.avisar = function (t, accion) {
+    var a = document.getElementById("aviso");
+    if (!a) return;
+    a.textContent = "";
+    var s = document.createElement("span"); s.textContent = t; a.appendChild(s);
+    if (accion) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "avisoAccion"; b.textContent = accion.texto;
+      b.onclick = function () { window.borrarAviso(); accion.hacer(); };
+      a.appendChild(b);
+    }
+    a.classList.remove("oculto");
+    clearTimeout(avisoT);
+    avisoT = setTimeout(window.borrarAviso, accion ? 6000 : 4000);
+  };
   document.addEventListener("click", function (ev) {
     if (window.MODULO_OK) return;
     var b = ev.target && ev.target.closest && ev.target.closest("button[id]");
@@ -2483,9 +2585,10 @@
     var busca = b.id === "buscar" && u && u.value.trim();
     var fallo = document.documentElement.classList.contains("hubo-error");
     window.TOQUE_PENDIENTE = busca && !fallo ? "buscar" : null;
-    if (est) est.textContent = fallo ? NO_ARRANCO : busca
-      ? "La app todavía está arrancando: busco apenas esté."
-      : "La app todavía está arrancando: probá de nuevo en un momento.";
+    /* lo que sigue valiendo hasta que arranca (o no arranca) va en el
+       estado; lo que contesta un toque que no hizo nada, en el cartel */
+    if (fallo || busca) { if (est) est.textContent = fallo ? NO_ARRANCO : "La app todavía está arrancando: busco apenas esté."; }
+    else window.avisar("La app todavía está arrancando: probá de nuevo en un momento.");
     LOG.add("!", "toque en #" + b.id + " antes del módulo" + (busca ? ": queda guardado" : ""));
   }, true);
   /* A LOS 6 S SIN MÓDULO NO ES UN ERROR TODAVÍA (v1.0.9; revisor de código,
@@ -2560,6 +2663,23 @@
   <button id="btnAjustesInicio" class="tuerca" aria-label="Ajustes" aria-expanded="false"
           aria-controls="hojaAjustes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="mTuercaI"><rect width="24" height="24" fill="#000"/><circle cx="12" cy="12" r="6.4" fill="#fff"/><g fill="#fff"><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(60 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(120 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(180 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(240 12 12)"/><rect x="9.1" y="2.9" width="5.8" height="5.7" rx="1.6" transform="rotate(300 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#000"/></mask><rect width="24" height="24" fill="currentColor" mask="url(#mTuercaI)"/></svg></button>
 </div>
+<!-- EL USUARIO GUARDADO SE VE EN EL PRIMER CUADRO (v1.27, revisor de UX
+     sobre la v1.0.10): con mala señal el módulo tarda ~10 s, y hasta la
+     v1.26 en ese rato se veían el campo vacío y Buscar, y después saltaba
+     solo a "juancito · cambiar": un salto que nadie tocó, y la app parecía
+     no acordarse de él. Este script clásico pliega la cabecera apenas
+     existe; el módulo, al arrancar, solo larga la búsqueda (`revision.js`). -->
+<script>
+try {
+  var uG = localStorage.getItem("usuario");
+  if (uG) {
+    document.body.classList.add("entradaCerrada");
+    document.getElementById("usuario").value = uG;
+    document.getElementById("yaUsuarioNombre").textContent = uG;
+    document.getElementById("yaUsuario").classList.remove("oculto");
+  }
+} catch (e) { /* incógnito */ }
+</script>
 <div id="zonaPegar" class="oculto soloInicio deEntrada">
   <textarea id="pgn" placeholder="Pegá acá el PGN"></textarea>
   <div class="fila" style="margin-top:8px"><button id="usarPgn">Usar este PGN</button></div>
@@ -2964,9 +3084,9 @@
 <!-- LA HOJA DE POSICIONES (v1.2): la misma forma que la de Ajustes, con lo
      que se elige una vez. -->
 <div id="hojaPos" class="hoja oculto" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloPos">
-  <div class="ajTirador"></div>
+  <div class="ajArriba"><div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloPos">Nivel, color y sonido</h2>
-    <button class="chico" id="cerrarPos">Listo</button></div>
+    <button class="chico" id="cerrarPos">Listo</button></div></div>
   <!-- sin rótulos de grupo: dos para dos filas eran más armazón que
        contenido, y a 745 de alto la hoja quedaba pegada al tablero (revisor) -->
   <label class="ajFila"><span>Nivel del motor</span>
@@ -2980,10 +3100,10 @@
 </div>
 <!-- NUEVA PARTIDA (v1.6): desde dónde arranca, las tres del mismo peso (es
      un menú: el principal de la pantalla sigue siendo "Otra vez") -->
-<div id="hojaNueva" class="hoja oculto" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloNueva">
-  <div class="ajTirador"></div>
+<div id="hojaNueva" class="hoja oculto" data-velo role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloNueva">
+  <div class="ajArriba"><div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloNueva">Nueva partida</h2>
-    <button class="chico" id="cerrarNueva">Listo</button></div>
+    <button class="chico" id="cerrarNueva">Listo</button></div></div>
   <!-- "Otra vez": la misma acción y el mismo nombre que en la tarjeta del
        final (vuelve al arranque de esta partida; revisor, v1.6) -->
   <button id="posReiniciar" class="posHojaBtn">Otra vez</button>
@@ -2992,9 +3112,9 @@
 </div>
 <div id="hojaAjustes" class="oculto" role="dialog" aria-modal="true" tabindex="-1"
      aria-labelledby="tituloAjustes">
-  <div class="ajTirador"></div>
+  <div class="ajArriba"><div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloAjustes">Ajustes</h2>
-    <button class="chico" id="cerrarAjustes">Listo</button></div>
+    <button class="chico" id="cerrarAjustes">Listo</button></div></div>
   <p class="ajGrupo">El tablero</p>
   <label class="ajFila"><span>Tema</span>
     <select id="tema" class="chico"></select></label>
@@ -3073,6 +3193,8 @@
      atribución razonable para el medio (CC BY-SA 3.0, §4bis). Juan lo pensaba
      como pantalla propia de "Acerca de", que queda anotada para cuando haya
      más que poner: ver HOJA-DE-RUTA.md. -->
+<!-- EL AVISO DE UN TOQUE (v1.27): flota al pie de la ventana, ver `avisar` -->
+<p id="aviso" class="oculto" role="status" aria-live="polite"></p>
 <p class="pie" id="verPie"></p>
 
 <script type="module">
@@ -6376,7 +6498,7 @@ function mostrarVista(v, opc) {
     /* un aviso contesta un toque en la pantalla donde se dio (v1.26): el
        "…, o tocá Parar" del inicio se iba al Mes, donde no hay Parar (lo
        vio la regla 3bis del mono) */
-    if (Date.now() < AVISO_HASTA) { AVISO_HASTA = 0; pintarEstado(ULTIMO_ESTADO); }
+    borrarAviso();
     /* si quien llegó ya le pidió jugada al motor (`abrirPosicion`), PENSANDO
        cambió y no se pide dos veces */
     if (v === "posicion" && deDonde !== "posicion" && POS) {
@@ -6478,6 +6600,9 @@ const barraFija = () => matchMedia("(pointer: fine) and (min-width: 1000px)").ma
 function barraA(off) {
   BARRA_OFF = off; BARRA_Y = window.scrollY;
   $("navMod").style.transform = off ? `translateY(${off}px)` : "";
+  /* el aviso de un toque baja 1:1 con ella (v1.27, revisor de UX): con la
+     lista bajada la barra se esconde y el cartel quedaba sobre 64 vacíos */
+  document.body.style.setProperty("--barraOff", off + "px");
 }
 window.addEventListener("scroll", () => {
   if (!document.body.classList.contains("conBarra") || barraFija()) return;
@@ -6550,14 +6675,13 @@ const seguro = (donde, fn) => async (...a) => {
   catch (e) { window.mostrarError(donde, e); estado("Falló: " + (e.message || e)); }
 };
 /* EL ESTADO Y EL AVISO (v0.120). `estado` es lo que está pasando; `avisar`
-   pisa eso 2,5 s con algo que contesta un toque ("esperá que termine…") y
-   después vuelve solo. Con `html` se puede marcar un pedazo que solo se ve en
-   el inicio (`.deQuien`: qué partida corre, que en la Partida ya se sabe). */
+   contesta un toque ("esperá que termine…", "las partidas de Chess960…").
+   Con `html` se puede marcar un pedazo que solo se ve en el inicio
+   (`.deQuien`: qué partida corre, que en la Partida ya se sabe). */
 const sinHtml = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-let ULTIMO_ESTADO = "", AVISO_HASTA = 0;
+let ULTIMO_ESTADO = "";
 const estado = (t, html) => {
   ULTIMO_ESTADO = html ? t : sinHtml(t);
-  if (Date.now() < AVISO_HASTA) return;
   pintarEstado(ULTIMO_ESTADO);
 };
 /* en la Partida el estado va en el subtítulo de la barra de título (v0.123),
@@ -6566,11 +6690,23 @@ const estado = (t, html) => {
    vista, se midió el estado, y al vaciarse el renglón no cambia de ancho, así
    que el observador no salta y volvía el "…" (revisor, v0.130) */
 const pintarEstado = h => { $("estado").innerHTML = h; $("revEstado").innerHTML = h; ajustarApertura(); };
-const avisar = t => {
-  AVISO_HASTA = Date.now() + 2500;
-  pintarEstado(sinHtml(t));
-  setTimeout(() => { if (Date.now() >= AVISO_HASTA) pintarEstado(ULTIMO_ESTADO); }, 2600);
-};
+/* EL AVISO DE UN TOQUE FLOTA ABAJO (v1.27, revisor de UX sobre la v1.9.2).
+   Hasta la v1.26 pisaba el renglón del estado, arriba de la lista: con el
+   estado vacío nacía ahí en dos renglones en negrita y bajaba Estadísticas y
+   la fila recién tocada, y con la lista bajada ni se veía. Ahora es un cartel
+   fijo al pie de la ventana (arriba de la barra de los módulos): se lee
+   donde esté uno parado, no mueve nada y se va solo a los 4 s, o antes si
+   cambia lo que nombra (`borrarAviso`). También se ve en Posiciones, donde
+   el renglón del estado no existe y el aviso no lo leía nadie. */
+/* Viven en el script clásico (`registro.js`): los toques de antes de que
+   arranque el módulo contestan con el mismo cartel. `accion`, un botón
+   adentro del aviso: { texto, hacer } ("Parar", que con la lista bajada
+   quedaba fuera de la pantalla). */
+const avisar = (t, accion) => window.avisar(t, accion);
+const borrarAviso = () => window.borrarAviso();
+/* "esperá que termine…" con Parar adentro: lo mismo que `#detener` */
+const avisarOcupado = () => avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes" : "Esperá que termine la otra",
+  { texto: "Parar", hacer: () => $("detener").click() });
 let QUE_CORRE = null;
 /* La barra se esconde cuando no hay nada corriendo. Antes se quedaba en cero y
    se veía como una franja gris ancha bajo los botones —pendiente abierto desde
@@ -7572,6 +7708,24 @@ const verAjustes = (abrir, desde) => {
      inicio prometerían teclas que ahí no hacen nada (revisor) */
   h.classList.toggle("conAtajos", TUERCA === "btnAjustes");
   if (!colgado) { h.style.width = h.style.left = h.style.top = ""; h.style.removeProperty("--topAj"); }
+  /* EN LA PARTIDA DEL CELU, LA HOJA ARRANCA DEBAJO DEL TABLERO (v1.27; lo
+     atrapó `mirar` el 29-nov): entera tapaba 333 px del tablero, y el tema
+     se elegía sin verlo. Con el tablero a la vista la hoja se acorta a lo
+     que queda debajo (8 de aire, la regla de Posiciones) y lo demás se baja
+     adentro; "El tablero" es el primer grupo, así que el tema queda arriba.
+     Con menos de 180 libres no se achica más: con eso entran la cabecera,
+     el tema y el renglón de abajo asomando, que avisa que hay más. */
+  h.style.maxHeight = "";
+  let claro = false;
+  if (abrir && !colgado && TUERCA === "btnAjustes") {
+    const t = $("tablero").getBoundingClientRect();
+    if (t.height && t.bottom > 0 && t.bottom < innerHeight) {
+      const libre = Math.round(innerHeight - t.bottom - 8);
+      h.style.maxHeight = Math.max(180, libre) + "px";
+      claro = libre >= 180;
+    }
+  }
+  $("fondoAjustes").classList.toggle("claro", claro);
   if (colgado) pastillasAjustes();
   $("fondoAjustes").classList.toggle("oculto", !abrir);
   h.classList.toggle("oculto", !abrir);
@@ -7589,7 +7743,18 @@ const verAjustes = (abrir, desde) => {
 };
 /* con qué se tocó lo último: el mouse o el teclado */
 let ENTRADA = "";
-document.addEventListener("pointerdown", () => { ENTRADA = "mouse"; }, true);
+/* UN TOQUE DE MOUSE O DE DEDO APAGA EL FOCO DE TECLADO (v1.27; lo atrapó
+   `mirar` el 28-nov): después de un Esc el botón que abrió la hoja queda con
+   el foco visible, y Chrome se lo hereda a todo lo que reciba `.focus()`
+   por código, aunque el toque siguiente sea de mouse: el anillo aparecía en
+   "Listo" de cada hoja que mueve el foco al abrir. Se suelta el foco antes
+   de que el toque lo ponga de nuevo, que llega sin anillo. Los campos de
+   texto no: perderían el cursor, y en ellos el anillo es el borde. */
+document.addEventListener("pointerdown", () => {
+  ENTRADA = "mouse";
+  const a = document.activeElement;
+  if (a && a !== document.body && !a.matches("input, textarea, select, [contenteditable]") && a.matches(":focus-visible")) a.blur();
+}, true);
 document.addEventListener("keydown", () => { ENTRADA = "tecla"; }, true);
 /* [PC] el menú no sigue a la tuerca si cambia la ventana: se cierra, como
    el de Posiciones (v1.6.1) */
@@ -9189,14 +9354,13 @@ async function abrirPartida(g) {
   if (!g) return;
   if (HAY.partida && R && R.meta && idPartida(R.meta) === idPartida(g)) { irAPantalla("partida"); return; }
   if (TRABAJANDO) {
-    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine la otra, o tocá Parar");
+    avisarOcupado();
     return;
   }
   /* una variante (960, 3-Check…) se dice y no se analiza: `rules` del JSON
      la nombra aunque el PGN no traiga `Variant` */
   const rara = varianteRara(g.pgn, g.rules);
-  if (rara) { estado(avisoVariante(rara).message); return; }
+  if (rara) { avisar(avisoVariante(rara).message); return; }
   ELEGIDA = g.pgn; ELEGIDA_ID = idPartida(g); ELEGIDA_META = g; ELEGIDA_YO = null;
   await analizarElegida();
 }
@@ -9208,8 +9372,7 @@ $("usarPgn").onclick = seguro("pgn", () => {
      arrancaba un segundo análisis encima del que corría, los dos con los
      mismos motores */
   if (TRABAJANDO) {
-    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine la otra, o tocá Parar");
+    avisarOcupado();
     return;
   }
   /* un PGN pegado no trae el JSON del mes, así que no hay motivo que mostrar */
@@ -9251,7 +9414,7 @@ function ocupado(si) {
   /* un aviso que contestaba un toque ("esperá que termine…, o tocá
      Parar") deja de valer cuando cambia lo que nombra (revisor de UX,
      v1.26: quedaba 2,4 s nombrando un Parar que ya no estaba) */
-  if (Date.now() < AVISO_HASTA) { AVISO_HASTA = 0; pintarEstado(ULTIMO_ESTADO); }
+  borrarAviso();
   mostrarVista();
   /* "Tres mejores" prendido espera a que el motor se suelte (v1.26,
      revisor de ajedrez): `pintarRevision` corre antes de esto, con el
@@ -9350,7 +9513,7 @@ document.addEventListener("visibilitychange", () => {
 });
 /* y cada motor suelta lo que pensaba (v1.26): si no, la terminaba igual y
    atrasaba lo que se pidiera enseguida */
-$("detener").onclick = () => { CANCELAR = true; pool.cortar(); AVISO_HASTA = 0; estado("Deteniendo\u2026"); };
+$("detener").onclick = () => { CANCELAR = true; pool.cortar(); borrarAviso(); estado("Deteniendo\u2026"); };
 
 async function analizarElegida() {
   if (!ELEGIDA) return;
@@ -9500,8 +9663,7 @@ async function correrMes(desdeCero, soloCache) {
      `MES`, soltaba `ocupado` al salir de la caché y dejaba al primero
      moviendo la barra sin Parar (lo encontró el mono con el motor lento) */
   if (TRABAJANDO) {
-    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine la otra, o tocá Parar");
+    avisarOcupado();
     return;
   }
   QUE_CORRE = "mes";
@@ -11393,6 +11555,12 @@ function verHojaPos(abrir, cual = "hojaPos") {
   $(cual).classList.toggle("oculto", !abrir);
   $(btn).setAttribute("aria-expanded", abrir ? "true" : "false");
   HOJA_POS = abrir ? cual : null;
+  /* SIN VELO SI ARRANCA DEBAJO DEL TABLERO (v1.27, revisor de UX; DISENO,
+     "una hoja que cambia el tablero no lo tapa"): "Jugás con" lo cambia, y
+     el velo lo apagaba. Nueva partida lo conserva (`data-velo`): reemplaza
+     la partida. */
+  $("fondoAjustes").classList.toggle("claro", abrir && !$(cual).hasAttribute("data-velo") &&
+    $(cual).getBoundingClientRect().top >= $("posTablero").getBoundingClientRect().bottom);
   /* [PC] EN LA COMPU, UN MENÚ COLGADO DEL BOTÓN (v1.6.1, revisor de UX): la
      hoja que sube tapaba el tablero; acá cae debajo del redondo, alineada
      al borde derecho de la columna */
@@ -11983,6 +12151,9 @@ function ubicarGirar(f) {
   b.style.left = (s.left - r.left + borde + 2) + "px";
   b.style.width = ancho + "px";
   b.classList.toggle("pestana", pestana);
+  /* el toque, hasta el borde de la pantalla (v1.27: el `::after` corría 3
+     fijos y a 412 quedaban 6 sin cubrir, 33 de ancho en vez de 39) */
+  b.style.setProperty("--alBorde", Math.max(0, lugar - ancho) + "px");
   b.style.top = (s.top - r.top + borde - 44) + "px";
 }
 /* LA POSICIÓN INICIAL (v0.124, pedido de Juan): la Partida abre ANTES de la

@@ -12,8 +12,7 @@ async function correrMes(desdeCero, soloCache) {
      `MES`, soltaba `ocupado` al salir de la caché y dejaba al primero
      moviendo la barra sin Parar (lo encontró el mono con el motor lento) */
   if (TRABAJANDO) {
-    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine la otra, o tocá Parar");
+    avisarOcupado();
     return;
   }
   QUE_CORRE = "mes";

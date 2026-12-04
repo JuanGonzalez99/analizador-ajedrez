@@ -233,6 +233,26 @@ chequear("la Partida de la compu de la v1.22", [
   ...(/#pExp \{ min-height: calc\(\(var\(--rExp, 2\) - 1\) \* 1lh\); \}/.test(html) ? [] : ["la variante vuelve a correr las tres mejores"]),
 ]);
 
+/* 7septies-c. EL ESTADO ES LO QUE PASA, EL AVISO CONTESTA UN TOQUE (v1.27,
+   revisor de UX; causa B: la regla nueva no se buscó en el script clásico,
+   que seguía contestando en el renglón del estado). Solo `pintarEstado`
+   escribe `#estado` en el módulo, y en el script clásico solo lo que sigue
+   valiendo hasta que arranca (NO_ARRANCO, "busco apenas esté"). Atrapa
+   cualquier camino futuro que conteste un toque con la forma vieja. */
+{
+  const mod = (html.match(/<script type="module">([\s\S]*?)<\/script>/) || [])[1] || "";
+  const directas = (mod.match(/\$\("estado"\)\.(textContent|innerHTML)\s*=/g) || []).length;
+  const clasico = html.slice(0, html.indexOf('<script type="module">'));
+  /* la sentencia entera, con todos sus textos: el ternario de la v1.26
+     ocupaba tres renglones y el tercero era el que contestaba un toque */
+  const textos = [...clasico.matchAll(/\best\.textContent\s*=([^;]*);/g)]
+    .flatMap(m => [...m[1].matchAll(/"([^"]*)"/g)].map(x => x[1]));
+  chequear("el estado no contesta toques", [
+    ...(directas === 1 ? [] : [`el módulo escribe #estado en ${directas} lugares (solo pintarEstado)`]),
+    ...textos.filter(t => !/busco apenas esté/.test(t)).map(t => `el script clásico contesta en el estado: «${t.slice(0, 50)}»`),
+  ]);
+}
+
 /* 7septies-bis. La Partida en tres columnas de la v1.24: a 1920 la planilla
    va a todo el alto pegada al tablero y la jugada con su análisis en una
    columna de 400 a 480 al lado, sin pestañas; la curva toma el alto que

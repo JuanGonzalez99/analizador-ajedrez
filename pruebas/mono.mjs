@@ -226,8 +226,16 @@ const VIGIA = () => {
     "manda a un botón que no está": () => {
       const m = visible().match(/tocá ([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/);
       if (!m) return false;
-      const hay = [...document.querySelectorAll("button, [role=button]")]
-        .some(b => b.offsetParent !== null && b.textContent.trim() === m[1]);
+      /* a la vista quiere decir en la ventana, no solo en la página (v1.27,
+         revisor de UX; causa F): con la lista bajada, el Parar del renglón
+         del estado quedaba arriba, fuera de la pantalla. Si el texto mismo
+         está en la ventana, el botón también. */
+      const enVentana = e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
+      const dice = [...document.querySelectorAll("body *")].filter(e => e.offsetParent !== null &&
+        [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.includes(m[0])));
+      const botones = [...document.querySelectorAll("button, [role=button]")]
+        .filter(b => b.offsetParent !== null && b.textContent.trim() === m[1]);
+      const hay = botones.length && (!dice.some(enVentana) || botones.some(enVentana));
       return !hay && { que: `dice "${m[0]}" y no hay ningún botón "${m[1]}" a la vista`, plazo: 400 };
     },
     /* 3. NADA SE CONTRADICE: se ofrece empezar o parar, no las dos */
@@ -534,9 +542,18 @@ async function recorrido(sem, nav) {
     const dialogos = [], descargas = [];
     pg.on("dialog", d => { dialogos.push(d.message().slice(0, 40)); d.dismiss().catch(() => {}); });
     pg.on("download", d => descargas.push(d.suggestedFilename()));
-    const ids = await pg.waitForSelector("#buscar", { state: "visible", timeout: 5000 })
+    /* la tuerca y no Buscar (v1.27): con usuario guardado la cabecera llega
+       plegada desde el primer cuadro y Buscar no se ve; esperándolo, la
+       regla se salteaba entera sin decirlo */
+    const ids = await pg.waitForSelector("#btnAjustesInicio", { state: "visible", timeout: 5000 })
       .then(() => leer(() => window.MODULO_OK ? null : [...document.querySelectorAll("button[id]")]
         .filter(b => b.offsetParent !== null && !b.disabled).map(b => b.id))).catch(() => null);
+    /* si no hubo a qué tocar, se dice (v1.27, APRENDIZAJES): esperando un
+       Buscar que ya no se veía, la regla se salteó en silencio. Con el
+       módulo ya arrancado (`[]` no, `null` de MODULO_OK) no hay nada que
+       probar y no se avisa. */
+    if (ids === null && !(await leer(() => window.MODULO_OK)))
+      console.log("mono: la regla 6bis no encontró la cabecera del inicio y se salteó");
     if (ids && ids.length) {
       const id = ids[Math.floor(r() * ids.length)];
       await leer(() => {

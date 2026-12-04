@@ -378,6 +378,28 @@ derecho usan el mismo polígono**, en `--marca`: las distingue el color.
 | el tirador | 36×4 en `--borde-campo` | 3,5:1 sobre superficie; con `--linea` daba 1,2 y no se veía |
 | los selects | 44 de alto, 12 entre uno y otro | son campos (§1.7); "Listo" es chico y queda en 36 |
 
+**Una hoja que cambia el tablero no lo tapa** (v1.27, la regla de
+Posiciones de la v1.2 llevada a Ajustes en la Partida del celu): arranca 8
+debajo del tablero con sus letras, lo que no entra se baja adentro con la
+cabecera (tirador, título y Listo) fija arriba, y va sin velo (el velo
+apagaba el tablero que se quiere ver; el fondo transparente sigue cerrando
+con un toque afuera). Vale también para "Nivel, color y sonido" de
+Posiciones. Nueva partida conserva el velo: reemplaza la partida
+(`data-velo`).
+
+**El aviso de un toque** (v1.27): lo que contesta un toque que no hizo
+nada ("esperá que termine…", "las partidas de Chess960…") es un cartel al
+pie de la ventana, 12 arriba de la barra de los módulos: `--elevada`,
+borde `--linea`, radio de tarjeta, la sombra de lo que flota, 14/400,
+12 × 16 de relleno, ancho hasta 480. Se va a los 4 s. No empuja nada y se
+lee donde uno esté parado; baja 1:1 con la barra cuando el scroll la
+esconde. Si nombra un botón que puede quedar lejos ("Parar"), lo lleva
+adentro, como la acción de un snackbar: texto en `--acento`, 14/600, sin
+relleno, toque de 48; con acción se va a los 6 s. `--elevada` y no la
+superficie clara del snackbar de Material: en oscuro la altura se dice con
+la luz, sin gritar (§1.1; revisor de UX). El renglón del estado queda para lo que está
+pasando (el progreso), no para contestar toques.
+
 **El color del progreso: el acento** (revisor, v0.120; propuesta del 11-nov,
 **aprobada por Juan y aplicada en la v0.127**). §1.1 no dice de qué
 color es la barra de progreso, y hoy sale de `currentColor`, o sea `--texto`

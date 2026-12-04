@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -188,6 +188,17 @@ const atras = async (zona, id) => {
   const e = `#camino${zona} .eslabon:last-of-type`;
   await pg.click(await pg.locator(e).isVisible() ? e : "#" + id);
 };
+/* lo apretado que asoma por una esquina redondeada (`asomaEnEsquinas` de
+   tira.mjs, v1.27): arriba de todo y al fondo, que es donde está la última
+   fila; el scroll vuelve a donde estaba */
+const esquinas = async donde => {
+  const y = await pg.evaluate(() => window.scrollY), l = [];
+  for (const a of [0, 1e6]) { await pg.evaluate(a => window.scrollTo(0, a), a); await pg.waitForTimeout(80); l.push(...await asomaEnEsquinas(pg)); }
+  await pg.evaluate(y => window.scrollTo(0, y), y); await pg.waitForTimeout(80);
+  const u = [...new Set(l)];
+  console.log(`esquinas, ${donde}:`, JSON.stringify(u), "(tiene que ser [])");
+  if (u.length) console.log(`OJO: en ${donde} lo apretado asoma por una esquina redondeada: ${u.join(", ")}`);
+};
 const toques = () => pg.evaluate(() => {
   const px = v => (v && v.endsWith("px")) ? parseFloat(v) : 0;
   const els = [...document.querySelectorAll("button, select")].filter(el => {
@@ -210,9 +221,17 @@ const toques = () => pg.evaluate(() => {
       d = Math.max(d, r.right - px(a.right)); b = Math.max(b, r.bottom - px(a.bottom));
     }
     const nombre = el.id || (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 18);
-    return { nombre, l, t, d, b, r, nav: el.closest("nav, [role=group]") };
+    return { nombre, l, t, d, b, r, el, nav: el.closest("nav, [role=group]") };
   });
-  const chicos = els.filter(e => e.d - e.l < 47.5 || e.b - e.t < 47.5)
+  /* LAS EXCEPCIONES, ESCRITAS (v1.27, "el toque de 48 en lo que ya
+     estaba"): un campo (select) de 44 o más es lo que pide §1.7 (campo =
+     44) y no admite `::before` para agrandarse; lo que lo protege es el
+     aire hasta el vecino, que mide `pegados`. Y Girar del costado del
+     tablero va, a lo ancho, del borde de la pantalla a las casillas: no hay
+     más lugar (v0.116); se mide su alto. */
+  const vale = e => (e.el.tagName === "SELECT" && e.r.height >= 43.5) ||
+    (e.el.id === "btnGirarTab" && e.b - e.t >= 47.5 && (e.l <= 1 || e.d >= innerWidth - 1));
+  const chicos = els.filter(e => (e.d - e.l < 47.5 || e.b - e.t < 47.5) && !vale(e))
     .map(e => `${e.nombre} ${Math.round(e.d - e.l)}×${Math.round(e.b - e.t)}`);
   const pegados = [];
   for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
@@ -1377,6 +1396,7 @@ const bordesDe = (sels) => pg.evaluate(sels => {
   console.log("mes:           ", JSON.stringify({ selects: sel, ...await espacios(pg, "#zonaMes") }));
   await foto("mes");
 console.log("toque, mes:".padEnd(16), JSON.stringify(await toques()));
+await esquinas("el Mes");
 console.log("títulos, mes:".padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
   await pg.evaluate(() => { const d = document.querySelector("#zonaMes details.seccion"); d.open = true; });
   await pg.waitForTimeout(200);
@@ -1461,6 +1481,49 @@ await foto("inicio");
   console.log("apagados al teclado, el inicio:", JSON.stringify(a), "(tiene que ser [])");
   if (a.length) console.log("OJO: botones apagados al alcance del teclado en el inicio: " + a.join(", ")); }
 console.log("toque, inicio:".padEnd(16), JSON.stringify(await toques()));
+await esquinas("el inicio");
+/* LO FIJO, ARRIBA Y ABAJO DEL SCROLL (v1.27, revisor de UX; causa A: el
+   aviso se miró con la lista arriba, y abajo la barra se esconde y lo
+   dejaba flotando sobre 64 vacíos). Con un aviso a la vista, todo lo
+   `position: fixed` se mide contra lo que tiene debajo (otro fijo que lo
+   cruza a lo ancho, o el borde): si abajo del scroll el hueco crece más de
+   8, OJO. No nombra ids: atrapa todo lo que se ancla a algo que se mueve. */
+{
+  const huecos = () => pg.evaluate(() => {
+    const out = {};
+    const fijos = [...document.querySelectorAll("body *")].filter(e => e.getClientRects().length &&
+      getComputedStyle(e).position === "fixed" && getComputedStyle(e).visibility !== "hidden");
+    for (const e of fijos) {
+      const r = e.getBoundingClientRect();
+      if (r.height > innerHeight * .5 || r.bottom <= 0 || r.top >= innerHeight) continue;
+      let piso = innerHeight;
+      for (const o of fijos) {
+        if (o === e || o.contains(e) || e.contains(o)) continue;
+        const q = o.getBoundingClientRect();
+        if (q.top >= r.bottom - 1 && q.top < innerHeight && q.left < r.right && q.right > r.left) piso = Math.min(piso, q.top);
+      }
+      out[e.id ? "#" + e.id : "." + (e.classList[0] || e.tagName.toLowerCase())] = Math.round(piso - r.bottom);
+    }
+    return out;
+  });
+  const y0 = await pg.evaluate(() => window.scrollY);
+  /* la lista de prueba entra casi entera y la barra no llegaba a
+     esconderse: se alarga la página, como con un mes de cuarenta partidas */
+  const pb = await pg.evaluate(() => { const v = document.body.style.paddingBottom; document.body.style.paddingBottom = "1600px"; return v; });
+  await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(120);
+  await pg.evaluate(() => window.avisar("Esperá que termine la otra", { texto: "Parar", hacer: () => {} }));
+  await pg.waitForTimeout(100);
+  const arriba = await huecos();
+  await pg.evaluate(() => window.scrollTo(0, 1e6)); await pg.waitForTimeout(200);
+  const abajo = await huecos();
+  await pg.screenshot({ path: path.join(SALIDA, "inicio-aviso.png") });
+  await pg.evaluate(() => window.borrarAviso());
+  await pg.evaluate(pb => { document.body.style.paddingBottom = pb; }, pb);
+  await pg.evaluate(y => window.scrollTo(0, y), y0); await pg.waitForTimeout(120);
+  const crecen = Object.keys(abajo).filter(k => k in arriba && abajo[k] - arriba[k] > 8).map(k => `${k} ${arriba[k]} → ${abajo[k]}`);
+  console.log("lo fijo, arriba y abajo:", JSON.stringify({ arriba, abajo }), "(nada crece más de 8)");
+  if (crecen.length) console.log("OJO: con el scroll abajo, lo fijo queda flotando lejos de lo que tenía debajo: " + crecen.join(", "));
+}
 console.log("títulos, inicio:".padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
 const cab = () => pg.evaluate(() => {
   const r = s => Math.round(document.querySelector(s).getBoundingClientRect().top);
@@ -2617,7 +2680,7 @@ for (const [w] of COMPU) {
    entre el diálogo y el tablero: menos de 8, OJO. Va después del anillo de
    foco para no sumarle los clics. */
 {
-  const aire = {};
+  const aire = {}, conVelo = [], cabFuera = [];
   const pantallasCelu = [["posicion", () => pg.evaluate(() => { location.hash = "fen=" +
       encodeURIComponent("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4") + "&color=w"; })],
     ["partida", async () => { await pg.evaluate(() => { location.hash = ""; document.getElementById("navAnalisis").click(); });
@@ -2630,11 +2693,32 @@ for (const [w] of COMPU) {
     for (const b of abren) for (const [w, h] of [[412, 745], [386, 745], [412, 760]]) {
       await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(150);
       await pg.evaluate(id => document.getElementById(id).click(), b); await pg.waitForTimeout(250);
-      aire[`${nom} ${b} ${w}x${h}`] = await pg.evaluate(id => {
+      const m = await pg.evaluate(id => {
         const d = document.getElementById(document.getElementById(id).getAttribute("aria-controls"));
         const t = [...document.querySelectorAll("svg")].find(v => v.querySelector("[data-sq]") && v.getClientRects().length);
         if (!t || d.classList.contains("oculto")) return null;
-        return Math.round(d.getBoundingClientRect().top - t.getBoundingClientRect().bottom); }, b);
+        const tr = t.getBoundingClientRect(), aire = Math.round(d.getBoundingClientRect().top - tr.bottom);
+        /* EL VELO (v1.27, revisor de UX; DISENO "una hoja que cambia el
+           tablero no lo tapa"): lo que queda encima del centro del tablero,
+           si no es el tablero, no puede tener fondo con alfa cuando la hoja
+           arranca debajo, salvo una hoja que reemplaza la partida
+           (`data-velo`) */
+        const arriba = document.elementFromPoint(tr.left + tr.width / 2, tr.top + tr.height / 2);
+        const fondo = arriba && !t.contains(arriba) ? getComputedStyle(arriba).backgroundColor : "transparent";
+        const velo = aire >= 0 && !d.hasAttribute("data-velo") && !/transparent|rgba\([^)]*,\s*0\)/.test(fondo);
+        /* LA CABECERA, CON LA HOJA BAJADA (v1.27, revisor de UX; causa A):
+           bajada adentro hasta el fondo, el título y lo que la cierra tienen
+           que seguir dentro de la caja */
+        d.scrollTop = 1e6;
+        const dr = d.getBoundingClientRect();
+        const fuera = [...d.querySelectorAll("h2, .ajCab button")].filter(e => e.getClientRects().length &&
+          e.getBoundingClientRect().top < dr.top - 1).map(e => e.id || e.tagName.toLowerCase());
+        d.scrollTop = 0;
+        return { aire, velo, fuera };
+      }, b);
+      aire[`${nom} ${b} ${w}x${h}`] = m && m.aire;
+      if (m && m.velo) conVelo.push(`${nom} ${b} ${w}x${h}`);
+      if (m && m.fuera.length) cabFuera.push(`${nom} ${b} ${w}x${h}: ${m.fuera.join(", ")}`);
       await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);
     }
   }
@@ -2642,6 +2726,9 @@ for (const [w] of COMPU) {
   console.log("hojas sobre el tablero:", JSON.stringify(aire), "(aire ≥ 8 en todas)");
   const tapan = Object.entries(aire).filter(([, a]) => a !== null && a < 8).map(([k, a]) => `${k} (${a})`);
   if (tapan.length) console.log("OJO: una hoja tapa o pega al tablero: " + tapan.join(", "));
+  console.log("hojas, velo y cabecera:", JSON.stringify({ conVelo, cabFuera }), "(las dos [])");
+  if (conVelo.length) console.log("OJO: una hoja que arranca debajo del tablero lo apaga con el velo: " + conVelo.join(", "));
+  if (cabFuera.length) console.log("OJO: con la hoja bajada hasta el fondo, el título o Listo se van: " + cabFuera.join("; "));
 }
 {
   const faltan = (await pg.evaluate(() => [...document.querySelectorAll("[role=dialog]")].map(d => d.id)))

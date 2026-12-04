@@ -97,7 +97,7 @@ function mostrarVista(v, opc) {
     /* un aviso contesta un toque en la pantalla donde se dio (v1.26): el
        "…, o tocá Parar" del inicio se iba al Mes, donde no hay Parar (lo
        vio la regla 3bis del mono) */
-    if (Date.now() < AVISO_HASTA) { AVISO_HASTA = 0; pintarEstado(ULTIMO_ESTADO); }
+    borrarAviso();
     /* si quien llegó ya le pidió jugada al motor (`abrirPosicion`), PENSANDO
        cambió y no se pide dos veces */
     if (v === "posicion" && deDonde !== "posicion" && POS) {
@@ -199,6 +199,9 @@ const barraFija = () => matchMedia("(pointer: fine) and (min-width: 1000px)").ma
 function barraA(off) {
   BARRA_OFF = off; BARRA_Y = window.scrollY;
   $("navMod").style.transform = off ? `translateY(${off}px)` : "";
+  /* el aviso de un toque baja 1:1 con ella (v1.27, revisor de UX): con la
+     lista bajada la barra se esconde y el cartel quedaba sobre 64 vacíos */
+  document.body.style.setProperty("--barraOff", off + "px");
 }
 window.addEventListener("scroll", () => {
   if (!document.body.classList.contains("conBarra") || barraFija()) return;
@@ -271,14 +274,13 @@ const seguro = (donde, fn) => async (...a) => {
   catch (e) { window.mostrarError(donde, e); estado("Falló: " + (e.message || e)); }
 };
 /* EL ESTADO Y EL AVISO (v0.120). `estado` es lo que está pasando; `avisar`
-   pisa eso 2,5 s con algo que contesta un toque ("esperá que termine…") y
-   después vuelve solo. Con `html` se puede marcar un pedazo que solo se ve en
-   el inicio (`.deQuien`: qué partida corre, que en la Partida ya se sabe). */
+   contesta un toque ("esperá que termine…", "las partidas de Chess960…").
+   Con `html` se puede marcar un pedazo que solo se ve en el inicio
+   (`.deQuien`: qué partida corre, que en la Partida ya se sabe). */
 const sinHtml = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-let ULTIMO_ESTADO = "", AVISO_HASTA = 0;
+let ULTIMO_ESTADO = "";
 const estado = (t, html) => {
   ULTIMO_ESTADO = html ? t : sinHtml(t);
-  if (Date.now() < AVISO_HASTA) return;
   pintarEstado(ULTIMO_ESTADO);
 };
 /* en la Partida el estado va en el subtítulo de la barra de título (v0.123),
@@ -287,11 +289,23 @@ const estado = (t, html) => {
    vista, se midió el estado, y al vaciarse el renglón no cambia de ancho, así
    que el observador no salta y volvía el "…" (revisor, v0.130) */
 const pintarEstado = h => { $("estado").innerHTML = h; $("revEstado").innerHTML = h; ajustarApertura(); };
-const avisar = t => {
-  AVISO_HASTA = Date.now() + 2500;
-  pintarEstado(sinHtml(t));
-  setTimeout(() => { if (Date.now() >= AVISO_HASTA) pintarEstado(ULTIMO_ESTADO); }, 2600);
-};
+/* EL AVISO DE UN TOQUE FLOTA ABAJO (v1.27, revisor de UX sobre la v1.9.2).
+   Hasta la v1.26 pisaba el renglón del estado, arriba de la lista: con el
+   estado vacío nacía ahí en dos renglones en negrita y bajaba Estadísticas y
+   la fila recién tocada, y con la lista bajada ni se veía. Ahora es un cartel
+   fijo al pie de la ventana (arriba de la barra de los módulos): se lee
+   donde esté uno parado, no mueve nada y se va solo a los 4 s, o antes si
+   cambia lo que nombra (`borrarAviso`). También se ve en Posiciones, donde
+   el renglón del estado no existe y el aviso no lo leía nadie. */
+/* Viven en el script clásico (`registro.js`): los toques de antes de que
+   arranque el módulo contestan con el mismo cartel. `accion`, un botón
+   adentro del aviso: { texto, hacer } ("Parar", que con la lista bajada
+   quedaba fuera de la pantalla). */
+const avisar = (t, accion) => window.avisar(t, accion);
+const borrarAviso = () => window.borrarAviso();
+/* "esperá que termine…" con Parar adentro: lo mismo que `#detener` */
+const avisarOcupado = () => avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes" : "Esperá que termine la otra",
+  { texto: "Parar", hacer: () => $("detener").click() });
 let QUE_CORRE = null;
 /* La barra se esconde cuando no hay nada corriendo. Antes se quedaba en cero y
    se veía como una franja gris ancha bajo los botones —pendiente abierto desde

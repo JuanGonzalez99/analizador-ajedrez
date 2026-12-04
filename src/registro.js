@@ -1,4 +1,4 @@
-  window.VERSION = "v1.26 · 3-12";
+  window.VERSION = "v1.27 · 4-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -170,6 +170,32 @@
   /* con un error de verdad no hay "arrancando" que valga: el aviso dice qué
      hacer (revisor de UX; el cartel rojo es técnico y Juan lee este) */
   var NO_ARRANCO = "La app no pudo arrancar: recargá la página.";
+  /* EL AVISO DE UN TOQUE (v1.27): el cartel al pie de la ventana (`#aviso`).
+     Vive acá y no en el módulo para que los toques de antes de que arranque
+     contesten igual que los de después (revisor de UX). `accion`, un botón
+     adentro: { texto, hacer }. Se va a los 4 s (6 con botón). El renglón
+     del estado queda para lo que está pasando. */
+  var avisoT = null;
+  window.borrarAviso = function () {
+    clearTimeout(avisoT); avisoT = null;
+    var a = document.getElementById("aviso");
+    if (a) a.classList.add("oculto");
+  };
+  window.avisar = function (t, accion) {
+    var a = document.getElementById("aviso");
+    if (!a) return;
+    a.textContent = "";
+    var s = document.createElement("span"); s.textContent = t; a.appendChild(s);
+    if (accion) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "avisoAccion"; b.textContent = accion.texto;
+      b.onclick = function () { window.borrarAviso(); accion.hacer(); };
+      a.appendChild(b);
+    }
+    a.classList.remove("oculto");
+    clearTimeout(avisoT);
+    avisoT = setTimeout(window.borrarAviso, accion ? 6000 : 4000);
+  };
   document.addEventListener("click", function (ev) {
     if (window.MODULO_OK) return;
     var b = ev.target && ev.target.closest && ev.target.closest("button[id]");
@@ -178,9 +204,10 @@
     var busca = b.id === "buscar" && u && u.value.trim();
     var fallo = document.documentElement.classList.contains("hubo-error");
     window.TOQUE_PENDIENTE = busca && !fallo ? "buscar" : null;
-    if (est) est.textContent = fallo ? NO_ARRANCO : busca
-      ? "La app todavía está arrancando: busco apenas esté."
-      : "La app todavía está arrancando: probá de nuevo en un momento.";
+    /* lo que sigue valiendo hasta que arranca (o no arranca) va en el
+       estado; lo que contesta un toque que no hizo nada, en el cartel */
+    if (fallo || busca) { if (est) est.textContent = fallo ? NO_ARRANCO : "La app todavía está arrancando: busco apenas esté."; }
+    else window.avisar("La app todavía está arrancando: probá de nuevo en un momento.");
     LOG.add("!", "toque en #" + b.id + " antes del módulo" + (busca ? ": queda guardado" : ""));
   }, true);
   /* A LOS 6 S SIN MÓDULO NO ES UN ERROR TODAVÍA (v1.0.9; revisor de código,

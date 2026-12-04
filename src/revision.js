@@ -199,6 +199,9 @@ function ubicarGirar(f) {
   b.style.left = (s.left - r.left + borde + 2) + "px";
   b.style.width = ancho + "px";
   b.classList.toggle("pestana", pestana);
+  /* el toque, hasta el borde de la pantalla (v1.27: el `::after` corría 3
+     fijos y a 412 quedaban 6 sin cubrir, 33 de ancho en vez de 39) */
+  b.style.setProperty("--alBorde", Math.max(0, lugar - ancho) + "px");
   b.style.top = (s.top - r.top + borde - 44) + "px";
 }
 /* LA POSICIÓN INICIAL (v0.124, pedido de Juan): la Partida abre ANTES de la

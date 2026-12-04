@@ -174,6 +174,10 @@
      página oscura el de antes apenas la apagaba y la hoja —que ahora es
      `--superficie`, un escalón arriba del fondo— no se despegaba de lo de atrás. */
   #fondoAjustes { position: fixed; inset: 0; background: var(--velo); z-index: 40; }
+  /* con la hoja debajo del tablero (v1.27, `verAjustes`), sin velo: la hoja
+     se acortó para que el tema se vea en el tablero, y el velo lo apagaba.
+     El fondo sigue ahí, transparente: un toque afuera cierra igual. */
+  #fondoAjustes.claro { background: none; }
   /* LA BARRA DE LOS MÓDULOS (v1.3, la C del revisor con sus ajustes). 64 de
      alto, debajo del velo (30 < 40). Lo activo se distingue por tres lados
      —la pastilla, el texto en --texto y el color—, no solo por el tono: acento
@@ -218,11 +222,27 @@
   .ajTirador { width: 36px; height: 4px; border-radius: 2px;
                background: var(--borde-campo); margin: 0 auto var(--e-2); }
   .ajCab { display: flex; align-items: center; justify-content: space-between; }
+  /* LA CABECERA DE LA HOJA QUEDA FIJA (v1.27, revisor de UX): con la hoja
+     de Ajustes acortada debajo del tablero, una pasada de dedo se llevaba el
+     tirador, el título y Listo, y lo que quedaba se leía como parte de la
+     página. Se baja solo lo de abajo. Los márgenes negativos cubren el
+     relleno de arriba de la hoja, así que en reposo no se mueve nada. */
+  .ajArriba { position: sticky; top: calc(-1 * var(--e-2)); z-index: 1; background: var(--superficie);
+              margin: calc(-1 * var(--e-2)) calc(-1 * var(--e-4)) 0; padding: var(--e-2) var(--e-4) 0; }
+  /* 8 de aire bajo Listo para lo que pasa por debajo al bajar: una franja
+     dibujada y no relleno, que no ocupa lugar (con relleno, el margen de la
+     cabecera de Nueva partida dejaba de colapsar y la hoja crecía 8). En
+     reposo cae sobre el aire que ya había: no cambia ni un píxel. */
+  .ajArriba::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
+                     height: var(--e-2); background: var(--superficie); }
   .ajCab h2 { margin: 0; }
   /* "Listo" es botón chico, 36 (§1.7); los selects son CAMPOS y van a 44, que
      son lo que más se toca acá y la hoja tiene lugar de sobra (lo pidió el
      revisor). Con 6 de relleno entre fila y fila quedan 12 de select a select. */
-  .ajCab .chico { min-height: 36px; }
+  .ajCab .chico { min-height: 36px; position: relative; }
+  /* el toque de 48 sin cambiar lo que se ve (v1.27, §1.7; lo marcaba el
+     renglón "toque" de `mirar` en todas las hojas) */
+  .ajCab .chico::before { content: ""; position: absolute; inset: -6px 0; }
   /* LA LÍNEA VA POR GRUPO Y NO POR PERILLA (v0.91.1). Con una raya entre cada
      dos perillas, las de un mismo grupo se leían tan separadas entre sí como de
      las del grupo de al lado, y los tres bloques dejaban de existir. Ahora la
@@ -511,7 +531,10 @@
      del texto se corría 109 px cuando el aviso lo reemplazaba ("…, o tocá
      Parar"), justo cuando la persona iba a tocarlo. Lo fijo queda fijo. */
   body:not(.enVista) #zonaEstado .fila { margin-left: auto; }
-  #partidas.lista { margin-top: var(--e-3); max-height: none; overflow: visible; }
+  /* `clip` y no `visible` (v1.27, revisor de UX sobre la v1.9.2): la fila
+     tocada pinta su fondo, y la última lo asomaba cuadrado por las esquinas
+     redondeadas de la caja. `clip` recorta sin hacer una caja con scroll. */
+  #partidas.lista { margin-top: var(--e-3); max-height: none; overflow: clip; }
   /* LA FILA, UN RENGLÓN (v0.120): rival · cómo terminó · tu precisión · fecha.
      El ritmo y el "Santico26 vs" se fueron: el usuario es siempre el mismo. */
   :is(#partidas, #mesLista) > div[data-i] { display: flex; align-items: baseline; gap: var(--e-2); white-space: nowrap; }
@@ -525,7 +548,7 @@
   /* la lista del Mes, la misma fila del inicio y sin su caja con scroll: al
      fondo de la página un scroll adentro de otro solo estorba (v0.128). Los 8
      de arriba: sin leyenda corta, la caja quedaba a 2 del título */
-  #mesLista.lista { max-height: none; overflow: visible; margin: var(--e-2) 0 var(--e-4); }
+  #mesLista.lista { max-height: none; overflow: clip; margin: var(--e-2) 0 var(--e-4); }
   .filaSeguir { margin-top: var(--e-4); }
   .filaSeguir:has(#seguirMes.oculto) { display: none; }
   /* la última vista se marca con la raya sola, sin negrita (una marca y no
@@ -547,6 +570,26 @@
      se apagan las transiciones un instante para que lo nuevo llegue quieto.
      La transición buena de verdad va en la etapa 3 ("que se sienta bien"). */
   body.quieto *, body.quieto *::before, body.quieto *::after { transition: none !important; }
+  /* EL AVISO DE UN TOQUE (v1.27, `avisar` en motor.js): un cartel al pie de
+     la ventana que no empuja nada. `--elevada` y no `--superficie`: flota
+     también sobre las tarjetas de la lista, que son superficie. Arriba de la
+     barra de los módulos cuando está (64 más 12). */
+  #aviso { position: fixed; left: var(--e-4); right: var(--e-4); bottom: var(--e-4); z-index: 45;
+           max-width: 480px; margin: 0 auto; box-sizing: border-box;
+           background: var(--elevada); color: var(--texto); border: 1px solid var(--linea);
+           border-radius: var(--r-tarjeta); box-shadow: var(--sombra-flota);
+           padding: var(--e-3) var(--e-4); font-size: var(--t-secundario); line-height: 20px; }
+  /* baja 1:1 con la barra cuando el scroll la esconde (`--barraOff`, que
+     pone `barraA`): pegado a un gesto, sin transición */
+  body.conBarra #aviso { bottom: calc(64px + var(--e-3) - var(--barraOff, 0px)); }
+  #aviso:not(.oculto) { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+  /* la acción del aviso ("Parar"): texto en el acento, sin relleno, con el
+     toque de 48 invisible */
+  .avisoAccion { flex: none; position: relative; background: none; border: 0; padding: 0; min-height: 0;
+                 color: var(--acento); font-size: var(--t-secundario); font-weight: 600; line-height: 20px; }
+  .avisoAccion::before { content: ""; position: absolute; inset: -14px -12px; }
+  .avisoAccion:active { background: none; }
+  @media (hover: hover) { .avisoAccion:not(:disabled):hover { background: none; text-decoration: underline; } }
   .ajVersion { margin: var(--e-4) 0 0; font-size: var(--t-leyenda); color: var(--tenue); }
   .ajCredito { margin: var(--e-1) 0 0; font-size: var(--t-leyenda); color: var(--tenue); }
   /* ÁREA DE TOQUE DE LOS DOS ENLACES (v0.143.1, revisor; §1.7 de DISENO). A 12,5 px
@@ -644,7 +687,8 @@
            width: 21px; height: 21px; font-size: 12px; line-height: 1; padding: 0;
            color: var(--tenue); vertical-align: middle; flex: none;
            position: relative; }
-  .ayuda::after { content: ""; position: absolute; inset: -12px; }
+  /* 14 y no 12 (v1.27): 21 + 24 daban 45, y §1.7 pide 48 */
+  .ayuda::after { content: ""; position: absolute; inset: -14px; }
   .ayuda[aria-expanded="true"] { background: var(--linea); color: inherit; }
   .ayudaPanel { display: block; border-left: 2px solid var(--linea);
                 padding-left: 10px; margin-top: 6px; }
@@ -737,7 +781,7 @@
      lo que se ve (DISENO §1.7): a lo ancho no hay más lugar sin pisar las
      casillas. */
   #btnGirarTab::after { content: ""; position: absolute; top: -2px; bottom: -2px;
-                        left: 0; right: -3px; }
+                        left: 0; right: calc(-1 * var(--alBorde, 3px)); }
   #btnGirarTab.pestana::after { right: 0; }
   /* Cuando el canal no alcanza ni para la pestaña (menos de 24),
      `ubicarGirar()` lo dice con esta clase y Girar vuelve a la fila. Medido
@@ -912,6 +956,16 @@
                    /* lo pone `medirTira()`: el vértice del chevron va al centro
                       de la mayúscula, no al del renglón */
                    transform: translateY(var(--galon, 0px)); }
+  /* EL TOQUE DE 48 EN ‹ › (v1.27, §1.7): medían 34×44. Crecen hacia el
+     borde de la pantalla (los 14 del margen) y 2 arriba y abajo, nunca hacia
+     la tira, que tiene sus jugadas al lado. En la compu la tira vive en el
+     panel y el mouse no lo necesita. */
+  @media (max-width: 999px) {
+    .tira > button { position: relative; }
+    .tira > button::before { content: ""; position: absolute; top: -2px; bottom: -2px; left: 0; right: 0; }
+    .tira > #ant::before { left: -14px; }
+    .tira > #sig::before { right: -14px; }
+  }
   .tira .np { color: var(--tenue); font-variant-numeric: tabular-nums; font-size: var(--t-leyenda);
               white-space: nowrap; padding: 4px 0; line-height: 1.2; }
   .tira .jg { white-space: nowrap; font-size: var(--t-leyenda); border-radius: var(--r-chico); cursor: pointer;

@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.26**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.27**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -545,13 +545,13 @@ el orden en que se juntan:
 | `estilos.css` | el CSS del celu y lo común: tokens, campos, Ajustes, tablas, pantallas, la Partida, la tira, la lista |
 | `estilos-compu.css` | [PC] desde "EN PANTALLA ANCHA, DOS COLUMNAS": las media queries de 950/1000/1500, el Mes y el inicio en la compu, el hover, `prefers-reduced-motion` |
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
-| `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el temporizador de 6 s, panel de diagnóstico |
-| `cuerpo.html` | el HTML de las tres pantallas, Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas y el pie; abre `<script type="module">` |
+| `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el aviso de un toque (`avisar`/`borrarAviso`, el cartel de abajo, v1.27), el temporizador de 6 s, panel de diagnóstico |
+| `cuerpo.html` | el HTML de las tres pantallas, Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas, el aviso de un toque (`aviso`, v1.27) y el pie; el script clásico que pliega la cabecera con usuario guardado (v1.27); abre `<script type="module">` |
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
-| `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
+| `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
 | `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
@@ -5257,6 +5257,123 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.27, la tanda del inicio y el celu** (Juan, 4-dic: "hacé la tanda de
+El inicio y el celu"; `HOJA-DE-RUTA.md`, "Tandas"). Ocho de los diez
+ítems; los otros dos esperan:
+
+- **La fila tocada ya no asoma por las esquinas**: `#partidas` y
+  `#mesLista` iban con `overflow: visible` (sin caja con scroll, v0.128), y
+  el fondo de la fila apretada salía cuadrado por el redondeado. Ahora
+  `overflow: clip`, que recorta sin hacer caja con scroll (y no rompe un
+  `sticky`, como haría `hidden`).
+- **El usuario guardado se ve en el primer cuadro**: un script clásico en
+  `cuerpo.html`, justo después de `.cabInicio`, lee `localStorage.usuario`
+  y pliega la cabecera ("juancito · cambiar") antes de que llegue el
+  módulo; el módulo, al arrancar, solo larga la búsqueda como siempre.
+  Con mala señal ya no se ven ~10 s el campo vacío y Buscar.
+- **El aviso de un toque flota abajo** (`avisar`, `borrarAviso`, `#aviso`):
+  pisaba el renglón del estado arriba de la lista, y con el estado vacío
+  nacía en dos renglones en negrita y bajaba Estadísticas y la fila
+  tocada; con la lista bajada ni se veía. Ahora es un cartel fijo al pie
+  de la ventana, 12 arriba de la barra de los módulos y bajando 1:1 con
+  ella cuando el scroll la esconde (`--barraOff`, que pone `barraA`; en la
+  compu, al pie, entre el riel y el borde derecho), en `--elevada` con la
+  sombra de lo que flota, que se va a los 4 s o cuando cambia lo que
+  nombra (pantalla, Parar, `ocupado`). "Esperá que termine la otra" lleva
+  **Parar adentro** (`avisarOcupado`; decía "o tocá Parar", y con la lista
+  bajada ese Parar quedaba fuera de la pantalla). Vive en el script
+  clásico (`window.avisar`, `window.borrarAviso`): los toques de antes de
+  que arranque el módulo ("probá de nuevo en un momento") contestan con el
+  mismo cartel, y en el estado quedan solo "busco apenas esté" y el de la
+  app que no arrancó. El de la partida de Chess960 pasó de `estado` a
+  `avisar`.
+  De yapa, **los avisos de Posiciones** ("Esperá que termine el análisis")
+  iban al renglón del estado, que en Posiciones no se muestra: no los
+  leía nadie. Ahora se ven. Las otras formas pensadas: el aviso debajo de
+  la fila tocada (no mueve lo tocado pero sí lo de abajo, y un aviso que
+  no nace de una fila, como el de Usar este PGN, no tiene dónde ir) y que
+  la fila de una 960 lo diga de entrada (es otra pregunta: va con "Las
+  partidas donde no jugás, en la tabla", del Mes).
+- **Ajustes, en la Partida del celu, arranca debajo del tablero**
+  (`verAjustes`): entera tapaba 333 px del tablero a 412×745. Se acorta a
+  lo que queda debajo con 8 de aire (piso de 180) y lo demás se baja
+  adentro; "El tablero" es el primer grupo, así que el tema queda a la
+  vista con el tablero arriba. Y **sin velo** (`#fondoAjustes.claro`,
+  transparente: un toque afuera cierra igual): el velo apagaba justo el
+  tablero que se quería ver. La cabecera de toda hoja (tirador, título y
+  Listo, `.ajArriba`) queda **fija** al bajar adentro: con 222 de alto una
+  pasada de dedo se la llevaba y lo de abajo se leía como parte de la
+  página. **"Nivel, color y sonido" de Posiciones, también sin velo**
+  (`verHojaPos`); Nueva partida lo conserva (`data-velo`): reemplaza la
+  partida.
+- **[PC] «Precisión» a 48 de «Apertura»**: el `padding-left` de `.ap`
+  estaba escrito con un selector más corto que el que pone `padding: 0` a
+  toda celda, y no ganaba nunca. Ahora con el largo. Y **los segundos de
+  la planilla a 24 de la jugada de las negras** (eran 16; "47s Bc5" se leía
+  como frase): columnas `32 96 48 120 56`, el mismo ancho total.
+- **La versión, en el celu, al pie de Ajustes**: el "v1.26" suelto debajo
+  del contenido no era de ninguna pantalla. El pie (`.pie`) se ve solo en
+  el riel de la compu, como desde la v1.22. Desde el Mes queda a un "‹" y
+  la tuerca; desde Posiciones, a Análisis y la tuerca (la hoja de
+  Posiciones la llevó un rato y el revisor la sacó: esa hoja es de la
+  partida en curso, la versión es de toda la app).
+- **El anillo de foco ya no salta a "Listo"**: después de un Esc el botón
+  que abrió la hoja queda con el foco visible, y Chrome se lo hereda a
+  todo `.focus()` por código aunque el toque siguiente sea de mouse. Se
+  había parchado caso por caso (los menús colgados de la compu, v1.9 y
+  v1.19). Ahora el `pointerdown` que ya anotaba `ENTRADA` (`tablero.js`)
+  suelta el foco de teclado antes de que el toque ponga el suyo, salvo en
+  campos de texto. Vale para toda hoja, presente o futura.
+- **El toque de 48**: ‹ › crecen hacia el borde de la pantalla (los 14 del
+  margen, nunca hacia la tira), el "?" del Mes a 49, y "Listo" de toda
+  hoja con 6 invisibles arriba y abajo. Los selects de 44 y Girar quedan
+  como **excepción escrita** en `toques` de `mirar`: el campo es 44 por
+  §1.7 y no admite `::before`; Girar va del borde de la pantalla a las
+  casillas. De yapa, el toque de Girar **no llegaba al borde** aunque el
+  comentario lo decía (corría 3 fijos; a 412 faltaban 6): ahora
+  `ubicarGirar` pone `--alBorde` con lo que falta, y la excepción exige
+  que llegue.
+
+**Afuera**: "[PC] El tema como muestras" y "[PC] Dónde viven lo global y
+la cuenta" van con el menú de Ajustes de la compu, que espera a Juan (⏸,
+"Ajustes en la compu"): mover la tuerca al riel es decidir dónde cuelga
+ese menú.
+
+**`mirar`**: `asomaEnEsquinas` (en `tira.mjs`) aprieta el primero y el
+último hijo de toda caja redondeada con `overflow: visible` cuyas filas
+se tocan, arriba de todo y al fondo, en el inicio y el Mes: OJO si el
+fondo apretado llega a las esquinas. Validada con la regla de la v1.26 (la
+atrapa) y con la de ahora ([]). Suelta afuera para que no sea clic, y
+borra la selección que eso deja. Y `sinEstados` aprieta una tecla antes de
+enfocar cada control: con `focusVisible: true` (Chrome no lo lee) y el
+mouse como última entrada, salían "sin foco" pantallas enteras que con
+Tab lo marcan; el arreglo del anillo lo destapó en dos más. **El mono**: la regla 6bis esperaba ver
+Buscar, que con usuario guardado ya no se ve, y se salteaba en silencio;
+ahora espera la tuerca, y si no encuentra la cabecera lo dice. Y su
+regla 3bis ("tocá X" tiene su botón X) pide además que el botón esté en
+la ventana si el texto lo está.
+
+**Del revisor de UX** (aprobó los ocho con cuatro correcciones, ya
+aplicadas: la cabecera fija de las hojas, el aviso que baja con la barra
+y lleva Parar adentro, los avisos de antes del módulo en el cartel, y la
+hoja de Posiciones sin velo), con sus prevenciones: `mirar` mide en toda
+hoja del celu el velo (OJO si la hoja arranca debajo del tablero y lo
+apaga, salvo `data-velo`) y la cabecera con la hoja bajada hasta el
+fondo; mide todo lo fijo arriba y abajo del scroll con un aviso a la
+vista (foto `inicio-aviso`); y `estaticos` falla si algo que no sea
+`pintarEstado` escribe el estado en el módulo, o si el script clásico
+contesta un toque ahí (atrapa la v1.26). Las
+capturas del celu cambian donde tienen que cambiar (la versión que ya no
+flota al pie: inicio, inicio-cambiar, mes-seccion, posicion*, armar; la
+hoja de Ajustes en la Partida; la de Posiciones sin velo); `mes-varias` y
+`encadenadas`, que en la v1.26 cambiaban solas, salieron iguales. Quedan
+15 OJO menos que en la v1.26 y ninguno nuevo.
+
+Tardó alrededor de una hora, del primer cambio al push. Lo que más pesó
+fueron las corridas de `mirar` (~7 min cada una, siete en total): dos se
+pararon a mitad porque llegaba un cambio que las dejaba viejas, y desde
+la segunda el mono corrió al lado, en su puerto.
 
 **v1.26, la tanda del motor y el progreso** (Juan, 3-dic: "hacé la tanda
 del motor y el progreso"; `HOJA-DE-RUTA.md`, "Tandas"). Cuatro ítems y uno

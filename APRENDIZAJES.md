@@ -191,10 +191,71 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       es el mismo y está en el mismo lugar. Atrapa toda lista o fila que se
       mueva bajo el mouse por lo que uno acaba de hacer.
 
+**De la tanda del inicio y el celu, v1.27** (causa C):
+- [ ] **Ninguna regla de los arneses se saltea en silencio.** La 6bis del
+      mono esperaba un elemento con `.catch(() => null)` y, cuando dejó de
+      verse, no corría y todo daba verde. Recorrer los `catch` de
+      `mono.mjs` y `mirar.mjs` que saltean una medida o una regla, y que
+      cada uno imprima qué no encontró. Atrapa toda regla que el cambio de
+      una pantalla deje sin punto de entrada.
+
 Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`,
 paso 0).
 
 ## Registro
+
+**v1.27, la tanda del inicio y el celu (4-dic; quien programa).** Lo que
+ya estaba o se coló, con su porqué y lo que lo evita:
+- **La fila apretada asomaba por las esquinas** (revisor de UX, v1.9.2,
+  visto en una captura y no medido; causa A: la lista se juzgaba en
+  reposo). `asomaEnEsquinas` (`tira.mjs`) aprieta el primero y el último
+  hijo de toda caja redondeada cuyas filas se tocan, en el inicio y el Mes,
+  arriba y al fondo. No nombra ids: atrapa cualquier lista o menú de filas.
+- **El anillo de foco en "Listo"** se había arreglado dos veces caso por
+  caso (los menús colgados de la compu, con `ENTRADA === "mouse"`) y
+  seguía en toda hoja del celu (causa F: no se miró dónde más vive lo
+  mismo). Arreglo en la causa: todo `pointerdown` suelta el foco de teclado.
+- **"No marcan el foco" en pantallas enteras era la medida, no la app**
+  (`sinEstados`, v1.20; ya estaba en el inicio, la Partida, el Mes y
+  Armar). Enfocaba con `focus({ focusVisible: true })`, que Chrome no lee,
+  con el mouse como última entrada: la misma heurística del anillo en
+  "Listo", al revés. El arreglo del anillo lo destapó en dos pantallas más,
+  y por eso se vio (causa D: no estaba escrito que el foco por código
+  depende de la última entrada). Ahora aprieta una tecla antes de enfocar,
+  como llega el teclado.
+- **El toque de Girar "llegaba al borde de la pantalla"** según su
+  comentario, y le faltaban 6 px (causa C: `toques` lo marcaba chico y
+  nadie lo cruzó con lo que decía el comentario). La excepción escrita en
+  `toques` exige que llegue al borde: si el comentario vuelve a mentir,
+  salta.
+- **La regla 6bis del mono se salteaba en silencio** con el cambio de esta
+  misma tanda (la cabecera plegada esconde Buscar, y la regla esperaba
+  Buscar con un `catch` que devolvía null). Lo vi leyendo el mono antes de
+  correrlo, no corriéndolo: en verde no se notaba (causa C). Ahora esa
+  regla dice cuando no encuentra su punto de entrada; las demás, en
+  "Prevenciones pendientes".
+- **Lo que el revisor de UX encontró sobre la tanda**, ya arreglado y con
+  la prevención aplicada. Los avisos de antes del módulo seguían en el
+  renglón del estado (causa B: la regla nueva no se buscó en el script
+  clásico; `estaticos` lo ataja). La cabecera de la hoja acortada se iba
+  con el scroll (causa A: no se miró bajada adentro; `mirar` la baja hasta
+  el fondo en toda hoja). El aviso flotaba sobre la barra escondida (causa
+  A: no se miró con el scroll abajo; `mirar` mide todo lo fijo arriba y
+  abajo). "Tocá Parar" con Parar fuera de la ventana (causa F: el texto se
+  llevó a otro lugar y no se leyó desde ahí; la 3bis del mono pide el
+  botón en la ventana). La hoja de Posiciones con velo (causa B: la regla
+  se aplicó solo donde nació; `mirar` mide el velo en toda hoja).
+- **La tercera trampa de Windows, otra vez**: la medida del velo se
+  escribió con un `.mjs` en un heredoc, y las barras invertidas de su
+  expresión regular no llegaron. Marcaba velo donde no había, y por eso
+  se vio; al revés, habría dado verde sin medir nada. Una medida nueva se
+  prueba contra los dos lados (con el error y sin él) antes de la corrida
+  entera, como se hizo con las otras tres de esta tanda.
+- **Una medida que deja rastro ensucia las capturas que siguen**: la
+  primera versión de `asomaEnEsquinas` soltaba el mouse afuera (para que no
+  fuera clic) y dejaba texto seleccionado; lo vi en la captura de la sonda
+  antes de la corrida entera. Toda medida que aprieta, arrastra o abre
+  algo deja la página como estaba (ya era la regla de `elegir`).
 
 **v1.26, cuánto tardó (Juan, 4-dic: "me llamó la atención la duración";
 quien programa; causa D).** Cuatro ítems llevaron unas dos horas y
