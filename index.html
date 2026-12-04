@@ -1564,6 +1564,15 @@
        columna mide ~474 y a la etiqueta le quedan ~234; la más larga ("Dejé
        comible la pieza que moví") mide ~210. */
     .mesDer .seccion .tw :is(th, td):not(:first-child) { width: 80px; }
+    /* [PC] Y LA TABLA A SU ANCHO (v1.29; la A del revisor entre tres): con la
+       etiqueta llevándose el resto, a 1366 y 1920 "Gané por abandono" quedaba
+       a ~410 px de su "4" (`estirados`). La etiqueta en 16em y la tabla del
+       ancho de sus columnas: el número queda al lado de su rótulo, y la
+       primera columna de números sigue cayendo en el mismo x en todas las
+       secciones. Si la columna no da (a 1000), la tabla se angosta como
+       antes. Solo tablas: "Partida por partida" es una lista y no se toca. */
+    .mesDer .seccion .tw > table { width: auto; max-width: 100%; }
+    .mesDer .seccion .tw :is(th, td):first-child { width: 16em; }
   }
   /* el resumen queda a la vista al bajar por las secciones, pero solo si entra
      en la ventana: por debajo de 720 de alto, con "Cómo se leen" abierto, el
@@ -2394,7 +2403,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.28 · 4-12";
+  window.VERSION = "v1.29 · 4-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.

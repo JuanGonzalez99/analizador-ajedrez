@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.28**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.29**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5265,6 +5265,25 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.29 [PC], las tablas del Mes a su ancho** (tarea nocturna, 4-dic;
+"La compu, lo que quedó"). La fila de "Partida por partida" ya era tabla
+desde la v1.15; quedaba lo que marcaba `estirados`: en "Cómo terminaron" y
+"Por ventaja antes de mover" el número a 290–414 px de su rótulo, porque la
+etiqueta se llevaba todo el ancho que dejaban las columnas de 80. Tres
+variantes con `pantallas()` (A, la tabla a su ancho con la etiqueta en
+16em; B, la tabla con tope de 34em y la cabecera al ancho; C, la sección
+entera a 34em); el revisor eligió la A: es la única que acerca el número
+(`estirados` a 1366: 8 → 0; B y C, 4), y la primera columna de números
+sigue cayendo en el mismo x en todas las secciones. B dejaba el ? y el
+chevron colgando lejos de la tabla, y C emparejaba los bordes sin acercar
+nada. Mirada además con un mes de 35 partidas (las tablas de "Jugada por
+jugada"): ninguna etiqueta parte renglón, ninguna tabla scrollea, de 1000 a
+1920. **Se acepta** que a 1920 la etiqueta corta ("Alfil") quede a ~250 de
+su número (la etiqueta mide 16em y ahí la letra es más grande): va con el
+lavado del Mes a 1920 (Relleno). Y a 1000 la primera columna no cae en el
+mismo x en todas, porque la columna no da y la tabla se angosta como antes.
+El celu, igual al byte salvo la versión.
 
 **v1.28, Copiar para el profe** (tarea nocturna, 4-dic; etapa 4, "Mandar
 lo jugado al profe"). En Posiciones, un renglón propio debajo de Deshacer

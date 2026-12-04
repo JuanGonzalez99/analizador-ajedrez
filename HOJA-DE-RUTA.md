@@ -184,7 +184,7 @@ alarga se ve, igual que una etapa.
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no): los [PC] de arriba en este orden, que es cuánto se
 sienten: la fila de "Partida por partida" (lo de
-la Partida y la versión que cambiaba de lugar, hecho en la v1.22; la Partida a 1920, en la v1.24; «Precisión» pegada a «Apertura», en la v1.27; dónde viven lo global y la cuenta y el tema como muestras esperan con el menú de Ajustes ⏸). Los [PC] de Posiciones y Armar no van acá: son de
+la Partida y la versión que cambiaba de lugar, hecho en la v1.22; la fila de "Partida por partida", resuelta desde la v1.15 y las tablas del Mes a su ancho, en la v1.29; la Partida a 1920, en la v1.24; «Precisión» pegada a «Apertura», en la v1.27; dónde viven lo global y la cuenta y el tema como muestras esperan con el menú de Ajustes ⏸). Los [PC] de Posiciones y Armar no van acá: son de
 la etapa 4.
 
 ---
@@ -808,7 +808,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       pantalla. Entera, por §1.4 (no prometer un decimal que no se tiene).
 - [ ] **"Mediana 0.00" del Mes no dice de qué** (revisor, v1.0): solo se
       entiende abriendo "Cómo se leen estos números". ¿Qué palabra la explica?
-- [ ] **[PC] La fila de "Partida por partida" estirada a 640** (revisor,
+- [x] ~~**[PC] La fila de "Partida por partida" estirada a 640**~~ (ya resuelto desde la v1.15, que la hizo tabla con columnas; confirmado por el revisor de UX el 4-dic) (revisor,
       v1.0): "Ganada" y "prec. 85" flotan lejos del nombre y la fecha. ¿Ancho
       tope, o columnas alineadas con las tablas de abajo?
 - [ ] **El renglón técnico de la cabecera del Mes** (revisor, v1.0; celu):
@@ -934,9 +934,10 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 - [ ] **El Resumen del celu scrollea de costado con nombres largos** (lo
       marcó la misma medida, v1.24; ya estaba): a 386 la tabla mide 483 en
       358.
-- [ ] **[PC] La lista del Mes scrollea de costado a 1000 con nombres
-      largos** (la misma medida, v1.24; ya estaba): `#mesLista` mide 501 en
-      448.
+- [ ] **[PC] La lista del Mes scrollea de costado a 1000** (la misma
+      medida, v1.24; ya estaba): `#mesLista` mide 501 en 448, **también con
+      nombres normales** (medido el 4-dic; el revisor de UX la vio cortada,
+      sin "Fecha" a la vista). A 1100 ya entra (548 en 548).
 - [ ] **[PC] Posiciones y Armar dejan 54 a 75 px del tablero al panel**
       (lo marcó `huecoTablero`, v1.24; ya estaba): su grilla tiene
       `column-gap: 32px` y el SVG suma su margen de coordenadas, así que
@@ -960,11 +961,20 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 - [x] ~~**[PC] Las tres mejores dejan la evaluación lejos de su jugada**~~ (hecho en la v1.24: columnas compartidas, el número pegado a la jugada, a 1366 y a 1920)
       (lo marcó `estirados`, 3-dic): a 658 px a 1920 y a 351 a 1366. Va
       con "[PC] La pantalla de la Partida a 1920, la nacida en la compu".
-- [ ] **[PC] Las tablas del Mes con los números lejos de su rótulo** (lo
+- [x] ~~**[PC] Las tablas del Mes con los números lejos de su rótulo**~~ (hecho en la v1.29: la A del revisor entre tres, la etiqueta en 16em y la tabla a su ancho; a 1920 la etiqueta corta queda a ~250 de su número, va con el lavado del Mes a 1920) (lo
       marcó `estirados`, 3-dic): "Cómo terminaron" y "Por ventaja antes de
       mover" los dejan a 290–414 px a 1366 y a 1920. Va con "[PC] La fila
       de «Partida por partida» estirada a 640" (tanda del Mes).
 
+- [ ] **[PC] El Mes a 1920** (revisor de UX, v1.29, lavado de cara): un
+      bloque centrado de ~1070 con ~330 vacíos a la izquierda y ~420 a la
+      derecha, y la columna de las tablas igual que a 1366. ¿Tres columnas
+      (resumen, Partida por partida, las secciones) o las secciones en dos?
+      Cada tabla a su ancho de componente, como a 1366 desde la v1.29.
+      Y la columna derecha apila tres anchos (revisor, v1.29): la tarjeta de
+      "Partida por partida" con marco a todo el ancho, las tablas a su
+      ancho, y las rayas de sección con el "?" y la flecha en el borde.
+      ¿"Partida por partida" es una tarjeta distinta o una tabla más?
 - [ ] **[PC] Dónde aparece el aviso de un toque en la compu** (revisor de
       UX, v1.28, lavado de cara): `#aviso` sale abajo al centro de la
       ventana sin importar la pantalla, y en Posiciones y la Partida cae
