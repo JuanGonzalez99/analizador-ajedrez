@@ -61,6 +61,15 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   el bloque de análisis, segunda mitad** (`analisis-explicacion.js`,
   `analisis-posicion.js`; la 1, el CSS, se miró el 18-nov, la 2, el script
   clásico, el 25-nov, y la 3, `analisis-evaluacion.js`, el 2-dic) (el orden está en `.claude/agents/revisor-codigo.md`).
+  **Pregunta de Juan para el próximo miércoles** (3-dic): `npm run mirar`
+  tarda ~7 min en su compu (98 capturas en el celu y cuatro monitores,
+  hover y foco en todo lo clickeable, ~185 esperas fijas, y 130 s solo en
+  la pasada de nombres largos). ¿Conviene una opción que corra una
+  pantalla sola (por ejemplo `-- --solo posicion`) para los cambios
+  chicos, y dejar la corrida entera para antes de subir? Lo que no puede
+  perder: la comparación byte a byte de las capturas del celu contra la
+  versión anterior, que necesita todas. Que la conteste con lo que
+  ahorraría medido, y si sí, entra a Relleno.
 - **Revisor de rumbo:** los sábados, desde la tarea nocturna (Juan, 20-nov):
   mira la hoja de ruta, el norte y estos documentos con mirada global, y los
   ordena (`.claude/agents/revisor-rumbo.md`).
@@ -121,7 +130,7 @@ se pueda.
       Las ideas de Juan "El tiempo por jugada como gráfico" y "[PC] El reloj
       chiquito al lado de las piezas comidas" se miran al rediseñar el
       panel, pero él dijo "no para ahora".
-- [ ] **El motor y el progreso** (con `mono -- --n 3`): "Un pedido al motor
+- [x] ~~**El motor y el progreso**~~ (hecha en la v1.26, 3-dic; de yapa, "Usar este PGN" con el motor ocupado arrancaba un segundo análisis encima) (con `mono -- --n 3`): "Un pedido al motor
       se puede quedar con la respuesta del anterior" (con la prevención
       pendiente "El motor de mentira se porta como el de verdad", primero),
       "Parar en una partida dice «No se pudo: cancelado»", "«Analizando 16 de
@@ -352,7 +361,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       la presencia de algún `%clk` en la partida, no por algún tiempo
       medido (`revision.js`, `pintarRevision`, y `mes-pintar.js`), con un
       solo predicado para los dos.
-- [ ] **Parar en una partida dice "No se pudo: cancelado"** (visto al
+- [x] ~~**Parar en una partida dice "No se pudo: cancelado"**~~ (hecho en la v1.26, tanda del motor: se calla como el Mes, y Parar manda "stop" a los motores; el mono ya lo ataja, la acción "parar" sigue la mitad de las veces con otra cosa) (visto al
       probar la v1.12 en Chrome; ya estaba antes). Pegar un PGN, Analizar y
       tocar Parar: el estado queda en "No se pudo: cancelado", el registro
       lo anota como `ERR` y se prende `hubo-error`, que destapa el
@@ -368,15 +377,15 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       tarjeta y asoma cuadrado en las esquinas. `overflow: hidden` en la
       tarjeta de la lista o el radio en la última fila; y que `mirar`
       fotografíe y mida cada fila con foco y apretada (causa A).
-- [ ] **"Analizando 16 de 37" cuenta posiciones, no jugadas** (revisor de
+- [x] ~~**"Analizando 16 de 37" cuenta posiciones, no jugadas**~~ (hecho en la v1.26, tanda del motor: jugadas prendidas de jugadas, texto y barra) (revisor de
       ajedrez, v1.17; leve, ya estaba). Desde la v1.17 la planilla está al
       lado con 36 jugadas y 15 prendidas, y el número no cierra a la vista.
       Contar jugadas con sus dos evaluaciones, que es lo que se prende
       (`analizarElegida`, `src/inicio.js`, con lo que avisa `alParcial`); el
       Mes sigue contando partidas. Un texto de progreso cuenta en la unidad
       que se ve.
-- [ ] **A verificar: "Tres mejores" deja renglones "Pensando…" durante el
-      análisis** (revisor de ajedrez, v1.17, leído en el código y no
+- [x] ~~**A verificar: "Tres mejores" deja renglones "Pensando…" durante el
+      análisis**~~ (verificado y hecho en la v1.26, tanda del motor: quedaban las tres filas fantasma al terminar; `ocupado(false)` las vuelve a pintar) (revisor de ajedrez, v1.17, leído en el código y no
       probado: su script lo frenó el entorno). Con "Tres mejores" prendido
       de una partida anterior, `pintarAlternativas` no pide nada mientras
       `TRABAJANDO`, y al terminar `pintarRevision` corre antes de
@@ -384,7 +393,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `amedias.mjs` y la opción prendida; si es así, pedir las tres mejores
       al soltar el trabajo.
 
-- [ ] **Un pedido al motor se puede quedar con la respuesta del anterior**
+- [x] ~~**Un pedido al motor se puede quedar con la respuesta del anterior**~~ (hecho en la v1.26, tanda del motor: cada línea es del pedido `bests + 1`, y Parar corta todos los pendientes con un "stop" cada uno)
       (revisor de código, 2-dic; verificado con un motor falso de un hilo:
       A, B, C, D dieron 111, 111, 222, 333). `Motor.analizar`
       (`src/motor.js`) toma el primer `bestmove` que llega sin mirar de qué
