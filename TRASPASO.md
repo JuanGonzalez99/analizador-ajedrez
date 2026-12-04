@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.25**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.26**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -471,6 +471,23 @@ y el botón del mes, y atajaba un error y su primo):
     Validada contra dos versiones rotas a propósito (una que nunca la
     suelta, otra que nunca la pide): cada una la rompió en el primer
     recorrido.
+13. Cada evaluación guardada es la de su posición (v1.26, revisor de
+    código): cada segundo y medio se lee la caché (las partidas y las
+    posiciones sueltas de `posGuardar`) y cada evaluación tiene que dar lo
+    que el motor de mentira contesta para esa posición. Para que el cruce
+    pueda pasar, el falso se porta como el envoltorio del Stockfish del repo:
+    `position`, `ucinewgame` y `stop` en el acto, `setoption` espera, y `stop` lo corta en el acto
+    con otra cifra (un centipeón menos), así que una respuesta cortada que
+    se guarde como buena también salta, y un `go` con el motor pensando lo
+    cuelga, como al de verdad. Para que el cruce tenga tiempo de
+    pasar, uno de cada tres recorridos usa un falso lento (300 a 700 ms
+    por posición, como el de verdad en el celu) y abre con la escena
+    "analizar el Mes, parar, pedirlo de nuevo enseguida" (con
+    `PARAR_Y_SEGUIR=1`, todos; con `REGISTRO=1`, cada falla trae el estado y
+    las últimas líneas del registro de la app). Al cierre, si hay trabajo
+    y Parar no se ve (en la Partida y el Mes no está, "a un ‹"), vuelve al
+    inicio para pararlo. Validada contra la v1.25: saltó en los dos
+    recorridos forzados; con el falso rápido no saltaba nunca.
 
 Lo específico de la app queda en dos listas chicas de `mono.mjs`: `EN_CURSO`
 (las palabras con que dice que trabaja) y `CUADRAN` (los números que se
@@ -533,7 +550,7 @@ el orden en que se juntan:
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor`, `pool` (cada motor guarda su arranque en `listo`, v1.14), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
@@ -5241,6 +5258,82 @@ cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se a
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
+**v1.26, la tanda del motor y el progreso** (Juan, 3-dic: "hacé la tanda
+del motor y el progreso"; `HOJA-DE-RUTA.md`, "Tandas"). Cuatro ítems y uno
+que salió de yapa:
+
+- **Un pedido adentro del motor por vez** (revisor de código, 2-dic; y de
+  ajedrez, sobre el primer arreglo). `Motor.analizar` tomaba el primer
+  `bestmove` que llegaba; tras Parar los motores seguían con su posición y
+  el pedido siguiente se quedaba con esa respuesta: cifras corridas un
+  lugar, guardadas en la caché. El primer arreglo contaba `go` y
+  `bestmove` suponiendo que el motor encola todo, y el revisor de ajedrez
+  midió que no: el envoltorio de `stockfish-18-lite-single.js` (`function
+  i`) ejecuta en el acto `position`, `ucinewgame` y `stop`, y solo deja
+  para después `go` y `setoption`. Con dos pedidos adentro el primero
+  piensa la posición del último (medido en node: B contestó la jugada de
+  C), un `ucinewgame` a mitad de búsqueda cambia la cifra de la que corre,
+  y un `go` con el motor pensando lo puede colgar ("unreachable", motor
+  muerto hasta recargar, visto en la app con "Tres mejores" y un análisis
+  enseguida). Ahora `Motor` tiene su `cola`: nada sale hacia el worker
+  mientras uno piensa (`vuelo`), lo demás sale al llegar su `bestmove`, y
+  cada línea es del pedido en vuelo. `setoption` también va por la cola
+  (`enviar`, `multiPV`; Posiciones manda su "Skill Level" así). Parar
+  (`pool.cortar`) rechaza todos los pendientes con "cancelado": los de la
+  cola se sacan y al que piensa se le manda un `stop`. Lo que se lee de
+  cada línea no cambió: un pedido solo da las mismas cifras y la nube
+  (`MotorNode`, que no usa `Motor` y pide de a uno) no se toca.
+- **Lo pedido a demanda no hereda el Parar**: `CANCELAR` queda prendido
+  hasta el próximo `ocupado(true)`, y "Tres mejores" y la variante quedaban
+  en "No se pudo: cancelado" toda la sesión. Ahora piden con `aDemanda` y
+  `evaluarPosiciones` no las corta; si Parar les corta un pedido en el
+  aire no se guarda como error (se vuelve a pedir al soltar el motor).
+- **Parar no es un error** (también en la Comparación): decía "No se pudo: cancelado", lo anotaba
+  `ERR` y prendía `hubo-error`. Ahora se calla, como el Mes, y el
+  registro dice "analizar: detenido".
+- **El progreso cuenta jugadas**: "Analizando N de M" son las jugadas
+  prendidas de las que hay, y sale del mismo repintado que la tira (cada
+  400 ms): contando las calculadas, el texto se adelantaba ("14" con 8
+  prendidas). La barra, igual. El Mes sigue contando partidas.
+- **"Tres mejores" ya no deja filas fantasma**: prendido de una partida
+  anterior, al terminar el análisis quedaban las tres filas "Pensando…"
+  hasta pasar de jugada (verificado con una sonda; `pintarRevision` corre
+  antes de `ocupado(false)`). `ocupado(false)` las vuelve a pintar, y
+  eso las pide.
+- **De yapa, "Usar este PGN" con el motor ocupado** arrancaba un segundo
+  análisis encima del que corría, con los mismos motores (lo mostró la
+  sonda del cruce). Ahora avisa lo mismo que una fila.
+- **Del revisor de UX**: el aviso dice "Esperá que termine la otra, o
+  tocá Parar" (decía "esta", que se leía como lo recién tocado); Parar
+  borra el aviso, y `ocupado()` también al cambiar de estado (quedaba 2,4 s
+  nombrando un Parar que ya no estaba), y `mostrarVista` al cambiar de
+  pantalla (se iba al Mes, donde Parar no está: lo vio la regla 3bis); y en el celu Parar va fijo contra el
+  borde derecho de su renglón (`margin-left: auto`; se corría 109 px cuando
+  el aviso reemplazaba al progreso). En la columna de 260 de la compu va
+  siempre en su propio renglón (saltaba de renglón con el aviso).
+- **"Seguir con N más" del Mes al lado de Parar** (ya estaba; lo encontró
+  el mono con el motor lento): quedaba a la vista mientras se analizaba
+  una partida con el Mes parado. Ahora lo muestra `ocupado()` con
+  `HAY_SEGUIR`, y no mientras corre otra cosa.
+- **Dos Mes a la vez** (ya estaba; mono lento): la tarjeta "Estadísticas",
+  tocada con el Mes corriendo y todavía sin resultados, largaba otro Mes
+  encima (`correrMes` no miraba el motor); el segundo salía de la caché,
+  soltaba `ocupado` y el primero seguía moviendo la barra sin Parar.
+  `correrMes` avisa y no arranca con el motor ocupado, como las filas.
+
+La prevención pendiente de `APRENDIZAJES.md` ("el motor de mentira se
+porta como el de verdad") se hizo primero: el falso atiende un `go` por
+vez, encola lo demás hasta su `bestmove` y `stop` lo corta con otra cifra;
+el mono suma la regla 13, el recorrido lento con su escena, la acción
+"tres mejores", la regla 3bis "lo que manda a tocar, está" (todo "tocá X"
+a la vista tiene su botón X), que la regla 1 lea el `aria-label` de todo `role=status`
+y que el progreso de la Partida cuadre con la tira (`CUADRAN`); y tres
+pruebas de unidad con un motor de mentira que se porta como el envoltorio
+de verdad, y una con el Stockfish del repo en node (`motor de verdad: …`:
+encimado y tras Parar da lo mismo que de a uno; ~0,5 s). Las capturas del celu, iguales al byte salvo la
+cifra de la versión, la barra del Mes a mitad de análisis (`mes-varias`)
+y `encadenadas` (toques en serie): ninguna es de esta versión.
+
 **v1.25, el sonido con grabaciones de verdad** (Juan, 3-dic: "hacé el
 sonido con una grabación de verdad"; el sintetizado de la v1.23 y cuatro
 más no le copaban, `DISENO.md` §2). Hecho desde la compu de Juan: la nube
@@ -9842,5 +9935,15 @@ La solución de verdad es una aplicación nativa. Es un proyecto aparte.
   sesión no se ve la página (`github.io` está fuera de la red permitida), así
   que lo detecta Juan, en la pestaña Actions: la última corrida tiene que ser
   la del último commit. Si falta, se destraba con otro commit de verdad.
+- **Un motor de mentira se escribe midiendo al de verdad, no desde el
+  protocolo** (v1.26, revisor de ajedrez): el falso y la prueba de `Motor`
+  suponían que Stockfish encola todo, y el del repo ejecuta `position` en
+  el acto y se cuelga con un `go` encimado. Lo que el falso imita se mide
+  antes con el wasm del repo en node (`nube/analizar.mjs`,
+  `prepararMotor`), y una prueba lo sigue midiendo (`motor de verdad: …`).
+- **Un texto que se lleva a otro camino se lee desde ese camino** (v1.26,
+  revisor de UX): los deícticos (esta, acá, eso) se cotejan con lo que la
+  persona acaba de tocar. "Esperá que termine esta" pasó de las filas a
+  "Usar este PGN" y apuntaba a lo que no corría; ahora dice "la otra".
 - **Este documento se actualiza en el mismo commit que el cambio que describe.**
   Vive en el repo justamente para eso.

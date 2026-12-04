@@ -6,6 +6,16 @@ $("seguirMes").onclick = seguro("seguir el mes", () => correrMes(false));
    es lo que hace la tarjeta "Estadísticas" cuando el mes está analizado de
    otra vez y todavía no se juntó (v0.120). */
 async function correrMes(desdeCero, soloCache) {
+  /* con el motor ocupado no se arranca otro (v1.26; ya estaba): la
+     tarjeta "Estadísticas", tocada con el Mes corriendo y todavía sin
+     resultados, largaba un segundo Mes encima del primero, que pisaba
+     `MES`, soltaba `ocupado` al salir de la caché y dejaba al primero
+     moviendo la barra sin Parar (lo encontró el mono con el motor lento) */
+  if (TRABAJANDO) {
+    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
+                               : "Esperá que termine la otra, o tocá Parar");
+    return;
+  }
   QUE_CORRE = "mes";
   if (!PARTIDAS.length) return;
   if (!USUARIO) { estado("Para el mes hace falta buscar por usuario."); return; }
@@ -22,7 +32,7 @@ async function correrMes(desdeCero, soloCache) {
   }
   ocupado(true);
   HAY.partida = false; mostrarVista();
-  ver("seguirMes", false);
+  HAY_SEGUIR = false;
   /* se pasa al Mes con el primer resultado, no antes: una pantalla sin
      números no dice nada. Una sola vez: si volviste al inicio a mitad de
      camino, no te vuelve a llevar. */
@@ -125,7 +135,7 @@ async function correrMes(desdeCero, soloCache) {
     const quedan = PARTIDAS.slice(MES.hechas).filter(g => !varianteRara(g.pgn, g.rules)).length;
     if (quedan > 0) {
       $("seguirMes").textContent = `Seguir con ${Math.min(TOPE_MES, quedan)} más (quedan ${quedan})`;
-      ver("seguirMes", true);
+      HAY_SEGUIR = true;
     }
     refrescarCache();
   } catch (e) {
@@ -219,8 +229,14 @@ async function correrBanco(lista, queCompara) {
     }
     estado(CANCELAR ? "Comparación detenida." : "Comparación lista.");
   } catch (e) {
-    estado(e.aviso ? e.message : "No se pudo: " + e.message);
-    window.LOG.add(e.aviso ? "!" : "ERR", "banco: " + (e.message || e));
+    /* Parar no es un error (v1.26, como en `analizarElegida`) */
+    if (CANCELAR && e.message === "cancelado") {
+      estado("Comparación detenida.");
+      window.LOG.add("·", "banco: detenido");
+    } else {
+      estado(e.aviso ? e.message : "No se pudo: " + e.message);
+      window.LOG.add(e.aviso ? "!" : "ERR", "banco: " + (e.message || e));
+    }
   }
   pool.reiniciar();
   ocupado(false);

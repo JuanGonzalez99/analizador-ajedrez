@@ -18,7 +18,7 @@
 import { abrirApp, apagadosATeclado } from "./tira.mjs";
 import { partidaFalsa } from "./falso.mjs";
 
-const LINEA = "if (deLaTabla || !LENTO) contestar(); else setTimeout(contestar, LENTO);";
+const LINEA = "var espera = deLaTabla || !LENTO ? 0 : LENTO;";
 
 /* lo que se compara de una jugada; `i` -1 es la posición inicial */
 const leer = (pg, i) => pg.evaluate(async i => {
@@ -78,7 +78,7 @@ export async function revisarAMedias({ puerto = 8096, cuales = ["reloj", "negras
     /* la posición de después de la primera jugada tarda más: así la inicial
        se lee sin ninguna fila todavía, que es donde estaba el "Juegan las
        blancas" de una partida que arranca con negras */
-    partida.FALSO = partida.FALSO.replace(LINEA, `setTimeout(contestar, !deLaTabla ? LENTO : fen === ${JSON.stringify(partida.fens[1])} ? ${demora * 4} : ${demora});`);
+    partida.FALSO = partida.FALSO.replace(LINEA, `var espera = !deLaTabla ? LENTO : fen === ${JSON.stringify(partida.fens[1])} ? ${demora * 4} : ${demora};`);
     const { pg, cerrar } = await abrirApp({ puerto, partida, alto: 768 });
     await pg.setViewportSize({ width: 1366, height: 768 });
     const inicial = await leer(pg, -1);

@@ -507,6 +507,10 @@
   body:not(.enVista) #zonaEstado:has(#estado:not(:empty)) { margin: var(--e-3) 0; }
   body:not(.enVista) #estado { margin: 0; min-height: 0; }
   body:not(.enVista) #zonaEstado .barra { flex-basis: 100%; order: 3; margin: 0; }
+  /* Parar, fijo contra el borde derecho (revisor de UX, v1.26): al lado
+     del texto se corría 109 px cuando el aviso lo reemplazaba ("…, o tocá
+     Parar"), justo cuando la persona iba a tocarlo. Lo fijo queda fijo. */
+  body:not(.enVista) #zonaEstado .fila { margin-left: auto; }
   #partidas.lista { margin-top: var(--e-3); max-height: none; overflow: visible; }
   /* LA FILA, UN RENGLÓN (v0.120): rival · cómo terminó · tu precisión · fecha.
      El ritmo y el "Santico26 vs" se fueron: el usuario es siempre el mismo. */

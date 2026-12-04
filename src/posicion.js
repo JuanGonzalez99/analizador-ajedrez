@@ -503,7 +503,7 @@ async function turnoDelMotor() {
     if (PEDIDO_POS) { MOTOR_POS.w.postMessage("stop"); await PEDIDO_POS.catch(() => {}); }
     if (yo !== PENSANDO) return;
     const n = NIVELES[NIVEL_POS - 1];
-    MOTOR_POS.w.postMessage("setoption name Skill Level value " + n.skill);
+    MOTOR_POS.enviar("setoption name Skill Level value " + n.skill);
     /* con las jugadas, para que vea las repeticiones */
     PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, false, POS.ucis.slice());
     const r = await PEDIDO_POS;

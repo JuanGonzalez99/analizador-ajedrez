@@ -513,6 +513,10 @@
   body:not(.enVista) #zonaEstado:has(#estado:not(:empty)) { margin: var(--e-3) 0; }
   body:not(.enVista) #estado { margin: 0; min-height: 0; }
   body:not(.enVista) #zonaEstado .barra { flex-basis: 100%; order: 3; margin: 0; }
+  /* Parar, fijo contra el borde derecho (revisor de UX, v1.26): al lado
+     del texto se corría 109 px cuando el aviso lo reemplazaba ("…, o tocá
+     Parar"), justo cuando la persona iba a tocarlo. Lo fijo queda fijo. */
+  body:not(.enVista) #zonaEstado .fila { margin-left: auto; }
   #partidas.lista { margin-top: var(--e-3); max-height: none; overflow: visible; }
   /* LA FILA, UN RENGLÓN (v0.120): rival · cómo terminó · tu precisión · fecha.
      El ritmo y el "Santico26 vs" se fueron: el usuario es siempre el mismo. */
@@ -1588,6 +1592,9 @@
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado, #tarjetaMes) { align-self: start; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado) { grid-column: 2; grid-row: 3; margin: 0; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado { width: 260px; }
+    /* en la columna de 260, Parar siempre en su propio renglón (v1.26):
+       al lado del texto corto saltaba abajo cuando el aviso lo tapaba */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado .fila { margin-left: 0; flex-basis: 100%; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaAnalizar { justify-self: end; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #tarjetaMes { grid-column: 3; grid-row: 3; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
@@ -2296,7 +2303,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.25 · 3-12";
+  window.VERSION = "v1.26 · 3-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -6366,6 +6373,10 @@ function mostrarVista(v, opc) {
     if (VISTA === "posicion") cancelarMotorPos();
     const deDonde = VISTA;
     VISTA = v;
+    /* un aviso contesta un toque en la pantalla donde se dio (v1.26): el
+       "…, o tocá Parar" del inicio se iba al Mes, donde no hay Parar (lo
+       vio la regla 3bis del mono) */
+    if (Date.now() < AVISO_HASTA) { AVISO_HASTA = 0; pintarEstado(ULTIMO_ESTADO); }
     /* si quien llegó ya le pidió jugada al motor (`abrirPosicion`), PENSANDO
        cambió y no se pide dos veces */
     if (v === "posicion" && deDonde !== "posicion" && POS) {
@@ -6735,7 +6746,7 @@ function plazoActivo(ms, alVencer) {
    Antes era un objeto único. Ahora es una clase y hay varios: las posiciones
    de una partida son independientes entre sí, así que se reparten. */
 class Motor {
-  constructor(i) { this.i = i; this.w = null; this.oyentes = []; }
+  constructor(i) { this.i = i; this.w = null; this.oyentes = []; this.gos = 0; this.vuelo = null; this.cola = []; this.pendientes = new Map(); }
 
   async arrancar(hash) {
     if (this.w) return;
@@ -6744,8 +6755,7 @@ class Motor {
     this.w.onerror = e => window.mostrarError("motor " + this.i, e.message || "falló el worker");
     this.w.onmessage = ev => {
       const d = ev.data;
-      const s = typeof d === "string" ? d : String((d && d.data) || d);
-      this.oyentes.slice().forEach(f => f(s));
+      this.recibir(typeof d === "string" ? d : String((d && d.data) || d));
     };
     await new Promise((ok, no) => {
       const fn = s => { if (s.startsWith("uciok")) { quitar(); clearInterval(p); soltar(); ok(); } };
@@ -6765,20 +6775,60 @@ class Motor {
     window.LOG.add("·", `motor ${this.i} arrancó en ${Math.round(performance.now() - t0)} ms`);
   }
 
-  multiPV(n) { if (this.w) this.w.postMessage("setoption name MultiPV value " + n); }
+  /* UN PEDIDO ADENTRO DEL MOTOR POR VEZ (v1.26; revisor de código, 2-dic, y
+     de ajedrez, 3-dic). Antes cada pedido tomaba el primer "bestmove" que
+     llegaba: tras Parar los motores seguían con la posición que tenían, y
+     el pedido siguiente —otra partida, la misma de nuevo, una jugada
+     probada— se quedaba con esa respuesta y las cifras quedaban corridas un
+     lugar, guardadas en la caché para siempre. Y no alcanza con contar: el
+     Stockfish del repo ejecuta "position" y "ucinewgame" en el acto y solo
+     encola "go" y "setoption" (`function i` del envoltorio), así que con
+     dos pedidos encimados el primero en salir de la cola piensa la posición
+     del último (medido: B contestó la jugada de C), un "ucinewgame" a mitad
+     de búsqueda cambia la cifra de la que corre, y un "go" que llega
+     mientras piensa puede colgar el motor para siempre. Ahora nada sale
+     hacia el motor mientras uno piensa: lo demás espera en `cola` y sale
+     al llegar su "bestmove". `vuelo` es el número del que está adentro, y
+     cada línea es de ese pedido. */
+  enviar(m) { this.encolar({ msgs: [m] }); }
+  multiPV(n) { this.enviar("setoption name MultiPV value " + n); }
+  encolar(p) { this.cola.push(p); this.despachar(); }
+  despachar() {
+    while (this.vuelo === null && this.cola.length && this.w) {
+      const p = this.cola.shift();
+      p.msgs.forEach(m => this.w.postMessage(m));
+      if (p.n) this.vuelo = p.n;
+    }
+  }
+  recibir(s) {
+    const de = this.vuelo, fin = s.startsWith("bestmove");
+    if (fin) this.vuelo = null;
+    this.oyentes.slice().forEach(f => f(s, de));
+    if (fin) this.despachar();
+  }
+
+  /* corta todos los pedidos pendientes (Parar): cada uno se rechaza con
+     "cancelado". Los que esperan en la cola se sacan sin más; al que está
+     adentro se le manda "stop", para que el motor lo suelte en el acto en
+     vez de pensarlo hasta el final. Lo que conteste al "stop" es una cifra
+     a medio pensar del pedido cortado: nadie la escucha ni se guarda. */
+  cortar() { [...this.pendientes.values()].forEach(c => c()); }
 
   terminar() {
     this.apagado = true;
     if (this._parar) this._parar();
     if (this.w) { this.w.terminate(); this.w = null; this.oyentes = []; }
+    this.cola = []; this.vuelo = null;
   }
 
   /* `movs` (v1.1, Posiciones): las jugadas desde `fen`, para que el motor
      vea la historia; el análisis no las pasa */
   analizar(fen, prof, limpiar, movs) {
+    const n = ++this.gos;
     return new Promise((ok, no) => {
       const linea = {};
-      const fn = s => {
+      const fn = (s, de) => {
+        if (de !== n) return;
         if (s.startsWith("info") && s.includes(" score ")) {
           const pv = /multipv (\d+)/.exec(s);
           const sc = /score (cp|mate) (-?\d+)/.exec(s);
@@ -6792,7 +6842,7 @@ class Motor {
             };
           }
         } else if (s.startsWith("bestmove")) {
-          quitar(); soltar();
+          fin();
           const uno = linea[1] || { cp: 0, mate: null, mov: null };
           /* `tercera` es simétrica de `segunda` y viene en null salvo con MultiPV 3,
              que hoy pide una sola cosa: el panel de alternativas (v0.89). El
@@ -6811,11 +6861,22 @@ class Motor {
         }
       };
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
+      const fin = () => { quitar(); soltar(); this.pendientes.delete(n); };
+      const p = { n, msgs: (limpiar ? ["ucinewgame"] : []).concat(
+        "position fen " + fen + (movs && movs.length ? " moves " + movs.join(" ") : ""), "go depth " + prof) };
+      /* el que no salió se saca de la cola; al que piensa, "stop" (el plazo
+         vencido también: si no, lo seguiría pensando y atrasaría al resto) */
+      const abandonar = error => {
+        fin();
+        const k = this.cola.indexOf(p);
+        if (k >= 0) this.cola.splice(k, 1);
+        else if (this.vuelo === n && this.w) this.w.postMessage("stop");
+        no(error);
+      };
+      const soltar = plazoActivo(120000, () => abandonar(new Error("el motor " + this.i + " no respondió")));
+      this.pendientes.set(n, () => abandonar(new Error("cancelado")));
       this.oyentes.push(fn);
-      const soltar = plazoActivo(120000, () => { quitar(); no(new Error("el motor " + this.i + " no respondió")); });
-      if (limpiar) this.w.postMessage("ucinewgame");
-      this.w.postMessage("position fen " + fen + (movs && movs.length ? " moves " + movs.join(" ") : ""));
-      this.w.postMessage("go depth " + prof);
+      this.encolar(p);
     });
   }
 }
@@ -6849,6 +6910,8 @@ const pool = {
     }
     return this.motores.slice(0, n);
   },
+  /* Parar (v1.26): cada motor suelta lo que pensaba */
+  cortar() { this.motores.forEach(m => m.cortar()); },
   /* apaga todo y arranca de cero: sin esto, una corrida hereda la memoria de
      la anterior y las comparaciones de velocidad no valen nada */
   reiniciar() {
@@ -6899,7 +6962,11 @@ async function evaluarPosiciones(fens, prof, onProg, opc = {}) {
   const claves = retomar ? fens.map(claveDe) : [];
   const previas = retomar ? await cache.posLeer(claves) : new Map();
   const evs = await repartir(fens, motores, async (m, fen, i) => {
-    if (CANCELAR) throw new Error("cancelado");
+    /* lo que se pide a demanda (la variante, las tres mejores) no es parte
+       del trabajo que se paró: `CANCELAR` sigue prendido hasta el próximo
+       `ocupado(true)`, y las dejaba en "No se pudo: cancelado" para toda la
+       sesión (revisor de ajedrez, v1.26) */
+    if (CANCELAR && !opc.aDemanda) throw new Error("cancelado");
     let ev = previas.get(claves[i]);
     if (!ev) {
       const t = performance.now();
@@ -7761,11 +7828,12 @@ async function pedirAlternativas() {
   const prof = (R && R.profBase) || +$("prof").value || 16;
   try {
     const [ev] = await enFila(() => evaluarPosiciones([fen], prof, null,
-      Object.assign(opcionesDePantalla(), { multipv: 3 })));
+      Object.assign(opcionesDePantalla(), { multipv: 3, aDemanda: true })));
     ALTERNATIVAS.set(clave, ev);
     window.LOG.add("·", `alternativas de ${fen.split(" ")[0].slice(0, 12)}… a profundidad ${prof}`);
   } catch (e) {
-    ALTERNATIVAS.set(clave, { error: e.message || String(e) });
+    /* cortadas por Parar: se vuelven a pedir, no quedan en error */
+    if (!e || e.message !== "cancelado") ALTERNATIVAS.set(clave, { error: e.message || String(e) });
   } finally {
     ALT_PIDIENDO = null;
     pintarAlternativas();
@@ -8485,7 +8553,8 @@ async function atenderCola() {
         continue;
       }
       try {
-        const [ev] = await enFila(() => evaluarPosiciones([e.fen], prof, null, opcionesDePantalla()));
+        const [ev] = await enFila(() => evaluarPosiciones([e.fen], prof, null,
+          Object.assign(opcionesDePantalla(), { aDemanda: true })));
         /* Si mientras el motor pensaba se salió de la variante o se cortó la
            línea, lo que vuelve no puede pisar la pantalla nueva. Se mira por
            IDENTIDAD y no por el largo: encadenando, el largo cambia todo el
@@ -8503,6 +8572,9 @@ async function atenderCola() {
           `posición) a profundidad ${prof} · pierde ${e.fila.perdida.toFixed(2)}`);
       } catch (err) {
         if (PRUEBA !== p || p.linea[k] !== e) return;
+        /* cortada por Parar (otro trabajo que se paró): no es un error de
+           esta jugada; se vuelve a pedir al soltar el motor (`ocupado`) */
+        if (err && err.message === "cancelado") return;
         e.error = err.message || String(err);
       }
       pintarRevision();
@@ -9118,7 +9190,7 @@ async function abrirPartida(g) {
   if (HAY.partida && R && R.meta && idPartida(R.meta) === idPartida(g)) { irAPantalla("partida"); return; }
   if (TRABAJANDO) {
     avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine esta, o tocá Parar");
+                               : "Esperá que termine la otra, o tocá Parar");
     return;
   }
   /* una variante (960, 3-Check…) se dice y no se analiza: `rules` del JSON
@@ -9132,10 +9204,24 @@ async function abrirPartida(g) {
 $("usarPgn").onclick = seguro("pgn", () => {
   const t = $("pgn").value.trim();
   if (!t) return;
+  /* con el motor ocupado, lo mismo que una fila (v1.26): sin esto
+     arrancaba un segundo análisis encima del que corría, los dos con los
+     mismos motores */
+  if (TRABAJANDO) {
+    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
+                               : "Esperá que termine la otra, o tocá Parar");
+    return;
+  }
   /* un PGN pegado no trae el JSON del mes, así que no hay motivo que mostrar */
   ELEGIDA = t; ELEGIDA_ID = idPartida({ pgn: t }); ELEGIDA_META = null; ELEGIDA_YO = null;
   return analizarElegida();
 });
+
+/* "Seguir con N más" del Mes (v1.26): lo muestra `ocupado`, y no mientras
+   corre otra cosa. Quedaba a la vista al lado de Parar cuando, con el Mes
+   parado, se analizaba una partida (lo encontró el mono con el motor
+   lento: "ofrece empezar y Parar a la vez"; ya estaba). */
+let HAY_SEGUIR = false;
 
 function ocupado(si) {
   /* al soltar el trabajo se esconde la barra: es el único lugar por donde pasan
@@ -9161,7 +9247,19 @@ function ocupado(si) {
   $("meses").disabled = si;
   pintarPasoMes();
   pintarBotonMes();
+  ver("seguirMes", HAY_SEGUIR && !si);
+  /* un aviso que contestaba un toque ("esperá que termine…, o tocá
+     Parar") deja de valer cuando cambia lo que nombra (revisor de UX,
+     v1.26: quedaba 2,4 s nombrando un Parar que ya no estaba) */
+  if (Date.now() < AVISO_HASTA) { AVISO_HASTA = 0; pintarEstado(ULTIMO_ESTADO); }
   mostrarVista();
+  /* "Tres mejores" prendido espera a que el motor se suelte (v1.26,
+     revisor de ajedrez): `pintarRevision` corre antes de esto, con el
+     motor todavía ocupado, y las tres filas fantasma quedaban hasta pasar
+     de jugada. Al soltarlo se pintan de nuevo, y eso las pide. */
+  if (!si && ALT_MODO && R) pintarAlternativas();
+  /* y la jugada probada que Parar dejó sin evaluar */
+  if (!si && PRUEBA) atenderCola();
   if (si) CANCELAR = false;
   if (si) { pedirPantalla(); prenderSonido(); } else { soltarPantalla(); apagarSonido(); }
 }
@@ -9250,7 +9348,9 @@ function soltarPantalla() {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") pedirPantalla();
 });
-$("detener").onclick = () => { CANCELAR = true; estado("Deteniendo\u2026"); };
+/* y cada motor suelta lo que pensaba (v1.26): si no, la terminaba igual y
+   atrasaba lo que se pidiera enseguida */
+$("detener").onclick = () => { CANCELAR = true; pool.cortar(); AVISO_HASTA = 0; estado("Deteniendo\u2026"); };
 
 async function analizarElegida() {
   if (!ELEGIDA) return;
@@ -9294,9 +9394,22 @@ async function analizarElegida() {
      para, vuelve la `R` de antes, como hasta la v1.16. */
   const R_ANTES = R;
   let RP = null, vivo = true, tPint = 0, tRep = null;
+  /* EL PROGRESO CUENTA JUGADAS (v1.26, revisor de ajedrez): lo que se
+     prende en la planilla es cada jugada con sus dos evaluaciones, y
+     "Analizando 16 de 37" contaba posiciones al lado de 36 jugadas con 15
+     prendidas. Un texto de progreso cuenta en la unidad que se ve, y lo
+     que se ve: las prendidas que ya se PINTARON, en el mismo repintado
+     (la tira se repinta cada 400 ms y contando las calculadas el texto se
+     adelantaba: decía 14 con 8 prendidas). Sin la partida a medias (el
+     barrido, el híbrido) siguen las posiciones. */
+  let prendidas = 0;
+  const decirProgreso = () => {
+    estado(`Analizando${quien} ${prendidas} de ${RP.total}`, true);
+    progreso(prendidas / RP.total);
+  };
   const repintar = () => {
     tRep = null;
-    if (vivo && R === RP) { tPint = performance.now(); pintarParcial(); }
+    if (vivo && R === RP) { tPint = performance.now(); pintarParcial(); prendidas = RP.filas.length; decirProgreso(); }
   };
   const alParcial = p => {
     if (!vivo) return;
@@ -9322,6 +9435,7 @@ async function analizarElegida() {
     const prof = +$("prof").value;
     estado("Levantando el motor\u2026");
     const r = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID, (hechas, total, fase) => {
+      if (fase === "análisis" && RP) return decirProgreso();
       estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
                                  : sinHtml(`${fase}: ${hechas} de ${total}`), true);
       progreso(hechas / total);
@@ -9357,8 +9471,16 @@ async function analizarElegida() {
     vivo = false;
     clearTimeout(tRep);
     if (RP && R === RP) { R = R_ANTES; HAY.partida = false; }
-    estado(e.aviso ? e.message : "No se pudo: " + e.message);
-    window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
+    /* PARAR NO ES UN ERROR (v1.26): decía "No se pudo: cancelado", lo
+       anotaba como ERR y prendía el diagnóstico como si algo hubiera
+       fallado. Ahora dice lo mismo que el Mes cuando se lo para: nada. */
+    if (CANCELAR && e.message === "cancelado") {
+      estado("");
+      window.LOG.add("·", "analizar: detenido");
+    } else {
+      estado(e.aviso ? e.message : "No se pudo: " + e.message);
+      window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
+    }
   }
   clearTimeout(tEntrar);
   ocupado(false);
@@ -9372,6 +9494,16 @@ $("seguirMes").onclick = seguro("seguir el mes", () => correrMes(false));
    es lo que hace la tarjeta "Estadísticas" cuando el mes está analizado de
    otra vez y todavía no se juntó (v0.120). */
 async function correrMes(desdeCero, soloCache) {
+  /* con el motor ocupado no se arranca otro (v1.26; ya estaba): la
+     tarjeta "Estadísticas", tocada con el Mes corriendo y todavía sin
+     resultados, largaba un segundo Mes encima del primero, que pisaba
+     `MES`, soltaba `ocupado` al salir de la caché y dejaba al primero
+     moviendo la barra sin Parar (lo encontró el mono con el motor lento) */
+  if (TRABAJANDO) {
+    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
+                               : "Esperá que termine la otra, o tocá Parar");
+    return;
+  }
   QUE_CORRE = "mes";
   if (!PARTIDAS.length) return;
   if (!USUARIO) { estado("Para el mes hace falta buscar por usuario."); return; }
@@ -9388,7 +9520,7 @@ async function correrMes(desdeCero, soloCache) {
   }
   ocupado(true);
   HAY.partida = false; mostrarVista();
-  ver("seguirMes", false);
+  HAY_SEGUIR = false;
   /* se pasa al Mes con el primer resultado, no antes: una pantalla sin
      números no dice nada. Una sola vez: si volviste al inicio a mitad de
      camino, no te vuelve a llevar. */
@@ -9491,7 +9623,7 @@ async function correrMes(desdeCero, soloCache) {
     const quedan = PARTIDAS.slice(MES.hechas).filter(g => !varianteRara(g.pgn, g.rules)).length;
     if (quedan > 0) {
       $("seguirMes").textContent = `Seguir con ${Math.min(TOPE_MES, quedan)} más (quedan ${quedan})`;
-      ver("seguirMes", true);
+      HAY_SEGUIR = true;
     }
     refrescarCache();
   } catch (e) {
@@ -9585,8 +9717,14 @@ async function correrBanco(lista, queCompara) {
     }
     estado(CANCELAR ? "Comparación detenida." : "Comparación lista.");
   } catch (e) {
-    estado(e.aviso ? e.message : "No se pudo: " + e.message);
-    window.LOG.add(e.aviso ? "!" : "ERR", "banco: " + (e.message || e));
+    /* Parar no es un error (v1.26, como en `analizarElegida`) */
+    if (CANCELAR && e.message === "cancelado") {
+      estado("Comparación detenida.");
+      window.LOG.add("·", "banco: detenido");
+    } else {
+      estado(e.aviso ? e.message : "No se pudo: " + e.message);
+      window.LOG.add(e.aviso ? "!" : "ERR", "banco: " + (e.message || e));
+    }
   }
   pool.reiniciar();
   ocupado(false);
@@ -11446,7 +11584,7 @@ async function turnoDelMotor() {
     if (PEDIDO_POS) { MOTOR_POS.w.postMessage("stop"); await PEDIDO_POS.catch(() => {}); }
     if (yo !== PENSANDO) return;
     const n = NIVELES[NIVEL_POS - 1];
-    MOTOR_POS.w.postMessage("setoption name Skill Level value " + n.skill);
+    MOTOR_POS.enviar("setoption name Skill Level value " + n.skill);
     /* con las jugadas, para que vea las repeticiones */
     PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, false, POS.ucis.slice());
     const r = await PEDIDO_POS;

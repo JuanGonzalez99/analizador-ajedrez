@@ -393,7 +393,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `amedias.mjs` y la opción prendida; si es así, pedir las tres mejores
       al soltar el trabajo.
 
-- [x] ~~**Un pedido al motor se puede quedar con la respuesta del anterior**~~ (hecho en la v1.26, tanda del motor: cada línea es del pedido `bests + 1`, y Parar corta todos los pendientes con un "stop" cada uno)
+- [x] ~~**Un pedido al motor se puede quedar con la respuesta del anterior**~~ (hecho en la v1.26, tanda del motor: `Motor` con cola propia, un pedido adentro del motor por vez —el de verdad ejecuta "position" en el acto y se cuelga con un "go" encimado, revisor de ajedrez—; Parar saca los de la cola y corta con "stop" al que piensa)
       (revisor de código, 2-dic; verificado con un motor falso de un hilo:
       A, B, C, D dieron 111, 111, 222, 333). `Motor.analizar`
       (`src/motor.js`) toma el primer `bestmove` que llega sin mirar de qué

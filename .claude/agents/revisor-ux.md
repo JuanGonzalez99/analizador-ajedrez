@@ -121,6 +121,12 @@ la medida que la atrape en toda pantalla, contra la causa y no contra el caso.
 **Siempre las dos pantallas, celu y PC**, y la pantalla entera, no solo lo que
 cambió.
 
+**Un texto que se lleva a otro camino se lee desde ese camino** (v1.26,
+causa F: "Esperá que termine esta" se copió de las filas a "Usar este PGN",
+y "esta" se leía como lo recién tocado, que nunca arrancó). Cotejá cada
+deíctico —esta, acá, eso, ahí— con lo que la persona acaba de tocar y con
+lo que tapa el texto, en cada lugar donde aparece.
+
 1. Si `node_modules` no está, `npm install` (2 segundos).
 2. `npm run mirar` (o `npm run mirar mate`, `ahogado`, `reloj` si el cambio
    toca esos casos). Imprime un resumen de texto con medidas: **leelo primero**,

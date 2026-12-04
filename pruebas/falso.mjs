@@ -172,8 +172,34 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
      TERCERA: la segunda se sigue mandando exactamente como antes —esté o no
      pedida— para no cambiar ni un veredicto de las capturas viejas. */
   var mpv = 1;
+  /* LA CONVERSACIÓN DEL DE VERDAD (prevención del 2-dic, revisor de
+     código; corregida con el revisor de ajedrez, v1.26; causas B y C). El
+     falso contestaba cada "go" por su cuenta, y el cruce de respuestas de
+     Motor.analizar no podía pasar en ninguna prueba. El envoltorio del
+     Stockfish del repo ejecuta en el acto "position", "ucinewgame" y
+     "stop", y solo deja para después "go" y "setoption"; y un "go" que
+     llega mientras piensa lo deja contestando otra posición o colgado.
+     Acá: lo mismo en el acto, "setoption" espera al "bestmove", y un "go"
+     con el motor pensando lo CUELGA para siempre (no contesta nada más), que
+     es lo que tienen que atrapar las reglas del mono ("todo trabajo
+     termina"). "stop" corta en el acto con OTRA cifra (un centipeón menos,
+     profundidad 1): una respuesta cortada que se guarde como buena salta en
+     la regla 13. Lo que contesta en el acto (la partida, sin demora) no
+     piensa nunca: las capturas no cambian. Sin comillas invertidas acá. */
+  var pensando = null, cola = [], colgado = false;
   onmessage = function (e) {
-    const s = String(e.data);
+    var s = String(e.data);
+    if (colgado) return;
+    if (s === "stop") {
+      if (pensando) { clearTimeout(pensando.t); var p = pensando; pensando = null; p.contestar(true); seguir(); }
+      return;
+    }
+    if (pensando && s.indexOf("go ") === 0) { colgado = true; clearTimeout(pensando.t); postMessage("info string go con el motor pensando: colgado"); return; }
+    if (pensando && s.indexOf("setoption") === 0) { cola.push(s); return; }
+    atender(s);
+  };
+  var seguir = function () { while (!pensando && cola.length) atender(cola.shift()); };
+  var atender = function (s) {
     if (s === "uci") return postMessage("uciok");
     if (s.indexOf("setoption name MultiPV value ") === 0) {
       mpv = +s.slice(29) || 1; return;
@@ -199,7 +225,11 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
         v = { cp: Math.abs(x % 601) - 300, mejor: S[fen] || null, segunda: null };
       }
       var tipo = v.mate === undefined ? "cp " + v.cp : "mate " + v.mate;
-      var contestar = function () {
+      var contestar = function (cortado) {
+        if (cortado) {
+          postMessage("info depth 1 multipv 1 score " + (v.mate === undefined ? "cp " + (v.cp - 1) : tipo) + (v.mejor ? " pv " + v.mejor : ""));
+          return postMessage("bestmove " + (v.mejor || "(none)"));
+        }
         postMessage("info depth 16 multipv 1 score " + tipo + (v.mejor ? " pv " + v.mejor : ""));
         var otras = v.otras || [];
         if (v.segunda !== null && v.segunda !== undefined)
@@ -213,7 +243,11 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
       /* deLaTabla es falso justo en las posiciones inventadas: ahí se demora.
          OJO: nada de comillas invertidas acá adentro, que esto ES una plantilla
          y una sola la corta al medio. Ya pasó, y el error no dice eso. */
-      if (deLaTabla || !LENTO) contestar(); else setTimeout(contestar, LENTO);
+      var espera = deLaTabla || !LENTO ? 0 : LENTO;
+      if (!espera) return contestar();
+      var yo = { contestar: contestar };
+      yo.t = setTimeout(function () { pensando = null; contestar(); seguir(); }, espera);
+      pensando = yo;
     }
   };
   `;
@@ -241,5 +275,5 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
     "/api/archives": { archives: [`http://localhost:${puerto}/api/mes/2026/10`] },
     "/api/mes/2026/10": { games: [JUEGO] },
   };
-  return { ucis, PGN, CUAL, SUFIJO, jugadas, fens, forma, base, cabPgn, FALSO, API };
+  return { ucis, PGN, CUAL, SUFIJO, jugadas, fens, forma, base, cabPgn, FALSO, API, tabla };
 }

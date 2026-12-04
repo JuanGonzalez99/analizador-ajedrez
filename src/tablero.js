@@ -651,11 +651,12 @@ async function pedirAlternativas() {
   const prof = (R && R.profBase) || +$("prof").value || 16;
   try {
     const [ev] = await enFila(() => evaluarPosiciones([fen], prof, null,
-      Object.assign(opcionesDePantalla(), { multipv: 3 })));
+      Object.assign(opcionesDePantalla(), { multipv: 3, aDemanda: true })));
     ALTERNATIVAS.set(clave, ev);
     window.LOG.add("·", `alternativas de ${fen.split(" ")[0].slice(0, 12)}… a profundidad ${prof}`);
   } catch (e) {
-    ALTERNATIVAS.set(clave, { error: e.message || String(e) });
+    /* cortadas por Parar: se vuelven a pedir, no quedan en error */
+    if (!e || e.message !== "cancelado") ALTERNATIVAS.set(clave, { error: e.message || String(e) });
   } finally {
     ALT_PIDIENDO = null;
     pintarAlternativas();

@@ -503,7 +503,7 @@ async function abrirPartida(g) {
   if (HAY.partida && R && R.meta && idPartida(R.meta) === idPartida(g)) { irAPantalla("partida"); return; }
   if (TRABAJANDO) {
     avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
-                               : "Esperá que termine esta, o tocá Parar");
+                               : "Esperá que termine la otra, o tocá Parar");
     return;
   }
   /* una variante (960, 3-Check…) se dice y no se analiza: `rules` del JSON
@@ -517,10 +517,24 @@ async function abrirPartida(g) {
 $("usarPgn").onclick = seguro("pgn", () => {
   const t = $("pgn").value.trim();
   if (!t) return;
+  /* con el motor ocupado, lo mismo que una fila (v1.26): sin esto
+     arrancaba un segundo análisis encima del que corría, los dos con los
+     mismos motores */
+  if (TRABAJANDO) {
+    avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes, o tocá Parar"
+                               : "Esperá que termine la otra, o tocá Parar");
+    return;
+  }
   /* un PGN pegado no trae el JSON del mes, así que no hay motivo que mostrar */
   ELEGIDA = t; ELEGIDA_ID = idPartida({ pgn: t }); ELEGIDA_META = null; ELEGIDA_YO = null;
   return analizarElegida();
 });
+
+/* "Seguir con N más" del Mes (v1.26): lo muestra `ocupado`, y no mientras
+   corre otra cosa. Quedaba a la vista al lado de Parar cuando, con el Mes
+   parado, se analizaba una partida (lo encontró el mono con el motor
+   lento: "ofrece empezar y Parar a la vez"; ya estaba). */
+let HAY_SEGUIR = false;
 
 function ocupado(si) {
   /* al soltar el trabajo se esconde la barra: es el único lugar por donde pasan
@@ -546,7 +560,19 @@ function ocupado(si) {
   $("meses").disabled = si;
   pintarPasoMes();
   pintarBotonMes();
+  ver("seguirMes", HAY_SEGUIR && !si);
+  /* un aviso que contestaba un toque ("esperá que termine…, o tocá
+     Parar") deja de valer cuando cambia lo que nombra (revisor de UX,
+     v1.26: quedaba 2,4 s nombrando un Parar que ya no estaba) */
+  if (Date.now() < AVISO_HASTA) { AVISO_HASTA = 0; pintarEstado(ULTIMO_ESTADO); }
   mostrarVista();
+  /* "Tres mejores" prendido espera a que el motor se suelte (v1.26,
+     revisor de ajedrez): `pintarRevision` corre antes de esto, con el
+     motor todavía ocupado, y las tres filas fantasma quedaban hasta pasar
+     de jugada. Al soltarlo se pintan de nuevo, y eso las pide. */
+  if (!si && ALT_MODO && R) pintarAlternativas();
+  /* y la jugada probada que Parar dejó sin evaluar */
+  if (!si && PRUEBA) atenderCola();
   if (si) CANCELAR = false;
   if (si) { pedirPantalla(); prenderSonido(); } else { soltarPantalla(); apagarSonido(); }
 }
@@ -635,7 +661,9 @@ function soltarPantalla() {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") pedirPantalla();
 });
-$("detener").onclick = () => { CANCELAR = true; estado("Deteniendo\u2026"); };
+/* y cada motor suelta lo que pensaba (v1.26): si no, la terminaba igual y
+   atrasaba lo que se pidiera enseguida */
+$("detener").onclick = () => { CANCELAR = true; pool.cortar(); AVISO_HASTA = 0; estado("Deteniendo\u2026"); };
 
 async function analizarElegida() {
   if (!ELEGIDA) return;
@@ -679,9 +707,22 @@ async function analizarElegida() {
      para, vuelve la `R` de antes, como hasta la v1.16. */
   const R_ANTES = R;
   let RP = null, vivo = true, tPint = 0, tRep = null;
+  /* EL PROGRESO CUENTA JUGADAS (v1.26, revisor de ajedrez): lo que se
+     prende en la planilla es cada jugada con sus dos evaluaciones, y
+     "Analizando 16 de 37" contaba posiciones al lado de 36 jugadas con 15
+     prendidas. Un texto de progreso cuenta en la unidad que se ve, y lo
+     que se ve: las prendidas que ya se PINTARON, en el mismo repintado
+     (la tira se repinta cada 400 ms y contando las calculadas el texto se
+     adelantaba: decía 14 con 8 prendidas). Sin la partida a medias (el
+     barrido, el híbrido) siguen las posiciones. */
+  let prendidas = 0;
+  const decirProgreso = () => {
+    estado(`Analizando${quien} ${prendidas} de ${RP.total}`, true);
+    progreso(prendidas / RP.total);
+  };
   const repintar = () => {
     tRep = null;
-    if (vivo && R === RP) { tPint = performance.now(); pintarParcial(); }
+    if (vivo && R === RP) { tPint = performance.now(); pintarParcial(); prendidas = RP.filas.length; decirProgreso(); }
   };
   const alParcial = p => {
     if (!vivo) return;
@@ -707,6 +748,7 @@ async function analizarElegida() {
     const prof = +$("prof").value;
     estado("Levantando el motor\u2026");
     const r = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID, (hechas, total, fase) => {
+      if (fase === "análisis" && RP) return decirProgreso();
       estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
                                  : sinHtml(`${fase}: ${hechas} de ${total}`), true);
       progreso(hechas / total);
@@ -742,8 +784,16 @@ async function analizarElegida() {
     vivo = false;
     clearTimeout(tRep);
     if (RP && R === RP) { R = R_ANTES; HAY.partida = false; }
-    estado(e.aviso ? e.message : "No se pudo: " + e.message);
-    window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
+    /* PARAR NO ES UN ERROR (v1.26): decía "No se pudo: cancelado", lo
+       anotaba como ERR y prendía el diagnóstico como si algo hubiera
+       fallado. Ahora dice lo mismo que el Mes cuando se lo para: nada. */
+    if (CANCELAR && e.message === "cancelado") {
+      estado("");
+      window.LOG.add("·", "analizar: detenido");
+    } else {
+      estado(e.aviso ? e.message : "No se pudo: " + e.message);
+      window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
+    }
   }
   clearTimeout(tEntrar);
   ocupado(false);

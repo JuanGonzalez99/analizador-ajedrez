@@ -20,6 +20,8 @@
      npm run mono -- --html viejo.html probar otra versión del archivo
                                        (así se validó contra los dos errores)
      npm run mono -- --regla "pantalla que salta"   mirar una sola regla
+     PARAR_Y_SEGUIR=1 npm run mono     todos con la escena de Parar y pedir de
+                                       nuevo enseguida (regla 13)
 
    Sale con código 1 si alguna regla se rompió. Imprime una línea por falla y
    una de resumen: es barato de leer.
@@ -73,14 +75,14 @@ const API = {
 /* EL MOTOR TARDA DESPAREJO: cada respuesta entre 0 y 25 ms, y una de cada
    veinte, hasta 400. Con varios motores eso deja siempre alguno a mitad de una
    posición cuando otro termina o corta, que es justo lo que el falso de las
-   capturas (parejo e instantáneo) no deja ver nunca. */
-const motor = sem => P.FALSO
+   capturas (parejo e instantáneo) no deja ver nunca. Con `lento`, de 300 a
+   700 ms todas, como el de verdad en el celu (v1.26, abajo en `recorrido`). */
+const motor = (sem, lento) => P.FALSO
   .replace("let fen = null;", `let fen = null; var _s = ${sem} ^ (Math.random() * 1e9 | 0);
   var _az = function () { _s = (_s * 1103515245 + 12345) & 0x7fffffff; return _s / 0x7fffffff; };
-  var demora = function () { var r = _az(); return r < 0.05 ? 50 + r * 7000 : r * 25; };`)
-  .replace("if (deLaTabla || !LENTO) contestar(); else setTimeout(contestar, LENTO);",
-           "setTimeout(contestar, demora());");
-if (!motor(1).includes("demora());")) { console.error("mono: el motor falso cambió, no pude enchufar la demora"); process.exit(1); }
+  var demora = function () { var r = _az(); return ${lento ? "300 + r * 400" : "r < 0.05 ? 50 + r * 7000 : r * 25"}; };`)
+  .replace("var espera = deLaTabla || !LENTO ? 0 : LENTO;", "var espera = demora();");
+if (!motor(1).includes("espera = demora();")) { console.error("mono: el motor falso cambió, no pude enchufar la demora"); process.exit(1); }
 
 /* ---------- el servidor: la red también tarda, y desparejo ---------- */
 let RED = Math.random;
@@ -161,6 +163,16 @@ const VIGIA = () => {
      se ve. */
   const filas = () => [...document.querySelectorAll("#partidas div[data-i]")];
   const CUADRAN = [
+    /* el progreso de la partida a medias y su tira (v1.26, revisor de
+       ajedrez): "Analizando N de M" cuenta las jugadas prendidas de las que
+       hay. Contaba posiciones, y después las calculadas antes de pintarlas. */
+    () => {
+      const m = texto("revEstado").match(/Analizando.* (\d+) de (\d+)/);
+      if (!m || vista() !== "partida" || !vis("tiraSc")) return null;
+      const jg = [...document.querySelectorAll("#tiraSc .jg")];
+      if (!jg.length) return null;
+      return [`${m[1]} de ${m[2]}`, `${jg.filter(e => e.hasAttribute("data-i")).length} de ${jg.length}`, "el progreso de la partida y las jugadas prendidas"];
+    },
     /* el botón "faltan N" y las filas "sin analizar" (v0.178.3) */
     () => {
       const m = texto("analizarMes").match(/faltan (\d+)/);
@@ -190,7 +202,12 @@ const VIGIA = () => {
     "dice que trabaja sin trabajo": () => {
       if (ocupado()) return false;
       if (!$("barra").classList.contains("oculto")) return "la barra de progreso se ve sin nada corriendo";
-      const t = visible();
+      /* y lo que se dice sin texto (v1.26): las filas fantasma de "Tres
+         mejores" dicen "Pensando…" en el aria-label de su role=status, y
+         quedaban a la vista con el motor suelto. Todo estado con nombre
+         cuenta, en cualquier pantalla. */
+      const t = visible() + " " + [...document.querySelectorAll("[role=status][aria-label]")]
+        .filter(e => e.offsetParent !== null).map(e => e.getAttribute("aria-label")).join(" ");
       for (const { re, plazo } of EN_CURSO) { const m = t.match(re); if (m) return { que: `dice "${m[0]}" sin nada corriendo`, plazo, clave: re.source }; }
       return false;
     },
@@ -200,6 +217,18 @@ const VIGIA = () => {
       const m = visible().match(/(\d+) de (\d+)/g) || [];
       for (const x of m) { const [, a, b] = x.match(/(\d+) de (\d+)/); if (+a > +b) return { que: `dice "${x}"`, clave: "x de y" }; }
       return false;
+    },
+    /* 3bis. LO QUE MANDA A TOCAR, ESTÁ (v1.26, revisor de UX; causa A): el
+       aviso "…, o tocá Parar" quedaba 2,4 s con Parar ya escondido. Todo
+       texto a la vista que diga "tocá X" (X con mayúscula: el nombre de un
+       botón) tiene que tener un botón X a la vista. Atrapa cualquier aviso,
+       ayuda o tarjeta que mande a un control escondido o de otra pantalla. */
+    "manda a un botón que no está": () => {
+      const m = visible().match(/tocá ([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/);
+      if (!m) return false;
+      const hay = [...document.querySelectorAll("button, [role=button]")]
+        .some(b => b.offsetParent !== null && b.textContent.trim() === m[1]);
+      return !hay && { que: `dice "${m[0]}" y no hay ningún botón "${m[1]}" a la vista`, plazo: 400 };
     },
     /* 3. NADA SE CONTRADICE: se ofrece empezar o parar, no las dos */
     "se contradice": () => ocupado() && ["analizarMes", "seguirMes"].some(vis) && "ofrece empezar y Parar a la vez",
@@ -279,6 +308,57 @@ const VIGIA = () => {
       if (ahora - desde[nombre].t >= (r.plazo || 300) && !window.__rotas.some(x => x.regla === nombre)) window.__rotas.push({ regla: nombre, que: r.que, t: ahora });
     }
   }, 50);
+  /* 13. CADA EVALUACIÓN GUARDADA ES LA DE SU POSICIÓN (prevención del 2-dic,
+     revisor de código; causas C y F). Tras Parar los motores seguían
+     pensando, y el pedido siguiente se quedaba con la respuesta del
+     anterior: las cifras quedaban corridas un lugar y se guardaban en la
+     caché para siempre. Lo atrapa mirando lo guardado, que es lo que dura:
+     cada partida (todas las del mono son la misma) y cada posición suelta
+     de `posGuardar` tienen que dar lo que el falso contesta para esa
+     posición. Atrapa todo cruce de respuestas, venga de Parar, del plazo
+     vencido, de la cola del Mes, de retomar o de lo que venga; y también una
+     respuesta cortada con "stop" guardada como buena (el falso contesta otra
+     cifra). Sin abrir la base si la app todavía no la creó: abrirla sin
+     versión la crearía vacía, sin el almacén. */
+  const ESP = window.__esperado || {}, FENS = window.__fensFalso || [];
+  const igual = (ev, e) => !!ev && (e.mate !== undefined ? ev.mate === e.mate : ev.cp === e.cp) &&
+    (ev.mejor || null) === (e.mejor || null);
+  const leerBase = async () => {
+    if (!indexedDB.databases || !(await indexedDB.databases()).some(d => d.name === "analizador")) return [];
+    return new Promise(ok => {
+      const r = indexedDB.open("analizador");
+      r.onerror = () => ok([]);
+      r.onsuccess = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains("evs")) { db.close(); return ok([]); }
+        const q = db.transaction("evs").objectStore("evs").getAll();
+        q.onsuccess = () => { db.close(); ok(q.result || []); };
+        q.onerror = () => { db.close(); ok([]); };
+      };
+    });
+  };
+  const mal = (ev, fen) => {
+    const e = ESP[fen];
+    if (!e || igual(ev, e)) return null;
+    return `guardó ${ev ? (ev.mate != null ? "mate " + ev.mate : "cp " + ev.cp) + " " + ev.mejor : "nada"} ` +
+      `y era ${e.mate !== undefined ? "mate " + e.mate : "cp " + e.cp} ${e.mejor}`;
+  };
+  setInterval(async () => {
+    if (window.__rotas.some(x => x.regla === "evaluación ajena")) return;
+    let todas = [];
+    try { todas = await leerBase(); } catch (e) { return; }
+    for (const x of todas) {
+      let que = null;
+      if (String(x.clave).startsWith("pos|")) {
+        const fen = String(x.clave).split("|")[1], m = mal(x.ev, fen);
+        if (m) que = `la posición suelta ${fen.split(" ")[0].slice(0, 20)}…: ${m}`;
+      } else if (Array.isArray(x.evs) && x.evs.length === FENS.length) {
+        const i = x.evs.findIndex((ev, k) => mal(ev, FENS[k]));
+        if (i >= 0) que = `la partida ${String(x.clave).split("|")[0].slice(-6)}, posición ${i}: ${mal(x.evs[i], FENS[i])}`;
+      }
+      if (que) { window.__rotas.push({ regla: "evaluación ajena", que, t: performance.now() }); return; }
+    }
+  }, 1500);
   /* 4. SIN TRABAJO, NADA SE MUEVE SOLO (v0.175): un salto de lo que se ve
      sin un toque en los últimos 600 ms, ni un trabajo que empiece o termine,
      ni un cambio de pantalla. Es el `layout-shift` del navegador, el mismo
@@ -303,12 +383,19 @@ const VIGIA = () => {
 /* ---------- las acciones ---------- */
 const ACCIONES = [
   { nombre: "analizar el mes", peso: 4, sel: "#analizarMes" },
-  { nombre: "parar", peso: 4, sel: "#detener" },
+  /* LA MITAD DE LAS VECES, PARAR Y ENSEGUIDA OTRA COSA (v1.26): lo que hace
+     una persona que se equivocó de partida. Con los motores todavía pensando
+     lo de antes, el pedido nuevo les llega encimado: ahí vivía el cruce de
+     respuestas. Primero lo que pide motor seguro (el Mes); una fila puede
+     salir de la caché. */
+  { nombre: "parar", peso: 6, sel: "#detener", luego: ["#analizarMes", "#seguirMes", "#partidas div[data-i]"] },
   { nombre: "seguir el mes", peso: 1, sel: "#seguirMes" },
   { nombre: "tocar una fila", peso: 3, sel: "#partidas div[data-i]", varios: true },
   { nombre: "volver del Mes", peso: 2, sel: "#volverDelMes" },
   { nombre: "volver de la Partida", peso: 2, sel: "#volverDeLaPartida" },
   { nombre: "estadísticas", peso: 1, sel: "#tarjetaMes" },
+  /* prendida, sigue prendida en la partida siguiente (v1.26) */
+  { nombre: "tres mejores", peso: 1, sel: "#btnAlts" },
   { nombre: "cambiar de mes", peso: 1, sel: "#meses", mes: true },
   { nombre: "recargar", peso: 1, recargar: true },
   { nombre: "esperar", peso: 2, esperar: true },
@@ -332,7 +419,13 @@ function resumir(a, b) {
 async function recorrido(sem, nav) {
   const r = azar(sem);
   RED = azar(sem ^ 0x9e3779b9);
-  MOTOR = motor(sem);
+  /* UNO DE CADA TRES, CON EL MOTOR LENTO Y LA ESCENA DE PARAR (v1.26):
+     300 a 700 ms por posición, lo que tarda el de verdad en el celu. Con
+     el rápido, los motores ya estaban libres cuando se pedía de nuevo y el
+     cruce de respuestas no podía pasar; una sonda con el lento lo atrapó
+     en la primera corrida. Su propio azar: no corre las semillas viejas. */
+  const escena = !!process.env.PARAR_Y_SEGUIR || azar(sem ^ 0x51ed)() < 1 / 3;
+  MOTOR = motor(sem, escena);
   /* el ancho, al azar entre el del celu de Juan (386) y el de las capturas (412) */
   const ancho = 386 + Math.floor(r() * 27);
   const ctx = await nav.newContext({ viewport: { width: ancho, height: 760 } });
@@ -371,6 +464,8 @@ async function recorrido(sem, nav) {
     };
     try { localStorage.setItem("usuario", u); } catch (e) { /* nada */ }
   }, P.cabPgn("White", "Blancas"));
+  /* lo que el falso contesta para cada posición de la partida (regla 13) */
+  await ctx.addInitScript(([e, f]) => { window.__esperado = e; window.__fensFalso = f; }, [P.tabla, P.fens]);
   await ctx.addInitScript(`window.addEventListener("load", ${VIGIA.toString()});`);
   /* chess.com: la lista de meses, también con demora */
   await ctx.route("https://api.chess.com/**", ro => setTimeout(() =>
@@ -483,13 +578,39 @@ async function recorrido(sem, nav) {
   /* LA MITAD ARRANCA CON LA CACHÉ LLENA: se analiza el mes entero y se
      recarga. Con la caché vacía no hay nada que mirar al cargar, y el error de
      la v0.175 (la lista empujada al terminar de mirarla) no podía pasar. */
-  if (r() < 0.5) {
+  if (!escena && r() < 0.5) {
     try {
       await pg.click("#analizarMes", { timeout: 8000 });
       await pg.waitForFunction(() => document.getElementById("detener").classList.contains("oculto"), null, { timeout: 60000 });
       await juntar();
       anotar("analizar el mes entero"); await pg.reload(); anotar("recargar con la caché llena");
     } catch (e) { anotar("(no se pudo llenar la caché)"); }
+  } else if (escena) {
+    /* CON EL MOTOR LENTO: PARAR Y PEDIR DE NUEVO ENSEGUIDA (v1.26).
+       Con los motores todavía pensando lo de antes, el pedido nuevo les
+       llega encimado: ahí vivía el cruce de respuestas de `Motor.analizar`
+       (regla 13). El paseo al azar casi nunca toca Parar con trabajo en
+       curso y algo más en los 150 ms siguientes, que es lo que hace una
+       persona que se equivocó de botón. */
+    try {
+      await pg.click("#analizarMes", { timeout: 8000 });
+      const ms = 500 + r() * 2500;
+      await pg.waitForTimeout(ms);
+      if (await pg.locator("#detener").isVisible()) {
+        await pg.click("#detener", { timeout: 2000 });
+        await pg.waitForTimeout(r() * 150);
+        const otra = (await pg.locator("#analizarMes").isVisible()) ? "#analizarMes" : "#seguirMes";
+        await pg.click(otra, { timeout: 3000 }).catch(() => {});
+        anotar(`analizar el mes, parar a los ${Math.round(ms)} ms y enseguida ${otra}`);
+        /* lo cruzado ya quedó en las posiciones sueltas: no hace falta
+           esperar el mes entero, que con este motor son minutos */
+        await pg.waitForTimeout(2000 + r() * 2000);
+        if (await pg.locator("#detener").isVisible()) await pg.click("#detener", { timeout: 2000 }).catch(() => {});
+        await pg.waitForFunction(() => document.getElementById("detener").classList.contains("oculto"), null, { timeout: 60000 });
+        await pg.waitForTimeout(2000);
+        await juntar();
+      } else anotar(`analizar el mes: a los ${Math.round(ms)} ms ya había terminado`);
+    } catch (e) { anotar("(no se pudo parar y seguir: " + (e.message || e).slice(0, 60) + ")"); }
   }
   /* lo que el botón prometía al tocar "analizar el mes": el conteo tiene que decir lo mismo */
   let prometio = null;
@@ -551,6 +672,17 @@ async function recorrido(sem, nav) {
         }
         anotar(a.nombre);
         await pg.click(a.sel, { timeout: 2000 });
+        if (a.luego && r() < 0.5) {
+          await pg.waitForTimeout(r() * 150);
+          for (const sel of a.luego) {
+            const n = await pg.locator(sel).count();
+            if (!n || !(await pg.locator(sel).first().isVisible().catch(() => false))) continue;
+            const i = Math.floor(r() * n);
+            anotar(`  y enseguida ${sel}${n > 1 ? " " + (i + 1) : ""}`);
+            await pg.locator(sel).nth(i).click({ timeout: 2000 }).catch(() => {});
+            break;
+          }
+        }
       }
       await marcar();
       /* 6. TODO LO QUE SE TOCA RESPONDE: algo cambia en la pantalla en 1,5 s */
@@ -583,6 +715,16 @@ async function recorrido(sem, nav) {
   /* AL FINAL: Parar, y en 15 s no queda nada corriendo ni a medio decir */
   if (!rotas.length) {
     await juntar();
+    /* Parar vive en el inicio, "a un ‹" (v0.110): con trabajo y desde la
+       Partida o el Mes, se vuelve primero. Con el motor rápido el trabajo
+       ya había terminado al llegar acá; con el lento (v1.26), no. */
+    for (let k = 0; k < 3; k++) {
+      const ocupada = await leer(() => !document.getElementById("detener").classList.contains("oculto"));
+      if (!ocupada || await pg.locator("#detener").isVisible().catch(() => false)) break;
+      const v = ["#volverDeLaPartida", "#volverDelMes"];
+      for (const sel of v) if (await pg.locator(sel).isVisible().catch(() => false)) { anotar("volver para parar"); await pg.click(sel).catch(() => {}); break; }
+      await pg.waitForTimeout(400);
+    }
     if (await pg.locator("#detener").isVisible().catch(() => false)) { anotar("parar (cierre)"); await pg.click("#detener").catch(() => {}); }
     const quieto = await pg.waitForFunction(() => document.getElementById("detener").classList.contains("oculto"), null, { timeout: 15000 }).then(() => true).catch(() => false);
     /* 9. TODO TRABAJO TERMINA, Y PARAR PARA */
@@ -590,6 +732,8 @@ async function recorrido(sem, nav) {
     await pg.waitForTimeout(1200);   /* lo que llegue tarde, como en el error de Parar */
     await juntar();
   }
+  /* con REGISTRO=1, las últimas líneas del registro de la app junto a la falla */
+  if (rotas.length && process.env.REGISTRO) pasos.push(...(await pg.evaluate(() => ["estado: " + document.getElementById("estado").textContent + " / " + document.getElementById("revEstado").textContent].concat((window.LOG && window.LOG.lineas || []).slice(-25))).catch(() => [])).map(l => "[registro] " + l));
   await ctx.close();
   return { rotas, pasos };
 }
@@ -603,7 +747,8 @@ for (const s of semillas) {
   if (!rotas.length) continue;
   malas++;
   for (const x of rotas) console.log(`ROTA "${x.regla}" (semilla ${s}): ${x.que}`);
-  console.log("  últimos pasos: " + pasos.slice(-8).join(" · "));
+  console.log("  últimos pasos: " + pasos.filter(p => !p.startsWith("[registro]")).slice(process.env.REGISTRO ? -40 : -8).join(" · "));
+  if (process.env.REGISTRO) console.log(pasos.filter(p => p.startsWith("[registro]")).join(" | "));
 }
 await nav.close(); srv.close();
 console.log(`mono: ${semillas.length} recorridos en ${Math.round((Date.now() - t0) / 1000)} s, ` +

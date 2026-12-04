@@ -242,7 +242,8 @@ async function atenderCola() {
         continue;
       }
       try {
-        const [ev] = await enFila(() => evaluarPosiciones([e.fen], prof, null, opcionesDePantalla()));
+        const [ev] = await enFila(() => evaluarPosiciones([e.fen], prof, null,
+          Object.assign(opcionesDePantalla(), { aDemanda: true })));
         /* Si mientras el motor pensaba se salió de la variante o se cortó la
            línea, lo que vuelve no puede pisar la pantalla nueva. Se mira por
            IDENTIDAD y no por el largo: encadenando, el largo cambia todo el
@@ -260,6 +261,9 @@ async function atenderCola() {
           `posición) a profundidad ${prof} · pierde ${e.fila.perdida.toFixed(2)}`);
       } catch (err) {
         if (PRUEBA !== p || p.linea[k] !== e) return;
+        /* cortada por Parar (otro trabajo que se paró): no es un error de
+           esta jugada; se vuelve a pedir al soltar el motor (`ocupado`) */
+        if (err && err.message === "cancelado") return;
         e.error = err.message || String(err);
       }
       pintarRevision();

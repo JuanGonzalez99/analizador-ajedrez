@@ -4947,3 +4947,98 @@ test("lo que la tarjeta afirma de una pieza se cumple en el tablero (al azar, ch
   console.log(`  al azar: ${posiciones.length} posiciones, ${alcance} alcances, ${colgadas} colgadas`);
   assert.deepEqual(malas.slice(0, 8), []);
 });
+
+/* --- pedidos encimados al mismo motor (v1.26, prevención del 2-dic) ---
+   `Motor.analizar` tomaba el primer "bestmove" que llegaba: tras Parar el
+   motor seguía con su posición y el pedido siguiente se quedaba con esa
+   respuesta, corrida un lugar. Y el Stockfish del repo ejecuta "position"
+   en el acto y solo encola "go" y "setoption": con dos pedidos adentro, el
+   primero piensa la posición del último, y un "go" con el motor pensando
+   lo puede colgar. Acá un motor de mentira que hace eso mismo (un "go"
+   encimado lo cuelga) y, abajo, el de verdad. */
+function claseMotor() {
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const cod = html.slice(html.indexOf("function plazoActivo"), html.indexOf("const pool = {"));
+  const window = { LOG: { add() {} }, mostrarError() {} };
+  return new Function("window", cod + "\nreturn { Motor };")(window).Motor;
+}
+function motorDePrueba() {
+  const m = new (claseMotor())(1);
+  const cifra = {}; let pos = null, pensando = null, colgado = false; const cola = [];
+  const contestar = cortado => {
+    m.recibir(`info depth ${cortado ? 1 : 16} multipv 1 score cp ${cifra[pos] - (cortado ? 1 : 0)} pv e2e4`);
+    m.recibir("bestmove e2e4");
+  };
+  m.w = { postMessage(s) {
+    if (colgado) return;
+    if (s === "stop") { if (pensando) { clearTimeout(pensando); pensando = null; contestar(true); while (!pensando && cola.length) cola.shift(); } return; }
+    if (s.startsWith("position fen ")) { pos = s.slice(13); return; }
+    if (s.startsWith("go ")) {
+      if (pensando) { colgado = true; clearTimeout(pensando); return; }
+      pensando = setTimeout(() => { pensando = null; contestar(false); }, 20);
+    }
+  } };
+  return { m, cifra };
+}
+/* un cuelgue falla a los 2 s, no a los 120 del plazo del motor */
+const aTiempo = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("el motor se colgó")), 2000).unref())]);
+
+test("motor: un pedido cortado no le pasa su respuesta al siguiente", async () => {
+  const { m, cifra } = motorDePrueba();
+  Object.assign(cifra, { A: 111, B: 222, C: 333, D: 444 });
+  const a = m.analizar("A", 16);
+  m.cortar();
+  await assert.rejects(a, /cancelado/);
+  const [b, c, d] = await aTiempo(Promise.all(["B", "C", "D"].map(f => m.analizar(f, 16))));
+  assert.deepEqual([b.cp, c.cp, d.cp], [222, 333, 444]);
+});
+
+test("motor: tres pedidos encimados, cada uno con la cifra de su posición", async () => {
+  const { m, cifra } = motorDePrueba();
+  Object.assign(cifra, { A: 111, B: 222, C: 333 });
+  const [a, b, c] = await aTiempo(Promise.all(["A", "B", "C"].map(f => m.analizar(f, 16))));
+  assert.deepEqual([a.cp, b.cp, c.cp], [111, 222, 333]);
+});
+
+test("motor: Parar con pedidos encimados no le deja a ninguno una cifra cortada", async () => {
+  const { m, cifra } = motorDePrueba();
+  Object.assign(cifra, { A: 111, B: 222, C: 333 });
+  const a = m.analizar("A", 16), b = m.analizar("B", 16);
+  m.cortar();
+  await assert.rejects(a, /cancelado/);
+  await assert.rejects(b, /cancelado/);
+  const c = await aTiempo(m.analizar("C", 16));
+  assert.equal(c.cp, 333);
+});
+
+/* EL DE VERDAD (revisor de ajedrez, v1.26; causas B y C: el falso se
+   escribió desde un modelo del protocolo que nadie contrastó con el wasm).
+   El Stockfish del repo en node, como la nube, con `Motor` encima: lo
+   encimado tiene que dar lo mismo que de a uno, y lo pedido en el mismo
+   instante que Parar, también. Profundidad 10 y memoria limpia: con un
+   hilo, la misma posición da siempre lo mismo. */
+test("motor de verdad: encimado y tras Parar da lo mismo que de a uno", async () => {
+  const { prepararMotor } = await import("../nube/analizar.mjs");
+  const { spawn } = await import("node:child_process");
+  const readline = await import("node:readline");
+  const p = spawn(process.execPath, [prepararMotor()], { stdio: ["pipe", "pipe", "ignore"] });
+  try {
+    const m = new (claseMotor())(1);
+    m.w = { postMessage: s => p.stdin.write(s + "\n") };
+    readline.createInterface({ input: p.stdout }).on("line", s => m.recibir(s));
+    await new Promise(ok => { const fn = s => { if (s.startsWith("uciok")) { m.oyentes.splice(m.oyentes.indexOf(fn), 1); ok(); } }; m.oyentes.push(fn); m.w.postMessage("uci"); });
+    const F = ["r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+               "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+               "4k3/8/8/8/8/8/8/3QK3 w - - 0 1"];
+    const corto = r => `${r.mejor} ${r.cp} ${r.mate}`;
+    const solos = [];
+    for (const f of F) solos.push(corto(await m.analizar(f, 10, true)));
+    const juntos = await Promise.all(F.map(f => m.analizar(f, 10, true)));
+    assert.deepEqual(juntos.map(corto), solos);
+    const largo = m.analizar(F[0], 30, true);
+    await new Promise(r => setTimeout(r, 100));
+    m.cortar();
+    await assert.rejects(largo, /cancelado/);
+    assert.equal(corto(await m.analizar(F[1], 10, true)), solos[1]);
+  } finally { p.kill(); }
+});

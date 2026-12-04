@@ -91,19 +91,6 @@ principio) o se junta con otra que ya lo cubra. Lo que cambió va al registro
 en una línea por tanda y al resumen de la mañana. **Nada de esto cambia la
 app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
 
-- [ ] **El motor de mentira se porta como el de verdad, y el mono vigila
-      que cada evaluación sea la de su posición** (revisor de código,
-      2-dic; causas C y F: el falso contesta al instante y nunca hace
-      esperar un pedido detrás de otro, así que el cruce de respuestas de
-      `Motor.analizar` tras Parar no podía pasar en las pruebas; y ya se
-      había arreglado lo mismo en Posiciones sin buscar dónde más vivía).
-      (a) `pruebas/falso.mjs`: un solo `go` por vez, los mensajes en cola
-      hasta su `bestmove`, y `LENTO` demora todas las posiciones; (b) regla
-      del mono: al terminar cada análisis, toda evaluación de la partida
-      coincide con la tabla del falso; (c) prueba de unidad con dos pedidos
-      encimados al mismo `Motor`. Atrapa todo cruce de respuestas, venga de
-      Parar, del plazo vencido, de la cola del Mes, de retomar o de la nube.
-
 - [ ] **`pantallas()` fotografía cada variante en todos sus estados**
       (revisor de UX, v1.19; causa A: las variantes de Posiciones se
       dibujaron solo con la partida a mitad, sin menú abierto, vacía,
@@ -208,6 +195,58 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.26, la tanda del motor y el progreso (quien programa; causas C y F).**
+La prevención pendiente "el motor de mentira se porta como el de verdad"
+se hizo primero, y con la regla 13 del mono puesta la v1.25 salía limpia
+igual, en diez recorridos. El falso ya hacía cola, pero contestaba en
+~12 ms: cuando se pedía algo después de Parar los motores ya estaban
+libres y el cruce no podía pasar (C, otra vez, ahora por el lado del
+tiempo). Una sonda con todas las posiciones a 400–800 ms lo mostró en la
+primera corrida (15 evaluaciones corridas en la caché). Contra la causa:
+uno de cada tres recorridos del mono usa un falso lento de punta a punta
+(300 a 700 ms, lo del celu) y abre con "analizar el Mes, parar, pedirlo de
+nuevo enseguida"; así la v1.25 rompe la regla 13 en el primer recorrido.
+Y la regla 13 destapó un agujero en el arreglo antes del push: `cortar`
+cortaba solo el último pedido del motor y el "stop" le llegaba al de
+adelante, que se quedaba con una cifra a medio pensar (F: se arregló el
+caso de un pedido por motor sin mirar que puede haber dos). La misma
+sonda encontró "Usar este PGN" sin la guarda de las filas: dos análisis a
+la vez. El progreso "N de M" contaba lo calculado y la tira muestra lo
+pintado cada 400 ms: decía 14 con 8 prendidas (B: el ítem decía "contar
+jugadas" y eso solo no alcanzaba); ahora sale del mismo repintado, y
+`CUADRAN` del mono compara el texto con la tira (con la v1.25 salta: "3
+de 37 contra 2 de 36"). Y la regla 1 ("nada dice que trabaja sin
+trabajo") lee también el `aria-label` de todo `role=status` a la vista:
+las filas fantasma de "Tres mejores" decían "Pensando…" solo ahí (C),
+con la acción "tres mejores" sumada; esta no se validó contra la v1.25.
+El revisor de UX encontró el aviso "…, o tocá Parar" colgado 2,4 s después
+de tocar Parar (A: Parar se miró sin el aviso, que es justo cuando el aviso
+invita a tocarlo); prevención en el mono, la regla 3bis: todo "tocá X" a la
+vista tiene un botón X a la vista. Y "Esperá que termine esta" llevado a
+"Usar este PGN" sin releerlo desde ahí (F); prevención en
+`revisor-ux.md` y §10: los deícticos se cotejan con lo recién tocado. El
+mono lento destapó además "Seguir con N más" al lado de Parar (ya estaba,
+C: con el motor rápido la partida terminaba antes de llegar al Mes), y la
+tarjeta "Estadísticas" que largaba un segundo Mes encima del primero (C,
+igual). Las tres guardas que faltaban ("Usar este PGN", "Seguir" y la
+tarjeta) son la misma causa: cada entrada nueva a un trabajo repetía su
+propia guarda o se la olvidaba; ahora `correrMes` la lleva adentro, y el
+mono lento con su escena las recorre.
+Y lo más grave, del revisor de ajedrez: el primer arreglo y las dos
+pruebas que lo certificaban (el falso y el motor de la prueba de unidad)
+salían de un modelo del protocolo ("un go por vez, lo demás espera") que
+nadie contrastó con el wasm del repo, que ejecuta `position` en el acto y
+se cuelga con un `go` encimado (B y C: la regla de verificar contra el
+Stockfish de verdad existía para las posiciones, no para la conversación
+con el motor; y yo mismo lo "verifiqué" con un caso que justo andaba).
+Prevención contra la causa: una prueba de unidad corre `Motor` sobre el
+Stockfish del repo en node (encimado y tras Parar da lo mismo que de a
+uno), y los dos motores de mentira copian el envoltorio de verdad (un
+`go` encimado los cuelga, y el mono lo ve como trabajo que no termina).
+Atrapa cualquier camino que encime pedidos: Posiciones, la Comparación,
+lo que venga. La regla, en §10 del traspaso: un motor de mentira se
+escribe midiendo al de verdad, no desde el protocolo.
 
 **v1.25, el menú de nivel, color y sonido sin captura de compu (revisor
 de UX; causa A).** La fila "Sonido al mover" pasó a seis pastillas y quien

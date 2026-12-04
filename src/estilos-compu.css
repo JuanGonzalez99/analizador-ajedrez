@@ -458,6 +458,9 @@
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado, #tarjetaMes) { align-self: start; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado) { grid-column: 2; grid-row: 3; margin: 0; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado { width: 260px; }
+    /* en la columna de 260, Parar siempre en su propio renglón (v1.26):
+       al lado del texto corto saltaba abajo cuando el aviso lo tapaba */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado .fila { margin-left: 0; flex-basis: 100%; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaAnalizar { justify-self: end; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #tarjetaMes { grid-column: 3; grid-row: 3; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
