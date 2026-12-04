@@ -66,6 +66,14 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Del revisor de UX sobre la v1.29** (causa D, el ruido que tapa la señal):
+- **`estirados` mide desde la etiqueta más larga de cada tabla**, no desde
+  cada renglón: en una columna compartida las etiquetas cortas siempre
+  quedan lejos de su número, y a 1920 marca 8 aceptados en cada corrida.
+  Así separa "la columna es más ancha que su texto más largo" (el celu
+  estirado) de "esta fila tiene un rótulo corto". Atrapa cualquier tabla de
+  cualquier pantalla sin el OJO de siempre.
+
 **Del revisor de UX sobre la v1.28** (causa E):
 - **Los OJO viejos de lo que se tocó, a la vista.** \`mirar\` imprime hoy
   los OJO nuevos contra la corrida anterior; que imprima también los
@@ -203,6 +211,15 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.29 [PC], las tablas del Mes (4-dic, tarea nocturna).** La lista de
+"Partida por partida" scrolleaba de costado a 1000 con nombres normales
+(revisor de UX; causa A: la medida `costado` corría solo en la pasada
+de nombres largos, y el ítem decía "con nombres largos"). Prevención:
+`costado` vive en `tira.mjs` y `mirar` la corre en cada pantalla y
+cada corte (a cada lado de 1000 y de 1280) con los nombres de siempre
+(línea `de costado:`). Atrapa toda caja que esconda algo de costado en
+cualquier pantalla y ancho, no solo con el dato más largo.
 
 **v1.28, Copiar para el profe (4-dic, tarea nocturna).** Lo que vieron
 los revisores sobre lo que yo podía ver:

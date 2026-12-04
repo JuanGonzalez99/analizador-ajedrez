@@ -44,7 +44,7 @@
      toda tabla a la vista, el borde que alinea (derecho, centro o
      izquierdo, según la celda) del texto visible del encabezado contra el
      de la primera fila, ± 2 px. */
-import { abrirApp, COMPU, quietoAlEncadenar, layoutViejo } from "./tira.mjs";
+import { abrirApp, COMPU, quietoAlEncadenar, layoutViejo , costado as costadoDe } from "./tira.mjs";
 import { partidaFalsa } from "./falso.mjs";
 
 /* 25 cada uno, con letras anchas: el peor caso de verdad */
@@ -119,12 +119,8 @@ export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
     if (s && s.value !== m) { s.value = m; s.dispatchEvent(new Event("change", { bubbles: true })); } }, w >= 1000 ? "barra" : "horizontal");
   const tamanio = async (w, h) => { await pg.setViewportSize({ width: w, height: h }); await deFabrica(w); await pg.waitForTimeout(300); };
   /* las cajas que scrollean de costado y esconden algo */
-  const costado = () => pg.evaluate(() => [...document.querySelectorAll("body *")].filter(e => {
-    if (!e.getClientRects().length || e.closest("svg, .tira, #tiraSc")) return false;
-    const cs = getComputedStyle(e);
-    return /auto|scroll|hidden|clip/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 &&
-      ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-  }).map(e => `${e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()} (${e.scrollWidth} en ${e.clientWidth})`));
+  /* vive en tira.mjs desde la v1.29: la usa también `mirar` */
+  const costado = () => costadoDe(pg);
   /* el encabezado de cada columna contra su primera fila */
   const desalineados = () => pg.evaluate(() => {
     const tinta = el => {

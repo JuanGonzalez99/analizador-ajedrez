@@ -1084,6 +1084,18 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
   return { sueltas, juntas: juntas + ".png", mirar: juntas + "-css.png", medidas };
 }
 
+/* LAS CAJAS QUE SCROLLEAN DE COSTADO Y ESCONDEN ALGO (v1.24 en largos.mjs;
+   desde la v1.29 también acá, para `mirar` en cada pantalla y corte:
+   revisor de UX, causa A: la lista del Mes scrolleaba a 1000 con nombres
+   normales y la medida corría solo en la pasada de nombres largos). La
+   tira de jugadas scrollea a propósito. */
+export const costado = pg => pg.evaluate(() => [...document.querySelectorAll("body *")].filter(e => {
+  if (!e.getClientRects().length || e.closest("svg, .tira, #tiraSc")) return false;
+  const cs = getComputedStyle(e);
+  return /auto|scroll|hidden|clip/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 &&
+    ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+}).map(e => `${e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()} (${e.scrollWidth} en ${e.clientWidth})`));
+
 /* EL AVISO NO TAPA LO QUE HAY ABAJO (revisor de UX, v1.28; causa A: se
    miró el botón quieto y no lo que aparece al tocarlo, y el aviso de
    "Copiado" tapaba el final de Posiciones en el celu y caía sobre el

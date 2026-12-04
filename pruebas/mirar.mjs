@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { avisoTapa, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { costado, avisoTapa, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -166,7 +166,7 @@ const foto = async n => {
   /* después de la foto, y la deja como estaba (avisoTapa, tira.mjs, v1.28) */
   const t = await avisoTapa(pg); if (t.length) AVISO_TAPA[n] = t;
 };
-const AVISO_TAPA = {};
+const AVISO_TAPA = {}, COSTADO = {};
 /* lo mismo para las capturas de UN elemento: dos de la curva salían distintas
    porque el puntero quedaba encima y le encendía el borde */
 const fotoDe = async (sel, n) => {
@@ -2324,6 +2324,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       await pg.evaluate(() => scrollTo(0, 0));
       if (antes) await antes();
       juntarDisp(`${nombre} ${w}`, await disposicion(pg));
+      { const c = await costado(pg); if (c.length) COSTADO[`${nombre} ${w}`] = c; }
       if (w >= 1000 && tab) HUECOS[`${nombre} ${w}`] = await huecoTablero(pg);
       /* en el celu lo abierto no se cierra al cambiar la ventana: se cierra acá */
       if (antes) { await pg.keyboard.press("Escape"); await pg.waitForTimeout(200); }
@@ -2760,6 +2761,8 @@ await cerrar();
   console.log("a medias:", JSON.stringify(resumen), "(difiere 0, contraste maxNoTocable ≤ minTocable, apagados [])");
   for (const o of ojos) console.log("OJO: " + o);
 }
+console.log("de costado:    ", JSON.stringify(COSTADO), "(cajas que scrollean de costado en cada pantalla y corte, con los nombres de siempre: {})");
+if (Object.keys(COSTADO).length) console.log("OJO: scrollea de costado en " + Object.entries(COSTADO).map(([k, v]) => k + ": " + v.join(", ")).join("; "));
 console.log("aviso encima:  ", JSON.stringify(AVISO_TAPA), "(un aviso de prueba en cada captura, contra botones, tablero y desenlaces: {})");
 if (Object.keys(AVISO_TAPA).length) console.log("OJO: un aviso taparía algo en " + Object.keys(AVISO_TAPA).join(", "));
 {
