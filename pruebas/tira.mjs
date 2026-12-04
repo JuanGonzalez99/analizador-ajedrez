@@ -1084,6 +1084,35 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
   return { sueltas, juntas: juntas + ".png", mirar: juntas + "-css.png", medidas };
 }
 
+/* EL AVISO NO TAPA LO QUE HAY ABAJO (revisor de UX, v1.28; causa A: se
+   miró el botón quieto y no lo que aparece al tocarlo, y el aviso de
+   "Copiado" tapaba el final de Posiciones en el celu y caía sobre el
+   tablero en la compu). En cualquier pantalla y estado: se muestra un aviso
+   de prueba con `window.avisar`, se lista con qué se cruza su caja —todo
+   botón a la vista, las casillas de un tablero, todo `[aria-live]` con
+   texto (un desenlace, un estado)— y se borra. [] es que no tapa nada.
+   Atrapa todo aviso de hoy o de mañana contra lo que haya abajo. */
+export const avisoTapa = pg => pg.evaluate(() => {
+  if (!window.avisar) return [];
+  const a = document.getElementById("aviso");
+  const estaba = a && !a.classList.contains("oculto");
+  if (estaba) return [];
+  window.avisar("Aviso de prueba para medir lo que tapa");
+  const r = a.getBoundingClientRect();
+  const cruza = e => { const q = e.getBoundingClientRect();
+    return q.width > 0 && q.height > 0 && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; };
+  const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && !e.closest(".oculto");
+  const nom = e => e.id ? "#" + e.id : (e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : e.tagName.toLowerCase());
+  const out = [];
+  for (const e of document.querySelectorAll("button, svg.tab [data-sq], [aria-live]")) {
+    if (a.contains(e) || e === a || !vis(e) || !cruza(e)) continue;
+    if (e.matches("[aria-live]") && !e.textContent.trim()) continue;
+    out.push(e.matches("[data-sq]") ? "el tablero" : nom(e));
+  }
+  window.borrarAviso();
+  return [...new Set(out)];
+});
+
 /* --- las cuatro del revisor de UX sobre la v1.22 (prevenciones del 3-dic) --- */
 
 /* EL HOVER NO COPIA LA MARCA DE LO ELEGIDO (causa F: la planilla quedó con

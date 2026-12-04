@@ -66,6 +66,14 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Del revisor de UX sobre la v1.28** (causa E):
+- **Los OJO viejos de lo que se tocó, a la vista.** \`mirar\` imprime hoy
+  los OJO nuevos contra la corrida anterior; que imprima también los
+  viejos de las pantallas cuyas capturas cambiaron byte a byte en esta
+  corrida (guardar el hash de cada captura junto a \`ojos-*.txt\`). Atrapa
+  todo problema conocido de una zona que se vuelve a tocar, que por la
+  regla del 4-dic se arregla en la tanda si es chico.
+
 **Del revisor de ajedrez sobre la v1.23.1** (causa B):
 - **"Trae X" contra el texto del PGN, en una tabla.** Una prueba de unidad
   que, para cada PGN de `pruebas/*.pgn` más casos armados (daily con
@@ -195,6 +203,35 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.28, Copiar para el profe (4-dic, tarea nocturna).** Lo que vieron
+los revisores sobre lo que yo podía ver:
+- **El aviso de "Copiado" tapaba el final de la partida** en el celu y caía
+  sobre el tablero en la compu, lejos del clic (revisor de UX; causa A: se
+  midió el botón quieto, con hover y foco, y no lo que aparece al tocarlo).
+  Arreglado con la confirmación en el mismo botón. Prevención contra la
+  causa: \`avisoTapa\` (\`tira.mjs\`), que en cada captura de \`mirar\`, de
+  celu y de monitor, muestra un aviso de prueba y lista con qué se cruza
+  (botones, casillas, desenlaces con \`aria-live\`). Atrapa todo aviso contra
+  lo que haya abajo, en cualquier pantalla y estado, aunque nazca mañana.
+- **El texto copiado hablaba en dos personas** ("Jugué…", "Ganaste", "Vos")
+  y **afirmaba un solo color y nivel** cuando se pueden cambiar a mitad
+  (revisor de ajedrez; causa B: frases de la tarjeta reusadas para otro
+  lector; y la prueba fijaba "Ganaste" como esperado, bendiciendo el
+  error). Arreglado en \`textoProfe\` (primera persona, "En el medio: …",
+  el PGN con "Yo y el motor" si cambió el color). Prevención: la prueba
+  recorre ocho desenlaces y exige que no aparezca ni "Ganaste", ni
+  "Perdiste", ni "Vos"; y dos reglas en \`revisor-ajedrez.md\` (un texto
+  para otro lector se lee desde ese lector en todo desenlace; lo que se
+  cambia a mitad no se afirma de toda la partida).
+  En la segunda vuelta, el link del arranque llevaba el color y el nivel
+  del final (la prueba escribía `cambios` a mano y no miraba el link):
+  ahora la prueba juega con `anotarCambio` de verdad y compara el link
+  con un literal, y una tercera regla en `revisor-ajedrez.md` (un dato
+  que sale dos veces se prueba donde los dos difieren).
+- **Un OJO viejo de la zona tocada no se ve** (revisor de UX; causa E: el
+  hueco de Posiciones al panel sale en cada corrida y el resumen solo
+  muestra los nuevos). Va a pendientes: es código en \`mirar\`.
 
 **Noche del 4-dic, la pendiente de la v1.27 (causa C).** Ninguna regla
 de los arneses se saltea en silencio: en el mono, una regla que tira

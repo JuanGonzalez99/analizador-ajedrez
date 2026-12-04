@@ -197,6 +197,22 @@ de memoria una posición de ajedrez").
   de análisis, pruebo un FEN con enroques y al paso imposibles, y miro que
   el arranque salga de lo que cargó chess.js (`R.fens[0]`) y no del texto
   crudo (`R.cab.FEN` no ve un "[Fen" en minúsculas).
+- **Un texto que sale para otro lector se lee desde ese lector, en todo
+  desenlace** (v1.28, causa B: "Copiar para el profe" reusó el "Ganaste" de
+  la tarjeta, que le habla a Juan, en un texto que habla Juan y lee el
+  profe). Ante una frase reusada en otro lugar, pregunto quién habla y quién
+  lee, y la recorro por cada desenlace (mate de cada lado, las cuatro
+  tablas, sin terminar con cada turno), no por uno solo.
+- **Lo que se puede cambiar a mitad no se afirma de toda la partida**
+  (v1.28: el color y el nivel de Posiciones se cambian y la partida sigue;
+  "jugué con negras" era falso si se había empezado con blancas). Toda
+  frase que lee un ajuste del momento (`POS.yo`, `NIVEL_POS` y lo que venga)
+  como si fuera de toda la partida la pruebo con el ajuste cambiado a mitad.
+- **Un dato que sale dos veces se prueba donde los dos difieren** (v1.28,
+  segunda vuelta: el link del arranque iba con el color y el nivel del
+  final, y la prueba no miraba el link). Link y cabecera, arranque y final,
+  lo de la tarjeta y lo de la tabla: el caso de prueba es el que los hace
+  distintos.
 
 ## Qué decidís vos y qué no
 

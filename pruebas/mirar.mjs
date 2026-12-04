@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { avisoTapa, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -163,7 +163,10 @@ const foto = async n => {
   await pg.mouse.move(2, 2);
   await pg.waitForTimeout(300);
   await pg.screenshot({ path: path.join(SALIDA, n + SUFIJO + ".png") });
+  /* después de la foto, y la deja como estaba (avisoTapa, tira.mjs, v1.28) */
+  const t = await avisoTapa(pg); if (t.length) AVISO_TAPA[n] = t;
 };
+const AVISO_TAPA = {};
 /* lo mismo para las capturas de UN elemento: dos de la curva salían distintas
    porque el puntero quedaba encima y le encendía el borde */
 const fotoDe = async (sel, n) => {
@@ -1756,7 +1759,11 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     const sq = [...document.querySelectorAll("#posTablero [data-sq]")].map(e => e.getBoundingClientRect());
     const arriba = Math.min(...sq.map(r => r.top)), abajo = Math.max(...sq.map(r => r.bottom));
     const cab = document.querySelector("#zonaPosicion > .cabvista").getBoundingClientRect();
-    const pie = document.querySelector("#zonaPosicion .posAcciones").getBoundingClientRect();
+    /* el pie es lo último del panel, sea lo que sea (v1.28: pasó a ser
+       "Copiar para el profe" y la medida seguía mirando la fila de Deshacer) */
+    const pie = { bottom: Math.max(...[...document.querySelectorAll("#zonaPosicion > *, #posJuego > *")]
+      .filter(e => e.id !== "posTablero" && e.id !== "posJuego" && e.getClientRects().length)
+      .map(e => e.getBoundingClientRect().bottom)) };
     const a = Math.round(cab.top - 1 - arriba), b = Math.round(pie.bottom + 1 - abajo);
     return Math.abs(a) >= Math.abs(b) ? a : b; });
   /* y un menú abierto se cierra si cambia la ventana: no sigue a la columna */
@@ -2012,6 +2019,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.evaluate(() => document.activeElement && document.activeElement.blur());
     await pg.mouse.move(2, 2); await pg.waitForTimeout(300);
     await pg.screenshot({ path: path.join(SALIDA, n + SUFIJO + ".png"), scale: "css" });
+    { const t = await avisoTapa(pg); if (t.length) AVISO_TAPA[n] = t; }
     for (const id of await pg.evaluate(() => [...document.querySelectorAll("[role=dialog]")]
       .filter(d => d.id && d.getClientRects().length && getComputedStyle(d).visibility !== "hidden").map(d => d.id)))
       DIALOGOS_VISTOS.add(id);
@@ -2752,6 +2760,8 @@ await cerrar();
   console.log("a medias:", JSON.stringify(resumen), "(difiere 0, contraste maxNoTocable ≤ minTocable, apagados [])");
   for (const o of ojos) console.log("OJO: " + o);
 }
+console.log("aviso encima:  ", JSON.stringify(AVISO_TAPA), "(un aviso de prueba en cada captura, contra botones, tablero y desenlaces: {})");
+if (Object.keys(AVISO_TAPA).length) console.log("OJO: un aviso taparía algo en " + Object.keys(AVISO_TAPA).join(", "));
 {
   const sinNum = t => t.replace(/-?\d+([.,]\d+)?/g, "#");
   const f = path.join(SALIDA, `ojos-${process.argv[2] || "de-prueba"}.txt`);
