@@ -102,6 +102,14 @@ tanda que le corresponda, o a "Sueltos". **Orden sugerido**: la tarjeta, la
 Partida en la compu, el motor, el inicio y el celu, el Mes; el resto cuando
 se pueda.
 
+**Lo que aparece a mitad de una tanda y ya estaba no la frena** (v1.26,
+`APRENDIZAJES.md`): si el mono o un revisor rompe algo, se prueba la misma
+semilla contra la versión anterior (`--html`). Si rompe también ahí, va a
+Arreglos con su semilla, salvo que el cambio de la tanda lo empeore. **Y
+cada tanda anota cuánto tardó** (del primer cambio al push) en su entrada
+del traspaso; si pasó de una hora y media, por qué. Así una tanda que se
+alarga se ve, igual que una etapa.
+
 - [x] ~~**La tarjeta**~~ (hecha en la v1.21, 2-dic; afuera la clavada vieja, que pide dos jugadas, y la jerga, que espera) (lo que dice mal o a medias; con el revisor de
       ajedrez y `npm run frases` antes y después de cada familia).
       De Arreglos: "Las frases engañosas de la tarjeta", "H3: «Genial, era

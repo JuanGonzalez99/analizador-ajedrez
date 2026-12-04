@@ -243,7 +243,12 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
   **En una sesión remota hay que correr `npm install` primero** —el repo se
   clona limpio y Playwright no viene—; son 2 segundos, pero sin eso `mirar`
   explota con `ERR_MODULE_NOT_FOUND` y se pierde una corrida en descubrirlo.
-- **En la compu de Juan (Windows), dos trampas** (30-nov-2026, v1.12):
+- **En la compu de Juan (Windows), tres trampas** (30-nov-2026, v1.12;
+  la tercera, 4-dic). La tercera: **no editar con un heredoc de Python o de
+  bash que lleve escapes** (`…`, `\n` adentro de comillas, backticks).
+  El shell se los come y el archivo queda roto sin avisar; en la v1.26 eso
+  costó unos diez minutos. Se edita con la herramienta Edit o con un `.mjs`
+  escrito con Write y corrido con node. Las dos primeras:
   el checkout venía con `core.autocrlf=true` y los finales CRLF rompen las
   pruebas (cortan funciones buscando `"
 }

@@ -196,6 +196,50 @@ paso 0).
 
 ## Registro
 
+**v1.26, cuánto tardó (Juan, 4-dic: "me llamó la atención la duración";
+quien programa; causas D y B).** Cuatro ítems llevaron unas dos horas y
+media, del primer cambio al push. Nadie lo había medido, así que no
+saltaba. Por dónde se fue el tiempo, y lo que se cambió contra cada cosa:
+- **~50 min en rehacer un arreglo hecho sobre un supuesto sin medir.**
+  El primer `Motor` daba por hecho que Stockfish encola todo lo que le llega
+  mientras piensa. El falso y la prueba se escribieron desde ese mismo
+  supuesto, así que todo en verde solo lo confirmaba. El "chequeo" con el
+  motor de verdad usó un caso que justo andaba. El revisor de ajedrez midió
+  que no es así (`position` se ejecuta en el acto, y un `go` encimado lo
+  cuelga), y hubo que rehacer `Motor`, los dos falsos y las pruebas (D).
+  Ya estaba la regla del §10 ("un motor de mentira se escribe midiendo al
+  de verdad") y la prueba `motor de verdad: …`. Esa regla atrapa también lo
+  que todavía no pasó: cualquier imitación de algo de afuera (el motor, la
+  red, IndexedDB, el reloj del celu) se mide antes de construir encima, con
+  un caso pensado para romper el supuesto y no para confirmarlo.
+- **~30 min en una prevención que no rompía la versión vieja.** La regla 13
+  salía limpia con la v1.25, y se corrieron mono enteros, de a uno, hasta
+  sospechar del falso. Una sonda dirigida (una escena, una semilla, el
+  motor lento) lo mostró en la primera corrida. Contra la causa, en el §10:
+  si una prevención no rompe la versión vieja, primero una sonda dirigida
+  que reproduzca el caso, y recién después el mono entero.
+- **~30 min en arreglar en la tanda cosas que ya estaban** ("Seguir" al
+  lado de Parar, dos Mes a la vez, el cierre del mono). "Cómo entra lo
+  nuevo" habla de lo que levantan los revisores, y lo que levantó el mono a
+  mitad de una tanda no se leyó como eso (B). En la hoja, "Tandas": lo que
+  rompe el mono o un revisor se prueba con la misma semilla contra la
+  versión anterior (`--html`). Si rompe ahí también, va a Arreglos con su
+  semilla y no frena la tanda, salvo que el cambio de la tanda lo empeore.
+- **~1 h de corridas largas en fila**: unos quince mono de 1 a 5 min, cinco
+  `npm test` de ~2 y tres `mirar` de 2 a 3, cada una esperando a la
+  anterior. El mono ya tenía `--puerto`, y nadie lo usaba para correr varios
+  a la vez. En el §10: las corridas largas van en segundo plano y en
+  paralelo (`npm run juntar` una vez, y después `node pruebas/mono.mjs
+  --puerto N` con un puerto distinto por proceso); mientras se itera corre
+  la prueba que toca, y el `npm test` entero una vez antes del commit.
+- **~10 min en escapes rotos al editar desde Windows** (`…` y `\n`
+  adentro de un heredoc de Python que se los comió). En `CLAUDE.md` se suma
+  una tercera trampa de la compu de Juan.
+- **Y que nadie mirara la duración.** Una tanda que se alarga es lo mismo
+  que una etapa que se alarga, solo que más chico, y para eso existe el
+  revisor de rumbo. En "Tandas": cada tanda anota en su entrada del
+  traspaso cuánto tardó y, si pasó de una hora y media, por qué.
+
 **v1.26, la tanda del motor y el progreso (quien programa; causas C y F).**
 La prevención pendiente "el motor de mentira se porta como el de verdad"
 se hizo primero, y con la regla 13 del mono puesta la v1.25 salía limpia

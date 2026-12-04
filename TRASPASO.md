@@ -5334,6 +5334,9 @@ encimado y tras Parar da lo mismo que de a uno; ~0,5 s). Las capturas del celu, 
 cifra de la versión, la barra del Mes a mitad de análisis (`mes-varias`)
 y `encadenadas` (toques en serie): ninguna es de esta versión.
 
+Tardó unas dos horas y media, del primer cambio al push. Por qué, en
+`APRENDIZAJES.md` ("v1.26, cuánto tardó").
+
 **v1.25, el sonido con grabaciones de verdad** (Juan, 3-dic: "hacé el
 sonido con una grabación de verdad"; el sintetizado de la v1.23 y cuatro
 más no le copaban, `DISENO.md` §2). Hecho desde la compu de Juan: la nube
@@ -9945,5 +9948,18 @@ La solución de verdad es una aplicación nativa. Es un proyecto aparte.
   revisor de UX): los deícticos (esta, acá, eso) se cotejan con lo que la
   persona acaba de tocar. "Esperá que termine esta" pasó de las filas a
   "Usar este PGN" y apuntaba a lo que no corría; ahora dice "la otra".
+- **Si una prevención no rompe la versión vieja, primero una sonda
+  dirigida** (v1.26, cuánto tardó): una escena, una semilla y el caso que se
+  busca reproducir, antes de volver a correr el mono entero. Correr mono
+  enteros de a uno hasta sospechar del falso costó media hora; la sonda lo
+  mostró en la primera corrida.
+- **Las corridas largas van en segundo plano y en paralelo** (v1.26, cuánto
+  tardó; una hora de esa tanda fue esperar corridas en fila). `npm run
+  juntar` una vez, y después cada proceso con su puerto:
+  `node pruebas/mono.mjs --puerto 8101`, `--puerto 8102`… (el de `mirar` es
+  el 8099). Juntar de nuevo con un mono corriendo le cambia la app a mitad
+  de camino. Mientras se itera corre la prueba que toca (`node --test
+  pruebas/analisis.test.mjs`), y el `npm test` entero una vez antes del
+  commit: el push lo vuelve a correr igual.
 - **Este documento se actualiza en el mismo commit que el cambio que describe.**
   Vive en el repo justamente para eso.
