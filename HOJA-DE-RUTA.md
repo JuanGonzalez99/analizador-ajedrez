@@ -102,10 +102,18 @@ tanda que le corresponda, o a "Sueltos". **Orden sugerido**: la tarjeta, la
 Partida en la compu, el motor, el inicio y el celu, el Mes; el resto cuando
 se pueda.
 
-**Lo que aparece a mitad de una tanda y ya estaba no la frena** (v1.26,
-`APRENDIZAJES.md`): si el mono o un revisor rompe algo, se prueba la misma
-semilla contra la versión anterior (`--html`). Si rompe también ahí, va a
-Arreglos con su semilla, salvo que el cambio de la tanda lo empeore. **Y
+**Lo que aparece a mitad de una tanda y ya estaba** (Juan, 4-dic, después
+de la v1.26): primero se prueba la misma semilla contra la versión anterior
+(`--html`), para saber si es de la tanda o ya estaba. Si ya estaba, **se
+arregla en la tanda** cuando es la misma causa que algo de la tanda (dejar
+las hermanas es la causa F), cuando tapa la validación (con el mono en rojo
+por algo viejo no se sabe si lo nuevo está limpio) o cuando ya está
+diagnosticado y es chico (después habría que redescubrirlo). **Va a
+Arreglos**, con su semilla, cuando es de otra zona, pide una decisión de
+diseño o todavía no se entiende. En los dos casos, el mensaje de la versión
+lo cuenta aparte, como "de yapa", para que se vea qué fue de la tanda y qué
+no. La tanda ya es un paquete de Arreglos: mandar ahí un arreglo con el
+contexto caliente para que vuelva a otra tanda es una vuelta de más. **Y
 cada tanda anota cuánto tardó** (del primer cambio al push) en su entrada
 del traspaso; si pasó de una hora y media, por qué. Así una tanda que se
 alarga se ve, igual que una etapa.

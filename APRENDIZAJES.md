@@ -197,7 +197,7 @@ paso 0).
 ## Registro
 
 **v1.26, cuánto tardó (Juan, 4-dic: "me llamó la atención la duración";
-quien programa; causas D y B).** Cuatro ítems llevaron unas dos horas y
+quien programa; causa D).** Cuatro ítems llevaron unas dos horas y
 media, del primer cambio al push. Nadie lo había medido, así que no
 saltaba. Por dónde se fue el tiempo, y lo que se cambió contra cada cosa:
 - **~50 min en rehacer un arreglo hecho sobre un supuesto sin medir.**
@@ -219,12 +219,16 @@ saltaba. Por dónde se fue el tiempo, y lo que se cambió contra cada cosa:
   si una prevención no rompe la versión vieja, primero una sonda dirigida
   que reproduzca el caso, y recién después el mono entero.
 - **~30 min en arreglar en la tanda cosas que ya estaban** ("Seguir" al
-  lado de Parar, dos Mes a la vez, el cierre del mono). "Cómo entra lo
-  nuevo" habla de lo que levantan los revisores, y lo que levantó el mono a
-  mitad de una tanda no se leyó como eso (B). En la hoja, "Tandas": lo que
-  rompe el mono o un revisor se prueba con la misma semilla contra la
-  versión anterior (`--html`). Si rompe ahí también, va a Arreglos con su
-  semilla y no frena la tanda, salvo que el cambio de la tanda lo empeore.
+  lado de Parar, dos Mes a la vez, el cierre del mono). Al principio se
+  anotó que tendrían que haber ido a Arreglos. Juan lo puso en duda y,
+  mirado de nuevo, los tres entraban igual. Dos eran la misma guarda que
+  faltaba en "Usar este PGN", que sí era de la tanda, y el tercero tapaba la
+  validación. Ese tiempo no se perdió: dejarlos solo lo pasaba a otra
+  sesión, que tendría que redescubrirlos. Lo que faltaba era un criterio
+  escrito, y quedó en la hoja, en "Tandas". Se arregla en la tanda lo que
+  es la misma causa, lo que tapa la validación y lo que ya está
+  diagnosticado y es chico; va a Arreglos lo que es de otra zona, pide
+  diseño o no se entiende. Y en el mensaje se cuenta aparte, "de yapa".
 - **~1 h de corridas largas en fila**: unos quince mono de 1 a 5 min, cinco
   `npm test` de ~2 y tres `mirar` de 2 a 3, cada una esperando a la
   anterior. El mono ya tenía `--puerto`, y nadie lo usaba para correr varios
