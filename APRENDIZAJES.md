@@ -66,6 +66,30 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**De la tanda del Mes, v1.31** (revisor de UX; causas A, B, C y F):
+- **Un rótulo, un sentido por captura.** "Pérdida" sola en el cuadro del
+  Mes chocaba con la "Pérdida" de la tarjeta de la jugada (F: se renombró
+  midiendo el cuadro y no se leyó dónde más vive la palabra). En `mirar`,
+  por captura, juntar los rótulos visibles (`.et`, `th`, los renglones
+  chicos) y OJO si la misma palabra acompaña números de distinta clase.
+- **Los hermanos de una fila, en el mismo renglón con los datos difíciles.**
+  El `clamp` de 340 se probó con "10 min (4)" y con "10 min (40)" la
+  cadencia bajaba de renglón (A). En `mirar`, en cada fila de cuadros o de
+  campos, que los hermanos compartan el `top` en todo el barrido, con un
+  contador de dos cifras y la cadencia más larga inyectados.
+- **Un aire que dependía de algo que se esconde.** Al esconder `#capMes` el
+  plegable quedó a 0 de los selects; `espacios` lo decía sin OJO, entre
+  1.270 líneas de ruido (A). Que los 0 px entre bloques hermanos que no son
+  un mismo control salgan con OJO, sin el ruido de lo escondido.
+- **Todo tramo de ancho, no solo el del ítem.** Se arregló 1920 y de 1110 a
+  1699 seguía centrado (B). `vacioALosCostados` en cada corte de `@media`
+  de la pantalla ±1 y en el medio de cada tramo, leídos del CSS.
+- **`estirado` que mide el componente y no la pantalla** (C): que compare la
+  misma tabla a 1366 y 1920 y marque solo si la distancia crece.
+- **Capturas viejas para el revisor** (G): `mirar` imprime `window.VERSION`
+  en el resumen, y quien programa no pasa capturas sacadas antes del último
+  cambio de `src/`.
+
 **De la pasada de accesibilidad del 4-dic** (causas C y D):
 - **El contraste del texto pintado, en toda pantalla y corte.** Hoy
   `mirar` mide contraste solo en Armar y en `amedias`; la tabla de
@@ -225,6 +249,25 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.31, la tanda del Mes (4-dic, de día; quien programa y los dos
+revisores).** El de ajedrez encontró que "1 que no es tuya" mentía en el
+único caso real (un cambio de nombre: la lista sale del archivo del
+usuario) y que las analizadas sin jugadas tuyas no entraban ni en los
+números ni en "afuera" (F: se revisó la fórmula de "afuera" y no qué
+filtraba antes `conMias`; C: ninguna partida de prueba lo tenía) → prueba
+que corre `delMesBruto` y exige entra + afuera = todas, que atrapa
+cualquier filtro nuevo. El de UX, "Pérdida" contra la de la tarjeta (F), el
+select que bajaba de renglón con un mes de 40 (A), el plegable pegado al
+esconder el renglón (A) y el Mes centrado entre 1110 y 1699 (B): arreglados
+en la versión, y sus prevenciones de `mirar` quedan pendientes (arriba).
+Y una trampa de herramienta: **Edit y Write convierten un escape de barra
+con cuatro cifras en el carácter**, en el texto viejo y en el nuevo, y
+`sed` se come la barra; costó unos diez minutos de idas y vueltas →
+`CLAUDE.md`, junto a la del heredoc: para dejar la barra, `node -e` con
+`String.fromCharCode(92)`. "Pérdida típica" se había descartado con una
+medida mal leída (`scrollWidth == clientWidth` es que entra): medir con
+`Range`, como dice `CLAUDE.md`.
 
 **v1.30, la explicación no pasa de lo reservado (5-dic, de día).** Juan
 vio en una partida suya que con 11… Qc7 la tarjeta crecía un renglón y

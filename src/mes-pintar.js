@@ -95,7 +95,7 @@ function datosDeTablas() {
                    /* de ESTA cadencia, cuántas no traen reloj */
                    sinReloj: idx.filter(i => !bruto.relojes[i]).length };
   return { todas, porPartida, tiempo, deTodo: bruto.deTodo,
-           asistidas: bruto.asistidas,
+           asistidas: bruto.asistidas, sinMias: bruto.sinMias || 0,
            /* lo que queda afuera por cadencia: partidas del conjunto que no son
               de la elegida, incluidas las que no tienen cadencia (daily) */
            otraCadencia: bruto.porPartida.length - idx.length,
@@ -113,12 +113,12 @@ function deTodoBruto(modo) {
     cadencias: TODO.cadencias || TODO.porPartida.map(() => null),
     relojes: TODO.relojes || TODO.porPartida.map(fs => fs.some(f => f.seg != null)),
     desenlaces: TODO.desenlaces || TODO.porPartida.map(() => ({ res: null, motivo: null })),
-    asistidas: TODO.asistidas, deTodo: true,
+    asistidas: TODO.asistidas, sinMias: TODO.sinMias || 0, deTodo: true,
   };
 }
 
 function delMesBruto() {
-  if (!MES) return { porPartida: [], cadencias: [], relojes: [], desenlaces: [], asistidas: 0, deTodo: false };
+  if (!MES) return { porPartida: [], cadencias: [], relojes: [], desenlaces: [], asistidas: 0, sinMias: 0, deTodo: false };
   const limpias = MES.resultados.filter(r => !esAsistida(r));
   /* el historial se cuenta sobre EXACTAMENTE las mismas partidas que los
      promedios, o los dos números hablarían de universos distintos */
@@ -129,6 +129,10 @@ function delMesBruto() {
     relojes: conMias.map(tieneReloj),
     desenlaces: conMias.map(r => desenlace(ladoDelUsuario(r), r.meta, r.cab)),
     asistidas: MES.resultados.filter(esAsistida).length, deTodo: false,
+    /* las analizadas sin jugadas tuyas —tu usuario no figura, o no llegaste a
+       mover— no entran, y se cuentan como afuera (v1.31, revisor de ajedrez:
+       la lista las mostraba y ni el marcador ni "afuera" las nombraban) */
+    sinMias: limpias.length - conMias.length,
   };
 }
 
@@ -150,17 +154,22 @@ function delMesBruto() {
    largo para una leyenda de un renglón. */
 const nombreModo = () => $("modo").value === "amigable" ? "amigable" : "crítico";
 
-function origenCorto(d, prof) {
+/* LO TÉCNICO SE PLEGÓ (tanda del Mes, v1.31; revisor, v1.0): decía "1
+   partida · 18 jugadas · prof 16 · crítico" arriba de lo que más se mira.
+   Las partidas las dice el marcador, debajo de los cuadros, como el recuento
+   del inicio; las jugadas, su cuadro; la profundidad y el modo van al
+   plegable, que es donde se buscan cuando una cifra no cierra (§5.3 sigue:
+   están, a un toque). A la vista queda lo que no se puede plegar: cuántas
+   partidas quedaron afuera (§5.12), y de cuántos meses es "Todo lo
+   analizado". Sin nada de eso, el renglón no se ve. */
+function origenCorto(d) {
   const partes = [];
   /* La cadencia NO va acá desde la v0.108: la dice el selector de al lado
      ("10 min (12)"), y repetirla era el mismo eco que se sacó en la v0.45. */
-  partes.push(cuantas(d.porPartida.length, "partida", "partidas"),
-              cuantas(d.todas.length, "jugada", "jugadas"));
-  if (d.deTodo) partes.push(cuantas(TODO.meses, "mes", "meses"));
-  partes.push(`prof ${prof}`, nombreModo());
-  const afuera = (d.asistidas || 0) + (d.otraCadencia || 0) +
+  if (d.deTodo) partes.push(`de ${cuantas(TODO.meses, "mes", "meses")}`);
+  const afuera = (d.asistidas || 0) + (d.otraCadencia || 0) + (d.sinMias || 0) +
                  (d.deTodo && TODO.otraProf ? TODO.otraProf : 0);
-  if (afuera) partes.push(`${afuera} afuera`);
+  if (afuera) partes.push(`${cuantas(afuera, "partida", "partidas")} afuera`);
   return partes.join(" \u00b7 ");
 }
 
@@ -201,6 +210,7 @@ function pintarMes(prof) {
   const { todas, porPartida } = d;
   pintarFuente();
   if (!todas.length) {
+    ver("capMes", true);
     $("capMes").textContent = d.deTodo
       ? "Todavía no hay nada analizado a esta profundidad."
       : "Ninguna de estas partidas es de ese usuario.";
@@ -220,13 +230,18 @@ function pintarMes(prof) {
      números —de dónde salen y con qué configuración—, y el resto se pliega.
      Todo junto era un párrafo de seis renglones antes del primer número. */
   pintarSelectorCadencia(d.tiempo);
-  $("capMes").textContent = origenCorto(d, prof);
+  $("capMes").textContent = origenCorto(d);
+  ver("capMes", !!$("capMes").textContent);
   $("capMesDetalle").textContent = origenLargo(d) +
     (d.asistidas
       ? `Quedan afuera ${d.asistidas} partida(s) con asistencia en vivo, que no miden juego propio. `
       : "") +
-    "Los números de distinta profundidad o de distinto modo no se comparan." +
-    " La precisión y la mediana no cuentan las jugadas de libro." +
+    (d.sinMias
+      ? `Quedan afuera ${d.sinMias} partida(s) sin jugadas tuyas: tu usuario no figura en ellas, o no llegaste a mover. `
+      : "") +
+    `Profundidad ${prof}, modo ${nombreModo()}: los números de distinta profundidad o de distinto modo no se comparan.` +
+    " La pérdida típica es la mediana de lo que pierde cada jugada, en peones: la mitad de tus jugadas pierde eso o menos." +
+    " La precisión y la pérdida típica no cuentan las jugadas de libro." +
     " Mala = pérdida de 3 peones o más, medida siempre igual, sin importar el " +
     "modo de clasificación." + textoDesglose(todas, d.deTodo);
 
@@ -238,15 +253,25 @@ function pintarMes(prof) {
      Este cuenta las analizadas y sin asistencia —las mismas partidas que los
      promedios, y lo dice la leyenda de arriba—; el del listado cuenta todas
      las del mes. Son dos denominadores distintos a propósito. */
-  const marcadorMes = textoMarcador(d.marcador);
+  /* con las partidas adelante, como el recuento del inicio (v1.31): es el
+     denominador de todo lo de abajo, y salió del renglón técnico */
+  const marcadorMes = textoRecuento(porPartida.length, d.marcador);
   $("mesMarcador").textContent = marcadorMes;
   ver("mesMarcador", !!marcadorMes);
 
   const cuadro = (et, va, cl = "") => `<div><div class="et">${et}</div><div class="va${cl}">${va}</div></div>`;
   $("mesCabecera").innerHTML =
     /* "solo libro" en tenue y sin negrita, como Pensó sin reloj: no es el dato (revisor, v0.174) */
-    cuadro("Precisión", prec == null ? SOLO_LIBRO : prec.toFixed(1), prec == null ? " sinDato" : "") +
-    cuadro("Mediana", prec == null ? "\u2014" : medianaFuera(todas).toFixed(2), prec == null ? " sinDato" : "") +
+    /* ENTERA, como en "Partida por partida" y el inicio (v1.31; revisor,
+       v1.0): "84.6" arriba y "85" en la fila eran el mismo dato de dos
+       maneras, y el decimal promete lo que no hay (§1.4). Y la mediana dice
+       de qué: "Mediana 0.00" solo se entendía abriendo el plegable. "Pérdida
+       típica" y no "Pérdida" sola: en la tarjeta de la jugada ya hay una
+       "Pérdida" (la de esa jugada) y en la misma pantalla se leían como una
+       contradicción (revisor de UX). Mide 92 px: entra en el cuadro de 96 a
+       386, y en la compu el resumen no baja de 356. */
+    cuadro("Precisión", prec == null ? SOLO_LIBRO : Math.round(prec), prec == null ? " sinDato" : "") +
+    cuadro("Pérdida típica", prec == null ? "\u2014" : medianaFuera(todas).toFixed(2), prec == null ? " sinDato" : "") +
     cuadro("Jugadas", todas.length);
 
   const cuentaCat = k => todas.filter(f => f.cat === k).length;
@@ -303,7 +328,9 @@ function pintarLista(cad) {
     const g = r.meta && r.meta.white ? r.meta
       : { white: { username: r.cab.White || "" }, black: { username: r.cab.Black || "" } };
     const p = precisionDe(r);
-    return filaDePartida(g, i, esAsistida(r) ? "asistida" : p == null ? ""
+    /* la que no jugaste dice "analizada", como en el inicio (v1.31): la
+       celda vacía se leía como un dato que faltaba */
+    return filaDePartida(g, i, esAsistida(r) ? "asistida" : p == null ? "analizada"
                          : typeof p === "number" ? Math.round(p) : p,
                          false, r.cab);
   }).join("");

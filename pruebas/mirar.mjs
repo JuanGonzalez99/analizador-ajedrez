@@ -1452,7 +1452,7 @@ console.log("títulos, mes:".padEnd(16), JSON.stringify(await pesos()), "(22 px 
     await pg.setViewportSize({ width: w, height: h });
     await pg.waitForTimeout(250);
     cortesMes[w] = await cortados();
-    if (w > 900) BORDES["mes " + w] = await bordesDe(["#zonaMes .mesIzq", "#zonaMes .mesDer"]);
+    if (w > 900) BORDES["mes " + w] = await bordesDe(["#zonaMes .mesIzq", "#zonaMes .mesDer", "#zonaMes .mesJugadas"]);
   }
   console.log("texto cortado, mes:", JSON.stringify(cortesMes), "(tiene que ser todo [])");
   await pg.setViewportSize({ width: 412, height: 760 });

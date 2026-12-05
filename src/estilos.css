@@ -289,6 +289,10 @@
   /* la línea de origen del mes y su "Cómo se leen" iban a 2, fuera de la
      escala (v0.105, el revisor) */
   #capMes { margin-bottom: var(--e-1); }
+  /* sin el renglón de arriba (v1.31: solo se ve si algo quedó afuera), el
+     aire de 8 que ponía su margen se iba con él y el plegable quedaba pegado
+     a los selects (revisor de UX) */
+  #capMes.oculto + .quemide { margin-top: var(--e-2); }
   .quemide > summary { cursor: pointer; font-size: 12.5px; color: var(--tenue);
                        margin: 0 0 8px; list-style: none; }
   .quemide > summary::-webkit-details-marker { display: none; }
@@ -346,6 +350,8 @@
      lo que sobraba (en el Mes, el rival en 0 px). Cada pantalla cambia de
      forma en el mismo ancho que el body. */
   .mesGrid, .mesIzq, .mesDer { display: contents; }
+  /* y los dos de la derecha, que solo hacen caja desde 1700 (v1.31) */
+  .mesPartidas, .mesJugadas { display: contents; }
   /* El selector del mes hace de título: la letra del h2 (18/700) en el alto de
      cualquier campo (44, §1.7), y un ancho fijo que entra "Septiembre 2026",
      el mes más largo, para que el de la cadencia no salte al cambiar de mes. */

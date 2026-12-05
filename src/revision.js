@@ -1531,14 +1531,14 @@ function pintarResumen(prof) {
   const B = filas.filter(f => f.turno === "w"), N = filas.filter(f => f.turno === "b");
   /* sin jugadas fuera del libro, una raya grande y el porqué en el renglón de
      abajo, donde va la mediana (v0.174) */
-  const prec = fs => { const p = precisionMedia(fs); return p == null ? "\u2014" : p.toFixed(1); };
+  const prec = fs => { const p = precisionMedia(fs); return p == null ? "\u2014" : Math.round(p); };
   const pie = fs => !fs.length ? "sin jugadas" : precisionMedia(fs) == null ? "no salió del libro"
-    : `mediana ${medianaFuera(fs).toFixed(2)}`;
+    : `pérdida típica ${medianaFuera(fs).toFixed(2)}`;
 
   $("capResumen").textContent =
     `Compara a los dos jugadores. Profundidad ${prof}, modo ${nombreModo()}; ` +
     "los n\u00fameros de distinta profundidad o de distinto modo no se comparan. " +
-    "La precisi\u00f3n y la mediana no cuentan las jugadas de libro.";
+    "La precisi\u00f3n y la pérdida típica (la mediana de lo que pierde cada jugada, en peones) no cuentan las jugadas de libro.";
 
   const filaCat = k => `<tr><td><span style="color:var(--c-${k})">${CATEGORIAS[k].icono}</span> ${CATEGORIAS[k].nombre}</td>` +
     `<td>${B.filter(f => f.cat === k).length}</td><td>${N.filter(f => f.cat === k).length}</td></tr>`;

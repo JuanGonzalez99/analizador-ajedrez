@@ -248,7 +248,10 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
   bash que lleve escapes** (`…`, `\n` adentro de comillas, backticks).
   El shell se los come y el archivo queda roto sin avisar; en la v1.26 eso
   costó unos diez minutos. Se edita con la herramienta Edit o con un `.mjs`
-  escrito con Write y corrido con node. Las dos primeras:
+  escrito con Write y corrido con node. **Salvo un escape `\u` con sus
+  cuatro cifras** (v1.31): Edit y Write lo convierten en el carácter, en el
+  texto viejo y en el nuevo, y `sed` con `\\u` se come la barra. Para
+  dejarlo con barra, `node -e` con `String.fromCharCode(92)`. Las dos primeras:
   el checkout venía con `core.autocrlf=true` y los finales CRLF rompen las
   pruebas (cortan funciones buscando `"
 }

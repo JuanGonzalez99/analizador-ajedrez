@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.30**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.31**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -607,7 +607,7 @@ está partida, y desde la v0.90 son tres bloques —`.parriba` (encabezado),
 directos de la grilla. De 1500 px para arriba la tarjeta se muda a una columna
 propia a la izquierda (§4trigies). El Mes también se parte, desde 1000 (950 hasta la v0.128.2)
 (v0.119, §7): `.mesGrid` con el resumen en `.mesIzq` y las secciones en
-`.mesDer`, que en el celu son `display: contents`. Y el inicio, desde 1000 (950 hasta la v0.128.2)
+`.mesDer`, que en el celu son `display: contents`. Desde la v1.31, de 1700 para arriba en tres columnas: `.mesDer` pasa a `display: contents` y sus dos envoltorios, `.mesPartidas` (Cómo terminaron, Partida por partida) y `.mesJugadas` (Jugada por jugada), hacen caja; más angosto son `display: contents` también. Y el inicio, desde 1000 (950 hasta la v0.128.2)
 (v0.122, §7): `.iniGrid` con el mes en `.iniIzq` (`#zonaMeses`, `#zonaAnalizar`,
 `#zonaEstado`, `#tarjetaMes`) y la lista en `.iniDer`, también `display:
 contents` en el celu y en Partida y Mes. Todo lo demás sigue siendo una sola
@@ -5411,6 +5411,84 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.31, la tanda del Mes** (Juan, 4-dic: "hacé la tanda de El Mes";
+una sesión de día, con los dos revisores; ~1 h 30 del primer cambio al
+push, media hora de eso en dos corridas enteras de `mirar` que se hicieron
+en fila con la ronda de revisores en el medio). Seis ítems (el séptimo, la
+fila estirada a 640, ya estaba resuelto desde la v1.15):
+- **La precisión, entera en todos lados**: el cuadro del Mes decía "84.6" y
+  la fila "85". `Math.round` en el cuadro y también en el Resumen de la
+  Partida (los dos jugadores, celu y compu), que tenía el mismo decimal. El
+  revisor de ajedrez verificó en 20.000 casos que con una partida el cuadro
+  y la fila dicen lo mismo, y que con varias el cuadro cae dentro del rango
+  del titular de la lista.
+- **"Mediana" dice de qué**: el cuadro pasa a "Pérdida típica" y el renglón
+  chico del Resumen a "pérdida típica 0.12"; el plegable y la leyenda del
+  Resumen dicen que es la mediana de lo que pierde cada jugada, en peones
+  ("la mitad de tus jugadas pierde eso o menos", verificado). No "Pérdida"
+  sola: en la tarjeta de la jugada ya hay una "Pérdida" y se leían como una
+  contradicción (revisor de UX). "PÉRDIDA TÍPICA" mide 92 px y entra en el
+  cuadro de 96 a 386; "Pérdida mediana", 110, no.
+- **El renglón técnico se plegó**: "1 partida · 18 jugadas · prof 16 ·
+  crítico" arriba de los cuadros. Las partidas pasan adelante del marcador
+  (`textoRecuento`, el mismo del inicio: "4 partidas · 3 ganadas · …"),
+  las jugadas ya tenían su cuadro, y profundidad y modo van al plegable
+  ("Profundidad 16, modo crítico: los números de distinta profundidad…"). A
+  la vista queda solo lo que no se puede plegar: "N partidas afuera" (§5.12)
+  y "de N meses" en Todo lo analizado; sin nada de eso el renglón no se ve,
+  y el plegable lleva entonces su propio margen de 8 para no quedar pegado
+  a los selects (`#capMes.oculto + .quemide`).
+- **Las partidas donde tu usuario no figura**: el recuento del inicio las
+  contaba como "sin resultado conocido" con el 1-0 a la vista.
+  `contarResultados` las cuenta aparte (`ajenas`, el valor `"ajena"`) y
+  `textoMarcador` dice "1 sin tu usuario". No "que no es tuya": la lista
+  sale del archivo de chess.com de ese usuario, así que el caso real es un
+  cambio de nombre (revisor de ajedrez). En la compu, una raya tenue en "Tu
+  color" (`.lado.ajena`, con el globito "tu usuario no figura en esta
+  partida"); en el Mes, "analizada" en Precisión, como en el inicio. El "1-0"
+  se queda (v0.62).
+- **De yapa, lo que el Mes no contaba** (revisor de ajedrez, ya estaba;
+  misma causa que el renglón de "afuera"): las analizadas sin jugadas tuyas
+  —tu usuario no figura, o no llegaste a mover— no entraban en los números
+  ni en "afuera", y la lista las mostraba. `delMesBruto` y `barrerCache`
+  las cuentan (`sinMias`), suman a "afuera" y el plegable las nombra. Una
+  prueba corre `delMesBruto` de verdad sobre un mes con una de cada clase y
+  exige que lo que entra más lo de afuera dé todas: atrapa cualquier filtro
+  que se sume a `conMias` sin contarlo.
+- **[PC] El Mes a 1920**: desde 1700, tres columnas —el resumen en 400, lo
+  de partidas (Cómo terminaron, Partida por partida) hasta 600 y lo de
+  jugadas (las cinco de consulta) hasta 560—, el corte que la pila ya tenía
+  desde la v0.146. Cada columna crece sola (lo que hundió la B de la v0.119,
+  con `column-count`), "Jugada por jugada" encabeza la suya en el renglón de
+  "Estadísticas", y en 560 las rayas de sección y las tablas (hasta 544)
+  quedan casi del mismo ancho. "Partida por partida" sigue siendo tarjeta
+  (Juan, v0.120: "no me gusta que esté sin tarjeta"). Para eso `.mesDer`
+  tiene dos envoltorios, `.mesPartidas` y `.mesJugadas`, que solo hacen
+  caja desde 1700. **Y el Mes va contra el riel en toda compu** (revisor de
+  UX): centrado en el body de 1110, de ~1110 a 1699 dejaba los mismos vacíos
+  (a 1536, 147 y 227) y la miga saltaba al venir del inicio; ahora abre en
+  104, como el inicio, y a 1700 solo se suma la columna.
+- **[PC] La lista a 1000**: "Partida por partida" medía 487 en 448 y
+  scrolleaba de costado. El resumen cede hasta 356 (`clamp`) antes que la
+  lista; 356 y no menos porque con un mes de verdad ("10 min (40)") los dos
+  selects piden 345.
+- **Se acepta** (revisor de UX): a 1920 `estirados` marca "Peón … 15" a 252
+  y "+2 a +5 … 6" a 241, la etiqueta de 16em de la v1.29; es la misma tabla
+  de 544 que a 1366 ("la misma pieza se ve igual en los dos monitores",
+  §1.12), y achicarla parte "Tomé otra de igual o más valor". También marca
+  "Ventaja" (encabezado de la tercera columna) contra los cuadros de la
+  primera, a 767: junta rótulo y número de columnas distintas porque caen
+  en el mismo renglón; es el arnés (la prevención pendiente de `estirado`). Y el aviso de
+  un toque que taparía un "?" en `mes-varias` sigue en el ítem general.
+- Van a Arreglos (revisor de ajedrez, ya estaban): el lado del usuario sale
+  de dos fuentes (JSON y PGN), "de N meses" cuenta meses antes del filtro de
+  cadencia, y "Ninguna de estas partidas es de ese usuario." cuando todas
+  son asistidas.
+- En la comparación del celu cambian `mes`, `mes-seccion`, `mes-varias`
+  y, abajo de todo, la franja del Resumen en las `revision-*`, `prueba-*`,
+  `encadenadas` y `senala-encendida` (la precisión entera). `mirar`
+  mide el borde del Mes también con `.mesJugadas`.
 
 **v1.30, la explicación no pasa de lo reservado** (Juan, 4-dic, con
 11… Qc7 de una partida suya: *"por qué acá la tarjeta cambia de tamaño y

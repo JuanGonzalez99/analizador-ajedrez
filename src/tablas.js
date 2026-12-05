@@ -395,6 +395,12 @@ const contarResultados = rs => ({
   empate: rs.filter(x => x === "empate").length,
   perdi: rs.filter(x => x === "perdi").length,
   sinDato: rs.filter(x => !x).length,
+  /* donde tu usuario no figura ("ajena", tanda del Mes, v1.31): tienen
+     resultado, pero no desde tu lado; contarlas como "sin resultado
+     conocido" era falso, con el 1-0 a la vista en la fila. No dice "no es
+     tuya": la lista sale de TU archivo de chess.com, así que el caso real
+     es un cambio de nombre (revisor de ajedrez) */
+  ajenas: rs.filter(x => x === "ajena").length,
 });
 
 /* De qué lado jugaba el usuario, leído del JSON del mes de chess.com.
@@ -428,6 +434,8 @@ function textoMarcador(m) {
                 cuantas(m.perdi, "perdida", "perdidas"));
   if (m.sinDato)
     partes.push(cuantas(m.sinDato, "sin resultado conocido", "sin resultado conocido"));
+  if (m.ajenas)
+    partes.push(cuantas(m.ajenas, "sin tu usuario", "sin tu usuario"));
   return partes.join(" \u00b7 ");
 }
 

@@ -167,7 +167,7 @@ alarga se ve, igual que una etapa.
       la v1.22), "El anillo de foco en «Listo» después de un Esc",
       "El toque de 48 en lo que ya estaba", "[PC] El tema como muestras en el
       menú de Ajustes".
-- [ ] **El Mes** (se puede juntar con la etapa "Estadísticas del Mes"):
+- [x] ~~**El Mes**~~ (hecha en la v1.31, 4-dic; la etapa "Estadísticas del Mes" no se juntó: es otra versión) (se puede juntar con la etapa "Estadísticas del Mes"):
       "La precisión del Mes, entera en todos lados", "«Mediana 0.00» del Mes
       no dice de qué", "El renglón técnico de la cabecera del Mes", "[PC] La
       fila de «Partida por partida» estirada a 640", "Las partidas donde no
@@ -199,7 +199,10 @@ alarga se ve, igual que una etapa.
       4), que la necesita.
 - **Posiciones y Armar no son tanda: entran a la etapa 4**, que es la que
   sigue (último ítem de la etapa).
-- **Sueltos**, cuando sobre una sesión (sumados el 5-dic: "[celu] El primer
+- **Sueltos**, cuando sobre una sesión (sumados el 5-dic, de la tanda del
+  Mes: "De qué lado jugás sale de dos fuentes", "«de N meses» cuenta meses sin
+  partidas de la cadencia elegida" y "«Ninguna de estas partidas es de ese
+  usuario.» cuando todas son asistidas"; y antes, "[celu] El primer
   cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
   el aviso de un toque en la compu"): "El cierre de la tira", "La lista
   de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
@@ -214,8 +217,8 @@ en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
 esperan con el menú de Ajustes ⏸. **Desde el 5-dic**, en este orden (cuánto
 se siente): los [PC] de "La Partida, segunda vuelta" (la planilla que se pasa en pestañas, la planilla que no es
 la misma pieza, las tres mejores que se corren, y los tres que scrollean de
-costado, juntos), después "[PC] El Mes a 1920" y "[PC] Dónde aparece el
-aviso de un toque en la compu". Si una sesión de día hace la tanda, las
+costado, juntos), después "[PC] Dónde aparece el aviso de un toque en la
+compu" ("[PC] El Mes a 1920" se hizo en la v1.31, tanda del Mes). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4.
 
@@ -496,6 +499,29 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       tiempo. Cambia el literal de la prueba "con reloj es que el PGN trae
       %clk" (`analisis.test.mjs`). Leve: `[%clk ::]` pasa `HMS` y se lee
       como 0:00 (chess.com y lichess no lo generan).
+
+- [ ] **De qué lado jugás sale de dos fuentes** (revisor de ajedrez, v1.31;
+      ya estaba). La fila usa `ladoEnJuego` sobre los nombres del JSON de
+      chess.com (`r.meta`) y los números `ladoDelUsuario` sobre White/Black
+      del PGN (`r.cab`). Con JSON "juan" y PGN "juanviejo" la fila dice
+      "jugaste con blancas", Precisión dice "analizada" y la partida no entra
+      en los números (verificado con node). Que difieran de verdad (un cambio
+      de nombre) no se pudo verificar sin la API. Una sola fuente, y la
+      prueba que pide la regla de `revisor-ajedrez.md` ("un dato que sale dos
+      veces se prueba donde los dos difieren"): JSON y PGN con nombres
+      distintos, y la fila y los números diciendo lo mismo.
+- [ ] **"de N meses" cuenta meses sin partidas de la cadencia elegida**
+      (revisor de ajedrez, v1.31; leve, ya estaba): en "Todo lo analizado",
+      `mesesConDatos` de `barrerCache` se cuenta antes del filtro de
+      cadencia, así que con 10 min elegido puede nombrar meses donde no hay
+      ninguna de 10 min. Desde la v1.31 es lo único técnico a la vista arriba
+      de los cuadros: contarlo después de filtrar (un mes por partida, en
+      paralelo a `cadencias`).
+- [ ] **"Ninguna de estas partidas es de ese usuario." cuando todas son
+      asistidas** (revisor de ajedrez, v1.31; leve, ya estaba): el aviso del
+      Mes vacío lo dice también si lo que hay son partidas con asistencia
+      (o, desde la v1.31, sin jugadas tuyas). Que diga lo que pasó, con las
+      palabras del desglose de "afuera".
 
 ## La compu, hecha para la compu (Juan, 27-nov) · etapa en curso, antes de seguir con Posiciones
 
@@ -889,16 +915,16 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       pantalla, más que el veredicto (la regla de "la barra de progreso casi
       blanca", `DISENO.md`). ¿Cuánto tiene que pesar la evaluación? Con
       variantes; toca el sistema de diseño si cambia el color.
-- [ ] **La precisión del Mes, entera en todos lados** (revisor, v1.0). El
+- [x] ~~**La precisión del Mes, entera en todos lados**~~ (hecho en la v1.31, tanda del Mes: también en el Resumen de la Partida) (revisor, v1.0). El
       cuadro dice "84.6" (`prec.toFixed(1)`, en `src/mes.js` o `src/mes-pintar.js`: grep `toFixed(1)`) y "Partida por
       partida" e inicio dicen "85": el mismo dato de dos maneras en la misma
       pantalla. Entera, por §1.4 (no prometer un decimal que no se tiene).
-- [ ] **"Mediana 0.00" del Mes no dice de qué** (revisor, v1.0): solo se
+- [x] ~~**"Mediana 0.00" del Mes no dice de qué**~~ (hecho en la v1.31, tanda del Mes: "Pérdida típica", en el cuadro y en el Resumen, y el plegable dice que es la mediana en peones) (revisor, v1.0): solo se
       entiende abriendo "Cómo se leen estos números". ¿Qué palabra la explica?
 - [x] ~~**[PC] La fila de "Partida por partida" estirada a 640**~~ (ya resuelto desde la v1.15, que la hizo tabla con columnas; confirmado por el revisor de UX el 4-dic) (revisor,
       v1.0): "Ganada" y "prec. 85" flotan lejos del nombre y la fecha. ¿Ancho
       tope, o columnas alineadas con las tablas de abajo?
-- [ ] **El renglón técnico de la cabecera del Mes** (revisor, v1.0; celu):
+- [x] ~~**El renglón técnico de la cabecera del Mes**~~ (hecho en la v1.31, tanda del Mes: las partidas al marcador, la profundidad y el modo al plegable; a la vista solo lo que quedó afuera) (revisor, v1.0; celu):
       "1 partida · 18 jugadas · prof 16 · crítico" arriba de lo que más se
       mira. ¿Hace falta a la vista, o va adentro de "Cómo se leen…"?
 
@@ -1021,7 +1047,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 - [ ] **El Resumen del celu scrollea de costado con nombres largos** (lo
       marcó la misma medida, v1.24; ya estaba): a 386 la tabla mide 483 en
       358.
-- [ ] **[PC] La lista del Mes scrollea de costado a 1000** (la misma
+- [x] ~~**[PC] La lista del Mes scrollea de costado a 1000**~~ (hecho en la v1.31, tanda del Mes: el resumen cede hasta 356 antes que la lista) (la misma
       medida, v1.24; ya estaba): `#mesLista` mide 501 en 448, **también con
       nombres normales** (medido el 4-dic; el revisor de UX la vio cortada,
       sin "Fecha" a la vista). A 1100 ya entra (548 en 548).
@@ -1053,7 +1079,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       mover" los dejan a 290–414 px a 1366 y a 1920. Va con "[PC] La fila
       de «Partida por partida» estirada a 640" (tanda del Mes).
 
-- [ ] **[PC] El Mes a 1920** (revisor de UX, v1.29, lavado de cara): un
+- [x] ~~**[PC] El Mes a 1920**~~ (hecho en la v1.31, tanda del Mes: desde 1700, tres columnas —el resumen, lo de partidas y lo de jugadas—, y el Mes contra el riel en toda compu, no centrado; "Partida por partida" sigue siendo tarjeta) (revisor de UX, v1.29, lavado de cara): un
       bloque centrado de ~1070 con ~330 vacíos a la izquierda y ~420 a la
       derecha, y la columna de las tablas igual que a 1366. ¿Tres columnas
       (resumen, Partida por partida, las secciones) o las secciones en dos?
@@ -1316,7 +1342,7 @@ Pendientes que estaban anotados solo en el traspaso.
       UX, v1.11): la columna de las negras termina en ~1428 y el panel
       sigue hasta 1727; es el ancho sobrante entre datos de §1.12. ¿Qué
       ancho le toca a la planilla y qué hace el panel con el resto?
-- [ ] **Las partidas donde no jugás, en la tabla** (revisor de UX, v1.15):
+- [x] ~~**Las partidas donde no jugás, en la tabla**~~ (hecho en la v1.31, tanda del Mes: el recuento las cuenta aparte, "1 sin tu usuario", y el Mes las suma a "afuera"; en la compu una raya en "Tu color"; en el Mes "analizada", como en el inicio; el "1-0" se queda, v0.62) (revisor de UX, v1.15):
       la fila "X vs Y" dice "1-0" en Resultado, un glifo al lado de
       "Ganada", y no lleva punto de color; y el recuento la cuenta como
       "sin resultado conocido" aunque el resultado está a la vista (el texto

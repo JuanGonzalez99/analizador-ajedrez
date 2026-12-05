@@ -352,16 +352,28 @@
      las tablas de cuatro columnas se vuelven a estirar— y alineado a la
      izquierda, con el volver donde está en la Partida. */
   @media (min-width: 1000px) {
-    .mesGrid { display: grid; grid-template-columns: 400px minmax(0, 640px);
+    /* [PC] el resumen cede hasta 356 antes que la lista (tanda del Mes, v1.31):
+       a 1000 la columna de la derecha medía 448 y "Partida por partida" pide
+       ~487–501, así que scrolleaba de costado sin "Fecha" a la vista. 356 y no
+       menos: entran los dos selects con un mes de verdad ("10 min (40)": 225
+       + 12 + 108 = 345; con 340 la cadencia bajaba de renglón) y "Pérdida
+       típica" en su cuadro. Desde ~1060 vuelve a 400. */
+    .mesGrid { display: grid; grid-template-columns: clamp(356px, calc(100% - var(--e-8) - 520px), 400px) minmax(0, 640px);
                column-gap: var(--e-8); align-items: start; margin-top: var(--e-6); }
     .mesIzq, .mesDer { display: block; min-width: 0; }
+    /* [PC] CONTRA EL RIEL EN TODA COMPU (v1.31, revisor de UX): hasta acá
+       iba centrado en el body de 1110, y de ~1110 a 1699 dejaba los mismos
+       vacíos a los dos lados que se arreglaron a 1920 (a 1536, un 1920 al
+       125 %, 147 y 227), y la miga saltaba al venir del inicio. Abre en
+       104, como el inicio y la Partida; a 1700 solo se suma la columna. */
+    body.enVista:has(#zonaMes:not(.oculto)) { max-width: none; }
     /* los dos títulos por la línea base (revisor, medido con Range): el
        summary trae 11 de relleno —su área de toque y de hover— y el título de
        la primera sección caía 17 px más abajo que "ESTADÍSTICAS" */
     .mesDer { margin-top: calc(-1 * var(--e-4)); }
     #zonaMes .mesIzq > h2.rotulo { margin-top: 0; }
     /* una raya y no dos: arriba de la primera sección no hay nada que separar */
-    .mesDer > .seccion:first-child { border-top: 0; }
+    .mesPartidas > .seccion:first-child { border-top: 0; }
     /* LAS TABLAS DE LA PILA COMPARTEN COLUMNAS (revisor): con el ancho
        automático "Malas" caía en x 950, 980, 840 y 899 según la sección, y la
        pila se leía hecha de pedazos. Cada número en 80 y la etiqueta se lleva
@@ -384,6 +396,30 @@
      sticky le cortaría el final y quedaría contenido que no se alcanza */
   @media (min-width: 1000px) and (min-height: 720px) {
     .mesIzq { position: sticky; top: 16px; }
+  }
+  /* [PC] EL MES A 1920 (tanda del Mes, v1.31; lavado del revisor de UX, v1.29):
+     era el bloque de 1072 centrado, con ~330 vacíos a la izquierda y ~420 a
+     la derecha. Desde 1700, tres columnas: el resumen, lo que habla de
+     partidas (Cómo terminaron, Partida por partida) y lo que habla de
+     jugadas (las cinco de consulta), que es el corte que la pila ya tenía
+     (v0.146: arriba partidas, abajo jugadas). Cada columna crece para abajo
+     sola: abrir una sección no mueve la de al lado (lo que hundió la B de la
+     v0.119, con column-count). En 600 como mucho, la tarjeta de "Partida por
+     partida" va con sus filas de siempre, y en la de jugadas, con 560, las
+     rayas de sección y las tablas (hasta 544, su ancho desde la v1.29) quedan
+     casi del mismo ancho: la columna deja de apilar tres anchos. A la izquierda, contra el riel, como el inicio y la Partida.
+     El corte: a 1700 cada columna da 554, y la lista pide ~501. */
+  @media (min-width: 1700px) {
+    .mesGrid { grid-template-columns: 400px minmax(0, 600px) minmax(0, 560px); }
+    .mesDer { display: contents; }
+    .mesPartidas, .mesJugadas { display: block; min-width: 0; }
+    .mesPartidas { margin-top: calc(-1 * var(--e-4)); }
+    /* "Jugada por jugada" encabeza su columna con la letra de "Estadísticas",
+       y van en el mismo renglón */
+    #zonaMes .mesJugadas > h2.rotulo { margin-top: 0; }
+  }
+  @media (pointer: fine) and (min-width: 1000px) {
+    body.conRiel:not(.enPartida):not(.enArmar):has(#zonaMes:not(.oculto)) { padding-left: 104px; }
   }
   /* [PC] EL INICIO CON EL ANCHO DE LA COMPU (v0.122, lavado de cara del
      revisor, v0.110). Con el tope de 640 de la v0.121 a 1280 quedaban ~540 px
@@ -535,6 +571,12 @@
                                      border-radius: 50%; box-sizing: border-box; justify-self: start; }
     :is(#partidas, #mesLista) .lado.w { background: var(--texto); }
     :is(#partidas, #mesLista) .lado.b { background: var(--fondo); border: 1px solid var(--tenue); }
+    /* donde tu usuario no figura, una raya y no la celda vacía (tanda del Mes, v1.31;
+       revisor, v1.15): la raya es "no hay dato" en todas las tablas, como
+       "sin analizar" en Precisión */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] > .lado.ajena, #mesLista > div[data-i] > .lado.ajena {
+      width: auto; height: auto; border-radius: 0; font-style: normal; color: var(--tenue); font-size: var(--t-secundario); line-height: 1; }
+    :is(#partidas, #mesLista) .lado.ajena::before { content: "\2014"; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .elo, #mesLista .elo { display: inline; margin-left: var(--e-2); color: var(--tenue);
                                      font-size: var(--t-leyenda); font-variant-numeric: tabular-nums; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] > :is(.cad, .ap) { display: block; color: var(--tenue); }

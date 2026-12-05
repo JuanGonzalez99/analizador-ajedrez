@@ -159,6 +159,10 @@ try {
        que cuentan jugadas malas son de consulta: juntas, cerradas y bajo un
        rótulo, "Jugada por jugada" (v0.147, Juan: neutro, y hace pareja con
        "Partida por partida"). Ninguna recuerda si se la cerró. -->
+  <!-- [PC] LO DE PARTIDAS Y LO DE JUGADAS, EN DOS ENVOLTORIOS (tanda del Mes,
+       v1.31): desde 1700 son dos columnas al lado del resumen. Más angosto
+       son `display: contents` y todo se apila como antes. -->
+  <div class="mesPartidas">
   <details class="seccion" open>
     <summary><span class="tit">Cómo terminaron</span><button type="button" class="ayuda" data-ayuda="capDesenlaces" aria-expanded="false" aria-label="Qué mide esta tabla">?</button></summary>
     <p class="cap" id="capDesenlaces"></p>
@@ -176,6 +180,7 @@ try {
     <p class="cap" id="capLista"></p>
     <div id="mesLista" class="lista"></div>
   </details>
+  </div><div class="mesJugadas">
   <h2 class="rotulo">Jugada por jugada</h2>
   <p class="cap capGrupo" id="capJugadas"></p>
   <details class="seccion">
@@ -205,6 +210,7 @@ try {
   </details>
 
   <div class="fila filaSeguir"><button id="seguirMes" class="chico oculto"></button></div>
+  </div>
   </div></div>
 </div>
 

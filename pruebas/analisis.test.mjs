@@ -391,13 +391,15 @@ test("la cabecera del mes no repite lo que la pantalla ya dice", () => {
   /* Decia "El mes seleccionado:", que es lo que dice el <select> de arriba, y
      "de USUARIO", que esta en el buscador. Eran 90 caracteres con la mitad de
      eco. El detalle se fue al plegable que ya existia. */
-  assert.ok(html.includes('$("capMes").textContent = origenCorto(d, prof);'));
+  assert.ok(html.includes('$("capMes").textContent = origenCorto(d);'));
   assert.ok(html.includes('$("capMesDetalle").textContent = origenLargo(d) +'));
   const corto = html.slice(html.indexOf("function origenCorto"), html.indexOf("function origenLargo"));
   assert.ok(!corto.includes("El mes seleccionado"), "vuelve el eco del <select>");
   assert.ok(!corto.includes("USUARIO"), "vuelve el eco del buscador");
   assert.ok(corto.includes("afuera"), "lo que no se conto tiene que decirse igual (§5.12)");
-  assert.ok(corto.includes("prof ") && corto.includes("nombreModo()"), "§5.3");
+  /* §5.3: la profundidad y el modo se dicen, desde la v1.31 en el plegable */
+  assert.ok(!corto.includes("prof "), "volvió el renglón técnico arriba de los cuadros");
+  assert.ok(html.includes("`Profundidad ${prof}, modo ${nombreModo()}: los números de distinta profundidad"), "§5.3");
 });
 
 test("el modo se escribe con tilde y no con el value del select", () => {
@@ -533,7 +535,13 @@ test("no saber el resultado no es empatar", () => {
   assert.equal(T.resultadoDeLado("w", null, {}), null);
   assert.equal(T.resultadoDeLado(null, { white: { result: "win" }, black: { result: "resigned" } }), null);
   const c = T.contarResultados(["gane", "empate", null, "perdi", null]);
-  assert.deepEqual(c, { gane: 1, empate: 1, perdi: 1, sinDato: 2 });
+  assert.deepEqual(c, { gane: 1, empate: 1, perdi: 1, sinDato: 2, ajenas: 0 });
+  /* donde tu usuario no figura hay resultado, pero no desde tu lado: va aparte y no
+     como "sin resultado conocido" (v1.31) */
+  const a = T.contarResultados(["gane", "ajena", null]);
+  assert.deepEqual(a, { gane: 1, empate: 0, perdi: 0, sinDato: 1, ajenas: 1 });
+  assert.equal(T.textoMarcador(a), "1 ganada · 0 tablas · 0 perdidas · 1 sin resultado conocido · 1 sin tu usuario");
+  assert.equal(T.textoMarcador(T.contarResultados(["ajena", "ajena"])), "2 sin tu usuario");
 });
 
 test("el historial se cuenta sobre las mismas partidas que los promedios", () => {
@@ -582,11 +590,41 @@ test("sin ninguna partida el marcador no dice nada", () => {
   assert.equal(T.textoMarcador(T.contarResultados([])), "");
 });
 
+test("toda analizada del mes entra en los números o se cuenta afuera (v1.31)", () => {
+  /* §5.12, contra la causa y no contra el caso: el revisor de ajedrez encontró
+     que las analizadas sin jugadas tuyas (tu usuario no figura, o no llegaste
+     a mover) se tiraban sin decirlo. Se corre delMesBruto de verdad sobre un
+     mes con una de cada clase, y lo que entra más lo que se cuenta afuera
+     tiene que dar todas: cualquier filtro nuevo que se sume a `conMias` sin
+     contarlo rompe esto. */
+  const ini = html.indexOf("function delMesBruto()");
+  const fin = html.indexOf("\n}\n", ini) + 3;
+  const resultados = [
+    { cab: { White: "yo", Black: "otro" }, filas: [{ turno: "w" }, { turno: "b" }] },
+    { cab: { White: "yo", Black: "entrenador" }, filas: [{ turno: "w" }] },
+    { cab: { White: "fulano", Black: "mengano" }, filas: [{ turno: "w" }] },
+    { cab: { White: "otro", Black: "yo" }, filas: [{ turno: "w" }] },
+  ];
+  const lado = r => r.cab.White === "yo" ? "w" : r.cab.Black === "yo" ? "b" : null;
+  const delMesBruto = new Function("MES", "esAsistida", "filasDelUsuario", "tieneReloj", "desenlace", "ladoDelUsuario",
+    html.slice(ini, fin) + "\nreturn delMesBruto;")(
+    { resultados }, r => r.cab.Black === "entrenador",
+    r => lado(r) ? r.filas.filter(x => x.turno === lado(r)) : [], () => false, () => ({ res: null }), lado);
+  const b = delMesBruto();
+  assert.equal(b.porPartida.length, 1);
+  assert.equal(b.porPartida.length + b.asistidas + b.sinMias, resultados.length,
+    "una analizada no entra en los números ni se cuenta afuera");
+  const corto = html.slice(html.indexOf("function origenCorto"), html.indexOf("function origenLargo"));
+  assert.ok(corto.includes("(d.sinMias || 0)"), "las sin jugadas tuyas no suman a afuera");
+});
+
 test("los dos marcadores usan las mismas palabras y dicen de qué partidas hablan", () => {
   /* Si cada uno escribiera su texto, se irían separando. Y como cuentan
      partidas distintas —el listado todas las del mes, la vista Mes solo las
      analizadas y sin asistencia— el del listado lleva su denominador (§5.1). */
-  assert.ok(html.includes('const marcadorMes = textoMarcador(d.marcador);'));
+  /* desde la v1.31 el del Mes también lleva las partidas adelante: salieron
+     del renglón técnico, y es el mismo formato que el del inicio */
+  assert.ok(html.includes('const marcadorMes = textoRecuento(porPartida.length, d.marcador);'));
   /* desde la v0.120 el del inicio es un renglón: "40 partidas · " y el marcador */
   assert.ok(html.includes('const resto = textoMarcador(m);'));
   assert.ok(html.includes('return cuantas(n, "partida", "partidas") + (resto ?'));
@@ -597,7 +635,7 @@ test("el marcador del listado no necesita análisis", () => {
      caché, dejaría de verse antes de analizar, que es todo el punto. */
   const bloque = html.slice(html.indexOf("async function cargarMes"),
                             html.indexOf("function textoRecuento"));
-  assert.ok(bloque.includes("PARTIDAS.map(g => resultadoDeLado(ladoEnJuego(g, USUARIO), g, null))"));
+  assert.ok(bloque.includes("return l || !USUARIO ? resultadoDeLado(l, g, null) : \"ajena\";"));
   assert.ok(!/\bMES\.|cache\./.test(bloque));
 });
 
@@ -879,8 +917,9 @@ test("la cabecera no dice 1 partidas", () => {
   /* Con una sola partida de una cadencia queda "10 min · 1 partidas". Se vio al
      probarlo. El helper de singular ya existia desde la v0.42. */
   const corto = html.slice(html.indexOf("function origenCorto"), html.indexOf("function origenLargo"));
-  assert.ok(corto.includes('cuantas(d.porPartida.length, "partida", "partidas")'));
-  assert.ok(corto.includes('cuantas(d.todas.length, "jugada", "jugadas")'));
+  assert.ok(corto.includes('cuantas(afuera, "partida", "partidas")'));
+  /* las partidas, desde la v1.31 en el marcador, como el recuento del inicio */
+  assert.ok(html.includes("const marcadorMes = textoRecuento(porPartida.length, d.marcador);"));
   assert.ok(!/\$\{[^}]*\.length\} partidas/.test(corto), "volvio el plural fijo");
 });
 
@@ -3550,7 +3589,7 @@ test("el Mes en dos columnas solo en la compu (v0.119)", () => {
      abajo de 950 los envoltorios no tienen caja y el celu se apila como antes. */
   assert.ok(html.includes(".mesGrid, .mesIzq, .mesDer { display: contents; }"), "en el celu los envoltorios no tienen caja");
   const b = html.slice(html.indexOf("EL MES CON EL ANCHO DE LA COMPU"));
-  assert.ok(/@media \(min-width: 1000px\) \{\s*\.mesGrid \{ display: grid; grid-template-columns: 400px minmax\(0, 640px\)/.test(b),
+  assert.ok(/@media \(min-width: 1000px\) \{\s*(\/\*[^]*?\*\/\s*)?\.mesGrid \{ display: grid; grid-template-columns: clamp\(356px, calc\(100% - var\(--e-8\) - 520px\), 400px\) minmax\(0, 640px\)/.test(b),
     "la grilla del Mes arranca en 1000 (v0.128.2; era 950), con el tope de 640");
   assert.ok(/\(min-width: 1000px\) and \(min-height: 720px\) \{\s*\.mesIzq \{ position: sticky/.test(b),
     "el resumen solo queda fijo si entra en la ventana");
@@ -4190,7 +4229,7 @@ test("la precisión no cuenta las jugadas de libro, en ningún lado (v0.174)", (
   for (const uso of ["const p = precisionMedia(mias);", "precision: precisionMedia(mias),",
                      "const prec = precisionMedia(todas);", "const p = precisionMedia(fs);"])
     assert.ok(html.includes(uso), uso);
-  assert.ok(html.includes('cuadro("Precisión", prec == null ? SOLO_LIBRO : prec.toFixed(1), prec == null ? " sinDato" : "")'),
+  assert.ok(html.includes('cuadro("Precisión", prec == null ? SOLO_LIBRO : Math.round(prec), prec == null ? " sinDato" : "")'),
     "el Mes dice 'solo libro' y no NaN");
 });
 

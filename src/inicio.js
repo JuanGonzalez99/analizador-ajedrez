@@ -307,7 +307,8 @@ async function cargarMes(url) {
      TODAS —analizadas o no— y el marcador de la vista Mes cuenta menos (§5.1).
      Un solo renglón chico desde la v0.120 (antes eran dos). */
   $("partidasMarcador").textContent = textoRecuento(PARTIDAS.length, contarResultados(
-    PARTIDAS.map(g => resultadoDeLado(ladoEnJuego(g, USUARIO), g, null))));
+    PARTIDAS.map(g => { const l = ladoEnJuego(g, USUARIO);
+      return l || !USUARIO ? resultadoDeLado(l, g, null) : "ajena"; })));
   ver("partidasMarcador", true);
   /* LA LISTA SALE UNA SOLA VEZ, ya con lo analizado (v0.175). Antes se pintaba
      pelada y, al terminar de mirar la caché, aparecían arriba el botón y la
@@ -406,7 +407,7 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const ap = APERT.get(idPartida(g)) || "";
   const num = typeof prec === "number";
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
-    `<i class="lado${lado ? " " + lado : ""}"${lado ? ` title="jugaste con ${lado === "w" ? "blancas" : "negras"}"` : ""}></i>` +
+    `<i class="lado ${lado || "ajena"}" title="${lado ? `jugaste con ${lado === "w" ? "blancas" : "negras"}` : "tu usuario no figura en esta partida"}"></i>` +
     `<span class="rival">${sinHtml(rival || "?")}${elo ? `<span class="elo">${elo}</span>` : ""}</span><span class="res">${fin}</span>` +
     /* data-n: lo que dice la celda en la tabla de la compu (el número solo,
        o la raya de "sin analizar"); el texto del celu no se parte, porque

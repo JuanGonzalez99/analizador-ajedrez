@@ -312,7 +312,7 @@ async function barrerCache(prof, opc, onProg) {
   /* La cadencia, igual que el resultado, es UN dato por partida y no por fila:
      va en un arreglo paralelo a porPartida y no dentro de cada fila flaca. */
   const porPartida = [], desenlaces = [], cadencias = [], relojes = [], hito = [];
-  let partidas = 0, mesesConDatos = 0, otraProf = 0, asistidas = 0;
+  let partidas = 0, mesesConDatos = 0, otraProf = 0, asistidas = 0, sinMias = 0;
 
   for (let m = 0; m < MESES.length; m++) {
     if (onProg) onProg(m, MESES.length);
@@ -344,7 +344,9 @@ async function barrerCache(prof, opc, onProg) {
       const falso = { cab: d.cab, filas: d.filas };
       if (esAsistida(falso)) { asistidas++; continue; }
       const mias = filasDelUsuario(falso);
-      if (!mias.length) continue;
+      /* tu usuario no figura, o no llegaste a mover: no entra, pero se cuenta
+         como afuera (v1.31, revisor de ajedrez: lo tiraba sin decirlo, §5.12) */
+      if (!mias.length) { sinMias++; continue; }
       porPartida.push(mias.map(adelgazar));
       desenlaces.push(desenlace(ladoDelUsuario(falso), g, d.cab));
       cadencias.push(prep.cadencia);
@@ -357,7 +359,7 @@ async function barrerCache(prof, opc, onProg) {
   const filas = [];
   porPartida.forEach(fs => filas.push(...fs));
   return { filas, porPartida, cadencias, relojes, desenlaces, partidas,
-           meses: mesesConDatos, otraProf, asistidas,
+           meses: mesesConDatos, otraProf, asistidas, sinMias,
            marcador: contarResultados(desenlaces.map(d => d.res)),
            prof, vte, desde: hito[0] || null, hasta: hito[hito.length - 1] || null };
 }
