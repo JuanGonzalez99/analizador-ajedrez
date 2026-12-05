@@ -2789,6 +2789,124 @@ for (const [w] of COMPU) {
   console.log("diálogos fotografiados en la compu:", [...DIALOGOS_VISTOS].join(", ") || "ninguno", "(faltan: [])");
   for (const id of faltan) console.log(`OJO: el diálogo #${id} no sale abierto en ninguna captura de monitor (abrirlo con cadaMonitor)`);
 }
+/* EL MOVIMIENTO (v1.33, tanda de Animaciones). Las fotos lo tienen apagado
+   (`__sinMovimiento`, `abrirApp`); acá se prende y se mide en el recorrido
+   y no en un cuadro (DISENO.md, el fundido de la v0.110): pasar de jugada
+   mueve UNA pieza que llega, para atrás también; la tira va pasando por el
+   medio y no salta; ir al final no mueve nada; con el movimiento reducido
+   del teléfono, nada. Va al final para no cambiar ninguna captura. */
+{
+  await pg.setViewportSize({ width: 412, height: 760 });
+  await pg.evaluate(() => { window.__sinMovimiento = false; });
+  const piezas = () => pg.evaluate(() => document.getAnimations()
+    .filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tablero") &&
+                 a.effect.target.tagName === "use").map(a => a.effect.target.dataset.pz));
+  const sc = () => pg.evaluate(() => Math.round(document.getElementById("tiraSc").scrollLeft));
+  await pg.keyboard.press("Home"); await pg.waitForTimeout(300);
+  for (let k = 0; k < 8; k++) { await pg.keyboard.press("ArrowRight"); await pg.waitForTimeout(250); }
+  const s0 = await sc();
+  await pg.keyboard.press("ArrowRight");
+  const adelante = await piezas();
+  await pg.waitForTimeout(70);
+  const s1 = await sc();
+  await pg.waitForTimeout(300);
+  const s2 = await sc(), llego = await piezas();
+  await pg.keyboard.press("ArrowLeft");
+  const atras = await piezas();
+  await pg.waitForTimeout(300);
+  await pg.keyboard.press("End");
+  const lejos = await piezas();
+  await pg.waitForTimeout(300);
+  /* NINGUNA PIEZA SE PIERDE A MITAD DE CAMINO (revisor de UX, v1.33; causas
+     C y A: la comida desaparecía al arrancar la jugada desde la v1.23, y se
+     probaba solo una jugada que no come). Cada clase de jugada que se
+     desliza, pausada a los 45 ms: toda casilla ocupada en la posición de
+     ANTES de la jugada, menos de donde salen la pieza y la torre, tiene que
+     mostrar una pieza visible, se vaya para adelante o para atrás. Atrapa la
+     que parpadea, la tapada por el reorden y la comida que se adelanta, en
+     los dos tableros y en los movimientos que vengan. */
+  const exigidas = (fen, uci) => {
+    const c = new Chess(fen), m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+    const fuera = new Set([m.from, ...(m.flags.includes("k") ? ["h" + m.from[1]] : []),
+                           ...(m.flags.includes("q") ? ["a" + m.from[1]] : [])]);
+    const sqs = [];
+    new Chess(fen).board().forEach((fila, r) => fila.forEach((x, f) => {
+      const sq = "abcdefgh"[f] + (8 - r);
+      if (x && !fuera.has(sq)) sqs.push(sq);
+    }));
+    return { san: m.san, sqs };
+  };
+  const aMitad = (cont, sqs) => pg.evaluate(([cont, sqs]) => {
+    const tab = document.querySelector(cont);
+    const an = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(cont));
+    an.forEach(a => { a.pause(); a.currentTime = 45; });
+    const vis = [...tab.querySelectorAll("svg use")].filter(u => +getComputedStyle(u).opacity > 0).map(u => u.getBoundingClientRect());
+    const faltan = sqs.filter(sq => {
+      const r = tab.querySelector(`[data-sq="${sq}"]`).getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      return !vis.some(b => b.x <= x && x <= b.right && b.y <= y && y <= b.bottom);
+    });
+    an.forEach(a => a.finish());
+    return { faltan, anims: an.length };
+  }, [cont, sqs]);
+  const { ucis, fens } = FALSA;
+  const clases = [];
+  for (const [nom, prueba] of [["normal", m => !m.captured && m.flags === "b" || m.flags === "n"], ["comiendo", m => m.captured && !m.flags.includes("e")],
+                               ["enroque", m => /[kq]/.test(m.flags)], ["al paso", m => m.flags.includes("e")]]) {
+    const i = ucis.findIndex((u, k) => { const m = new Chess(fens[k]).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" }); return m && prueba(m); });
+    if (i >= 0) clases.push([nom, i]);
+  }
+  const perdidas = [], vistas = [];
+  for (const [nom, i] of clases) {
+    const { san, sqs } = exigidas(fens[i], ucis[i]);
+    for (const hacia of ["adelante", "atrás"]) {
+      await pg.evaluate(() => { window.__sinMovimiento = true; });
+      await pg.keyboard.press("Home");
+      for (let k = 0; k < i + (hacia === "atrás" ? 1 : 0); k++) await pg.keyboard.press("ArrowRight");
+      await pg.waitForTimeout(80);
+      await pg.evaluate(() => { window.__sinMovimiento = false; });
+      await pg.keyboard.press(hacia === "atrás" ? "ArrowLeft" : "ArrowRight");
+      const r = await aMitad("#tablero", sqs);
+      vistas.push(`${san} ${hacia}${r.anims ? "" : " (quieta)"}`);
+      if (!r.anims) perdidas.push(`${san} ${hacia} no se movió`);
+      for (const sq of r.faltan) perdidas.push(`a mitad de ${san} ${hacia} falta la pieza de ${sq}`);
+      await pg.waitForTimeout(250);
+    }
+  }
+  console.log("a mitad de camino:", JSON.stringify({ vistas, perdidas }), "(perdidas [])");
+  for (const x of perdidas) console.log("OJO: el movimiento: " + x);
+  await pg.emulateMedia({ reducedMotion: "reduce" });
+  await pg.keyboard.press("Home"); await pg.waitForTimeout(100);
+  await pg.keyboard.press("ArrowRight");
+  const reducido = await piezas();
+  await pg.emulateMedia({ reducedMotion: null });
+  /* la captura al paso, que la partida de prueba no tiene: en Posiciones,
+     jugada por Juan tocando (el otro tablero, la otra puerta) */
+  {
+    const fen = "rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2";
+    await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; }, fen);
+    await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
+    await pg.waitForTimeout(300);
+    const { san, sqs } = exigidas(fen, "e5d6");
+    await pg.click('#posTablero [data-sq="e5"]');
+    await pg.click('#posTablero [data-sq="d6"]');
+    const r = await aMitad("#posTablero", sqs);
+    const mal = (r.anims ? [] : [`${san} en Posiciones no se movió`]).concat(r.faltan.map(sq => `a mitad de ${san} en Posiciones falta la pieza de ${sq}`));
+    console.log("a mitad de camino, al paso:", JSON.stringify({ anims: r.anims, mal }), "(mal [])");
+    for (const x of mal) console.log("OJO: el movimiento: " + x);
+  }
+  await pg.evaluate(() => { window.__sinMovimiento = true; });
+  const m = { adelante, llego, atras, lejos, reducido, tira: [s0, s1, s2] };
+  console.log("el movimiento:", JSON.stringify(m), "(una pieza adelante y atrás, ninguna al llegar, lejos ni reducido; la tira pasando por el medio)");
+  const mal = [];
+  if (adelante.length !== 1) mal.push("pasar de jugada no mueve una pieza");
+  if (atras.length !== 1) mal.push("volver una jugada no mueve una pieza");
+  if (llego.length) mal.push("la pieza sigue en camino a los 370 ms");
+  if (lejos.length) mal.push("ir al final mueve piezas");
+  if (reducido.length) mal.push("con el movimiento reducido la pieza se mueve");
+  if (s2 === s0) mal.push("la tira no se corrió (elegir una jugada más adentro)");
+  else if (!(Math.min(s0, s2) < s1 && s1 < Math.max(s0, s2))) mal.push("la tira saltó en vez de correrse");
+  for (const x of mal) console.log("OJO: el movimiento: " + x);
+}
 await cerrar();
 /* la partida a medias contra la terminada (v1.17, `amedias.mjs`): con
    reloj, y desde un FEN con negras */

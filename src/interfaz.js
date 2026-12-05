@@ -86,6 +86,8 @@ function medirTira() {
    vertical, anotada desde la v28. */
 function centrarTira() {
   const sc = $("tiraSc"), sel = sc.querySelector(".sel");
+  /* en la inicial no hay jugada elegida: la tira arranca del principio */
+  if (IDX < 0 && !PRUEBA) return void moverTira(0);
   if (!sel) return;
   let x = sel.offsetLeft - (sc.clientWidth - sel.offsetWidth) / 2;
   /* CON UNA VARIANTE, EL BORDE IZQUIERDO CAE ENTRE DOS JUGADAS (v0.182,
@@ -116,8 +118,63 @@ function centrarTira() {
       }
     }
   }
-  sc.scrollLeft = x;
+  moverTira(x);
 }
+
+/* LA TIRA SE CENTRA CON MOVIMIENTO (v1.33, tanda de Animaciones): pasar de
+   jugada la corre hasta la nueva con la duración media y la curva de entrada
+   de §1.8, igual que la pieza, en vez de saltar. Solo cuando cambia la
+   jugada elegida en la misma partida y con la tira del mismo ancho: abrir
+   una partida, girar el teléfono o el repintado del análisis la dejan en el
+   lugar en seco. Si se pasa de jugada antes de que llegue, sigue desde
+   donde iba hacia la nueva (es un scroll: saltar al final sería un tirón);
+   si el repintado llega mientras va, sigue hacia donde iba. Tocarla, la
+   rueda o el arrastre la sueltan ahí mismo: manda la mano. Sin movimiento
+   si el teléfono lo pide o en el cambio de pantalla. Es `scrollLeft` a
+   mano, cuadro a cuadro: el `behavior: "smooth"` del navegador dura lo que
+   él quiere (~400 ms en Chromium) y no se puede cortar. */
+let TIRA_ANIM = null, TIRA_VISTA = null;
+/* cubic-bezier(.2, 0, 0, 1): x(t) = .6t(1−t)² + t³, y(t) = 3t² − 2t³; se
+   busca t por bisección */
+function curvaEntra(p) {
+  let a = 0, z = 1, t = p;
+  for (let k = 0; k < 20; k++) {
+    t = (a + z) / 2;
+    if (.6 * t * (1 - t) * (1 - t) + t * t * t < p) a = t; else z = t;
+  }
+  return 3 * t * t - 2 * t * t * t;
+}
+function pararTira() {
+  if (TIRA_ANIM) cancelAnimationFrame(TIRA_ANIM.cuadro);
+  TIRA_ANIM = null;
+}
+function moverTira(x) {
+  const sc = $("tiraSc");
+  const vista = { r: R, sel: IDX + "/" + (PRUEBA ? PRUEBA.desde0 + "/" + PRUEBA.ver : ""), ancho: sc.clientWidth };
+  const antes = TIRA_VISTA;
+  TIRA_VISTA = vista;
+  const misma = antes && antes.r === vista.r && antes.ancho === vista.ancho;
+  /* el repintado con la tira en camino: sigue hacia donde iba */
+  if (TIRA_ANIM && misma && antes.sel === vista.sel) { TIRA_ANIM.hasta = x; return; }
+  pararTira();
+  const desde = sc.scrollLeft;
+  if (!misma || antes.sel === vista.sel || !vista.ancho || Math.abs(x - desde) < 1 ||
+      sinMovimiento() || document.body.classList.contains("quieto")) {
+    sc.scrollLeft = x;
+    return;
+  }
+  const anim = TIRA_ANIM = { desde, hasta: x, t0: performance.now(), cuadro: 0 };
+  const paso = ahora => {
+    if (TIRA_ANIM !== anim) return;
+    const p = Math.min(1, (ahora - anim.t0) / DURA_PIEZA);
+    sc.scrollLeft = anim.desde + (anim.hasta - anim.desde) * curvaEntra(p);
+    if (p < 1) anim.cuadro = requestAnimationFrame(paso);
+    else TIRA_ANIM = null;
+  };
+  anim.cuadro = requestAnimationFrame(paso);
+}
+for (const ev of ["pointerdown", "wheel", "touchstart"])
+  $("tiraSc").addEventListener(ev, pararTira, { passive: true });
 
 /* `i` va de -1 —la posición inicial, antes de la primera jugada (v0.124)— a la
    última fila. */

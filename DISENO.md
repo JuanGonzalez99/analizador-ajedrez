@@ -249,7 +249,10 @@ captura, porque la pantalla densa (§2) es un gusto de Juan y un 10 que pasa a
 
 ### 1.8 Movimiento
 
-Hoy hay cinco transiciones (barras y galones), entre 150 y 200 ms. El sistema
+Hay cinco transiciones de CSS (barras y galones) y, desde la v1.33, dos
+movimientos de JS: la pieza que pasa de jugada (en la Partida, la variante y
+Posiciones; antes, desde la v1.23, solo la del motor) y la tira que se
+centra, los dos de la duración media con la curva de entrada. El sistema
 fija tres duraciones y dos curvas *(elegido; las tres reglas del traspaso §8,
 "animaciones", eran de Juan y van al resumen como recomendación)*:
 
@@ -264,7 +267,13 @@ fija tres duraciones y dos curvas *(elegido; las tres reglas del traspaso §8,
   menos que lo que entra.
 - **Si se pasa de jugada antes de que termine, la nueva corta a la anterior y
   la pieza salta al final.** Nunca se encola: revisar una partida es pasar
-  jugadas rápido.
+  jugadas rápido. Lo que se desplaza en vez de saltar de casilla (la tira)
+  sigue desde donde iba hacia el lugar nuevo: un scroll que salta al final
+  es un tirón (v1.33).
+- **Se mueve una jugada, no un salto**: de una posición a otra que está a más
+  de una jugada (tocar una lejos en la tira, el final, Deshacer en
+  Posiciones) las piezas cambian quietas; animar seis piezas a la vez no
+  cuenta nada (v1.33).
 - **`prefers-reduced-motion: reduce`:** todo movimiento pasa a 0 ms; quedan
   solo los cambios de opacidad, de 100 ms como mucho. Es obligatorio desde la
   primera animación de movimiento.

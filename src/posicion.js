@@ -369,6 +369,9 @@ function pintarPosicion() {
   $("posTablero").innerHTML = dibujar(fen, POS.ucis[POS.ucis.length - 1] || null, null,
     { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: POS.desde, destinos });
   GIRADO = g;
+  /* la jugada que llega se desliza, la de Juan y la del motor (v1.33,
+     `moverPiezas` en el tablero) */
+  POS.llega = moverPiezas($("posTablero"), fen, POS.yo === "b");
   const tira = $("posJugadas");
   const lista = jugadasPos();
   tira.innerHTML = lista || "Todavía no se jugó nada.";
@@ -486,7 +489,7 @@ $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   pintarPosicion();
 }));
 
-function moverPos(uci, delMotor) {
+function moverPos(uci) {
   const c = new Chess(fenPos());
   /* la coronación va a dama: elegir otra pieza queda para después (Relleno) */
   const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
@@ -494,52 +497,12 @@ function moverPos(uci, delMotor) {
   POS.fens.push(c.fen()); POS.sans.push(m.san); POS.ucis.push(m.from + m.to + (m.promotion || ""));
   POS.desde = null;
   pintarPosicion();
-  /* la del motor llega deslizándose y suena al apoyarse; la de Juan, que
-     ya la vio en su toque, en el lugar y suena enseguida (v1.23) */
+  /* las dos llegan deslizándose y suenan al apoyarse (la de Juan llegaba
+     quieta y sonaba enseguida, de la v1.23 a la v1.33) */
   const tipo = c.game_over() ? "fin" : c.in_check() ? "jaque" : m.captured ? "comer" : "mover";
-  if (delMotor) setTimeout(() => sonarPos(tipo, !!m.captured), animarPos(m));
+  if (POS.llega) setTimeout(() => sonarPos(tipo, !!m.captured), POS.llega);
   else sonarPos(tipo, !!m.captured);
   turnoDelMotor();
-}
-
-/* LA PIEZA DEL MOTOR SE DESLIZA (v1.23, Juan 26-nov: "jugaba rapidísimo,
-   pensé que ya estaba consultando una tabla"). El tablero ya está dibujado
-   con la posición nueva: la pieza (y la torre, si enroca) va de su casilla
-   vieja a la nueva con la duración media y la curva de entrada de §1.8. La
-   transformación CSS de un elemento SVG pisa a su atributo `transform`
-   mientras dura, en unidades del dibujo; al terminar manda el atributo de
-   nuevo. Va encima de las otras piezas (si no, pasa por debajo) y debajo
-   de la flecha, como queda quieta. Si se toca algo antes de que termine, el
-   tablero se redibuja y la pieza salta al final (§1.8). Sin movimiento si
-   el teléfono lo pide. La flecha de la jugada aparece cuando la pieza
-   llega, en seco: entera desde el arranque tapaba a la pieza y ya decía
-   adónde iba (revisor de UX, v1.23). Devuelve cuánto dura. */
-const DURA_PIEZA = 180;
-function animarPos(m) {
-  const svg = $("posTablero").querySelector("svg");
-  if (!svg || !svg.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
-  const g = GIRADO;
-  GIRADO = POS.yo === "b";
-  const xy = sq => [sqX("abcdefgh".indexOf(sq[0])), sqY(8 - +sq[1])];
-  const fila = m.from[1];
-  const tramos = [[m.from, m.to]];
-  if (m.flags.includes("k")) tramos.push(["h" + fila, "f" + fila]);
-  if (m.flags.includes("q")) tramos.push(["a" + fila, "d" + fila]);
-  const esc = (TAB_S / LADO_PIEZA).toFixed(4);
-  for (const [a, z] of tramos) {
-    const u = svg.querySelector(`use[data-pz="${z}"]`);
-    if (!u) continue;
-    const ult = [...svg.querySelectorAll("use[data-pz]")].pop();
-    if (ult !== u) ult.after(u);
-    const [ax, ay] = xy(a), [zx, zy] = xy(z);
-    u.animate([{ transform: `translate(${ax}px, ${ay}px) scale(${esc})` },
-               { transform: `translate(${zx}px, ${zy}px) scale(${esc})` }],
-              { duration: DURA_PIEZA, easing: "cubic-bezier(.2, 0, 0, 1)" });
-  }
-  for (const f of svg.querySelectorAll(":scope > path:not(.galon)"))
-    f.animate([{ opacity: 0 }, { opacity: 0 }], { duration: DURA_PIEZA });
-  GIRADO = g;
-  return DURA_PIEZA;
 }
 
 /* EL SONIDO (v1.25): golpes de piezas de verdad sobre un tablero de
@@ -630,7 +593,7 @@ async function turnoDelMotor() {
     const falta = espera - (performance.now() - t0);
     if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
     if (yo !== PENSANDO || fenPos() !== fen) return;
-    moverPos(r.mejor, true);
+    moverPos(r.mejor);
   } catch (e) {
     PEDIDO_POS = null;
     window.mostrarError("posición: el motor", e);

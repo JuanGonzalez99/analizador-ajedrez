@@ -321,6 +321,8 @@ function pintarParcial() {
   lista.scrollTop = y;
 }
 
+/* la partida que tiene dibujada el tablero: si cambia, la pieza no se mueve */
+let R_DIBUJADA = null;
 function pintarRevision() {
   const enInicio = IDX < 0;
   const f = enInicio ? filaDeArranque() : R.filas[IDX];
@@ -606,6 +608,12 @@ function pintarRevision() {
   const fenVisto = FEN_VISTO = PRUEBA ? vista.fen : f.fen;
   $("tablero").innerHTML =
     dibujar(fenVisto, uciAzul, verMejor ? mejorVista : null, capa);
+  /* LA PIEZA SE MUEVE al pasar de jugada (v1.33, `moverPiezas` en el
+     tablero). Quieta si es otra partida, o si la previa del mouse ya estaba
+     mostrando la posición nueva: deslizarla desde la de antes sería mostrar
+     dos veces la misma jugada. */
+  moverPiezas($("tablero"), fenVisto, GIRADO, R !== R_DIBUJADA || TABLERO_PREVIO !== null);
+  R_DIBUJADA = R;
   pintarComidas(fenVisto);
   pintarAlternativas();
   /* lo que había guardado la previa ya no existe: este es el tablero nuevo. Y
@@ -725,8 +733,6 @@ function pintarRevision() {
   $("zonaRevision").classList.toggle("conVariante", varEnTira);
   medirTira();
   centrarTira();
-  /* en la inicial no hay jugada elegida: la tira arranca del principio */
-  if (enInicio && !PRUEBA) $("tiraSc").scrollLeft = 0;
 
   /* LA LISTA LATERAL (v0.80), en la columna que solo existe en pantalla ancha.
      `celda` es LA MISMA que pinta la tira: una jugada se ve igual en los dos

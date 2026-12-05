@@ -115,6 +115,13 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null, anch
      motor…" cambiaría de una corrida a otra. En el arnés, sin espera: el
      motor falso ya demora lo suyo, como antes de la v1.23. */
   await pg.addInitScript(() => { window.__esperaPos = [0, 0]; });
+  /* SIN MOVIMIENTO DE JS EN LAS FOTOS (v1.33): la pieza que pasa de jugada
+     y la tira que se centra duran 180 ms, y `mirar` fotografía y mide a
+     los 40-150 ms de pasar: en la primera corrida cambiaron 10 capturas y
+     la medida de la tira con variante, agarradas en camino. Las de CSS
+     quedan como estaban (ya se fotografiaban así). El movimiento se mide
+     aparte, prendiéndolo (`mirar`, "el movimiento"). */
+  await pg.addInitScript(() => { window.__sinMovimiento = true; });
   await pg.addInitScript(() => {
     window.__aRgb = s => {
       const n = (String(s).match(/-?[\d.]+(e-?\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);

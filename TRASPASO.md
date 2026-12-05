@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.32.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.33**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -559,14 +559,14 @@ el orden en que se juntan:
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
-| `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
-| `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
+| `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
+| `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
 | `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5412,6 +5412,70 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.33, la tanda de Animaciones, primera mitad** (Juan, 5-dic: dudaba
+entre hacerla ya o esperar; se le recomendó la mitad que no depende de nada
+pendiente y eligió esa: "el 1, hacela"). Tres de los cuatro ítems de "Que
+se sienta bien"; los otros dos quedan en "Animaciones, segunda mitad" de la
+hoja (el tablero que sigue al dedo, que se juzga en su celu, y las hojas de
+Posiciones que suben).
+- **La pieza que se mueve** (`moverPiezas` en `tablero.js`). El molde es
+  el `animarPos` de la v1.23, que se fue de `posicion.js`: 180 ms, la curva
+  de entrada, la pieza encima de las otras y las flechas recién cuando
+  llega. Cada tablero se redibuja entero como siempre y después le pasa la
+  posición nueva; `jugadaEntre` busca con chess.js si de la que había a la
+  de ahora hay UNA jugada, para adelante o para atrás (prueba las jugadas
+  de las dos y compara la colocación, el primer campo del FEN), y si la hay
+  la desliza. Por eso no hubo que tocar ningún camino: los botones, el
+  teclado, el deslizamiento, la tira, la curva y la variante pasan todos
+  por el mismo dibujo. Para adelante, la comida se queda hasta que llega
+  la que come (una copia sin `data-pz`, debajo, que se ve mientras dura:
+  lo marcó el revisor, y venía de la v1.23); para atrás reaparece con un
+  fundido.
+  Quieta en: más de una jugada (el final, una lejos en la tira, Deshacer),
+  otra partida (`R_DIBUJADA`), girar, la previa del mouse que ya mostraba la
+  posición, el cambio de pantalla (`quieto`), soltar una pieza arrastrada
+  (`recienArrastrado`) y el movimiento reducido. Si se pasa de jugada en
+  camino, salta al final y arranca la nueva (§1.8); si lo que se redibuja
+  es la misma posición (llega la evaluación, se elige una pieza), sigue
+  donde iba (`currentTime`), o cada repintado del análisis la cortaría.
+  En Posiciones se desliza también la jugada de Juan, y las dos suenan al
+  apoyarse (antes la suya sonaba en el toque).
+- **La tira se centra con movimiento** (`moverTira` en `interfaz.js`):
+  `scrollLeft` cuadro a cuadro con la misma duración y curva
+  (`curvaEntra`, la cúbica por bisección), porque `behavior: "smooth"`
+  dura lo que quiere el navegador. Solo si cambió la jugada elegida en la
+  misma partida y con la tira del mismo ancho; si se pasa de jugada en
+  camino sigue desde donde iba (en un scroll, saltar al final es un tirón:
+  anotado en §1.8 de `DISENO.md`), y el dedo, el mouse o la rueda la
+  sueltan. `pintarParcial` no se enteró: con la tira en camino, el
+  repintado del análisis la deja seguir.
+- **`prefers-reduced-motion` en todas**: las de CSS lo tenían desde la
+  v0.104; las dos de JS preguntan con `sinMovimiento`.
+- **El arnés, contra la causa**: la primera
+  corrida de `mirar` cambió 10 capturas y la medida de la tira con variante,
+  porque fotografía y mide a los 40-150 ms de pasar de jugada y agarraba la
+  pieza o la tira en camino. `abrirApp` prende `__sinMovimiento` (como
+  `__esperaPos`), así ninguna foto ni medida, de ninguna pantalla, depende
+  de un movimiento a medias; y `mirar` mide el movimiento aparte, al final,
+  en el recorrido ("el movimiento": una pieza adelante y atrás, que llega,
+  ninguna lejos ni reducida, la tira pasando por el medio; y "a mitad de
+  camino": cada clase de jugada, pausada a los 45 ms, con todas las piezas
+  que tienen que verse, `APRENDIZAJES.md`).
+- **El revisor de UX** lo miró en movimiento, cuadro a cuadro (pieza,
+  comida, enroque, repintado a mitad, la tira con la CPU cuatro veces más
+  lenta, Posiciones) y aprobó duraciones, el fundido de atrás, las flechas
+  al llegar y las dos reglas de §1.8. Marcó la comida que se adelantaba
+  (arriba). La planilla de la compu sigue saltando en seco, a propósito:
+  corre un renglón solo cuando la elegida toca el borde, y un renglón de
+  texto deslizándose se lee borroso. **Para Juan**: el sonido de su jugada
+  en Posiciones llega ~200 ms después del toque, cuando la pieza se apoya
+  (antes, en el toque); si lo siente tarde, se vuelve a sonar en el toque.
+- **De paso, ya estaba**: "‹ ›" de la tira a veces quedan sin medir al
+  abrir la Partida (1 de 4 aperturas, también con la v1.32.1); a Relleno.
+- Cuánto tardó: ~2 h 30 del primer cambio al push; ~40 min fueron cuatro
+  corridas de `mirar` (la base, la que destapó las fotos en camino, la de
+  comparar y la final) y ~12 min el revisor.
 
 **v1.32.1, la tanda de Limpieza de código** (Juan, 5-dic: "hacé la tanda
 de Limpieza de código"; una sesión de día; invisible: las capturas del celu

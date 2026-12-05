@@ -1023,3 +1023,116 @@ function dibujar(fen, jugada, mejor, prueba) {
   return s + "</svg>";
 }
 
+/* LA PIEZA QUE SE MUEVE (v1.33, tanda de Animaciones). El molde es la del
+   motor de Posiciones (v1.23), que Juan aprobó: "la animación está muy
+   buena". Sirve a los dos tableros: cada uno se redibuja entero con la
+   posición nueva y después llama a `moverPiezas`, que mira si de la
+   posición que había a la de ahora hay UNA jugada, para adelante o para
+   atrás, y en ese caso la desliza. Más de una (tocar una jugada lejos en la
+   tira, Deshacer en Posiciones), otra partida, girar o la misma posición
+   redibujada no se mueven: "quieto antes que animado" (DISENO.md).
+   - La pieza (y la torre, si enroca) va de su casilla vieja a la nueva con
+     la duración media y la curva de entrada de §1.8. La transformación CSS
+     de un elemento SVG pisa a su atributo `transform` mientras dura, en
+     unidades del dibujo; al terminar manda el atributo de nuevo. Va encima
+     de las otras piezas (si no, pasa por debajo) y debajo de las flechas.
+   - La comida se queda hasta que llega la que come y se va en seco, como
+     en un tablero de verdad (revisor de UX, v1.33: desaparecía al arrancar
+     y la otra viajaba a una casilla vacía): una copia sin `data-pz`,
+     debajo, que solo se ve mientras dura y la borra el próximo dibujo.
+     Para atrás vuelve a aparecer con un fundido de la misma duración,
+     debajo de la que se va.
+   - Las flechas aparecen cuando la pieza llega, en seco: enteras desde el
+     arranque la tapaban y ya decían adónde iba (revisor de UX, v1.23).
+   - Si se pasa de jugada antes de que termine, el tablero se redibuja, la
+     pieza salta al final y arranca la nueva (§1.8). Nunca se encola. Si lo
+     que se redibuja es la MISMA posición (llega la evaluación, se elige una
+     pieza), la que estaba en camino sigue donde iba: si no, cada repintado
+     del análisis la haría saltar.
+   - Sin movimiento si el teléfono lo pide, ni en el cambio de pantalla
+     (`quieto`), ni al soltar una pieza arrastrada (ya está donde la dejaste).
+   Devuelve cuánto falta para que la pieza llegue, en ms (0 si no se mueve). */
+const DURA_PIEZA = 180;
+const CURVA_ENTRA = "cubic-bezier(.2, 0, 0, 1)";
+/* `__sinMovimiento` lo prende el arnés (`tira.mjs`): una captura justo
+   después de pasar de jugada agarraría la pieza en camino */
+const sinMovimiento = () => !!window.__sinMovimiento ||
+  !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const colocacion = fen => String(fen).split(" ")[0];
+const DESLIZ = new Map();
+/* Qué jugada lleva de una posición a la otra, si es una sola: `{ m, atras }`,
+   con `m` la jugada de chess.js jugada hacia adelante. null si no hay. */
+function jugadaEntre(fenA, fenB) {
+  if (!fenA || !fenB || colocacion(fenA) === colocacion(fenB)) return null;
+  for (const [de, hasta, atras] of [[fenA, fenB, false], [fenB, fenA, true]]) {
+    let c;
+    try { c = new Chess(de); } catch (e) { continue; }
+    const meta = colocacion(hasta);
+    for (const m of c.moves({ verbose: true })) {
+      c.move(m);
+      const ok = colocacion(c.fen()) === meta;
+      c.undo();
+      if (ok) return { m, atras };
+    }
+  }
+  return null;
+}
+function moverPiezas(cont, fen, girado, sin) {
+  const prev = DESLIZ.get(cont), ahora = performance.now();
+  if (prev && prev.fen === fen) {
+    const ya = ahora - prev.t0;
+    return prev.jm && ya < DURA_PIEZA ? deslizar(cont, prev.jm, girado, ya) : 0;
+  }
+  const quieto = sin || sinMovimiento() || document.body.classList.contains("quieto") ||
+                 Date.now() - recienArrastrado < 400;
+  const jm = !quieto && prev ? jugadaEntre(prev.fen, fen) : null;
+  DESLIZ.set(cont, { fen, jm, t0: ahora });
+  return jm ? deslizar(cont, jm, girado, 0) : 0;
+}
+function deslizar(cont, { m, atras }, girado, ya) {
+  const svg = cont.querySelector("svg");
+  if (!svg || !svg.animate) return 0;
+  const g = GIRADO;
+  GIRADO = girado;
+  const xy = sq => [sqX("abcdefgh".indexOf(sq[0])), sqY(8 - +sq[1])];
+  const fila = m.from[1];
+  const tramos = [[m.from, m.to]];
+  if (m.flags.includes("k")) tramos.push(["h" + fila, "f" + fila]);
+  if (m.flags.includes("q")) tramos.push(["a" + fila, "d" + fila]);
+  const esc = (TAB_S / LADO_PIEZA).toFixed(4);
+  const anima = (el, cuadros) => {
+    const a = el.animate(cuadros, { duration: DURA_PIEZA, easing: CURVA_ENTRA });
+    if (ya) a.currentTime = ya;
+  };
+  for (const t of tramos) {
+    const [a, z] = atras ? [t[1], t[0]] : t;
+    const u = svg.querySelector(`use[data-pz="${z}"]`);
+    if (!u) continue;
+    const ult = [...svg.querySelectorAll("use[data-pz]")].pop();
+    if (ult !== u) ult.after(u);
+    const [ax, ay] = xy(a), [zx, zy] = xy(z);
+    anima(u, [{ transform: `translate(${ax}px, ${ay}px) scale(${esc})` },
+              { transform: `translate(${zx}px, ${zy}px) scale(${esc})` }]);
+  }
+  const comida = m.captured && (m.flags.includes("e") ? m.to[0] + m.from[1] : m.to);
+  if (comida && atras) {
+    const u = svg.querySelector(`use[data-pz="${comida}"]`);
+    if (u) anima(u, [{ opacity: 0 }, { opacity: 1 }]);
+  }
+  const llega = !atras && svg.querySelector(`use[data-pz="${m.to}"]`);
+  if (comida && llega) {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    const [x, y] = xy(comida);
+    c.setAttribute("href", `#cb-${m.color === "w" ? "b" : "w"}${m.captured}`);
+    c.setAttribute("transform", `translate(${x} ${y}) scale(${esc})`);
+    c.setAttribute("opacity", "0");
+    c.setAttribute("pointer-events", "none");
+    llega.before(c);
+    anima(c, [{ opacity: 1 }, { opacity: 1 }]);
+  }
+  for (const f of svg.querySelectorAll(":scope > path:not(.galon)"))
+    anima(f, [{ opacity: 0 }, { opacity: 0 }]);
+  GIRADO = g;
+  return Math.max(0, DURA_PIEZA - ya);
+}
+

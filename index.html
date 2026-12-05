@@ -2013,7 +2013,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.32.1 · 5-12";
+  window.VERSION = "v1.33 · 5-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -8052,6 +8052,119 @@ function dibujar(fen, jugada, mejor, prueba) {
   return s + "</svg>";
 }
 
+/* LA PIEZA QUE SE MUEVE (v1.33, tanda de Animaciones). El molde es la del
+   motor de Posiciones (v1.23), que Juan aprobó: "la animación está muy
+   buena". Sirve a los dos tableros: cada uno se redibuja entero con la
+   posición nueva y después llama a `moverPiezas`, que mira si de la
+   posición que había a la de ahora hay UNA jugada, para adelante o para
+   atrás, y en ese caso la desliza. Más de una (tocar una jugada lejos en la
+   tira, Deshacer en Posiciones), otra partida, girar o la misma posición
+   redibujada no se mueven: "quieto antes que animado" (DISENO.md).
+   - La pieza (y la torre, si enroca) va de su casilla vieja a la nueva con
+     la duración media y la curva de entrada de §1.8. La transformación CSS
+     de un elemento SVG pisa a su atributo `transform` mientras dura, en
+     unidades del dibujo; al terminar manda el atributo de nuevo. Va encima
+     de las otras piezas (si no, pasa por debajo) y debajo de las flechas.
+   - La comida se queda hasta que llega la que come y se va en seco, como
+     en un tablero de verdad (revisor de UX, v1.33: desaparecía al arrancar
+     y la otra viajaba a una casilla vacía): una copia sin `data-pz`,
+     debajo, que solo se ve mientras dura y la borra el próximo dibujo.
+     Para atrás vuelve a aparecer con un fundido de la misma duración,
+     debajo de la que se va.
+   - Las flechas aparecen cuando la pieza llega, en seco: enteras desde el
+     arranque la tapaban y ya decían adónde iba (revisor de UX, v1.23).
+   - Si se pasa de jugada antes de que termine, el tablero se redibuja, la
+     pieza salta al final y arranca la nueva (§1.8). Nunca se encola. Si lo
+     que se redibuja es la MISMA posición (llega la evaluación, se elige una
+     pieza), la que estaba en camino sigue donde iba: si no, cada repintado
+     del análisis la haría saltar.
+   - Sin movimiento si el teléfono lo pide, ni en el cambio de pantalla
+     (`quieto`), ni al soltar una pieza arrastrada (ya está donde la dejaste).
+   Devuelve cuánto falta para que la pieza llegue, en ms (0 si no se mueve). */
+const DURA_PIEZA = 180;
+const CURVA_ENTRA = "cubic-bezier(.2, 0, 0, 1)";
+/* `__sinMovimiento` lo prende el arnés (`tira.mjs`): una captura justo
+   después de pasar de jugada agarraría la pieza en camino */
+const sinMovimiento = () => !!window.__sinMovimiento ||
+  !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const colocacion = fen => String(fen).split(" ")[0];
+const DESLIZ = new Map();
+/* Qué jugada lleva de una posición a la otra, si es una sola: `{ m, atras }`,
+   con `m` la jugada de chess.js jugada hacia adelante. null si no hay. */
+function jugadaEntre(fenA, fenB) {
+  if (!fenA || !fenB || colocacion(fenA) === colocacion(fenB)) return null;
+  for (const [de, hasta, atras] of [[fenA, fenB, false], [fenB, fenA, true]]) {
+    let c;
+    try { c = new Chess(de); } catch (e) { continue; }
+    const meta = colocacion(hasta);
+    for (const m of c.moves({ verbose: true })) {
+      c.move(m);
+      const ok = colocacion(c.fen()) === meta;
+      c.undo();
+      if (ok) return { m, atras };
+    }
+  }
+  return null;
+}
+function moverPiezas(cont, fen, girado, sin) {
+  const prev = DESLIZ.get(cont), ahora = performance.now();
+  if (prev && prev.fen === fen) {
+    const ya = ahora - prev.t0;
+    return prev.jm && ya < DURA_PIEZA ? deslizar(cont, prev.jm, girado, ya) : 0;
+  }
+  const quieto = sin || sinMovimiento() || document.body.classList.contains("quieto") ||
+                 Date.now() - recienArrastrado < 400;
+  const jm = !quieto && prev ? jugadaEntre(prev.fen, fen) : null;
+  DESLIZ.set(cont, { fen, jm, t0: ahora });
+  return jm ? deslizar(cont, jm, girado, 0) : 0;
+}
+function deslizar(cont, { m, atras }, girado, ya) {
+  const svg = cont.querySelector("svg");
+  if (!svg || !svg.animate) return 0;
+  const g = GIRADO;
+  GIRADO = girado;
+  const xy = sq => [sqX("abcdefgh".indexOf(sq[0])), sqY(8 - +sq[1])];
+  const fila = m.from[1];
+  const tramos = [[m.from, m.to]];
+  if (m.flags.includes("k")) tramos.push(["h" + fila, "f" + fila]);
+  if (m.flags.includes("q")) tramos.push(["a" + fila, "d" + fila]);
+  const esc = (TAB_S / LADO_PIEZA).toFixed(4);
+  const anima = (el, cuadros) => {
+    const a = el.animate(cuadros, { duration: DURA_PIEZA, easing: CURVA_ENTRA });
+    if (ya) a.currentTime = ya;
+  };
+  for (const t of tramos) {
+    const [a, z] = atras ? [t[1], t[0]] : t;
+    const u = svg.querySelector(`use[data-pz="${z}"]`);
+    if (!u) continue;
+    const ult = [...svg.querySelectorAll("use[data-pz]")].pop();
+    if (ult !== u) ult.after(u);
+    const [ax, ay] = xy(a), [zx, zy] = xy(z);
+    anima(u, [{ transform: `translate(${ax}px, ${ay}px) scale(${esc})` },
+              { transform: `translate(${zx}px, ${zy}px) scale(${esc})` }]);
+  }
+  const comida = m.captured && (m.flags.includes("e") ? m.to[0] + m.from[1] : m.to);
+  if (comida && atras) {
+    const u = svg.querySelector(`use[data-pz="${comida}"]`);
+    if (u) anima(u, [{ opacity: 0 }, { opacity: 1 }]);
+  }
+  const llega = !atras && svg.querySelector(`use[data-pz="${m.to}"]`);
+  if (comida && llega) {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    const [x, y] = xy(comida);
+    c.setAttribute("href", `#cb-${m.color === "w" ? "b" : "w"}${m.captured}`);
+    c.setAttribute("transform", `translate(${x} ${y}) scale(${esc})`);
+    c.setAttribute("opacity", "0");
+    c.setAttribute("pointer-events", "none");
+    llega.before(c);
+    anima(c, [{ opacity: 1 }, { opacity: 1 }]);
+  }
+  for (const f of svg.querySelectorAll(":scope > path:not(.galon)"))
+    anima(f, [{ opacity: 0 }, { opacity: 0 }]);
+  GIRADO = g;
+  return Math.max(0, DURA_PIEZA - ya);
+}
+
 /* ============ interfaz ============ */
 const TOPE_MES = 50;
 let PARTIDAS = [], ELEGIDA = null, ELEGIDA_ID = null, R = null, IDX = 0, VER_MEJOR = false, USUARIO = "";
@@ -8140,6 +8253,8 @@ function medirTira() {
    vertical, anotada desde la v28. */
 function centrarTira() {
   const sc = $("tiraSc"), sel = sc.querySelector(".sel");
+  /* en la inicial no hay jugada elegida: la tira arranca del principio */
+  if (IDX < 0 && !PRUEBA) return void moverTira(0);
   if (!sel) return;
   let x = sel.offsetLeft - (sc.clientWidth - sel.offsetWidth) / 2;
   /* CON UNA VARIANTE, EL BORDE IZQUIERDO CAE ENTRE DOS JUGADAS (v0.182,
@@ -8170,8 +8285,63 @@ function centrarTira() {
       }
     }
   }
-  sc.scrollLeft = x;
+  moverTira(x);
 }
+
+/* LA TIRA SE CENTRA CON MOVIMIENTO (v1.33, tanda de Animaciones): pasar de
+   jugada la corre hasta la nueva con la duración media y la curva de entrada
+   de §1.8, igual que la pieza, en vez de saltar. Solo cuando cambia la
+   jugada elegida en la misma partida y con la tira del mismo ancho: abrir
+   una partida, girar el teléfono o el repintado del análisis la dejan en el
+   lugar en seco. Si se pasa de jugada antes de que llegue, sigue desde
+   donde iba hacia la nueva (es un scroll: saltar al final sería un tirón);
+   si el repintado llega mientras va, sigue hacia donde iba. Tocarla, la
+   rueda o el arrastre la sueltan ahí mismo: manda la mano. Sin movimiento
+   si el teléfono lo pide o en el cambio de pantalla. Es `scrollLeft` a
+   mano, cuadro a cuadro: el `behavior: "smooth"` del navegador dura lo que
+   él quiere (~400 ms en Chromium) y no se puede cortar. */
+let TIRA_ANIM = null, TIRA_VISTA = null;
+/* cubic-bezier(.2, 0, 0, 1): x(t) = .6t(1−t)² + t³, y(t) = 3t² − 2t³; se
+   busca t por bisección */
+function curvaEntra(p) {
+  let a = 0, z = 1, t = p;
+  for (let k = 0; k < 20; k++) {
+    t = (a + z) / 2;
+    if (.6 * t * (1 - t) * (1 - t) + t * t * t < p) a = t; else z = t;
+  }
+  return 3 * t * t - 2 * t * t * t;
+}
+function pararTira() {
+  if (TIRA_ANIM) cancelAnimationFrame(TIRA_ANIM.cuadro);
+  TIRA_ANIM = null;
+}
+function moverTira(x) {
+  const sc = $("tiraSc");
+  const vista = { r: R, sel: IDX + "/" + (PRUEBA ? PRUEBA.desde0 + "/" + PRUEBA.ver : ""), ancho: sc.clientWidth };
+  const antes = TIRA_VISTA;
+  TIRA_VISTA = vista;
+  const misma = antes && antes.r === vista.r && antes.ancho === vista.ancho;
+  /* el repintado con la tira en camino: sigue hacia donde iba */
+  if (TIRA_ANIM && misma && antes.sel === vista.sel) { TIRA_ANIM.hasta = x; return; }
+  pararTira();
+  const desde = sc.scrollLeft;
+  if (!misma || antes.sel === vista.sel || !vista.ancho || Math.abs(x - desde) < 1 ||
+      sinMovimiento() || document.body.classList.contains("quieto")) {
+    sc.scrollLeft = x;
+    return;
+  }
+  const anim = TIRA_ANIM = { desde, hasta: x, t0: performance.now(), cuadro: 0 };
+  const paso = ahora => {
+    if (TIRA_ANIM !== anim) return;
+    const p = Math.min(1, (ahora - anim.t0) / DURA_PIEZA);
+    sc.scrollLeft = anim.desde + (anim.hasta - anim.desde) * curvaEntra(p);
+    if (p < 1) anim.cuadro = requestAnimationFrame(paso);
+    else TIRA_ANIM = null;
+  };
+  anim.cuadro = requestAnimationFrame(paso);
+}
+for (const ev of ["pointerdown", "wheel", "touchstart"])
+  $("tiraSc").addEventListener(ev, pararTira, { passive: true });
 
 /* `i` va de -1 —la posición inicial, antes de la primera jugada (v0.124)— a la
    última fila. */
@@ -11361,6 +11531,9 @@ function pintarPosicion() {
   $("posTablero").innerHTML = dibujar(fen, POS.ucis[POS.ucis.length - 1] || null, null,
     { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: POS.desde, destinos });
   GIRADO = g;
+  /* la jugada que llega se desliza, la de Juan y la del motor (v1.33,
+     `moverPiezas` en el tablero) */
+  POS.llega = moverPiezas($("posTablero"), fen, POS.yo === "b");
   const tira = $("posJugadas");
   const lista = jugadasPos();
   tira.innerHTML = lista || "Todavía no se jugó nada.";
@@ -11478,7 +11651,7 @@ $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   pintarPosicion();
 }));
 
-function moverPos(uci, delMotor) {
+function moverPos(uci) {
   const c = new Chess(fenPos());
   /* la coronación va a dama: elegir otra pieza queda para después (Relleno) */
   const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
@@ -11486,52 +11659,12 @@ function moverPos(uci, delMotor) {
   POS.fens.push(c.fen()); POS.sans.push(m.san); POS.ucis.push(m.from + m.to + (m.promotion || ""));
   POS.desde = null;
   pintarPosicion();
-  /* la del motor llega deslizándose y suena al apoyarse; la de Juan, que
-     ya la vio en su toque, en el lugar y suena enseguida (v1.23) */
+  /* las dos llegan deslizándose y suenan al apoyarse (la de Juan llegaba
+     quieta y sonaba enseguida, de la v1.23 a la v1.33) */
   const tipo = c.game_over() ? "fin" : c.in_check() ? "jaque" : m.captured ? "comer" : "mover";
-  if (delMotor) setTimeout(() => sonarPos(tipo, !!m.captured), animarPos(m));
+  if (POS.llega) setTimeout(() => sonarPos(tipo, !!m.captured), POS.llega);
   else sonarPos(tipo, !!m.captured);
   turnoDelMotor();
-}
-
-/* LA PIEZA DEL MOTOR SE DESLIZA (v1.23, Juan 26-nov: "jugaba rapidísimo,
-   pensé que ya estaba consultando una tabla"). El tablero ya está dibujado
-   con la posición nueva: la pieza (y la torre, si enroca) va de su casilla
-   vieja a la nueva con la duración media y la curva de entrada de §1.8. La
-   transformación CSS de un elemento SVG pisa a su atributo `transform`
-   mientras dura, en unidades del dibujo; al terminar manda el atributo de
-   nuevo. Va encima de las otras piezas (si no, pasa por debajo) y debajo
-   de la flecha, como queda quieta. Si se toca algo antes de que termine, el
-   tablero se redibuja y la pieza salta al final (§1.8). Sin movimiento si
-   el teléfono lo pide. La flecha de la jugada aparece cuando la pieza
-   llega, en seco: entera desde el arranque tapaba a la pieza y ya decía
-   adónde iba (revisor de UX, v1.23). Devuelve cuánto dura. */
-const DURA_PIEZA = 180;
-function animarPos(m) {
-  const svg = $("posTablero").querySelector("svg");
-  if (!svg || !svg.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
-  const g = GIRADO;
-  GIRADO = POS.yo === "b";
-  const xy = sq => [sqX("abcdefgh".indexOf(sq[0])), sqY(8 - +sq[1])];
-  const fila = m.from[1];
-  const tramos = [[m.from, m.to]];
-  if (m.flags.includes("k")) tramos.push(["h" + fila, "f" + fila]);
-  if (m.flags.includes("q")) tramos.push(["a" + fila, "d" + fila]);
-  const esc = (TAB_S / LADO_PIEZA).toFixed(4);
-  for (const [a, z] of tramos) {
-    const u = svg.querySelector(`use[data-pz="${z}"]`);
-    if (!u) continue;
-    const ult = [...svg.querySelectorAll("use[data-pz]")].pop();
-    if (ult !== u) ult.after(u);
-    const [ax, ay] = xy(a), [zx, zy] = xy(z);
-    u.animate([{ transform: `translate(${ax}px, ${ay}px) scale(${esc})` },
-               { transform: `translate(${zx}px, ${zy}px) scale(${esc})` }],
-              { duration: DURA_PIEZA, easing: "cubic-bezier(.2, 0, 0, 1)" });
-  }
-  for (const f of svg.querySelectorAll(":scope > path:not(.galon)"))
-    f.animate([{ opacity: 0 }, { opacity: 0 }], { duration: DURA_PIEZA });
-  GIRADO = g;
-  return DURA_PIEZA;
 }
 
 /* EL SONIDO (v1.25): golpes de piezas de verdad sobre un tablero de
@@ -11622,7 +11755,7 @@ async function turnoDelMotor() {
     const falta = espera - (performance.now() - t0);
     if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
     if (yo !== PENSANDO || fenPos() !== fen) return;
-    moverPos(r.mejor, true);
+    moverPos(r.mejor);
   } catch (e) {
     PEDIDO_POS = null;
     window.mostrarError("posición: el motor", e);
@@ -12213,6 +12346,8 @@ function pintarParcial() {
   lista.scrollTop = y;
 }
 
+/* la partida que tiene dibujada el tablero: si cambia, la pieza no se mueve */
+let R_DIBUJADA = null;
 function pintarRevision() {
   const enInicio = IDX < 0;
   const f = enInicio ? filaDeArranque() : R.filas[IDX];
@@ -12498,6 +12633,12 @@ function pintarRevision() {
   const fenVisto = FEN_VISTO = PRUEBA ? vista.fen : f.fen;
   $("tablero").innerHTML =
     dibujar(fenVisto, uciAzul, verMejor ? mejorVista : null, capa);
+  /* LA PIEZA SE MUEVE al pasar de jugada (v1.33, `moverPiezas` en el
+     tablero). Quieta si es otra partida, o si la previa del mouse ya estaba
+     mostrando la posición nueva: deslizarla desde la de antes sería mostrar
+     dos veces la misma jugada. */
+  moverPiezas($("tablero"), fenVisto, GIRADO, R !== R_DIBUJADA || TABLERO_PREVIO !== null);
+  R_DIBUJADA = R;
   pintarComidas(fenVisto);
   pintarAlternativas();
   /* lo que había guardado la previa ya no existe: este es el tablero nuevo. Y
@@ -12617,8 +12758,6 @@ function pintarRevision() {
   $("zonaRevision").classList.toggle("conVariante", varEnTira);
   medirTira();
   centrarTira();
-  /* en la inicial no hay jugada elegida: la tira arranca del principio */
-  if (enInicio && !PRUEBA) $("tiraSc").scrollLeft = 0;
 
   /* LA LISTA LATERAL (v0.80), en la columna que solo existe en pantalla ancha.
      `celda` es LA MISMA que pinta la tira: una jugada se ve igual en los dos

@@ -140,14 +140,20 @@ alarga se ve, igual que una etapa.
       dos renglones", "[PC] La planilla con reloj scrollea de costado a
       1000", "[PC] El Resumen deja ver 92 px de un nombre largo a 1000", "El
       Resumen del celu scrollea de costado con nombres largos", "El blanco de
-      la evaluación en el celu" (Relleno). Los tres que scrollean de costado
+      la evaluación en el celu", "Los chevrones de la tira, a veces sin medir
+      al abrir la Partida" (Relleno). Los tres que scrollean de costado
       con nombres largos son la misma causa: juntos.
 - [x] ~~**Limpieza de código**~~ (hecha en la v1.32.1, 5-dic) (invisible: las capturas del celu y de la
       compu, iguales al byte): "Partir `src/revision.js`", "Recortar los
       comentarios de historia del CSS", "Limpieza de comentarios y restos
       (interno)", "Limpiezas del revisor de código (2-dic)".
-- [ ] **Animaciones**: la sección "Que se sienta bien" entera, (la pieza del motor de Posiciones ya se desliza desde la v1.23; la de
-      Juan espera esta tanda).
+- [x] ~~**Animaciones, primera mitad**~~ (hecha en la v1.33, 5-dic; Juan
+      eligió la mitad: "el 1, hacela"): la pieza que se mueve, la tira que
+      se centra y `prefers-reduced-motion` en todas, de "Que se sienta
+      bien".
+- [ ] **Animaciones, segunda mitad**: lo que queda de "Que se sienta bien"
+      (el tablero que sigue al dedo, que se juzga en el celu de Juan, y las
+      hojas de Posiciones que suben).
 - **Posiciones y Armar no son tanda: entran a la etapa 4**, que es la que
   sigue (último ítem de la etapa).
 - **Sueltos**, cuando sobre una sesión (sumados el 5-dic, de la tanda del
@@ -670,6 +676,17 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       pantalla? `mirar` lo mide desde la v1.28 (línea `aviso encima:`): en
       la Partida de la compu taparía la barra de controles bajo el tablero
       (1366 y 1920), y en Posiciones del celu, el final y "Otra vez".
+- [ ] **Los chevrones de la tira, a veces sin medir al abrir la Partida**
+      (v1.33, comparando capturas; ya estaba): `medirTira` (`interfaz.js`)
+      mide una sola vez y se saltea mientras la zona está oculta; si después
+      no llega un repintado visible, `--galon` y `--jgArriba` quedan sin
+      poner y "‹ ›" caen ~2 px por debajo del centro de la mayúscula hasta la
+      primera jugada. Medido abriendo la Partida: vacío en 1 de 4 con la
+      v1.32.1 y en 1 de 5 con la v1.33. Por qué no se vio: depende de cuándo
+      termina de abrir, y la comparación byte a byte salía igual por suerte
+      (causa C: el arnés no medía que se hubiera medido). Qué lo evita:
+      medir en el primer cuadro visible (no en la pintada) y que `mirar`
+      diga OJO si `--galon` sigue vacío en "revision-inicio".
 
 ### Limpieza de código
 
@@ -751,14 +768,22 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 
-- [ ] La pieza que se mueve al pasar de jugada (abre las demás animaciones)
-      (también la jugada de Juan en Posiciones, aceptada quieta en la v1.23
-      hasta esta tanda).
-- [ ] El tablero sigue al dedo al deslizar.
-- [ ] La tira se centra con movimiento; la hoja de ajustes sube. (Lo de la
-      tarjeta que cambia de alto pasó a la etapa 1 como lavado de cara, v0.148:
-      no es animarlo, es que el tablero no se mueva.)
-- [ ] `prefers-reduced-motion` en todas.
+- [x] ~~La pieza que se mueve al pasar de jugada~~ (hecho en la v1.33:
+      `moverPiezas` en `tablero.js`, en la Partida, la variante y
+      Posiciones, también la jugada de Juan).
+- [ ] El tablero sigue al dedo al deslizar. Va solo, en el celu de Juan: es
+      un gesto continuo, convive con el arrastre de piezas, y una captura no
+      dice cómo se siente (el halo de la v0.169, `DISENO.md`).
+- [x] ~~La tira se centra con movimiento~~ (hecho en la v1.33: `moverTira`
+      en `interfaz.js`).
+- [ ] Las hojas de Posiciones suben (nivel y color, Nueva partida;
+      `verHojaPos`). La de Ajustes del celu ya no es hoja desde la v1.27
+      (va debajo del tablero); la de la compu espera con el menú de Ajustes
+      ⏸. (Lo de la tarjeta que cambia de alto pasó a la etapa 1 como lavado
+      de cara, v0.148: no es animarlo, es que el tablero no se mueva.)
+- [x] ~~`prefers-reduced-motion` en todas~~ (v1.33: las de CSS ya lo
+      tenían desde la v0.104; las de JS, la pieza y la tira, preguntan con
+      `sinMovimiento`).
 
 ### Sueltos del traspaso (20-nov, rescatados de §4 y §8)
 

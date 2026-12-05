@@ -1438,3 +1438,16 @@ zona se juzgaba en el único estado, ancho o pantalla que traía el arnés).
   por cada tamaño de compu (`-juntas-1366`, …), y la variante se vuelve a
   aplicar después de cada cambio de tamaño. Atrapa toda maqueta de compu
   y todo estado abierto, no solo Ajustes.
+- **La comida desaparecía al arrancar la jugada** · revisor de UX, 5-dic,
+  sobre la v1.33 (ya estaba en la pieza del motor de la v1.23) · al
+  redibujar con la posición nueva la comida ya no está, y la que come
+  viajaba a una casilla vacía; en la v1.23 y en el primer bloque "el
+  movimiento" de `mirar` se probó una sola jugada, que no come (C y A) ·
+  arreglado con una copia de la comida que se ve mientras dura; en
+  `mirar`, cada clase de jugada que se desliza (normal, comiendo, enroque,
+  y al paso en Posiciones), para adelante y para atrás, pausada a los
+  45 ms: OJO si alguna casilla ocupada antes de la jugada, salvo de donde
+  salen la pieza y la torre, no muestra una pieza. Probada con el error de
+  vuelta (marca la comida de exd4 y el peón del al paso). Atrapa toda pieza
+  que parpadea o se pierde a mitad de cualquier movimiento, en los dos
+  tableros y en los que vengan.
