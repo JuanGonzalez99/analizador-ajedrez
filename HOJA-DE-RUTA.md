@@ -31,7 +31,12 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   si el revisor de rumbo sube un ítem (como mucho uno por semana, diciendo
   por qué). Desde el 2-dic, los [PC] tienen su lugar noche por medio ("La
   compu, lo que quedó"), y **de día se hace por tandas** ("Tandas"): lo
-  nuevo se suma también a la tanda que le toque.
+  nuevo se suma también a la tanda que le toque, nombrado por su título,
+  **en el mismo commit en que se anota**. Si esa tanda ya está tachada, va
+  a una "segunda vuelta" de esa zona (se abre si no existe), o a
+  "Posiciones y Armar" de la etapa 4, o a "Sueltos"; y un [PC], además, a
+  "La compu, lo que quedó". (5-dic: ~20 ítems de las tandas del 2 al 4-dic
+  quedaron sueltos porque sus tandas ya estaban cerradas.)
 - **Lo que pide Juan** va donde él diga; si no dice, donde recomiende quien lo
   anota, y se cuenta en el resumen.
 - **Un ítem cita pedazo y función, nunca un número de renglón** (revisor
@@ -166,7 +171,25 @@ alarga se ve, igual que una etapa.
       "La precisión del Mes, entera en todos lados", "«Mediana 0.00» del Mes
       no dice de qué", "El renglón técnico de la cabecera del Mes", "[PC] La
       fila de «Partida por partida» estirada a 640", "Las partidas donde no
-      jugás, en la tabla".
+      jugás, en la tabla". Sumados el 5-dic: "[PC] El Mes a 1920" y "[PC] La
+      lista del Mes scrollea de costado a 1000".
+- [ ] **La tarjeta, segunda vuelta** (5-dic: lo que nació después de la
+      v1.21; con el revisor de ajedrez y `npm run frases`): "«Saca» a una
+      casilla que el atacante sigue mirando" y "Una daily dice «Pensó: sin
+      reloj» y el PGN trae reloj" (Arreglos); "Dos frases sobre la misma
+      pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
+      afuera de la primera (Relleno).
+- [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
+      la v1.24; es también la lista de compu de las noches, abajo): "[PC] La
+      tarjeta crece entre 1000 y ~1045 de ancho" (Arreglos); "[PC] En
+      pestañas, con las tres mejores y la ventana baja, la planilla se
+      pasa", "[PC] La planilla de las pestañas no es la misma pieza que a
+      1920", "[PC] Las tres mejores todavía se corren con una explicación de
+      dos renglones", "[PC] La planilla con reloj scrollea de costado a
+      1000", "[PC] El Resumen deja ver 92 px de un nombre largo a 1000", "El
+      Resumen del celu scrollea de costado con nombres largos", "El blanco de
+      la evaluación en el celu" (Relleno). Los tres que scrollean de costado
+      con nombres largos son la misma causa: juntos.
 - [ ] **Limpieza de código** (invisible: las capturas del celu y de la
       compu, iguales al byte): "Partir `src/revision.js`", "Recortar los
       comentarios de historia del CSS", "Limpieza de comentarios y restos
@@ -176,16 +199,26 @@ alarga se ve, igual que una etapa.
       4), que la necesita.
 - **Posiciones y Armar no son tanda: entran a la etapa 4**, que es la que
   sigue (último ítem de la etapa).
-- **Sueltos**, cuando sobre una sesión: "El cierre de la tira", "La lista
+- **Sueltos**, cuando sobre una sesión (sumados el 5-dic: "[celu] El primer
+  cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
+  el aviso de un toque en la compu"): "El cierre de la tira", "La lista
   de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
   pasada de la compu", "El Berserk de lichess en «Pensó»", "«Sin reloj» en
   una partida con reloj de una jugada por lado".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
-noche sí y otra no): los [PC] de arriba en este orden, que es cuánto se
-sienten: la fila de "Partida por partida" (lo de
-la Partida y la versión que cambiaba de lugar, hecho en la v1.22; la fila de "Partida por partida", resuelta desde la v1.15 y las tablas del Mes a su ancho, en la v1.29; la Partida a 1920, en la v1.24; «Precisión» pegada a «Apertura», en la v1.27; dónde viven lo global y la cuenta y el tema como muestras esperan con el menú de Ajustes ⏸). Los [PC] de Posiciones y Armar no van acá: son de
-la etapa 4.
+noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
+versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
+«Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
+en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
+esperan con el menú de Ajustes ⏸. **Desde el 5-dic**, en este orden (cuánto
+se siente): los [PC] de "La Partida, segunda vuelta" (la tarjeta que crece
+de 1000 a 1045, la planilla que se pasa en pestañas, la planilla que no es
+la misma pieza, las tres mejores que se corren, y los tres que scrollean de
+costado, juntos), después "[PC] El Mes a 1920" y "[PC] Dónde aparece el
+aviso de un toque en la compu". Si una sesión de día hace la tanda, las
+noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
+son de la etapa 4.
 
 ---
 
@@ -599,7 +632,10 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "[PC] Armar
       a 1920×1080, centrada y con el tablero topado en 640", "Un PGN pegado
       con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
-      `Variant`" (Relleno). Se tachan donde viven.
+      `Variant`" (Relleno). Sumados el 5-dic: "[PC] El botón «Nivel 4 ·
+      blancas» esconde el sonido", "[PC] La columna de Posiciones, vacía
+      mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
+      tablero al panel". Se tachan donde viven.
 - [ ] Que el profe pueda mandar links: un texto para su proyecto de claude.ai
       que le explique el formato.
 
