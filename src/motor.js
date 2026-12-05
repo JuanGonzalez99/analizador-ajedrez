@@ -389,10 +389,9 @@ const esconderBarra = () => {
 };
 
 /* ============ caché de evaluaciones (IndexedDB) ============
-   Guarda las evaluaciones del motor, no los veredictos. La clave lleva la
-   profundidad y la versión del motor: números de distinta profundidad no se
-   comparan (§D regla 11), así que tampoco se reutilizan. */
-const MOTOR_VER = "sf18lite";
+   Guarda las evaluaciones del motor, no los veredictos. La clave
+   (`claveCache`, con `MOTOR_VER`) vive en el bloque puro: la nube usa la
+   misma. */
 const POS_CACHE = "pos|";
 const cache = {
   db: null, roto: false, aciertos: 0, fallos: 0,
@@ -415,7 +414,7 @@ const cache = {
     }
     return this.db;
   },
-  clave: (id, prof, v) => `${id}|d${prof}|${v || "n"}|${MOTOR_VER}`,
+  clave: claveCache,
   async _tx(modo, fn) {
     const db = await this.abrir();
     if (!db) return null;
@@ -620,39 +619,12 @@ class Motor {
   analizar(fen, prof, limpiar, movs) {
     const n = ++this.gos;
     return new Promise((ok, no) => {
-      const linea = {};
+      /* la lectura, en el bloque puro: la nube lee igual (`lectorDelMotor`) */
+      const lee = lectorDelMotor();
       const fn = (s, de) => {
         if (de !== n) return;
-        if (s.startsWith("info") && s.includes(" score ")) {
-          const pv = /multipv (\d+)/.exec(s);
-          const sc = /score (cp|mate) (-?\d+)/.exec(s);
-          const mv = / pv ([a-h][1-8][a-h][1-8][qrbn]?)/.exec(s);
-          if (sc) {
-            const k = pv ? +pv[1] : 1;
-            linea[k] = {
-              cp: sc[1] === "cp" ? +sc[2] : null,
-              mate: sc[1] === "mate" ? +sc[2] : null,
-              mov: mv ? mv[1] : (linea[k] && linea[k].mov) || null
-            };
-          }
-        } else if (s.startsWith("bestmove")) {
-          fin();
-          const uno = linea[1] || { cp: 0, mate: null, mov: null };
-          /* `tercera` es simétrica de `segunda` y viene en null salvo con MultiPV 3,
-             que hoy pide una sola cosa: el panel de alternativas (v0.89). El
-             barrido de la partida sigue corriendo en 1 o 2 y no paga nada. */
-          /* `bestmove (none)` es lo que contesta el motor cuando NO HAY jugada:
-             mate o ahogado. Se guarda como null y no como el texto crudo, o
-             "(none)" viaja como si fuera un UCI y termina dibujado como una
-             flecha de la casilla "(n" a la "on". Fuera de la variante no se
-             notaba —la posición de la que sale una jugada siempre tiene alguna—
-             y se destapó al hacer que la flecha verde siga a la posición vista
-             (v0.94), donde la partida sí puede terminar. */
-          const bm = s.split(" ")[1];
-          ok({ cp: uno.cp, mate: uno.mate,
-               mejor: (bm && bm !== "(none)" ? bm : null) || uno.mov,
-               segunda: linea[2] || null, tercera: linea[3] || null });
-        }
+        if (s.startsWith("bestmove")) { fin(); ok(lee.fin(s)); }
+        else lee.info(s);
       };
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       const fin = () => { quitar(); soltar(); this.pendientes.delete(n); };

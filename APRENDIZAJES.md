@@ -286,6 +286,8 @@ paso 0).
 
 ## Registro
 
+**v1.32.1, la tanda de Limpieza de código (5-dic, día).** Dos que ya estaban, encontrados al hacerla. `juntar` se negaba a juntar en cuanto se sumaba un pedazo a `ORDEN`: el chequeo del último commit lo armaba con el `ORDEN` nuevo (C: la guarda del 25-nov se probó editando y con espacios en la ruta, nunca sumando un pedazo) → el commit se arma con su propio `ORDEN` (`HEAD:juntar.mjs`): vale para sumar, sacar o mover cualquier pedazo. El primer arreglo (contar como vacío el que faltaba) atrapaba solo el caso que lo destapó, y lo marcó el revisor de código (B, la regla de escribir contra la causa). Y `espejar` de `tira.mjs` no entraba en reglas anidadas, que la tanda estrenó en `estilos-compu.css` (G: el andamio conocía @media y nada más) → recorre toda regla con hijas, sea cual sea la hoja, y las escribe adentro de la de afuera.
+
 **v1.32, el objetivo en el link y «Saca» (5-dic, noche).** El revisor de
 ajedrez encontró que con el color cambiado el veredicto juzgaba al otro lado
 ("Lo lograste" ganando con negras un objetivo de blancas) y que "Lo mide el

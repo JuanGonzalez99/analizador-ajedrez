@@ -126,7 +126,7 @@ describe. §10 tiene las reglas de trabajo.
 Son los dos más grandes del repo y los dos se pagan en contexto:
 
 - **El código se edita en `src/`, no en `index.html`** (etapa 2, 25-nov).
-  `index.html` se arma pegando los 19 pedazos de `src/` con `npm run juntar`
+  `index.html` se arma pegando los 21 pedazos de `src/` con `npm run juntar`
   y se commitea igual (es lo que sirve GitHub Pages). `npm test`, `mirar`,
   `mono` y `frases` juntan solos antes de correr; `juntar` no pisa un
   `index.html` tocado a mano (una maqueta suelta que levanta la app con

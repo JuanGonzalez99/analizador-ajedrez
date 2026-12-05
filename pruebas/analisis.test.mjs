@@ -4774,6 +4774,35 @@ test("variantes: varianteRara las nombra y prepararPartida las dice sin rejugar"
   assert.equal(A.prepararPartida('[Variant "Standard"]\n\n1. e4 e5 *').jugadas.length, 2);
 });
 
+test("la nube guarda con la clave y la lectura del motor de la app (revisor de código, 2-dic)", async () => {
+  /* la nube tenía su copia de la clave y de la lectura: el día que subiera
+     `MOTOR_VER` habría guardado claves que la app no lee, sin aviso. Ahora
+     las dos salen del bloque puro; esto ata cada lado a él. */
+  const { claveDe, MOTOR_VER } = await import("../nube/analizar.mjs");
+  assert.equal(MOTOR_VER, A.MOTOR_VER);
+  assert.equal(claveDe("url:abc"), A.claveCache("url:abc", 16, "limpio"));
+  assert.equal(claveDe("url:abc"), `url:abc|d16|limpio|${A.MOTOR_VER}`);
+  const motor = fs.readFileSync(new URL("../src/motor.js", import.meta.url), "utf8");
+  assert.match(motor, /^  clave: claveCache,$/m, "cache.clave de la app tiene que ser claveCache");
+  assert.equal((motor.match(/lectorDelMotor\(\)/g) || []).length, 1, "Motor.analizar lee con lectorDelMotor");
+  const nube = fs.readFileSync(new URL("../nube/analizar.mjs", import.meta.url), "utf8");
+  assert.ok(!/score \(cp\|mate\)/.test(nube) && !/score \(cp\|mate\)/.test(motor), "nadie lee las líneas por su cuenta");
+  /* la lectura: la última línea de cada MultiPV pisa, la jugada se arrastra
+     si un renglón no trae pv, y `(none)` es null */
+  const l = A.lectorDelMotor();
+  ["info depth 1 multipv 1 score cp 20 pv e2e4 e7e5", "info depth 2 multipv 2 score cp 5 pv d2d4",
+   "info depth 2 multipv 1 score mate 3", "info string NNUE", "info depth 3 currmove e2e4",
+   "info depth 3 multipv 2 score cp 7"].forEach(s => l.info(s));
+  /* la segunda, sin pv en su último renglón: la jugada viene del anterior
+     (en la primera la tapa el bestmove; revisor de código, v1.32.1) */
+  assert.deepEqual(l.fin("bestmove e2e4 ponder e7e5"),
+    { cp: null, mate: 3, mejor: "e2e4", segunda: { cp: 7, mate: null, mov: "d2d4" }, tercera: null });
+  const l2 = A.lectorDelMotor();
+  l2.info("info depth 0 score mate 0");
+  assert.deepEqual(l2.fin("bestmove (none)"), { cp: null, mate: 0, mejor: null, segunda: null, tercera: null });
+  assert.deepEqual(A.lectorDelMotor().fin("bestmove a2a3"), { cp: 0, mate: null, mejor: "a2a3", segunda: null, tercera: null });
+});
+
 test("la nube: lo que cifra el script lo abre la app, y con otra frase no (v1.18)", async () => {
   /* `cifrarNube` vive en nube/analizar.mjs (la app nunca cifra) y
      `descifrarNube`, `claveNube` y `nombreNube` en el bloque puro: si los
@@ -5116,7 +5145,8 @@ function claseMotor() {
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const cod = html.slice(html.indexOf("function plazoActivo"), html.indexOf("const pool = {"));
   const window = { LOG: { add() {} }, mostrarError() {} };
-  return new Function("window", cod + "\nreturn { Motor };")(window).Motor;
+  /* la lectura de las líneas vive en el bloque puro desde el 5-dic */
+  return new Function("window", "lectorDelMotor", cod + "\nreturn { Motor };")(window, A.lectorDelMotor).Motor;
 }
 function motorDePrueba() {
   const m = new (claseMotor())(1);

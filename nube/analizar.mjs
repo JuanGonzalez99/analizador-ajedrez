@@ -30,10 +30,11 @@ import A from "../pruebas/extraer.mjs";
 
 const RAIZ = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 /* lo mismo que la app por defecto: `opcionesDePantalla` con memoria limpia y
-   MultiPV 2 da la variante "limpio" (`variante`, src/mes.js), y la clave es
-   la de `cache.clave` (src/motor.js) */
-export const PROF = 16, MPV = 2, HASH = 16, MOTOR_VER = "sf18lite", VARIANTE = "limpio";
-export const claveDe = id => `${id}|d${PROF}|${VARIANTE}|${MOTOR_VER}`;
+   MultiPV 2 da la variante "limpio" (`variante`, src/mes.js), y la clave y la
+   versión del motor son las de la app (`claveCache`, `MOTOR_VER`, bloque puro) */
+export const PROF = 16, MPV = 2, HASH = 16, VARIANTE = "limpio";
+export const MOTOR_VER = A.MOTOR_VER;
+export const claveDe = id => A.claveCache(id, PROF, VARIANTE);
 
 /* el motor de la app es CommonJS y el repo es módulo ES: se copia como .cjs
    junto a su wasm, en una carpeta temporal, y corre como programa UCI */
@@ -46,8 +47,8 @@ export function prepararMotor() {
 
 /* LA MISMA CONVERSACIÓN QUE `Motor` (src/motor.js): "uci" hasta "uciok",
    el Hash, el MultiPV, y por posición "ucinewgame", "position fen" y
-   "go depth". La lectura de las líneas es la de `Motor.analizar`, copiada
-   tal cual; si alguna vez cambia allá, `comparar.mjs` lo nota. */
+   "go depth". La lectura de las líneas es la de la app, del bloque puro
+   (`lectorDelMotor`); lo que no es lectura lo controla `comparar.mjs`. */
 export class MotorNode {
   constructor(exe, i) {
     this.i = i;
@@ -68,28 +69,12 @@ export class MotorNode {
   }
   analizar(fen) {
     return new Promise((ok, no) => {
-      const linea = {};
+      const lee = A.lectorDelMotor();
       const fn = s => {
-        if (s.startsWith("info") && s.includes(" score ")) {
-          const pv = /multipv (\d+)/.exec(s);
-          const sc = /score (cp|mate) (-?\d+)/.exec(s);
-          const mv = / pv ([a-h][1-8][a-h][1-8][qrbn]?)/.exec(s);
-          if (sc) {
-            const k = pv ? +pv[1] : 1;
-            linea[k] = {
-              cp: sc[1] === "cp" ? +sc[2] : null,
-              mate: sc[1] === "mate" ? +sc[2] : null,
-              mov: mv ? mv[1] : (linea[k] && linea[k].mov) || null
-            };
-          }
-        } else if (s.startsWith("bestmove")) {
+        if (s.startsWith("bestmove")) {
           this.oyentes.splice(this.oyentes.indexOf(fn), 1); clearTimeout(t);
-          const uno = linea[1] || { cp: 0, mate: null, mov: null };
-          const bm = s.split(" ")[1];
-          ok({ cp: uno.cp, mate: uno.mate,
-               mejor: (bm && bm !== "(none)" ? bm : null) || uno.mov,
-               segunda: linea[2] || null, tercera: linea[3] || null });
-        }
+          ok(lee.fin(s));
+        } else lee.info(s);
       };
       const t = setTimeout(() => no(new Error("el motor " + this.i + " no respondió")), 120000);
       this.oyentes.push(fn);

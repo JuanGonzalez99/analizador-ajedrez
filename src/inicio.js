@@ -389,7 +389,8 @@ const PALABRA_FIN = { gane: "Ganada", perdi: "Perdida", empate: "Tablas" };
    probabilidad de ganar, la diana es un glifo que hay que descifrar y el
    encabezado se va con el scroll. Solo el número lleva "prec."; "sin
    analizar", "analizada" y "asistida" ya dicen qué son, y el "—" del Mes se
-   fue (otro glifo mudo). */
+   fue (otro glifo mudo). La precisión llega sin redondear: se redondea acá,
+   una vez para las dos listas. */
 function filaDePartida(g, i, prec, sel, cab, rara = false) {
   const lado = ladoEnJuego(g, USUARIO);
   const b = g.white.username, n = g.black.username;
@@ -406,6 +407,7 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
     ((g.pgn || "").match(/\[TimeControl "([^"]*)"\]/) || [])[1] || "" });
   const ap = APERT.get(idPartida(g)) || "";
   const num = typeof prec === "number";
+  if (num) prec = Math.round(prec);
   return `<div data-i="${i}" tabindex="0" role="button"${sel ? ' class="sel"' : ""}>` +
     `<i class="lado ${lado || "ajena"}" title="${lado ? `jugaste con ${lado === "w" ? "blancas" : "negras"}` : "tu usuario no figura en esta partida"}"></i>` +
     `<span class="rival">${sinHtml(rival || "?")}${elo ? `<span class="elo">${elo}</span>` : ""}</span><span class="res">${fin}</span>` +
@@ -435,8 +437,7 @@ function pintarFilas() {
     const p = PREC.get(id);
     const rara = varianteRara(g.pgn, g.rules);
     const prec = rara || (!ESCANEADO && !PREC.has(id) ? ""
-      : !PREC.has(id) ? "sin analizar" : p == null ? "analizada"
-      : typeof p === "number" ? Math.round(p) : p);
+      : !PREC.has(id) ? "sin analizar" : p == null ? "analizada" : p);
     return filaDePartida(g, i, prec, id === vista, null, !!rara);
   }).join("");
   $("partidas").insertAdjacentHTML("afterbegin", cabTabla());

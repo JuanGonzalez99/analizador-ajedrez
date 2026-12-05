@@ -5,9 +5,6 @@
    disfrazado de resumen. */
 const NMIN_MEDIANA = 5;
 
-/* Una fila por mecanismo, con la tasa del resto de las jugadas al lado. Antes
-   eran dos filas —"sí" y "no"— y había que restarlas de a ojo para leer el
-   contraste, que es lo único que un mecanismo dice por sí solo (§5 regla 7). */
 /* Reparto: las filas parten un mismo total y los porcentajes suman 100. Es
    otra pregunta que la de tablaTasas —no "qué parte de esto salió mal" sino
    "qué parte de las veces hice cada cosa"— y por eso no lleva DEF_MALA.
@@ -457,7 +454,7 @@ const tasa = (fs, nombre) => {
   /* LA MEJOR (v0.157, Juan: las tablas no pueden contar solo errores).
      Sobre las jugadas fuera del libro: en el libro no se elige, así que
      contarlas achataría el tramo de la apertura. */
-  const fuera = fs.filter(f => f.cat !== "libro");
+  const fuera = fueraDelLibro(fs);
   return { nombre, malas: fs.filter(esMala).length, total: fs.length,
            mejores: fuera.filter(esLaMejor).length, fueraDeLibro: fuera.length,
            conSeg: segs.length,

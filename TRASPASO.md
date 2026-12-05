@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.32**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.32.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -110,16 +110,16 @@ anotado como **candidato a la v1.0** (§10), que la decide el usuario.
 
 ### Partido en `src/`, juntado en un solo `index.html` (25-nov, etapa 2)
 
-**Las fuentes viven en `src/`, en 19 pedazos; `index.html` se arma con
+**Las fuentes viven en `src/`, en 21 pedazos (`gestos.js`, el último, salió de `revision.js` el 5-dic); `index.html` se arma con
 `npm run juntar` (`juntar.mjs`) y se sigue commiteando**, que es lo que sirve
-GitHub Pages. Así las sesiones leen archivos chicos (el más grande,
-`revision.js`, son ~20.000 tokens) y el teléfono sigue recibiendo un solo
+GitHub Pages. Así las sesiones leen archivos chicos (desde el 5-dic el más grande es
+`estilos-compu.css`) y el teléfono sigue recibiendo un solo
 archivo, sin la trampa de la caché de módulos de versiones distintas.
 
 - **Los pedazos no son módulos**: son tramos del mismo archivo cortados en
   renglones enteros, y `juntar` los pega uno atrás del otro sin agregar nada.
   Un pedazo de JS puede abrir un bloque que cierra otro (el `try {` del
-  arranque abre en `motor.js` y cierra al final de `revision.js`). El orden
+  arranque abre en `motor.js` y cierra al final de `gestos.js`). El orden
   es la lista `ORDEN` de `juntar.mjs`; un pedazo nuevo se suma ahí, y `juntar`
   falla si en `src/` hay uno que no está en la lista.
 - **Se edita `src/`, nunca `index.html`.** `juntar` no pisa un `index.html`
@@ -133,7 +133,7 @@ archivo, sin la trampa de la caché de módulos de versiones distintas.
   fila, y cada nombre entre comillas invertidas de una fila del §3 aparece en
   ese pedazo. Solo eso: el texto suelto no lo mira (el revisor encontró "el
   arrastre", escrito suelto, en la fila de `tablero.js`; vive en
-  `revision.js`), así que lo que importa ubicar va entre comillas invertidas.
+  `gestos.js`), así que lo que importa ubicar va entre comillas invertidas.
 - **`npm test`, `mirar`, `mono` y `frases` juntan antes de correr**, así que
   lo que se prueba es lo de `src/`. Y el chequeo estático 0 exige que
   `index.html` sea exactamente lo que sale de juntar.
@@ -567,7 +567,8 @@ el orden en que se juntan:
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
-| `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
+| `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
+| `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
@@ -5412,6 +5413,65 @@ cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se a
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
+**v1.32.1, la tanda de Limpieza de código** (Juan, 5-dic: "hacé la tanda
+de Limpieza de código"; una sesión de día; invisible: las capturas del celu
+y de la compu, iguales al byte contra la v1.32). Los cuatro ítems:
+- **`gestos.js` salió de `revision.js`** (de ~25.000 a ~13.000 tokens):
+  los gestos, el teclado, los botones y los observadores de la Partida, y
+  cierra el `try` del arranque. Para que fuera un tramo seguido, el Resumen
+  (`verPestana`, `pintarResumen`) subió adentro de `revision.js`: el
+  único cambio de orden del `index.html`, una mudanza pura (funciones que
+  se elevan y tres oyentes de la pestaña). **`juntar` se negaba a juntar con
+  un pedazo nuevo**: el chequeo "el último commit es coherente" armaba ese
+  commit con el `ORDEN` de ahora. Ahora lo arma con el suyo, el de
+  `HEAD:juntar.mjs` (el primer arreglo contaba como vacío el pedazo que
+  faltaba y dejaba afuera sacar o mover uno: lo vio el revisor de código).
+  Probado en un clon sin sello: sacar, sumar y reordenar juntan; un
+  `index.html` tocado a mano se sigue negando.
+- **Los comentarios de historia del CSS**, de una vez y no en tres noches:
+  123 comentarios de más de tres renglones (de 126) a una o dos líneas con
+  el porqué y los números medidos; lo que se fue son variantes descartadas,
+  quién lo pidió y las versiones intermedias, que siguen en este §7 y en el
+  historial. 35 KB menos (~9.000 tokens por lectura de los dos CSS). Lo
+  aplicó un script que aborta si el CSS sin comentarios cambia.
+- **Comentarios y restos**: el relato de `cambioEn`, "LO QUE SE PIERDE EN
+  EL CAMBIO" (decía "desde dos peones"), `puedeComer`, "CÓMO SE SALVÓ" (ahora
+  nombra también "lleva", de la v1.32), el mate en contra, el sacrificio, la
+  cabecera de la nube y el mate soltado de `categorizar` (el porqué ya
+  estaba junto a `omiteMate`); los dos comentarios repetidos y el falso del
+  script clásico ("corre en la cabeza": corre al principio del body), la
+  rama `e.reason` de `mostrarError` (nunca le llega un evento), el blob de
+  Descargar el registro que no se soltaba (`revokeObjectURL` a los 40 s, lo
+  que espera FileSaver), el redondeo de la precisión adentro de
+  `filaDePartida` y los dos huérfanos de `mes.js` y `tablas.js`. Verificado
+  con el `index.html` sin comentarios: solo cambia el código buscado.
+- **Las del revisor de código del 2-dic**: la nube ya no copia la clave ni la
+  lectura del motor: `MOTOR_VER`, `claveCache` y `lectorDelMotor` viven en
+  el bloque puro y los usan `cache.clave`, `Motor.analizar`, `claveDe` y
+  `MotorNode` (una prueba ata los dos lados y prueba la lectura;
+  `nube/comparar.mjs` da la misma huella). El selector de ~80 letras pasó de
+  39 a 12 apariciones con CSS anidado (`&.conBarra` para la del riel); los
+  12 que quedan comparten regla con `#mesLista`: anidados, el Mes los
+  perdería (ahí body lleva `.enVista` y el selector largo no aplica). La especificidad es la misma (`:is()` de un solo selector), y las
+  cinco de la tabla que se juntaron al final no empatan con ninguna regla
+  corta. `tasa` usa `fueraDelLibro` (`extraer-tablas.mjs` se lo inyecta como
+  a `mediana`).
+- **De yapa, por la misma causa** (un rasgo nuevo que el andamio no conocía):
+  `espejar` de `tira.mjs`, que copia el CSS de los clones de una maqueta,
+  no entraba en las reglas anidadas; ahora las escribe adentro de la de
+  afuera (probado en Chromium con una anidada y un @media adentro).
+- **El revisor de código** no encontró nada que cambie lo que se ve o se
+  calcula (verificó la mudanza del arranque, la lectura del motor caso por
+  caso y la cascada del anidado). Levantó cuatro internas, arregladas en la
+  versión: la prueba de la lectura no cuidaba la jugada que se arrastra sin
+  pv (ahora sí: la segunda línea termina sin pv), `juntar` con el orden del
+  commit (arriba), y dos comentarios recortados que decían algo falso (el
+  porqué de no anidar las de `#mesLista` estaba al revés, y la cabecera de
+  la nube mandaba a buscar el porqué a un script que mandaba de vuelta).
+  Cuánto tardó: ~1 h 15 del primer cambio al push; ~20 min fueron dos
+  corridas de `mirar` (la base y la de comparar), con el trabajo de los
+  comentarios en paralelo.
+
 **v1.32, también: «Saca» solo si sale del alcance** (tarea nocturna, 5-dic;
 Arreglos, revisor de ajedrez de la v1.23.2). `observarJugada`
 (`analisis-posicion.js`) decía `como: "saca"` siempre que la pieza en
@@ -7213,7 +7273,7 @@ unidad, con el caso en que el motor no se la come.
 **v1.2.1, [PC] Posiciones después del lavado** (revisor de UX, v1.2): la
 columna pasa a `100vh − 334px` (con la tarjeta del final sobraban 24 px; se
 descuenta siempre para que el tablero no cambie de tamaño al terminar) y en
-Posiciones **← o Ctrl/Cmd+Z deshacen** (en `revision.js`, como "‹" en la
+Posiciones **← o Ctrl/Cmd+Z deshacen** (en `gestos.js`, como "‹" en la
 Partida; no dentro de un select ni con la hoja abierta). `mirar` lo mide a
 1280×800 con el mate jugado: `sobra` 0, la hoja a 21 del tablero, y ← saca
 la tarjeta del final (`ancho-posicion-final`). Las capturas del celu, iguales
@@ -7242,7 +7302,7 @@ C pesaba lo más en lo que se elige una vez (+98 en el final). Cómo quedó:
   "Empezar de nuevo" a lo ancho, que cierra la hoja. **Sin rótulos de grupo**:
   dos para dos filas eran armazón, y a 745 de alto (el celu de Juan con la
   barra de Chrome) dejaban la hoja a 3 px del tablero; sin ellos, 72. Escape y el Tab que no se escapa, en
-  `revision.js` (el Tab salió a `tabAdentro(hoja, ev)`, el mismo para las dos).
+  `gestos.js` (el Tab salió a `tabAdentro(hoja, ev)`, el mismo para las dos).
 - **Bajo el tablero**, la tira de jugadas como la de la Partida (número en
   tenue, jugada en texto, fundido de 32 a la izquierda cuando no entra;
   sin jugadas, "Todavía no se jugó nada." en tenue) y la fila con "↶
@@ -7345,7 +7405,7 @@ nada y no avisaba. Ahora el script clásico (`src/registro.js`) escucha los
 clics mientras no hay `MODULO_OK` y el renglón del estado lo dice. Solo
 **Buscar con un nombre escrito** se guarda (`window.TOQUE_PENDIENTE`) y avisa
 "La app todavía está arrancando: busco apenas esté."; el módulo lo corre al
-final de su arranque (`src/revision.js`, después del usuario guardado) y, si
+final de su arranque (`src/gestos.js`, después del usuario guardado) y, si
 el usuario guardado ya largó la búsqueda, Buscar está apagado y no se repite.
 Cualquier otro botón del módulo avisa "…probá de nuevo en un momento." y no
 se repite: la primera vuelta repetía todo y el revisor de UX la frenó (la

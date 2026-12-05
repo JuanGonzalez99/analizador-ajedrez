@@ -159,26 +159,21 @@ function quedaComible(fenDespues, sq, comido = 0) {
 }
 
 /* EL CAMBIO EN UNA CASILLA (20-nov, revisor de ajedrez): cuánto gana el que
-   mueve en `fen` cambiando en `sq`, con la jugada que más le conviene en cada
-   paso y pudiendo parar cuando seguir le cuesta. Es el "static exchange" de
-   los motores: se come siempre con la pieza más barata (el rey, la última), y
-   la legalidad la pone chess.js, así que una pieza clavada no recaptura, y
-   desde la v0.180.1 tampoco la clavada contra su dama (`entregaLaDama`).
-   `quedaComible` contesta otra pregunta —¿hay recaptura?— y por eso con
-   Qe1 Rxe1 Kxe1 daba falso aunque el cambio pierda la dama por una torre.
-   Devuelve el neto y la línea de capturas.
+   mueve en `fen` cambiando en `sq`, pudiendo parar cuando seguir le cuesta.
+   Es el "static exchange" de los motores: se come con la pieza más barata (el
+   rey, la última) y la legalidad la pone chess.js, así que la pieza clavada
+   no recaptura, tampoco la clavada contra su dama (`entregaLaDama`).
+   `quedaComible` contesta otra pregunta —¿hay recaptura?—: con Qe1 Rxe1 Kxe1
+   da falso aunque el cambio pierda la dama por una torre. Devuelve el neto,
+   la línea de capturas y, si se cobró afuera, `cobra`.
 
-   LO QUE DEJA LA PIEZA QUE COME (v1.0.2, Juan sobre la v0.178.1): la cuenta
-   miraba solo la casilla. En `r1b1k1nr/pppp1pQp/2n2q2/8/2B1P3/8/PPP2PPP/RNB1K2R w`,
-   Bh6 Nxh6 daba "pierde el alfil", pero el caballo de g8 cuidaba la dama de
-   f6 y sigue Qxf6. Ahora, en la PRIMERA captura (la del rival sobre la pieza
-   que se movió), el que movió puede recapturar o cobrar lo que esa captura
-   dejó colgado (`loQueDeja`), lo que le dé más; y como la más barata ya no es
-   siempre la mejor, se prueban todas. Si cobra afuera, `cobra` dice qué
-   pieza: la frase la nombra entre las del rival. Solo en la primera, a
-   propósito: más abajo una pérdida que se suma por lo que deja una
-   recaptura no la nombraría la línea, y la frase diría un cambio parejo.
-   Y es lo que cuesta: con todas las capturas costaba diez veces más. */
+   LO QUE DEJA LA PIEZA QUE COME (v1.0.2): en la PRIMERA captura el que movió
+   puede recapturar o cobrar lo que esa captura dejó colgado (`loQueDeja`),
+   y se prueban todas, porque la más barata ya no es siempre la mejor. En
+   `r1b1k1nr/pppp1pQp/2n2q2/8/2B1P3/8/PPP2PPP/RNB1K2R w`, Bh6 Nxh6 deja la
+   dama de f6 sin el caballo y sigue Qxf6: no "pierde el alfil". Solo en la
+   primera: más abajo la línea no nombraría la pérdida, y con todas las
+   capturas costaba diez veces más. */
 function cambioEn(fen, sq, prof = 0, mirarDeja = true) {
   const nada = { neto: 0, linea: [] };
   if (prof > 12) return nada;
@@ -443,14 +438,6 @@ function categorizar(d, modo = "critico") {
   const x = c.medida(d);
 
   if (d.esLibro) return "libro";
-  /* Un mate forzado soltado es Omisión valga lo que valga en centipeones.
-     El corte de pérdida está SATURADO justo donde la omisión más importa: si
-     vas ganando por mate y lo soltás, la evaluación casi no se mueve —en la
-     partida que lo destapó, 0,20 peones— así que nunca llegaba al corte de 1 y
-     la omisión no se disparaba NUNCA. La app veía el mate y hasta lo escribía
-     en la señal; lo que fallaba era la etiqueta.
-     CUÁL mate cuenta como oportunidad lo decide MATE_A_LA_VISTA, arriba, no
-     esta línea: acá ya llega decidido. */
   /* LA MEJOR DEL MOTOR NO PUEDE SER MALA (v0.134, H4 de la revisión; el 17.
      Bxe2 de Juan salía Imprecisión). "Mejor" es "jugaste la que el motor
      eligió" y "Error" es "perdiste contra lo que el motor eligió": las dos no
@@ -476,7 +463,8 @@ function categorizar(d, modo = "critico") {
      jugada que perdía 5,92 (20 de 42 omisiones medidas tenían pérdida >= 3).
      La frase de lo que había se sigue diciendo en la tarjeta.
      El mate soltado sigue siendo Omisión valga lo que valga: con el tope de
-     1000, soltar un mate y quedar +6 "pierde 4" de pura saturación. */
+     1000, soltar un mate y quedar +6 "pierde 4" de pura saturación (en la
+     partida que lo destapó, 0,20). Cuál mate cuenta lo decide MATE_A_LA_VISTA. */
   const omiteMate = d.oportunidad && d.oportunidad.tipo === "mate";
   if (omiteMate || (d.oportunidad && x >= c.error && x < c.grave)) return "omision";
   if (x >= c.grave) return "grave";
@@ -940,14 +928,12 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
       oportunidad = { tipo: "material", san: capB.san, gana: capB.gana,
                       comida: capB.comida };
 
-    /* EL SACRIFICIO SE MIDE CON `enPeligro` (v0.134, H2). La función de antes
-       (`entregaMaterial`, borrada en la v1.0.8) miraba un solo ply: si lo que comía se podía recapturar, daba la pieza
-       por perdida aunque la recuperaras. 15… Bxd6 —un peón comido con el
-       alfil, y si Rxd6, Qxd6— salía Brillante con "Entrega material".
-       Ahora: la pieza que movió queda en peligro de verdad (sin defensa, o a
-       tiro de algo que vale menos), y lo que comió vale menos que ella. Una
-       RECAPTURA no es sacrificio, igual que no es Genial: el material ya
-       estaba perdido. Un peón sí puede ser Brillante (Juan, 15-nov). */
+    /* EL SACRIFICIO SE MIDE CON `enPeligro` (v0.134, H2): la pieza que movió
+       queda en peligro de verdad (sin defensa, o a tiro de algo que vale
+       menos) y lo que comió vale menos que ella. Mirando un solo ply, 15…
+       Bxd6 (si Rxd6, Qxd6) salía Brillante. Una RECAPTURA no es sacrificio,
+       igual que no es Genial: el material ya estaba perdido. Un peón sí puede
+       ser Brillante (Juan, 15-nov). */
     let entrega = false;
     if (esMejor && !esRecaptura) {
       const tras = new Chess(fens[i + 1]).board();
@@ -969,28 +955,15 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
     const cat = cats[modo] || cats.critico;
 
     const senales = [];
-    /* EL MATE EN CONTRA. Toda la lógica de mate miraba solo el mate A FAVOR del
-       que mueve; el que te hacen a vos no existía en ningún lado, así que la
-       tarjeta decía "Empeora la posición · la pieza movida queda comible"
-       mientras la barra mostraba -M1 al lado. Reportado desde el celular.
-
-       Es el espejo del mate soltado de la v0.53, y por el MISMO motivo: la
-       evaluación está topeada en 1000, así que caer de -8,16 a mate da 1,84 y
-       no llega al corte de 3 de "Error grave". El corte está saturado justo
-       donde el aviso más importa.
-
-       POR AHORA ES SOLO UNA SEÑAL Y NO TOCA LA CATEGORÍA, por decisión del
-       usuario: cambiar la etiqueta movería los conteos de todas las tablas y de
-       lo acumulado, y eso se decide con la app en la mano. La señal no mueve
-       ningún número; solo deja de callarse (§5 regla 12).
-
-       "No lo había antes" es necesario: si YA te estaban matando, permitirlo de
-       nuevo no es un hallazgo. Es la misma decisión que la del mate estirado.
-       Como la condición pide que aparezca, la señal se dispara UNA vez, en la
-       jugada que lo crea, y no en todas las que siguen.
-
-       No pasa por MATE_A_LA_VISTA a propósito: ese dial dice qué tan duro te
-       juzga la app, y esto no juzga nada, describe. */
+    /* EL MATE EN CONTRA: el espejo del mate soltado (v0.53), por el mismo
+       motivo: la evaluación está topeada en 1000, así que caer de -8,16 a
+       mate da 1,84 y no llega al corte de 3 de "Error grave".
+       ES SOLO UNA SEÑAL Y NO TOCA LA CATEGORÍA (decisión de Juan): la
+       etiqueta movería los conteos de todas las tablas (§5 regla 12).
+       Solo si no lo había antes —si ya te estaban matando no es un hallazgo—,
+       así que sale UNA vez, en la jugada que lo crea. No pasa por
+       MATE_A_LA_VISTA: ese dial dice qué tan duro juzga la app, y esto
+       describe. */
     const mateAntes = evs[i].mate, mateDespues = evs[i + 1].mate;
     const teMatan = mateDespues !== null && mateDespues !== undefined && mateDespues > 0;
     const yaTeMataban = mateAntes !== null && mateAntes !== undefined && mateAntes < 0;
@@ -1202,17 +1175,13 @@ function normalizarPgn(texto) {
 
 
 /* ============ la nube (v1.18) ============
-   El análisis que hace GitHub Actions (`nube/analizar.mjs`) llega en un
-   archivo público pero CIFRADO: la rama `datos` del repo es pública y el
-   archivo no tiene que decir de quién es ni qué contiene. La clave sale de
-   una frase que Juan eligió y cargó en dos lugares: como secreto del repo y
-   una vez en el celu. El nombre del archivo también sale de la frase, así
-   que no lleva el usuario. Viven en el bloque puro para que el script y la
-   app usen LITERALMENTE el mismo código (el script lo saca de index.html con
-   `extraer.mjs`); lo único que está solo en el script es cifrar
-   (`cifrarNube`, nube/analizar.mjs), que la app no hace nunca, y una prueba
-   de unidad cifra con él y descifra con esto. Usan `crypto.subtle` y
-   `CompressionStream`, que están igual en el navegador y en Node. */
+   Lo que `nube/analizar.mjs` guarda en la rama `datos`, CIFRADO con una
+   clave (y un nombre de archivo) que salen de la frase de Juan: la rama es
+   pública y el archivo no puede decir de quién es ni qué tiene. Vive en el bloque puro para que el
+   script y la app usen LITERALMENTE el mismo código (el script lo saca de
+   index.html con `extraer.mjs`); solo cifrar (`cifrarNube`) está nada más
+   en el script. `crypto.subtle` y `CompressionStream` están igual en el
+   navegador y en Node. */
 const SAL_NUBE = "analizador-ajedrez/nube/v1";
 async function claveNube(frase) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(frase), "PBKDF2", false, ["deriveKey"]);
@@ -1232,4 +1201,45 @@ async function porElCano(bytes, transformacion) {
 async function descifrarNube(bytes, clave) {
   const plano = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, clave, bytes.slice(12));
   return JSON.parse(new TextDecoder().decode(await porElCano(new Uint8Array(plano), new DecompressionStream("gzip"))));
+}
+
+/* LA CLAVE DE LA CACHÉ Y LA LECTURA DEL MOTOR, una sola vez para la app
+   (`cache.clave`, `Motor.analizar`) y la nube (`claveDe`, `MotorNode`): el
+   día que suba `MOTOR_VER` o cambie cómo se lee una línea, cambian las dos.
+   Hasta el 5-dic la nube tenía su copia, y una versión nueva del motor la
+   habría dejado guardando claves que la app no lee (revisor de código, 2-dic).
+   La clave lleva la profundidad y la versión del motor: números de distinta
+   profundidad no se comparan (§D regla 11), así que tampoco se reutilizan. */
+const MOTOR_VER = "sf18lite";
+const claveCache = (id, prof, v) => `${id}|d${prof}|${v || "n"}|${MOTOR_VER}`;
+/* `info` lee cada renglón "info … score" (el último de cada línea del
+   MultiPV pisa a los anteriores) y `fin` arma la evaluación con el
+   "bestmove". `tercera` viene en null salvo con MultiPV 3, que pide solo el
+   panel de alternativas (v0.89). `bestmove (none)` —mate o ahogado— se
+   guarda como null y no como texto: "(none)" viajaba como un UCI y se
+   dibujaba como una flecha de "(n" a "on" (v0.94). */
+function lectorDelMotor() {
+  const linea = {};
+  return {
+    info(s) {
+      if (!s.startsWith("info") || !s.includes(" score ")) return;
+      const pv = /multipv (\d+)/.exec(s);
+      const sc = /score (cp|mate) (-?\d+)/.exec(s);
+      const mv = / pv ([a-h][1-8][a-h][1-8][qrbn]?)/.exec(s);
+      if (!sc) return;
+      const k = pv ? +pv[1] : 1;
+      linea[k] = {
+        cp: sc[1] === "cp" ? +sc[2] : null,
+        mate: sc[1] === "mate" ? +sc[2] : null,
+        mov: mv ? mv[1] : (linea[k] && linea[k].mov) || null
+      };
+    },
+    fin(s) {
+      const uno = linea[1] || { cp: 0, mate: null, mov: null };
+      const bm = s.split(" ")[1];
+      return { cp: uno.cp, mate: uno.mate,
+               mejor: (bm && bm !== "(none)" ? bm : null) || uno.mov,
+               segunda: linea[2] || null, tercera: linea[3] || null };
+    }
+  };
 }

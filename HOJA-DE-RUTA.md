@@ -142,7 +142,7 @@ alarga se ve, igual que una etapa.
       Resumen del celu scrollea de costado con nombres largos", "El blanco de
       la evaluación en el celu" (Relleno). Los tres que scrollean de costado
       con nombres largos son la misma causa: juntos.
-- [ ] **Limpieza de código** (invisible: las capturas del celu y de la
+- [x] ~~**Limpieza de código**~~ (hecha en la v1.32.1, 5-dic) (invisible: las capturas del celu y de la
       compu, iguales al byte): "Partir `src/revision.js`", "Recortar los
       comentarios de historia del CSS", "Limpieza de comentarios y restos
       (interno)", "Limpiezas del revisor de código (2-dic)".
@@ -673,7 +673,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Limpieza de código
 
-- [ ] **Recortar los comentarios de historia del CSS**, en tres noches por
+- [x] ~~**Recortar los comentarios de historia del CSS**~~ (hecho en la v1.32.1, de una vez: 123 comentarios de más de tres renglones a una o dos líneas, 35 KB menos; el CSS sin comentarios, idéntico), en tres noches por
       tramos (renglones 6–500, 500–1000 y el bloque de PC) (revisor de
       código, 18-nov; interno). De los 107 KB del CSS, 65 son comentarios
       (~16.000 tokens) y 48 KB cuentan cómo se llegó (versión, "Juan dijo",
@@ -683,7 +683,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       después, `npm test` y capturas byte a byte. Ahorro: 6.000–8.000 tokens
       por lectura del CSS.
 
-- [ ] **Limpieza de comentarios y restos (interno)**:
+- [x] ~~**Limpieza de comentarios y restos (interno)**~~ (hecho en la v1.32.1: los cuatro):
   - **Recortar el relato en comentarios largos del análisis de esta
         semana**: `cambioEn` (`src/analisis-posicion.js`), "LO QUE SE PIERDE EN EL CAMBIO" (grep,
         que arranca diciendo "desde dos peones" cuando el código pide uno),
@@ -703,7 +703,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
         y al principio de `tablas.js`, "Una fila por mecanismo…", pegado a otro:
         confirmar si le falta su código antes de borrarlo. Interno.
 
-- [ ] **Limpiezas del revisor de código (2-dic)**, todas internas:
+- [x] ~~**Limpiezas del revisor de código (2-dic)**~~ (hecho en la v1.32.1; del selector largo quedan 12, los que comparten regla con `#mesLista`: anidados, el Mes los perdería), todas internas:
   - **La nube copia la clave y la lectura del motor** (`nube/analizar.mjs`:
         `PROF`, `VARIANTE`, `MOTOR_VER`, `claveDe`, `MotorNode.analizar`,
         contra `cache.clave` y `Motor.analizar` de `src/motor.js`): el día que
@@ -791,7 +791,7 @@ Pendientes que estaban anotados solo en el traspaso.
 
 ### Sueltos de los revisores (25 al 28-nov)
 
-- [ ] **Partir `src/revision.js`** (revisor de código, 25-nov; el 2-dic ya pasa los ~25.000 tokens, arriba del umbral de ~20.000): es el
+- [x] ~~**Partir `src/revision.js`**~~ (hecho en la v1.32.1: `gestos.js`, con el Resumen subido a `revision.js`) (revisor de código, 25-nov; el 2-dic ya pasa los ~25.000 tokens, arriba del umbral de ~20.000): es el
       pedazo más grande (~20.000 tokens) y casi la mitad de abajo son gestos y
       teclado (desde el arrastre hasta las teclas): un `gestos.js` aparte, sumado a `ORDEN`. Interno, armado
       idéntico al byte.

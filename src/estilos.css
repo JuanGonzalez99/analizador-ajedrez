@@ -12,24 +12,17 @@
     /* lo que dibuja el usuario con el botón derecho (v0.85). Un color solo y
        acá, así se cambia en un lugar y vale para los cinco tableros. */
     --marca: #3f5163;
-    /* VIOLETA = INVENTADA (la prueba). El de la flecha (6a1b9a) sobre el
-       fondo oscuro da 1,8:1 y como texto no se leía: en la tira, la tarjeta y
-       el corte va este, 6,1 sobre el fondo. La flecha sigue con el suyo, que
-       sobre el tablero sí se ve (v0.97). */
+    /* VIOLETA = INVENTADA (la prueba): el de la flecha (6a1b9a) da 1,8:1 sobre
+       el fondo; en texto va este, 6,1:1. La flecha sigue con el suyo (v0.97). */
     --inventada: #b48ce0;
-    /* LAS FLECHAS DE LA APP. La mejor: #2e7d32 hasta la v0.100, #43c94a en la
-       v0.101 ("muy chillón", Juan) y #3a8f44 desde la v0.102. Se miraron cinco
-       sobre la misma jugada: los verdes claros que no gritan se funden con el
-       oliva de la casilla oscura de A; los que se leen sin gritar son los
-       oscuros, y este es apenas más vivo que el original. */
+    /* LAS FLECHAS DE LA APP. La mejor, #3a8f44 (v0.102): los verdes claros se
+       funden con el oliva de la casilla oscura de A, y #43c94a gritaba. */
     --f-jugada: #1565c0; --f-mejor: #3a8f44;
     /* el ámbar de lo que señala la frase: casilla, flecha y frase encendida */
     --senal: #e8a33d;
 
-    /* EL SISTEMA DE DISEÑO, A · Noche (DISENO.md §1). Desde la v0.96 la app va
-       SIEMPRE en oscuro (`color-scheme: dark`, decisión de Juan) y `--linea`,
-       `--tenue`, `--c-grave` y `--c-omision` ya tienen sus valores nuevos. El
-       resto se enchufa pantalla por pantalla, cada una en su versión. */
+    /* EL SISTEMA DE DISEÑO, A · Noche (DISENO.md §1): la app va siempre en
+       oscuro (`color-scheme: dark`, v0.96). */
     --fondo: #1d1f22; --superficie: #272a2e; --elevada: #2f3337;
     --borde-campo: #7a7e84;
     --texto: #e9e7e3;
@@ -51,18 +44,10 @@
     --m-entra: cubic-bezier(.2, 0, 0, 1); --m-sale: cubic-bezier(.3, 0, 1, 1);
   }
   * { box-sizing: border-box; }
-  /* overflow-anchor: none porque la app intercambia zonas enteras —Partida y
-     Mes— y el anclaje de scroll del navegador reajusta la posición por su
-     cuenta cuando eso pasa. Peleaba contra el scroll que hacemos nosotros al
-     abrir una partida desde la lista, y el tablero terminaba fuera de pantalla,
-     arriba, según desde dónde vinieras. Medido: desde el tope daba -643 px. */
-  /* `margin: 0 auto` y no `margin: 0`: con el margen en cero la columna queda
-     CLAVADA AL BORDE IZQUIERDO en cuanto la pantalla es más ancha que ella, y
-     en un monitor de 1900 eso son 850 px de vacío a la derecha. Reportado con
-     captura desde una compu, aunque venía de antes de la v0.80: con la columna
-     de 700 pasaba lo mismo, solo que la lista al costado lo dejó a la vista.
-     En un celular no cambia NADA —sin ancho de sobra, `auto` es cero— y por eso
-     las capturas del celu siguen siendo las mismas al byte. */
+  /* overflow-anchor: none: la app intercambia zonas enteras y el anclaje del
+     navegador peleaba con el scroll al abrir una partida (medido: -643 px). */
+  /* `margin: 0 auto`: con 0 la columna queda clavada a la izquierda en una
+     pantalla ancha (850 px vacíos a 1900). En el celu `auto` es cero. */
   body { font: 16px/1.5 system-ui, sans-serif; background: var(--fondo); color: var(--texto);
          margin: 0 auto; padding: 16px 14px 60px;
          max-width: 700px; overflow-anchor: none; }
@@ -80,47 +65,31 @@
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
   summary:focus-visible, [role=button]:focus-visible, [tabindex]:not([tabindex="-1"]):focus-visible {
     outline: 2px solid var(--acento); outline-offset: 2px; }
-  /* El principal de la pantalla: uno solo (§1.7). En la entrada es analizar.
-     Es una clase y no tres `#id` desde la v1.20: con el fondo puesto por id,
-     el hover de los botones (§1.10) no le podía ganar y el principal era lo
-     único que no respondía al mouse. */
+  /* El principal de la pantalla: uno solo (§1.7). Clase y no `#id` (v1.20):
+     por id, el hover de los botones (§1.10) no le ganaba. */
   .btnPrincipal { background: var(--acento); color: var(--sobre-acento); font-weight: 600; }
   /* el chico, 36 a la vista (§1.7; medía 33). Los 3 px los pagan los márgenes
      de 10 → 8 de la vista de la jugada (v0.104) */
   button.chico, select.chico { padding: 5px 10px; font-size: 14px; }
   button.chico { padding: 6px 12px; min-height: 36px; }
-  /* Mismo alto y misma familia que los botones, pero NO iguales: un select con
-     borde lleno se lee como un botón y se toca esperando otra cosa. La
-     diferencia la hace el relleno —un campo tiene fondo, un botón no— más un
-     borde más tenue. La flechita se dibuja acá para que no dependa del
-     navegador. Provisorio: cuando exista el menú de configuración, estos
-     controles se van adentro y esto se replantea. */
+  /* Mismo alto y familia que los botones, pero un campo tiene fondo y borde
+     más tenue: con borde lleno un select se lee como botón. La flecha se
+     dibuja acá para no depender del navegador. */
   select.chico { padding-right: 26px; }
   /* currentColor NO sirve acá: dentro de un data: URI el SVG se carga como una
      imagen aparte y no hereda nada del documento. Como la app es siempre
      oscura (v0.96) alcanza con un solo color. */
   input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--borde-campo);
     border-radius: var(--r-control); background: var(--elevada); color: inherit; max-width: 100%; }
-  /* TODOS LOS CAMPOS A 44 Y CON LA MISMA FLECHA (v0.104, repaso final de la
-     etapa 1). Había cuatro altos —33, 40, 42 y 44— según la pantalla, y `#meses`
-     traía la flecha del navegador. `.chico` en un select ya no cambia el alto:
-     solo pone la letra en 14 (§1.7, campo = 44). Va DESPUÉS de la regla de
-     arriba porque su `background` abreviado borraría la flecha. La flecha va en
-     el color de `--texto` (#e9e7e3) escrito a mano: dentro de un data: URI no
-     hay variables. */
+  /* TODOS LOS CAMPOS A 44 Y CON LA MISMA FLECHA (v0.104; había 33, 40, 42 y
+     44). Va después de la de arriba porque su `background` borraría la flecha;
+     el color de `--texto` va escrito: en un data: URI no hay variables. */
   input:not([type=checkbox]):not([type=radio]), select { min-height: 44px; }
   select { appearance: none; padding-right: 26px; background-repeat: no-repeat;
            background-position: right 9px center; background-size: 9px;
            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23e9e7e3' stroke-width='1.5'/></svg>"); }
-  /* EL DESPLEGABLE DE UN SELECT NO HEREDA EL PAPEL (v0.80). Chrome en Windows
-     dibuja el menú con el fondo del propio select, y el nuestro es transparente:
-     el menú salía BLANCO y el texto de las opciones, que hereda el color del
-     papel oscuro, blanco también. Blanco sobre blanco, y se leía UNA sola: la
-     resaltada, que el sistema fuerza a contraste. Reportado con captura desde
-     una compu; en el celular nunca se vio porque ahí el menú lo dibuja Android
-     con sus propios colores.
-     Van colores de sistema y no fijos: `Canvas` y `CanvasText` siguen solos el
-     esquema claro/oscuro, que es lo que hace el resto de la pantalla. */
+  /* EL DESPLEGABLE DE UN SELECT NO HEREDA EL PAPEL (v0.80): Chrome en Windows
+     lo dibujaba blanco sobre blanco. `Canvas`/`CanvasText` siguen el esquema. */
   option { background-color: var(--elevada); color: var(--texto); }
   /* el campo del usuario llena el renglón (v0.126): con 145 fijo el
      placeholder se cortaba en "usuario de ches" */
@@ -136,36 +105,18 @@
      más luminoso de la pantalla mientras corría el mes (revisor, v0.120) */
   .barra > i { display: block; height: 100%; background: var(--acento); width: 0; transition: width var(--m-media) var(--m-entra); }
 
-  /* EL MENÚ DE AJUSTES (v0.91, §4untrigies). Las cuatro decisiones las tomó el
-     usuario mirando maquetas, y cada una tiene su porqué medido:
-     - LA HOJA QUE SUBE DESDE ABAJO y no un desplegable en línea ni una pantalla
-       propia: mide 447 px de los 760, o sea que el tablero SIGUE A LA VISTA
-       arriba mientras se toca el tema. El desplegable empujaba el tablero fuera
-       de pantalla justo cuando se está eligiendo cómo se ve el tablero, y la
-       pantalla propia lo tapaba del todo.
-     - LA PUERTA ARRIBA, en el renglón del título: la fila de controles del pie
-       pasa de 156 px a 37 —los cinco <select> se van— sin tocar el texto de
-       ningún botón, y la tuerca queda siempre en el mismo lugar en vez de al
-       final de todo lo que haya.
-     - LA TUERCA SOLA, sin la palabra "Ajustes": al lado del título eran dos
-       textos peleándose el renglón.
-     - EL CÍRCULO DE BORDE TENUE: dice "esto se toca" sin el peso del borde
-       lleno, que al lado de un título en negrita gana la pulseada. */
+  /* EL MENÚ DE AJUSTES (v0.91, §4untrigies): una hoja que sube desde abajo
+     (447 de 760: el tablero sigue a la vista), la puerta arriba en el renglón
+     del título (el pie pasó de 156 a 37), la tuerca sola y en un círculo de
+     borde tenue. */
   .cabvista { display: flex; align-items: center; justify-content: space-between;
               gap: 10px; margin: 24px 0 4px; }
   /* interlineado 1,25: a 18 px el renglón mide los mismos 22,5 que medía a 15,
      así el título no empuja la vista de la jugada (§1.4) */
   .cabvista h2 { margin: 0; line-height: 1.25; }
-  /* 34x34 es el área que se toca. La tuerca va CENTRADA CONTRA LA MAYÚSCULA del
-     título y no contra la caja del renglón: la caja reserva lugar para colas y
-     tildes que "Revisión" no tiene, así que centrar contra ella la deja arriba.
-     El translateY es esa corrección, medida con las métricas de la fuente —es
-     la misma lección del chevron contra la N de la v0.74—. CAMBIÓ DE +1 A -0,5
-     EN LA v0.92: el glifo vivía en una caja de texto, ya centrada adentro del
-     botón; un SVG de 20x20 centrado por la grilla cae 1,5 px más arriba, y esa
-     diferencia se midió, no se estimó. El `font-size` se fue con el glifo.
-     Y DE -0,5 A -2,25 EN LA v0.98: el título pasó de 15 a 18 (§1.4) y su
-     mayúscula, con el interlineado de 1,25, quedó más arriba; lo midió `mirar`. */
+  /* 34x34 de toque. La tuerca va centrada contra la MAYÚSCULA del título, no
+     contra la caja del renglón: el translateY es esa corrección, medida con
+     `mirar` (-2,25 desde la v0.98, con el título en 18). */
   #btnAjustes { padding: 0; flex: none; display: grid; place-items: center;
                 width: 34px; height: 34px;
                 border: 1px solid var(--linea); border-radius: 50%;
@@ -178,11 +129,9 @@
      se acortó para que el tema se vea en el tablero, y el velo lo apagaba.
      El fondo sigue ahí, transparente: un toque afuera cierra igual. */
   #fondoAjustes.claro { background: none; }
-  /* LA BARRA DE LOS MÓDULOS (v1.3, la C del revisor con sus ajustes). 64 de
-     alto, debajo del velo (30 < 40). Lo activo se distingue por tres lados
-     —la pastilla, el texto en --texto y el color—, no solo por el tono: acento
-     contra tenue da 1,16:1 de luz. La pastilla es la del cuadrito encendido
-     (§1.10), acento al 14 % sobre superficie: el ícono da 4,97:1 encima. */
+  /* LA BARRA DE LOS MÓDULOS (v1.3): 64 de alto, debajo del velo (30 < 40). Lo
+     activo se distingue por pastilla, texto y color, no solo tono (acento
+     contra tenue da 1,16:1); la pastilla es la del cuadrito encendido: 4,97:1. */
   #navMod { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
             height: 64px; background: var(--superficie); border-top: 1px solid var(--linea); }
   body.conBarra #navMod { display: flex; }
@@ -202,19 +151,16 @@
   body.conBarra { padding-bottom: 72px; }
   /* max-width y margin auto: en una compu la hoja no se estira a lo ancho del
      monitor, se queda del ancho de la columna, como el resto de la app. */
-  /* EL SISTEMA EN LA HOJA (v0.103, DISENO §1): `--superficie` y no `Canvas`
-     —el color de sistema era casi el mismo del fondo y la hoja no se leía como
-     algo que flota—, radio 12 de tarjeta, la única sombra de lo que flota
-     (§1.6) y 16 de margen a los costados, el del celu (§1.5). */
+  /* EL SISTEMA EN LA HOJA (v0.103, DISENO §1): `--superficie` (con `Canvas` no
+     se leía como algo que flota), radio 12, la sombra de lo que flota (§1.6) y
+     16 a los costados (§1.5). */
   #hojaAjustes, #hojaPos, #hojaNueva { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
                  max-width: 700px; margin: 0 auto;
                  background: var(--superficie); color: var(--texto);
                  border-top: 1px solid var(--linea);
                  border-radius: var(--r-tarjeta) var(--r-tarjeta) 0 0;
-                 /* ABAJO 24 Y NO 16 (v0.143.1, revisor): con la atribución al final de la
-                    hoja, los dos enlaces quedaban con la tinta a 17 px del borde de la
-                    pantalla, que en Android es donde vive la barra de gestos. En el pie de
-                    la página el problema no existía: ahí tenían ~60 px de página debajo. */
+                 /* ABAJO 24 Y NO 16 (v0.143.1): con 16 los enlaces quedaban a 17 px del
+                    borde, donde Android pone la barra de gestos. */
                  padding: var(--e-2) var(--e-4) var(--e-6); box-shadow: var(--sombra-flota);
                  max-height: 80vh; overflow-y: auto; }
   /* `--borde-campo` y no `--linea`: sobre la superficie la línea da 1,2:1 y el
@@ -222,17 +168,13 @@
   .ajTirador { width: 36px; height: 4px; border-radius: 2px;
                background: var(--borde-campo); margin: 0 auto var(--e-2); }
   .ajCab { display: flex; align-items: center; justify-content: space-between; }
-  /* LA CABECERA DE LA HOJA QUEDA FIJA (v1.27, revisor de UX): con la hoja
-     de Ajustes acortada debajo del tablero, una pasada de dedo se llevaba el
-     tirador, el título y Listo, y lo que quedaba se leía como parte de la
-     página. Se baja solo lo de abajo. Los márgenes negativos cubren el
-     relleno de arriba de la hoja, así que en reposo no se mueve nada. */
+  /* LA CABECERA DE LA HOJA QUEDA FIJA (v1.27): con la hoja debajo del tablero,
+     una pasada de dedo se llevaba el título y Listo. Los márgenes negativos
+     cubren el relleno de arriba: en reposo no se mueve nada. */
   .ajArriba { position: sticky; top: calc(-1 * var(--e-2)); z-index: 1; background: var(--superficie);
               margin: calc(-1 * var(--e-2)) calc(-1 * var(--e-4)) 0; padding: var(--e-2) var(--e-4) 0; }
-  /* 8 de aire bajo Listo para lo que pasa por debajo al bajar: una franja
-     dibujada y no relleno, que no ocupa lugar (con relleno, el margen de la
-     cabecera de Nueva partida dejaba de colapsar y la hoja crecía 8). En
-     reposo cae sobre el aire que ya había: no cambia ni un píxel. */
+  /* 8 de aire bajo Listo al bajar: una franja dibujada y no relleno (con
+     relleno la hoja de Nueva partida crecía 8). En reposo no cambia nada. */
   .ajArriba::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
                      height: var(--e-2); background: var(--superficie); }
   .ajCab h2 { margin: 0; }
@@ -243,10 +185,8 @@
   /* el toque de 48 sin cambiar lo que se ve (v1.27, §1.7; lo marcaba el
      renglón "toque" de `mirar` en todas las hojas) */
   .ajCab .chico::before { content: ""; position: absolute; inset: -6px 0; }
-  /* LA LÍNEA VA POR GRUPO Y NO POR PERILLA (v0.91.1). Con una raya entre cada
-     dos perillas, las de un mismo grupo se leían tan separadas entre sí como de
-     las del grupo de al lado, y los tres bloques dejaban de existir. Ahora la
-     única raya es la que cierra el título del grupo, y adentro separa el aire. */
+  /* LA LÍNEA VA POR GRUPO Y NO POR PERILLA (v0.91.1): con una raya entre cada
+     perilla los grupos dejaban de leerse. Adentro separa el aire. */
   .ajGrupo { font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-4) 0 var(--e-1);
              border-bottom: 1px solid var(--linea); padding-bottom: var(--e-1); }
   .ajGrupo:first-of-type { margin-top: var(--e-2); }
@@ -256,20 +196,16 @@
   /* Las secciones plegables del mes: el título es la fila que se toca, y con
      todas cerradas se ve de un vistazo qué cortes hay. */
   .seccion { border-top: 1px solid var(--linea); }
-  /* El título se lleva el espacio sobrante (`flex: 1`) y no `space-between`:
-     con el chip de cadencia eran cuatro elementos repartiéndose el ancho, y el
-     ? de cada sección caía en una columna distinta. El `gap` lo despega del
-     chevron, que si no quedan pegados y se tocan por error. */
+  /* El título se lleva lo que sobra (`flex: 1`), no `space-between`: con el
+     chip eran cuatro y el ? caía en una columna distinta por sección. El `gap`
+     lo despega del chevron. */
   .seccion > summary { cursor: pointer; padding: 11px 0; font-size: var(--t-secundario);
                        font-weight: 600; list-style: none; display: flex;
                        align-items: center; gap: 14px; }
   .seccion > summary > .tit { flex: 1; min-width: 0; }
-  /* EL TITULAR DE LA SECCIÓN CERRADA (v0.156; lavado del revisor, la C de
-     la v0.146): un renglón tenue debajo del título con lo que la tabla
-     tiene para decir, para leer la pila sin abrirla. Abierta, habla la
-     tabla y el renglón se va. Ganó la A de tres (la B, a la derecha, partía
-     los títulos en tres renglones a 386; la C, solo "dama · 12 %", había que
-     descifrarla). Los textos salen de `titularDe…`. */
+  /* EL TITULAR DE LA SECCIÓN CERRADA (v0.156): un renglón tenue con lo que
+     dice la tabla, para leer la pila sin abrirla; abierta, se va. A la derecha
+     partía los títulos en tres renglones a 386. Textos: `titularDe…`. */
   .seccion > summary .tl { display: block; font-weight: 400; font-size: var(--t-leyenda);
                            color: var(--tenue); margin-top: 2px; }
   .seccion[open] > summary .tl, .seccion > summary .tl:empty { display: none; }
@@ -331,11 +267,9 @@
      leyenda de su sección. Con los 6 de antes la tabla se veía corrida. */
   .tw th:first-child, .tw td:first-child { padding-left: 0; }
   .tw th:last-child, .tw td:last-child { padding-right: 0; }
-  /* UNA SOLA RAYA ENTRE SECCIONES (v0.102). La última fila cerraba con su raya
-     y 12 más abajo venía la de la sección siguiente: dos líneas paralelas casi
-     pegadas, que es lo que a Juan "se sentía raro" entre una tabla y otra. La
-     raya de la sección es la que separa; la tabla termina sin raya y con 16 de
-     aire. */
+  /* UNA SOLA RAYA ENTRE SECCIONES (v0.102): la tabla termina sin raya y con 16
+     de aire; separa la raya de la sección (dos paralelas pegadas "se sentía
+     raro"). */
   .seccion .tw tr:last-child > td { border-bottom: 0; }
   /* por la base y no al medio: con el rango abajo del porcentaje la fila tiene
      dos renglones, y centrados los demás números caían 7 px más abajo */
@@ -343,12 +277,8 @@
   /* los selects del mes: 36 visibles y 12 entre ellos (§1.7), sin tocar el
      `.chico` del resto de la app */
   #zonaMes .fila { gap: var(--e-3); }
-  /* el Mes en dos columnas solo desde 1000 (abajo, en su @media); acá, sin caja.
-     LOS CORTES DEL INICIO Y DEL MES PASARON DE 950 A 1000 (v0.128.2, revisor):
-     desde la v0.125 el body se ensancha recién en 1000, y entre 950 y 999 la
-     grilla de dos columnas se armaba adentro de ~672 y a la lista le tocaba
-     lo que sobraba (en el Mes, el rival en 0 px). Cada pantalla cambia de
-     forma en el mismo ancho que el body. */
+  /* el Mes en dos columnas solo desde 1000 (abajo, en su @media), el mismo
+     corte que el body (v0.128.2: entre 950 y 999 al rival le tocaban 0 px). */
   .mesGrid, .mesIzq, .mesDer { display: contents; }
   /* y los dos de la derecha, que solo hacen caja desde 1700 (v1.31) */
   .mesPartidas, .mesJugadas { display: contents; }
@@ -356,10 +286,8 @@
      cualquier campo (44, §1.7), y un ancho fijo que entra "Septiembre 2026",
      el mes más largo, para que el de la cadencia no salte al cambiar de mes. */
   #fuente { font-size: 18px; font-weight: 700; width: 12.5em; max-width: 100%; }
-  /* EL RÓTULO CHICO ARRIBA DEL MES (v0.109, lo eligió Juan entre tres): la
-     letra de los títulos de los cuadritos (`.metricas .et`), en tenue, así
-     nombra la sección sin competir con el mes, que es el título de verdad. El
-     24 de arriba es el de todo h2: separa de la zona de Análisis. */
+  /* EL RÓTULO CHICO ARRIBA DEL MES (v0.109, Juan): la letra de `.metricas .et`
+     en tenue, para no competir con el mes. 24 arriba, el de todo h2. */
   #zonaMes h2.rotulo { margin: var(--e-6) 0 var(--e-2); font-size: var(--t-minimo); font-weight: 600;
                          letter-spacing: .07em; text-transform: uppercase; color: var(--tenue); }
   /* Con scroll para que el botón de analizar quede a la vista sin bajar por
@@ -374,30 +302,20 @@
      (offset negativo) porque la lista recorta lo que se sale de su caja */
   .lista > div:focus-visible, .jugadas:focus-visible {
     outline: 2px solid var(--acento); outline-offset: -2px; }
-  /* !important a propósito: es una utilidad de un solo uso, y sin eso cualquier
-     regla posterior que fije display —.evalbar { display: flex } lo hizo— gana
-     por venir después con la misma especificidad, y el elemento no se esconde.
-     Es un fallo que no se ve en las pruebas: la clase está puesta, no surte
-     efecto. */
+  /* !important a propósito: una regla posterior que fije display (como
+     .evalbar) le ganaría, y la clase quedaría puesta sin esconder nada. */
   .oculto { display: none !important; }
-  /* PANTALLAS Y NO UNA PÁGINA APILADA (v0.110, §4sexies). El inicio es la
-     entrada —usuario, mes, lista, análisis—, y la Partida y el Mes ocupan la
-     pantalla entera, con "‹ Partidas" en el lugar del título. Se eligió entre
-     tres dibujadas (pestañas abajo, barra arriba con el contexto, esta): las
-     dos con barra fija le comían 64 a 70 px a la vista de la jugada y le
-     cortaban la fila de abajo, y "Partida" no es un destino hermano de la
-     lista sino su detalle. Lo que es solo del inicio lleva `.soloInicio`. */
+  /* PANTALLAS Y NO UNA PÁGINA APILADA (v0.110, §4sexies): la Partida y el Mes
+     ocupan la pantalla entera, con "‹ Partidas" en lugar del título; una barra
+     fija le comía 64 a 70 px a la jugada. Lo del inicio lleva `.soloInicio`. */
   body.enVista .soloInicio { display: none !important; }
   /* en pantalla propia el título va arriba de todo: el margen de 24 era para
      separarlo de la entrada, que ya no está encima */
   body.enVista #zonaRevision .cabvista, body.enVista #zonaMes .cabvista { margin-top: 0; }
   body.enVista { padding-top: 8px; }
-  /* LO QUE CORRE NO EMPUJA LA PANTALLA (revisor, v0.110): con la zona de
-     estado en el flujo, analizar el mes con una partida abierta bajaba el
-     tablero 79 px y la fila de abajo quedaba fuera; al terminar, todo subía de
-     golpe. En Partida y Mes la zona mide cero: el texto va en la cabecera,
-     entre el volver y la tuerca, y la barra es una línea de 3 px en el borde
-     de abajo de la cabecera. "Detener" queda en el inicio, a un "‹". */
+  /* LO QUE CORRE NO EMPUJA LA PANTALLA (v0.110): en el flujo bajaba el tablero
+     79 px. En Partida y Mes la zona mide cero: el texto va en la cabecera y la
+     barra es una línea de 3 px al pie de ella. */
   body.enVista #zonaEstado { position: relative; height: 0; margin: 0; z-index: 2; }
   body.enVista #estado { position: absolute; top: 0; left: 150px; right: 46px; margin: 0;
     line-height: 34px; font-size: 12.5px; color: var(--tenue); text-align: right;
@@ -407,10 +325,9 @@
   body.enVista #zonaEstado .fila { display: none; }
   /* en la Partida el texto va en el subtítulo de la barra de título (v0.123) */
   body.enPartida #estado { display: none; }
-  /* y la raya, al borde de arriba de la pantalla (revisor): con 33 cruzaba el
-     subtítulo, y debajo de él quedaba a 6 de la barra de la evaluación, dos
-     rayas paralelas casi pegadas (DISENO.md §2). -8 cancela el relleno de
-     arriba del body. */
+  /* la raya, al borde de arriba de la pantalla: con 33 cruzaba el subtítulo y
+     quedaba a 6 de la barra de la evaluación (DISENO §2). -8 cancela el
+     relleno del body. */
   body.enPartida #zonaEstado .barra { top: -8px; }
   /* el volver es la flecha sola: el ::before la lleva a 48 x 48 (revisor), sin pasar del x 4 de antes */
   #volverDeLaPartida::before, #volverDeArmar::before { inset: -13px -22px -13px -4px; }
@@ -420,10 +337,8 @@
             color: inherit; line-height: inherit; display: inline-flex; align-items: center;
             gap: 0; position: relative; cursor: pointer; border-radius: 0; }
   /* ni fondo al pasar el mouse: un bloque gris sobre el título se lee como
-     campo, no como volver. El área invisible no llega al borde izquierdo de la
-     pantalla (x 4), que es donde `mirar` estaciona el puntero. El :not(:disabled)
-     es para pesar más que `button:not(:disabled):hover`, que hasta la v0.123
-     le ganaba y en la compu sí ponía el bloque gris (revisor). */
+     campo. El área no llega al borde (x 4, donde `mirar` deja el puntero). El
+     :not(:disabled) es para pesar más que `button:not(:disabled):hover`. */
   .volver:active, .volver:focus { background: none; }
   @media (hover: hover) { .volver:not(:disabled):hover { background: none; color: var(--acento); } }
   .volver::before { content: ""; position: absolute; inset: -13px -10px -13px -4px; }
@@ -435,11 +350,9 @@
   .tarjetaMes b { display: block; font-size: var(--t-cuerpo, 16px); }
   .tarjetaMes small { display: block; color: var(--tenue); font-size: var(--t-secundario); font-weight: 400; }
   .tarjetaMes .flecha { color: var(--tenue); font-size: 22px; line-height: 1; }
-  /* EL INICIO (v0.120, lavado de cara: la C del revisor con sus ajustes).
-     Arriba, el título y la tuerca; después de la primera búsqueda la entrada
-     se pliega (`body.entradaCerrada`) a "santico26 · cambiar". El mes hace de
-     título, un renglón chico cuenta el mes, y la lista va entera, sin scroll
-     propio: tocar una fila entra a la Partida. */
+  /* EL INICIO (v0.120): arriba el título y la tuerca; tras la primera búsqueda
+     la entrada se pliega (`body.entradaCerrada`). El mes hace de título, y la
+     lista va entera, sin scroll propio. */
   .cabInicio { display: flex; align-items: center; justify-content: space-between;
                gap: var(--e-3); min-height: 34px; }
   .cabInicio h1 { margin: 0; }
@@ -450,41 +363,26 @@
   .cabInicio { flex-wrap: wrap; }
   .cabInicio > p.n { order: 2; flex-basis: 100%; margin-top: 2px; }
   .cabInicio > .campo { order: 3; flex-basis: 100%; }
-  /* LA CABECERA NO CAMBIA AL ABRIR "cambiar" (v0.138, lavado de cara del
-     revisor sobre la v0.126: la B entre cuatro). El renglón "Santico26 ·
-     cambiar" se queda con la tuerca donde estaba, "cambiar" pasa a decir
-     "cancelar" y vuelve a plegar (Nielsen 3: antes no había cómo salir sin
-     buscar), y el campo aparece debajo. Así la tuerca vive arriba a la
-     derecha en los tres estados del inicio. Las otras: A, "o pegar un PGN ·
-     cancelar" abajo (la salida lejos de donde se abrió, y la tuerca saltaba
-     igual); C, un "‹" al lado del campo (en la app "‹" es volver a otra
-     pantalla); D, B con el título de la primera vez (el h1 vuelve a competir
-     con el mes, lo que se sacó en la v0.120). 4 de margen + 12 de `gap` = 16,
-     el ritmo de la pantalla plegada. */
+  /* LA CABECERA NO CAMBIA AL ABRIR "cambiar" (v0.138): la tuerca se queda,
+     "cambiar" pasa a "cancelar" (Nielsen 3) y el campo aparece debajo. 4 de
+     margen + 12 de `gap` = 16, el ritmo de la pantalla plegada. */
   body.entradaCerrada.cambiando .campo { display: flex !important; margin-top: 4px; }
   body.entradaCerrada.cambiando #zonaPegar:not(.oculto) { display: block !important; }
   /* con "cambiar" va el campo y Buscar en un renglón, y "o pegar un PGN" en
      el de abajo, a 8: con usuario guardado es la única puerta al PGN (revisor,
      v0.120). El margen del 100% es lo que lo manda solo a su renglón. */
-  /* "o pegar un PGN" es un ENLACE en su renglón, debajo del campo (v0.126,
-     lavado de la entrada desplegada: la A del revisor). Antes era un botón
-     chico de 36 al lado de Buscar: tres alturas y dos pesos en un renglón.
-     Pegar un PGN es otra fuente de partidas, y rara, así que pesa como
-     "cambiar": texto en acento, 14. El margen del 100% lo manda solo a su
-     renglón. El área de toque es de 48 y va justa entre el campo (12 arriba)
-     y lo que sigue (16 abajo: el mes o el PGN abierto), sin pisar ninguno. */
+  /* "o pegar un PGN" es un enlace en su renglón (v0.126): pesa como "cambiar",
+     acento en 14. Toque de 48, justo entre el campo (12 arriba) y lo que
+     sigue (16 abajo). */
   #verPegar { margin: 4px 100% 0 0; flex: none; white-space: nowrap; background: none; border: 0;
               padding: 0; min-height: 0; color: var(--acento); font-size: var(--t-secundario);
               line-height: 20px; position: relative; border-radius: 0; }
   #verPegar:active { background: none; }
   @media (hover: hover) { #verPegar:not(:disabled):hover { background: none; } }
   #verPegar::before { content: ""; position: absolute; inset: -12px -10px -16px; }
-  /* [PC] desde 1000 (950 hasta la v0.128.2), donde el inicio tiene dos columnas, la fila del campo
-     tiene tope de 300: termina en el mismo borde que la columna del mes, y el
-     PGN abierto usa el ancho entero, como la lista (v0.126.1, revisor: con
-     400 y 640 eran tres bordes derechos que no coincidían con nada). Por
-     debajo de 1000 la fila llena la columna hasta la tuerca, como en el celu,
-     y termina con todo lo de abajo. */
+  /* [PC] desde 1000, la fila del campo con tope de 300: termina en el borde de
+     la columna del mes, y el PGN abierto usa el ancho entero (v0.126.1: con
+     400 y 640 eran tres bordes sueltos). Debajo de 1000, como en el celu. */
   /* con el tope de 300 la base del 100% no alcanza para mandar el campo
      abierto por "cancelar" a su renglón: subía al de la tuerca (v0.138) */
   /* (v0.145) desde 1000 la cabecera y el PGN están adentro de la columna de
@@ -512,11 +410,8 @@
   #btnAjustesInicio::before, #btnAjustes::before, #btnPosAjustes::before,
   #btnPosNueva::before { content: ""; position: absolute; inset: -7px; }
   #zonaMeses { margin-top: var(--e-4); }
-  /* [PC] TOPE DE LECTURA DE 640 para la columna del inicio (v0.121; revisor,
-     v0.120): a 1280 la tarjeta estiraba el "›" a ~1000 px del título y la
-     fila ponía la fecha a ~1050 del rival. A la izquierda, como el Mes. En el
-     celu no hace nada: el body ahí mide menos de 640. Lado a lado o no es el
-     ítem de PC del inicio. */
+  /* [PC] TOPE DE LECTURA DE 640 para la columna del inicio (v0.121): a 1280 el
+     "›" quedaba a ~1000 px del título. En el celu no hace nada. */
   body:not(.enVista) .soloInicio, body:not(.enVista) #zonaEstado { max-width: 640px; }
   /* el armazón de las dos columnas de la compu (v0.122): en el celu no existe */
   .iniGrid, .iniIzq, .iniDer { display: contents; }
@@ -569,16 +464,12 @@
   #zonaRevision.cargando > :not(.parriba),
   #zonaRevision.cargando > .parriba > :not(.cabvista) { display: none !important; }
   body:has(#zonaRevision.cargando:not(.oculto)) .pie { display: none; }
-  /* EL PASO DE PANTALLA ES SECO (v0.111). La v0.110 tenía un fundido de
-     120 ms y a Juan no le copó: *"brusco, medio violento"*, y la pantalla
-     nueva "seguía haciendo algo" —la barra de la evaluación y la de progreso
-     se animaban desde cero al aparecer—. Ahora no hay fundido, y en el cambio
-     se apagan las transiciones un instante para que lo nuevo llegue quieto.
-     La transición buena de verdad va en la etapa 3 ("que se sienta bien"). */
+  /* EL PASO DE PANTALLA ES SECO (v0.111): el fundido de 120 ms era "brusco",
+     y lo nuevo se animaba desde cero. En el cambio se apagan las transiciones
+     un instante. */
   body.quieto *, body.quieto *::before, body.quieto *::after { transition: none !important; }
-  /* EL AVISO DE UN TOQUE (v1.27, `avisar` en motor.js): un cartel al pie de
-     la ventana que no empuja nada. `--elevada` y no `--superficie`: flota
-     también sobre las tarjetas de la lista, que son superficie. Arriba de la
+  /* EL AVISO DE UN TOQUE (v1.27, `avisar`): un cartel al pie que no empuja
+     nada. `--elevada`: flota sobre tarjetas, que son superficie. Arriba de la
      barra de los módulos cuando está (64 más 12). */
   #aviso { position: fixed; left: var(--e-4); right: var(--e-4); bottom: var(--e-4); z-index: 45;
            max-width: 480px; margin: 0 auto; box-sizing: border-box;
@@ -598,15 +489,10 @@
   @media (hover: hover) { .avisoAccion:not(:disabled):hover { background: none; text-decoration: underline; } }
   .ajVersion { margin: var(--e-4) 0 0; font-size: var(--t-leyenda); color: var(--tenue); }
   .ajCredito { margin: var(--e-1) 0 0; font-size: var(--t-leyenda); color: var(--tenue); }
-  /* ÁREA DE TOQUE DE LOS DOS ENLACES (v0.143.1, revisor; §1.7 de DISENO). A 12,5 px
-     la tinta mide 15 de alto y en esta hoja todo lo demás mide de 44 a 56. Es el
-     mismo recurso que ya usan los otros dos enlaces de texto de la app
-     (`#cambiarUsuario::before`, `#verPegar::before`): un `::before` absoluto que
-     agranda el toque sin agrandar el renglón. Medido a 386: 64×47 y 94×47,
-     separados 123 entre sí, 24 de aire hasta "Mate a la vista" y 11 hasta el borde.
-     Los enlaces NO van en `--acento` como los otros dos: el verde pondría la letra
-     más chica como lo más vivo del final de la hoja. Con `color: inherit` el
-     subrayado es la única señal de que son enlaces, así que tampoco se saca. */
+  /* ÁREA DE TOQUE DE LOS DOS ENLACES (v0.143.1, DISENO §1.7): un `::before`
+     absoluto, como `#cambiarUsuario` y `#verPegar`. A 386: 64×47 y 94×47, a
+     123 entre sí, 24 hasta "Mate a la vista" y 11 al borde. `color: inherit`
+     (el verde sería lo más vivo del final), así que el subrayado se queda. */
   .ajCredito a { color: inherit; position: relative; }
   .ajCredito a::before { content: ""; position: absolute; inset: -16px -6px; }
   /* Dos modos. El simple es el default y es el que ve cualquiera; el modo dev
@@ -618,21 +504,13 @@
      ninguna pista es el peor modo de falla del proyecto. */
   html.hubo-error #diag { display: block !important; }
 
-  /* La barra de evaluación va vertical al costado del tablero. Horizontal se
-     comía un renglón entero de una pantalla donde lo escaso es el alto, y al
-     lado del tablero se lee igual de bien. Se llena desde abajo, que es donde
-     están las blancas; si el tablero se gira, desde arriba. */
+  /* La barra de evaluación, vertical al costado del tablero: horizontal se
+     comía un renglón. Se llena desde abajo (las blancas); girado, desde arriba. */
   /* el margen de abajo separa el bloque del tablero de la tarjeta del veredicto:
      sin él la barra de evaluación termina pegada al borde de la tarjeta */
-  /* LA BARRA VERTICAL VA PEGADA AL TABLERO EN CUALQUIER ANCHO, y por eso esto
-     vive acá y no en el `@media` de la compu. La caja del tablero mide lo que
-     mide el tablero —360, o `--ladoTab` desde 1110— y la fila se centra entera,
-     barra y tablero como un bloque. Con `flex: 1` la caja se estiraba a la
-     columna, el SVG se centraba adentro y la barra quedaba sola contra el borde:
-     la v0.86 lo arregló a 1280, pero de 413 a 1109 de ancho seguía (v0.107,
-     medido: 140 px entre la barra y el tablero a 1000 × 700). En el celular la
-     columna es más angosta que barra + hueco + 360, así que la caja se achica
-     igual que antes y nada se mueve. */
+  /* LA BARRA PEGADA AL TABLERO EN CUALQUIER ANCHO, por eso acá y no en el
+     @media de la compu: la caja mide lo que el tablero y la fila se centra
+     entera (v0.107: con `flex: 1` quedaban 140 px entre los dos a 1000 × 700). */
   .revtab { display: flex; gap: 8px; align-items: stretch; margin: 10px 0;
             justify-content: center; }
   .comidas, .alts { display: none; }
@@ -648,17 +526,10 @@
              display: flex; flex-direction: column; justify-content: flex-end; }
   .evalbar.girada { justify-content: flex-start; }
   .evalbar > i { display: block; width: 100%; background: var(--eval-blancas); transition: height var(--m-media) var(--m-entra); }
-  /* con el número adentro la barra tiene que ser ancha: "+1.03" no entra en 10 px.
-     SON 36 Y NO 30 desde la v0.86: con 30, "+0.26" salía CORTADO —la barra tiene
-     `overflow: hidden` por las esquinas redondeadas del relleno, así que lo que
-     no entra no se ve—. Se vio recién cuando la vertical pasó a ser el default en
-     compu, o sea que el error tenía tres versiones. Los 6 px no le cuestan
-     tablero: en una compu el tablero lo limita el ALTO, no el ancho.
-     Y SON 40 desde la v0.105, con el número a 11: la barra tiene 1 de borde
-     por lado, así que adentro quedan 4 menos, y "Tablas" (35,4) no entraba en
-     los 34 de adentro. Medido por el revisor: en compu el tablero no cambia
-     (1000, 1280 y 1500 de ancho); en el celu, solo si se elige la barra, le
-     saca 4. */
+  /* con el número adentro la barra tiene que ser ancha. 40 desde la v0.105:
+     con 30 "+0,26" salía cortado (`overflow: hidden`), y con 36, "Tablas"
+     (35,4 a 11 px) no entraba en los 34 de adentro. En la compu no le saca
+     tablero (lo limita el alto); en el celu, solo con la barra, 4. */
   .evalbar.ancha { width: 40px; }
   .evalbar { position: relative; }
   .evalbar .num, .evalh .num { position: absolute; font-size: var(--t-minimo); font-weight: 700;
@@ -681,10 +552,8 @@
   /* Avanzar y retroceder es la misma tarea repetida muchas veces seguidas:
      van pegadas, del mismo tamaño y ocupando el ancho entero. Antes eran dos
      cuadraditos de 40 px separados por "Mostrar la mejor". */
-  /* LA FILA DE BOTONES GRANDES SE FUE EN LA v0.74. Vivía abajo de todo, o sea
-     donde no se ve el tablero, y el usuario la resumió así: "cualquier
-     navegación que se haga sin ver lo que se navega no sirve de nada". La
-     reemplaza la tira, que va pegada al tablero. */
+  /* LA FILA DE BOTONES GRANDES SE FUE EN LA v0.74: vivía donde no se ve el
+     tablero. La reemplaza la tira, pegada a él. */
 
   /* El ? vive en el título de la sección y abre el texto largo. Es un botón y
      no un <summary> anidado: los detalles no se pueden anidar en el título de
@@ -700,28 +569,18 @@
                 padding-left: 10px; margin-top: 6px; }
   th .sub { display: block; font-weight: 400; font-size: var(--t-minimo); color: var(--tenue); }
 
-  /* El paréntesis del margen: más chico y tenue que el porcentaje, porque es su
-     contexto y no otro número. Y el gris para la otra forma de marcarlo.
-
-     Va en su PROPIO renglón, y no al lado, por alineación. Al lado, lo que se
-     pega a la derecha de la celda es el paréntesis, así que el porcentaje de esa
-     fila queda corrido respecto del de las demás —y el encabezado "%", que
-     también se alinea a la derecha, termina alineado con el paréntesis y no con
-     los números—. Medido: al lado, tres números terminan en x=334 y el cuarto en
-     299; abajo, los cuatro y el encabezado en 334.
-     Reservarle un ancho fijo al paréntesis alineaba los números pero dejaba el
-     encabezado peor todavía (en 334 contra 291). */
+  /* El paréntesis del margen, más chico y tenue: es contexto del porcentaje.
+     En su PROPIO renglón por alineación: al lado, un número terminaba en 299 y
+     los otros en 334, y el encabezado "%" con el paréntesis. Abajo, todos en
+     334. */
   .rango { display: block; line-height: 1.1; font-size: 11px;
            color: var(--tenue); white-space: nowrap; }
 
   .marcadorMes { font-size: 14px; margin: 8px 0; font-variant-numeric: tabular-nums; }
-  /* `auto-fit` y no `repeat(3, ...)`: esta misma clase la usan la fila de la
-     jugada, que desde la v0.93 tiene CUATRO cuadritos, y la cabecera del mes,
-     que tiene tres. Con auto-fit cada una arma tantas columnas como hijos
-     tenga, sin una clase aparte ni un número escrito dos veces. El mínimo tiene
-     que ser un ancho de verdad y no 0: con `minmax(0, 1fr)` auto-fit no puede
-     contar cuántas entran. Cuatro de 60 más los huecos son 258 px, y el celular
-     más angosto que importa deja 292. */
+  /* `auto-fit` y no `repeat(3, ...)`: la usan la fila de la jugada (cuatro
+     cuadritos) y la cabecera del mes (tres). El mínimo es un ancho de verdad,
+     no 0, o auto-fit no cuenta cuántas entran: cuatro de 60 con huecos son
+     258, y el celu más angosto deja 292. */
   .metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
               gap: var(--e-2); margin-top: 8px; }
   .metricas > div { background: var(--superficie); border: 1px solid var(--linea);
@@ -747,17 +606,10 @@
   .metricas .tocable.inerte .va { opacity: .5; }
   .metricas .tocable.activo { border-color: var(--acento);
                               background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
-  /* EL CUADRITO MEJOR ES EL INTERRUPTOR (v0.117). Hasta la v0.116 había dos
-     controles para la misma pregunta: el cuadrito era un vistazo de una sola
-     jugada y "Siempre la mejor", un botón solo en su fila —el más grande de la
-     pantalla para una preferencia (Juan, v0.114)—. Se dibujaron cuatro: el
-     botón chico bajo Mejor, una chinche en el cuadrito, el cuadrito como
-     interruptor y la preferencia a la hoja; el revisor eligió esta. Tocarlo
-     prende la flecha en todas las jugadas hasta volver a tocarlo. La flechita
-     al lado de "MEJOR" dice que se toca; el estado va por color: rótulo en el
-     acento y flechita verde prendido, las dos tenues apagado. El rótulo va en
-     el acento y no en el verde de la flecha porque a 11 px el verde no llega
-     a 4,5:1. El toque ya pasa los 48 de alto: el cuadrito mide 51,5. */
+  /* EL CUADRITO MEJOR ES EL INTERRUPTOR (v0.117): tocarlo prende la flecha en
+     todas las jugadas hasta volver a tocarlo. La flechita dice que se toca; el
+     estado va por color (rótulo en acento: el verde a 11 px no llega a 4,5:1).
+     El cuadrito mide 51,5 de alto: pasa los 48. */
   /* Los márgenes negativos dejan la flechita sin agrandar el renglón (con ella
      los cuadritos medían 51,5 y no 48): queda apoyada 1 px bajo la línea de
      base, que la centra en la mayúscula de 11 px. */
@@ -765,11 +617,9 @@
                                     vertical-align: baseline; fill: currentColor; stroke: currentColor; }
   .metricas .tocable.activo .et { color: var(--acento); }
   .metricas .tocable.activo .flechaMejor { color: var(--f-mejor); }
-  /* LA FILA DE GIRAR. Va en la misma grilla de cuatro columnas que los
-     cuadritos (v0.106). Desde la v0.117 Girar es lo único que queda en ella
-     (Rival se fue a la hoja en la v0.114 y "Siempre la mejor" pasó a ser el
-     cuadrito Mejor), y Girar vive al costado del tablero: la fila no se
-     dibuja salvo cuando el canal no le alcanza (`body.girarEnFila`). */
+  /* LA FILA DE GIRAR, en la grilla de cuatro de los cuadritos (v0.106). Girar
+     vive al costado del tablero: la fila se dibuja solo cuando el canal no le
+     alcanza (`body.girarEnFila`). */
   .acciones { display: none; grid-template-columns: repeat(4, 1fr); gap: var(--e-2);
               margin-top: var(--e-2); }
   .acciones > button { width: 100%; margin: 0; padding-left: 4px; padding-right: 4px; }
@@ -796,10 +646,8 @@
   body.girarEnFila .acciones { display: grid; }
   /* el corte de la compu, escrito así para que no se confunda con el bloque
      grande de 1110 (las pruebas buscan el primero) */
-  /* EN LA COMPU (v0.125) Girar es el del costado, en la columna de las
-     comidas y a media altura, siempre a la vista: la fila del panel ocupaba un
-     renglón entero para algo que se toca una vez. Siempre y no solo en la
-     apertura como en el celu, porque en la compu no hay otro Girar. */
+  /* EN LA COMPU (v0.125) Girar va al costado, en la columna de las comidas y a
+     media altura, siempre: ahí no hay otro Girar. */
   @media (width >= 1000px) {
     .acciones { display: none !important; }
     /* v0.132: chico, abajo a la derecha del tablero, en el renglón de las
@@ -815,14 +663,10 @@
   /* Por debajo de 360 manda el texto (v0.113: con ícono, un botón de la fila
      se partía en dos renglones en un celu de 320). */
   @media (max-width: 359px) { .acciones > button > svg { display: none; } }
-  /* el margen de arriba lo trae la tarjeta y no el bloque de arriba: desde la
-     v0.74 arriba hay una barra de evaluación, que no tenía margen abajo, y las
-     dos quedaban pegadas. Mover un elemento le cambia los márgenes a sus DOS
-     vecinos, no a uno (§10). */
-  /* Sobre la superficie y con el borde de la categoría de 3 px (DISENO §1.6).
-     El título sube de 15 a 16 con interlineado 1,4, así que su renglón mide lo
-     mismo que antes: la vista de la jugada no puede crecer (§1.4). El relleno
-     va a 8, que es la escala. */
+  /* el margen de arriba lo trae la tarjeta: la barra de evaluación de arriba
+     no tiene margen abajo. Mover algo cambia a sus DOS vecinos (§10). */
+  /* Sobre la superficie, con borde de categoría de 3 (DISENO §1.6). Título en
+     16 con interlineado 1,4: mide lo mismo que en 15 (§1.4). Relleno 8. */
   .veredicto { display: flex; align-items: center; gap: var(--e-3); padding: 8px 12px; margin-top: var(--e-2);
                background: var(--superficie);
                border: 1px solid var(--linea); border-left-width: 3px; border-radius: var(--r-tarjeta); }
@@ -838,19 +682,13 @@
      subtítulo: es lo único de la tarjeta que cambia en cada jugada, así que si
      se pinta como el resto se pierde entre dos renglones grises. */
   .veredicto .exp { font-size: 12.5px; margin-top: 2px; }
-  /* La frase que señala algo en el tablero. Subrayado punteado y no un chip con
-     fondo: son una o dos por tarjeta y a veces ocupan el renglón entero, así
-     que un fondo las convertiría en un bloque de color en el medio del texto.
-     El punteado dice "esto se toca" sin dejar de ser una frase. */
+  /* La frase que señala algo en el tablero: subrayado punteado y no un chip
+     con fondo, que en una frase de un renglón sería un bloque de color. */
   .senala { cursor: pointer; border-bottom: 1px dotted currentColor; }
   .senala.on { background: var(--senal); border-radius: 3px; padding: 0 2px;
                border-bottom-color: transparent; color: var(--fondo); }
-  /* La tarjeta de la prueba va PUNTEADA: dice "esto no pasó" sin gastar una
-     palabra en decirlo, y es lo único que la distingue de la del veredicto.
-     El violeta de acá es el de ANTES de que llegue el resultado, cuando todavía
-     no hay categoría; con el resultado, la barra de la izquierda toma el color
-     de la categoría, igual que la tarjeta del veredicto. Elegido por el usuario
-     mirándolo, contra la otra opción, que era dejarla violeta siempre. */
+  /* La tarjeta de la prueba va PUNTEADA: dice "esto no pasó". Violeta hasta
+     que llega el resultado; después, el color de la categoría (lo eligió Juan). */
   .veredicto.prueba { border-style: dashed; border-left-color: var(--inventada);
                       margin-bottom: 0; }
   /* La salida de la variante vive EN la tarjeta de la variante: es la única
@@ -858,25 +696,12 @@
      abajo para algo que casi nunca está pasando. */
   .veredicto.prueba > .chico { flex: 0 0 auto; align-self: flex-start; }
   .veredicto .ev { font-variant-numeric: tabular-nums; font-weight: 700; }
-  /* LA TARJETA DEL VEREDICTO NO CAMBIA DE ALTO (v0.149, lavado de cara; Juan,
-     16-nov: "es medio molesto" que el tablero baje 19 px cuando la frase no
-     entra en un renglón; a 386 pasaba en 5 de 37 jugadas). Dos cosas, la B
-     entre tres que eligió el revisor:
-     1. LA FRASE VA A TODO EL ANCHO de la tarjeta, y el símbolo pasa a la línea
-        del título, chico, como en la lista de jugadas. Eran 26 + 12 de columna
-        que no tenían nada debajo: de 6 a 8 letras más por renglón, y la frase
-        de dos renglones se parte pareja, sin la palabra viuda.
-     2. EL RENGLÓN DE LA FRASE RESERVA LO QUE PUEDE LLEGAR A MEDIR: dos
-        renglones (dos frases como mucho, "corta" y "media") o tres con
-        "larga". Lo pone `aplicarLargoExp` en --rExp: que el tablero cambie de
-        lugar al tocar un ajuste está bien, es algo que hace uno; lo que no
-        puede es saltar al pasar jugadas. `min-height` y no `height`: si alguna
-        frase se pasara, la tarjeta crece en vez de cortarla.
-     El texto va ARRIBA en lo reservado y no centrado: centrado, la frase de un
-     renglón y la de dos quedaban a alturas distintas y saltaba el texto.
-     Descartadas: la A (lo mismo con la columna del símbolo; el hueco se veía
-     más vacío) y la C (la frase debajo del tablero, lejos de su categoría).
-     Solo #veredicto: la de la variante (#prueba) tiene la tira y el Volver. */
+  /* LA TARJETA DEL VEREDICTO NO CAMBIA DE ALTO (v0.149; a 386 el tablero
+     bajaba 19 px en 5 de 37 jugadas): la frase a todo el ancho, con el símbolo
+     en la línea del título (6 a 8 letras más por renglón), y el renglón de la
+     frase reserva lo que puede llegar a medir (`aplicarLargoExp`, --rExp).
+     `min-height`: si se pasara, crece en vez de cortar. Texto arriba, no
+     centrado: si no, saltaba. Solo #veredicto. */
   #veredicto { display: grid; grid-template-columns: auto 1fr auto; gap: 0;
                grid-template-areas: "ico tit ev" "frase frase frase"; }
   #veredicto.invertida { grid-template-columns: auto auto 1fr; grid-template-areas: "ev ico tit" "frase frase frase"; }
@@ -886,14 +711,10 @@
   #vEv { grid-area: ev; margin-left: var(--e-2); }
   #veredicto.invertida #vEv { margin-left: 0; margin-right: var(--e-2); }
   #vSub, #vExp { grid-area: frase; min-height: calc(var(--rExp, 2) * 1lh); align-self: start; }
-  /* LA DE LA VARIANTE TAMPOCO CAMBIA DE ALTO (v0.164; Juan, 17-nov: "tienen
-     los saltos de tablero con el cambio de tamaño"). Medía 59 con "Probando…",
-     78 con el "pierde · en la partida" partido en dos y 117 con explicación:
-     el tablero saltaba hasta 59 px entre pensar y contestar. Lo mismo que el
-     veredicto de la v0.149: el símbolo y el Volver en la línea del título, y
-     abajo, a todo el ancho, un renglón para el "pierde" y los de la
-     explicación reservados (--rExp), aunque esté pensando o no haya frase.
-     #pExp ya no se esconde: vacío, guarda su lugar. */
+  /* LA DE LA VARIANTE TAMPOCO CAMBIA DE ALTO (v0.164): medía 59, 78 o 117 y
+     el tablero saltaba hasta 59 px. Como el veredicto: símbolo y Volver en la
+     línea del título, y abajo un renglón para el "pierde" y la explicación
+     reservada (--rExp). #pExp vacío guarda su lugar. */
   #prueba { display: grid; grid-template-columns: auto 1fr auto; gap: 0; align-items: center;
             grid-template-areas: "ico tit btn" "sub sub sub" "exp exp exp"; }
   #prueba > .txt { display: contents; }
@@ -908,34 +729,23 @@
   #pSub { grid-area: sub; min-height: 1lh; margin-top: 2px; align-self: start; }
   #pExp { grid-area: exp; min-height: calc(var(--rExp, 2) * 1lh); align-self: start; }
   svg.tab { width: 100%; max-width: 360px; height: auto; display: block; margin: var(--e-2) auto 0; }
-  /* La curva de quién va ganando. Fondo y borde iguales a los de la barra
-     horizontal, porque son lo mismo contado de dos maneras. Va pegada arriba de
-     la tira de jugadas y no arriba del tablero: las dos recorren la partida
-     entera, mientras que todo lo de arriba habla de UNA jugada. Juntas quedan
-     las dos formas de moverse por la partida, una al lado de la otra. */
+  /* La curva de quién va ganando: fondo y borde de la barra horizontal (es lo
+     mismo contado de otra manera). Pegada a la tira y no al tablero: las dos
+     recorren la partida entera. */
   .curva { height: 46px; margin-top: var(--e-2); border-radius: var(--r-control); overflow: hidden;
            background: var(--eval-negras); border: 1px solid var(--linea); cursor: pointer;
            position: relative; }
   .curva svg { display: block; width: 100%; height: 100%; }
-  /* Los puntos de las categorías. Van en HTML y no en el SVG porque el SVG se
-     estira al ancho que haya y ahí un círculo sale óvalo; el porcentaje se mide
-     contra este contenedor, que no está deformado. El ancho y el color los pone
-     el JS: son de la marca, no del estilo. */
+  /* Los puntos de las categorías van en HTML: el SVG se estira y un círculo
+     sale óvalo. Ancho y color los pone el JS. */
   .curva .pt { position: absolute; border-radius: 50%; display: block;
                transform: translate(-50%, -50%); pointer-events: none; }
-  /* LA TIRA DE JUGADAS (v0.74). Es horizontal y lleva la partida ENTERA; se
-     centra sola en la jugada actual. De ahí sale, sin ninguna regla extra, que
-     SIEMPRE se vea que hay más para los dos lados cuando lo hay.
-
-     Fue una lista vertical de la v28 a la v0.73. La tira horizontal de antes de
-     la v28 "mostraba tres jugadas por vez y obligaba a scrollear a ciegas", y
-     eso está resuelto por dos cosas que aquella no tenía: los galones, que dan
-     el paso fino sin arrastrar, y el centrado automático. */
+  /* LA TIRA DE JUGADAS (v0.74): horizontal, con la partida ENTERA, centrada
+     en la actual, así que siempre se ve si hay más para un lado. Los galones
+     dan el paso fino sin arrastrar. */
   .tira { display: flex; align-items: center; gap: 6px; margin-top: var(--e-2); }
-  /* alineada POR LA BASE y no por el centro: el número va en 12 px y la jugada
-     en 13, así que centrando las cajas las bases quedan a distinta altura, que
-     es lo que el ojo lee como corrido. Los galones no tienen base —son un
-     dibujo— y por eso viven afuera de este contenedor. */
+  /* alineada POR LA BASE: número en 12 y jugada en 13, centradas quedaban
+     corridas. Los galones no tienen base: viven afuera. */
   /* position: relative para que offsetLeft de cada jugada sea contra la tira y
      no contra la página: de eso depende que el centrado caiga donde tiene que
      caer. Es la misma razón por la que la lista vertical lo tenía. */
@@ -947,11 +757,8 @@
      avisa que se puede agarrar, y mientras se arrastra no se selecciona nada. */
   .tiraSc { cursor: grab; }
   .tiraSc.arrastrando { cursor: grabbing; user-select: none; }
-  /* EL DESVANECIDO. Sin recuadro alrededor de cada jugada, las de las puntas se
-     cortaban en seco; una máscara las disuelve contra el papel al acercarse al
-     galón y eso dice "hay más para allá" sin dibujar nada. Es una MÁSCARA y no
-     opacidad sobre el elemento, así que no depende del color de fondo y anda
-     igual con cualquier tema de tablero. */
+  /* EL DESVANECIDO: una máscara disuelve las jugadas de las puntas contra el
+     galón ("hay más"). Máscara y no opacidad: anda con cualquier fondo. */
   .tiraSc { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px,
                                 #000 calc(100% - 24px), transparent 100%);
             mask-image: linear-gradient(to right, transparent 0, #000 24px,
@@ -962,10 +769,8 @@
                    /* lo pone `medirTira()`: el vértice del chevron va al centro
                       de la mayúscula, no al del renglón */
                    transform: translateY(var(--galon, 0px)); }
-  /* EL TOQUE DE 48 EN ‹ › (v1.27, §1.7): medían 34×44. Crecen hacia el
-     borde de la pantalla (los 14 del margen) y 2 arriba y abajo, nunca hacia
-     la tira, que tiene sus jugadas al lado. En la compu la tira vive en el
-     panel y el mouse no lo necesita. */
+  /* EL TOQUE DE 48 EN ‹ › (v1.27, §1.7): medían 34×44. Crecen hacia el borde
+     (los 14 del margen) y 2 arriba y abajo, nunca hacia la tira. */
   @media (max-width: 999px) {
     .tira > button { position: relative; }
     .tira > button::before { content: ""; position: absolute; top: -2px; bottom: -2px; left: 0; right: 0; }
@@ -991,10 +796,9 @@
   .tira .cierre { white-space: nowrap; font-size: var(--t-leyenda); color: var(--tenue);
                   padding: 4px 7px; }
   .tira .cierre b { font-weight: 700; color: var(--texto); }
-  /* Lo inventado en la tira de la partida (dial de la v0.76, forma "abajo"):
-     VIOLETA, que es lo que ya significa "inventada" en la flecha del tablero, y
-     el corte con la misma línea punteada que el borde de su tarjeta. El fondo
-     de la elegida sale de `currentColor`, así que se tiñe solo. */
+  /* Lo inventado en la tira (dial de la v0.76): VIOLETA, como la flecha
+     inventada, y el corte punteado como el borde de su tarjeta. El fondo de la
+     elegida sale de `currentColor`. */
   .tira .jg.inv { color: var(--inventada); }
   /* la que todavía está en la cola: se ve, pero no dice un veredicto que no tiene */
   .tira .jg.inv.pend { color: var(--tenue); }
@@ -1010,24 +814,16 @@
   #zonaRevision.conVariante #tiraSc::after { content: ""; flex: 0 0 var(--colaVar, 24px); }
   .tira .corte { flex: 0 0 0; width: 0; height: 17px; align-self: center;
                  border-left: 2px dashed var(--inventada); margin: 0 5px; }
-  /* LA LISTA LATERAL (v0.80). Es la lista vertical que vivió de la v28 a la
-     v0.73, traída de vuelta SOLO donde el ancho sobra: en el celular no hay
-     lugar para una segunda columna y la tira sigue siendo lo único que hay.
-     Dos formas, y la diferencia no es cosmética:
-     - PLANILLA es la de la v0.73 tal cual, `nº | blancas | negras`, como se
-       anota una partida en papel. Densa: la partida entera de un vistazo.
-     - UNA POR RENGLÓN gasta el doble de alto y a cambio entra algo que la
-       planilla no puede dar, porque ahí las dos columnas ya están ocupadas por
-       los dos colores: cuánto perdió cada jugada, en su propio renglón. */
+  /* LA LISTA LATERAL (v0.80), solo donde sobra el ancho. Dos formas: PLANILLA
+     (`nº | blancas | negras`, densa, la partida de un vistazo) y UNA POR
+     RENGLÓN, el doble de alto pero con lo que perdió cada jugada. */
   .jugadas { background: var(--superficie); border: 1px solid var(--linea);
              border-radius: var(--r-tarjeta); font-size: var(--t-secundario);
              overflow-y: auto; position: relative; }
   .jugadas > div { display: grid; gap: 4px; align-items: center; padding: 3px 7px;
                    border-bottom: 1px solid var(--linea); }
-  /* CINCO COLUMNAS: nº, jugada y reloj de cada lado. Es como está impresa una
-     planilla de papel, que trae una columna de reloj por jugador. El tiempo va
-     PEGADO a su jugada y no los dos al final, porque al final habría que contar
-     cuál es de quién. */
+  /* CINCO COLUMNAS: nº, y jugada y reloj de cada lado, como una planilla de
+     papel. El tiempo pegado a su jugada: al final habría que contar de quién. */
   .jugadas.planilla > div { grid-template-columns: 28px 1fr auto 1fr auto; }
   .jugadas > div:last-child { border-bottom: 0; }
   /* el renglón de la jugada elegida, tenue: la marca fuerte la lleva la jugada
@@ -1046,11 +842,9 @@
                      box-shadow: inset 0 -2px 0 var(--acento); font-weight: 700; }
   .jugadas .pe, .jugadas .se { font-variant-numeric: tabular-nums; font-size: var(--t-minimo);
                  color: var(--tenue); padding-right: 3px; }
-  /* EL TIEMPO PENSADO (v0.82). Pedido explícito y con la palabra "fundamental":
-     ver que un error grave salió en dos segundos explica el error mejor que su
-     evaluación. Va en su propia columna, no pegado a la pérdida, porque son dos
-     magnitudes distintas y juntas se leen como una sola. Ancho mínimo para que
-     "1:05" y "9s" no bailen de fila en fila. */
+  /* EL TIEMPO PENSADO (v0.82, "fundamental"): un grave en dos segundos se
+     explica solo. Columna propia (son dos magnitudes) y ancho mínimo para que
+     "1:05" y "9s" no bailen. */
   .jugadas .se { min-width: 34px; text-align: right; }
   /* Cómo terminó la partida, cerrando la lista: es donde lo escribe una
      planilla. No suma alto porque vive adentro, que ya scrollea. */
@@ -1074,11 +868,9 @@
      `display` de adentro y la lista no se veía nunca. */
   .colLista { display: none; }
 
-  /* POSICIONES (v1.1). La barra de título es la de la Partida (`.cabvista`
-     con `.cabTit`): título "Posición" y, de subtítulo, cómo va. El tablero
-     mide lo mismo que en la Partida (360) y va centrado; debajo, las jugadas
-     en un renglón que crece, y los controles. El estado del trabajo de las
-     partidas (`#zonaEstado`) no se ve acá: no es de esta pantalla. */
+  /* POSICIONES (v1.1): la barra de título de la Partida (`.cabvista`,
+     `.cabTit`), el tablero de 360 centrado y debajo las jugadas y los
+     controles. `#zonaEstado` no se ve acá. */
   body.enVista #zonaPosicion .cabvista { margin-top: 0; }
   /* desde la v1.3 es de primer nivel, como el inicio: arriba los mismos 16
      (los 8 son de las pantallas hijas, que tienen "‹") */
@@ -1089,10 +881,9 @@
   body.enPosicion #zonaEstado { display: none; }
   #posTablero { user-select: none; -webkit-user-select: none; margin: var(--e-2) 0 0; }
   #posTablero svg.tab { margin: 0 auto; }
-  /* LAVADO DE CARA (v1.2): el revisor eligió D entre cuatro. Bajo el
-     tablero solo lo que se toca jugando —la tira y Deshacer—; lo que se
-     elige una vez va a la hoja (`#hojaPos`), y el final, en una tarjeta
-     debajo de la fila, que no se mueve en toda la partida. */
+  /* LAVADO DE CARA (v1.2): bajo el tablero solo lo que se toca jugando (la
+     tira y Deshacer); lo que se elige una vez va a la hoja (`#hojaPos`) y el
+     final, a una tarjeta debajo de la fila, que no se mueve. */
   /* el botón redondo: el de la tuerca de la Partida (34 a la vista, 48 de
      toque con el ::before) */
   #btnPosAjustes, #btnPosNueva { padding: 0; flex: none; display: grid; place-items: center;
@@ -1125,10 +916,9 @@
   #posProfe { display: inline-flex; align-items: center; gap: var(--e-2); position: relative; }
   #posProfe::before { content: ""; position: absolute; inset: -6px 0; }
   .posProfeFila + #posFin { margin-top: 20px; }
-  /* EL FINAL CON PESO: el título grande hace el peso, no el color (revisor:
-     un rojo para la derrota grita, y la app no gira alrededor de los
-     errores). Borde de acento solo cuando ganaste. "Otra vez" es el único
-     principal de la pantalla, y solo existe acá. */
+  /* EL FINAL CON PESO: lo hace el título grande, no el color (un rojo para la
+     derrota grita). Borde de acento solo si ganaste. "Otra vez" es el único
+     principal, y solo existe acá. */
   #posFin { display: flex; align-items: center; gap: var(--e-3); margin: var(--e-3) 0 0;
             padding: var(--e-3) var(--e-4); background: var(--superficie);
             border: 1px solid var(--linea); border-left: 3px solid var(--borde-campo);
@@ -1152,11 +942,10 @@
   .posHojaBtn { display: block; width: 100%; min-height: 44px; margin: var(--e-4) 0 0; position: relative; }
   .posHojaBtn::before { content: ""; position: absolute; inset: -2px 0; }
   #posError { margin: var(--e-4) 0 0; }
-  /* ARMAR UNA POSICIÓN (v1.4; el revisor eligió la A entre cuatro). El
-     tablero como el de Posiciones; debajo la paleta en dos filas de seis
-     (blancas, negras) y la goma alta en la séptima columna, "Mueven", y
-     Vaciar · Inicial · Jugar. Las piezas van sobre la casilla clara, como
-     las comidas (§1.9): la negra de Cburnett sobre `--elevada` da 1,6:1. */
+  /* ARMAR UNA POSICIÓN (v1.4): el tablero de Posiciones; debajo la paleta en
+     dos filas de seis y la goma alta en la séptima, "Mueven" y Vaciar ·
+     Inicial · Jugar. Piezas sobre la casilla clara (§1.9): la negra sobre
+     `--elevada` da 1,6:1. */
   body.enVista #zonaArmar .cabvista { margin-top: 0; }
   body.enArmar #zonaEstado { display: none; }
   #armTablero { user-select: none; -webkit-user-select: none; margin: var(--e-2) 0 0; }
@@ -1171,10 +960,9 @@
   #armPaleta button:nth-child(-n+6) { grid-row: 1; }
   #armPaleta button:nth-child(n+7):nth-child(-n+12) { grid-row: 2; }
   #armPaleta button svg { width: 86%; height: 86%; }
-  /* la elegida, con fondo de acento (lo elegido es el acento, §1.1); el
-     anillo es del foco de teclado (§1.7) y no se pueden confundir (revisor,
-     v1.4: con el anillo en las dos no se distinguían). La negra de Cburnett
-     sobre el acento da 9,7:1 */
+  /* la elegida, con fondo de acento (§1.1); el anillo es del foco de teclado
+     (§1.7), que con anillo en las dos no se distinguían. La negra sobre el
+     acento da 9,7:1 */
   #armPaleta button[aria-pressed="true"] { background: var(--acento); }
   #armPaleta .armGoma { grid-row: 1 / span 2; grid-column: 7; aspect-ratio: auto;
                         background: var(--elevada); color: var(--texto); }

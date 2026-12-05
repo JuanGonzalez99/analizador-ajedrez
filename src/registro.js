@@ -1,4 +1,4 @@
-  window.VERSION = "v1.32 · 5-12";
+  window.VERSION = "v1.32.1 · 5-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -17,14 +17,12 @@
   } catch (e) { /* incógnito, o URL rara: se queda en modo simple */ }
   if (window.DEV) document.documentElement.classList.add("dev");
 
-  /* La version al pie, visible en los dos modos. Se escribe acá y no en el
+  /* La versión al pie, visible en los dos modos. Se escribe acá y no en el
      módulo a propósito: si el módulo no arranca, la versión igual se ve, y es
-     el primer dato que hace falta para diagnosticar desde un teléfono.
-     La línea de diagnóstico es otra cosa: arrastra el registro y solo aparece
-     en modo dev, o sola cuando hubo un error. */
-  /* al DOMContentLoaded y no acá derecho: este script corre en la cabeza, y el
-     pie todavía no existe. Igual no depende del módulo: si el módulo no
-     arranca, la versión se ve lo mismo. */
+     el primer dato que hace falta para diagnosticar desde un teléfono. Al
+     DOMContentLoaded porque este script corre al principio del body, cuando
+     el pie todavía no existe. La línea de diagnóstico es otra cosa: arrastra
+     el registro y solo aparece en modo dev, o sola cuando hubo un error. */
   document.addEventListener("DOMContentLoaded", function () {
     var pie = document.getElementById("verPie");
     if (pie) pie.textContent = window.VERSION.split(" ")[0];
@@ -115,6 +113,9 @@
     a.href = URL.createObjectURL(b);
     a.download = "registro-analizador.txt";
     a.click();
+    /* se suelta después y no en el acto: algunos navegadores leen el blob
+       recién cuando arranca la descarga (FileSaver espera 40 s) */
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 40000);
   };
   document.getElementById("logLimpiar").onclick = function () {
     LOG.lineas = []; LOG.guardar(); LOG.pintar();
@@ -133,7 +134,7 @@
 
   window.mostrarError = function (donde, e) {
     if (SALIENDO) return;
-    var t = (e && (e.message || e.reason && e.reason.message || e.reason)) || e;
+    var t = (e && e.message) || e;
     document.documentElement.classList.add("hubo-error");
     caja.classList.remove("oculto");
     caja.textContent = (caja.textContent ? caja.textContent + "\n" : "") + donde + ": " + t;
@@ -161,7 +162,7 @@
      listo, pero los botones los engancha el módulo: un toque en Buscar no
      hacía nada y no avisaba. Ahora el renglón del estado lo dice, y solo
      Buscar con un nombre escrito se guarda y lo corre el módulo al final de
-     su arranque (`revision.js`, después del usuario guardado): es la única
+     su arranque (`gestos.js`, después del usuario guardado): es la única
      intención clara. Los otros (la tuerca, el PGN) no se repiten solos 10 s
      después —abrirían algo sin que nadie toque, revisor de UX— y el aviso
      pide probar de nuevo. Los del registro (#panelLog) ya andan desde acá y

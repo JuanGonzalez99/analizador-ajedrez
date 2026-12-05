@@ -532,6 +532,13 @@ export async function tira(pg, { selector, variantes, aplicar, nombre, salida,
           if (re.test(sel)) { sel = sel.replace(re, ".v-" + id); toco = true; }
         }
         if (toco) css += `${sel}{${regla.style.cssText}}`;
+        /* LAS ANIDADAS (CSS nesting, desde el 5-dic en estilos-compu.css):
+           se escriben adentro de la de afuera, que ya pone el contexto; sin
+           esto la tira perdía las reglas del inicio de la compu */
+        if (regla.cssRules && regla.cssRules.length) {
+          const dentro = espejar(regla.cssRules, ids);
+          if (dentro) css += `${sel}{${dentro}}`;
+        }
       }
       return css;
     };

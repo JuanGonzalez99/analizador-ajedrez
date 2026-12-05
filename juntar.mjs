@@ -9,7 +9,7 @@
    Los pedazos NO son módulos: son tramos del mismo archivo, cortados en
    renglones enteros, y se pegan uno atrás del otro sin agregar nada. Un
    pedazo de JS puede abrir un bloque que cierra el siguiente (el `try {` del
-   arranque vive en motor.js y se cierra en revision.js).
+   arranque vive en motor.js y se cierra en gestos.js).
 
    LA GUARDA: si index.html tiene cambios que no salieron de juntar (alguien
    lo editó a mano), no se pisa: avisa y sale con error. Lo que escribió la
@@ -42,7 +42,8 @@ export const ORDEN = [
   "tablas.js",                /* bloque de tablas */
   "mes-pintar.js",            /* pintar el Mes y la lista */
   "posicion.js",              /* Posiciones: jugar contra el motor desde un link */
-  "revision.js",              /* la revisión de una partida (cierra el módulo) */
+  "revision.js",              /* la revisión de una partida: pintarla, el Resumen */
+  "gestos.js",                /* los gestos, el teclado y los botones de la Partida (cierra el try del arranque) */
   "pie.html",                 /* </script></html> */
 ];
 
@@ -83,8 +84,16 @@ if (esPrincipal) {
   const SELLO = ps.status === 0 ? new URL(ps.stdout.trim(), pathToFileURL(RAIZ)) : null;
   const sello = SELLO && fs.existsSync(SELLO) ? fs.readFileSync(SELLO, "utf8").trim() : "";
   const head = git("show", "HEAD:index.html");
+  /* el commit se arma con SU orden, el de su juntar.mjs: con el de ahora,
+     sumar, sacar o mover un pedazo hacía que juntar se negara diciendo que el
+     commit traía index.html tocado a mano (pasó al sacar gestos.js, 5-dic) */
+  const ordenHead = (() => {
+    const r = git("show", "HEAD:juntar.mjs");
+    const m = r.status === 0 && /export const ORDEN = \[([\s\S]*?)\];/.exec(r.stdout);
+    return m ? [...m[1].matchAll(/^\s*"([^"]+)"/gm)].map(x => x[1]) : ORDEN;
+  })();
   const headCoherente = () => head.status === 0 && head.stdout ===
-    ORDEN.map(f => { const r = git("show", `HEAD:src/${f}`); return r.status === 0 ? r.stdout : "\0"; }).join("");
+    ordenHead.map(f => { const r = git("show", `HEAD:src/${f}`); return r.status === 0 ? r.stdout : "\0"; }).join("");
   if (hash(actual) !== sello && !(head.status === 0 && head.stdout === actual && headCoherente())) {
     console.error(head.status === 0 && head.stdout === actual
       ? "el último commit trae index.html tocado a mano (no es juntar sus src/). No lo piso: pasá ese cambio a src/ y volvé a correr."

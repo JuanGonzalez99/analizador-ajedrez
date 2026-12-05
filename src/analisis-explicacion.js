@@ -199,12 +199,9 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
                   marca: "en el cambio", sq: donde };
   }
   /* Tiene recaptura, pero el cambio pierde (20-nov, revisor de ajedrez): con
-     Qe1 Rxe1 Kxe1 la tarjeta de un grave decía "Toma la columna abierta e." y
-     no que se cambiaba la dama por una torre. Se nombra lo que se va de cada
-     lado. SI DEL RIVAL NO SE VA NADA, "queda comible": la v0.178.1 lo
-     callaba porque la cuenta miraba solo esa casilla (en Bh6 Nxh6 el caballo
-     dejaba la dama de f6), y desde la v1.0.2 mira también lo que deja la
-     pieza que come (`loQueDeja`). */
+     Qe1 Rxe1 Kxe1 un grave decía "Toma la columna abierta e." y no que se
+     cambiaba la dama por una torre. Se nombra lo que se va de cada lado; si
+     del rival no se va nada, "queda comible". */
   else if (cambioDice && !obs.cambio.suyas.length)
     mecanismo = { txt: `${mayus(pieza)} queda comible en ${donde}.`,
                   marca: "queda comible", sq: donde };

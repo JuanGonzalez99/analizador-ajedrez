@@ -330,8 +330,7 @@ function pintarLista(cad) {
     const p = precisionDe(r);
     /* la que no jugaste dice "analizada", como en el inicio (v1.31): la
        celda vacía se leía como un dato que faltaba */
-    return filaDePartida(g, i, esAsistida(r) ? "asistida" : p == null ? "analizada"
-                         : typeof p === "number" ? Math.round(p) : p,
+    return filaDePartida(g, i, esAsistida(r) ? "asistida" : p == null ? "analizada" : p,
                          false, r.cab);
   }).join("");
   if ($("mesLista").innerHTML) $("mesLista").insertAdjacentHTML("afterbegin", cabTabla(false));

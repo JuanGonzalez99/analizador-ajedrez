@@ -596,7 +596,3 @@ function variante(opc) {
   if (opc.bloques) p.push("bloq");
   return p.join("-");
 }
-
-/* Por debajo de esta cantidad de jugadas no se muestra porcentaje. Con 389
-   jugadas y 17 malas, cualquier corte deja celdas de dos casos, y un "7,3%"
-   sobre 41 jugadas invita a comparaciones que el dato no aguanta. */

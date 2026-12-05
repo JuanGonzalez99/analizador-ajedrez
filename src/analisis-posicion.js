@@ -550,21 +550,16 @@ function observarJugada(f, fenAntes = null) {
       const llegaEnPeligro = todasMias.some(c => c.sq === donde);
       const comida = new Chess(fenAntes).get(donde);
       const valeComida = comida && comida.color !== mio ? (VALOR[comida.type] || 0) : 0;
-      /* CÓMO SE SALVÓ (v1.0.4, Juan): "Salva" exageraba cuando la jugada solo
-         la defiende —Bh6 cuida la dama de g7, pero Qxg7 Bxg7 cambia damas—.
+      /* CÓMO SE SALVÓ (v1.0.4): "Salva" exageraba cuando la jugada solo la
+         defiende (Bh6 cuida la dama de g7, pero Qxg7 Bxg7 cambia damas).
          `como`: "saca" si la pieza se fue (también la torre del enroque, que
-         no sale de `deDonde`: `hacia` dice adónde fue); "tapa" si la que se
-         movió quedó en medio de una pieza de línea que la atacaba; "defiende"
-         si sigue atacada y ya no corre peligro, o sea que la jugada le dio una
-         defensa (directa o destapada); null si ya nadie la ataca (se comió o
-         se clavó al atacante), y ahí "Salva" es cierto. Con motivo "menor"
-         nunca "defiende": defenderla no la saca del peligro, así que si se
-         salvó fue porque el atacante barato se fue (cxd4 con la dama de h2
-         mirando e5, revisor). Tapar va antes que
-         defender: la que se interpone suele cuidarla también, pero lo que
-         cambió es que el ataque ya no llega. (Revisor de ajedrez, v1.0.4: con
-         "defiende" por la pieza movida, Bxd4 que come al peón atacante decía
-         "Defiende tu caballo", y el enroque, "Defiende tu torre de h1".) */
+         no sale de `deDonde`: `hacia` dice adónde fue), "lleva" si se fue y
+         la siguen mirando (abajo); "tapa" si la movida quedó en medio de una
+         pieza de línea que la atacaba (va antes que defender: lo que cambió es
+         que el ataque ya no llega); "defiende" si sigue atacada y ya no corre
+         peligro; null si ya nadie la ataca, y ahí "Salva" es cierto. Con
+         motivo "menor" nunca "defiende": si se salvó, fue porque el atacante
+         barato se fue (cxd4 con la dama de h2 mirando e5). */
       const tabAntes = new Chess(fenAntes).board(), tabDespues = new Chess(f.fen).board();
       const rivalDe = mio === "w" ? "b" : "w";
       const fila = mio === "w" ? "1" : "8";
@@ -586,12 +581,9 @@ function observarJugada(f, fenAntes = null) {
       const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
       const desdeDonde = c => peligro(c).filter(a => !llegan.has(a.sq)).map(a => a.sq);
       /* "SACA" SOLO SI NINGUNO DE LOS QUE LA PONÍAN EN PELIGRO LLEGA A DONDE
-         FUE (Arreglos, revisor de ajedrez, v1.23.2): 1.Ra4 contra la dama de
-         d4 decía "Saca tu torre de a1" y la dama sigue mirando a4; la torre
-         no salió del alcance, quedó defendida (por b3). Ahí `como` es
-         "lleva": se fue a una casilla donde no corre peligro aunque la sigan
-         mirando. Vale para la pieza que se movió; la torre del enroque sale
-         de `torreEnroque` y sigue en "saca". */
+         FUE (v1.32): con 1.Ra4 contra la dama de d4 (`6k1/8/8/8/3q4/1P6/8/R6K w`)
+         la dama sigue mirando a4 y la torre quedó defendida por b3: "lleva".
+         Solo la pieza que se movió; la torre del enroque sigue en "saca". */
       const sigueAlAlcance = c => c.sq === deDonde && peligro(c).some(a => llegan.has(a.sq));
       salvadas = /#$/.test(f.san || "") ? [] :
         antes.filter(c => !son.has(c.sq) && c.sq !== donde)
@@ -613,15 +605,11 @@ function observarJugada(f, fenAntes = null) {
     const rival = mio === "w" ? "b" : "w";
     const reyRival = casillaDelRey(tablero, rival);
     const clavadas = [];
-    /* ¿la pieza "clavada" se puede comer al que clava? (v0.163). Hasta el
-       20-nov se preguntaba con las jugadas legales del rival, y el jaque lo
-       rompía: en jaque esa captura no es legal AHORA, así que el filtro no
-       actuaba y se anunciaban clavadas falsas (Ne7+ en
-       6k1/8/4b3/3N4/8/1B6/8/6K1 decía "Clava el alfil de e6", que come al de
-       b3; revisor de ajedrez). Es el mismo error de la v0.133 con las
-       colgadas: el jaque se contesta en una jugada y la amenaza sigue. Ahora
-       es geometría, con `atacantesDe`, que ya sabe que una pieza clavada
-       contra su rey solo come sobre la línea de su clavada. */
+    /* ¿la pieza "clavada" se puede comer al que clava? (v0.163) Con
+       geometría (`atacantesDe`, que sabe que la clavada contra su rey solo
+       come sobre su línea) y no con las jugadas legales: en jaque esa captura
+       no es legal AHORA y salían clavadas falsas (Ne7+ en
+       6k1/8/4b3/3N4/8/1B6/8/6K1, "Clava el alfil de e6", que come al de b3). */
     const puedeComer = (tab, sq, aQuien) =>
       atacantesDe(tab, aQuien, rival).some(a => a.sq === sq);
     /* LA CLAVADA DE UN PEÓN, solo si el peón tenía algo para comer (tanda de
@@ -867,11 +855,9 @@ function observarJugada(f, fenAntes = null) {
 
     /* LO QUE SE PIERDE EN EL CAMBIO (20-nov, revisor de ajedrez): la pieza
        que moví tiene recaptura —así que no "queda comible"— pero cambiar ahí
-       igual me cuesta. Se resta lo que la jugada comió, y solo cuenta desde
-       dos peones netos: menos que eso es ruido de la cuenta (un alfil por un
-       caballo, un peón de más o de menos). Desde la v1.0.2, desde UNO: el
-       corte de dos casi no cambiaba nada (medido en la v0.178.1) y lo que
-       fallaba era lo que dejaba la pieza que recaptura, que ya se cuenta. */
+       igual me cuesta. Se resta lo que la jugada comió y cuenta desde UN peón
+       neto (v1.0.2; el corte de dos casi no cambiaba nada, medido en la
+       v0.178.1). La tarjeta pide dos salvo que el motor coma ahí. */
     let cambio = null, coronaPerdida = false;
     const ca = cambioEn(f.fen, donde);
     if (ca.linea.length) {

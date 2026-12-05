@@ -1,56 +1,25 @@
 
-  /* EN PANTALLA ANCHA, DOS COLUMNAS (v0.80). Hasta acá el archivo entero tenía
-     UNA media query y era la de claro contra oscuro: la app era la misma
-     columna de 700 px en un celular y en un monitor, y en la compu sobraba
-     media pantalla mientras las jugadas seguían apretadas en la tira.
-     EL CORTE VA EN 1050 px, y es una suma, no un número redondo: 700 de la
-     columna principal —que NO se toca, porque es la medida en la que están
-     hechas todas las decisiones de la vista— más 22 de separación, más 300 de
-     la lista, que es lo que necesita un "Qxg5+" para no cortarse, más los 28
-     de los márgenes del papel. Da 1050 justo.
-     Estuvo en 1000 y estaba mal, y se vio midiendo: ahí no entraban los tres,
-     así que la columna principal se achicaba a 650 y el tablero con ella. El
-     corte tiene que ser el ancho en el que las dos columnas entran ENTERAS.
-     EN LA v0.82 LA LISTA PASÓ DE 300 A 360 —le entró la columna del tiempo— y
-     el corte se movió con ella: 700 + 22 + 360 + 28 = 1110. Mover el ancho sin
-     mover el corte es lo que rompe, porque entre los dos números las columnas
-     no entran y la principal se achica de nuevo. */
-  /* DESDE LA v0.118 ESTE BLOQUE ARRANCA EN 950 Y NO EN 1110 (lavado de "los
-     anchos del medio", revisor v0.107). De 950 a 1109 las dos columnas no
-     entran enteras, y es a propósito: la principal se achica (`minmax`) y la
-     lista conserva sus 360. Se dibujaron cuatro —tablero que crece en la
-     columna de 700, este diseño desde 900, la tarjeta al costado y hoy— y el
-     revisor eligió partir: crecer de 700 a 949 (la regla de abajo de este
-     bloque) y dos columnas desde 950. El corte iba en 900 y se corrió porque
-     ahí el tablero se achicaba 154 px al agrandar la ventana un píxel; en 950,
-     a 900 de alto, pasa de 596 a 492. De 1110 para arriba `minmax(0, 700px)`
-     vale 700 justo: nada cambia ahí. */
+  /* EN PANTALLA ANCHA, DOS COLUMNAS (v0.80). Las dos entran enteras en 700 de
+     la principal + 22 + 360 de la lista + 28 de márgenes = 1110; desde la
+     v0.118 el bloque arranca antes (abajo). Mover un ancho sin mover el corte
+     es lo que achica la principal. */
+  /* DESDE 950 (v0.118): de 950 a 1109 la principal se achica (`minmax`) y la
+     lista guarda sus 360; de 700 a 949 crece el tablero (la regla de abajo).
+     En 900 el tablero se achicaba 154 px al agrandar un píxel; en 950, a 900
+     de alto, pasa de 596 a 492. De 1110 arriba vale 700 justo. */
   @media (min-width: 1000px) {
     body { max-width: 1110px; }
-    /* LA PARTIDA EN LA COMPU, DE NUEVO (v0.125; lavado de cara pedido por Juan
-       sobre la v0.118: "horrible"). Es la D del revisor entre cuatro: el tablero
-       a la izquierda y UN panel a la derecha que cuenta todo lo de la jugada
-       —tarjeta, cuadritos, curva, las mejores de acá y la lista—, como
-       chess.com. Lo que se fue: la curva cruzando todo el ancho y colgando, los
-       cuadritos cortados abajo, la tira repitiendo la lista, la tarjeta arriba
-       del tablero y las tres columnas de 1500. Las otras eran A (la misma con
-       la tira), B (tres columnas, tablero de 564) y C (la de hoy ajustada,
-       seguía cortada). Medido a 1280 × 800: el tablero pasa de 512 a 680 y
-       todo entra en la primera pantalla.
-       LA PÁGINA MIDE LO QUE MIDE EL CONJUNTO, centrada, y no un tope fijo: con
-       1110 o 1500 de tope el tablero se iba al medio de una columna estirada y
-       quedaban huecos de 150 de los dos lados. Por eso la primera columna es
-       `max-content` —barra, tablero y comidas abrazados— y el cuerpo se suelta
-       solo en la Partida. */
+    /* LA PARTIDA EN LA COMPU (v0.125): el tablero a la izquierda y UN panel a
+       la derecha con todo lo de la jugada, como chess.com. A 1280 × 800 el
+       tablero pasó de 512 a 680 y todo entra en la primera pantalla.
+       LA PÁGINA MIDE LO QUE EL CONJUNTO, centrada: con un tope fijo quedaban
+       huecos de 150 a los lados. La primera columna es `max-content` (barra,
+       tablero y comidas) y el cuerpo se suelta solo en la Partida. */
     body.enVista:has(#zonaRevision:not(.oculto)) { max-width: none; }
-    /* EL RESUMEN ES UNA PESTAÑA DEL PANEL (v1.7, "la Partida a la medida de
-       la ventana"; el revisor eligió la D entre cuatro). Hasta la v1.6 iba
-       debajo de la primera pantalla, traspuesto a todo el ancho (v0.137), y
-       había que bajar ~400 px. Las otras: A, panel ancho con el Resumen abajo
-       (no lo resolvía); B, tres columnas como lichess (a 1366 el tablero bajaba
-       a 476); C, planilla y Resumen lado a lado (a 1366 el Resumen quedaba en
-       142). En la Partida de la compu la zona de abajo no se muestra; la tabla
-       vive en `#resAncho`, adentro de la lateral. */
+    /* EL RESUMEN ES UNA PESTAÑA DEL PANEL (v1.7): debajo de la primera pantalla
+       había que bajar ~400 px; tres columnas bajaban el tablero a 476 a 1366, y
+       lado a lado el Resumen quedaba en 142. En la compu la tabla vive en
+       `#resAncho`, adentro de la lateral. */
     body.enVista:has(#zonaRevision:not(.oculto)) #zonaResumen { display: none; }
     /* y el pie arranca con la columna a, como toda la Partida ancha (v0.137) */
     body.enVista:not(.conRiel):has(#zonaRevision:not(.oculto)) .pie { margin-left: var(--resIzq, 0); }
@@ -70,10 +39,10 @@
     .lateral .resAncho.hayMas::after { content: ""; position: sticky; bottom: 0; display: block;
       height: var(--fundido, 32px); margin-top: calc(-1 * var(--fundido, 32px)); pointer-events: none;
       background: linear-gradient(to bottom, transparent, var(--fondo)); }
-    /* LA TABLA DEL PANEL: los dos jugadores de columna, y la precisión como
-       primera fila bajo los mismos nombres (revisor: las dos tarjetas del celu
-       partían el ancho en otras columnas que los números). La cifra grande
-       con la mediana chica debajo; los ceros, tenues. */
+    /* LA TABLA DEL PANEL: los dos jugadores de columna y la precisión como
+       primera fila bajo los mismos nombres (las dos tarjetas del celu partían el
+       ancho en otras columnas). La cifra grande con la mediana chica; ceros
+       tenues. */
     #resumenAncho { table-layout: fixed; }
     #resumenAncho th:not(:first-child) { width: 34%; overflow: hidden; text-overflow: ellipsis; }
     #resumenAncho td { font-variant-numeric: tabular-nums; }
@@ -95,40 +64,28 @@
        20 + 8 entre la barra y la fila 8: el margen del SVG solo alcanza con el
        tablero grande */
     #zonaRevision:not(.sinEvalH) .revtab { margin-top: calc(12px - var(--mTab)); }
-    /* LA BARRA VA ARRIBA DEL PANEL, NO DEL TABLERO (v0.151, lavado de cara del
-       revisor, v0.136: a 12 del subtítulo y a 38 de las casillas, cruzando las
-       dos columnas, no era de ninguna). Se dibujaron cuatro: A, más aire
-       arriba (seguía sin ser de nadie); B, al ancho del tablero (el panel
-       arrancaba 54 px más abajo que todo lo demás); C, encima del panel, en el
-       renglón de las comidas del de arriba. Ganó C: dos columnas que arrancan
-       juntas —comidas y tablero a la izquierda, barra y panel a la derecha— y
-       la barra al lado de lo que habla de la evaluación. Los números del
-       revisor: 24 del subtítulo al renglón, renglón de 20 con la barra (16)
-       centrada y las comidas, y 12 hasta las casillas y el panel, los dos a la
-       misma altura. La barra al ancho del panel exacto: la cabecera cruza toda
-       la grilla y el panel es la última columna. */
+    /* LA BARRA VA ARRIBA DEL PANEL, NO DEL TABLERO (v0.151): cruzando las dos
+       columnas no era de ninguna. Así las dos columnas arrancan juntas (comidas
+       y tablero, barra y panel): 24 del subtítulo al renglón, renglón de 20 con
+       la barra (16) centrada, y 12 hasta las casillas y el panel. La barra mide
+       el panel exacto: la cabecera cruza la grilla y el panel es la última
+       columna. */
     #zonaRevision:not(.sinEvalH) > .tarjetas { margin-top: 12px; }
     #zonaRevision:not(.sinEvalH) .comidas > #cArriba { bottom: calc(100% + 12px); }
-    /* EL PANEL ARRANCA Y TERMINA CON LAS CASILLAS, no con la caja del SVG, que
-       lleva 15 unidades de margen para las coordenadas (`--mTab` en pantalla):
-       un solo renglón arriba y otro abajo para barra, tablero y panel. La lista
-       llena lo que sobra: alto 0 y mínimo el área, así no estira la fila. */
-    /* la cabecera cruza las dos columnas: volver a la izquierda y la tuerca al
-       ras del panel, como en el celu. En la primera columna sola la tuerca caía
-       en el hueco entre las comidas y el panel (revisor). Ancho 0 y mínimo el
-       área: si no, el nombre largo de la apertura estiraba la primera columna
-       (`max-content`) y la página desbordaba de 950 a 1110. */
+    /* EL PANEL ARRANCA Y TERMINA CON LAS CASILLAS, no con la caja del SVG (15
+       unidades de margen, `--mTab`). La lista llena lo que sobra: alto 0 y
+       mínimo el área, así no estira la fila. */
+    /* la cabecera cruza las dos columnas: la tuerca al ras del panel (en la
+       primera caía en el hueco). Ancho 0 y mínimo el área: el nombre largo de
+       la apertura estiraba la columna y la página desbordaba de 950 a 1110. */
     #zonaRevision > .parriba  { grid-column: 1 / -1; grid-row: 1; width: 0; min-width: 100%; }
-    /* LA BARRA HORIZONTAL VA DE LA COLUMNA a AL BORDE DEL PANEL (v0.136,
-       revisor, v0.132): medía todo el ancho del grupo y arrancaba 22 a 28 px
-       antes que las casillas, sobre los números de fila. El borde derecho ya
-       caía con el del panel; el izquierdo lo pone `--izqCurva`, el mismo que
-       alinea la curva de abajo con la columna a. */
+    /* LA BARRA HORIZONTAL VA DE LA COLUMNA a AL BORDE DEL PANEL (v0.136):
+       arrancaba 22 a 28 px antes que las casillas. El izquierdo lo pone
+       `--izqCurva`, el que alinea la curva con la columna a. */
     #zonaRevision > .parriba > .evalh { margin: 26px 0 2px calc(100% - var(--panel)); }
-    /* y el título también (revisor, v0.136): quedaba 3 a 8 px corrido según la
-       escala, casi alineado, que se ve peor que corrido del todo. El volver se
-       queda donde está, colgado sobre los números de fila: 26 son lo que ocupa
-       antes del título (22 del chevron, -6 de margen y 10 del `gap`). */
+    /* y el título también (v0.136): quedaba 3 a 8 px corrido según la escala.
+       El volver queda colgado sobre los números de fila: 26 = 22 del chevron, -6
+       de margen y 10 del `gap`. */
     #zonaRevision > .parriba > .cabvista .cabTit { margin-left: calc(var(--izqCurva, 30px) - 26px); }
     #zonaRevision > .pmedio   { grid-column: 1; grid-row: 2 / -1; }
     #zonaRevision > .tarjetas { grid-column: 2; grid-row: 2; margin-top: calc(10px + var(--mTab)); }
@@ -136,22 +93,12 @@
     #zonaRevision > .curva    { grid-column: 2; grid-row: 4; }
     #zonaRevision > .colLista { grid-column: 2; grid-row: 5; align-self: stretch;
                                 height: 0; min-height: max(calc(100% - 10px - var(--mTab) - 36px), 300px); }
-    /* LA CURVA BAJA DEBAJO DEL TABLERO CUANDO SOBRA ALTO (v0.135, lavado de
-       cara del revisor, v0.125: en ventanas angostas y altas, de 1000 a 1100
-       con 900 de alto, el tablero lo manda el ancho y quedaban ~250 px vacíos
-       abajo). Se dibujaron cuatro: A, la de hoy; B, cuadritos y curva debajo
-       del tablero (separaba la tarjeta de sus cuadritos por 500 px en
-       diagonal); C, la columna única de 700 a 999 estirada (330 px tirados a
-       los costados y los cuadritos cortados); D, B con el panel en 300 y el
-       tablero más grande (los textos del panel se partían, y a 1100 no gana
-       nada). El revisor eligió una quinta, E: solo la curva baja —es un
-       resumen de la partida entera, una línea de tiempo bajo el tablero, como
-       lichess— y la explicación de la jugada (tarjeta y cuadritos) queda
-       junta. La lista se estira hasta el pie de la curva. NO VA POR ANCHO
-       sino por una condición: el tablero lo topa el ancho y sobra alto para
-       la curva (`ubicarCurva()` pone `.curvaAbajo`; una media query no puede
-       restar vh de vw). En una laptop de 1366×768 no se cumple y queda la de
-       siempre: no se achica el tablero para bajar la curva. */
+    /* LA CURVA BAJA DEBAJO DEL TABLERO CUANDO SOBRA ALTO (v0.135): en ventanas
+       angostas y altas (1000 a 1100 con 900 de alto) quedaban ~250 px vacíos.
+       Baja solo la curva, como la línea de tiempo de lichess; tarjeta y
+       cuadritos quedan juntos y la lista se estira hasta el pie de la curva.
+       Va por condición y no por ancho (`ubicarCurva()` pone `.curvaAbajo`: una
+       media query no resta vh de vw). A 1366×768 no se cumple. */
     #zonaRevision.curvaAbajo { grid-template-rows: auto auto auto 1fr auto; }
     #zonaRevision.curvaAbajo > .pmedio { grid-row: 2 / 5; }
     /* 16 desde la fila de Girar (§1.5; los 10 que resta son el margen de
@@ -161,18 +108,12 @@
       margin-top: calc(var(--e-4) - 10px); margin-left: var(--izqCurva, var(--mTab));
       width: calc(100% - var(--izqCurva, var(--mTab)) - var(--mTab)); }
     #zonaRevision.curvaAbajo > .colLista { grid-row: 4 / 6; min-height: 100%; }
-    /* LAS TRES MEJORES DEBAJO DE LA CURVA (v0.150), si entran enteras: las pone
-       `ubicarAlts()`. Debajo del tablero, que es donde se dibujan sus flechas,
-       y la lista de la derecha gana esos renglones (10 a 16 a 1000×900). LA
-       CAJA NO CAMBIA DE ALTO entre pedidas y sin pedir (revisor): si no, la
-       lista y "‹ ›" saltaban 81 px de una jugada a la otra. Sin margen abajo,
-       así termina en la misma línea que "‹ ›".
-       SIN CAJA (v0.180, revisor sobre cuatro variantes): con fondo y borde,
-       sin pedirlas eran ~115 px de tarjeta con un botón suelto, que se leía
-       como un hueco. Sin caja el lugar se lee como el final de la columna: el
-       rótulo y el botón arriba a la izquierda, al borde de la curva, y las
-       filas igual cuando llegan. 12 + 139 = los 151 de antes, que es lo que
-       cuenta el `padding-bottom` de arriba. */
+    /* LAS TRES MEJORES DEBAJO DE LA CURVA (v0.150) si entran enteras
+       (`ubicarAlts()`), bajo el tablero donde van sus flechas; la lista gana
+       10 a 16 renglones a 1000×900. La caja no cambia de alto entre pedidas y
+       sin pedir (la lista saltaba 81 px). SIN CAJA (v0.180): sin pedirlas eran
+       ~115 px de tarjeta con un botón suelto. 12 + 139 = los 151 de antes, los
+       del `padding-bottom` de arriba. */
     #zonaRevision.altsAbajo { grid-template-rows: auto auto auto 1fr auto auto; }
     #zonaRevision.altsAbajo > .colLista { grid-row: 4 / 7; }
     #zonaRevision.altsAbajo > .alts { grid-column: 1; grid-row: 6; box-sizing: border-box; height: 139px;
@@ -185,11 +126,9 @@
     /* el número de cada fila al borde del rótulo; el relleno queda para el
        fondo del hover */
     #zonaRevision.altsAbajo > .alts .alt { margin: 0 -4px; }
-    /* MÍNIMO CUATRO RENGLONES de lista (300 son las alternativas, cuatro
-       renglones, "‹ ›" y sus márgenes): con el tablero limitado por el ancho
-       —de 950 a ~1000— quedaban dos. Ahí el panel se pasa del pie de las
-       casillas, que es justo cuando abajo sobra lugar. Y las etiquetas de los
-       cuadritos no se parten: a 320 "MEJOR ↗" caía en dos renglones. */
+    /* MÍNIMO CUATRO RENGLONES de lista (300 = las alternativas, cuatro
+       renglones, "‹ ›" y márgenes): de 950 a ~1000 quedaban dos. Las etiquetas
+       de los cuadritos no se parten: a 320 "MEJOR ↗" caía en dos. */
     #zonaRevision .metricas .et { white-space: nowrap; }
     #zonaRevision .tarjetas .veredicto { margin-top: 0; }
 
@@ -198,22 +137,16 @@
     .colLista { display: block; }
     .lateral { display: flex; flex-direction: column; height: calc(100% - var(--e-3)); margin-top: var(--e-3); }
     .lateral .jugadas { flex: 1 1 auto; min-height: 0; max-height: none; }
-    /* CUANDO LA LISTA NO ENTRA, UN FUNDIDO DICE QUE SIGUE (v0.179, lavado de
-       cara del revisor, v0.149): a 1600×900 asomaba media fila cortada contra
-       el borde. Se dibujaron cuatro: hoy, el fundido, la caja a filas enteras
-       (parecía que la partida terminaba ahí, y "‹ ›" dejaba de terminar con la
-       curva) y un pie "▾ 7 jugadas más" (sumaba texto que cambia al scrollear).
-       Eligió el fundido, de 32 (menos de una fila, §1.5), sin transición y
-       solo abajo; `marcarMas()` pone `.hayMas` mientras quede lista abajo, y
-       `--fundido` crece si asoma poco (`fundidoDe`). */
+    /* CUANDO LA LISTA NO ENTRA, UN FUNDIDO DICE QUE SIGUE (v0.179; a 1600×900
+       asomaba media fila): de 32 (menos de una fila, §1.5), sin transición y
+       solo abajo. `marcarMas()` pone `.hayMas`, y `--fundido` crece si asoma
+       poco (`fundidoDe`). */
     .lateral .jugadas.hayMas::after { content: ""; position: sticky; bottom: 0; display: block;
       height: var(--fundido, 32px); margin-top: calc(-1 * var(--fundido, 32px)); pointer-events: none;
       background: linear-gradient(to bottom, transparent, var(--superficie)); }
     /* LA TIRA SE MUDA AL PIE DE LA LISTA (`pintarRevision`, por DOM): con la
-       lista a la vista repetía las mismas jugadas, así que queda solo "‹ ›",
-       como los botones de chess.com bajo su lista. Los galones del tablero no
-       los reemplazan: desde la v0.66 son dibujo. Con una variante en la forma
-       "abajo" la tira vuelve a mostrarse, porque ahí es donde se ve. */
+       lista a la vista repetía jugadas, así que queda "‹ ›". Con una variante en
+       la forma "abajo" vuelve a mostrarse. */
     .lateral > .tira { flex: none; margin-top: var(--e-2); gap: var(--e-2); }
     /* sin lista la tira vuelve abajo del tablero, y ahí no puede MEDIR la
        columna: con `max-content` la partida entera en un renglón la estiraba a
@@ -228,20 +161,13 @@
       flex: 1 1 0; background: var(--superficie); border: 1px solid var(--linea);
       border-radius: var(--r-control); color: var(--texto); transform: none; }
     #zonaRevision:not(.conVariante) .lateral > .tira > button:disabled { color: var(--tenue); opacity: .5; }
-    /* EL LADO DEL TABLERO: lo manda el alto —la pantalla menos la cabecera y
-       los márgenes— y, si la ventana es angosta, el ancho que dejan el panel
-       y la barra (120 desde la v0.132, que sacó los 64 de la columna de las
-       comidas; antes 184, con 16 de la barra de scroll y 4 de aire).
-       v0.132: el alto suma el renglón de abajo (comidas propias y Girar, 4 +
-       32) y 8 de aire: medido a 1280×720, Girar termina a 8 del borde con las
-       dos barras. Con la barra
-       vertical, la de fábrica, 52 de alto: 8 arriba, 10 y 10 de márgenes del
-       tablero y 24 de aire abajo; la horizontal suma 26 (16 desde la v0.151, que la
-       pasó al renglón de las comidas, arriba del panel). El piso de 360 es el
-       del celu: en una ventana baja nunca queda más chico.
-       v1.7: el techo pasó de 680 a 1000 y el panel de 380 a 480 (la Partida a
-       la medida de la ventana): a 1920×1080 el tablero mide 962 y no 680, y a
-       1366×768 manda el alto (650) y el panel gana el ancho que sobra. */
+    /* EL LADO DEL TABLERO: lo manda el alto (la pantalla menos cabecera y
+       márgenes) o, si es angosta, el ancho que dejan el panel y la barra (120,
+       v0.132). El alto suma el renglón de abajo (comidas y Girar, 4 + 32) y 8
+       de aire (a 1280×720 Girar termina a 8 del borde). Con la barra vertical,
+       52: 8 arriba, 10 y 10 de márgenes y 24 abajo; la horizontal suma 16. Piso
+       de 360, el del celu; techo de 1000 y panel de 480 (v1.7): a 1920×1080 el
+       tablero mide 962, y a 1366×768 manda el alto (650). */
     #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), calc(100vw - var(--panel) - 120px)), 1000px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px)), 1000px); }
     svg.tab { max-width: var(--ladoTab); }
@@ -263,18 +189,12 @@
     /* 64 (v0.125): dos piezas por renglón. Con 132 la columna era un agujero
        al costado del tablero en la apertura; angosta, el tablero gana el ancho.
        Va de borde a borde de las casillas, como la barra. */
-    /* ARRIBA Y ABAJO DEL TABLERO, como chess.com (v0.132, lavado de cara del
-       revisor, v0.125). La columna de 64 al costado quedaba vacía en la
-       apertura: una calle de ~120 px entre el tablero y el panel con Girar
-       solo en el medio. Se dibujaron cuatro: la columna de hoy, esta, una fila
-       en el panel (lejos del tablero, y un código izquierda/derecha para
-       aprender) y la columna a la izquierda (la misma calle, mudada). El
-       revisor eligió esta: cada tanda junto al jugador que la perdió, y el
-       ancho que era de la columna vuelve al tablero. `.comidas` cubre las
-       casillas (la ubica `ubicarGirar()`, que ya sabe la escala del SVG) y no
-       ocupa lugar: las del de arriba quedan 8 encima de la fila 8, en el margen
-       del SVG; las del de abajo, debajo de las letras, en un renglón fijo de 32
-       que comparte con Girar —así no salta nada con la primera comida—. */
+    /* ARRIBA Y ABAJO DEL TABLERO, como chess.com (v0.132): la columna de 64 al
+       costado era una calle de ~120 px vacía en la apertura. Cada tanda junto
+       al jugador que la perdió. `.comidas` no ocupa lugar (la ubica
+       `ubicarGirar()`): las de arriba 8 encima de la fila 8, en el margen del
+       SVG; las de abajo, en un renglón fijo de 32 que comparte con Girar, así
+       no salta nada con la primera comida. */
     .comidas { position: absolute; display: block; pointer-events: none; }
     .comidas > .cGrupo { position: absolute; left: 0; right: 0; }
     .comidas > #cArriba { bottom: calc(100% + 8px); min-height: 0; }
@@ -316,22 +236,14 @@
     .cDif { font-size: var(--t-leyenda); font-weight: 700; color: var(--tenue);
             font-variant-numeric: tabular-nums; }
   }
-  /* EL CORTE DE LA PARTIDA PASÓ DE 950 A 1000 (v0.125, revisor), y solo el de
-     la Partida: el inicio y el Mes siguen en 950. En 950 el tablero bajaba de
-     617 a 446 al cruzarlo (171; la v0.118 cuidaba que no pasara de ~150) y el
-     cuadrito Mejor, a 74, cortaba "la jugada". En 1000: 476, un salto de 141.
-     De 1000 a 1110 el panel CRECE de 340 a 380 en vez de saltar: con un corte
-     en 1110 el tablero pasaba de 609 a 550 al agrandar la ventana un píxel, el
-     error que la v0.118 ya había visto con las comidas. Las comidas no se
-     esconden: con 64 de columna no le sacan al tablero lo que le sacaban con
-     132. `CORTE_ANCHO` (la evaluación de fábrica, la tira, Girar) se movió
-     junto. */
-  /* DE 700 A 949, LA COLUMNA DEL CELU CON EL TABLERO QUE CRECE (v0.118). Ahí
-     no entran dos columnas, y la de 700 ya llena casi todo el ancho: lo que
-     sobraba eran ~160 px a cada lado del tablero fijo en 360. El presupuesto
-     de alto es el mismo de las dos columnas; el de ancho, la columna menos la
-     barra ancha y su hueco (48) y el canal de Girar al costado (28). Medido:
-     800 × 1000 da 624, 949 × 900 da 596, 1000 × 700 (ya en dos columnas) 396. */
+  /* EL CORTE DE LA PARTIDA, EN 1000 (v0.125); el inicio y el Mes, en 950. En
+     950 el tablero bajaba de 617 a 446 al cruzarlo; en 1000, un salto de 141.
+     De 1000 a 1110 el panel CRECE de 340 a 380 (con un corte en 1110 el
+     tablero bajaba de 609 a 550 en un píxel). `CORTE_ANCHO` va junto. */
+  /* DE 700 A 949, LA COLUMNA DEL CELU CON EL TABLERO QUE CRECE (v0.118):
+     sobraban ~160 px a cada lado del de 360. Alto: el de las dos columnas;
+     ancho: la columna menos la barra y su hueco (48) y el canal de Girar (28).
+     800 × 1000 da 624, 949 × 900 da 596. */
   @media (min-width: 700px) and (max-width: 999px) {
     #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 261px), calc(min(100vw, 700px) - 76px)), 680px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 235px), calc(min(100vw, 700px) - 76px)), 680px); }
@@ -339,33 +251,21 @@
   }
   /* LAS TRES COLUMNAS DE 1500 SE FUERON EN LA v0.125: desde 950 la tarjeta
      ya vive en el panel de la derecha, que era lo que ellas resolvían. */
-  /* EL MES CON EL ANCHO DE LA COMPU (v0.119, lavado de cara del revisor de la
-     v0.108). Hasta acá las tablas del Mes se estiraban a todo el body —1082 a
-     1280, 1472 a 1600— y "Total" quedaba a ~680 px de su etiqueta. Se
-     dibujaron tres: A, todo en una columna de 720 centrada (Total seguía a
-     ~360 y el volver se corría 181 px de donde está en la Partida); B, las
-     secciones en dos columnas con column-count (lectura en zigzag, y al abrir
-     una sección las demás SALTAN de columna); C, esta. El revisor eligió C:
-     el resumen a la izquierda en 400, fijo, y las secciones a la derecha, que
-     crecen para abajo sin mover nada. Ajustes suyos: hueco de 32 (§1.5, el de
-     bloques grandes en PC), tope de 640 a la derecha también en 1600 —con 720
-     las tablas de cuatro columnas se vuelven a estirar— y alineado a la
-     izquierda, con el volver donde está en la Partida. */
+  /* EL MES CON EL ANCHO DE LA COMPU (v0.119): estiradas, "Total" quedaba a
+     ~680 px de su etiqueta. El resumen a la izquierda en 400, fijo, y las
+     secciones a la derecha, que crecen para abajo sin mover nada (con
+     column-count saltaban de columna). Hueco de 32 (§1.5) y tope de 640. */
   @media (min-width: 1000px) {
-    /* [PC] el resumen cede hasta 356 antes que la lista (tanda del Mes, v1.31):
-       a 1000 la columna de la derecha medía 448 y "Partida por partida" pide
-       ~487–501, así que scrolleaba de costado sin "Fecha" a la vista. 356 y no
-       menos: entran los dos selects con un mes de verdad ("10 min (40)": 225
-       + 12 + 108 = 345; con 340 la cadencia bajaba de renglón) y "Pérdida
-       típica" en su cuadro. Desde ~1060 vuelve a 400. */
+    /* [PC] el resumen cede hasta 356 antes que la lista (v1.31): a 1000 la
+       derecha medía 448 y "Partida por partida" pide ~487–501. 356: entran los
+       dos selects ("10 min (40)": 225 + 12 + 108 = 345) y "Pérdida típica" en
+       su cuadro. Desde ~1060 vuelve a 400. */
     .mesGrid { display: grid; grid-template-columns: clamp(356px, calc(100% - var(--e-8) - 520px), 400px) minmax(0, 640px);
                column-gap: var(--e-8); align-items: start; margin-top: var(--e-6); }
     .mesIzq, .mesDer { display: block; min-width: 0; }
-    /* [PC] CONTRA EL RIEL EN TODA COMPU (v1.31, revisor de UX): hasta acá
-       iba centrado en el body de 1110, y de ~1110 a 1699 dejaba los mismos
-       vacíos a los dos lados que se arreglaron a 1920 (a 1536, un 1920 al
-       125 %, 147 y 227), y la miga saltaba al venir del inicio. Abre en
-       104, como el inicio y la Partida; a 1700 solo se suma la columna. */
+    /* [PC] CONTRA EL RIEL EN TODA COMPU (v1.31): centrado dejaba vacíos a los
+       dos lados (a 1536, 147 y 227) y la miga saltaba al venir del inicio.
+       Abre en 104, como el inicio y la Partida. */
     body.enVista:has(#zonaMes:not(.oculto)) { max-width: none; }
     /* los dos títulos por la línea base (revisor, medido con Range): el
        summary trae 11 de relleno —su área de toque y de hover— y el título de
@@ -374,20 +274,13 @@
     #zonaMes .mesIzq > h2.rotulo { margin-top: 0; }
     /* una raya y no dos: arriba de la primera sección no hay nada que separar */
     .mesPartidas > .seccion:first-child { border-top: 0; }
-    /* LAS TABLAS DE LA PILA COMPARTEN COLUMNAS (revisor): con el ancho
-       automático "Malas" caía en x 950, 980, 840 y 899 según la sección, y la
-       pila se leía hecha de pedazos. Cada número en 80 y la etiqueta se lleva
-       el resto: Malas, Jugadas y Tasa caen en el mismo x en todas. A 950 la
-       columna mide ~474 y a la etiqueta le quedan ~234; la más larga ("Dejé
-       comible la pieza que moví") mide ~210. */
+    /* LAS TABLAS DE LA PILA COMPARTEN COLUMNAS: "Malas" caía en x 950, 980,
+       840 y 899 según la sección. Cada número en 80 y la etiqueta el resto: a
+       950 le quedan ~234 y la más larga mide ~210. */
     .mesDer .seccion .tw :is(th, td):not(:first-child) { width: 80px; }
-    /* [PC] Y LA TABLA A SU ANCHO (v1.29; la A del revisor entre tres): con la
-       etiqueta llevándose el resto, a 1366 y 1920 "Gané por abandono" quedaba
-       a ~410 px de su "4" (`estirados`). La etiqueta en 16em y la tabla del
-       ancho de sus columnas: el número queda al lado de su rótulo, y la
-       primera columna de números sigue cayendo en el mismo x en todas las
-       secciones. Si la columna no da (a 1000), la tabla se angosta como
-       antes. Solo tablas: "Partida por partida" es una lista y no se toca. */
+    /* [PC] Y LA TABLA A SU ANCHO (v1.29): a 1366 y 1920 "Gané por abandono"
+       quedaba a ~410 px de su "4" (`estirados`). La etiqueta en 16em y la tabla
+       del ancho de sus columnas; si no da (a 1000), se angosta. Solo tablas. */
     .mesDer .seccion .tw > table { width: auto; max-width: 100%; }
     .mesDer .seccion .tw :is(th, td):first-child { width: 16em; }
   }
@@ -397,18 +290,12 @@
   @media (min-width: 1000px) and (min-height: 720px) {
     .mesIzq { position: sticky; top: 16px; }
   }
-  /* [PC] EL MES A 1920 (tanda del Mes, v1.31; lavado del revisor de UX, v1.29):
-     era el bloque de 1072 centrado, con ~330 vacíos a la izquierda y ~420 a
-     la derecha. Desde 1700, tres columnas: el resumen, lo que habla de
-     partidas (Cómo terminaron, Partida por partida) y lo que habla de
-     jugadas (las cinco de consulta), que es el corte que la pila ya tenía
-     (v0.146: arriba partidas, abajo jugadas). Cada columna crece para abajo
-     sola: abrir una sección no mueve la de al lado (lo que hundió la B de la
-     v0.119, con column-count). En 600 como mucho, la tarjeta de "Partida por
-     partida" va con sus filas de siempre, y en la de jugadas, con 560, las
-     rayas de sección y las tablas (hasta 544, su ancho desde la v1.29) quedan
-     casi del mismo ancho: la columna deja de apilar tres anchos. A la izquierda, contra el riel, como el inicio y la Partida.
-     El corte: a 1700 cada columna da 554, y la lista pide ~501. */
+  /* [PC] EL MES A 1920 (v1.31): el bloque de 1072 dejaba ~330 vacíos a la
+     izquierda y ~420 a la derecha. Desde 1700, tres columnas: el resumen, lo
+     que habla de partidas y lo que habla de jugadas (el corte de la pila,
+     v0.146); cada una crece para abajo sola. 600 como mucho la de partidas y
+     560 la de jugadas (tablas hasta 544). A la izquierda, contra el riel. A
+     1700 cada columna da 554 y la lista pide ~501. */
   @media (min-width: 1700px) {
     .mesGrid { grid-template-columns: 400px minmax(0, 600px) minmax(0, 560px); }
     .mesDer { display: contents; }
@@ -421,24 +308,11 @@
   @media (pointer: fine) and (min-width: 1000px) {
     body.conRiel:not(.enPartida):not(.enArmar):has(#zonaMes:not(.oculto)) { padding-left: 104px; }
   }
-  /* [PC] EL INICIO CON EL ANCHO DE LA COMPU (v0.122, lavado de cara del
-     revisor, v0.110). Con el tope de 640 de la v0.121 a 1280 quedaban ~540 px
-     vacíos a la derecha. Se dibujaron tres con un mes de 40: A, la columna
-     centrada (10 filas a la vista, y el borde cambia al ir al Mes, que está a
-     la izquierda); B, esta; C, la lista en dos columnas (20 filas, pero se lee
-     en zigzag y son dos tablas compitiendo). El revisor eligió B: el mes —el
-     select, el recuento, "Analizar el mes" y Estadísticas— fijo a la
-     izquierda en 300, y la lista a la derecha en 640. Es el esqueleto del Mes
-     (v0.119) y entran 15 filas en vez de 10. 300 y no 400 como el Mes: lo que
-     lleva no llena 400, y estirar la tarjeta aleja el "›" del título. Ajuste
-     suyo: 16 entre la cabecera y el cuerpo (con 0 la tuerca tocaba la lista).
-     400 Y NO 300 DESDE LA v0.154 (lavado del revisor, v0.145: "el inicio
-     corrido a la izquierda"): con 300 + 640 el bloque cerraba en 1071 a 1280
-     y quedaban 99 de aire a la izquierda y 209 a la derecha. Es el esqueleto
-     del Mes, con sus mismos bordes (99–499 y 531–1171 a 1280): la lista del
-     inicio y "Partida por partida" caen en la misma columna, y ir y volver no
-     mueve nada. Ganó la C de cuatro (A, la lista a 740; B, centrado, que
-     cambia el borde al ir al Mes; D, la cabecera de borde a borde). */
+  /* [PC] EL INICIO CON EL ANCHO DE LA COMPU (v0.122): con el tope de 640 a 1280
+     quedaban ~540 px vacíos. El esqueleto del Mes: el mes fijo a la izquierda
+     y la lista a la derecha en 640 (15 filas en vez de 10), 16 entre la
+     cabecera y el cuerpo. En 400 desde la v0.154, con los bordes del Mes
+     (99–499 y 531–1171 a 1280): ir y volver no mueve nada. */
   @media (min-width: 1000px) {
     body:not(.enVista) .iniGrid { display: grid; grid-template-columns: 400px minmax(0, 640px);
                column-gap: var(--e-8); align-items: start; }
@@ -455,22 +329,15 @@
   @media (min-width: 1000px) and (min-height: 720px) {
     body:not(.enVista) .iniIzq { position: sticky; top: 16px; }
   }
-  /* [PC] LA FILA EN COLUMNAS (v0.122, revisor): con 640 de ancho la fecha
-     quedaba a 421 de la precisión. Resultado, precisión y fecha en columnas
-     fijas, alineadas, como el archivo de chess.com; el hueco queda entre el
-     rival y el resultado, y la raya y el hover sostienen el renglón. El celu
-     sigue con el renglón de la v0.120 (en grilla, a 386, al rival le quedan
-     ~110: se dibuja aparte antes de decidir). */
+  /* [PC] LA FILA EN COLUMNAS (v0.122): la fecha quedaba a 421 de la precisión.
+     Resultado, precisión y fecha en columnas fijas, como el archivo de
+     chess.com. El celu sigue con su renglón (a 386 al rival le quedarían
+     ~110). */
   @media (min-width: 700px) {
-    /* v0.128.1 (revisor): el rival con tope de 15em y el resultado pegado a
-       él, que es lo que se lee junto ("contra quién y cómo salió"). Con 1fr en
-       el rival quedaban 281 px entre el nombre y "Ganada" a 1280.
-       v0.148.1 (revisor, "la fila como dos islas"): la precisión también se
-       pega —"contra quién, cómo salió, qué tan bien"—, alineada a la
-       izquierda en su columna, y el aire pasa a estar antes de la fecha, que
-       queda sola al borde derecho como dato de archivo. Antes el aire (229 px)
-       partía la fila entre el resultado y la precisión. Es el renglón del
-       celu, con columnas. */
+    /* el rival con tope de 15em y el resultado y la precisión pegados a él
+       ("contra quién, cómo salió, qué tan bien"; v0.128.1 y v0.148.1): con 1fr
+       quedaban 281 px entre el nombre y "Ganada" a 1280. El aire va antes de la
+       fecha, sola al borde. */
     :is(#partidas, #mesLista) > div[data-i] { display: grid;
                               grid-template-columns: minmax(0, 15em) 5.2em 6.5em minmax(0, 1fr);
                               column-gap: var(--e-3); align-items: baseline; }
@@ -478,73 +345,64 @@
     :is(#partidas, #mesLista) .fecha { grid-column: 4; text-align: right; margin-left: 0; padding-left: 0; }
   }
 
-  /* [PC] EL INICIO COMO TABLA (v1.15; la A del revisor entre tres, con sus
-     ajustes: B dejaba la columna del mes con ~480 vacíos abajo, C partía la
-     lista con un renglón por día). Después de buscar, arriba una franja de
-     un renglón —el mes como título con sus flechas y el recuento debajo; a la
-     derecha Analizar y Estadísticas, de 36— y abajo la tabla a todo el ancho,
-     sin tarjeta, con rayas, encabezado y la fila entera que se ilumina. La
-     apertura es la última columna y se lleva lo que sobra: el ancho se usa en
-     el nombre entero, no en huecos entre los datos (DISENO §1.12). Sin tope
-     hasta 1800. La pantalla de entrada (antes de buscar) queda como estaba. */
+  /* [PC] EL INICIO COMO TABLA (v1.15): después de buscar, una franja de un
+     renglón (el mes con sus flechas y el recuento; Analizar y Estadísticas, de
+     36) y abajo la tabla a todo el ancho. La apertura, última, se lleva lo que
+     sobra (DISENO §1.12). Sin tope hasta 1800. La entrada, como estaba. */
   @media (min-width: 1000px) {
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) { max-width: none; padding-right: 24px; }
-    body.conBarra:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) { padding-left: 104px; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) :is(.soloInicio, #zonaEstado) { max-width: none; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid { display: block; max-width: 1800px; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid .iniIzq { display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
-                          column-gap: var(--e-4); align-items: center; position: static; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > * { grid-column: 1 / -1; max-width: none; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > .cabInicio { grid-row: 1; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaPegar { grid-row: 2; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaMeses { grid-column: 1; grid-row: 3; margin: 0;
-                              display: grid; grid-template-columns: 32px auto 32px minmax(0, 1fr);
-                              column-gap: var(--e-1); align-items: center; justify-items: start; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado, #tarjetaMes) { align-self: start; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > :is(#zonaAnalizar, #zonaEstado) { grid-column: 2; grid-row: 3; margin: 0; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado { width: 260px; }
-    /* en la columna de 260, Parar siempre en su propio renglón (v1.26):
-       al lado del texto corto saltaba abajo cuando el aviso lo tapaba */
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaEstado .fila { margin-left: 0; flex-basis: 100%; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #zonaAnalizar { justify-self: end; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniIzq > #tarjetaMes { grid-column: 3; grid-row: 3; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
-                   border: 1px solid var(--linea); border-radius: var(--r-chico); background: var(--superficie);
-                   color: var(--texto); font-size: 20px; line-height: 1; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .pasoMes:disabled { opacity: .35; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses { width: auto; field-sizing: content; border: 0; background-color: transparent;
-                          font-size: var(--t-titulo); padding: 0 28px 0 8px; height: 36px; min-height: 36px; }
-    @media (hover: hover) { body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #meses:hover {
-      background-color: var(--elevada); } }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidasMarcador { grid-column: 1 / -1; margin: var(--e-1) 0 0; white-space: nowrap; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaAnalizar .botonMes { margin: 0; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) .iniGrid #analizarMes { width: auto; height: 36px; padding: 0 var(--e-4); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes { display: inline-flex; width: auto; height: 36px; margin: 0; padding: 0 var(--e-3);
-                     border: 1px solid var(--linea); border-radius: var(--r-control); gap: var(--e-2); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes > span:first-child { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes b { font-size: var(--t-secundario); font-weight: 600; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes small { font-size: var(--t-leyenda); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes small:not(:empty)::before { content: "\00b7\00a0"; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #tarjetaMes .flecha { font-size: 18px; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #zonaPartidas { margin-top: var(--e-6); }
+    /* anidadas bajo el selector largo (tanda de Limpieza de código, 5-dic):
+       estaba repetido en cada regla; la especificidad es la misma */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) {
+      max-width: none; padding-right: 24px;
+      &.conBarra { padding-left: 104px; }
+      :is(.soloInicio, #zonaEstado) { max-width: none; }
+      .iniGrid { display: block; max-width: 1800px; }
+      .iniGrid .iniIzq { display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+                            column-gap: var(--e-4); align-items: center; position: static; }
+      .iniIzq > * { grid-column: 1 / -1; max-width: none; }
+      .iniIzq > .cabInicio { grid-row: 1; }
+      .iniIzq > #zonaPegar { grid-row: 2; }
+      .iniIzq > #zonaMeses { grid-column: 1; grid-row: 3; margin: 0;
+                                display: grid; grid-template-columns: 32px auto 32px minmax(0, 1fr);
+                                column-gap: var(--e-1); align-items: center; justify-items: start; }
+      .iniIzq > :is(#zonaAnalizar, #zonaEstado, #tarjetaMes) { align-self: start; }
+      .iniIzq > :is(#zonaAnalizar, #zonaEstado) { grid-column: 2; grid-row: 3; margin: 0; }
+      .iniIzq > #zonaEstado { width: 260px; }
+      /* en la columna de 260, Parar siempre en su propio renglón (v1.26):
+         al lado del texto corto saltaba abajo cuando el aviso lo tapaba */
+      .iniIzq > #zonaEstado .fila { margin-left: 0; flex-basis: 100%; }
+      .iniIzq > #zonaAnalizar { justify-self: end; }
+      .iniIzq > #tarjetaMes { grid-column: 3; grid-row: 3; }
+      .pasoMes { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+                     border: 1px solid var(--linea); border-radius: var(--r-chico); background: var(--superficie);
+                     color: var(--texto); font-size: 20px; line-height: 1; }
+      .pasoMes:disabled { opacity: .35; }
+      .iniGrid #meses { width: auto; field-sizing: content; border: 0; background-color: transparent;
+                            font-size: var(--t-titulo); padding: 0 28px 0 8px; height: 36px; min-height: 36px; }
+      @media (hover: hover) { .iniGrid #meses:hover {
+        background-color: var(--elevada); } }
+      #partidasMarcador { grid-column: 1 / -1; margin: var(--e-1) 0 0; white-space: nowrap; }
+      #zonaAnalizar .botonMes { margin: 0; }
+      .iniGrid #analizarMes { width: auto; height: 36px; padding: 0 var(--e-4); }
+      #tarjetaMes { display: inline-flex; width: auto; height: 36px; margin: 0; padding: 0 var(--e-3);
+                       border: 1px solid var(--linea); border-radius: var(--r-control); gap: var(--e-2); }
+      #tarjetaMes > span:first-child { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+      #tarjetaMes b { font-size: var(--t-secundario); font-weight: 600; }
+      #tarjetaMes small { font-size: var(--t-leyenda); }
+      #tarjetaMes small:not(:empty)::before { content: "\00b7\00a0"; }
+      #tarjetaMes .flecha { font-size: 18px; }
+      #zonaPartidas { margin-top: var(--e-6); }
+    }
   }
-  /* LA TABLA, en el inicio y en "Partida por partida" del Mes (cuatro
-     columnas de datos ahí: la cadencia ya está elegida arriba y la apertura
-     no entra en 640). Una grilla con subgrid: cada fila usa las columnas de
-     la lista entera, y el encabezado también.
-     v1.15.1 (Juan, sobre la v1.15): adentro de su tarjeta, como el inicio de
-     la v0.120 que le copó ("no me gusta que esté sin tarjeta"); las columnas
-     repartidas en todo el ancho, como la A de las variantes (con la apertura
-     última y elástica, a 1366 quedaban ~580 px vacíos a la derecha: los
-     nombres del libro en castellano son cortos); y el color es el TUYO, en
-     su columna "Tu color" (el del rival al lado de su nombre, a lo chess.com,
-     se leía como tuyo: el resto de la fila habla desde tu lado). El orden lo
-     pone `order`, no el HTML, para que la fila del celu no cambie. */
+  /* LA TABLA, en el inicio y en "Partida por partida" del Mes (ahí cuatro
+     columnas de datos: la cadencia ya está elegida y la apertura no entra en
+     640). Una grilla con subgrid. Adentro de su tarjeta (v1.15.1, Juan) y con
+     las columnas repartidas en todo el ancho (con la apertura elástica, a 1366
+     quedaban ~580 vacíos). El color es el TUYO, en "Tu color". El orden lo
+     pone `order`, para que la fila del celu no cambie. */
   @media (min-width: 1000px) {
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista, #mesLista.lista { display: grid; margin-top: 0; overflow: hidden;
                           column-gap: var(--e-6); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas.lista { grid-template-columns: minmax(14em, 2fr) minmax(max-content, .8fr) minmax(max-content, 1fr)
-                          minmax(max-content, 1fr) minmax(0, 2.4fr) minmax(max-content, 1fr) minmax(max-content, .8fr); }
     #mesLista.lista { grid-template-columns: minmax(10em, 2fr) minmax(max-content, .8fr) minmax(max-content, 1fr)
                           minmax(max-content, 1fr) minmax(max-content, .8fr); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div, #mesLista > div { grid-column: 1 / -1; }
@@ -559,11 +417,6 @@
     /* la cifra de Precisión va a la derecha y la apertura arranca a la izquierda:
        sin aire extra se leían juntas ("85 Apertura italiana", revisor) */
     :is(#partidas, #mesLista) > div > .ap { order: 5; }
-    /* el aire, con el mismo selector largo que pone `padding: 0` a toda
-       celda (v1.27, `disposicion` de `mirar`): con el corto no ganaba nunca,
-       y el encabezado, donde "Precisión" llena su columna, quedaba a 24 de
-       "Apertura" */
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > .ap { padding-left: var(--e-6); }
     :is(#partidas, #mesLista) > div > .cad { order: 6; }
     :is(#partidas, #mesLista) > div > .fecha { order: 7; text-align: right; }
     #mesLista :is(.cad, .ap) { display: none; }
@@ -579,9 +432,7 @@
     :is(#partidas, #mesLista) .lado.ajena::before { content: "\2014"; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas .elo, #mesLista .elo { display: inline; margin-left: var(--e-2); color: var(--tenue);
                                      font-size: var(--t-leyenda); font-variant-numeric: tabular-nums; }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] > :is(.cad, .ap) { display: block; color: var(--tenue); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div[data-i] :is(.prec:not([data-n]), .fecha, .cad, .ap), #mesLista > div[data-i] :is(.prec:not([data-n]), .fecha) { font-size: var(--t-secundario); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     :is(#partidas, #mesLista) > div > .prec { text-align: right; }
     :is(#partidas, #mesLista) > div .prec[data-n] { font-size: 0; }
     :is(#partidas, #mesLista) > div .prec[data-n]::after { content: attr(data-n); font-size: var(--t-secundario); }
@@ -592,16 +443,26 @@
     /* en el Mes, el encabezado de sus vecinas: las tablas del Mes lo llevan
        en el color del texto y en negrita */
     #mesLista > div.cabTabla { font-size: var(--t-secundario); font-weight: 700; color: var(--texto); }
-    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div:not([data-i]):not(.cabTabla) { padding: var(--e-3); }
+    /* las de la tabla del inicio que no comparten regla con el Mes, anidadas
+       (5-dic). Al final sin cambiar nada: el selector largo les da más
+       especificidad que a cualquier regla corta de acá, y con las de arriba no se
+       pisan propiedades. Las de ", #mesLista…" siguen enteras: anidadas, el Mes
+       las perdería (ahí body lleva .enVista y el selector largo no aplica). */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) {
+      #partidas.lista { grid-template-columns: minmax(14em, 2fr) minmax(max-content, .8fr) minmax(max-content, 1fr)
+                          minmax(max-content, 1fr) minmax(0, 2.4fr) minmax(max-content, 1fr) minmax(max-content, .8fr); }
+      #partidas > div[data-i] > :is(.cad, .ap) { display: block; color: var(--tenue); }
+      #partidas > div > .ap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+        /* el aire, con el selector largo que pone `padding: 0` a toda celda
+           (v1.27): con el corto no ganaba, y en el encabezado "Precisión"
+           quedaba a 24 de "Apertura" */
+        padding-left: var(--e-6); }
+      #partidas > div:not([data-i]):not(.cabTabla) { padding: var(--e-3); }
+    }
   }
-  /* QUE ALGO PASE AL PASAR EL MOUSE (v0.82). Hasta acá el archivo no tenía NI
-     UNA regla `:hover` —cero, contadas— y en una compu eso se siente muerto:
-     nada avisa que se puede tocar. Reportado como "no responde nada".
-     TODO va adentro de `@media (hover: hover)`, y no es prolijidad: en una
-     pantalla táctil el navegador deja el estado de hover PEGADO después de
-     tocar, así que la última jugada que tocaste se queda iluminada como si
-     estuviera elegida. Serían dos "estás acá" al mismo tiempo. Con la consulta
-     puesta, el celular no ve una sola de estas reglas. */
+  /* QUE ALGO PASE AL PASAR EL MOUSE (v0.82). TODO adentro de `@media (hover:
+     hover)`: en lo táctil el hover queda PEGADO después de tocar, y serían dos
+     "estás acá". El celu no ve ninguna de estas reglas. */
   @media (hover: hover) {
     /* sobre `--elevada` y no sobre transparente: desde la v0.96 los botones
        tienen relleno, y el hover de antes se lo sacaba y los OSCURECÍA */
@@ -609,13 +470,9 @@
     /* las pestañas del panel (v1.7) no se rellenan: el texto se aclara */
     .pestanas > button:not(:disabled):hover { background: none; color: var(--texto); }
     select:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
-    /* LAS JUGADAS: EL MOUSE SUBRAYA, NO RELLENA. Primero se probó rellenando más
-       suave que la elegida —10% contra 20%— y en la captura las dos se veían
-       IGUAL: quedaban dos "estás acá" en la misma lista y no se sabía cuál era
-       cuál. El problema no era la intensidad sino que era la MISMA MARCA. Con un
-       subrayado no hay confusión posible a ninguna intensidad, porque son dos
-       cosas distintas: el relleno es dónde estás, el subrayado es dónde está el
-       mouse. Por eso tampoco se tiñe el renglón: ese tono ya significa "acá". */
+    /* LAS JUGADAS: EL MOUSE SUBRAYA, NO RELLENA. Un relleno más suave (10%
+       contra 20%) se veía igual que la elegida: era la misma marca. El relleno
+       es dónde estás y el subrayado, dónde está el mouse. */
     .tira .jg:hover {
       box-shadow: inset 0 -2px 0 color-mix(in srgb, currentColor 45%, transparent); }
     /* EN LA PLANILLA, DESDE LA v1.22, EL MOUSE ENCIENDE EL TEXTO: la elegida
@@ -629,13 +486,9 @@
     .tocable:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
     .tira > button:hover { color: inherit; }
     .curva:hover, .evalh:hover { border-color: color-mix(in srgb, currentColor 40%, transparent); }
-    /* EL HOVER DEL TÍTULO DE SECCIÓN ES LA FLECHA (v0.155; lavado del
-       revisor, v0.146). Era una banda del 5% de borde a borde de la columna,
-       con el texto al ras de su borde: un estado pasajero con peso de
-       tarjeta. El título ya se lee como algo que se abre —chevron, raya,
-       peso—, así que con la mano y la flecha que se aclara alcanza. Ganó la B
-       de cuatro: C era la banda con aire y radio, y D el subrayado, que en el
-       sistema quiere decir "lo elegido". El "?" no cambia: tiene su toque. */
+    /* EL HOVER DEL TÍTULO DE SECCIÓN ES LA FLECHA (v0.155): la banda del 5% de
+       borde a borde pesaba como una tarjeta, y el subrayado es "lo elegido". El
+       "?" no cambia: tiene su toque. */
     .seccion > summary:hover::after { color: var(--texto); }
     /* LO QUE FALTABA (v1.20, DISENO.md §1.10 "Estados"; lo encontró
        `sinEstados` de tira.mjs, que desde ahí lo mide en toda pantalla).
@@ -663,24 +516,15 @@
     :is(#btnAjustes, #btnAjustesInicio)[aria-expanded="true"] { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); }
   }
   .resAncho { display: none; }
-  /* LA VERSIÓN SUELTA, SOLO EN EL RIEL (v1.27, revisor de UX sobre la v1.2):
-     en el celu el "v1.26" quedaba flotando debajo del contenido de todas las
-     pantallas, sin ser de ninguna. Ahí vive al pie de la hoja de Ajustes
-     ("Versión v1.27 · 4-12", a un toque de la tuerca, también desde la
-     Partida) y de la de Posiciones; el pie se ve solo en el riel de la
-     compu (abajo, v1.22). */
+  /* LA VERSIÓN SUELTA, SOLO EN EL RIEL (v1.27): en el celu flotaba debajo de
+     todas las pantallas sin ser de ninguna. Ahí vive al pie de la hoja de
+     Ajustes y de la de Posiciones. */
   .pie { display: none; font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-6) 0 0; }
-  /* LA BARRA DE TÍTULO DE LA PARTIDA (v0.123; lavado de cara del revisor,
-     v0.111). Hasta acá: "‹ Partidas" arriba, y abajo, chico, "vs MewoneX
-     (601)" con "1-0" en la otra punta y un hueco en el medio; la apertura no
-     tenía lugar desde la v0.112. Se dibujaron cuatro: A, todo en un renglón sin
-     apertura; B, esta; C, el renglón de abajo junto a la izquierda; D, el
-     rival como título de 18 debajo del volver (empujaba 19). El revisor eligió
-     B: la cabecera es UNA cosa —el título es la partida, la apertura su
-     subtítulo, lejos de la tuerca— y devuelve ~21 px al tablero. Ajustes
-     suyos: el nombre cede y se recorta, la fuerza y el resultado nunca (un
-     usuario de chess.com llega a 25 letras); el resultado en palabras del lado
-     de Juan, como la fila del inicio, en 14 y sin color; 12 hasta la barra. */
+  /* LA BARRA DE TÍTULO DE LA PARTIDA (v0.123): la cabecera es UNA cosa, el
+     título es la partida y la apertura su subtítulo, lejos de la tuerca;
+     devuelve ~21 px al tablero. El nombre cede y se recorta (chess.com llega
+     a 25 letras), la fuerza y el resultado nunca; el resultado en palabras,
+     en 14 y sin color; 12 hasta la barra. */
   .cabTit { flex: 1 1 auto; min-width: 0; margin-left: 4px; line-height: 1.25; }
   .cabTit .l1 { display: flex; align-items: baseline; gap: 5px; font-size: var(--t-cuerpo, 16px);
                 white-space: nowrap; }
@@ -692,12 +536,9 @@
                 overflow: hidden; text-overflow: ellipsis; min-height: 1.25em; }
   .cabTit .l2:has(#revEstado:not(:empty)) #revAp, #revEstado:empty { display: none; }
   #zonaRevision .cabvista { margin-bottom: var(--e-3); }
-  /* [PC] EL ALTO DE LA CABECERA, EN UNA VARIABLE (v0.123.1, revisor): las
-     fórmulas del lado del tablero de la compu restan lo que hay arriba de él, y
-     con la barra de título de la v0.123 la cabecera pasó de 69 a 48 (del borde
-     de arriba de la cabecera al de la barra de la evaluación, medido). Los
-     números fijos que quedan en cada fórmula son el resto del presupuesto, el
-     mismo de antes; el próximo cambio de cabecera toca solo este. */
+  /* [PC] EL ALTO DE LA CABECERA, EN UNA VARIABLE (v0.123.1): las fórmulas del
+     lado del tablero restan lo de arriba (48 desde la v0.123; 69 antes). Los
+     números fijos de cada fórmula son el resto del presupuesto. */
   #zonaRevision { --altoCab: 48px; }
   /* sin min-height: en la disposición densa un renglón reservado que casi
      siempre está vacío cuesta más de lo que evita. Cuando no hay señales el
@@ -718,30 +559,21 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
   }
-  /* [PC] POSICIONES (v1.1.1). Fuera de la Partida `--ladoTab` no existía y el
-     tablero se estiraba a todo el ancho (1082 a 1280). Una columna centrada
-     del ancho del tablero, que crece con el alto como en la Partida: a
-     1280 × 800 mide 490 y la página entra sin scroll (scrollHeight, v1.1.2).
-     DESDE LA v1.2.1, 100vh − 334: con la tarjeta del final de la v1.2
-     sobraban 24 px. Se descuenta siempre, aunque no haya final, para que el
-     tablero no cambie de tamaño al terminar. La hoja de Posiciones queda
-     del ancho de la de Ajustes: con la columna más baja, no tapa el tablero
-     (21 de aire a 1280 × 800). */
+  /* [PC] POSICIONES (v1.1.1): una columna centrada del ancho del tablero, que
+     crece con el alto (a 1280 × 800 mide 490 y entra sin scroll). 100vh − 334
+     desde la v1.2.1 (con la tarjeta del final sobraban 24), siempre, para que
+     el tablero no cambie al terminar. La hoja, del ancho de la de Ajustes (21
+     de aire a 1280 × 800). */
   @media (min-width: 700px) {
     #zonaPosicion { --ladoTab: clamp(360px, calc(100vh - 334px), 640px); max-width: var(--ladoTab); margin: 0 auto; }
     #zonaPosicion svg.tab { max-width: var(--ladoTab); }
   }
 
-  /* [PC] POSICIONES A TODA LA PANTALLA (v1.6.1; Juan, 27-nov: "el tablero
-     ocupa muy poco espacio… podría ocupar toda la pantalla, ya que es lo
-     único que hay"). El revisor eligió la P2 entre cuatro: el tablero a la
-     izquierda tan alto como la ventana, y a la derecha una columna de 336
-     que arranca a su altura con la cabecera (título, estado y los dos
-     redondos), la tira, Deshacer/Analizar y el final. Sin el tope de 1110 del
-     body: el lado sale del alto (100vh − 64: los 8 de arriba, la versión y
-     su aire) o del ancho que queda después del riel (104), la columna, el
-     hueco de 32 y 24 de margen derecho, y el grupo se centra en lo que
-     sobra. Las hojas, acá, son menús colgados de su botón (`verHojaPos`). */
+  /* [PC] POSICIONES A TODA LA PANTALLA (v1.6.1, Juan): el tablero tan alto
+     como la ventana y a la derecha una columna de 336 que arranca a su altura.
+     Sin el tope de 1110: el lado sale del alto (100vh − 64: 8 arriba, la
+     versión y su aire) o del ancho que dejan el riel (104), la columna, el
+     hueco de 32 y 24 de margen. Las hojas son menús colgados (`verHojaPos`). */
   @media (min-width: 1000px) {
     body.enPosicion { max-width: none; padding-right: 24px; padding-bottom: 8px; }
     #zonaPosicion { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px);
@@ -749,15 +581,11 @@
     #zonaPosicion:not(.oculto) { display: grid; grid-template-columns: var(--ladoTab) 336px;
                     column-gap: 32px; align-items: start; align-content: start; }
     #zonaPosicion svg.tab { max-width: var(--ladoTab); }
-    /* [PC] EL PANEL DE ESCRITORIO (v1.19; la A del revisor entre tres:
-       B dejaba nivel y color siempre a la vista, C achicaba el tablero y
-       ponía filas de jugadores). La columna pasa a ser una tarjeta de la
-       altura de las casillas —arriba al ras de a8, abajo al ras de h1—
-       dibujada por el ::before de la grilla, sin envase nuevo (el celu no
-       cambia): cabecera con el título, cómo va y dos botones con texto
-       (Nueva partida, "Nivel 4 · blancas"); la tira, una planilla de tres
-       columnas que toma el alto que sobra; el final; y Deshacer y Analizar
-       al pie. La grilla mide lo que el tablero, así el 1fr es de verdad. */
+    /* [PC] EL PANEL DE ESCRITORIO (v1.19): una tarjeta de la altura de las
+       casillas (al ras de a8 y de h1), dibujada por el ::before de la grilla
+       (el celu no cambia): cabecera con dos botones con texto, la tira como
+       planilla de tres columnas que toma lo que sobra, el final, y Deshacer y
+       Analizar al pie. La grilla mide lo que el tablero. */
     #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto; row-gap: 0; }
     #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
                             margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
@@ -806,11 +634,9 @@
     #posDeshacer svg, #posAnalizar svg { width: 18px; height: 18px; }
     #posDeshacer::before, #posAnalizar::before, #posOtraVez::before { display: none; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
-    /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo,
-       sin tirador ni "Listo" (se cierra eligiendo, con Esc o clic afuera).
-       Nueva partida: filas de 32 con hover de fila entera, en el orden del
-       celu (Tab va en el orden en que se ven). Nivel y color: dos filas de
-       pastillas (las de Ajustes: `pastillasDe`), con el select escondido. */
+    /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo ni
+       "Listo" (se cierra eligiendo, con Esc o clic afuera). Nueva partida: filas
+       de 32 en el orden del celu; nivel y color: pastillas (`pastillasDe`). */
     #hojaPos, #hojaNueva { right: auto; bottom: auto; width: 336px; max-width: none; margin: 0;
                            border: 1px solid var(--linea); border-radius: var(--r-tarjeta);
                            padding: var(--e-3) var(--e-2) var(--e-2); display: flex; flex-direction: column;
@@ -840,11 +666,9 @@
     #hojaPos .ajSeg button { min-width: 32px; }
     body.enPosicion #fondoAjustes { background: transparent; }
   }
-  /* [PC] AJUSTES COMO MENÚ COLGADO DE LA TUERCA (v1.9; `colgarAjustes`, en
-     tablero.js, pone el ancho, el left y el top). Sin velo (el fondo sigue
-     tomando el clic que lo cierra), sin tirador ni "Listo", seco: aparece y
-     se va sin la subida de la hoja. El alto, el de la ventana menos 16, con
-     scroll adentro: a 1366 con el navegador quedan ~657. */
+  /* [PC] AJUSTES COMO MENÚ COLGADO DE LA TUERCA (v1.9; `colgarAjustes` pone
+     ancho, left y top). Sin velo, tirador ni "Listo", seco. Alto: la ventana
+     menos 16, con scroll (a 1366 con el navegador, ~657). */
   .ajSeg { display: none; }
   @media (min-width: 1000px) {
     #hojaAjustes.colgado { right: auto; bottom: auto; max-width: none; margin: 0;
@@ -862,10 +686,8 @@
     #hojaAjustes.colgado .ajCredito a::before { inset: -4px -2px; }
     body:has(#hojaAjustes.colgado:not(.oculto)) #fondoAjustes { background: transparent; }
     /* UNA SOLA COLUMNA DE ETIQUETAS para todo el menú, del ancho de la más
-       larga y en un renglón: con una grilla por fila cada una arrancaba sus
-       pastillas en otro x. Las filas se disuelven en la grilla del menú
-       (`display: contents`) y lo demás va de punta a punta. La etiqueta,
-       alineada al primer renglón de pastillas */
+       larga: con una grilla por fila las pastillas arrancaban en otro x. Las
+       filas son `display: contents`. La etiqueta, al primer renglón */
     #hojaAjustes.colgado { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--e-3);
                            align-items: start; }
     #hojaAjustes.colgado > :not(.ajFila) { grid-column: 1 / -1; }
@@ -893,30 +715,21 @@
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px) + 368px); }
   }
 
-  /* [PC] ARMAR UNA POSICIÓN (v1.4). Desde 1000 la paleta y los controles en
-     una columna de 336 a la derecha del tablero, juntos arriba (24 entre
-     bloques: un hueco en el medio de la columna se lee como algo que
-     falta) y la paleta a la altura de la primera fila de casillas (el SVG
-     tiene 15 de margen en 366). Acá abajo del tablero no hay nada, así que
-     el tablero toma el alto (100vh − 120) hasta lo que deja el ancho del
-     body (1110 como mucho, con 14 de cada lado, menos 336 + 32). Antes de
-     1000 el body mide 700 como mucho y al costado no entra (con el corte en
-     768 se salía de la pantalla hasta 999; revisor de UX). Desde 1000, desde la v1.19, el tablero queda del
-     mismo tamaño y en el mismo lugar que en Posiciones (abajo). De 700 a 999, apilado como en el celu, con el
-     tablero a 100vh − 400 para que entre sin scroll. */
+  /* [PC] ARMAR UNA POSICIÓN (v1.4): desde 1000 la paleta y los controles en
+     una columna de 336 a la derecha, juntos arriba (24 entre bloques) y la
+     paleta a la altura de la primera fila (el SVG tiene 15 de margen en 366).
+     Desde la v1.19 el tablero, como en Posiciones (abajo). De 700 a 999,
+     apilado como en el celu, a 100vh − 400 (con el corte en 768 se salía). */
   @media (min-width: 700px) {
     #zonaArmar { --ladoTab: clamp(360px, calc(100vh - 400px), 640px); max-width: var(--ladoTab); margin: 0 auto; }
     #zonaArmar svg.tab { max-width: var(--ladoTab); }
     body.enArmar { padding-top: 8px; }
     body.enArmar .pie { max-width: clamp(360px, calc(100vh - 400px), 640px); margin-left: auto; margin-right: auto; }
   }
-  /* [PC] ARMAR CON EL TABLERO DE POSICIONES (v1.19): el mismo lado y el
-     mismo lugar que en Posiciones (Juan: que al pasar de una a otra el
-     tablero no cambie; se había aceptado en la v1.4), y el mismo panel de
-     la altura de las casillas: el camino arriba, la paleta grande (6 por
-     fila, que llena el ancho, y la goma con su texto), "Mueven", y Vaciar,
-     Inicial y Jugar al pie. El hueco del medio es el cuerpo del panel: no se
-     rellena con nada que no se pidió (revisor de UX). */
+  /* [PC] ARMAR CON EL TABLERO DE POSICIONES (v1.19): el mismo lado y lugar,
+     para que no cambie al pasar de una a otra, y el mismo panel: el camino, la
+     paleta grande (6 por fila y la goma con texto), "Mueven" y Vaciar, Inicial
+     y Jugar al pie. El hueco del medio no se rellena. */
   @media (min-width: 1000px) {
     body.enArmar { max-width: none; padding-right: 24px; padding-bottom: 8px; }
     #zonaArmar { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px);
@@ -961,11 +774,10 @@
     body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px) + 368px); }
   }
 
-  /* [PC] LA BARRA DE LOS MÓDULOS ES UN RIEL (v1.3.1, revisor de UX). Abajo,
-     a 1280, eran dos botones a 640 px uno del otro, lejos de todo. Con mouse
-     y desde 1000, un riel de 80 a la izquierda (Material para pantallas
-     anchas): los ítems arriba, a la altura de la cabecera, con el mismo ícono,
-     texto y pastilla. Nunca se corre (`barraFija` en motor.js). */
+  /* [PC] LA BARRA DE LOS MÓDULOS ES UN RIEL (v1.3.1): abajo, a 1280, eran dos
+     botones a 640 px. Desde 1000 y con mouse, un riel de 80 a la izquierda
+     (Material), con los ítems a la altura de la cabecera. No se corre
+     (`barraFija`). */
   @media (pointer: fine) and (min-width: 1000px) {
     #navMod { top: 0; right: auto; width: 80px; height: auto; flex-direction: column;
               justify-content: flex-start; gap: var(--e-3); padding-top: var(--e-4);
@@ -973,32 +785,18 @@
     #navMod button { flex: none; height: 64px; }
     body.conBarra { padding-bottom: 60px; }
   }
-  /* SOLO LAS QUE TIENEN EL RIEL SE CORREN (v1.3.3, revisor). En la v1.3.1
-     se corrían todas de 1000 a 1269, y la Partida y el Mes quedaban torcidas
-     sin riel a la vista; con el riel también en ellas, la Partida no entra
-     (su grilla se desborda de costado a 1110 si se le saca ancho, y con la
-     barra de evaluación su "‹" caía debajo del riel). Así que la Partida y el
-     Mes quedan como antes y se acepta el salto de borde al ir del inicio a la
-     Partida: lo hace uno y se tolera (la salida que dejó el revisor). El
-     corrimiento descuenta el margen del centrado, sin corte: lo de la
-     izquierda queda siempre a 24 o más del riel. */
+  /* SOLO LAS QUE TIENEN EL RIEL SE CORREN (v1.3.3): lo de la izquierda queda a
+     24 o más del riel, descontando el margen del centrado, sin corte. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conBarra { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
     /* el aviso de un toque (v1.27): con la barra hecha riel, abajo y a la
        derecha del riel */
     body:is(.conBarra, .conRiel) #aviso { bottom: var(--e-6); left: calc(80px + var(--e-6)); }
   }
-  /* [PC] NAVEGAR COMO EN UNA APP DE ESCRITORIO (v1.10; la C del revisor de UX
-     entre tres: A, el camino en un renglón arriba del título, sumaba alto en
-     una Partida que ya no entra a 1366×657 y apilaba tres cabeceras en el
-     Mes; B, una barra de 48 arriba sin riel, le sacaba 48 al tablero). El
-     riel está también en la Partida, Estadísticas y Armar, en el mismo lugar,
-     marcando el módulo de donde se vino, y el "‹" pasa a ser el camino: los
-     eslabones en tenue antes del título ("Análisis › Estadísticas ›
-     MewoneX"), el del padre hace lo que hacía el "‹" y los de más arriba
-     navegan. El mes no es eslabón: es un filtro del inicio, no un nivel.
-     Deja de valer el "se acepta el salto de borde" de la v1.3.3: el riel ya
-     no aparece y desaparece. */
+  /* [PC] NAVEGAR COMO EN UNA APP DE ESCRITORIO (v1.10): el riel también en la
+     Partida, Estadísticas y Armar, marcando de dónde se vino, y el "‹" pasa a
+     ser el camino ("Análisis › Estadísticas › MewoneX"): el padre hace lo del
+     "‹" y los de arriba navegan. El mes no es eslabón: es un filtro. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conRiel #navMod { display: flex; }
     body.conRiel:not(.enPartida):not(.enArmar) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
@@ -1031,14 +829,11 @@
     body.enPosicion .pie { max-width: clamp(360px, calc(100vh - 334px), 640px); margin-left: auto; margin-right: auto; }
   }
 
-  /* LA PARTIDA DE LA COMPU CON COMPONENTES DE COMPU (v1.8; la A del revisor
-     entre tres, §7). La cabecera de la jugada es UNA pieza: la tarjeta, los
-     datos como una fila con divisores y, si se piden, las tres mejores, con el
-     borde de la categoría corriendo por todo (`--colCat`, de `pintarRevision`),
-     como la revisión de chess.com. Con una variante abierta queda como antes
-     (espera a Juan). La planilla, con columnas de ancho fijo: lo que sobra va
-     al final, no entre la jugada y su reloj (§1.12). Sin encabezados desde la
-     v1.8.2 (Juan: "redundantes"; la planilla se entiende por su forma). */
+  /* LA PARTIDA DE LA COMPU CON COMPONENTES DE COMPU (v1.8, §7): la cabecera de
+     la jugada es UNA pieza (tarjeta, datos con divisores y las tres mejores)
+     con el borde de la categoría por todo (`--colCat`). Con variante, como
+     antes. La planilla en columnas fijas: lo que sobra va al final (§1.12).
+     Sin encabezados (v1.8.2). */
   @media (min-width: 1000px) {
     #zonaRevision:has(#prueba.oculto) .tarjetas .veredicto { border-bottom: 0;
       border-radius: var(--r-tarjeta) var(--r-tarjeta) 0 0; }
@@ -1084,12 +879,10 @@
     .lateral.sinReloj .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 16px; }
     .lateral.sinReloj .jugadas.planilla .se { display: none; }
   }
-  /* [PC] LA BARRA DE CONTROLES BAJO EL TABLERO Y LOS ATAJOS DEL MENÚ (v1.11,
-     la A del revisor entre tres). En el celu no se dibujan: ahí siguen la
-     tira con sus ‹ › y el Girar al costado. `ubicarGirar` le pone el left y
-     el top: en el renglón de las comidas, con el dibujo de Girar terminando
-     en el borde de las casillas. Botones de mouse (36×32), solo ícono
-     (flechas y girar son universales, §1.12), sin fondo hasta el hover. */
+  /* [PC] LA BARRA DE CONTROLES BAJO EL TABLERO Y LOS ATAJOS DEL MENÚ (v1.11);
+     en el celu no se dibujan. `ubicarGirar` le pone left y top, en el renglón
+     de las comidas. Botones de 36×32, solo ícono (§1.12), sin fondo hasta el
+     hover. */
   .barraCtl, .ajAtajos { display: none; }
   @media (min-width: 1000px) {
     .barraCtl { display: flex; position: absolute; align-items: center; gap: 4px;
@@ -1123,68 +916,48 @@
 
   /* [PC] LA TANDA DE LA PARTIDA EN LA COMPU (v1.22, §7). Siete ítems de la
      misma pantalla, cada uno con su porqué al lado. */
-  /* LA VERSIÓN AL PIE DEL RIEL. Con la versión debajo de todo (y los 60 de
-     relleno de abajo, que son de la barra del celu) la Partida pedía bajar
-     103 px a 1366×657, la notebook con el navegador, y 92 a 1920: lo de
-     arriba ya entraba, lo único de afuera era el "v1.21". En el riel queda
-     siempre en el mismo lugar, en todas las pantallas de la compu (también
-     Posiciones y Armar, donde cambiaba de lugar) y a un vistazo. */
+  /* LA VERSIÓN AL PIE DEL RIEL: debajo de todo la Partida pedía bajar 103 px a
+     1366×657 y 92 a 1920 solo por el "v1.21". En el riel queda siempre en el
+     mismo lugar. */
   @media (pointer: fine) and (min-width: 1000px) {
     body:is(.conRiel, .conBarra) .pie { position: fixed; z-index: 31; left: 0; bottom: var(--e-4); width: 80px;
                         max-width: none; margin: 0; text-align: center; display: block; }
     body.conRiel:is(.enPartida, .enArmar) { padding-bottom: 0; }
   }
   @media (min-width: 1000px) {
-    /* LA BARRA Y LA CURVA, EN EL TENUE Y NO CASI BLANCAS: en crema casi
-       blanco (8,2:1 contra las negras) eran lo más luminoso de la pantalla,
-       más que el veredicto, como la barra de progreso antes de la v0.127.
-       Cuatro dibujadas: hoy, #bdb9b0, el tenue y #8f8c86 (3,6, se embarra).
-       En el tenue siguen leyéndose blancas (4,7:1 contra las negras). Solo
-       en la compu: en el celu son una tira de 16 al lado de todo lo demás. */
+    /* LA BARRA Y LA CURVA, EN EL TENUE: en crema (8,2:1 contra las negras) eran
+       lo más luminoso de la pantalla; en el tenue se leen blancas (4,7:1) y
+       #8f8c86 (3,6) se embarraba. Solo en la compu. */
     #zonaRevision { --eval-blancas: var(--tenue); }
-    /* LA JUGADA ELEGIDA, UNA SOLA MARCA: el subrayado del acento, que es "lo
-       elegido" en toda la app (la tira, las pestañas, el conmutador). La caja
-       del color de la categoría sobraba: en la planilla cada jugada ya dice
-       la suya con el símbolo y el color, y el renglón tenue dice dónde estás. */
+    /* LA JUGADA ELEGIDA, UNA SOLA MARCA: el subrayado del acento, "lo elegido"
+       en toda la app. La jugada ya dice su categoría con el símbolo y el color. */
     .jugadas .jg.sel { background: none; }
-    /* EL RESUMEN REPARTE EL ANCHO Y CENTRA LOS NÚMEROS BAJO SU NOMBRE
-       (v1.24, la R2 del revisor entre tres). Las columnas fijas de la v1.22
-       dejaban ~150 vacíos al final con nombres cortos y, con un nombre
-       cortado, el "…" quedaba 9 px corrido de sus números. En espejo
-       (blancas | categoría | negras, como chess.com) el nombre largo de las
-       blancas pisaba al de las negras. El nombre entero queda en `title`. */
+    /* EL RESUMEN REPARTE EL ANCHO Y CENTRA LOS NÚMEROS BAJO SU NOMBRE (v1.24):
+       las columnas fijas dejaban ~150 vacíos y el "…" 9 px corrido de sus
+       números; en espejo, el nombre largo pisaba al otro. Entero, en `title`. */
     #resumenAncho { width: 100%; table-layout: fixed; }
     #resumenAncho th:first-child { width: 132px; }
     #resumenAncho tr > :not(:first-child) { text-align: center; padding-left: 4px; padding-right: 4px; }
     #resumenAncho th:not(:first-child) > .nom { display: block; overflow: hidden; text-overflow: ellipsis;
       white-space: nowrap; }
-    /* LA VARIANTE NO EMPUJA A LAS TRES MEJORES: al probar una, la tarjeta de
-       la variante medía 13 más que la de la jugada (el renglón del "pierde")
-       y los datos sumaban 8 de margen, así que la lista bajaba 21 y un
-       segundo clic caía en otra fila. El "pierde" se come uno de los
-       renglones reservados de la explicación, sin los 2 de aire: la de la
-       variante mide 81 y con el margen de los datos llega a la misma línea. */
+    /* LA VARIANTE NO EMPUJA A LAS TRES MEJORES: la lista bajaba 21 (13 del
+       renglón del "pierde" y 8 de margen) y un segundo clic caía en otra fila.
+       El "pierde" se come un renglón reservado, sin los 2 de aire: mide 81. */
     #pExp { min-height: calc((var(--rExp, 2) - 1) * 1lh); }
     #pSub { margin-top: 0; }
-    /* EL HUECO DEL TABLERO AL PANEL ES 32 DESDE LA CASILLA, A CUALQUIER
-       TAMAÑO (v1.24, revisor). El `max(4px, …)` de la grilla se clavaba en 4
-       con el tablero de más de ~683 y el margen del SVG seguía creciendo: a
-       1920×1080 quedaban 43. El margen negativo devuelve lo que se pasa. */
+    /* EL HUECO DEL TABLERO AL PANEL ES 32 DESDE LA CASILLA (v1.24): el
+       `max(4px, …)` se clavaba en 4 con el tablero de más de ~683 (a 1920×1080,
+       43). El margen negativo devuelve lo que se pasa. */
     #zonaRevision { --mDer: min(0px, calc(28px - var(--mTab))); }
     #zonaRevision > .pmedio { margin-right: var(--mDer); }
     #zonaRevision.curvaAbajo > .curva,
     #zonaRevision.altsAbajo > .alts { width: calc(100% - var(--izqCurva, var(--mTab)) - var(--mTab) - var(--mDer)); }
-    /* LA PARTIDA NACIDA EN LA COMPU, A 1920 (v1.24; reemplaza al panel ancho
-       de la v1.22). Tres columnas: el tablero, la planilla a todo el alto de
-       las casillas y la jugada con su análisis en 400 a 480 —el ancho de la
-       tarjeta a 1366, así la pieza es la misma en los dos monitores—. La de
-       la v1.22 estiraba la tarjeta a 826, dejaba el "+7.33" a ~700 de su
-       jugada y con nombres largos el Resumen se salía del panel. Va si al
-       costado del tablero (que lo sigue mandando el alto) entran 32 +
-       planilla + 24 + 400 + 24 al borde: 848 con reloj, 736 sin
-       (`ubicarCurva` pone `.tresCol`, `--colPl` y `--colAn`). Si no, el
-       panel con pestañas de 1366. Lo que sobra se reparte a los costados:
-       tres columnas centradas no son una columna de celu. */
+    /* LA PARTIDA A 1920, EN TRES COLUMNAS (v1.24): el tablero, la planilla a
+       todo el alto de las casillas y la jugada en 400 a 480 (el ancho de la
+       tarjeta a 1366: la misma pieza en los dos). Va si al costado entran 32 +
+       planilla + 24 + 400 + 24: 848 con reloj, 736 sin (`ubicarCurva`:
+       `.tresCol`, `--colPl`, `--colAn`); si no, las pestañas. Lo que sobra va a
+       los costados. */
     #zonaRevision.tresCol { --panel: var(--colAn); padding-right: 10px; /* 24 al borde, como del riel */
       --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), var(--ladoTres, 1000px)), 1000px); --arrJ: 12px;
       grid-template-columns: max-content var(--colPl) var(--colAn);
@@ -1195,10 +968,8 @@
        el panel es una sola cosa y el tablero, otra */
     #zonaRevision.tresCol > .pmedio { margin-right: calc(8px - var(--mTab)); }
     #zonaRevision.tresCol > :is(.tarjetas, .pabajo, .curva) { grid-column: 3; }
-    /* LA CURVA TOMA EL ALTO QUE SOBRA abajo de la jugada (48 a 200, lo pone
-       `ubicarCurva` en `--altCurva`): a 1080 quedaban 248 vacíos debajo del
-       Resumen. 16 entre la tarjeta, la curva y el Resumen: menos que entre
-       columnas, más que entre renglones. */
+    /* LA CURVA TOMA EL ALTO QUE SOBRA (48 a 200, `--altCurva`): a 1080 quedaban
+       248 vacíos. 16 entre tarjeta, curva y Resumen. */
     #zonaRevision.tresCol > .curva { height: var(--altCurva, 46px); margin-top: var(--e-4); }
     #zonaRevision.tresCol > .colLista, #zonaRevision.tresCol #lateral { display: contents; }
     #zonaRevision.tresCol #lateral > .pestanas { display: none; }
