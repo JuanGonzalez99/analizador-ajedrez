@@ -10,7 +10,8 @@
     "mirar:ahogado": "node juntar.mjs && node pruebas/mirar.mjs ahogado",
     "mirar:reloj": "node juntar.mjs && node pruebas/mirar.mjs reloj",
     "mono": "node juntar.mjs && node pruebas/mono.mjs",
-    "frases": "node juntar.mjs && node pruebas/frases.mjs"
+    "frases": "node juntar.mjs && node pruebas/frases.mjs",
+    "cerrar": "node cerrar.mjs"
   },
   "devDependencies": {
     "playwright": "^1.49.1"
