@@ -66,6 +66,20 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**De la pasada de accesibilidad del 4-dic** (causas C y D):
+- **El contraste del texto pintado, en toda pantalla y corte.** Hoy
+  `mirar` mide contraste solo en Armar y en `amedias`; la tabla de
+  `DISENO.md` mide colores sueltos y contra un mínimo de ícono, aunque
+  después esos colores pinten texto. Así quedaron las jugadas del rival a
+  2,7–2,9 y grave a 3,9 en la planilla (Relleno, "El texto de las jugadas
+  por debajo de 4,5"). Un renglón que, para todo elemento a la vista con
+  texto propio, mezcle su color con la opacidad acumulada y lo compare
+  contra el fondo que de verdad está detrás (`elementsFromPoint` hasta el
+  primer fondo opaco, no los ancestros: el número de la barra de
+  evaluación va arriba de un hermano), con 4,5 o 3 según el tamaño, y
+  excepciones escritas. Atrapa cualquier color nuevo en cualquier pantalla
+  sin que nadie tenga que acordarse de medirlo.
+
 **Del revisor de UX sobre la v1.29** (causa D, el ruido que tapa la señal):
 - **`estirados` mide desde la etiqueta más larga de cada tabla**, no desde
   cada renglón: en una columna compartida las etiquetas cortas siempre

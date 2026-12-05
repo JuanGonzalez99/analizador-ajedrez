@@ -851,6 +851,26 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Retoques y lavados de cara
 
+- [ ] **El texto de las jugadas por debajo de 4,5** (pasada de
+      accesibilidad, 4-dic; medido sobre lo pintado, con la opacidad y el
+      fondo de verdad). `DISENO.md` §1 pide 4,5 para texto, y el arreglo de
+      grave se conformó con el mínimo de un ícono (3:1), pero en la tira y en la
+      planilla **colorean la jugada misma**, que es texto de 12,5–14 px:
+      - **Las jugadas del rival** (`opacity:.55` sobre `--tenue`, en
+        `revision.js`): **2,9** en la tira del celu y **2,7** en la planilla
+        de la compu. Por debajo hasta de 3:1. El apagado es a propósito
+        (dice de quién es la jugada), pero así una jugada del rival cuesta
+        leerla al sol.
+      - **Grave sobre `--superficie`** (la planilla de la compu): **3,9**.
+        **Mejor**, 4,3, y **forzada**, 3,9, ahí mismo.
+      - En el celu, sobre `--fondo`: grave 4,46 y forzada 4,49, al pelo.
+      Que el revisor de UX decida: subir la luz de esos tres colores solo
+      donde pintan texto, apagar al rival con un color en vez de opacidad, o
+      dejarlo con la excepción escrita en `DISENO.md` y su porqué. Lo demás de
+      la pasada dio bien: todo lo que se toca tiene nombre, los campos tienen
+      etiqueta, el zoom no está bloqueado, a 320 de ancho no hay barra
+      horizontal y la animación se apaga con "reducir movimiento".
+
 - [ ] **[celu] El primer cuadro con usuario guardado no dice que algo viene**
       (revisor de UX, v1.27): desde la v1.27 se ve "juancito · cambiar" y
       debajo nada, hasta ~10 s con mala señal. Es honesto, pero no dice
