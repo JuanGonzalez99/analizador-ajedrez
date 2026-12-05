@@ -157,6 +157,8 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
       tablas = { txt: "Se cumplen 50 jugadas sin capturas ni movimientos de peón: tablas.",
                  marca: "50 jugadas" };
   }
+  /* el resultado de la partida no se saca para que entre (v1.30, revisor) */
+  if (tablas) tablas.fija = true;
   if (!f || f.forzada) return tablas ? [tablas] : [];
   /* EL PEÓN QUE CORONA YA NO ES UN PEÓN (Juan, 20-nov, sobre la v0.178): con
      c8=Q Rxc8 la tarjeta decía "Tu peón queda comible en c8", y en c8 hay una
@@ -394,12 +396,15 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   if (f.cat === "brillante")
     merito = f.colgada
       ? { txt: `${mayus(pieza)} queda comible en ${donde}, y aun así es la mejor.`,
-          marca: "queda comible", sq: donde }
-      : { txt: "Entrega material y aun así es la mejor del motor.", marca: "Entrega material" };
+          marca: "queda comible", sq: donde, fija: true }
+      : { txt: "Entrega material y aun así es la mejor del motor.", marca: "Entrega material", fija: true };
   else if (f.cat === "genial" && f.unicaBuena)
     merito = { txt: `Era la única: la segunda del motor quedaba ` +
                     `${(f.huecoSegunda / 100).toFixed(2)} atrás.`,
-               marca: "Era la única" };
+               marca: "Era la única", fija: true,
+               /* si no entra, antes de sacar otra frase se dice corta: el
+                  número es lo que menos enseña (v1.30, revisor de ajedrez) */
+               corta: "Era la única." };
   else if (f.tomoBuena)
     merito = { txt: "Es la captura que había para hacer.", marca: "la captura", sq: donde };
   /* Una recaptura no es un mérito y tampoco un descuido: el material ya estaba
@@ -760,6 +765,16 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      teoría.
      Va por la CATEGORÍA y no por si el motor coincide: es la misma pregunta
      que hace `salioDelLibro`, y vale en los dos modos. */
+  /* LO QUE NO SE SACA PARA QUE ENTRE (v1.30): la tarjeta reserva dos
+     renglones y, si las frases no entran, `encajarExplicacion`
+     (src/motor.js) saca de atrás para adelante. Lo que explica la
+     categoría se queda aunque la tarjeta crezca (`fija`): en una mala y
+     en la imprecisión, lo que se pierde y lo que había (revisor de ajedrez:
+     una imprecisión con "Había Qxb7" se quedaba con "Saca tu torre", que no
+     dice por qué es imprecisa); el mérito de Brillante y Genial, arriba; y
+     las tablas. `frases` avisa si una de esas queda sin marcar. */
+  const esMala = ["error", "grave", "omision"].includes(f.cat);
+  if (esMala || f.cat === "imprecision") for (const p of [mecanismo, habia]) if (p) p.fija = true;
   if (tablas) return [tablas, habia || alternativa].filter(Boolean);
 
   if (f.cat === "libro") {
@@ -783,7 +798,6 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      pasar, el rumbo y la mejor; lo que la jugada "logra" queda para la ranura
      que sobre. Sin pérdida armada, "Había" va primero, con su "En cambio"
      como en la Omisión. */
-  const esMala = ["error", "grave", "omision"].includes(f.cat);
   const primero = habia && (f.cat === "omision" || (esMala && !mecanismo)) ? [habia] : [];
   /* LO QUE SE SALVA VA DESPUÉS DE LO QUE GANA MÁS (v0.177): si la clavada o
      la pieza atrapada valen más que lo salvado, van primero. */

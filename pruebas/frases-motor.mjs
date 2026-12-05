@@ -115,7 +115,7 @@ const sanDe = (fen, uci) => {
 
 /* las tarjetas de una partida con un bloque de análisis dado (el de ahora o
    el de otra versión: `derivarFilas` también puede haber cambiado) */
-export function tarjetas(M, p, cache) {
+export function tarjetas(M, p, cache, ranuras = 2) {
   const evs = p.fens.map(f => cache[f]);
   const libro = { pos: new Set(), nombres: {} };
   const { filas } = M.derivarFilas(p.jugadas, p.fens, evs, libro, 0, "critico", null,
@@ -129,7 +129,7 @@ export function tarjetas(M, p, cache) {
       partes = M.partesDeLaExplicacion(f, f.mejor === f.uci ? null : sanDe(antes, f.mejor), true,
                                        f.remate ? null : sanDe(f.fen, f.mejorRival),
                                        M.observarJugada(f, antes),
-                                       { ranuras: 2, salioDelLibro: false, rivalErro });
+                                       { ranuras, salioDelLibro: false, rivalErro });
     } catch (e) { partes = [{ txt: "ERROR: " + e.message }]; }
     return { f, antes, partes, txt: partes.map(x => x.txt).join(" ") };
   });
@@ -152,8 +152,19 @@ export function contradicciones(t) {
   const rumbo = /La posición pasa de (\w+) a (\w+)\./.exec(txt);
   if (BUENAS.includes(f.cat) && rumbo && BANDAS.indexOf(rumbo[2]) < BANDAS.indexOf(rumbo[1]))
     out.push(`${f.cat} con el rumbo para abajo`);
+  /* la imprecisión todavía no (v1.30): sumarla da 1, 33.Re7+ de la armada
+     7, que ya estaba; entra con el arreglo "La imprecisión deja «Había»
+     detrás de los logros" de la hoja de ruta */
   if (MALAS.includes(f.cat) && f.oportunidad && !/Había/.test(txt))
     out.push(`${f.cat} con oportunidad sin "Había"`);
+  /* LO QUE EXPLICA LA CATEGORÍA NO SE PUEDE CAER (v1.30): la tarjeta saca
+     frases de atrás para adelante hasta que entren en lo reservado, salvo
+     las `fija`. Toda frase que explica la categoría tiene que venir
+     marcada, en cualquier categoría que se sume */
+  const td = partes.todas || {};
+  const define = [...([...MALAS, "imprecision"].includes(f.cat) ? [td.mecanismo, td.habia] : []),
+                  ...(["brillante", "genial"].includes(f.cat) ? [td.merito] : [])].filter(Boolean);
+  if (define.some(d => !d.fija)) out.push(`${f.cat} con lo que la explica sin marcar fija`);
   const mec = partes.todas && partes.todas.mecanismo;
   if (MALAS.includes(f.cat) && mec && !partes.some(p => p.txt.toLowerCase().endsWith(mec.txt.toLowerCase())))
     out.push(`${f.cat} sin su pérdida ("${mec.txt}")`);

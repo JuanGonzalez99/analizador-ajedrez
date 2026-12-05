@@ -288,9 +288,9 @@ function textoPrueba(prof) {
   if (p.ver > 0 && !p.linea[p.ver - 1].fila) {
     const e = p.linea[p.ver - 1];
     return e.error
-      ? { ico: "!", tit: "No se pudo evaluar", sub: e.error, exp: "", color: "var(--inventada)" }
+      ? { ico: "!", tit: "No se pudo evaluar", sub: e.error, partes: [], color: "var(--inventada)" }
       : { ico: "…", tit: `Probando ${e.san}`,
-          sub: `Pensando a profundidad ${prof}.`, exp: "", color: "var(--inventada)" };
+          sub: `Pensando a profundidad ${prof}.`, partes: [], color: "var(--inventada)" };
   }
   if (p.ver > 0) {
     const f = p.linea[p.ver - 1].fila, c = presentar(f);
@@ -310,7 +310,9 @@ function textoPrueba(prof) {
          con `null` una Omisión decía "Había mate forzado en 1" sin decir con
          qué, y un Error no decía "La mejor era X". Sale de la posición de
          ANTES de la probada, que es de donde sale `f.mejor`. */
-      exp: explicarJugada(f, f.mejor && f.mejor !== f.uci ? sanDeUci(fenAntes, f.mejor) : null,
+      /* en frases y no en una cadena: la tarjeta saca la última si no entra
+         en lo reservado (`encajarExplicacion`, v1.30) */
+      partes: partesDeLaExplicacion(f, f.mejor && f.mejor !== f.uci ? sanDeUci(fenAntes, f.mejor) : null,
                           lado ? f.turno === lado : null,
                           sanDeUci(f.fen, f.mejorRival),
                           observarJugada(f, fenAntes),
@@ -325,7 +327,7 @@ function textoPrueba(prof) {
      "Elegiste e2": la pieza marcada y sus puntos ya lo dicen (v0.152). */
   return { ico: "→", tit: "Probá otra jugada",
            sub: real ? contra.replace(/^ · /, "") : "Tocá una pieza y después adónde va.",
-           exp: "", color: "var(--inventada)" };
+           partes: [], color: "var(--inventada)" };
 }
 
 /* La variante EN LA TIRA DE LA PARTIDA (dial de la v0.76, forma "abajo"). Son

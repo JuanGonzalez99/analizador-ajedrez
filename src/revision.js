@@ -400,7 +400,7 @@ function pintarRevision() {
   $("vSub").textContent = hayExp ? ""
     : enInicio ? (f.turno === "w" ? "Juegan las blancas." : "Juegan las negras.") : c.desc;
   $("vSub").classList.toggle("oculto", hayExp);
-  if (hayExp) pintarExplicacion("vExp", partes, !PRUEBA); else $("vExp").innerHTML = "";
+  pintarExplicacion("vExp", hayExp ? partes : [], !PRUEBA);
   $("vExp").classList.toggle("oculto", !hayExp);
   /* si el número ya viaja en la barra, la tarjeta no lo repite */
   $("vEv").textContent = MODO_EVAL === "tarjeta" ? f.evalTexto : "";
@@ -893,7 +893,9 @@ function pintarRevision() {
     $("pIco").style.color = t.color;
     $("pTit").textContent = t.tit;
     $("pSub").textContent = t.sub;
-    $("pExp").textContent = t.exp;   /* vacía y a la vista: guarda su lugar (v0.164) */
+    /* vacía y a la vista: guarda su lugar (v0.164); y no pasa de lo
+       reservado, como la del veredicto (v1.30) */
+    pintarExplicacion("pExp", t.partes || [], false);
     /* EN LA COMPU NO ACHICA MIENTRAS DURE LA VARIANTE (v1.22, revisor de
        UX): con una explicación de dos renglones crecía 19 y, al probar la
        alternativa siguiente, volvía; la lista de las tres mejores saltaba

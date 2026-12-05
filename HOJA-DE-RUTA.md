@@ -180,8 +180,8 @@ alarga se ve, igual que una etapa.
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno).
 - [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
-      la v1.24; es también la lista de compu de las noches, abajo): "[PC] La
-      tarjeta crece entre 1000 y ~1045 de ancho" (Arreglos); "[PC] En
+      la v1.24; es también la lista de compu de las noches, abajo): ~~"[PC] La
+      tarjeta crece entre 1000 y ~1045 de ancho"~~ (hecho en la v1.30) (Arreglos); "[PC] En
       pestañas, con las tres mejores y la ventana baja, la planilla se
       pasa", "[PC] La planilla de las pestañas no es la misma pieza que a
       1920", "[PC] Las tres mejores todavía se corren con una explicación de
@@ -212,8 +212,7 @@ versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
 esperan con el menú de Ajustes ⏸. **Desde el 5-dic**, en este orden (cuánto
-se siente): los [PC] de "La Partida, segunda vuelta" (la tarjeta que crece
-de 1000 a 1045, la planilla que se pasa en pestañas, la planilla que no es
+se siente): los [PC] de "La Partida, segunda vuelta" (la planilla que se pasa en pestañas, la planilla que no es
 la misma pieza, las tres mejores que se corren, y los tres que scrollean de
 costado, juntos), después "[PC] El Mes a 1920" y "[PC] Dónde aparece el
 aviso de un toque en la compu". Si una sesión de día hace la tanda, las
@@ -457,7 +456,17 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       al primero de Arreglos (guarda cifras falsas para siempre); lo decide
       el revisor de rumbo o Juan.*
 
-- [ ] **[PC] La tarjeta crece entre 1000 y ~1045 de ancho** (revisor de
+- [ ] **La imprecisión deja «Había» detrás de los logros** (revisor de
+      ajedrez, v1.30; ya estaba). 33.Re7+ de la armada 7 (imprecisión, con
+      oportunidad Rxb5) dice "Pierde material en el cambio… Saca tu torre
+      de e5…" y "Había Rxb5, que se llevaba la torre." no entra: en
+      `partesDeLaExplicacion` (`src/analisis-explicacion.js`) la
+      imprecisión usa el orden de las buenas. Darle el de las malas (lo
+      que se pierde, lo que había, después los logros) y sumar
+      "imprecision" a la regla de "Había" de `pruebas/frases-motor.mjs`
+      (hoy da 1, este). Correr `npm run frases` y mirar todo lo que cambia.
+      Por qué no se vio: causa B, la regla miraba solo las malas.
+- [x] ~~**[PC] La tarjeta crece entre 1000 y ~1045 de ancho**~~ (hecho en la v1.30, con el arreglo del celu que pidió Juan: `encajarExplicacion` saca la última frase si no entra, medido en la tarjeta a cualquier ancho; y la medida de `mirar` en `largos.mjs`) (revisor de
       UX, v1.21; ya estaba). Ahí la columna de la compu le deja al texto de
       la tarjeta 312 a 327 px, menos que el celu más angosto (330 a 386), y
       algunas frases ocupan tres renglones en "media" (8 a 1000, 1 a 1040):

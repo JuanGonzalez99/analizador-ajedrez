@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { costado, avisoTapa, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { costado, avisoTapa, reservaPasada, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -165,8 +165,9 @@ const foto = async n => {
   await pg.screenshot({ path: path.join(SALIDA, n + SUFIJO + ".png") });
   /* después de la foto, y la deja como estaba (avisoTapa, tira.mjs, v1.28) */
   const t = await avisoTapa(pg); if (t.length) AVISO_TAPA[n] = t;
+  const r = await reservaPasada(pg); if (r.length) RESERVA[n] = r;
 };
-const AVISO_TAPA = {}, COSTADO = {};
+const AVISO_TAPA = {}, COSTADO = {}, RESERVA = {};
 /* lo mismo para las capturas de UN elemento: dos de la curva salían distintas
    porque el puntero quedaba encima y le encendía el borde */
 const fotoDe = async (sel, n) => {
@@ -2020,6 +2021,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.mouse.move(2, 2); await pg.waitForTimeout(300);
     await pg.screenshot({ path: path.join(SALIDA, n + SUFIJO + ".png"), scale: "css" });
     { const t = await avisoTapa(pg); if (t.length) AVISO_TAPA[n] = t; }
+    { const r = await reservaPasada(pg); if (r.length) RESERVA[n] = r; }
     for (const id of await pg.evaluate(() => [...document.querySelectorAll("[role=dialog]")]
       .filter(d => d.id && d.getClientRects().length && getComputedStyle(d).visibility !== "hidden").map(d => d.id)))
       DIALOGOS_VISTOS.add(id);
@@ -2753,7 +2755,7 @@ await cerrar();
 {
   const t0 = Date.now();
   const { resumen, ojos } = await revisarLargos({ salvo: NO_SE_CORTA });
-  console.log("nombres largos y en serie:", JSON.stringify(resumen), `(${Math.round((Date.now() - t0) / 1000)} s; cortado y seSale {}, sin OJO al tocar en serie)`);
+  console.log("nombres largos y en serie:", JSON.stringify(resumen), `(${Math.round((Date.now() - t0) / 1000)} s; cortado y seSale {}, sin OJO al tocar en serie; explicacion.crecen 0, y en la v1.30 se recortaban como mucho 11 de 756 en media, a 360)`);
   for (const o of ojos) console.log("OJO: " + o);
 }
 {
@@ -2763,6 +2765,8 @@ await cerrar();
 }
 console.log("de costado:    ", JSON.stringify(COSTADO), "(cajas que scrollean de costado en cada pantalla y corte, con los nombres de siempre: {})");
 if (Object.keys(COSTADO).length) console.log("OJO: scrollea de costado en " + Object.entries(COSTADO).map(([k, v]) => k + ": " + v.join(", ")).join("; "));
+console.log("reserva pasada:", JSON.stringify(RESERVA), "(lo que reserva renglones con min-height en lh y se pasa, en cada captura: {}; ver reservaPasada en tira.mjs)");
+if (Object.keys(RESERVA).length) console.log("OJO: una reserva de renglones se pasa en " + Object.entries(RESERVA).map(([k, v]) => k + ": " + v.join(", ")).join("; "));
 console.log("aviso encima:  ", JSON.stringify(AVISO_TAPA), "(un aviso de prueba en cada captura, contra botones, tablero y desenlaces: {})");
 if (Object.keys(AVISO_TAPA).length) console.log("OJO: un aviso taparía algo en " + Object.keys(AVISO_TAPA).join(", "));
 {

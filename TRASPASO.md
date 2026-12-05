@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.29**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.30**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -558,7 +558,7 @@ el orden en que se juntan:
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar` |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
@@ -5265,6 +5265,71 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.30, la explicación no pasa de lo reservado** (Juan, 4-dic, con
+11… Qc7 de una partida suya: *"por qué acá la tarjeta cambia de tamaño y
+empuja al tablero?"*). La tarjeta reserva `--rExp` renglones (v0.149) con
+`min-height`, y "media" junta hasta dos frases, pero nada miraba que las
+dos entraran: "Saca tu dama de d8 del alcance del caballo de c6 y, de
+paso, lo ataca: está sin defender." (88 caracteres) más "Toma la columna
+semiabierta c." hacía tres renglones, la tarjeta crecía 19 y el tablero
+bajaba. Se le ofreció a Juan rediseñar la tarjeta para que su alto no
+empujara; se descartó porque las dos salidas (la tarjeta abajo del
+tablero, v0.74, o la frase abajo, la C de la v0.149) ya se habían medido y
+perdido, y lo que fallaba no era la reserva sino que nadie le ponía tope
+al texto. Eligió "el 1":
+- **`encajarExplicacion`** (`motor.js`): después de pintar, mide en la
+  tarjeta de verdad (`min-height` en 0 un instante, alto sobre el
+  interlineado) y, si pasa de `--rExp`, saca la última frase y vuelve a
+  medir. El orden de `partesDeLaExplicacion` ya es de importancia.
+  Antes de sacar, **acorta** lo que trae `corta` (hoy solo "Era la única:
+  la segunda del motor quedaba 2.31 atrás." → "Era la única.": el número
+  es lo que menos enseña, revisor de ajedrez). **Lo `fija` no se saca
+  nunca**, y es lo que explica la categoría: en una mala y en la
+  imprecisión, lo que se pierde (`mecanismo`) y lo que había (`habia`);
+  el mérito de Brillante y Genial; las tablas. Si con eso no entra, la
+  tarjeta crece. El revisor de ajedrez lo encontró con una imprecisión
+  que se quedaba con "Saca tu torre de c8…" y perdía "Había Qxb7…", que
+  era lo que la explicaba. `frases` (regla nueva de
+  `contradicciones`) avisa si lo que explica la categoría viene sin
+  `fija`, en cualquier categoría que se sume. Medido en la
+  tarjeta y no contando letras: vale a cualquier ancho, y arregla de paso
+  el ítem [PC] de la tarjeta que crecía entre 1000 y 1045. Escondida no se
+  mide (da 0 y no saca nada): vuelve a encajar en `mostrarVista` y en
+  cada `resize`. `data-saco` dice cuántas sacó. Los números de frase
+  (`data-i`) son los de la lista entera, así lo resaltado no cambia de
+  frase si se saca otra.
+- **La de la variante también**: `textoPrueba` devuelve `partes` en vez
+  de `exp` y `#pExp` se pinta con `pintarExplicacion(…, false)`.
+- Con Qc7 a 360, 386 y 412: la tarjeta queda en 80 y dice solo la primera
+  frase. En la compu la de la variante sigue creciendo uno si la probada
+  pide dos renglones (v1.22): el tope es `--rExp`, no lo que reserva.
+- **La medida nueva de `mirar`** (`largos.mjs`, "La explicación en su
+  reserva"): cada tarjeta del corpus con motor de `frases`, en media y en
+  larga, en la tarjeta de verdad a 360/386/412, a los dos lados de cada
+  `@media` de ancho y en `COMPU`; OJO por cada una que crezca, y en el
+  resumen cuántas se recortan como mucho. Era la prevención pendiente
+  "Lo reservado en renglones se mide con los textos más largos". Al
+  estrenarla: **0 crecen**; en media se recortan 11 de 756 a 360, 1 a 386,
+  0 a 412, 8 a 1000 y 5 a 1020; en larga, ninguna. Lo que se cae es casi
+  siempre un "Saca tu…" o "Salva tu…" detrás de "Es una recaptura…", "La
+  mejor era…" o lo que se pierde; en las de "Era la única" se acorta y
+  entra. La de Qc7 no está en el corpus: es de una partida de Juan.
+- **Y `reservaPasada`** (`tira.mjs`, revisor de UX: la medida de arriba
+  atrapaba el caso y no la causa): en cada captura de `mirar`, de celu y
+  de monitor, toda regla con `min-height` en `lh` cuyo `@media` valga y
+  cada elemento a la vista que la cumpla: con `min-height` en 0 no puede
+  medir más que lo reservado. Línea `reserva pasada:` y OJO. No nombra ids.
+- **Queda en Arreglos**: la imprecisión ordena como las buenas y "Había"
+  queda detrás de los logros (33.Re7+ de la armada 7, ya estaba). Sumar
+  "imprecision" a la regla de "Había" de `frases` da 1 por eso; entra con
+  el arreglo. **Se acepta** que la de la variante en la compu reserve un
+  renglón menos que su tope (v1.22: crece uno y guarda el alto); el
+  revisor de UX proponía topar con lo reservado, pero dejaría una sola
+  frase en la variante de la compu. Va con "[PC] Las tres mejores todavía
+  se corren con una explicación de dos renglones".
+  Los otros OJO de esa pasada (las tres mejores a 1366, nombres de 25
+  letras) salen igual con la v1.29.
 
 **v1.29 [PC], las tablas del Mes a su ancho** (tarea nocturna, 4-dic;
 "La compu, lo que quedó"). La fila de "Partida por partida" ya era tabla

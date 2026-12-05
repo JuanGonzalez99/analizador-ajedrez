@@ -26,7 +26,65 @@ const ver = (id, si) => $(id).classList.toggle("oculto", !si);
    la vista mientras se prueba. */
 function pintarExplicacion(id, partes, tocable = true) {
   const el = $(id);
-  el.innerHTML = partes.map((p, i) => {
+  el._partes = partes; el._tocable = tocable;
+  encajarExplicacion(el);
+  return partes.length > 0;
+}
+
+/* LA EXPLICACIÓN NO PASA DE LO QUE RESERVA LA TARJETA (v1.30; Juan, 4-dic,
+   con 11… Qc7: "por qué acá la tarjeta cambia de tamaño y empuja al
+   tablero?"). La tarjeta guarda `--rExp` renglones (v0.149) y la
+   explicación junta hasta dos frases, pero nada miraba que las dos
+   entraran: una primera frase de casi dos renglones más "Toma la columna
+   semiabierta c." hacía tres, la tarjeta crecía 19 y el tablero bajaba.
+   Si no entra, se saca la última frase y se vuelve a medir. El orden de
+   `partesDeLaExplicacion` ya es de importancia, así que lo que se cae es
+   lo menos importante; lo marcado `fija` (lo que define una mala) no se
+   saca nunca, y ahí la tarjeta crece.
+   Se mide en la tarjeta de verdad y no contando letras: así vale a
+   cualquier ancho (la columna de la compu entre 1000 y 1045 le deja menos
+   que el celu). Escondida no se puede medir; vuelve a encajar al
+   mostrarse la Partida (`mostrarVista`) y al cambiar la ventana.
+   `data-saco` dice cuántas se sacaron: lo lee `mirar`. */
+function renglonesDe(el) {
+  if (!el.getClientRects().length) return 0;
+  const lh = parseFloat(getComputedStyle(el).lineHeight);
+  if (!lh) return 0;
+  const antes = el.style.minHeight;
+  el.style.minHeight = "0";
+  const h = el.getBoundingClientRect().height;
+  el.style.minHeight = antes;
+  return Math.round(h / lh);
+}
+function encajarExplicacion(el) {
+  const todas = el._partes || [];
+  const tope = parseFloat(getComputedStyle(el).getPropertyValue("--rExp")) || 0;
+  /* cada frase con su número en la lista entera; primero se acorta lo que
+     tiene `corta` ("Era la única." sin el número), después se saca */
+  let quedan = todas.map((p, i) => ({ p, i }));
+  escribirExplicacion(el, quedan, el._tocable);
+  while (tope && renglonesDe(el) > tope) {
+    const c = quedan.findLastIndex(q => q.p.corta && q.p.txt !== q.p.corta);
+    const k = quedan.length > 1 ? quedan.findLastIndex(q => !q.p.fija) : -1;
+    if (c >= 0) quedan = quedan.map((q, j) => j !== c ? q
+      : { i: q.i, p: { ...q.p, txt: q.p.corta, marca: q.p.corta.includes(q.p.marca) ? q.p.marca : null } });
+    else if (k >= 0) quedan = quedan.filter((_, j) => j !== k);
+    else break;
+    escribirExplicacion(el, quedan, el._tocable);
+  }
+  el.dataset.saco = todas.length - quedan.length;
+  el.dataset.corto = quedan.filter(q => q.p.txt !== todas[q.i].txt).length;
+}
+function reencajar() { ["vExp", "pExp"].forEach(id => { if ($(id)._partes) encajarExplicacion($(id)); }); }
+window.addEventListener("resize", reencajar);
+/* para `mirar`, que carga en la tarjeta de verdad las explicaciones de
+   todas las partidas de prueba (el módulo no deja llegar de otra forma) */
+window.__pintarExplicacion = pintarExplicacion;
+
+function escribirExplicacion(el, lista, tocable) {
+  /* el número de la frase es el de la lista entera: lo resaltado sigue
+     siendo la misma frase aunque se saque otra para que entre */
+  el.innerHTML = lista.map(({ p, i }) => {
     const ref = !tocable ? ""
               : p.sq ? ` data-sq="${[].concat(p.sq).join(",")}"`
               : p.uci ? ` data-uci="${p.uci}"` : "";
@@ -61,7 +119,6 @@ function pintarExplicacion(id, partes, tocable = true) {
       if (otra) otra.focus();
     };
   });
-  return partes.length > 0;
 }
 
 /* TRES PANTALLAS (v0.110): el inicio, la Partida y el Mes. Se ve una por vez.
@@ -132,6 +189,8 @@ function mostrarVista(v, opc) {
      cabecera (el volver y el progreso) */
   const cargando = actual === "partida" && !HAY.partida;
   ver("zonaRevision", (HAY.partida || cargando) && actual === "partida");
+  /* pintada escondida, la explicación no se pudo medir (v1.30) */
+  reencajar();
   $("zonaRevision").classList.toggle("cargando", cargando);
   /* a medias no hay resumen (v1.17): la precisión y las medianas necesitan
      la partida entera; en la compu la pestaña queda apagada */

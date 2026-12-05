@@ -351,7 +351,7 @@ chequear("la barra de evaluación sigue a la variante", [
 chequear("los cuadritos y la explicación siguen a la variante", [
   ...(/\$\("mPerdida"\)\.textContent = sinJugada \? raya : \(fP \|\| f\)\.perdida/.test(html) ? [] : ["la pérdida es la de la jugada de la partida"]),
   ...(/\$\("mCaida"\)\.textContent = sinJugada \? raya : \(fP \|\| f\)\.caida/.test(html) ? [] : ["la caída es la de la jugada de la partida"]),
-  ...(/exp: explicarJugada\(f, f\.mejor && f\.mejor !== f\.uci \? sanDeUci\(fenAntes, f\.mejor\) : null,/.test(html) ? [] : ["la explicación de la variante no nombra la mejor"]),
+  ...(/partes: partesDeLaExplicacion\(f, f\.mejor && f\.mejor !== f\.uci \? sanDeUci\(fenAntes, f\.mejor\) : null,/.test(html) ? [] : ["la explicación de la variante no nombra la mejor"]),
 ]);
 
 /* 8. La versión SUBIÓ respecto del último commit, si index.html cambió.

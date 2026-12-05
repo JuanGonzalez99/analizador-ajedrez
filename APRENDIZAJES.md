@@ -163,7 +163,7 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       select que usen Mejor, Genial, Brillante, Excelente, Error, Grave,
       Omisión, Libro o "la única" fuera de su sentido, con una lista blanca
       ("La mejor era…"). Atrapa toda fila o rótulo futuro.
-- [ ] **Lo reservado en renglones se mide con los textos más largos**
+- [x] ~~**Lo reservado en renglones se mide con los textos más largos**~~ (hecho en la v1.30: "La explicación en su reserva" de `largos.mjs`, sobre las dos zonas que pinta `pintarExplicacion`; `#pSub` no tiene corpus y queda afuera)
       (revisor de UX, v1.21; causas C y G: la reserva de la tarjeta, v0.149,
       se midió a 386 y la columna de la compu vino después, más angosta; y
       "habla … masLarga" de `mirar` cuenta caracteres, no renglones). En
@@ -211,6 +211,30 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.30, la explicación no pasa de lo reservado (5-dic, de día).** Juan
+vio en una partida suya que con 11… Qc7 la tarjeta crecía un renglón y
+empujaba el tablero (causas C y G: la reserva de dos renglones de la
+v0.149 se midió con las frases de la partida de prueba a 386, y nada
+medía en renglones lo que llegaba después: "habla … masLarga" cuenta
+caracteres, y la prevención que lo hubiera atrapado estaba pendiente
+desde la v1.21). Arreglado en la app contra la causa: la tarjeta saca la
+última frase hasta que entre, a cualquier ancho. Prevención: la medida
+pendiente, hecha (arriba): todo el corpus con motor de `frases`, en la
+tarjeta de verdad, a cada ancho de celu, a los dos lados de cada
+`@media` y en la compu. Atrapa toda frase nueva, todo corte nuevo de la
+hoja de estilos y lo que no se puede sacar (lo `fija`), que es la señal de
+repensar la tarjeta. Dos más de los revisores sobre la versión:
+- **La medida atrapaba el caso y no la causa** (revisor de UX; causas A
+  y C): miraba solo `#vExp`. Prevención: `reservaPasada` (`tira.mjs`), en
+  cada captura de `mirar`, toda regla con `min-height` en `lh`, sin
+  nombrar ids. Atrapa toda reserva de renglones nueva.
+- **Una imprecisión perdía lo que la explicaba** al recortar (revisor de
+  ajedrez; causa B: `fija` copió la regla de `frases`, que mira solo las
+  malas). Arreglado con `fija` en imprecisión, mérito de Brillante y
+  Genial y tablas. Prevención: regla en `contradicciones`
+  (`frases-motor.mjs`): todo lo que explica la categoría viene `fija`.
+  Atrapa toda categoría o frase definitoria que se sume sin marcar.
 
 **v1.29 [PC], las tablas del Mes (4-dic, tarea nocturna).** La lista de
 "Partida por partida" scrolleaba de costado a 1000 con nombres normales

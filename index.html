@@ -2403,7 +2403,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.29 · 4-12";
+  window.VERSION = "v1.30 · 5-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -4620,6 +4620,8 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
       tablas = { txt: "Se cumplen 50 jugadas sin capturas ni movimientos de peón: tablas.",
                  marca: "50 jugadas" };
   }
+  /* el resultado de la partida no se saca para que entre (v1.30, revisor) */
+  if (tablas) tablas.fija = true;
   if (!f || f.forzada) return tablas ? [tablas] : [];
   /* EL PEÓN QUE CORONA YA NO ES UN PEÓN (Juan, 20-nov, sobre la v0.178): con
      c8=Q Rxc8 la tarjeta decía "Tu peón queda comible en c8", y en c8 hay una
@@ -4857,12 +4859,15 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   if (f.cat === "brillante")
     merito = f.colgada
       ? { txt: `${mayus(pieza)} queda comible en ${donde}, y aun así es la mejor.`,
-          marca: "queda comible", sq: donde }
-      : { txt: "Entrega material y aun así es la mejor del motor.", marca: "Entrega material" };
+          marca: "queda comible", sq: donde, fija: true }
+      : { txt: "Entrega material y aun así es la mejor del motor.", marca: "Entrega material", fija: true };
   else if (f.cat === "genial" && f.unicaBuena)
     merito = { txt: `Era la única: la segunda del motor quedaba ` +
                     `${(f.huecoSegunda / 100).toFixed(2)} atrás.`,
-               marca: "Era la única" };
+               marca: "Era la única", fija: true,
+               /* si no entra, antes de sacar otra frase se dice corta: el
+                  número es lo que menos enseña (v1.30, revisor de ajedrez) */
+               corta: "Era la única." };
   else if (f.tomoBuena)
     merito = { txt: "Es la captura que había para hacer.", marca: "la captura", sq: donde };
   /* Una recaptura no es un mérito y tampoco un descuido: el material ya estaba
@@ -5223,6 +5228,16 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      teoría.
      Va por la CATEGORÍA y no por si el motor coincide: es la misma pregunta
      que hace `salioDelLibro`, y vale en los dos modos. */
+  /* LO QUE NO SE SACA PARA QUE ENTRE (v1.30): la tarjeta reserva dos
+     renglones y, si las frases no entran, `encajarExplicacion`
+     (src/motor.js) saca de atrás para adelante. Lo que explica la
+     categoría se queda aunque la tarjeta crezca (`fija`): en una mala y
+     en la imprecisión, lo que se pierde y lo que había (revisor de ajedrez:
+     una imprecisión con "Había Qxb7" se quedaba con "Saca tu torre", que no
+     dice por qué es imprecisa); el mérito de Brillante y Genial, arriba; y
+     las tablas. `frases` avisa si una de esas queda sin marcar. */
+  const esMala = ["error", "grave", "omision"].includes(f.cat);
+  if (esMala || f.cat === "imprecision") for (const p of [mecanismo, habia]) if (p) p.fija = true;
   if (tablas) return [tablas, habia || alternativa].filter(Boolean);
 
   if (f.cat === "libro") {
@@ -5246,7 +5261,6 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      pasar, el rumbo y la mejor; lo que la jugada "logra" queda para la ranura
      que sobre. Sin pérdida armada, "Había" va primero, con su "En cambio"
      como en la Omisión. */
-  const esMala = ["error", "grave", "omision"].includes(f.cat);
   const primero = habia && (f.cat === "omision" || (esMala && !mecanismo)) ? [habia] : [];
   /* LO QUE SE SALVA VA DESPUÉS DE LO QUE GANA MÁS (v0.177): si la clavada o
      la pieza atrapada valen más que lo salvado, van primero. */
@@ -6455,7 +6469,65 @@ const ver = (id, si) => $(id).classList.toggle("oculto", !si);
    la vista mientras se prueba. */
 function pintarExplicacion(id, partes, tocable = true) {
   const el = $(id);
-  el.innerHTML = partes.map((p, i) => {
+  el._partes = partes; el._tocable = tocable;
+  encajarExplicacion(el);
+  return partes.length > 0;
+}
+
+/* LA EXPLICACIÓN NO PASA DE LO QUE RESERVA LA TARJETA (v1.30; Juan, 4-dic,
+   con 11… Qc7: "por qué acá la tarjeta cambia de tamaño y empuja al
+   tablero?"). La tarjeta guarda `--rExp` renglones (v0.149) y la
+   explicación junta hasta dos frases, pero nada miraba que las dos
+   entraran: una primera frase de casi dos renglones más "Toma la columna
+   semiabierta c." hacía tres, la tarjeta crecía 19 y el tablero bajaba.
+   Si no entra, se saca la última frase y se vuelve a medir. El orden de
+   `partesDeLaExplicacion` ya es de importancia, así que lo que se cae es
+   lo menos importante; lo marcado `fija` (lo que define una mala) no se
+   saca nunca, y ahí la tarjeta crece.
+   Se mide en la tarjeta de verdad y no contando letras: así vale a
+   cualquier ancho (la columna de la compu entre 1000 y 1045 le deja menos
+   que el celu). Escondida no se puede medir; vuelve a encajar al
+   mostrarse la Partida (`mostrarVista`) y al cambiar la ventana.
+   `data-saco` dice cuántas se sacaron: lo lee `mirar`. */
+function renglonesDe(el) {
+  if (!el.getClientRects().length) return 0;
+  const lh = parseFloat(getComputedStyle(el).lineHeight);
+  if (!lh) return 0;
+  const antes = el.style.minHeight;
+  el.style.minHeight = "0";
+  const h = el.getBoundingClientRect().height;
+  el.style.minHeight = antes;
+  return Math.round(h / lh);
+}
+function encajarExplicacion(el) {
+  const todas = el._partes || [];
+  const tope = parseFloat(getComputedStyle(el).getPropertyValue("--rExp")) || 0;
+  /* cada frase con su número en la lista entera; primero se acorta lo que
+     tiene `corta` ("Era la única." sin el número), después se saca */
+  let quedan = todas.map((p, i) => ({ p, i }));
+  escribirExplicacion(el, quedan, el._tocable);
+  while (tope && renglonesDe(el) > tope) {
+    const c = quedan.findLastIndex(q => q.p.corta && q.p.txt !== q.p.corta);
+    const k = quedan.length > 1 ? quedan.findLastIndex(q => !q.p.fija) : -1;
+    if (c >= 0) quedan = quedan.map((q, j) => j !== c ? q
+      : { i: q.i, p: { ...q.p, txt: q.p.corta, marca: q.p.corta.includes(q.p.marca) ? q.p.marca : null } });
+    else if (k >= 0) quedan = quedan.filter((_, j) => j !== k);
+    else break;
+    escribirExplicacion(el, quedan, el._tocable);
+  }
+  el.dataset.saco = todas.length - quedan.length;
+  el.dataset.corto = quedan.filter(q => q.p.txt !== todas[q.i].txt).length;
+}
+function reencajar() { ["vExp", "pExp"].forEach(id => { if ($(id)._partes) encajarExplicacion($(id)); }); }
+window.addEventListener("resize", reencajar);
+/* para `mirar`, que carga en la tarjeta de verdad las explicaciones de
+   todas las partidas de prueba (el módulo no deja llegar de otra forma) */
+window.__pintarExplicacion = pintarExplicacion;
+
+function escribirExplicacion(el, lista, tocable) {
+  /* el número de la frase es el de la lista entera: lo resaltado sigue
+     siendo la misma frase aunque se saque otra para que entre */
+  el.innerHTML = lista.map(({ p, i }) => {
     const ref = !tocable ? ""
               : p.sq ? ` data-sq="${[].concat(p.sq).join(",")}"`
               : p.uci ? ` data-uci="${p.uci}"` : "";
@@ -6490,7 +6562,6 @@ function pintarExplicacion(id, partes, tocable = true) {
       if (otra) otra.focus();
     };
   });
-  return partes.length > 0;
 }
 
 /* TRES PANTALLAS (v0.110): el inicio, la Partida y el Mes. Se ve una por vez.
@@ -6561,6 +6632,8 @@ function mostrarVista(v, opc) {
      cabecera (el volver y el progreso) */
   const cargando = actual === "partida" && !HAY.partida;
   ver("zonaRevision", (HAY.partida || cargando) && actual === "partida");
+  /* pintada escondida, la explicación no se pudo medir (v1.30) */
+  reencajar();
   $("zonaRevision").classList.toggle("cargando", cargando);
   /* a medias no hay resumen (v1.17): la precisión y las medianas necesitan
      la partida entera; en la compu la pestaña queda apagada */
@@ -8792,9 +8865,9 @@ function textoPrueba(prof) {
   if (p.ver > 0 && !p.linea[p.ver - 1].fila) {
     const e = p.linea[p.ver - 1];
     return e.error
-      ? { ico: "!", tit: "No se pudo evaluar", sub: e.error, exp: "", color: "var(--inventada)" }
+      ? { ico: "!", tit: "No se pudo evaluar", sub: e.error, partes: [], color: "var(--inventada)" }
       : { ico: "…", tit: `Probando ${e.san}`,
-          sub: `Pensando a profundidad ${prof}.`, exp: "", color: "var(--inventada)" };
+          sub: `Pensando a profundidad ${prof}.`, partes: [], color: "var(--inventada)" };
   }
   if (p.ver > 0) {
     const f = p.linea[p.ver - 1].fila, c = presentar(f);
@@ -8814,7 +8887,9 @@ function textoPrueba(prof) {
          con `null` una Omisión decía "Había mate forzado en 1" sin decir con
          qué, y un Error no decía "La mejor era X". Sale de la posición de
          ANTES de la probada, que es de donde sale `f.mejor`. */
-      exp: explicarJugada(f, f.mejor && f.mejor !== f.uci ? sanDeUci(fenAntes, f.mejor) : null,
+      /* en frases y no en una cadena: la tarjeta saca la última si no entra
+         en lo reservado (`encajarExplicacion`, v1.30) */
+      partes: partesDeLaExplicacion(f, f.mejor && f.mejor !== f.uci ? sanDeUci(fenAntes, f.mejor) : null,
                           lado ? f.turno === lado : null,
                           sanDeUci(f.fen, f.mejorRival),
                           observarJugada(f, fenAntes),
@@ -8829,7 +8904,7 @@ function textoPrueba(prof) {
      "Elegiste e2": la pieza marcada y sus puntos ya lo dicen (v0.152). */
   return { ico: "→", tit: "Probá otra jugada",
            sub: real ? contra.replace(/^ · /, "") : "Tocá una pieza y después adónde va.",
-           exp: "", color: "var(--inventada)" };
+           partes: [], color: "var(--inventada)" };
 }
 
 /* La variante EN LA TIRA DE LA PARTIDA (dial de la v0.76, forma "abajo"). Son
@@ -12457,7 +12532,7 @@ function pintarRevision() {
   $("vSub").textContent = hayExp ? ""
     : enInicio ? (f.turno === "w" ? "Juegan las blancas." : "Juegan las negras.") : c.desc;
   $("vSub").classList.toggle("oculto", hayExp);
-  if (hayExp) pintarExplicacion("vExp", partes, !PRUEBA); else $("vExp").innerHTML = "";
+  pintarExplicacion("vExp", hayExp ? partes : [], !PRUEBA);
   $("vExp").classList.toggle("oculto", !hayExp);
   /* si el número ya viaja en la barra, la tarjeta no lo repite */
   $("vEv").textContent = MODO_EVAL === "tarjeta" ? f.evalTexto : "";
@@ -12950,7 +13025,9 @@ function pintarRevision() {
     $("pIco").style.color = t.color;
     $("pTit").textContent = t.tit;
     $("pSub").textContent = t.sub;
-    $("pExp").textContent = t.exp;   /* vacía y a la vista: guarda su lugar (v0.164) */
+    /* vacía y a la vista: guarda su lugar (v0.164); y no pasa de lo
+       reservado, como la del veredicto (v1.30) */
+    pintarExplicacion("pExp", t.partes || [], false);
     /* EN LA COMPU NO ACHICA MIENTRAS DURE LA VARIANTE (v1.22, revisor de
        UX): con una explicación de dos renglones crecía 19 y, al probar la
        alternativa siguiente, volvía; la lista de las tres mejores saltaba

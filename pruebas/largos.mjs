@@ -44,11 +44,45 @@
      toda tabla a la vista, el borde que alinea (derecho, centro o
      izquierdo, según la celda) del texto visible del encabezado contra el
      de la primera fila, ± 2 px. */
+/* Y desde la v1.30, LA EXPLICACIÓN EN SU RESERVA (Juan, 4-dic: con 11… Qc7
+   la tarjeta crecía un renglón y empujaba el tablero; causas C y G: la
+   reserva de la v0.149 se midió con los casos de la partida de prueba a
+   386, y "habla … masLarga" de `mirar` cuenta caracteres, no renglones).
+   Cada tarjeta del corpus de `frases` con el motor de verdad (las
+   partidas de prueba, las armadas y los casos de la hoja), en "media" y
+   en "larga", se carga en la tarjeta de verdad a 360, 386, 412, a los dos
+   lados de cada `@media` de ancho de la hoja de estilos y a cada tamaño
+   de `COMPU`. `encajarExplicacion` saca frases hasta que entre, así que
+   lo que crece es lo que no se puede sacar (lo `fija` de una mala, o una
+   sola frase más larga que la reserva): eso es OJO, y es la señal de
+   repensar el diseño de la tarjeta. Cuántas se recortan va al resumen.
+   No nombra un ancho ni una frase: atrapa toda frase nueva y todo corte
+   nuevo de la hoja de estilos. */
+import fs from "node:fs";
+import A from "./extraer.mjs";
+import * as FM from "./frases-motor.mjs";
 import { abrirApp, COMPU, quietoAlEncadenar, layoutViejo , costado as costadoDe } from "./tira.mjs";
 import { partidaFalsa } from "./falso.mjs";
 
 /* 25 cada uno, con letras anchas: el peor caso de verdad */
 export const LARGOS = ["Maximiliano_Wolfenstein99", "GuillermoWashingtonRuiz_8"];
+
+/* el corpus, sin motor: solo las partidas que ya están en la caché */
+export function corpusDeTarjetas() {
+  const dir = new URL("./", import.meta.url);
+  const pgns = fs.readdirSync(dir).filter(n => n.endsWith(".pgn")).map(n => [n, fs.readFileSync(new URL(n, dir), "utf8")]);
+  const armadas = fs.readFileSync(new URL("frases/armadas.pgn", dir), "utf8").split("\n\n\n").filter(x => x.trim())
+    .map((pgn, i) => [`armada ${i + 1}`, pgn]);
+  const cache = JSON.parse(fs.readFileSync(new URL("frases-motor.json", dir), "utf8")).evs;
+  const out = { media: new Map(), larga: new Map() };
+  for (const pt of FM.partidasDe(A, [...pgns, ...armadas])) {
+    if (!pt.fens.every(f => cache[f])) continue;
+    for (const [largo, r] of [["media", 2], ["larga", 3]])
+      for (const t of FM.tarjetas(A, pt, cache, r))
+        if (t.partes.length) out[largo].set(t.txt, t.partes.map(({ txt, marca, sq, uci, fija, corta }) => ({ txt, marca, sq, uci, fija, corta })));
+  }
+  return { media: [...out.media.values()], larga: [...out.larga.values()] };
+}
 
 export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
   const ojos = [], resumen = { cortado: {}, conPuntos: {}, seSale: {}, desalineado: {}, encadenar: {}, viejo: [], pasaDelPie: {} };
@@ -181,6 +215,55 @@ export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
       await aLa29();
       if (await pg.locator(`#${id}[aria-pressed=true]`).count()) { await pg.click("#" + id); await pg.waitForTimeout(300); }
     }
+  }
+
+  /* 1a. LA EXPLICACIÓN EN SU RESERVA (arriba, v1.30) */
+  {
+    const corpus = corpusDeTarjetas();
+    const cortesCss = await pg.evaluate(() => {
+      const s = new Set();
+      const rec = l => { for (const r of l) {
+        if (r.media) for (const m of r.media.mediaText.matchAll(/(min|max)-width:\s*(\d+)/g)) s.add(+m[2] + (m[1] === "max" ? 1 : 0));
+        if (r.cssRules) rec(r.cssRules);
+      } };
+      for (const sh of document.styleSheets) { try { rec(sh.cssRules); } catch (e) { /* de otro origen */ } }
+      return [...s];
+    });
+    const anchos = new Map([[360, 760], [386, 760], [412, 760], ...COMPU]);
+    for (const b of cortesCss) for (const w of [b - 1, b]) if (w >= 360 && w <= 1920 && !anchos.has(w)) anchos.set(w, w < 1000 ? 760 : 800);
+    const largo = v => pg.evaluate(v => { const s = document.getElementById("largoExp");
+      s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); }, v);
+    const medir = cards => pg.evaluate(cards => {
+      const el = document.getElementById("vExp");
+      el.classList.remove("oculto"); document.getElementById("vSub").classList.add("oculto");
+      const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight), tope = parseFloat(cs.getPropertyValue("--rExp"));
+      let sacadas = 0; const crecen = [];
+      for (const partes of cards) {
+        window.__pintarExplicacion("vExp", partes, false);
+        if (+el.dataset.saco) sacadas++;
+        const m = el.style.minHeight; el.style.minHeight = "0";
+        const h = el.getBoundingClientRect().height; el.style.minHeight = m;
+        if (Math.round(h / lh) > tope) crecen.push(el.textContent.slice(0, 60) + "…");
+      }
+      return { sacadas, crecen };
+    }, cards);
+    const crecen = new Map(), maxSac = { media: [0, 0], larga: [0, 0] };
+    await aLa29();
+    for (const [w, h] of [...anchos].sort((a, b) => a[0] - b[0])) {
+      await tamanio(w, h);
+      for (const l of ["media", "larga"]) {
+        await largo(l);
+        const r = await medir(corpus[l]);
+        if (r.sacadas > maxSac[l][0]) maxSac[l] = [r.sacadas, w];
+        for (const t of r.crecen) crecen.set(`${l}: ${t}`, [...(crecen.get(`${l}: ${t}`) || []), w]);
+      }
+      await largo("media");
+    }
+    await aLa29();
+    resumen.explicacion = { tarjetas: { media: corpus.media.length, larga: corpus.larga.length }, anchos: anchos.size,
+      recortadasComoMucho: { media: `${maxSac.media[0]} a ${maxSac.media[1]}`, larga: `${maxSac.larga[0]} a ${maxSac.larga[1]}` },
+      crecen: crecen.size };
+    for (const [t, ws] of crecen) ojos.push(`la explicación no entra en lo reservado y la tarjeta crece (a ${ws.join(", ")}): ${t}`);
   }
 
   /* 1b. LO DE AL LADO DEL TABLERO NO PASA DEL PIE DE LAS CASILLAS, a cada

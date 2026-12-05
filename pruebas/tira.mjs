@@ -1096,6 +1096,42 @@ export const costado = pg => pg.evaluate(() => [...document.querySelectorAll("bo
     ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
 }).map(e => `${e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()} (${e.scrollWidth} en ${e.clientWidth})`));
 
+/* LO QUE RESERVA RENGLONES NO SE PASA (v1.30; revisor de UX, causas A y C:
+   la reserva de la explicación se midió en un solo elemento y con los
+   datos de prueba). Toda regla de la hoja de estilos con `min-height` en
+   `lh` —renglones guardados para un texto que cambia, para que lo de abajo
+   no salte— cuyo `@media` valga ahora: cada elemento a la vista que la
+   cumpla, con `min-height` en 0 un instante, no puede medir más que lo
+   reservado. No nombra ids: atrapa toda reserva de hoy o de mañana, en el
+   estado y el ancho de cada captura. Las de `em` no: son pisos de un
+   ícono o un renglón (`.cGrupo`), no una reserva de texto. */
+export const reservaPasada = pg => pg.evaluate(() => {
+  const sels = new Set();
+  const rec = (l, vale) => { for (const r of l) {
+    const v = vale && (!r.media || matchMedia(r.media.mediaText).matches);
+    /* "1lh": entre el 1 y la l no hay límite de palabra, así que \blh no
+       matcheaba nada y la medida daba {} siempre (se vio probándola) */
+    if (v && r.style && /\dlh\b/.test(r.style.minHeight)) sels.add(r.selectorText);
+    if (r.cssRules) rec(r.cssRules, v);
+  } };
+  for (const sh of document.styleSheets) { try { rec(sh.cssRules, true); } catch (e) { /* de otro origen */ } }
+  const out = [];
+  for (const sel of sels) for (const e of document.querySelectorAll(sel)) {
+    if (!e.getClientRects().length || out.some(o => o.e === e)) continue;
+    /* lo reservado, con un clon vacío al lado: el `min-height` calculado
+       vuelve como `calc(…)` y no en píxeles (la primera versión daba NaN y
+       no comparaba nada; se probó con una tarjeta crecida a propósito) */
+    const vacio = e.cloneNode(false);   /* con su id: la regla puede ser por id */
+    e.after(vacio);
+    const res = vacio.getBoundingClientRect().height;
+    vacio.remove();
+    const antes = e.style.minHeight; e.style.minHeight = "0";
+    const nat = e.getBoundingClientRect().height; e.style.minHeight = antes;
+    if (res && nat > res + 1) out.push({ e, t: `#${e.id || e.classList[0]} (${Math.round(nat)} de ${Math.round(res)})` });
+  }
+  return out.map(o => o.t);
+});
+
 /* EL AVISO NO TAPA LO QUE HAY ABAJO (revisor de UX, v1.28; causa A: se
    miró el botón quieto y no lo que aparece al tocarlo, y el aviso de
    "Copiado" tapaba el final de Posiciones en el celu y caía sobre el
