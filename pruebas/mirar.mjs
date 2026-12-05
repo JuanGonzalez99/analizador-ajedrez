@@ -60,6 +60,14 @@ const DIALOGOS_VISTOS = new Set();
 const FALSA = partidaFalsa({ cual: process.argv[2] || "de-prueba", puerto: 8099 });
 const { PGN, SUFIJO, jugadas, fens, forma, base, cabPgn } = FALSA;
 const { pg, salida: SALIDA, cerrar } = await abrirApp({ puerto: 8099, alto: 760, partida: FALSA });
+/* QUÉ VERSIÓN SE FOTOGRAFIÓ (revisor de UX, v1.31; causa G: al revisor le
+   llegaron capturas sacadas antes del último cambio). Se anota la versión que
+   dibujó la app y la hora de arranque; al final, `capturas/version.txt` la
+   guarda y sale OJO si algún archivo de `src/` cambió durante la corrida o
+   si la versión de `src/registro.js` ya no es la fotografiada. Vale para
+   toda captura de `mirar`, de cualquier pantalla. */
+const VERSION_MIRADA = await pg.evaluate(() => window.VERSION);
+const T_ARRANQUE = Date.now();
 /* EL BOTÓN DE PASAR QUE SE VE (v1.11): en la compu los ‹ › de la tira se
    esconden y pasan a la barra bajo el tablero (#ctlAnt, #ctlSig), que se
    prenden y apagan igual que ellos */
@@ -2777,5 +2785,13 @@ if (Object.keys(AVISO_TAPA).length) console.log("OJO: un aviso taparía algo en 
   const nuevos = antes ? OJOS.filter(o => !antes.has(sinNum(o))) : [];
   console.log(antes ? `OJO nuevos desde la corrida anterior: ${nuevos.length ? "\n  " + nuevos.join("\n  ") : "ninguno"}`
                     : "OJO nuevos desde la corrida anterior: no hay corrida anterior guardada");
+}
+{
+  const cambiados = fs.readdirSync("src").filter(n => fs.statSync(path.join("src", n)).mtimeMs > T_ARRANQUE);
+  const enSrc = (fs.readFileSync("src/registro.js", "utf8").match(/window\.VERSION = "([^"]+)"/) || [])[1];
+  fs.writeFileSync(path.join(SALIDA, "version.txt"), VERSION_MIRADA + "\n");
+  console.log("versión fotografiada:", VERSION_MIRADA, "(capturas/version.txt; tiene que ser la de src/registro.js y src/ quieto durante la corrida)");
+  if (cambiados.length) console.log("OJO: src/ cambió durante la corrida (" + cambiados.join(", ") + "): estas capturas pueden ser viejas, volver a correr");
+  if (enSrc && enSrc !== VERSION_MIRADA) console.log("OJO: src/registro.js dice " + enSrc + " y se fotografió " + VERSION_MIRADA + ": capturas viejas para el revisor");
 }
 console.log("listo: capturas/");

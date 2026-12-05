@@ -99,9 +99,6 @@ semana y esta es su medida general):
   de la pantalla ±1 y en el medio de cada tramo, leídos del CSS.
 - **`estirado` que mide el componente y no la pantalla** (C): que compare la
   misma tabla a 1366 y 1920 y marque solo si la distancia crece.
-- **Capturas viejas para el revisor** (G): `mirar` imprime `window.VERSION`
-  en el resumen, y quien programa no pasa capturas sacadas antes del último
-  cambio de `src/`.
 
 **De la pasada de accesibilidad del 4-dic** (causas C y D):
 - **El contraste del texto pintado, en toda pantalla y corte.** Hoy
@@ -250,6 +247,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**5-dic, noche: capturas viejas para el revisor (causa G, de la v1.31).** `mirar` anota la versión que dibujó la app en `capturas/version.txt` y la imprime; sale OJO si algo de `src/` cambió durante la corrida o si `src/registro.js` ya dice otra versión. Atrapa toda captura de cualquier pantalla pasada al revisor después de un cambio, no solo las del Mes.
 
 **5-dic, revisor de rumbo.** La hoja volvió a 98 KB en una semana y una regla
 nueva de "Cómo entra lo nuevo" (5-dic) mandaba Relleno a la etapa en curso
