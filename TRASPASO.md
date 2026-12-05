@@ -2368,6 +2368,135 @@ redundante: el título de la tarjeta, dos dedos más abajo, ya dice "15. Qh5+ �
 Error grave". El botón dice qué **hace**; qué jugada reemplaza lo dice la
 pantalla.
 
+### La tarjeta cuenta ideas: el criterio (4-dic-2026, con el profe)
+
+Es el paso 1 de "La tarjeta cuenta ideas" (`HOJA-DE-RUTA.md`): el criterio
+antes del código. Salió de un aporte del proyecto del profe (otro Claude, que
+trabaja con Juan del lado de las clases): cinco tipos de explicación que le
+funcionan con Juan, con casos de su partida del 3-dic (chess.com live
+188656803970, blancas). Todo se verificó con chess.js y con el Stockfish de
+la app (`stockfish-18-lite-single`, profundidad 20, MultiPV 4), más las
+funciones de la tarjeta corridas sobre cada posición vía `pruebas/extraer.mjs`.
+El script fue andamio y no se commitea. **El revisor de ajedrez no lo firmó**:
+se lo lanzó con el borrador y a los 26 minutos seguía corriendo el motor;
+Juan eligió cortarlo y seguir con la verificación propia. El profe revisó el
+criterio, corrigió dos frases (ya están abajo) y Juan decidió lo demás.
+Cada paso de código que sale de acá va con el revisor de ajedrez y
+`npm run frases`, como dice la hoja.
+
+**Lo que la tarjeta ya decía** (`partesDeLaExplicacion`, v1.29):
+
+- La recaptura con otra pieza, sin el porqué: `tomoConOtra` da *"La captura
+  iba con otra pieza: Nxh3."*.
+- El ataque descubierto: `observarJugada` arma `descubierta` y la tarjeta
+  dice *"Descubre el alfil de h3 sobre la dama de d7."*; también el jaque
+  descubierto y, del lado malo, *"Destapa tu X: queda a tiro"*.
+- La defensa desde atrás entra en la cuenta (`cambioEn` juega las capturas
+  una por una, así que la pieza de atrás recaptura), pero no se nombra nunca.
+- La amenaza del rival, no: lo más cerca es *"El rival tiene X."*, la mejor
+  respuesta a tu jugada, sin decir qué hace. En la tarjeta de la jugada del
+  rival, nada.
+- La casilla que no cubre nadie, no.
+- Qué logra la mejor, solo si era una captura (`queHacia`: "que se llevaba
+  el caballo", "ganaba 2 peones en el cambio").
+
+**Los casos, verificados** (y lo que se le corrigió al aporte):
+
+- Tras 8...Nf5, `rnb1k2r/1ppq1ppp/p3p3/3pPn2/3P1P2/P1B5/1PP3PP/R2QKBNR w KQkq - 1 9`:
+  con las blancas por jugar, +1,00 (Qd2; Bd3 y Qf3, 0,97). Con jugada nula
+  (`conElTurnoDadoVuelta`), lo mejor de las negras es Ne3 y queda +0,32: la
+  amenaza cuesta ~0,7. **No gana material**: `cambioEn` en e3 da 0 y la
+  línea es Ne3 Qd3 Nxf1 Qxf1, el caballo por el alfil de f1. Ninguna pieza
+  blanca cubre e3. Con Qd2, el enroque largo pasa a ser legal (probado
+  después de h5, Nc6 y Qd8; no después de Ne3, que ataca d1 y pierde el
+  caballo). Antes de Qd2 no lo era.
+- Tras 19...Qxh3, `r1b1k2r/1pp2p2/pnn2P2/3pP1Np/1B6/PP1Q3q/2P4P/R3K2R w KQkq - 0 20`:
+  Nxh3 da +4,59 y Qxh3, −0,09 (sigue Bxh3 Nxh3). Qxh3 **no deja la dama**:
+  es un cambio de damas, y lo que se pierde es el alfil de h3 que no se
+  recupera. Para la app no queda comible (`quedaComible` falso, `cambio`
+  nulo), así que gana `tomoConOtra`.
+- Tras 18...Nc6, `r1b1k2r/1ppq1p2/pnn5/3pPPNp/1B6/PP1Q3B/2P4P/R3K2R w KQkq - 2 19`:
+  f6 es la segunda del motor (+4,53); la primera es e6 (+5,83). La
+  descubierta de f6 la tarjeta ya la dice.
+- Antes de 24.Qe7#, `r1bk3r/1ppn1p2/p4P2/3p2Np/1B4n1/PP2Q3/2P4P/2KRR3 w - - 6 24`:
+  Qe7# es uno de dos mates en 1 (el otro, Nxf7#, es el primero del motor).
+  Después de Qe7 cuidan e7 el peón de f6, el alfil de b4 y la torre de e1.
+  **Sin el peón de f6 también es mate**, que es lo que Juan no vio. Ojo al
+  medirlo: `atacantesDe` sobre el tablero de ANTES cuenta a la dama misma y
+  no ve la torre de atrás; los defensores se leen en el tablero de DESPUÉS,
+  y "desde atrás" es el que está en la misma línea, del otro lado de la
+  casilla de donde salió la pieza.
+
+**Las reglas de siempre siguen**: como mucho dos frases (tres con "Cuánto
+habla" en larga), nada que no esté medido, una sola idea por tarjeta, y lo
+que salió mal va primero. **Para que no suene a elogio**, la idea se dice
+como lo que hace una pieza en una casilla, sin "buena idea" ni "fuerte": el
+juicio ya lo da la categoría.
+
+**Con más de una idea, gana la que aparece en la línea del motor**: lo que
+el rival juega de verdad después, o lo que la mejor hace en la jugada
+siguiente. Si aparecen las dos, la que vale más material. Se había propuesto
+desempatar por lo que más se le pasa a Juan (las piezas de lejos, el caballo
+que ataca dos cosas) y Juan lo rechazó: *"queda muy centrada en mí, y en mis
+errores actuales. En 3 semanas capaz que ya no me pasan"*. Priorizar según
+el usuario queda como idea para más adelante (Relleno).
+
+**Cuándo se nombra una amenaza**: se mide con jugada nula (el que acaba de
+mover juega otra vez) y se dice si cuesta 0,5 o más (eval antes − eval
+después de la nula, el corte de siempre) y si es nueva, o sea que no estaba
+antes de la jugada del rival. Nunca con jaque (la nula no es legal), nunca en
+jugadas de libro, y no con solo reyes y peones, donde no poder pasar el turno
+(zugzwang) cambia todo. La amenaza de mate se dice siempre. Si la amenaza no
+gana material, la frase no puede sugerir que sí. Cuesta una evaluación más
+del motor por jugada del rival: medirlo en el paso de código, y ver si la
+nube también la guarda.
+
+**Los tipos, en el orden en que entran:**
+
+- **El porqué de la recaptura con otra pieza** (lo más barato, ya está casi
+  todo): *"La captura iba con el caballo de g5: con la dama, el alfil de c8
+  te la cambia y te quedás sin el alfil de h3."* Dice qué se pierde, no
+  solo con qué se comía (corrección del profe).
+- **Qué amenaza el rival.** En la tarjeta de la jugada del rival: *"Amenaza
+  Ne3, que cambia el caballo por tu alfil de f1."* (el profe marcó que
+  "ataca tu dama y tu alfil" suena a horquilla que gana pieza). En la tuya,
+  si no la atendiste y la mejor respuesta del rival es justo esa, la frase
+  que ya existe suma qué hace: *"El rival tiene Ne3, que cambia el caballo
+  por tu alfil de f1."* **La casilla que nadie cubre, y por qué, solo en
+  "Cuánto habla" larga**, como tercera frase: *"Nadie cubre e3: los peones de
+  d2 y f2 ya avanzaron."* Juan: en la de siempre *"se me hace medio largo"*.
+  El porqué del peón sale de la historia de la partida (qué jugada lo sacó
+  de la casilla), no se adivina por dónde está.
+- **Qué logra la mejor**, con `observarJugada` corrido sobre la mejor y solo
+  hechos duros: cubre la casilla de la amenaza, deja legal un enroque, ataca
+  una pieza sin defensa, descubre una línea. *"La mejor era Qd2: cubre e3 y
+  deja libre el enroque largo."* (Juan: *"me parece bien"*.)
+- **Las piezas que cuidan desde lejos o desde atrás**, como agregado de "La
+  mejor era…" o de "Había mate en 1…", cuando la jugada cae en una casilla
+  que el rival ataca: se nombran los defensores, primero los de lejos y los
+  de atrás. *"Había mate en 1, con Qe7: la cubren el alfil de b4 y la torre
+  de e1, desde atrás de la dama."* Solo en mate en 1; en mate en más, el
+  porqué es una línea entera.
+- **Por qué funciona el mate** (Juan: *"me copa"*). La regla de la v0.168
+  —el mate se dice y nada más— prohíbe hablar como si la partida siguiera
+  ("ataca la dama", "pasa a ganada"); explicar por qué el rey no tiene
+  salida habla de la posición final y sí entra. Después de "Jaque mate.",
+  una sola frase con lo que no se ve a simple vista:
+  - si la pieza que da mate está pegada al rey, quién la cuida, primero los
+    de lejos y los de atrás: *"El rey no puede comerse la dama: la cuidan el
+    peón de f6, el alfil de b4 y la torre de e1, desde atrás."*;
+  - si está lejos, qué le tapa la salida. Si son sus propias piezas, eso:
+    *"Sus propios peones le tapan la salida."* (en
+    `6k1/5ppp/8/8/8/8/5PPP/R2R2K1 w`, Rd8#). Si una salida la cubre una
+    pieza del rival desde lejos, esa pieza (plantilla, sin posición
+    verificada: *"El alfil de b2 le cubre h8."*).
+    Las casillas que cubre la misma pieza que da jaque no se nombran;
+  - si haría falta más de una frase, gana la pieza de lejos.
+- **El ataque descubierto**: sin cambios, ya está.
+
+**Lo que no se mide queda afuera**: "en esta estructura el plan es empujar
+el peón f" es interpretación, y eso le toca al profe.
+
 ## 4sexdecies. Probar jugadas: la variante (v0.65, rehecha en la v0.66)
 
 El "Reintentar" de chess.com, pero navegable. En la v0.65 se probaba **una**

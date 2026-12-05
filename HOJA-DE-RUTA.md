@@ -658,17 +658,39 @@ chess.com. Es lo más difícil de la tarjeta, porque decir "la idea era…" pide
 entender la táctica y no solo comparar evaluaciones: **primero el criterio**.
 Todo va con revisor de ajedrez, y `npm run frases` después de cada cambio.
 
-- [ ] **El criterio, con el revisor de ajedrez**: cuándo se dice una idea,
-      cómo sin que suene a elogio, qué hacer cuando hay más de una, y qué
-      amenazas se nombran ("amenaza mate", qué amenaza el rival). Con casos
-      verificados con chess.js en partidas reales de Juan, y se elige su
-      recomendación. Sale un texto en `TRASPASO.md`, no código.
+- [x] ~~**El criterio, con el revisor de ajedrez**~~ (hecho el 4-dic, sin
+      código: `TRASPASO.md` §4quindecies, "La tarjeta cuenta ideas: el
+      criterio"; con un aporte del profe y casos de la partida de Juan del
+      3-dic, verificados con chess.js y el motor. El revisor de ajedrez se
+      cortó a los 26 min sin firmar; Juan eligió seguir. Los pasos de abajo
+      sí van con revisor.)
+- [ ] **El porqué de la recaptura con otra pieza**: `tomoConOtra` dice
+      qué se pierde, no solo con qué se comía. *"La captura iba con el
+      caballo de g5: con la dama, el alfil de c8 te la cambia y te quedás
+      sin el alfil de h3."* El más barato: va primero.
+- [ ] **Qué amenaza el rival y "amenaza mate"**, con jugada nula y las
+      condiciones del criterio (≥0,5, nueva, sin jaque, sin libro, no con
+      solo reyes y peones; el mate, siempre). En la jugada del rival
+      *"Amenaza Ne3, que cambia el caballo por tu alfil de f1."*; en la tuya,
+      "El rival tiene X" suma qué hace. La casilla que nadie cubre y el peón
+      que avanzó, solo con "Cuánto habla" en larga. Medir antes cuánto cuesta
+      la evaluación de más por jugada del rival.
+- [ ] **Qué logra la mejor**: `observarJugada` sobre la mejor, solo hechos
+      duros (cubre la casilla de la amenaza, deja legal un enroque, ataca una
+      pieza sin defensa, descubre). *"La mejor era Qd2: cubre e3 y deja
+      libre el enroque largo."*
+- [ ] **Por qué funciona el mate, y las piezas que cuidan desde lejos o
+      desde atrás** (Juan, 4-dic: *"me copa"*): después de "Jaque mate.",
+      quién cuida a la pieza que da mate (si está pegada al rey) o qué le
+      tapa la salida (si está lejos); y en "Había mate en 1" y "La mejor
+      era…", los defensores, primero los de lejos y los de atrás. Afloja la
+      regla de la v0.168 solo en eso: la partida terminada sigue sin
+      frases que hablen como si siguiera.
 - [ ] **La idea detrás de la pieza que se pierde** (Juan, 17-nov, sobre la
       v0.163): hoy, si la pieza movida queda comible, no se dice nada de lo
       que lograba. Juan: *"está bien que se marque el error primero, pero
       quizás se puede señalar la idea"* — "Tu torre queda comible en e1. La
       idea era clavar el caballo contra la dama."
-- [ ] **Qué amenaza el rival y "amenaza mate"**, con el criterio de arriba.
 - [ ] **La coronación que es un sacrificio que funciona** (revisor de
       ajedrez, v0.178.4). Si coronar desvía una pieza y gana, la cuenta del
       cambio la ve "perdida" y la tarjeta calla "Coronás" (bien), pero no dice
@@ -1128,6 +1150,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 - [x] ~~**"Ganaba 2 peones en el cambio" cuando es la calidad**~~ (hecho en la v1.21, tanda de la tarjeta: "ganaba la calidad") (revisor de
       ajedrez, 22-nov). En `1nbqkbnr/1ppppppp/r7/p6Q/8/4P3/PPPP1PPP/RNB1KBNR w KQk - 2 3`
       había Bxa6 (torre por alfil): decir "ganaba la calidad".
+- [ ] **Que la tarjeta priorice las ideas según quien juega** (Juan, 4-dic:
+      *"podríamos hacer que la app priorice según el usuario, pero eso sería
+      para más adelante"*). Entre dos ideas, el criterio hace ganar a la que
+      aparece en la línea del motor (`TRASPASO.md` §4quindecies, "La tarjeta cuenta ideas:
+      el criterio"); Juan rechazó meter de fábrica lo que más se le pasa a él
+      (`DISENO.md`, No le copa). Sería algo de la app, que valga para
+      cualquiera. Más adelante: a propósito, sin tanda.
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 

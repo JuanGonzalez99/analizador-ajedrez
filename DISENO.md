@@ -485,6 +485,13 @@ Cada entrada: qué, si le copa o no, y el porqué con sus palabras cuando las
 hay. Las primeras salen del historial del traspaso.
 
 ### Le copa
+- **Que la tarjeta de un mate diga por qué funciona** (4-dic-2026, criterio
+  de "La tarjeta cuenta ideas"): *"me copa"*. Después de "Jaque mate.",
+  quién cuida a la pieza que da mate o qué le tapa la salida al rey. Y
+  preguntó si también se podía explicar el rey encerrado: sí, en una frase.
+  *Lectura mía:* la regla de la v0.168 (el mate solo) le sigue pareciendo
+  bien en lo que prohíbe, hablar como si la partida siguiera; explicar la
+  posición final es otra cosa.
 - **La pieza del motor que se desliza y la espera antes de que juegue**
   (3-dic-2026, sobre la v1.23 en Posiciones): *"la animación está muy
   buena. El delay me parece acorde"*. 180 ms con la curva de entrada de
@@ -708,6 +715,20 @@ hay. Las primeras salen del historial del traspaso.
   elige.
 
 ### No le copa
+- **Que la tarjeta elija la idea por los errores de Juan** (4-dic-2026,
+  criterio de "La tarjeta cuenta ideas"): se proponía que, entre dos ideas,
+  ganara la que nombra una pieza de lejos o un caballo que ataca dos cosas,
+  lo que más se le pasa. *"Ahí está muy centrada en mí desde los cimientos
+  […] en mis errores actuales. En 3 semanas capaz que ya no me pasan"*.
+  Priorizar según el usuario, sí, pero más adelante y como algo de la app,
+  no metido en el código. *Lectura mía:* lo que la app decide de fábrica
+  tiene que valer para cualquiera que juegue; lo de él va en ajustes o en
+  algo que aprenda.
+- **El porqué largo en la tarjeta de siempre** (4-dic-2026): *"Amenaza Ne3
+  y cambiar el caballo por tu alfil de f1: nadie cubre e3, porque los
+  peones de d2 y f2 ya avanzaron"* *"se me hace medio largo"*. El porqué
+  va a "Cuánto habla" en larga, como tercera frase. *Lectura mía:* en la
+  de siempre, una idea por frase y corta.
 - **El sonido al mover de la v1.23** (3-dic-2026): *"la idea del sonido
   está bien, pero el sonido en sí no me gustó"*. Era ruido blanco filtrado
   en 1400 Hz (900 al comer), de 90 ms, armado a ciegas: nadie lo escuchó
