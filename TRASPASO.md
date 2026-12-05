@@ -10406,6 +10406,33 @@ La solución de verdad es una aplicación nativa. Es un proyecto aparte.
   Nunca se renumera hacia atrás: los registros viejos dicen v0.51 y tienen que
   seguir significando eso. Y la fecha se queda al lado (`v0.57 · 06-09`), que ya
   desambigua dos pushes del mismo día.
+- **Varias sesiones a la vez** (Juan, 5-dic-2026). El 4-dic dos sesiones
+  locales trabajaron en la misma carpeta: una dejó nueve archivos a medio
+  editar, `npm test` dio rojo y el push de la otra no salió. Se pensó en
+  volver a ramas con PR y otro agente que aprobara, y se descartó: el choque
+  era de carpeta, no de rama, y la revisión ya la hacen los revisores y las
+  mediciones. Quedó esto:
+  - **Cada sesión con su copia.** Las de la nube ya la tienen (el contenedor
+    clona de cero); las locales que corran a la vez, cada una en su
+    worktree. Por eso el arranque (`pruebas/ganchos/arranque.sh`) no toca la
+    rama de un worktree, ni la de un árbol sucio, ni resetea un `main` con
+    commits sin pushear.
+  - **Se llega a `main` con `npm run cerrar`** (`cerrar.mjs`). Dos sesiones
+    que pushean casi juntas chocan siempre en los mismos tres lugares, y el
+    script resuelve los dos mecánicos: `index.html` (se toma un lado y se
+    vuelve a juntar, nunca a mano) y **la versión** (si las dos subieron al
+    mismo número, la que entra segunda pasa a la siguiente del mismo nivel
+    que había subido; el mayor frena, porque lo decide Juan). El tercero
+    —la hoja, el traspaso, src/— frena y lista los archivos. Si el push se
+    rechaza porque otra pushó en el medio, vuelve a traer y rebasear, hasta
+    tres veces. Se probó con un origin falso y dos clones que chocan a
+    propósito (las dos al mismo menor con y sin conflicto, parche contra
+    menor, el mismo renglón de la hoja con `--seguir`, árbol sucio, y el
+    arranque con un commit sin pushear). La carrera de dos pushes en el
+    mismo segundo no se probó.
+  - **La versión que sale es la que imprime `cerrar`**, no la que uno
+    escribió: si otra sesión ya había usado el número, cambió. Es la que se
+    le dice a Juan.
 
   El chequeo estático 8 compara la versión contra la del último commit y falla
   si `index.html` cambió y la versión no subió. Si `index.html` no cambió no

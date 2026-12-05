@@ -287,14 +287,30 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
   fetch" que se dio por ruido de la compu de Juan era de la app y tapaba un
   error real.
 - **Se pushea derecho a `main`, sin rama ni PR**, así que **cada push es un
-  deploy en vivo**.
+  deploy en vivo**. **Y se pushea con `npm run cerrar`**, no con `git push`
+  (5-dic): trae `origin/main`, rebasea, rearma `index.html`, sube la versión
+  si otra sesión ya usó el mismo número y pushea `HEAD` a `main`. Si choca
+  en algo que no es mecánico (la hoja, el traspaso, src/), frena y lista los
+  archivos: se resuelven, `git add` y `npm run cerrar -- --seguir`. El
+  porqué, en §10 del traspaso ("Varias sesiones a la vez").
+- **Sesiones en la nube por defecto; en la compu de Juan, solo lo que la
+  necesita** (Juan, 5-dic): medir en su hardware, leer archivos de fuera del
+  repo. Cada sesión de la nube tiene su propio clon y no choca con nadie. Dos
+  sesiones locales en la misma carpeta sí se pisan (pasó el 4-dic): **si van
+  a ser dos a la vez en la compu, cada una en su worktree**.
 - **La rama `claude/*` que asigna la sesión se ignora**, no se pregunta por ella
   y no se pushea ahí: el trabajo va en `main`. Un hook `SessionStart` en
-  `.claude/settings.json` ya deja el checkout parado en `main` al arrancar. Si
-  alguna vez no corrió, el que corrige es `git checkout -B main origin/main`
-  —**anclado a `origin/main`**, porque el `main` local que trae el contenedor
-  viene viejo: llegó a estar 36 commits atrás—. Un `git checkout main` a secas
-  te deja trabajando sobre una copia vieja sin que se note.
+  `.claude/settings.json` (`pruebas/ganchos/arranque.sh`) ya deja el checkout
+  parado en `main` al día al arrancar, salvo en tres casos en que no toca la
+  rama y lo dice: en un worktree (trabaja en su rama y la lleva con
+  `cerrar`), con el árbol sucio (hay trabajo a medias, quizás de otra
+  sesión) y con commits en `main` que no están en `origin` (antes se tiraban
+  sin avisar). Si alguna vez no corrió, el que corrige es
+  `git checkout -B main origin/main`, **mirando antes que `main` no tenga
+  commits sin pushear** (`git log origin/main..main`) —**anclado a
+  `origin/main`**, porque el `main` local que trae el contenedor viene viejo:
+  llegó a estar 36 commits atrás—. Un `git checkout main` a secas te deja
+  trabajando sobre una copia vieja sin que se note.
 - **La versión de `index.html` tiene que subir en cada push que lo toque**
   (vive en el primer renglón de `src/registro.js`), y
   hay que decirle al usuario cuál es la nueva: es lo que busca en la pantalla
