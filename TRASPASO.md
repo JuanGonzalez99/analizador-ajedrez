@@ -2494,6 +2494,23 @@ nube también la guarda.
   - si haría falta más de una frase, gana la pieza de lejos.
 - **El ataque descubierto**: sin cambios, ya está.
 
+**Ojo con el recorte de la v1.30** (`encajarExplicacion`, `src/motor.js`):
+la explicación se recorta hasta que entre en los renglones que reserva la
+tarjeta, sacando la última frase que no sea `fija`. En una mala o una
+imprecisión son fijas el mecanismo y "Había…", y esas no se sacan aunque
+la tarjeta crezca. De ahí salen dos cosas para cada paso de código:
+
+- Lo que se le suma a una frase fija la alarga sin red: el porqué de la
+  recaptura va dentro del mecanismo, y los defensores de "Había mate en
+  1…" dentro de "Había". Esas frases tienen que entrar a 386 de ancho;
+  se miden con `pruebas/largos.mjs` y, si no entran, se acortan (por
+  ejemplo, nombrar solo la pieza de lejos o la de atrás).
+- Lo que no es fijo se va primero cuando no entra: la amenaza en "El rival
+  tiene X, que…", "La mejor era…, que…" y la segunda frase del mate. Si una
+  de esas ideas tiene que quedar siempre, se decide en su paso, con el
+  revisor de ajedrez, y se marca `fija`; si no, se acepta que en las
+  tarjetas apretadas se calle.
+
 **Lo que no se mide queda afuera**: "en esta estructura el plan es empujar
 el peón f" es interpretación, y eso le toca al profe.
 
