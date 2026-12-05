@@ -1144,6 +1144,9 @@
   .posFinTxt { flex: 1; min-width: 0; }
   #posFinTit { font-size: var(--t-titulo); font-weight: 700; line-height: 1.2; }
   #posFinSub { font-size: var(--t-secundario); color: var(--tenue); margin-top: 2px; }
+  /* si se cumplió el objetivo del link (v1.32): el mismo tamaño que el cómo,
+     en el color del texto, que es lo que se vino a saber */
+  #posFinObj { font-size: var(--t-secundario); margin-top: 2px; }
   #posOtraVez { min-height: 44px; flex: none; position: relative; }
   #posOtraVez::before { content: ""; position: absolute; inset: -2px 0; }
   /* en la hoja de Nueva partida, las tres a lo ancho (v1.6) */
@@ -2451,7 +2454,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.31 · 5-12";
+  window.VERSION = "v1.32 · 5-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3091,7 +3094,7 @@ try {
   <!-- sin "‹" desde la v1.3: Posiciones es hermano de Análisis, no hijo, y
        se va con la barra de abajo -->
   <div class="cabvista">
-    <div class="cabTit"><div class="l1"><span class="rival">Posición</span></div>
+    <div class="cabTit"><div class="l1"><span class="rival" id="posTit">Posición</span></div>
       <div class="l2"><span id="posEstado" aria-live="polite"></span><span id="posEstadoCompu" class="txtCompu" aria-live="polite"></span></div></div>
     <!-- LO QUE SE ELIGE UNA VEZ, EN UNA HOJA (v1.2, lavado de cara con
          variantes: el revisor eligió D). El botón redondo es el pariente de la
@@ -3121,7 +3124,7 @@ try {
     <div class="fila posProfeFila"><button type="button" id="posProfe" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="posProfeTxt" aria-live="polite">Copiar para el profe</span></button></div>
     <!-- el final, con peso, debajo de la fila: no la tapa ni la corre -->
     <div id="posFin" class="oculto" aria-live="polite">
-      <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div></div>
+      <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div><div id="posFinObj" class="oculto"></div></div>
       <button id="posOtraVez" class="btnPrincipal">Otra vez</button>
     </div>
   </div>
@@ -4877,6 +4880,12 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
       salvada = s.motivo === "menor"
         ? { txt: `Tapa el ataque a ${pieza}, ${aTiro}`, marca: "Tapa el ataque", sq: s.sq }
         : { txt: `Tapa el ataque a ${pieza}.`, marca: "Tapa el ataque", sq: s.sq };
+    /* se fue, pero los que la amenazaban la siguen mirando: no "Saca" */
+    else if (s.como === "lleva") {
+      const def = s.pieza === "q" || s.pieza === "r" ? "defendida" : "defendido";
+      /* el peón no se lleva: avanza (revisor de ajedrez, v1.32.1) */
+      salvada = { txt: `${s.pieza === "p" ? "Avanza" : "Lleva"} ${pieza} a ${donde}, donde queda ${def}.`, marca: def, sq: donde };
+    }
     else if (s.como === "defiende") {
       const sola = s.pieza === "q" || s.pieza === "r" ? "sola" : "solo";
       salvada = { txt: `Defiende ${pieza}, que estaba ${sola}.`, marca: sola, sq: s.sq };
@@ -4887,6 +4896,16 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
                   marca: s.motivo === "menor" ? "a tiro" : "sin defender",
                   sq: s.seFue ? (s.hacia || donde) : s.sq };
   }
+
+  /* LA PIEZA QUE SE FUE A DONDE SE PIERDE NO "SE SALVA" (revisor de
+     ajedrez, v1.32.1; ya pasaba con "Saca"): Qxf7+ decía "Pierde material
+     en el cambio… Lleva tu dama a f7, donde queda defendida", y la defensa
+     es justo el cambio que pierde. Si lo que salió mal cae en la casilla
+     adonde fue, no hay salvada de esa pieza: ni acá ni en el contraataque. */
+  const seFueAPerderse = !!(obs && obs.salvadas && obs.salvadas.length && obs.salvadas[0].seFue &&
+    !obs.salvadas[0].hacia && mecanismoVisto && mecanismoVisto.sq === donde &&
+    /queda comible|en el cambio/.test(mecanismoVisto.marca || ""));
+  if (seFueAPerderse) salvada = null;
 
   /* 3. QUÉ HABÍA en su lugar. */
   let habia = null;
@@ -4963,7 +4982,7 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      estaba a tiro de un alfil. Ataca el alfil de b7…" pasa a una frase, y la
      segunda ranura queda para otra cosa. Si esa pieza ya se ganaba antes de
      la jugada, no es un ataque nuevo: se dice que sigue colgada. */
-  const contra = salvada && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
+  const contra = salvada && !seFueAPerderse && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
     obs.amenazadas.find(a => obs.salvadas[0].desde.includes(a.sq));
   /* el ataque doble que ya la nombra dice más: ese se queda */
   if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq)) &&
@@ -5418,9 +5437,19 @@ function enPeligro(tablero, sq) {
   if (menor && (VALOR[menor.pieza] || 0) < (VALOR[p.type] || 0))
     return { motivo: "menor", por: menor.pieza };
   /* El rey defiende solo si nadie más ataca la casilla: si la ataca otra
-     pieza del rival, recapturar con el rey es meterse en jaque. */
+     pieza del rival, recapturar con el rey es meterse en jaque. Y "nadie
+     más" se mira DESPUÉS de cada captura posible (revisor de ajedrez,
+     v1.32.1): con la dama de c6 y la torre de c7 en línea, Qxc2 destapa a
+     la torre y Kxc2 es ilegal, aunque antes la casilla tuviera un solo
+     atacante a la vista. */
+  const reyRetoma = atk.every(a => {
+    const t = tablero.map(f => f.slice());
+    const ra = 8 - +a.sq[1], ca = "abcdefgh".indexOf(a.sq[0]);
+    t[r][c] = t[ra][ca]; t[ra][ca] = null;
+    return !atacantesDe(t, sq, contra).length;
+  });
   const def = atacantesDe(tablero, sq, p.color)
-    .filter(d => d.pieza !== "k" || atk.length < 2);
+    .filter(d => d.pieza !== "k" || reyRetoma);
   if (!def.length)
     return { motivo: "sinDefensa", por: (menor || atk[0]).pieza };
   return null;
@@ -5936,15 +5965,22 @@ function observarJugada(f, fenAntes = null) {
          v1.23.2: Ra4 contra la dama de d4, que sigue mirando a4, no la saca
          "del alcance de la dama"; Ne4 con el peón de b4 y la dama de f6 la
          sacaba "del alcance de la dama", y el peligro era el peón) */
-      const desdeDonde = c => {
-        const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
-        return atacantesDe(tabAntes, c.sq, rivalDe)
-          .filter(a => c.motivo !== "menor" || (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0))
-          .filter(a => !llegan.has(a.sq)).map(a => a.sq);
-      };
+      const peligro = c => atacantesDe(tabAntes, c.sq, rivalDe)
+        .filter(a => c.motivo !== "menor" || (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0));
+      const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
+      const desdeDonde = c => peligro(c).filter(a => !llegan.has(a.sq)).map(a => a.sq);
+      /* "SACA" SOLO SI NINGUNO DE LOS QUE LA PONÍAN EN PELIGRO LLEGA A DONDE
+         FUE (Arreglos, revisor de ajedrez, v1.23.2): 1.Ra4 contra la dama de
+         d4 decía "Saca tu torre de a1" y la dama sigue mirando a4; la torre
+         no salió del alcance, quedó defendida (por b3). Ahí `como` es
+         "lleva": se fue a una casilla donde no corre peligro aunque la sigan
+         mirando. Vale para la pieza que se movió; la torre del enroque sale
+         de `torreEnroque` y sigue en "saca". */
+      const sigueAlAlcance = c => c.sq === deDonde && peligro(c).some(a => llegan.has(a.sq));
       salvadas = /#$/.test(f.san || "") ? [] :
         antes.filter(c => !son.has(c.sq) && c.sq !== donde)
-             .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c), como: comoSeSalva(c),
+             .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c),
+                          como: sigueAlAlcance(c) ? "lleva" : comoSeSalva(c),
                           ...(deEnroque(c) ? { hacia: torreEnroque[1] } : {}),
                           /* desde dónde la amenazaban, para el contraataque
                              ("Saca la torre del alcance del alfil y, de
@@ -11440,7 +11476,8 @@ function pintarLista(cad) {
    Jugar contra el motor desde una posición que llega en un link, que es como
    el profe manda los ejercicios: `…/#fen=<FEN>` (con espacios, `%20`, `+` o
    `_`, que es como los escribe lichess), y opcionales `&nivel=1..8` y
-   `&color=w|b`. Sin `color`, Juan juega con el que mueve. Es una pantalla
+   `&color=w|b`. Sin `color`, Juan juega con el que mueve. Y `&objetivo=ganar|tablas`
+   (v1.32): lo que el profe pide de esa posición. Es una pantalla
    propia (`VISTA = "posicion"`), con el mismo tablero de la Partida
    (`dibujar`) pero sin nada del análisis: tocar la pieza, tocar adónde, y el
    motor contesta. TRASPASO.md, §7, v1.1. */
@@ -11470,6 +11507,14 @@ function fenDelLink(h) {
   return p.slice(0, 6).join(" ");
 }
 const paramDelLink = (h, k) => { const m = new RegExp(`[#&]${k}=([^&]*)`).exec(h || ""); return m ? m[1] : null; };
+/* EL OBJETIVO DEL LINK (v1.32, etapa 4): `ganar` o `tablas`, nada más
+   (contra la máquina y sin reloj, ganar es dar mate: no son dos objetivos,
+   revisor de ajedrez y Juan, 26-nov). Lo que no se entiende se ignora: la
+   posición se juega igual, sin objetivo. */
+function objetivoDelLink(h) {
+  const v = (paramDelLink(h, "objetivo") || "").toLowerCase();
+  return /^(ganar|gana)$/.test(v) ? "ganar" : /^(tablas|empate)$/.test(v) ? "tablas" : null;
+}
 
 /* POR QUÉ UNA POSICIÓN NO SE PUEDE JUGAR, o null si se puede. chess.js
    valida la forma del FEN pero no que haya un rey de cada lado ni que el que
@@ -11566,6 +11611,13 @@ function abrirPosicion(fen, opc) {
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
   POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS;
+  /* solo lo trae el link: Desde la inicial y Armar arrancan sin objetivo,
+     Otra vez lo conserva (es la misma posición) */
+  POS.objetivo = opc.objetivo === "ganar" || opc.objetivo === "tablas" ? opc.objetivo : null;
+  /* EL OBJETIVO ES DE UN COLOR (revisor de ajedrez, v1.32): el del link.
+     Si Juan juega con el otro, o cambió de color a mitad, no se juzga: la
+     victoria del otro lado no es "lo lograste" */
+  POS.objYo = POS.yo;
   HAY.posicion = true;
   cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
@@ -11677,6 +11729,83 @@ function finPos() {
   return { gano: false, titulo: "Tablas", sub };
 }
 
+/* SI SE CUMPLIÓ EL OBJETIVO (v1.32), en una línea para la tarjeta del final,
+   o null si no hay objetivo o no terminó. Lo cumplido lo dice el resultado
+   (mate o tablas, por reglamento); lo no cumplido se dice CON EL MOTOR: "Era
+   ganada" solo si el motor ve ganado el arranque (`banda`, ≥ 2 peones o
+   mate), y si el motor no ve lo que pide el objetivo, se dice eso y no se le
+   carga a Juan. `arr` es la banda del arranque del lado de Juan, `undefined`
+   mientras se mide y `null` si no se pudo. `yo`: en primera persona, para
+   el texto del profe. */
+function veredictoObjetivo(obj, fin, arr, yo, ajeno) {
+  if (!obj || !fin) return null;
+  /* EN UN SOLO RENGLÓN A 386 (revisor de UX, v1.32): al lado de Otra vez
+     quedan ~213 px, y un segundo renglón tiraba la tarjeta debajo de la
+     barra de abajo. El título ya dice Ganaste, Tablas o Perdiste: el renglón
+     dice solo lo que falta. */
+  if (ajeno === "cambio") return "Cambiaste de color: no cuenta.";
+  /* con el otro color el título vuelve a "Posición": el renglón nombra el
+     objetivo, no se apoya en el título (revisor de ajedrez, v1.32) */
+  if (ajeno) return "Objetivo: " + (obj === "ganar" ? "ganar" : "tablas") + " con " + ajeno + ".";
+  const res = fin.gano ? "ganar" : fin.titulo === "Tablas" ? "tablas" : "perder";
+  /* ganar y ganó: "Ganaste" ya lo dice (en la tarjeta no va nada; para el
+     profe, que no ve el título, sí) */
+  if (res === obj) return obj === "ganar" && !yo ? null : yo ? "Lo logré." : "Lo lograste.";
+  if (obj === "tablas" && res === "ganar") return yo ? "Lo logré, y de más." : "Lo lograste, y de más.";
+  if (arr === undefined) return "Midiendo con el motor…";
+  if (arr === null) return obj === "ganar" ? "El objetivo era ganar." : "El objetivo eran tablas.";
+  /* lo que el motor veía en el ARRANQUE, dicho del motor: la banda es una
+     evaluación, no un resultado teórico (revisor de ajedrez) */
+  return "El motor la veía " + (arr === "ganando" ? "ganada" : arr === "parejo" ? "pareja" : "perdida") + ".";
+}
+/* LA MEDIDA DEL ARRANQUE: el mismo motor de la pantalla con toda su fuerza
+   (Skill Level 20; `turnoDelMotor` lo vuelve a poner en cada jugada), solo
+   cuando hace falta (terminó sin cumplirse) y una vez por posición. Si algo
+   lo para a mitad (Otra vez, Deshacer), lo que contestó con poca profundidad
+   no se guarda. La banda queda del lado del que mueve en el arranque. */
+const PROF_ARRANQUE = 14;
+const BANDA_ARRANQUE = new Map();
+let MIDIENDO = null;
+async function medirArranque() {
+  const fen = POS.inicial;
+  if (BANDA_ARRANQUE.has(fen) || MIDIENDO === fen) return;
+  MIDIENDO = fen;
+  const turno = PENSANDO;
+  try {
+    if (!MOTOR_POS) { MOTOR_POS = new Motor("posición"); }
+    await MOTOR_POS.arrancar(16);
+    if (PEDIDO_POS) await PEDIDO_POS.catch(() => {});
+    if (turno !== PENSANDO) return;
+    MOTOR_POS.enviar("setoption name Skill Level value 20");
+    PEDIDO_POS = MOTOR_POS.analizar(fen, PROF_ARRANQUE, true);
+    const r = await PEDIDO_POS;
+    PEDIDO_POS = null;
+    if (turno !== PENSANDO) return;
+    BANDA_ARRANQUE.set(fen, r.mate != null ? (r.mate > 0 ? "ganando" : "perdiendo") : banda((r.cp || 0) / 100));
+  } catch (e) {
+    PEDIDO_POS = null;
+    if (turno === PENSANDO) BANDA_ARRANQUE.set(fen, null);
+    window.LOG.add("·", "posición: no se pudo medir el arranque (" + (e && e.message) + ")");
+  } finally {
+    if (MIDIENDO === fen) MIDIENDO = null;
+  }
+  if (POS && POS.inicial === fen) pintarPosicion();
+}
+/* el color del objetivo, si Juan no juega con él (o cambió a mitad): no hay
+   veredicto, y se dice de quién era */
+function objetivoAjeno() {
+  if (!POS.objetivo) return null;
+  if ((POS.cambios || []).some(c => / a (blancas|negras)$/.test(c))) return "cambio";
+  return POS.yo !== POS.objYo ? (POS.objYo === "w" ? "blancas" : "negras") : null;
+}
+/* la banda del arranque del lado de Juan (ver `veredictoObjetivo`) */
+function bandaArranqueMia() {
+  if (!BANDA_ARRANQUE.has(POS.inicial)) return undefined;
+  const b = BANDA_ARRANQUE.get(POS.inicial);
+  if (b === null || POS.inicial.split(" ")[1] === POS.yo) return b;
+  return b === "ganando" ? "perdiendo" : b === "perdiendo" ? "ganando" : b;
+}
+
 function pintarPosicion() {
   if (!POS) return;
   const fin = finPos();
@@ -11687,6 +11816,11 @@ function pintarPosicion() {
      subtítulo dice solo cómo va, y lo del nivel queda para el celu, donde
      el botón es un ícono (#posEstado en el celu, #posEstadoCompu en la
      compu: partir el renglón en dos movía un subpíxel en el celu) */
+  /* el objetivo, en el título (lo había dejado previsto el revisor en la
+     v1.2: "el objetivo del link en el subtítulo"; va en el título porque el
+     subtítulo ya cambia con cada jugada) */
+  $("posTit").textContent = POS.error || !POS.objetivo || objetivoAjeno() ? "Posición"
+    : POS.objetivo === "ganar" ? "Posición para ganar" : "Posición para sacar tablas";
   const nivelTxt = "Nivel " + NIVEL_POS + " · " + (POS.yo === "w" ? "blancas" : "negras");
   $("posNivelTxt").textContent = nivelTxt;
   $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
@@ -11721,10 +11855,19 @@ function pintarPosicion() {
   tira.classList.toggle("corta", tira.scrollWidth > tira.clientWidth + 1);
   ver("posFin", !!fin);
   if (fin) {
-    $("posFin").classList.toggle("gano", fin.gano);
+    /* el borde de acento es "se cumplió": con objetivo, el objetivo; sin
+       objetivo, ganar, como siempre (revisor de UX, v1.32) */
+    const cumplido = POS.objetivo && !objetivoAjeno()
+      ? (POS.objetivo === "ganar" ? fin.gano : fin.gano || fin.titulo === "Tablas") : fin.gano;
+    $("posFin").classList.toggle("gano", cumplido);
     $("posFinTit").textContent = fin.titulo;
     $("posFinSub").textContent = fin.sub;
   }
+  const arr = fin && POS.objetivo ? bandaArranqueMia() : undefined;
+  const ver_ = veredictoObjetivo(POS.objetivo, fin, arr, false, objetivoAjeno());
+  ver("posFinObj", !!ver_);
+  $("posFinObj").textContent = ver_ || "";
+  if (ver_ && arr === undefined && /^Midiendo/.test(ver_)) medirArranque();
   $("posNivel").value = String(NIVEL_POS);
   $("posColor").value = POS.yo;
   $("posSonido").value = SONIDO_POS;
@@ -12025,7 +12168,9 @@ let PROFE_T = null;
 function textoProfe(base) {
   const nom = c => c === "w" ? "blancas" : "negras";
   /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
-  const link = (f, nv, yo) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo;
+  /* el objetivo va solo con su color: el del otro lado no es el ejercicio */
+  const link = (f, nv, yo) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo +
+    (POS.objetivo && yo === POS.objYo ? "&objetivo=" + POS.objetivo : "");
   /* EN PRIMERA PERSONA (revisor de ajedrez, v1.28): habla Juan y lo lee el
      profe; "Ganaste" de `finPos` es la tarjeta hablándole a Juan, y en el
      proyecto del profe se leería como dicho a él */
@@ -12042,7 +12187,11 @@ function textoProfe(base) {
   const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
   return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo) + "\n" +
     "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + "." + cambios + "\n" +
-    "Resultado: " + res + ".\n" +
+    "Resultado: " + res + "." + (POS.objetivo ? " Objetivo: " + (POS.objetivo === "ganar" ? "ganar" : "tablas") + " con " + (POS.objYo === "w" ? "blancas" : "negras") + "." +
+      (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
+             .replace(/^Cambiaste de color: no cuenta\.$/, "Cambié de color a mitad: no cuenta.").replace(/^Objetivo: \w+ con \w+\.$/, "Jugué con el otro color: no cuenta.").replace(/^El motor la veía/, "Al arrancar, el motor la veía")
+             .replace(/^El objetivo era ganar\.$|^El objetivo eran tablas\.$/, "")
+       : "").trimEnd() : "") + "\n" +
     /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
        que un modelo de lenguaje hace mal (revisor de ajedrez) */
     "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo) + "\n\n" + pgnDePos("Yo") + "\n";
@@ -12215,7 +12364,8 @@ function mirarElLink(alAbrir) {
   const fen = fenDelLink(location.hash);
   if (!fen) return false;
   const nv = +paramDelLink(location.hash, "nivel");
-  abrirPosicion(fen, { nivel: nv >= 1 && nv <= 8 ? nv : null, color: paramDelLink(location.hash, "color"), alAbrir });
+  abrirPosicion(fen, { nivel: nv >= 1 && nv <= 8 ? nv : null, color: paramDelLink(location.hash, "color"),
+                      objetivo: objetivoDelLink(location.hash), alAbrir });
   return true;
 }
 window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)));

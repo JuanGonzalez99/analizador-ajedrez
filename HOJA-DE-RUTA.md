@@ -161,7 +161,8 @@ alarga se ve, igual que una etapa.
   por lado"; y de Posiciones, nacidos después del 2-dic: "[PC] El botón
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
   vacía mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
-  tablero al panel".
+  tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40
+  px".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -183,7 +184,7 @@ son de la etapa 4.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
-- [ ] **"Saca" a una casilla que el atacante sigue mirando** (revisor de
+- [x] ~~**"Saca" a una casilla que el atacante sigue mirando**~~ (hecho en la v1.32: "Lleva… donde queda defendida", el peón "Avanza"; de yapa, el rey que no puede retomar y la pieza que va a perderse no "se salva") (revisor de
       ajedrez, v1.23.2; leve, impreciso y no falso). `comoSeSalva` dice
       "saca" siempre que la pieza se movió: `6k1/8/8/8/3q4/1P6/8/R6K w`,
       1.Ra4 dice "Saca tu torre de a1, que estaba sin defender" y la dama
@@ -203,6 +204,9 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       "imprecision" a la regla de "Había" de `pruebas/frases-motor.mjs`
       (hoy da 1, este). Correr `npm run frases` y mirar todo lo que cambia.
       Por qué no se vio: causa B, la regla miraba solo las malas.
+      (5-dic, v1.32: en 33.Re7+ ya entra "Había Rxb5", porque la frase de
+      la torre que se iba a perder dejó de ocupar la ranura; el orden de la
+      imprecisión sigue siendo el de las buenas, y eso es lo que falta.)
 - [ ] **Armar dice "Lista para jugar" con el que mueve en mate o ahogado**
       (revisor de UX, v1.19; ya estaba). Llevar a Armar la posición del
       final (mate en f7, mueven negras) deja Jugar prendido:
@@ -252,7 +256,7 @@ estaban para no romper las referencias de otros documentos. Es el más chico de 
 desde el primer día (el profe hoy manda links de lichess) y es la base de
 Práctica y Lecciones, que también son "jugar desde una posición".
 
-- [ ] **El objetivo en el link** (revisor de ajedrez y Juan, 26-nov):
+- [x] ~~**El objetivo en el link**~~ (hecho en la v1.32: en el título mientras se juega y un renglón en la tarjeta del final, lo no cumplido medido con el motor sobre el arranque, del color del link; en Copiar para el profe) (revisor de ajedrez y Juan, 26-nov):
       `ganar` o `tablas` (contra la máquina y sin reloj, ganar es dar mate:
       no son dos objetivos). Al terminar, "Lo lograste" o "Era ganado y
       quedó tablas", siempre medido con el motor. Definir el formato junto
@@ -564,6 +568,15 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
         la paleta al tablero. Hoy mover una pieza son tres toques. Juan quiso
         el arrastre en la Partida porque "se siente como un tablero de
         verdad".
+- [ ] **[celu] La tarjeta del final de Posiciones vive de 40 px** (revisor
+      de UX, v1.32): se apila debajo de tres filas (jugadas, Deshacer y
+      Analizar, Copiar para el profe) y a 760 le sobran ~40 px hasta la
+      barra de abajo; cualquier dato nuevo del final la tira debajo. Al
+      terminar, ¿qué de lo de arriba deja de hacer falta (Deshacer, la fila
+      de jugadas) para que el desenlace tome su lugar en vez de sumarse
+      abajo? ¿Otra vez tiene que ir al costado, comiéndole la mitad del
+      ancho al texto? Con variantes. En la v1.32 se salió con textos de un
+      renglón.
 - [ ] **Lavado de cara: Posiciones vacía** (revisor de UX, v1.3). Desde la
       barra, sin link y sin nada jugado, la pantalla es la posición inicial,
       "Todavía no se jugó nada." y un Deshacer apagado: es la primera

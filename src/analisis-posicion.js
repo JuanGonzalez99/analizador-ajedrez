@@ -53,9 +53,19 @@ function enPeligro(tablero, sq) {
   if (menor && (VALOR[menor.pieza] || 0) < (VALOR[p.type] || 0))
     return { motivo: "menor", por: menor.pieza };
   /* El rey defiende solo si nadie más ataca la casilla: si la ataca otra
-     pieza del rival, recapturar con el rey es meterse en jaque. */
+     pieza del rival, recapturar con el rey es meterse en jaque. Y "nadie
+     más" se mira DESPUÉS de cada captura posible (revisor de ajedrez,
+     v1.32.1): con la dama de c6 y la torre de c7 en línea, Qxc2 destapa a
+     la torre y Kxc2 es ilegal, aunque antes la casilla tuviera un solo
+     atacante a la vista. */
+  const reyRetoma = atk.every(a => {
+    const t = tablero.map(f => f.slice());
+    const ra = 8 - +a.sq[1], ca = "abcdefgh".indexOf(a.sq[0]);
+    t[r][c] = t[ra][ca]; t[ra][ca] = null;
+    return !atacantesDe(t, sq, contra).length;
+  });
   const def = atacantesDe(tablero, sq, p.color)
-    .filter(d => d.pieza !== "k" || atk.length < 2);
+    .filter(d => d.pieza !== "k" || reyRetoma);
   if (!def.length)
     return { motivo: "sinDefensa", por: (menor || atk[0]).pieza };
   return null;
@@ -571,15 +581,22 @@ function observarJugada(f, fenAntes = null) {
          v1.23.2: Ra4 contra la dama de d4, que sigue mirando a4, no la saca
          "del alcance de la dama"; Ne4 con el peón de b4 y la dama de f6 la
          sacaba "del alcance de la dama", y el peligro era el peón) */
-      const desdeDonde = c => {
-        const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
-        return atacantesDe(tabAntes, c.sq, rivalDe)
-          .filter(a => c.motivo !== "menor" || (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0))
-          .filter(a => !llegan.has(a.sq)).map(a => a.sq);
-      };
+      const peligro = c => atacantesDe(tabAntes, c.sq, rivalDe)
+        .filter(a => c.motivo !== "menor" || (VALOR[a.pieza] || 0) < (VALOR[c.pieza] || 0));
+      const llegan = new Set(atacantesDe(tabDespues, donde, rivalDe).map(a => a.sq));
+      const desdeDonde = c => peligro(c).filter(a => !llegan.has(a.sq)).map(a => a.sq);
+      /* "SACA" SOLO SI NINGUNO DE LOS QUE LA PONÍAN EN PELIGRO LLEGA A DONDE
+         FUE (Arreglos, revisor de ajedrez, v1.23.2): 1.Ra4 contra la dama de
+         d4 decía "Saca tu torre de a1" y la dama sigue mirando a4; la torre
+         no salió del alcance, quedó defendida (por b3). Ahí `como` es
+         "lleva": se fue a una casilla donde no corre peligro aunque la sigan
+         mirando. Vale para la pieza que se movió; la torre del enroque sale
+         de `torreEnroque` y sigue en "saca". */
+      const sigueAlAlcance = c => c.sq === deDonde && peligro(c).some(a => llegan.has(a.sq));
       salvadas = /#$/.test(f.san || "") ? [] :
         antes.filter(c => !son.has(c.sq) && c.sq !== donde)
-             .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c), como: comoSeSalva(c),
+             .map(c => ({ ...c, seFue: c.sq === deDonde || !!deEnroque(c),
+                          como: sigueAlAlcance(c) ? "lleva" : comoSeSalva(c),
                           ...(deEnroque(c) ? { hacia: torreEnroque[1] } : {}),
                           /* desde dónde la amenazaban, para el contraataque
                              ("Saca la torre del alcance del alfil y, de

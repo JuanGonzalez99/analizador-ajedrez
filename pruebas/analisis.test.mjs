@@ -4508,12 +4508,81 @@ const posicion = (() => {
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8") +
     fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
-  return new Function("Chess", "let POS = null, NIVEL_POS = 4;\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\n" +
-    ["fenDelLink", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
+  return new Function("Chess", "let POS = null, NIVEL_POS = 4;\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
+    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" +
+    ["fenDelLink", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
      "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; } };")(Chess);
+    "\nreturn { objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; } };")(Chess);
 })();
+
+/* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo
+   dice el resultado, lo no cumplido se mide con el motor, y el motor visto
+   del lado de Juan (la banda del arranque es del que mueve). */
+test("Posiciones: el objetivo del link y si se cumplió (v1.32)", () => {
+  assert.equal(posicion.objetivoDelLink("#fen=8/8/8/4k3/8/8/3K4/7R_w&objetivo=ganar"), "ganar");
+  assert.equal(posicion.objetivoDelLink("#fen=x&nivel=3&objetivo=Tablas&color=b"), "tablas");
+  assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=mate"), null, "lo que no se entiende se ignora");
+  assert.equal(posicion.objetivoDelLink("#fen=x"), null);
+  const v = posicion.veredictoObjetivo;
+  const gane = { gano: true, titulo: "Ganaste" }, tablas = { gano: false, titulo: "Tablas" }, perdi = { gano: false, titulo: "Perdiste" };
+  assert.equal(v(null, gane), null, "sin objetivo, nada");
+  assert.equal(v("ganar", null), null, "sin terminar, nada");
+  assert.equal(v("ganar", gane), null, "Ganaste ya lo dice");
+  assert.equal(v("tablas", tablas), "Lo lograste.");
+  assert.equal(v("ganar", gane, undefined, true), "Lo logré.", "el profe no ve el título");
+  assert.equal(v("tablas", gane), "Lo lograste, y de más.");
+  /* lo no cumplido, nunca sin la medida: mientras mide lo dice */
+  assert.equal(v("ganar", tablas, undefined), "Midiendo con el motor…");
+  assert.equal(v("ganar", tablas, null), "El objetivo era ganar.", "si no se pudo medir, no se afirma nada");
+  assert.equal(v("ganar", tablas, "ganando"), "El motor la veía ganada.");
+  assert.equal(v("tablas", perdi, "parejo"), "El motor la veía pareja.");
+  assert.equal(v("ganar", tablas, "parejo"), "El motor la veía pareja.");
+  assert.equal(v("tablas", perdi, "perdiendo"), "El motor la veía perdida.");
+  /* con el otro color no se juzga (revisor de ajedrez, v1.32) */
+  assert.equal(v("ganar", gane, "ganando", false, "blancas"), "Objetivo: ganar con blancas.");
+  /* donde el título no nombra el objetivo, el renglón sí (revisor de UX, segunda vuelta; causa F) */
+  for (const o of ["ganar", "tablas"]) for (const aj of ["blancas", "negras"])
+    assert.match(v(o, perdi, null, false, aj), new RegExp(o));
+  assert.equal(v("tablas", gane, null, false, "cambio"), "Cambiaste de color: no cuenta.");
+  /* EN UN RENGLÓN A 386 (revisor de UX): ~213 px al lado de Otra vez, ~30 letras */
+  for (const o of ["ganar", "tablas"]) for (const fin of [gane, tablas, perdi]) for (const a of [undefined, null, "ganando", "parejo", "perdiendo"])
+    for (const aj of [null, "blancas", "cambio"]) { const t = v(o, fin, a, false, aj) || "";
+      assert.ok(t.length <= 30, `${o}/${fin.titulo}/${a}/${aj}: "${t}" no entra en un renglón`); }
+  /* del lado de Juan: medido con blancas a mover y Juan con negras, se da vuelta */
+  const ini = "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1";
+  posicion.poner({ inicial: ini, fens: [ini], sans: [], ucis: [], yo: "b", desde: null, error: null, cambios: [] });
+  assert.equal(posicion.bandaArranqueMia(), undefined, "sin medir");
+  posicion.medido(ini, "ganando");
+  assert.equal(posicion.bandaArranqueMia(), "perdiendo");
+  posicion.posActual().yo = "w";
+  assert.equal(posicion.bandaArranqueMia(), "ganando");
+  posicion.medido(ini, null);
+  assert.equal(posicion.bandaArranqueMia(), null);
+  /* EL PRODUCTO DE ESTADOS (revisor de ajedrez, v1.32; causa B): el texto
+     del profe y la tarjeta, con el color de antes, cambiado antes de jugar y
+     a mitad, y la medida sin hacer, hecha y fallida. Ningún texto de
+     "mientras" en el profe, y ningún "logré" con el color cambiado. La
+     línea del revisor: dama contra torre, Juan juega Qb3 con blancas, pasa a
+     negras y da Re1#. */
+  const dq = "4r1k1/5ppp/8/8/Q7/8/5PPP/6K1 w - - 0 1";
+  for (const cambio of ["ninguno", "antes", "a mitad"])
+    for (const medida of [undefined, "ganando", "parejo", null]) {
+      const c = new Chess(dq), ucis = [], fens = [dq], sans = [];
+      for (const san of ["Qb3", "Re1#"]) { const m = c.move(san); ucis.push(m.from + m.to); sans.push(m.san); fens.push(c.fen()); }
+      const yo = cambio === "ninguno" ? "w" : "b";
+      posicion.poner({ inicial: dq, fens, sans, ucis, yo, yo0: cambio === "antes" ? "b" : "w", nivel0: 4, desde: null, error: null,
+        cambios: cambio === "a mitad" ? ["en la jugada 1 pasé a negras"] : [], objetivo: "ganar", objYo: "w" });
+      if (medida === undefined) posicion.olvidar(dq); else posicion.medido(dq, medida);
+      const t = posicion.textoProfe("u");
+      assert.doesNotMatch(t, /Lo mide|…\n/, `${cambio}/${medida}: nada de "mientras" en el texto del profe`);
+      if (cambio !== "ninguno") {
+        assert.doesNotMatch(t, /Lo logré/, `${cambio}: la victoria del otro lado no es del objetivo`);
+        assert.match(t, /Objetivo: ganar con blancas\. (Cambié de color a mitad|Jugué con el otro color): no cuenta\./);
+        assert.doesNotMatch(t.split("\n")[3], /objetivo/, "Cómo quedó no le pone el objetivo al otro color");
+      }
+    }
+});
 
 test("Posiciones: el link de lichess y el FEN sin campos (v1.1)", () => {
   assert.equal(posicion.fenDelLink("#fen=8/8/8/4k3/8/8/3K4/7R_w_-_-_0_1&nivel=2"), "8/8/8/4k3/8/8/3K4/7R w - - 0 1");
@@ -4732,6 +4801,33 @@ const filaDe = (fen, san, ev0, ev1, previa = null) => {
   return A.derivarFilas([j], [fen, r.fen()], [ev0, ev1], { pos: new Set(), nombres: {} },
                         0, "critico", null, A.MATE_A_LA_VISTA, previa).filas[0];
 };
+
+test("«Saca» solo si el que la amenazaba ya no llega; si llega, «Lleva… donde queda defendida» (v1.32)", () => {
+  /* Arreglos (revisor de ajedrez, v1.23.2): 1.Ra4 contra la dama de d4
+     decía "Saca tu torre de a1" y la dama sigue mirando a4. Y otra pieza,
+     otra línea: el alfil que sigue por la diagonal de la dama hasta una
+     casilla cuidada por un peón. Las que de verdad salen, siguen en "Saca". */
+  const ev = { cp: 0, mate: null, mejor: null, segunda: null }, sig = { cp: 0, mate: null, mejor: null };
+  const primera = (fen, san) => { const f = filaDe(fen, san, ev, sig);
+    return A.partesDeLaExplicacion(f, san, true, null, A.observarJugada(f, fen), { ranuras: 2 })[0].txt; };
+  const torre = "6k1/8/8/8/3q4/1P6/8/R6K w - - 0 1", alfil = "6k1/8/7q/8/8/8/5P2/2B3K1 w - - 0 1";
+  assert.equal(primera(torre, "Ra4"), "Lleva tu torre de a1 a a4, donde queda defendida.");
+  assert.equal(primera(torre, "Rb1"), "Saca tu torre de a1, que estaba sin defender.");
+  assert.equal(primera(alfil, "Be3"), "Lleva tu alfil de c1 a e3, donde queda defendido.");
+  assert.equal(primera(alfil, "Bb2"), "Saca tu alfil de c1, que estaba sin defender.");
+  /* el rey no defiende si la captura destapa a otra pieza en línea
+     (revisor de ajedrez, v1.32.1: Qxc2+ y Kxc2 es ilegal por la torre de c7) */
+  const todas = (fen, san) => { const f = filaDe(fen, san, ev, sig);
+    return A.partesDeLaExplicacion(f, san, true, null, A.observarJugada(f, fen), { ranuras: 2 }).map(p => p.txt).join(" "); };
+  assert.doesNotMatch(todas("6k1/2r5/2q5/8/8/1K6/8/2R5 w - - 0 1", "Rc2"), /defendida/);
+  /* lo que se va a perder no "se salva" (Qxf7+: la defensa es el cambio que pierde) */
+  const qf7 = "r1b1k1nr/pppp1pQp/2n2q2/8/2B1P3/8/PPP2PPP/RNB1K2R w KQkq - 1 8";
+  const fq = filaDe(qf7, "Qxf7+", { cp: 314, mate: null, mejor: "c4f7", segunda: null }, { cp: 125, mate: null, mejor: null });
+  const tq = A.partesDeLaExplicacion(fq, "Qxf7+", true, null, A.observarJugada(fq, qf7), { ranuras: 2 }).map(p => p.txt).join(" ");
+  assert.doesNotMatch(tq, /Lleva|Saca/, tq);
+  /* el peón avanza, no se lleva: el de f7 de la misma partida, con la dama de g7 mirando f6 */
+  assert.match(todas("r1bqk1nr/pppp1pQp/2n5/8/2B1P3/8/PPP2PPP/RNB1K2R b KQkq - 0 7", "f6"), /^Avanza tu peón de f7 a f6, donde queda defendido\./);
+});
 
 test("Genial por cruce solo hacia una banda mejor", () => {
   /* 24.Rf1 de la pasada del domingo 29-nov: de ganando a parejo salía Genial
@@ -4960,7 +5056,7 @@ test("lo que la tarjeta afirma de una pieza se cumple en el tablero (al azar, ch
   };
   const ev = { cp: 0, mate: null, mejor: null, segunda: null }, sig = { cp: 0, mate: null, mejor: null };
   const malas = [];
-  let alcance = 0, colgadas = 0;
+  let alcance = 0, colgadas = 0, sacas = 0, llevas = 0;
   for (const fen of posiciones)
     for (const m of new Chess(fen).moves({ verbose: true })) {
       const f = filaDe(fen, m.san, ev, sig), obs = A.observarJugada(f, fen);
@@ -4973,6 +5069,26 @@ test("lo que la tarjeta afirma de una pieza se cumple en el tablero (al azar, ch
         if (s.motivo === "menor" && VAL[antes.get(d).type] >= VAL[s.pieza])
           malas.push(`${fen} ${m.san}: ${d} no era el peligro`);
       }
+      /* "Saca X, que estaba…" (Arreglos, v1.32): ninguno de los que la
+         ponían en peligro llega a la casilla nueva; si llegan, es "Lleva",
+         y ahí tiene que estar defendida */
+      if (s && s.seFue && !s.hacia && partes.some(p => /^Saca /.test(p.txt))) {
+        sacas++;
+        for (const a of new Chess(dar(fen)).moves({ verbose: true }).filter(x => x.to === s.sq && x.captured)) {
+          if (s.motivo === "menor" && VAL[a.piece] >= VAL[s.pieza]) continue;
+          if (new Chess(dar(f.fen)).moves({ verbose: true }).some(x => x.from === a.from && x.to === donde))
+            malas.push(`${fen} ${m.san}: "Saca" y ${a.from} sigue llegando a ${donde}`);
+        }
+      }
+      if (s && partes.some(p => /^Lleva /.test(p.txt))) {
+        llevas++;
+        /* defendida: toda captura del rival en esa casilla se retoma */
+        for (const x of new Chess(f.fen).moves({ verbose: true }).filter(x => x.to === donde && x.captured)) {
+          const r = new Chess(f.fen); r.move(x);
+          if (!r.moves({ verbose: true }).some(y => y.to === donde))
+            malas.push(`${fen} ${m.san}: "Lleva" y ${x.san} no se retoma`);
+        }
+      }
       for (const p of partes) {
         const sqs = /colgad/.test(p.txt) ? [p.sq]
                   : /está sin defender/.test(p.txt) ? [[].concat(p.sq).at(-1)] : [];
@@ -4983,7 +5099,8 @@ test("lo que la tarjeta afirma de una pieza se cumple en el tablero (al azar, ch
       }
     }
   assert.ok(alcance > 10 && colgadas > 10, `pocos casos: ${alcance} alcances, ${colgadas} colgadas`);
-  console.log(`  al azar: ${posiciones.length} posiciones, ${alcance} alcances, ${colgadas} colgadas`);
+  assert.ok(sacas > 10 && llevas >= 1, `pocos casos: ${sacas} sacas, ${llevas} llevas`);
+  console.log(`  al azar: ${posiciones.length} posiciones, ${alcance} alcances, ${colgadas} colgadas, ${sacas} sacas, ${llevas} llevas`);
   assert.deepEqual(malas.slice(0, 8), []);
 });
 
@@ -5105,6 +5222,14 @@ test("Posiciones: lo que se copia para el profe, en primera persona y en todo de
   assert.ok(c.in_checkmate());
   assert.match(pgn.join("\n"), /\[White "Yo"\]/);
   assert.match(pgn.join("\n"), /Qxf7# 1-0\n?$/);
+  /* con objetivo, los dos links lo llevan y el resultado dice si se cumplió (v1.32) */
+  posicion.posActual().objetivo = "ganar"; posicion.posActual().objYo = "w";
+  const [o1, o2, o3, o4] = posicion.textoProfe("u").split("\n");
+  assert.match(o1, /&objetivo=ganar$/);
+  assert.match(o4, /&objetivo=ganar$/);
+  assert.equal(o3, "Resultado: Gané (jaque mate en la jugada 4). Objetivo: ganar con blancas. Lo logré.");
+  assert.doesNotMatch(o2, /objetivo/i);
+  posicion.posActual().objetivo = null;
   /* TODO DESENLACE, EN PRIMERA PERSONA (revisor de ajedrez, v1.28; causa B:
      la frase de la tarjeta le habla a Juan, y esto lo lee el profe): ni
      "Ganaste", ni "Perdiste", ni "Vos", y cada uno con su resultado */

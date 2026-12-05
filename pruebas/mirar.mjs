@@ -1708,6 +1708,40 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     if (movFin.length) console.log("OJO: el final movió " + movFin.join(", "));
     console.log(("títulos, " + nom + ":").padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
   }
+  /* EL OBJETIVO DEL LINK (v1.32): el título lo dice mientras se juega, y la
+     tarjeta del final dice si se cumplió; lo no cumplido, medido con el
+     motor (el falso contesta una cifra inventada: se mira la forma, no el
+     veredicto). El título más largo, a 386, no se corta. Y el final no
+     mueve nada de lo que ya estaba. */
+  {
+    const obj = {};
+    for (const [nom, fen, u, o] of [["objetivo", "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", "h5f7", "ganar"],
+                                    ["objetivo-no", "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1", "f1f7", "ganar"]]) {
+      await pg.evaluate(([f, o]) => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w&objetivo=" + o; }, [fen, o]);
+      await pg.waitForTimeout(300);
+      if (nom === "objetivo") await foto("posicion-objetivo-jugando");
+      await pg.click(`#posTablero [data-sq="${u.slice(0, 2)}"]`);
+      await pg.click(`#posTablero [data-sq="${u.slice(2, 4)}"]`);
+      await pg.waitForFunction(() => !/Lo mide/.test(document.getElementById("posFinObj").textContent), null, { timeout: 8000 }).catch(() => {});
+      await pg.waitForTimeout(200);
+      const mov = seMovio(fijo0, await fijos());
+      await foto("posicion-" + nom);
+      obj[nom] = { ...await pg.evaluate(() => ({ titulo: document.getElementById("posTit").textContent,
+        tarjeta: document.getElementById("posFin").innerText.replace(/\n+/g, " | ") })), movidos: mov };
+      if (mov.length) console.log("OJO: el final con objetivo movió " + mov.join(", "));
+    }
+    await pg.evaluate(() => { location.hash = "fen=" + encodeURIComponent("7k/8/6K1/8/8/8/8/5Q2 w - - 0 1") + "&color=w&objetivo=tablas"; });
+    await pg.waitForTimeout(300);
+    await pg.setViewportSize({ width: 386, height: 760 });
+    await pg.waitForTimeout(200);
+    obj.largo386 = await pg.evaluate(() => { const t = document.getElementById("posTit"), r = t.getBoundingClientRect(),
+      b = document.getElementById("btnPosNueva").getBoundingClientRect();
+      return { texto: t.textContent, cortado: t.scrollWidth > t.clientWidth + 1, alBoton: Math.round(b.left - r.right) }; });
+    await pg.setViewportSize({ width: 412, height: 760 });
+    await pg.waitForTimeout(200);
+    console.log("objetivo:      ", JSON.stringify(obj), "(movidos [], cortado false, alBoton ≥ 8)");
+    if (obj.largo386.cortado || obj.largo386.alBoton < 8) console.log("OJO: el título con objetivo no entra a 386");
+  }
   /* LA POSICIÓN QUE LLEGA YA TERMINADA (revisor, v1.2): sin jugadas de
      Juan, "Otra vez" no tiene a qué volver y no tiene que verse */
   await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; },

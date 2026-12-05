@@ -1138,6 +1138,9 @@
   .posFinTxt { flex: 1; min-width: 0; }
   #posFinTit { font-size: var(--t-titulo); font-weight: 700; line-height: 1.2; }
   #posFinSub { font-size: var(--t-secundario); color: var(--tenue); margin-top: 2px; }
+  /* si se cumplió el objetivo del link (v1.32): el mismo tamaño que el cómo,
+     en el color del texto, que es lo que se vino a saber */
+  #posFinObj { font-size: var(--t-secundario); margin-top: 2px; }
   #posOtraVez { min-height: 44px; flex: none; position: relative; }
   #posOtraVez::before { content: ""; position: absolute; inset: -2px 0; }
   /* en la hoja de Nueva partida, las tres a lo ancho (v1.6) */

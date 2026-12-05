@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.31**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.32**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -566,7 +566,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `mirarElLink`), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza, `animarPos`, y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), y los gestos: deslizar, agarrar y arrastrar la pieza, dibujar marcas, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`). Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
@@ -5411,6 +5411,96 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.32, también: «Saca» solo si sale del alcance** (tarea nocturna, 5-dic;
+Arreglos, revisor de ajedrez de la v1.23.2). `observarJugada`
+(`analisis-posicion.js`) decía `como: "saca"` siempre que la pieza en
+peligro se movía: 1.Ra4 contra la dama de d4 era "Saca tu torre de a1", y la
+dama sigue mirando a4 (la torre quedó defendida por b3). Ahora, si alguno de
+los que la ponían en peligro (`peligro`: con motivo "menor", solo los más
+baratos) sigue llegando a la casilla nueva, `como` es "lleva" y la tarjeta
+dice "Lleva tu torre de a1 a a4, donde queda defendida." (`sigueAlAlcance`;
+la torre del enroque sigue en "saca"). Un solo predicado para todos los
+atacantes, no solo para la dama del caso. `frases`: 18 tarjetas cambian,
+todas de "Saca" a "Lleva", y con motor 3, sin contradicciones. Pruebas: el
+caso del ítem y un alfil que sigue por la diagonal de la dama hasta una
+casilla cuidada por un peón, con las que sí salen en "Saca"; y la prueba al
+azar "lo que la tarjeta afirma de una pieza se cumple" mide ahora "Saca"
+(ningún atacante peligroso llega) y "Lleva" (toda captura del rival ahí se
+retoma): 161 y 18 casos.
+Con lo que pidió el revisor de ajedrez: el peón **avanza** ("Avanza tu peón
+de c2 a c3, donde queda defendido."); **la pieza que se fue a donde se
+pierde no "se salva"** (`seFueAPerderse`, `analisis-explicacion.js`):
+Qxf7+ decía "Pierde material en el cambio… Lleva tu dama a f7, donde queda
+defendida", y si el mecanismo cae en la casilla adonde fue, no sale ni
+"Saca" ni "Lleva" (ni el contraataque); en `frases`, seis errores pierden
+ese "Saca" falso y la imprecisión 33.Re7+ de la armada 7 deja entrar "Había
+Rxb5". Y **el rey defiende solo si puede retomar** (`enPeligro`,
+`analisis-posicion.js`): se mira después de cada captura posible si otra
+pieza del rival ataca la casilla (con dama en c6 y torre en c7, Qxc2 destapa
+la torre y Kxc2 es ilegal). Ese ya estaba, escondido en "Saca"; destapa
+"Tu peón de f7 queda sin defender" en ocho jugadas de la partida de
+prueba, y es cierto (la dama de b3 está detrás del alfil de c4).
+
+**v1.32, el objetivo en el link** (tarea nocturna, 5-dic; etapa 4, "El
+objetivo en el link"). El link de Posiciones suma `&objetivo=ganar` o
+`&objetivo=tablas` (`objetivoDelLink`, `src/posicion.js`; también "gana" y
+"empate", y lo que no se entiende se ignora: la posición se juega igual).
+Contra la máquina y sin reloj, ganar es dar mate: no son dos objetivos.
+- **Mientras se juega, el título lo dice**: "Posición para ganar" o
+  "Posición para sacar tablas" (`#posTit`). La v1.2 lo había previsto en el
+  subtítulo; va en el título porque el subtítulo cambia con cada jugada y
+  a 386 ya va lleno ("Jaque. Te toca con negras · nivel 4"). Desde la
+  inicial y Armar arrancan sin objetivo; Otra vez lo conserva.
+- **Al terminar, un renglón más en la tarjeta del final** (`#posFinObj`, el
+  tamaño del "cómo" en el color del texto), de `veredictoObjetivo`, **en un
+  solo renglón a 386** (revisor de UX: al lado de Otra vez quedan ~213 px, y
+  un segundo renglón tiraba la tarjeta debajo de la barra de abajo; una
+  prueba exige ≤ 30 letras en todo estado). El título ya dice Ganaste,
+  Tablas o Perdiste, así que el renglón dice solo lo que falta: con
+  "ganar" y ganó, nada (repetía "Ganaste"); tablas pedidas y tablas, "Lo
+  lograste."; tablas pedidas y ganó, "Lo lograste, y de más.". **Lo no
+  cumplido se mide con el motor**: el mismo motor de la pantalla, con Skill
+  Level 20 a profundidad 14 (`PROF_ARRANQUE`; el revisor de ajedrez vio la
+  misma banda a 14 y a 22), evalúa una vez la posición del arranque
+  (`medirArranque`, guardado por FEN en `BANDA_ARRANQUE`) con `banda` (≥ 2
+  peones o mate): "El motor la veía ganada.", "…pareja." o "…perdida.".
+  Dicho del motor y en pasado: es lo que veía en el arranque, una
+  evaluación y no un resultado teórico (una fortaleza puede dar ≥ 2).
+  Mientras mide, "Midiendo con el motor…"; si falla, "El objetivo era
+  ganar.". Solo se mide cuando hace falta, y si Otra vez o Deshacer lo
+  cortan a mitad, la cifra a poca profundidad no se guarda (`PENSANDO`). La
+  banda es del que mueve en el arranque y `bandaArranqueMia` la da vuelta
+  si Juan juega con el otro.
+- **Se acepta** que, con la barra de Chrome visible (745 de alto, 386 de
+  ancho), la tarjeta con objetivo quede a 5 px de la barra de abajo y la
+  página scrollee 3 px (a 760: 20 px a 386, 18 a 412; medido con el texto
+  más largo): no se tapa nada, y lo de fondo —la tarjeta del final que vive
+  del sobrante— es el lavado de Relleno "[celu] La tarjeta del final de
+  Posiciones vive de 40 px".
+- **El borde de acento es "se cumplió"** (revisor de UX): con objetivo, la
+  clase `gano` de `#posFin` sigue al objetivo (unas tablas logradas lo
+  llevan); sin objetivo, ganar, como siempre.
+- **El objetivo es de un color** (revisor de ajedrez, v1.32): el del link
+  (`POS.objYo`). Si Juan juega con el otro o cambió a mitad
+  (`objetivoAjeno`), no hay veredicto: "Objetivo: ganar con blancas." (el título ya no lo nombra: el renglón sí, con una prueba que lo exige) o "Cambiaste
+  de color: no cuenta.", el título vuelve a "Posición" (con la misma
+  condición, para que título y tarjeta no se contradigan) y "Cómo quedó" no
+  lleva el objetivo. Sin
+  esto, pasarse a negras y dar mate decía "Lo lograste".
+- **Copiar para el profe**: "Objetivo: ganar con blancas." en el renglón del
+  resultado (y "Al arrancar, el motor la veía ganada.": el profe no ve la pantalla), y los links con el color del objetivo lo llevan, y el
+  renglón del resultado suma el veredicto en primera persona ("Lo logré.")
+  o, sin terminar, "El objetivo era ganar."
+- Pruebas: `objetivoDelLink`, los casos de `veredictoObjetivo`, el producto
+  de estados del texto del profe (color igual, cambiado antes y a mitad, por
+  la medida sin hacer, hecha y fallida: nada de "mientras", ningún "logré"
+  del otro color), la
+  vuelta de la banda según el color y el texto del profe con objetivo.
+  `mirar` saca `posicion-objetivo-jugando`, `posicion-objetivo` (mate,
+  cumplido) y `posicion-objetivo-no` (ahogado con "ganar"; el falso inventa
+  la cifra, se mira la forma), mide que el final no mueva nada y que el
+  título más largo entre a 386 (renglón `objetivo:`).
 
 **v1.31, la tanda del Mes** (Juan, 4-dic: "hacé la tanda de El Mes";
 una sesión de día, con los dos revisores; ~1 h 30 del primer cambio al

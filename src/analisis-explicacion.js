@@ -360,6 +360,12 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
       salvada = s.motivo === "menor"
         ? { txt: `Tapa el ataque a ${pieza}, ${aTiro}`, marca: "Tapa el ataque", sq: s.sq }
         : { txt: `Tapa el ataque a ${pieza}.`, marca: "Tapa el ataque", sq: s.sq };
+    /* se fue, pero los que la amenazaban la siguen mirando: no "Saca" */
+    else if (s.como === "lleva") {
+      const def = s.pieza === "q" || s.pieza === "r" ? "defendida" : "defendido";
+      /* el peón no se lleva: avanza (revisor de ajedrez, v1.32.1) */
+      salvada = { txt: `${s.pieza === "p" ? "Avanza" : "Lleva"} ${pieza} a ${donde}, donde queda ${def}.`, marca: def, sq: donde };
+    }
     else if (s.como === "defiende") {
       const sola = s.pieza === "q" || s.pieza === "r" ? "sola" : "solo";
       salvada = { txt: `Defiende ${pieza}, que estaba ${sola}.`, marca: sola, sq: s.sq };
@@ -370,6 +376,16 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
                   marca: s.motivo === "menor" ? "a tiro" : "sin defender",
                   sq: s.seFue ? (s.hacia || donde) : s.sq };
   }
+
+  /* LA PIEZA QUE SE FUE A DONDE SE PIERDE NO "SE SALVA" (revisor de
+     ajedrez, v1.32.1; ya pasaba con "Saca"): Qxf7+ decía "Pierde material
+     en el cambio… Lleva tu dama a f7, donde queda defendida", y la defensa
+     es justo el cambio que pierde. Si lo que salió mal cae en la casilla
+     adonde fue, no hay salvada de esa pieza: ni acá ni en el contraataque. */
+  const seFueAPerderse = !!(obs && obs.salvadas && obs.salvadas.length && obs.salvadas[0].seFue &&
+    !obs.salvadas[0].hacia && mecanismoVisto && mecanismoVisto.sq === donde &&
+    /queda comible|en el cambio/.test(mecanismoVisto.marca || ""));
+  if (seFueAPerderse) salvada = null;
 
   /* 3. QUÉ HABÍA en su lugar. */
   let habia = null;
@@ -446,7 +462,7 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      estaba a tiro de un alfil. Ataca el alfil de b7…" pasa a una frase, y la
      segunda ranura queda para otra cosa. Si esa pieza ya se ganaba antes de
      la jugada, no es un ataque nuevo: se dice que sigue colgada. */
-  const contra = salvada && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
+  const contra = salvada && !seFueAPerderse && obs && obs.salvadas[0].seFue && obs.salvadas[0].desde &&
     obs.amenazadas.find(a => obs.salvadas[0].desde.includes(a.sq));
   /* el ataque doble que ya la nombra dice más: ese se queda */
   if (contra && !(ataque && Array.isArray(ataque.sq) && ataque.sq.includes(contra.sq)) &&

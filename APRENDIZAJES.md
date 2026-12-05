@@ -146,6 +146,44 @@ semana y esta es su medida general):
   caja corta la del trayecto entero: OJO "lo que se mueve pasa por debajo
   de X". Atrapa todo movimiento futuro tapado, en cualquier pantalla.
 
+**Del revisor de UX sobre la v1.32** (causas C, A y F):
+- **Nada visible debajo de un fijo.** En `mirar`, en toda captura de celu
+  y a 386 y 412 con 760 y 745 de alto, con el scroll arriba: todo elemento
+  visible con texto o borde, fuera de un `position: fixed/sticky`, cuya
+  caja se cruce con un fijo (la barra de abajo, una barra pegada) o quede a
+  menos de 8 px: OJO. Y `largos.mjs` carga en cada texto variable su valor
+  más largo antes de medir. La tarjeta del final con objetivo quedaba bajo
+  la barra y solo se medía que nada se moviera (C, A). Atrapa todo pie de
+  pantalla tapado: el final de Posiciones, una tarjeta de error larga, el
+  Resumen, el Mes.
+- **El color del desenlace acompaña a lo que dice.** Por cada captura con
+  desenlace, OJO si el texto dice que se logró o se ganó y el contenedor no
+  lleva la marca de cumplido, o al revés (F: se juzgó la tarjeta por el
+  texto y no por la marca). Atrapa todo desenlace futuro (ejercicios
+  resueltos, lecciones).
+
+**Del revisor de ajedrez sobre la v1.32, segunda vuelta** (causa B):
+- **Una frase que se apoya en un texto vecino, probada con el vecino de
+  esa rama.** "Era para las blancas" se acortó porque "el título ya lo
+  dice", y en esa rama el título volvía a "Posición". Que el título de
+  Posiciones salga de una función pura y una prueba arme título y renglón
+  juntos para cada valor de `objetivoAjeno()`, exigiendo que el objetivo se
+  nombre en alguno de los dos. Atrapa toda frase futura que dependa de otra
+  que cambia según la rama.
+
+**Del revisor de ajedrez sobre la v1.32** (causas C, D y F):
+- **`enPeligro` al azar, con piezas en línea.** Toda pieza que da "a
+  salvo" con atacantes tiene retoma legal después de cada captura, en
+  posiciones al azar más casos armados con dos piezas en línea (dama y
+  torre, peón y alfil). El rey que no podía retomar por una torre detrás de
+  la dama no estaba en ninguna partida del repo (C). Atrapa "Defiende",
+  "Lleva", las colgadas y `llegaEnPeligro`: todo lo que lee ese criterio.
+- **Frase contra frase en `frases`.** OJO cuando una tarjeta nombra la
+  misma casilla como perdida ("Pierde material", "queda comible", "colgada")
+  y como a salvo ("defendida", "Saca", "Salva", "Defiende"). Qxf7+ decía las
+  dos (F: se revisó la frase de salvada sola). Atrapa toda pareja de frases
+  que se contradigan sobre la misma pieza.
+
 **Del revisor de rumbo, 5-dic** (causas D y B, repetidas):
 - **Un heredoc no escribe archivos** (causa D: la trampa se anotó en
   `CLAUDE.md` tras la v1.26 y volvió en la v1.27 y, de otra forma, en la
@@ -247,6 +285,29 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**v1.32, el objetivo en el link y «Saca» (5-dic, noche).** El revisor de
+ajedrez encontró que con el color cambiado el veredicto juzgaba al otro lado
+("Lo lograste" ganando con negras un objetivo de blancas) y que "Lo mide el
+motor…" se colaba en el texto del profe (B: la regla de la v1.28, "lo
+cambiable a mitad no se afirma de toda la partida" y "un texto para otro
+lector, en todo estado", no se pasó al dato nuevo) → prueba del producto de
+estados (color igual, cambiado antes y a mitad, por cada estado de la
+medida) en `npm test`, que atrapa cualquier dato nuevo del link o medida
+asincrónica. Y que "defendida" mentía con el rey como único defensor y una
+torre detrás de la dama (C, D) y que Qxf7+ decía "Pierde material… Lleva tu
+dama a f7, donde queda defendida" (F): arreglados en la versión; las dos
+medidas (`enPeligro` al azar, frase contra frase), a pendientes. El de
+UX: la tarjeta del final quedaba debajo de la barra de abajo a 386 con los
+textos de dos o tres renglones (C, A, F: la captura lo mostraba y no se la
+recorrió entera), "Lo lograste" repetía "Ganaste", las tablas logradas sin
+la marca de cumplido y el título que contradecía a la tarjeta con el color
+cambiado y vuelto → textos de un renglón con una prueba que lo exige en
+todo estado; las dos medidas de `mirar` (nada debajo de un fijo, el color
+del desenlace), a pendientes. Segunda vuelta de los dos: el texto del color
+ajeno, acortado, perdió qué objetivo era (B/F: se midió el largo y no el
+contenido) → prueba que exige ganar o tablas en el renglón donde el título
+no lo nombra.
 
 **5-dic, noche: capturas viejas para el revisor (causa G, de la v1.31).** `mirar` anota la versión que dibujó la app en `capturas/version.txt` y la imprime; sale OJO si algo de `src/` cambió durante la corrida o si `src/registro.js` ya dice otra versión. Atrapa toda captura de cualquier pantalla pasada al revisor después de un cambio, no solo las del Mes.
 
