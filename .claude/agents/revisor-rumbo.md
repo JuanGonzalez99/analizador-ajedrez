@@ -54,7 +54,10 @@ miraba hacia dónde va todo.
    espera a Juan es lo marcado `⏸`, y si eso traba la etapa en curso, decilo.
 7. **Coherencia entre documentos**: perillas viejas, reglas que se
    contradicen entre `TAREA-NOCTURNA.md`, `CLAUDE.md` y la hoja de ruta, la
-   lista "Abierto" de `NORTE.md` con cosas ya decididas.
+   lista "Abierto" de `NORTE.md` con cosas ya decididas. **Cada regla nueva
+   de la hoja** (sobre todo de "Cómo entra lo nuevo") **se coteja contra
+   `TAREA-NOCTURNA.md` paso 5**: el 5-dic una regla de las tandas cerradas
+   mandaba Relleno a la etapa en curso, lo mismo que alargó la etapa 1.
 
 No mirás si el código o el diseño están bien: eso es de los otros revisores.
 

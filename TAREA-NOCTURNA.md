@@ -149,7 +149,12 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    igual, **con una captura de cómo quedaba**: se le muestra para que decida,
    no se le aplica sin él.
 3bis. **Prevenciones pendientes de `APRENDIZAJES.md`**: si hay, se hacen
-   antes del ítem, en su propio commit, y no cuentan como ítem. Son lo que
+   antes del ítem, en su propio commit, y no cuentan como ítem. **Como mucho
+   una por noche, la de más arriba** (revisor de rumbo, 5-dic: la lista
+   crecía más rápido de lo que bajaba y se volvía una segunda cola delante
+   de lo nuevo). Si es grande, se parte y se hace la primera parte. El ítem
+   de la etapa va igual esa noche. Lo que nace esa misma noche y cabe se
+   sigue aplicando esa noche (regla del 22-nov, paso 5bis). Son lo que
    evita que vuelva a escaparse algo que ya se escapó.
 4. **Construir.** Con las reglas de siempre: un cambio invasivo por tanda,
    el código se edita en `src/` (nunca `index.html` a mano: lo arma

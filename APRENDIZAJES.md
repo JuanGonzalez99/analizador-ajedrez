@@ -66,17 +66,30 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Primero** (revisor de rumbo, 5-dic: la causa A salió once veces en la
+semana y esta es su medida general):
+- [ ] **`pantallas()` fotografía cada variante en todos sus estados**
+      (revisor de UX, v1.19; causa A: las variantes de Posiciones se
+      dibujaron solo con la partida a mitad, sin menú abierto, vacía,
+      arrancando con negras ni terminada, y hubo que pedirlos después).
+      Que reciba `estados: [{ clave, antes, despues }]` y saque cada
+      variante en cada estado y tamaño, con sus medidas. Atrapa toda tanda
+      de cualquier pantalla.
+
 **De la tanda del Mes, v1.31** (revisor de UX; causas A, B, C y F):
+- **El dato más largo de todo texto variable, no solo los nombres** (era
+  "los hermanos de una fila", reescrita contra la causa por el revisor de
+  rumbo el 5-dic). La pasada de nombres de 25 letras (`largos.mjs`) suma los
+  extremos de todo lo que cambia de largo: contadores de dos y tres cifras,
+  la cadencia y el mes más largos, la apertura más larga del libro. Corre en
+  toda pantalla y corte, con las medidas que ya tiene (corte sin "…", tinta
+  afuera, hermanos que bajan de renglón). Atrapa el "10 min (40)" de la v1.31
+  y cualquier dato nuevo que crezca.
 - **Un rótulo, un sentido por captura.** "Pérdida" sola en el cuadro del
   Mes chocaba con la "Pérdida" de la tarjeta de la jugada (F: se renombró
   midiendo el cuadro y no se leyó dónde más vive la palabra). En `mirar`,
   por captura, juntar los rótulos visibles (`.et`, `th`, los renglones
   chicos) y OJO si la misma palabra acompaña números de distinta clase.
-- **Los hermanos de una fila, en el mismo renglón con los datos difíciles.**
-  El `clamp` de 340 se probó con "10 min (4)" y con "10 min (40)" la
-  cadencia bajaba de renglón (A). En `mirar`, en cada fila de cuadros o de
-  campos, que los hermanos compartan el `top` en todo el barrido, con un
-  contador de dos cifras y la cadencia más larga inyectados.
 - **Un aire que dependía de algo que se esconde.** Al esconder `#capMes` el
   plegable quedó a 0 de los selects; `espacios` lo decía sin OJO, entre
   1.270 líneas de ruido (A). Que los 0 px entre bloques hermanos que no son
@@ -136,6 +149,20 @@ quedan en el registro.
   caja corta la del trayecto entero: OJO "lo que se mueve pasa por debajo
   de X". Atrapa todo movimiento futuro tapado, en cualquier pantalla.
 
+**Del revisor de rumbo, 5-dic** (causas D y B, repetidas):
+- **Un heredoc no escribe archivos** (causa D: la trampa se anotó en
+  `CLAUDE.md` tras la v1.26 y volvió en la v1.27 y, de otra forma, en la
+  v1.31). Un gancho `PreToolUse` en `.claude/settings.json` que frene todo
+  Bash que escriba un archivo desde un heredoc (`<<` con `>` o `tee`).
+  **Toca la configuración de permisos de la sesión: la aplica una sesión de
+  día con Juan, no la noche.**
+- **Cada regla de `contradicciones` dice a qué categorías se aplica desde
+  una sola tabla** (causa B: en la v1.30 `fija` copió una regla que miraba
+  solo las malas, y "La imprecisión deja «Había»" es la misma causa).
+  `frases-motor.mjs` arma buenas, malas e imprecisión desde una tabla única,
+  y una prueba exige que cada regla cubra o excluya a propósito cada
+  categoría. Atrapa toda categoría futura que una regla se olvide.
+
 **Repaso de las prevenciones viejas, contra la causa** (Juan, 27-nov: lo
 anotado antes de esa regla probablemente esté escrito contra el caso). Una
 tanda por noche, en este orden, y cada una se borra de acá al terminarla.
@@ -145,13 +172,6 @@ principio) o se junta con otra que ya lo cubra. Lo que cambió va al registro
 en una línea por tanda y al resumen de la mañana. **Nada de esto cambia la
 app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
 
-- [ ] **`pantallas()` fotografía cada variante en todos sus estados**
-      (revisor de UX, v1.19; causa A: las variantes de Posiciones se
-      dibujaron solo con la partida a mitad, sin menú abierto, vacía,
-      arrancando con negras ni terminada, y hubo que pedirlos después).
-      Que reciba `estados: [{ clave, antes, despues }]` y saque cada
-      variante en cada estado y tamaño, con sus medidas. Atrapa toda tanda
-      de cualquier pantalla.
 - [ ] **Lo actual de toda lista con scroll lleva su marca, y `mirar` lo
       mide** (revisor de UX, v1.19; causa A: la última jugada de la planilla
       quedaba cortada a 1000×800 y `fueraDeVista` no la veía porque no
@@ -183,16 +203,6 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       primera medida contra "sobrecargado", que hoy no atrapa ningún
       número; vale para Ajustes, Nueva partida y lo que venga.
 
-- [x] ~~**`frases` avisa cuando la tarjeta se contradice**~~ (hecho en la v1.21: la pasada con motor de `pruebas/frases-motor.mjs`, seis reglas por clase de tarjeta y no por caso, y `npm test` exige cero sobre la caché; al estrenarla atrapó dos clases que nadie había listado: la mejor del motor con una frase de pérdida y la misma frase dos veces) (pasada de
-      ajedrez del domingo 29-nov; causas E, C y D: "Genial" con "pasa de
-      ganando a parejo", y graves donde "Había X" no entra en las dos
-      frases). En todas las jugadas: OJO si la categoría es buena (Genial,
-      Mejor, Excelente) y el rumbo dice que empeora; y OJO si en una mala
-      con oportunidad "Había…" o una frase de pérdida no entra en las
-      ranuras que se muestran. Y en el motor falso de `frases`, un caso
-      donde la mejor del rival es un jaque que después gana una pieza de
-      `siguen`. Atrapa toda categoría que contradiga su propia frase y todo
-      desempate que mire solo la primera jugada del rival.
 - [ ] **Las palabras de las categorías no se usan para otra cosa**
       (revisor de UX, v1.21; causa D: "una marca, un significado" estaba
       escrita para marcas, no para palabras; la fila nueva del Mes salió
@@ -201,15 +211,6 @@ app**: las capturas del celu tienen que salir idénticas y `npm test` verde.
       select que usen Mejor, Genial, Brillante, Excelente, Error, Grave,
       Omisión, Libro o "la única" fuera de su sentido, con una lista blanca
       ("La mejor era…"). Atrapa toda fila o rótulo futuro.
-- [x] ~~**Lo reservado en renglones se mide con los textos más largos**~~ (hecho en la v1.30: "La explicación en su reserva" de `largos.mjs`, sobre las dos zonas que pinta `pintarExplicacion`; `#pSub` no tiene corpus y queda afuera)
-      (revisor de UX, v1.21; causas C y G: la reserva de la tarjeta, v0.149,
-      se midió a 386 y la columna de la compu vino después, más angosta; y
-      "habla … masLarga" de `mirar` cuenta caracteres, no renglones). En
-      `mirar`, por cada zona con `min-height: calc(… * 1lh)`, meter los
-      textos más largos del corpus de `frases` y medir con un `Range` si la
-      zona crece, a 386 y a los dos lados de cada `@media`. Atrapa `#vExp`,
-      `#pExp`, `#pSub` y toda reserva futura en una columna que cambie de
-      ancho.
 - [ ] **El mono vigila que lo prometido se cumpla** (revisor de ajedrez,
       v1.9.2; causa B): lo que dice "faltan N", "Seguir con N más" o
       "Analizando n de N" tiene que ser igual a lo que después se analiza.
@@ -249,6 +250,17 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**5-dic, revisor de rumbo.** La hoja volvió a 98 KB en una semana y una regla
+nueva de "Cómo entra lo nuevo" (5-dic) mandaba Relleno a la etapa en curso
+(causa B: la regla de las tandas cerradas se escribió sin cotejarla con la
+del 20-nov). Corregido en la hoja; prevención: el rumbo coteja cada regla
+nueva de la hoja contra `TAREA-NOCTURNA.md` paso 5 (`revisor-rumbo.md`,
+punto 7). Además: la causa A se repitió once veces y su medida general sube
+al primer lugar de las pendientes; la trampa del heredoc, tres veces con
+regla escrita, pasa a pendiente como gancho; la pendiente de "los hermanos
+de una fila" se reescribió contra la causa; y las pendientes pasan a una
+por noche (`TAREA-NOCTURNA.md`, 3bis).
 
 **v1.31, la tanda del Mes (4-dic, de día; quien programa y los dos
 revisores).** El de ajedrez encontró que "1 que no es tuya" mentía en el

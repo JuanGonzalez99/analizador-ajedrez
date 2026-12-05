@@ -6136,8 +6136,8 @@ Lo que cambió, por familia:
   la de un peón, solo si el peón tenía una pieza para comer.
 - **Lo que no**: "La clavada vieja que la jugada cobra" (Bxf6+) pide ver dos
   jugadas y la fila trae solo la primera de la línea del motor: queda en
-  Relleno con la regla propuesta. "La jerga en las frases" espera la
-  respuesta que pide. "Tu X queda comible tras comer lo mismo o más" ya no
+  Relleno con la regla propuesta. "La jerga en las frases" se decide
+  con el revisor de ajedrez (hoja de ruta). "Tu X queda comible tras comer lo mismo o más" ya no
   salía (0 en 953): lo resolvió la v1.2.3.
 - **Lo que corrigió el revisor de ajedrez** sobre lo de arriba, ya
   aplicado: (1) "que está sin defender" no se dice de una pieza que el

@@ -21,7 +21,7 @@ Cinco módulos, con una regla común: nada de topes diarios. El orden está en `
 | Módulo | Qué hace | Referencia |
 | --- | --- | --- |
 | Análisis | Analiza cada partida: tablero, curva, explicación de jugadas, estadísticas del mes | El de chess.com. Ya existe (v0.95) |
-| Análisis automático | Busca las partidas de chess.com y las analiza solas a medida que Juan juega, sin ir una por una | Ya estaba pendiente; choca con que hoy analiza el navegador |
+| Análisis automático | Busca las partidas de chess.com y las analiza solas a medida que Juan juega, sin ir una por una | En la nube desde la v1.18; falta que Juan cargue los secretos |
 | Práctica | Ejercicios todos los que Juan quiera | En chess.com, 3 por día |
 | Lecciones | Lecciones repetibles, con contenido avanzado: finales de torres, de damas, rey y torre contra rey. Muestran la idea en vez de explicarla | Las de chess.com (una por día, no se repiten) y la página de la jaula del rey del proyecto del profe |
 | Posiciones | Jugar desde cualquier disposición del tablero | Lichess |
@@ -57,4 +57,4 @@ Juan es el director: define hacia dónde va y decide lo grande. Claude planifica
 
 ## Abierto
 
-- [ ] Análisis automático, con dos caminos sin decidir. Uno: un proceso que corre afuera (tipo acción de GitHub), analiza y le pasa los resultados a la app, sin tocar el resto del stack. Otro: la app nativa, que resuelve que el navegador suspenda la pestaña pero cambia todo el stack; el repo la marca como proyecto aparte.
+- [x] Análisis automático: el proceso de afuera (Juan, 1-dic: "podríamos probar, pero no quiero depender de eso"), hecho en la v1.18 con GitHub Actions y el mismo motor; la app sigue analizando sola si no corre. La app nativa queda como proyecto aparte.
