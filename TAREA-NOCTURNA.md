@@ -235,14 +235,10 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    lo que todavía no existe. Una medida que nombra un id o una regla que
    nombra una pantalla casi siempre está escrita contra el caso:
    generalizala antes de commitearla.
-6. **Pushear a `main`, con `npm run cerrar`.** Cada push es un deploy en
-   vivo, así que solo con todo verde. `cerrar` trae lo que haya pusheado una
-   sesión de día mientras tanto y resuelve solo `index.html` y la versión; la
-   versión que va al resumen es la que imprime él. Si frena por un conflicto
-   en src/ o en un documento, resolvelo si es claro (casi siempre es quedarse
-   con los dos lados) y `npm run cerrar -- --seguir`; si no, `git rebase
-   --abort` y ponelo primero en el resumen. Si el push falla por otra cosa, no
-   insistas más de cuatro veces y ponelo primero en el resumen.
+6. **Pushear a `main` con `npm run cerrar`**, solo con todo verde: cada push
+   es un deploy en vivo. La versión del resumen es la que imprime `cerrar`. Si
+   frena por un conflicto, `git rebase --abort` y va primero en el resumen; si
+   el push falla por otra cosa, no más de cuatro intentos, y también primero.
 7. **Cerrar.** Tachá en `HOJA-DE-RUTA.md` lo hecho (el revisor de rumbo lo
    muda los sábados a `HOJA-DE-RUTA-HECHO.md`), commit y push. **Y antes de
    tachar, grepeá la hoja por el nombre del ítem**: todo otro ítem que
