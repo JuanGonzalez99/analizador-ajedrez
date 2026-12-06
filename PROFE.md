@@ -24,14 +24,16 @@ Todo va después del `#`, separado por `&`. Solo `fen` es obligatorio.
   (también sirven `%20` o `+`). Por ejemplo,
   `fen=8/8/8/4k3/8/8/4P3/4K3_w_-_-_0_1`. Si faltan los campos del final, se
   completan con `w - - 0 1` (mueven blancas, sin enroques ni al paso), pero
-  conviene escribirlo entero, sobre todo quién mueve. Los enroques y el al
+  conviene escribirlo entero, sobre todo quién mueve, y terminarlo en
+  `_0_1`: un contador alto en el penúltimo número adelanta las tablas por
+  la regla de 50 jugadas. Los enroques y el al
   paso que el tablero no sostiene (el rey o la torre fuera de su casilla,
   un al paso que no se puede comer) se borran solos.
-- **`nivel`**: la fuerza del motor, de 1 (muy flojo) a 8 (lo más fuerte).
-  Sin `nivel`, o fuera de 1–8, juega con el último que eligió Juan (de
+- **`nivel`**: la fuerza del motor, un número entero de 1 (muy flojo) a 8 (lo más fuerte).
+  Sin `nivel`, o fuera de 1–8, juega con el último nivel que usó Juan (de
   fábrica, 4). Son los ocho escalones de Stockfish con "Skill Level" y una
-  profundidad tope que crecen juntos, como en lichess: el 8 es el motor
-  entero; para que Juan tenga que demostrar una ventaja, el 6 o más.
+  profundidad tope que crecen juntos, como en lichess: el 8 juega con
+  toda su habilidad (hasta profundidad 16); para que Juan tenga que demostrar una ventaja, el 6 o más.
 - **`color`**: con qué juega Juan, `w` (blancas) o `b` (negras). Sin
   `color`, juega con el que mueve en el FEN. Si le das el otro, el motor
   mueve primero.
@@ -77,7 +79,8 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&objetivo=ganar
   Con objetivo: "Lo logré." (o "Lo logré, y de más." si pediste tablas y
   ganó), o si no, cómo
   veía el motor la posición al arrancar ("Al arrancar, el motor la veía
-  ganada.").
+  ganada."), si llegó a medirla. Si cambió de color a mitad: "Cambié de
+  color a mitad: no cuenta.".
 - **Cómo quedó** es un link a la posición final. **Leé la posición de ese
   FEN, no rejugando el PGN de memoria**: es más seguro.
 - Al final va el PGN de lo jugado, desde la posición del arranque.
@@ -105,7 +108,8 @@ Rey y peón contra rey, Juan con blancas tiene que ganar, motor fuerte:
 https://juangonzalez99.github.io/analizador-ajedrez/#fen=4k3/8/4K3/4P3/8/8/8/8_w_-_-_0_1&nivel=8&objetivo=ganar
 ```
 
-La misma, pero Juan defiende con negras y tiene que sacar tablas:
+La misma idea, pero Juan defiende con negras y tiene que sacar tablas (solo
+Re7 salva; las otras jugadas del rey pierden):
 
 ```
 https://juangonzalez99.github.io/analizador-ajedrez/#fen=4k3/8/8/4K3/4P3/8/8/8_b_-_-_0_1&nivel=8&color=b&objetivo=tablas
