@@ -6,9 +6,11 @@ El norte está en `NORTE.md`; esto es el orden. **Se toma siempre el primer
 (y, como mucho uno por noche, el primero de "Arreglos"). Al terminar uno se
 tacha acá, en el mismo commit.
 
-**Estado (5-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
+**Estado (6-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
 ya están la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
-profe (v1.28), "El objetivo en el link" (v1.32) y el texto para el profe (v1.33.1), y sigue "La apertura que juega el motor, desde el link". La compu cerró con la v1.20
+profe (v1.28), "El objetivo en el link" (v1.32) y el texto para el profe (v1.33.1), y sigue "La apertura que juega el motor, desde el link". De las
+tandas, hechas la Limpieza de código (v1.32.1) y la primera mitad de
+Animaciones (v1.33); la Partida, segunda vuelta, arrancó con la v1.33.2. La compu cerró con la v1.20
 (2-dic). "Velocidad del análisis" cerró con la v1.18 (1-dic), que dejó hecha
 también la etapa 7 salvo lo que espera a Juan. Noche por medio, el segundo
 ítem es de compu ("Tandas"). Arreglos y Relleno se hacen también de día, por
@@ -44,6 +46,11 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
 - **Un ítem cita pedazo y función, nunca un número de renglón** (revisor
   de rumbo, 28-nov): la partición del 25-nov dejó a varios apuntando a
   nada, y cualquier cambio corre los renglones. `npm test` lo controla.
+- **Al tachar un ítem, se saca también de donde se lo nombra** (una
+  tanda, "Sueltos", la lista de la compu, "Lo que ya estaba"), o se dice al
+  lado que se hizo (6-dic: dos menciones de ítems hechos quedaron vivas).
+  `npm test` lo controla, y también que el "sigue" del Estado sea el
+  primero abierto de la etapa.
 - **Las decisiones que serían de Juan no se guardan como preguntas** (Juan,
   20-nov: *"no le suelo dar bola a los 'no sé si esto te copa'. Cuando me
   levanto veo el chat, y si veo algo raro se lo digo"*). Se toma la
@@ -126,8 +133,8 @@ del traspaso; si pasó de una hora y media, por qué. Así una tanda que se
 alarga se ve, igual que una etapa.
 
 - [ ] **La tarjeta, segunda vuelta** (5-dic: lo que nació después de la
-      v1.21; con el revisor de ajedrez y `npm run frases`): "«Saca» a una
-      casilla que el atacante sigue mirando", "Una daily dice «Pensó: sin
+      v1.21; con el revisor de ajedrez y `npm run frases`; «Saca» ya salió
+      en la v1.32): "Una daily dice «Pensó: sin
       reloj» y el PGN trae reloj" y "La imprecisión deja «Había» detrás de
       los logros" (Arreglos); "Dos frases sobre la misma
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
@@ -168,8 +175,7 @@ alarga se ve, igual que una etapa.
   cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
   el aviso de un toque en la compu"): "El cierre de la tira", "La lista
   de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
-  pasada de la compu", "«Sin reloj» en una partida con reloj de una jugada
-  por lado"; y de Posiciones, nacidos después del 2-dic: "[PC] El botón
+  pasada de la compu"; y de Posiciones, nacidos después del 2-dic: "[PC] El botón
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
   vacía mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
   tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40

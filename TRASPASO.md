@@ -5413,6 +5413,26 @@ cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se a
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
 
+**Sin versión: la hoja no nombra lo hecho** (6-dic, día; Juan preguntó cómo
+estaba la hoja). Dos menciones viejas: la tanda "La tarjeta, segunda
+vuelta" seguía nombrando "«Saca» a una casilla…", tachado en Arreglos por la
+v1.32, y "Sueltos" nombraba "«Sin reloj» en una partida…", hecho en la
+v1.23.1 y ya mudado a lo hecho (el rumbo del 5-dic editó ese mismo renglón
+y no lo vio). La causa es una sola (F): desde las tandas del 2-dic un ítem
+vive en su lugar y además se lo nombra por su título en otro, y se tachaba
+solo donde vive. **`estaticos` ahora lo mide** ("lo que la hoja nombra en
+otro lugar sigue abierto"): toda mención entre comillas, en lo abierto de la
+hoja, que sea el título de un ítem tachado (acá o en
+`HOJA-DE-RUTA-HECHO.md`) falla, salvo que diga al lado que se hizo ("se
+hizo", "hecha", "(v1.32)"); en las listas que nombran ítems (Tandas y los
+ítems abiertos que marcan "(Arreglos)" o "(Relleno)") falla también la que
+no es ningún ítem abierto ni título de sección (un ítem renombrado). Un
+título se reconoce entero, o por su principio si la mención tiene 20 letras
+o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
+"sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
+etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
+y con un Estado que nombra otro.
+
 **v1.33.2 [PC], la planilla de las pestañas ya no se pasa del tablero**
 (tarea nocturna, 6-dic; "La compu, lo que quedó", primero de la lista). Con
 las tres mejores pedidas y la ventana baja, la lista del panel de pestañas

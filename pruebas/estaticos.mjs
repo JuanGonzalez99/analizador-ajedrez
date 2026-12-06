@@ -377,6 +377,59 @@ chequear("los cuadritos y la explicación siguen a la variante", [
   chequear("la hoja de ruta cita pedazo y función, no renglones", malos);
 }
 
+/* LO QUE LA HOJA NOMBRA EN OTRO LUGAR SIGUE ABIERTO (6-dic, causa F): desde
+   las tandas del 2-dic un ítem vive en su lugar (Arreglos, Relleno) y además
+   se lo nombra por su título entre comillas en otro (una tanda, "Sueltos",
+   la lista de la compu, "Lo que ya estaba" de una etapa). Al hacerlo se
+   tachaba donde vive y la mención quedaba: "«Saca»…" en la tanda de la
+   tarjeta (v1.32) y "«Sin reloj»…" en Sueltos (v1.23.1), que siguió ahí
+   aunque el rumbo del 5-dic editó ese mismo renglón. No se mira a mano:
+   - toda mención, en cualquier parte abierta de la hoja, que sea el título
+     de un ítem tachado (acá o ya mudado a HOJA-DE-RUTA-HECHO.md) falla,
+     salvo que diga al lado que se hizo ("se hizo", "hecha", "(v1.32)");
+   - en las listas que nombran ítems (la sección Tandas y todo ítem abierto
+     que marca "(Arreglos)" o "(Relleno)"), una mención que no es ítem
+     abierto ni título de sección falla también: un ítem renombrado o
+     borrado deja la mención apuntando a nada.
+   Lo tachado ([x]) es historia y no se mira. */
+{
+  const leer = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+  const hoja = leer("HOJA-DE-RUTA.md"), hecho = leer("HOJA-DE-RUTA-HECHO.md");
+  const norm = s => s.replace(/[«»"“”*~`]/g, "").replace(/…\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const titulos = (texto, marca) => texto.split(/\n(?=- \[)/)
+    .map(b => b.match(new RegExp("^- \\[" + marca + "\\] (?:~~)?[^*\\n]*?\\*\\*([\\s\\S]+?)\\*\\*")))
+    .filter(Boolean).map(m => norm(m[1]));
+  const abiertos = titulos(hoja, " ");
+  const tachados = [...titulos(hoja, "x"), ...titulos(hecho, "x")];
+  const secciones = [...hoja.matchAll(/^#{2,3} (.+)$/gm)].map(m => norm(m[1].split(/ [·(]/)[0]));
+  /* el título entero, o su principio si es largo ("«La mejor era X…»…"): una
+     frase corta de la tarjeta citada en un ítem ("queda comible") no es mención */
+  const nombra = (lista, n) => n.length >= 8 && lista.some(t => t === n || (n.length >= 20 && t.startsWith(n)));
+  /* bloques: cada ítem y cada párrafo suelto, sin los tachados */
+  const tandas = hoja.slice(hoja.indexOf("\n## Tandas"), hoja.indexOf("\n## Arreglos"));
+  const bloques = hoja.split(/\n(?=- \[)|\n\s*\n/).filter(b => !/^- \[x\]/.test(b));
+  const malas = [];
+  for (const b of bloques) {
+    const esLista = tandas.includes(b) || (/^- \[ \]/.test(b) && /\((Arreglos|Relleno)\)/.test(b));
+    for (const m of b.matchAll(/(?<![\w*])"([^"]{8,160}?)"(?!\w)/g)) {
+      const n = norm(m[1]), cola = b.slice(m.index + m[0].length, m.index + m[0].length + 25);
+      const dichoHecho = /^\s*(se hizo|hech[oa]|\(v\d)/.test(cola);
+      const suelta = m[1].replace(/\s+/g, " ").slice(0, 60);
+      if (nombra(tachados, n) && !nombra(abiertos, n) && !dichoHecho) malas.push(`"${suelta}" ya está hecho`);
+      else if (esLista && !dichoHecho && /^[«\[A-ZÁÉÍÓÚ`¿]/.test(m[1]) && !nombra(abiertos, n) && !nombra(tachados, n) && !secciones.includes(n))
+        malas.push(`"${suelta}" no es ningún ítem`);
+    }
+  }
+  /* y el renglón de Estado, que es otro resumen de lo mismo: lo que dice
+     que "sigue" es el primer ítem abierto de la etapa en curso */
+  const sigue = (hoja.match(/\*\*Estado[^\n]*[\s\S]*?sigue "([^"]+)"/) || [])[1];
+  const etapa = hoja.split(/\n(?=## )/).find(s => /^## .*etapa en curso/.test(s)) || "";
+  const primero = titulos(etapa, " ")[0];
+  if (!sigue || !primero) malas.push("el Estado no dice qué sigue, o no hay etapa en curso");
+  else if (norm(sigue) !== primero) malas.push(`el Estado dice que sigue "${sigue}" y el primero abierto de la etapa es otro`);
+  chequear("lo que la hoja nombra en otro lugar sigue abierto", malas);
+}
+
 /* EL TEXTO PARA EL PROFE SIGUE AL LINK (etapa 4, 6-dic): `PROFE.md` es lo
    que el profe pega en su proyecto, y "se rehace cada vez que el link sume
    algo". Todo parámetro que la app lee del link (`fen=` y lo que pasa por
