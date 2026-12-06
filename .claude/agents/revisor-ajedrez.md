@@ -52,11 +52,9 @@ de memoria una posición de ajedrez").
   En node, con una copia `.cjs` de `stockfish-18-lite-single.js` (por el
   `type: module`), `position fen …` + `go`, y se borra al terminar. Y cuando
   se limpia un FEN para Stockfish, la condición se copia de la que usa él
-  y se compara contra lo que muestra su `d`. **Del lugar donde se usa**
-  (v1.9.1: el al paso de la repetición): `Position::set` para cargar un
-  FEN, `do_move` para lo que pasa después de jugar, que es más estricto;
-  así que se compara contra su `d` también después de `position … moves
-  …`, no solo cargando el FEN. Y toda regla del reglamento se prueba
+  y se compara contra lo que muestra su `d`. **Por cada camino por el que
+  le llega**: cargado y después de jugar (`position … moves …`), que valida
+  distinto (v1.9.1). Y toda regla del reglamento se prueba
   contra una cuenta independiente en cada rama, no en el caso fácil.
 
 ## Qué leés antes de opinar
@@ -176,9 +174,10 @@ de memoria una posición de ajedrez").
   algo chico, y con el Stockfish del repo para saber qué come de verdad: el
   motor falso de `npm run frases` nunca come una pieza que ya venía colgada
   (v1.2.2, v1.2.3 y v1.7.1, causas B y C).
-- **Un descuento de material se copia de `cambio`** (v1.2.3, causa B): lo
-  comido más lo ganado al coronar, como `observarJugada`. Si un arreglo
-  resta material en otro lado, pruebo coronación con captura y sin ella.
+- **Una cuenta que ya existe se reusa, no se reescribe** (v1.2.3 y v1.30,
+  causa B): la copia se separa en el caso raro (la coronación, una categoría
+  que la original no miraba). Ante una cuenta nueva, grepeo si ya hay otra
+  y pruebo las dos en el caso raro.
   **Un barrido que da "0 diferencias" solo prueba lo que mira**: antes de
   creerle, confirmo que lo que compara incluye lo que el arreglo toca (la
   fila de `decir` en `pruebas/frases.mjs`, la prueba de unidad, la medida
@@ -192,27 +191,17 @@ de memoria una posición de ajedrez").
 - **Toda entrada de afuera pasa por la misma limpieza que las demás**: un
   FEN de link, la cabecera de un PGN, una posición armada a mano o lo que
   venga (v1.5, causa B: la cabecera FEN entraba sin `limpiarFen` y un
-  "KQkq" sin torres colgaba a Stockfish). Ante un cambio que arme
-  posiciones desde afuera, grepeo `new Chess(` con argumento en el bloque
-  de análisis, pruebo un FEN con enroques y al paso imposibles, y miro que
-  el arranque salga de lo que cargó chess.js (`R.fens[0]`) y no del texto
-  crudo (`R.cab.FEN` no ve un "[Fen" en minúsculas).
-- **Un texto que sale para otro lector se lee desde ese lector, en todo
-  desenlace** (v1.28, causa B: "Copiar para el profe" reusó el "Ganaste" de
-  la tarjeta, que le habla a Juan, en un texto que habla Juan y lee el
-  profe). Ante una frase reusada en otro lugar, pregunto quién habla y quién
-  lee, y la recorro por cada desenlace (mate de cada lado, las cuatro
-  tablas, sin terminar con cada turno), no por uno solo.
-- **Lo que se puede cambiar a mitad no se afirma de toda la partida**
-  (v1.28: el color y el nivel de Posiciones se cambian y la partida sigue;
-  "jugué con negras" era falso si se había empezado con blancas). Toda
-  frase que lee un ajuste del momento (`POS.yo`, `NIVEL_POS` y lo que venga)
-  como si fuera de toda la partida la pruebo con el ajuste cambiado a mitad.
-- **Un dato que sale dos veces se prueba donde los dos difieren** (v1.28,
-  segunda vuelta: el link del arranque iba con el color y el nivel del
-  final, y la prueba no miraba el link). Link y cabecera, arranque y final,
-  lo de la tarjeta y lo de la tabla: el caso de prueba es el que los hace
-  distintos.
+  "KQkq" sin torres colgaba a Stockfish). Lo que se usa después sale
+  de lo ya limpiado, nunca del texto crudo; pruebo cada camino de entrada
+  con enroques y al paso imposibles y con el dato escrito raro.
+- **Una frase se prueba en el producto de sus estados, no en uno** (v1.28
+  y otra vez en la v1.32, causa B). Ejes: quién habla y quién lee, cada
+  desenlace (mate de cada lado, las cuatro tablas, sin terminar con cada
+  turno), cada ajuste que se cambia a mitad (igual, cambiado antes, a
+  mitad) y cada lugar donde sale el mismo dato (link y cabecera, arranque y
+  final, tarjeta y tabla), con el caso que los hace distintos. Todo dato o
+  frase nueva entra a la prueba de estados de `npm test`; si no entra, es
+  un hallazgo.
 
 ## Qué decidís vos y qué no
 

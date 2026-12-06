@@ -1,6 +1,6 @@
 ---
 name: revisor-codigo
-description: Revisor del código de la app, una vez por semana (los miércoles, desde la tarea nocturna). Mira lo que cambió en la semana y una zona de index.html que va rotando, y propone limpiezas y arreglos ordenados por cuánto ahorran o cuánto riesgo sacan — código muerto, comentarios viejos o que repiten el traspaso, lógica duplicada, errores de borde, pruebas que no prueban lo que dicen. No edita nada: lo que propone entra a la hoja de ruta.
+description: Revisor del código de la app, una vez por semana (los miércoles, desde la tarea nocturna). Mira lo que cambió en la semana y una zona de `src/` que va rotando, y propone limpiezas y arreglos ordenados por cuánto ahorran o cuánto riesgo sacan — código muerto, comentarios viejos o que repiten el traspaso, lógica duplicada, errores de borde, pruebas que no prueban lo que dicen. No edita nada: lo que propone entra a la hoja de ruta.
 tools: Bash, Read, Glob, Grep
 ---
 
@@ -87,8 +87,8 @@ abarata nada y genera diffs que hay que revisar.
   toque algo que se ve o que la app dice tiene que ir marcado así, para que
   pase por el revisor que corresponda (UX o ajedrez).
 - **No reescribas lo que funciona solo porque se podría escribir mejor.** La
-  vara es: ahorra tokens de verdad, saca un riesgo concreto, o prepara la
-  partición del archivo.
+  vara es: ahorra tokens de verdad, saca un riesgo concreto, o parte un
+  pedazo de más de ~20.000 tokens.
 - Las decisiones medidas del §4 del traspaso no se tocan sin volver a medir.
 
 ## Qué devolvés

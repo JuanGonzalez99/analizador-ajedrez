@@ -66,6 +66,9 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
+**Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27):
+- [ ] **Un registro de medidas por captura**: `MEDIDAS_POR_CAPTURA` en `tira.mjs`, que corran `foto` y `fotoM` de `mirar`, el recorrido de `largos.mjs` y `pantallas()`, y un chequeo en `estaticos` que exija que toda medida exportada de `tira.mjs` esté en el registro o tenga su excepción escrita. Atrapa toda medida que se sume: corre sola en todos los estados y anchos. Después de esta, "Un rótulo, un sentido por captura" (de abajo; la causa F se repitió unas ocho veces).
+
 **De la tanda del Mes, v1.31** (revisor de UX; causas A, B, C y F):
 - **El dato más largo de todo texto variable, no solo los nombres** (era
   "los hermanos de una fila", reescrita contra la causa por el revisor de
