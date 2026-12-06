@@ -69,6 +69,13 @@ quedan en el registro.
 **Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27):
 - [ ] **Un registro de medidas por captura**: `MEDIDAS_POR_CAPTURA` en `tira.mjs`, que corran `foto` y `fotoM` de `mirar`, el recorrido de `largos.mjs` y `pantallas()`, y un chequeo en `estaticos` que exija que toda medida exportada de `tira.mjs` esté en el registro o tenga su excepción escrita. Atrapa toda medida que se sume: corre sola en todos los estados y anchos. Después de esta, "Un rótulo, un sentido por captura" (de abajo; la causa F se repitió unas ocho veces).
 
+**De la pasada del revisor de ajedrez del 6-dic** (causas D, C, B y F; atrapan toda frase futura del mismo tipo, en cualquier mecanismo):
+- **Una frase de pérdida sobrevive a que el rival coma ahí**: en `contradicciones` de `frases-motor`, para toda frase con verbo de pérdida (queda comible, sigue comible, sin defender, a tiro, Destapa, Pierde material) cuya casilla el motor no come, analizar la mejor captura del rival ahí (guardada en `frases-motor.json`) y OJO si le cuesta ≥ 1 peón contra su mejor; los cuatro FEN del Arreglo a `CASOS`. Va con el Arreglo "La frase de pérdida nombra una pieza que al rival no le conviene comer".
+- **"Atrapa" se prueba contra toda respuesta legal**: en la prueba al azar de `npm test` ("lo que la tarjeta afirma de una pieza se cumple"), toda jugada legal del dueño deja a la pieza en peligro (tapar, jaque intermedio, clavar al atacante).
+- **Todo logro de la pieza movida lleva `de`**, y la regla de `frases-motor` sobre logros de una pieza que se comen copia `laComen` (sin defensa, o comida por algo que vale lo mismo o menos), con un caso de al paso.
+- **Dos frases no nombran la misma pieza rival**: la regla "dice lo mismo dos veces" compara las casillas nombradas aplanando las listas (`sq` de un ataque doble).
+- **"se llevaba"/"ganaba" de otra jugada** con `tomoConOtra` o `comioIgual` en la fila: OJO en `frases-motor`.
+
 **De la tanda del Mes, v1.31** (revisor de UX; causas A, B, C y F):
 - **El dato más largo de todo texto variable, no solo los nombres** (era
   "los hermanos de una fila", reescrita contra la causa por el revisor de
@@ -278,6 +285,10 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**La pasada del revisor de ajedrez sobre MewoneX (6-dic, domingo).** Cinco errores que ya estaban, en 829 tarjetas de las 14 partidas de diciembre: la frase de pérdida que nombra una pieza que al rival no le conviene comer (D y C: la regla "toda frase de material sobrevive a la respuesta" se aplicó solo al cambio de un peón y al desempate por valor; si el motor no come, nada juega la captura nombrada), "Atrapa" con una tapada (D y B: `seComeAlQueAtrapa` pensó una sola salida), "pasado" de un peón que se pierde (B y F: la guarda `cuelga` de la v0.163 no llegó a "pasado", que tampoco lleva `de`), ataque doble y "Atrapa" sobre la misma torre (D: la regla de lo repetido compara `sq` exactos) y "se llevaba" lo que la jugada también se llevó (B: "lo mismo se compara por material" no llegó a la alternativa) → los cinco a Arreglos y sus prevenciones a pendientes (son código en `frases-motor` y en la prueba al azar; no entraron en la noche).
+
+**El texto para el profe, v1.33.1 (6-dic, noche).** `nivel=2.5` en el link dejaba al motor sin jugar desde la v1.1 (C y D: el link se probó siempre bien formado o sin el parámetro) → `nivelDelLink` y una prueba con una tabla de valores raros para cada parámetro del link (nivel, objetivo, fen), con lo esperado como literal; y `npm test` exige que todo parámetro que la app lee esté en `PROFE.md`. Atrapa cualquier parámetro nuevo (apertura, variedad) que entre sin normalizar o sin explicarle al profe.
 
 **Prevención de la v1.19, aplicada el 6-dic (noche).** `pantallas()` fotografía cada variante en todos sus estados: recibe `estados: [{ clave, antes, despues }]` (`antes` y `despues` en Node, con `pg`), saca cada variante en cada estado y en cada tamaño con su línea base propia, y vuelve a llevar la app al estado al cambiar de ventana. Era la medida general de la causa A, que salió once veces en la semana (revisor de rumbo, 5-dic). Atrapa toda tanda de cualquier pantalla: el estado que no se dibuja es el que no se pide, y ahora se pide en una línea. El paso 3 de `TAREA-NOCTURNA.md` lo pide.
 

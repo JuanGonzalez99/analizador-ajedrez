@@ -4510,10 +4510,10 @@ const posicion = (() => {
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function("Chess", "let POS = null, NIVEL_POS = 4;\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" +
-    ["fenDelLink", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
+    ["fenDelLink", "nivelDelLink", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
      "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; } };")(Chess);
+    "\nreturn { nivelDelLink, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; } };")(Chess);
 })();
 
 /* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo
@@ -4523,6 +4523,15 @@ test("Posiciones: el objetivo del link y si se cumplió (v1.32)", () => {
   assert.equal(posicion.objetivoDelLink("#fen=8/8/8/4k3/8/8/3K4/7R_w&objetivo=ganar"), "ganar");
   assert.equal(posicion.objetivoDelLink("#fen=x&nivel=3&objetivo=Tablas&color=b"), "tablas");
   assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=mate"), null, "lo que no se entiende se ignora");
+  /* el link con valores raros: lo que no es un entero de 1 a 8 se ignora
+     (revisor de ajedrez, 6-dic: "2.5" dejaba al motor sin jugar) */
+  for (const [v, esp] of [["2.5", null], ["0", null], ["9", null], ["abc", null], ["", null], ["08", 8], ["1", 1], ["8", 8], ["-3", null], ["1e0", null]])
+    assert.equal(posicion.nivelDelLink("#fen=x&nivel=" + v), esp, "nivel=" + v);
+  assert.equal(posicion.nivelDelLink("#fen=x"), null, "sin nivel");
+  assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=GANAR"), "ganar");
+  assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=empate"), "tablas");
+  assert.equal(posicion.fenDelLink("#fen=4k3/8/8/8/8/8/8/4K3&nivel=3"), "4k3/8/8/8/8/8/8/4K3 w - - 0 1", "campos de menos");
+  assert.equal(posicion.fenDelLink("#fen=4k3/8/8/8/8/8/8/4K3_b_-_-_0_1_extra"), "4k3/8/8/8/8/8/8/4K3 b - - 0 1", "campos de más");
   assert.equal(posicion.objetivoDelLink("#fen=x"), null);
   const v = posicion.veredictoObjetivo;
   const gane = { gano: true, titulo: "Ganaste" }, tablas = { gano: false, titulo: "Tablas" }, perdi = { gano: false, titulo: "Perdiste" };

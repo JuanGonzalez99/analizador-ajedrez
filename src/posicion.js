@@ -37,6 +37,13 @@ const paramDelLink = (h, k) => { const m = new RegExp(`[#&]${k}=([^&]*)`).exec(h
    (contra la máquina y sin reloj, ganar es dar mate: no son dos objetivos,
    revisor de ajedrez y Juan, 26-nov). Lo que no se entiende se ignora: la
    posición se juega igual, sin objetivo. */
+/* EL NIVEL DEL LINK: un entero de 1 a 8, o null (se usa el último).
+   Un "2.5" pasaba el rango y `NIVELES[1.5]` no existe: el motor no jugaba
+   (revisor de ajedrez, 6-dic, leyendo el texto del profe). */
+function nivelDelLink(h) {
+  const t = paramDelLink(h, "nivel");
+  return t && /^\d+$/.test(t) && +t >= 1 && +t <= 8 ? +t : null;
+}
 function objetivoDelLink(h) {
   const v = (paramDelLink(h, "objetivo") || "").toLowerCase();
   return /^(ganar|gana)$/.test(v) ? "ganar" : /^(tablas|empate)$/.test(v) ? "tablas" : null;
@@ -852,8 +859,7 @@ $("navAnalisis").onclick = seguro("barra: análisis", () => {
 function mirarElLink(alAbrir) {
   const fen = fenDelLink(location.hash);
   if (!fen) return false;
-  const nv = +paramDelLink(location.hash, "nivel");
-  abrirPosicion(fen, { nivel: nv >= 1 && nv <= 8 ? nv : null, color: paramDelLink(location.hash, "color"),
+  abrirPosicion(fen, { nivel: nivelDelLink(location.hash), color: paramDelLink(location.hash, "color"),
                       objetivo: objetivoDelLink(location.hash), alAbrir });
   return true;
 }

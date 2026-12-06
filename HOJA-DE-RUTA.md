@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (5-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
 ya están la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
-profe (v1.28), y sigue "El objetivo en el link". La compu cerró con la v1.20
+profe (v1.28), "El objetivo en el link" (v1.32) y el texto para el profe (v1.33.1), y sigue "La apertura que juega el motor, desde el link". La compu cerró con la v1.20
 (2-dic). "Velocidad del análisis" cerró con la v1.18 (1-dic), que dejó hecha
 también la etapa 7 salvo lo que espera a Juan. Noche por medio, el segundo
 ítem es de compu ("Tandas"). Arreglos y Relleno se hacen también de día, por
@@ -131,7 +131,13 @@ alarga se ve, igual que una etapa.
       reloj» y el PGN trae reloj" y "La imprecisión deja «Había» detrás de
       los logros" (Arreglos); "Dos frases sobre la misma
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
-      afuera de la primera (Relleno).
+      afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
+      de pérdida nombra una pieza que al rival no le conviene comer",
+      "«Atrapa» una pieza que se salva tapando el ataque", "«Tu peón queda
+      pasado» sobre un peón que se pierde enseguida", "Ataque doble y
+      «Atrapa» sobre la misma torre" y "«La mejor era X, que se llevaba la
+      dama»…" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
+      tarjeta" (Relleno).
 - [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
       la v1.24; es también la lista de compu de las noches, abajo): "[PC] En
       pestañas, con las tres mejores y la ventana baja, la planilla se
@@ -254,6 +260,53 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       (o, desde la v1.31, sin jugadas tuyas). Que diga lo que pasó, con las
       palabras del desglose de "afuera".
 
+- [ ] **La frase de pérdida nombra una pieza que al rival no le conviene
+      comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya
+      estaba). En `partesDeLaExplicacion` (`src/analisis-explicacion.js`)
+      "queda comible", "sin defender", "a tiro" y "Destapa" se dicen aunque
+      comer ahí le cueste al rival: solo se cambia de pieza si el motor come
+      algo que vale más. Casos: `rn1qkbnr/p2pp1pp/1pp5/5P2/3P4/2N5/PPP2P1P/R1BQK1NB w Qkq - 0 8`
+      8.Nb5 "Tu caballo queda comible en b5" (cxb5 deja al rival en -3,37 por
+      Qh5+; lo perdido era Qh5+); `5rk1/5p2/p3p1pP/7P/2p1Q3/2q5/r1P2P2/3R1RK1 b - - 0 26`
+      26...Qh3 "Tu peón de c4 queda sin defender" (Qxc4: -3,17);
+      `r4rk1/pR3ppp/4p3/1N1p1nPP/5P2/7B/P7/5RK1 b - - 4 26` 26...Rab8 "Tu peón
+      de a7…" (Rxa7: 0,00 contra +3,11); `5rk1/8/p3pppP/7P/2pQ4/7q/r1P2P2/3R1RK1 w - - 0 28`
+      28.hxg6 "Destapa tu peón de h6" (Qxh6: +0,08 contra +4,24). 12 de 829
+      tarjetas; en 6 comer cuesta ≥ 1,5. Recomendado: analizar una posición
+      más (la de comer lo nombrado, solo en esas tarjetas) y decir la frase
+      solo si comer no cuesta ≥ 1 peón; cambia lo que se analiza, así que
+      pasa por `nube/comparar.mjs`. Mientras, callarla si ni la primera ni
+      la segunda del motor comen ahí. Va con su regla en `frases-motor`
+      (Prevenciones pendientes).
+- [ ] **"Atrapa" una pieza que se salva tapando el ataque** (revisor de
+      ajedrez, 6-dic; ya estaba). `r6k/pb1qbr1p/2p2p2/8/3N2pP/3PB1Q1/PPP2PP1/2KR3R b - - 1 19`
+      19...Bd6 "Atrapa la dama de g3: no tiene salida", y Bf4 tapa (la
+      mejor; la evaluación no cambia) y la tarjeta siguiente dice "Tapa el
+      ataque a tu dama". `estaAtrapada`/`seComeAlQueAtrapa`
+      (`src/analisis-posicion.js`) solo prueban mover la pieza o comer al
+      atacante: atrapada solo si ninguna respuesta legal del dueño la deja
+      fuera de peligro.
+- [ ] **"Tu peón queda pasado" sobre un peón que se pierde enseguida**
+      (revisor de ajedrez, 6-dic; ya estaba). `2r2rk1/5ppp/p3pb2/5b2/1NpP4/1PN5/P1P2PPP/R4RK1 w - - 1 17`
+      17.bxc4 (Rxc4 lo come) y `8/4Q3/7p/2p4k/6p1/3P4/PPP2P2/2K4b w - - 0 36`
+      36.f4 (gxf3 al paso). En `partesDeLaExplicacion` `o.pasado` no tiene
+      la guarda `!cuelga` de los otros logros, y `esPasado` no mira el al
+      paso. Callarlo si el rival lo come sin perder (al paso incluido), y la
+      frase con `de`.
+- [ ] **Ataque doble y "Atrapa" sobre la misma torre, y el jaque
+      descubierto afuera** (revisor de ajedrez, 6-dic; ya estaba).
+      `1nrqkbnr/4p2p/pppp2P1/7Q/3P1B2/2N5/PPP2P1P/R3K1NB w Qk - 0 14` 14.g7+
+      dice el ataque doble y "Atrapa la torre de h8", y no que el jaque lo
+      da la dama de h5. En `partesDeLaExplicacion`, si el ataque doble ya
+      nombra a la atrapada, "Atrapa" sale y entra "Es un jaque descubierto:
+      lo da la dama de h5".
+- [ ] **"La mejor era X, que se llevaba la dama" cuando la jugada también
+      se la llevó** (revisor de ajedrez, 6-dic; leve, ya estaba).
+      `1r2r1k1/p5pp/2p2p2/3p4/P2P3b/1PRK3P/2P3P1/4Q3 b - - 0 25` 25...Rxe1
+      ("La mejor era Bxe1, que se llevaba la dama"); igual 5.Qxd3 con cxd3.
+      `queHacia` no mira `f.tomoConOtra` ni `f.comioIgual`: con cualquiera,
+      "La mejor era Bxe1." a secas.
+
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
 **El primer módulo nuevo, después de partir `index.html`** (reordenamiento
@@ -269,7 +322,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       con el texto para el profe. Va antes que la Pista: la pista ayuda
       hacia un objetivo. (Los de "encontrá cómo ganar material", que pueden
       ser varias jugadas, van en Práctica.)
-- [ ] **El texto para el profe**: el formato del link (posición, objetivo)
+- [x] ~~**El texto para el profe**~~ (hecho en la v1.33.1: `PROFE.md`, y `npm test` exige cada parámetro del link ahí; de yapa, el nivel del link solo entero): el formato del link (posición, objetivo)
       explicado para su proyecto de claude.ai. Se rehace en una línea cada
       vez que el link sume algo (apertura, variedad). Es el corte mínimo del
       módulo: con el objetivo y el texto, el profe ya manda links a la app
@@ -765,6 +818,18 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       el criterio"); Juan rechazó meter de fábrica lo que más se le pasa a él
       (`DISENO.md`, No le copa). Sería algo de la app, que valga para
       cualquiera. Más adelante: a propósito, sin tanda.
+
+- [ ] **Lo que la pasada del 6-dic propuso para la tarjeta** (revisor de
+      ajedrez, sobre MewoneX): (1) el ataque doble con jaque lo dice ("Es un
+      ataque doble con jaque: la torre de f1 y la dama de c2"; 3 de 5 del
+      mes); (2) "Coronás" antes que "Ataca" (15.gxh8=Q decía primero el
+      ataque al caballo); (3) "El rival erró y lo cobraste" solo si la
+      jugada come; si no, "El rival erró y jugaste la que lo aprovecha" (7 de
+      23); (4) si todo pierde contra un mate en una, "No había defensa: el
+      rival tiene Qxh2#" (20.exd5 decía "queda pasado"); (5) interno: la
+      regla `yaSeGanaba` de `frases-motor` es estática y marcó un OJO falso
+      (8...a6 "Ataca el caballo de b5", `rn1qkbnr/p2pp1pp/1pp5/1N3P2/3P4/8/PPP2P1P/R1BQK1NB b Qkq - 1 8`):
+      que use la cuenta de la app (`loQueDeja` de `cambioEn`).
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 
