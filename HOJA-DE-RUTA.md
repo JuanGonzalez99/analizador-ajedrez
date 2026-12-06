@@ -743,6 +743,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       (causa C: el arnés no medía que se hubiera medido). Qué lo evita:
       medir en el primer cuadro visible (no en la pintada) y que `mirar`
       diga OJO si `--galon` sigue vacío en "revision-inicio".
+- [ ] **`mes-varias` y `encadenadas` cambian unos píxeles arriba entre corridas** (6-dic, comparando capturas; ya estaba): en tres corridas seguidas de `mirar`, `mes-varias` salió distinta cada vez en una franja de ~34×6 (2x) arriba al centro, y `encadenadas` una vez en 2×10 arriba, sin cambios que lleguen al celu. Ensucia la comparación byte a byte, que es la que prueba que lo de la compu no se filtró. Ver qué se pinta ahí (¿algo que todavía se mueve o carga al sacar la foto?) y fotografiar quieto, como `__sinMovimiento`.
 
 ### Limpieza de código
 
