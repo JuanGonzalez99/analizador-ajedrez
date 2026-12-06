@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.33.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.33.2**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5412,6 +5412,27 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**v1.33.2 [PC], la planilla de las pestañas ya no se pasa del tablero**
+(tarea nocturna, 6-dic; "La compu, lo que quedó", primero de la lista). Con
+las tres mejores pedidas y la ventana baja, la lista del panel de pestañas
+(1366 a ~1590) se pasaba del pie de las casillas: 45 a 1366×720, 8 a
+1366×760 y 1600×760. La causa era el piso de `.colLista` (300), calculado
+cuando las tres mejores vivían en la lista ("las alternativas, cuatro
+renglones y ‹ ›"); desde la v1.8 en la compu van en la pieza de la jugada o
+bajo el tablero, así que el piso quedó viejo (causa G). Pasa a 174 (las
+pestañas, su margen y tres renglones; el revisor de UX midió que con cuatro,
+210, a 1366×657 —la notebook con el navegador— se pasaba 13): a 1366×720
+la lista termina en el pie de las casillas con cinco renglones a la vista y
+el fundido, y a 1366×657 y 1280×650 con 3,8. Por debajo de ~635 de alto
+todavía se pasaría (11 a 1280×620): fuera de los tamaños de §1.12, **se
+acepta**. El barrido de "pasa del pie" de `largos.mjs` arrancaba en 720 y
+sin 1280: ahora usa `ALTOS_COMPU` de `tira.mjs` (desde 657) y suma 1280. No se
+dibujaron variantes: es un valor que había quedado viejo, no una forma
+nueva; "qué cede cuando el alto no da" se contesta solo (cede la lista, que
+ya tenía el fundido para eso). Lo que sigue de la misma zona, "[PC] La
+planilla de las pestañas no es la misma pieza que a 1920", es otro ítem y
+pide variantes.
 
 **v1.33.1, el texto para el profe y el nivel del link** (tarea nocturna,
 6-dic; etapa 4, "El texto para el profe"). **`PROFE.md`**, en la raíz, es

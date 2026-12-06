@@ -699,6 +699,11 @@ async function medirPantalla(pg, medir) {
    app y los dos monitores de verdad (DISENO.md §1.12). Uno solo para
    `pantallas()` y `mirar.mjs`: si se suma un tamaño, se suma acá. */
 export const COMPU = [[1000, 800], [1280, 800], [1366, 768], [1920, 1080]];
+/* LOS ALTOS DE VENTANA EN QUE SE BARRE LA COMPU (revisor de UX, v1.33.2;
+   causa A: el barrido de "pasa del pie" arrancaba en 720 y la notebook con
+   el navegador mide 657, así que lo que entraba a 720 y no ahí no salía).
+   Uno solo para todo barrido por alto: arranca en el apretado. */
+export const ALTOS_COMPU = [657, 680, 720, 760, 800, 840, 880, 920, 960, 1000, 1040, 1080];
 
 /* EL HUECO DEL TABLERO A LO DE SU DERECHA, desde el borde de las casillas y
    no desde la caja del SVG, que lleva 15 de 366 de margen para las

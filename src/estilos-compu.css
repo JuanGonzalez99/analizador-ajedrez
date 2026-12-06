@@ -92,7 +92,7 @@
     #zonaRevision > .pabajo   { grid-column: 2; grid-row: 3; }
     #zonaRevision > .curva    { grid-column: 2; grid-row: 4; }
     #zonaRevision > .colLista { grid-column: 2; grid-row: 5; align-self: stretch;
-                                height: 0; min-height: max(calc(100% - 10px - var(--mTab) - 36px), 300px); }
+                                height: 0; min-height: max(calc(100% - 10px - var(--mTab) - 36px), 174px); }
     /* LA CURVA BAJA DEBAJO DEL TABLERO CUANDO SOBRA ALTO (v0.135): en ventanas
        angostas y altas (1000 a 1100 con 900 de alto) quedaban ~250 px vacíos.
        Baja solo la curva, como la línea de tiempo de lichess; tarjeta y
@@ -126,9 +126,13 @@
     /* el número de cada fila al borde del rótulo; el relleno queda para el
        fondo del hover */
     #zonaRevision.altsAbajo > .alts .alt { margin: 0 -4px; }
-    /* MÍNIMO CUATRO RENGLONES de lista (300 = las alternativas, cuatro
-       renglones, "‹ ›" y márgenes): de 950 a ~1000 quedaban dos. Las etiquetas
-       de los cuadritos no se parten: a 320 "MEJOR ↗" caía en dos. */
+    /* MÍNIMO TRES RENGLONES de lista (174 = pestañas, su margen y tres
+       renglones; con cuatro, a 1366×657 —la notebook con el navegador— se
+       pasaba 13 del tablero): de 950 a ~1000 quedaban dos. Eran 300 cuando las tres
+       mejores vivían en la lista; desde la v1.8 van en la pieza de la jugada o
+       bajo el tablero, y con ellas pedidas la lista se pasaba 45 del tablero a
+       1366×720 (v1.33.2). Las etiquetas de los cuadritos no se parten: a 320
+       "MEJOR ↗" caía en dos. */
     #zonaRevision .metricas .et { white-space: nowrap; }
     #zonaRevision .tarjetas .veredicto { margin-top: 0; }
 

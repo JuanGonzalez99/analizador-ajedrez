@@ -139,9 +139,8 @@ alarga se ve, igual que una etapa.
       dama»…" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
       tarjeta" (Relleno).
 - [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
-      la v1.24; es también la lista de compu de las noches, abajo): "[PC] En
-      pestañas, con las tres mejores y la ventana baja, la planilla se
-      pasa", "[PC] La planilla de las pestañas no es la misma pieza que a
+      la v1.24; es también la lista de compu de las noches, abajo; la planilla
+      que se pasaba en pestañas se hizo en la v1.33.2): "[PC] La planilla de las pestañas no es la misma pieza que a
       1920", "[PC] Las tres mejores todavía se corren con una explicación de
       dos renglones", "[PC] La planilla con reloj scrollea de costado a
       1000", "[PC] El Resumen deja ver 92 px de un nombre largo a 1000", "El
@@ -182,7 +181,7 @@ versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
 esperan con el menú de Ajustes ⏸. **Desde el 5-dic**, en este orden (cuánto
-se siente): los [PC] de "La Partida, segunda vuelta" (la planilla que se pasa en pestañas, la planilla que no es
+se siente): los [PC] de "La Partida, segunda vuelta" (la planilla que se pasaba en pestañas, hecha en la v1.33.2; sigue la planilla que no es
 la misma pieza, las tres mejores que se corren, y los tres que scrollean de
 costado, juntos), después "[PC] Dónde aparece el aviso de un toque en la
 compu" ("[PC] El Mes a 1920" se hizo en la v1.31, tanda del Mes). Si una sesión de día hace la tanda, las
@@ -712,9 +711,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       (revisor de UX, v1.24, lavado de cara): a 1920 mide 368 apretada; en
       el panel de pestañas (1366 a ~1590) mide 470–480 con ~115 vacíos a la
       derecha de los tiempos. ¿Mide lo mismo que en tres columnas, o las
-      columnas de jugada y tiempo se reparten el ancho con sentido?
-- [ ] **[PC] En pestañas, con las tres mejores y la ventana baja, la
-      planilla se pasa del tablero** (revisor de UX, v1.24; lo marca la
+      columnas de jugada y tiempo se reparten el ancho con sentido? Y
+      (revisor de UX, v1.33.2): a la altura de la notebook, la tarjeta con
+      las tres mejores (~250 px) se come la columna y la planilla queda en 3
+      o 4 renglones; ¿dónde van las tres mejores cuando el panel no tiene
+      alto para ellas y para la planilla a la vez?
+- [x] ~~**[PC] En pestañas, con las tres mejores y la ventana baja, la
+      planilla se pasa del tablero**~~ (hecho en la v1.33.2: el piso de la lista, de 300 a 174; era de cuando las tres mejores vivían en la lista) (revisor de UX, v1.24; lo marca la
       medida nueva de `largos.mjs`): 45 a 1366×720, 8 a 1366×760 y a
       1600×760 (el `min-height` de 300). Va con la de arriba: qué cede
       cuando el alto no da.

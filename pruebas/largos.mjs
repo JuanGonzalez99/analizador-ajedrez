@@ -61,7 +61,7 @@
 import fs from "node:fs";
 import A from "./extraer.mjs";
 import * as FM from "./frases-motor.mjs";
-import { abrirApp, COMPU, quietoAlEncadenar, layoutViejo , costado as costadoDe } from "./tira.mjs";
+import { abrirApp, COMPU, ALTOS_COMPU, quietoAlEncadenar, layoutViejo , costado as costadoDe } from "./tira.mjs";
 import { partidaFalsa } from "./falso.mjs";
 
 /* 25 cada uno, con letras anchas: el peor caso de verdad */
@@ -286,9 +286,9 @@ export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
   await aLa29();
   const prendiblesPie = await pg.evaluate(() => [...document.querySelectorAll("#zonaRevision [aria-pressed=false][id]")]
     .filter(t => t.getClientRects().length).map(t => t.id));
-  for (const w of [1366, 1600, 1920]) for (const id of [null, ...prendiblesPie]) {
+  for (const w of [1280, 1366, 1600, 1920]) for (const id of [null, ...prendiblesPie]) {
     if (id) { await tamanio(w, 900); await pg.click("#" + id); await pg.waitForTimeout(1200); }
-    for (let h = 720; h <= 1080; h += 40) {
+    for (const h of ALTOS_COMPU) {
       await tamanio(w, h);
       const l = await pasa();
       if (l.length) resumen.pasaDelPie[`${w}×${h}${id ? " " + id : ""}`] = l;
