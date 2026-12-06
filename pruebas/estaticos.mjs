@@ -377,6 +377,19 @@ chequear("los cuadritos y la explicación siguen a la variante", [
   chequear("la hoja de ruta cita pedazo y función, no renglones", malos);
 }
 
+/* EL TEXTO PARA EL PROFE SIGUE AL LINK (etapa 4, 6-dic): `PROFE.md` es lo
+   que el profe pega en su proyecto, y "se rehace cada vez que el link sume
+   algo". Todo parámetro que la app lee del link (`fen=` y lo que pasa por
+   `paramDelLink`) tiene que estar explicado ahí; si no, el profe no sabe
+   que existe. Atrapa cualquier parámetro nuevo (apertura, variedad…). */
+{
+  const profe = fs.readFileSync(new URL("../PROFE.md", import.meta.url), "utf8");
+  const pos = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const params = new Set(["fen", ...[...pos.matchAll(/paramDelLink\([^,()]+,\s*"(\w+)"\)/g)].map(m => m[1])]);
+  chequear("el texto para el profe explica cada parámetro del link",
+    [...params].filter(p => !profe.includes("**`" + p + "`**")).map(p => p + " no está en PROFE.md"));
+}
+
 const previo = spawnSync("git", ["show", "HEAD:index.html"],
                          { encoding: "utf8", maxBuffer: 1 << 28 });
 if (previo.status !== 0) {
