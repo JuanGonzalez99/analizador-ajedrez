@@ -66,16 +66,6 @@ Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
-**Primero** (revisor de rumbo, 5-dic: la causa A salió once veces en la
-semana y esta es su medida general):
-- [ ] **`pantallas()` fotografía cada variante en todos sus estados**
-      (revisor de UX, v1.19; causa A: las variantes de Posiciones se
-      dibujaron solo con la partida a mitad, sin menú abierto, vacía,
-      arrancando con negras ni terminada, y hubo que pedirlos después).
-      Que reciba `estados: [{ clave, antes, despues }]` y saque cada
-      variante en cada estado y tamaño, con sus medidas. Atrapa toda tanda
-      de cualquier pantalla.
-
 **De la tanda del Mes, v1.31** (revisor de UX; causas A, B, C y F):
 - **El dato más largo de todo texto variable, no solo los nombres** (era
   "los hermanos de una fila", reescrita contra la causa por el revisor de
@@ -285,6 +275,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Prevención de la v1.19, aplicada el 6-dic (noche).** `pantallas()` fotografía cada variante en todos sus estados: recibe `estados: [{ clave, antes, despues }]` (`antes` y `despues` en Node, con `pg`), saca cada variante en cada estado y en cada tamaño con su línea base propia, y vuelve a llevar la app al estado al cambiar de ventana. Era la medida general de la causa A, que salió once veces en la semana (revisor de rumbo, 5-dic). Atrapa toda tanda de cualquier pantalla: el estado que no se dibuja es el que no se pide, y ahora se pide en una línea. El paso 3 de `TAREA-NOCTURNA.md` lo pide.
 
 **v1.32.1, la tanda de Limpieza de código (5-dic, día).** Dos que ya estaban, encontrados al hacerla. `juntar` se negaba a juntar en cuanto se sumaba un pedazo a `ORDEN`: el chequeo del último commit lo armaba con el `ORDEN` nuevo (C: la guarda del 25-nov se probó editando y con espacios en la ruta, nunca sumando un pedazo) → el commit se arma con su propio `ORDEN` (`HEAD:juntar.mjs`): vale para sumar, sacar o mover cualquier pedazo. El primer arreglo (contar como vacío el que faltaba) atrapaba solo el caso que lo destapó, y lo marcó el revisor de código (B, la regla de escribir contra la causa). Y `espejar` de `tira.mjs` no entraba en reglas anidadas, que la tanda estrenó en `estilos-compu.css` (G: el andamio conocía @media y nada más) → recorre toda regla con hijas, sea cual sea la hoja, y las escribe adentro de la de afuera.
 

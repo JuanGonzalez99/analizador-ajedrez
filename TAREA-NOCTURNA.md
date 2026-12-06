@@ -111,7 +111,10 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    pantalla, una disposición) y no un ajuste de valores: dibujá de 3 a 4
    sobre la app de verdad con `pruebas/tira.mjs` (`tira()` para un pedazo,
    `pantallas()` para la pantalla entera), con al menos una que cambie la
-   estructura y no solo tamaños. **Y en PC también**: `pantallas()` saca
+   estructura y no solo tamaños. **Cada variante en todos los estados de la
+   pantalla** (`estados:` de `pantallas()`, 6-dic): vacía, a mitad,
+   terminada, con lo que se abre abierto, con negras; si un estado no
+   existe para esa pantalla, se dice por qué. **Y en PC también**: `pantallas()` saca
    cada variante sola en todos los tamaños de compu (`COMPU` de
    `tira.mjs`: los cortes de 1000 y 1280 y los monitores de 1366×768 y
    1920×1080); una lista se dibuja larga, con scroll (26-nov, la barra de

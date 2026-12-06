@@ -910,10 +910,47 @@ export const disposicion = pg => pg.evaluate(() => {
   return { renglones: uno(renglones), huerfano: uno(huerfano), paso: uno(paso), pegado: uno(pegado), cabFila: uno(cabFila), partido: uno(partido) };
 });
 
-export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, salida,
+/* CADA VARIANTE EN TODOS SUS ESTADOS (revisor de UX, v1.19; causa A, que
+   salió once veces en la semana del 5-dic): las variantes de Posiciones se
+   dibujaron solo con la partida a mitad —sin menú abierto, vacía, con
+   negras ni terminada— y hubo que pedir los demás después. Con
+   `estados: [{ clave, nombre?, antes, despues? }]`, cada variante sale en
+   cada estado y en cada tamaño, con su línea base y sus medidas propias.
+   `antes` y `despues` corren en Node y reciben `pg` (para hacer clic,
+   esperar o evaluar): `antes` lleva la app a ese estado y `despues` la
+   devuelve; sin `despues`, el `antes` del siguiente estado tiene que
+   arrancar de cualquier lado. Como lo que se abre se cierra al cambiar la
+   ventana, en cada tamaño se vuelve a llevar al estado (con `deshacer`).
+   Devuelve `porEstado[clave]` con lo de siempre, y `juntas`/`mirar` como
+   listas, una por estado. Atrapa cualquier tanda de cualquier pantalla: el
+   estado que no se dibujó es el que no se pidió, y ahora se pide en una
+   línea. Sin `estados`, igual que antes. */
+export async function pantallas(pg, opciones) {
+  const { estados = null, nombre } = opciones;
+  if (!estados || !estados.length) return pantallasEnUnEstado(pg, opciones);
+  const porEstado = {};
+  for (const e of estados) {
+    await e.antes(pg);
+    await pg.waitForTimeout(opciones.espera ?? 250);
+    console.log(`— estado ${e.clave}${e.nombre ? " (" + e.nombre + ")" : ""}`);
+    porEstado[e.clave] = await pantallasEnUnEstado(pg, { ...opciones, nombre: `${nombre}-${e.clave}`, estado: e });
+    if (e.despues) { await e.despues(pg); await pg.waitForTimeout(80); }
+  }
+  const l = Object.values(porEstado);
+  return { porEstado, sueltas: l.flatMap(x => x.sueltas), juntas: l.map(x => x.juntas),
+           mirar: l.map(x => x.mirar), medidas: l.flatMap((x, i) => x.medidas.map(m => ({ ...m, estado: estados[i].clave }))) };
+}
+
+async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, salida,
                                       medir = null, espera = 250, navegador = null,
-                                      scrollY = 0, anchos = COMPU,
+                                      scrollY = 0, anchos = COMPU, estado = null,
                                       cortesOk = ".rival, .cabTit .l2, #yaUsuarioNombre, #partidas, #mesLista" }) {
+  /* al cambiar de tamaño se vuelve a llevar la app al estado, entre
+     deshacer y aplicar la variante (lo que se abre se cierra al cambiar
+     la ventana, igual que la variante) */
+  const reestado = async () => { if (!estado) return;
+    if (estado.despues) await estado.despues(pg);
+    await estado.antes(pg); await pg.waitForTimeout(espera); };
   const fs = await import("node:fs");
   const sueltas = [], medidas = [];
 
@@ -937,12 +974,14 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
     for (const [w, h] of tamanos) {
       await pg.setViewportSize({ width: w, height: h });
       await pg.waitForTimeout(espera);
+      await reestado();
       corte0[w] = await recortados(pg, cortesOk);
       sobra0[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       disp0[w] = await disposicion(pg);
     }
     await pg.setViewportSize(vp);
     await pg.waitForTimeout(espera);
+    await reestado();
   }
   for (const v of variantes) {
     const cortes = {}, sobra = {}, vacio = {}, disp = {};
@@ -991,6 +1030,7 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
         if (deshacer) {
           await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${deshacer})(v)`, v });
           await pg.waitForTimeout(80);
+          await reestado();
           await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${aplicar})(v)`, v });
           await pg.waitForTimeout(espera);
         }
@@ -1005,6 +1045,7 @@ export async function pantallas(pg, { variantes, aplicar, deshacer, nombre, sali
       if (deshacer) {
         await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${deshacer})(v)`, v });
         await pg.waitForTimeout(80);
+        await reestado();
         await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${aplicar})(v)`, v });
         await pg.waitForTimeout(espera);
       }
