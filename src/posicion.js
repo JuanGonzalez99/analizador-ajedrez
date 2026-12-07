@@ -49,6 +49,207 @@ function objetivoDelLink(h) {
   return /^(ganar|gana)$/.test(v) ? "ganar" : /^(tablas|empate)$/.test(v) ? "tablas" : null;
 }
 
+/* ============ LA APERTURA QUE JUEGA EL MOTOR (etapa 4, 7-dic) ============
+   El profe pone en el link qué apertura intenta el motor (`apertura=`, el
+   nombre en inglés como en el libro, con `_` por espacio y varios con `|`)
+   o las jugadas exactas (`linea=e4_c5_Nf3`). Criterio del revisor de
+   ajedrez (7-dic, medido sobre aperturas.json; TRASPASO.md §7, v1.34):
+   - la apertura son las posiciones del libro cuyo nombre (sin el ECO)
+     empieza con lo pedido, por palabra entera ("Sicilian Defense" agarra
+     todas las sicilianas, no "Sicilian Defense Something"); el ECO no
+     sirve: 108 nombres caen en más de uno;
+   - antes de llegar, el motor juega lo que más acerca (la distancia en
+     jugadas de libro, `aperturas-arbol.json`) y Juan sigue mientras no la
+     aleje; ya adentro, sigue mientras cada posición esté en el libro y no
+     tenga el nombre de otra apertura (2...c6 en el Gambito de Dama es la
+     Eslava: salida);
+   - entre las candidatas, la del motor sale con fuerza plena (el nivel no
+     rige: con nivel 1 jugaba Ke2 en la Siciliana), sorteada entre las que
+     quedan a 30 centipeones de la mejor;
+   - salir no tiene vuelta en esa línea; Deshacer sí la recupera, porque
+     todo se recalcula desde el arranque y lo jugado (`planApertura`). */
+function aperturaDelLink(h) {
+  const t = paramDelLink(h, "apertura");
+  if (!t) return null;
+  let s;
+  try { s = decodeURIComponent(t.replace(/\+/g, " ")); } catch (e) { s = t; }
+  const l = s.replace(/_/g, " ").split("|").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  return l.length ? l : null;
+}
+function lineaDelLink(h) {
+  const t = paramDelLink(h, "linea");
+  if (!t) return null;
+  let s;
+  try { s = decodeURIComponent(t.replace(/\+/g, " ")); } catch (e) { s = t; }
+  /* sin los números de jugada ("1.e4", "1...c5") */
+  /* "1.e4", "1...c5" y "1…c5" sin el número; "0-0" con ceros, como O-O */
+  const l = s.split(/[_\s,]+/).map(x => x.replace(/^\d+(\.+|…)/, "").replace(/^0-0(-0)?/, m => m.replace(/0/g, "O"))).filter(Boolean);
+  return l.length ? l : null;
+}
+/* sin mayúsculas, tildes ni apóstrofos: "queens_gambit" vale */
+function normApertura(s) {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").replace(/['’`]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function coincideApertura(nombre, pedidos) {
+  const n = normApertura(nombre.replace(/^[A-E]\d\d /, ""));
+  return pedidos.some(p => {
+    const q = normApertura(p);
+    return !!q && (n === q || (n.startsWith(q) && /[:, ]/.test(n[q.length])));
+  });
+}
+/* EL MAPA DE UNA APERTURA sobre el libro: cada posición (las del libro y,
+   al final, la inicial), su nombre, si es de la apertura (`dentro`) y a
+   cuántas jugadas de libro queda la más cercana de la apertura (`dist`, -1
+   si no se llega). null si ningún nombre coincide. `lista` y `nombres`
+   son los de aperturas.json; `hijos`, los de aperturas-arbol.json. */
+function mapaApertura(lista, nombres, hijos, pedidos) {
+  const N = lista.length;
+  if (!pedidos || hijos.length !== N + 1) return null;
+  const idx = new Map(lista.map((p, i) => [p, i]));
+  idx.set(FEN_INICIAL.split(" ").slice(0, 4).join(" "), N);
+  const nombre = new Array(N + 1).fill(null), dentro = new Uint8Array(N + 1);
+  let hay = 0;
+  for (const [f, n] of Object.entries(nombres)) {
+    const i = idx.get(f);
+    if (i === undefined) continue;
+    nombre[i] = n;
+    if (coincideApertura(n, pedidos)) { dentro[i] = 1; hay++; }
+  }
+  if (!hay) return null;
+  /* la distancia, hacia atrás desde la apertura */
+  const padres = Array.from({ length: N + 1 }, () => []);
+  hijos.forEach((hs, i) => { for (const [, j] of hs) padres[j].push(i); });
+  const dist = new Int32Array(N + 1).fill(-1), cola = [];
+  for (let i = 0; i <= N; i++) if (dentro[i]) { dist[i] = 0; cola.push(i); }
+  for (let k = 0; k < cola.length; k++)
+    for (const p of padres[cola[k]]) if (dist[p] < 0) { dist[p] = dist[cola[k]] + 1; cola.push(p); }
+  /* el nombre para mostrar: el más corto de la apertura, sin el ECO */
+  let corto = null;
+  for (let i = 0; i <= N; i++) if (dentro[i]) {
+    const n = nombre[i].replace(/^[A-E]\d\d /, "");
+    if (!corto || n.length < corto.length) corto = n;
+  }
+  return { idx, nombre, dentro, dist, hijos, corto };
+}
+/* el lugar del arranque en el libro: el libro guarda la casilla al paso
+   después de todo avance doble, y el FEN limpio solo si se puede comer. Con
+   "-" se prueba la del libro solo si ahí el al paso NO se puede comer: si
+   se puede, son posiciones distintas (revisor de ajedrez, 7-dic: el motor
+   quedaba colgado queriendo comer al paso donde no había derecho) */
+function nodoDelArranque(mapa, fen) {
+  const p = fen.split(" ");
+  const f4 = p.slice(0, 4).join(" ");
+  if (mapa.idx.has(f4)) return mapa.idx.get(f4);
+  /* y al revés: chess.js deja la casilla tras todo avance doble y el libro
+     tiene esa posición sin ella si se llegó por otro orden (1.Nf3 c5 2.e4) */
+  if (p[3] !== "-") {
+    if (new Chess(fen).moves({ verbose: true }).some(m => m.flags.includes("e"))) return undefined;
+    return mapa.idx.get(p.slice(0, 3).join(" ") + " -");
+  }
+  for (const c of "abcdefgh") {
+    const cand = p.slice(0, 3).join(" ") + " " + c + (p[1] === "w" ? "6" : "3");
+    const k = mapa.idx.get(cand);
+    if (k !== undefined && !new Chess(cand + " 0 1").moves({ verbose: true }).some(m => m.flags.includes("e"))) return k;
+  }
+  return undefined;
+}
+/* QUÉ PASA CON LA APERTURA, desde el arranque y lo jugado (pura: Deshacer
+   y el cambio de color la recalculan solos). `ap` = { nombres, linea },
+   `mapa` el de `mapaApertura` (null si ningún nombre coincidió; { falta }
+   si no bajó el libro). Devuelve { estado, k, candidatas, fuente }:
+   "sigue" (con las jugadas que puede hacer el motor), "salio" (en la
+   jugada k), "fin" (no queda libro después de la jugada k), "noLlega",
+   "sinNombre", "sinLibro", "lineaMal". La línea va primero; cuando termina
+   o Juan se aparta, la apertura se mira desde donde quedó la línea, con lo
+   que se jugó después (una línea que transpone a la apertura la sigue). */
+function planApertura(ap, mapa, inicial, ucis) {
+  let desde = inicial, off = 0;
+  if (ap.linea) {
+    const c = new Chess(inicial), lu = [];
+    for (const san of ap.linea) {
+      const m = c.move(san, { sloppy: true });
+      if (!m) return { estado: "lineaMal", jugada: san };
+      lu.push(m.from + m.to + (m.promotion || ""));
+    }
+    let k = 0;
+    while (k < ucis.length && k < lu.length && ucis[k] === lu[k]) k++;
+    if (k === ucis.length && k < lu.length) return { estado: "sigue", fuente: "linea", candidatas: [lu[k]] };
+    if (!ap.nombres) return k < lu.length ? { estado: "salio", k, fuente: "linea" } : { estado: "fin", k: lu.length - 1, fuente: "linea" };
+    const d = new Chess(inicial);
+    for (const u of ucis.slice(0, k)) d.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    desde = d.fen(); off = k;
+  }
+  if (mapa && mapa.falta) return { estado: "sinLibro" };
+  if (!mapa) return { estado: "sinNombre" };
+  let nodo = nodoDelArranque(mapa, desde);
+  /* la línea terminó fuera del libro, o desde donde no se llega */
+  if (nodo === undefined || mapa.dist[nodo] < 0)
+    return off ? { estado: "fin", k: off - 1, fuente: "linea" } : { estado: "noLlega" };
+  let adentro = mapa.dentro[nodo] === 1;
+  /* lo que puede seguir desde una posición: ya adentro, lo que no tiene el
+     nombre de otra apertura; antes, lo que acerca */
+  const siguen = () => mapa.hijos[nodo].filter(([, q]) => adentro
+    ? !(mapa.nombre[q] && !mapa.dentro[q])
+    : mapa.dist[q] >= 0 && mapa.dist[q] < mapa.dist[nodo]).map(([u]) => u);
+  const resto = ucis.slice(off);
+  for (let i = 0; i < resto.length; i++) {
+    /* sin libro por delante, lo que venga ya no es salir: se había terminado */
+    if (!siguen().length) return { estado: "fin", k: off + i - 1 };
+    const h = mapa.hijos[nodo].find(x => x[0] === resto[i]);
+    const q = h ? h[1] : undefined;
+    if (q === undefined) return { estado: "salio", k: off + i };
+    if (!adentro) {
+      if (mapa.dist[q] < 0 || mapa.dist[q] > mapa.dist[nodo]) return { estado: "salio", k: off + i };
+      if (mapa.dentro[q]) adentro = true;
+    } else if (mapa.nombre[q] && !mapa.dentro[q]) return { estado: "salio", k: off + i };
+    nodo = q;
+  }
+  /* solo las legales en la posición de verdad: el libro y el FEN pueden
+     diferir en un detalle (un enroque, un al paso) */
+  const real = new Chess(inicial);
+  for (const u of ucis) real.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+  const legales = new Set(real.moves({ verbose: true }).map(m => m.from + m.to + (m.promotion || "")));
+  const candidatas = siguen().filter(u => legales.has(u));
+  return candidatas.length ? { estado: "sigue", fuente: "apertura", candidatas } : { estado: "fin", k: ucis.length - 1 };
+}
+/* ENTRE LAS CANDIDATAS, las que quedan a 30 centipeones de la mejor, al
+   azar (`azar` de 0 a 1). `lineas`: las del motor con `searchmoves`, cada
+   una { cp, mate, mov }; las que no son candidatas no cuentan, y si no
+   quedó ninguna (el motor no contestó) vale cualquiera. */
+const MARGEN_APERTURA = 30;
+function elegirDeLibro(lineas, candidatas, azar) {
+  const puntos = l => l.mate != null ? (l.mate > 0 ? 100000 - l.mate : -100000 - l.mate) : l.cp;
+  const val = (lineas || []).filter(l => l && candidatas.includes(l.mov) && (l.cp != null || l.mate != null));
+  let pool = candidatas;
+  if (val.length) {
+    const mejor = Math.max(...val.map(puntos));
+    pool = [...new Set(val.filter(l => puntos(l) >= mejor - MARGEN_APERTURA).map(l => l.mov))];
+  }
+  return pool[Math.min(pool.length - 1, Math.floor(azar * pool.length))];
+}
+/* una jugada de la partida con su número ("1.e4", "1…e5") */
+function sanConNumero(fen, san) {
+  const p = fen.split(" ");
+  return p[5] + (p[1] === "w" ? "." : "…") + san;
+}
+/* EL RENGLÓN DE LA APERTURA: qué intenta el motor y, si se terminó, dónde
+   y por qué (revisor de ajedrez, 7-dic). "La partida dejó la apertura":
+   impersonal, cierto aunque Juan haya cambiado de color. `nombrar` pasa el
+   nombre del libro a como lo dice la app (`aperturaEs`). */
+function textoApertura(ap, mapa, plan, fens, sans, nombrar) {
+  if (!ap) return "";
+  const suCuenta = "el motor juega por su cuenta";
+  if (plan.estado === "lineaMal") return `La línea del link no se puede jugar desde acá (${plan.jugada}): ${suCuenta}.`;
+  if (plan.estado === "sinLibro") return `No pude bajar el libro de aperturas: ${suCuenta}.`;
+  if (plan.estado === "sinNombre") return `No encontré la apertura «${ap.nombres.join(" | ")}»: ${suCuenta}.`;
+  const nom = !ap.nombres ? "La línea del link" : mapa && mapa.corto ? (nombrar ? nombrar(mapa.corto) : mapa.corto) : ap.nombres[0];
+  if (plan.estado === "noLlega") return `${nom}. No se llega desde esta posición; ${suCuenta}.`;
+  if (plan.estado === "sigue") return `${nom}. El motor la sigue.`;
+  const j = plan.k >= 0 && sans[plan.k] ? sanConNumero(fens[plan.k], sans[plan.k]) : null;
+  if (plan.estado === "salio") return `${nom}. La partida dejó ${ap.nombres ? "la apertura" : "la línea"} con ${j}; ${suCuenta}.`;
+  return `${nom}. Se terminó ${plan.fuente === "linea" ? "la línea" : "el libro"}${j ? " en " + j : ""}; ${suCuenta}.`;
+}
+
 /* POR QUÉ UNA POSICIÓN NO SE PUEDE JUGAR, o null si se puede. chess.js
    valida la forma del FEN pero no que haya un rey de cada lado ni que el que
    no mueve esté en jaque, y con eso Stockfish se cuelga. */
@@ -151,6 +352,9 @@ function abrirPosicion(fen, opc) {
      Si Juan juega con el otro, o cambió de color a mitad, no se juzga: la
      victoria del otro lado no es "lo lograste" */
   POS.objYo = POS.yo;
+  /* la apertura que intenta el motor (7-dic): solo la trae el link, como
+     el objetivo; `link` es lo que se le devuelve al profe */
+  POS.ap = opc.ap || null;
   HAY.posicion = true;
   cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
@@ -399,6 +603,11 @@ function pintarPosicion() {
     $("posFinTit").textContent = fin.titulo;
     $("posFinSub").textContent = fin.sub;
   }
+  /* la apertura, mientras se juega: al terminar ya no dice nada útil y la
+     tarjeta del final necesita el lugar (vive de 40 px a 760) */
+  const apTxt = renglonApertura();
+  ver("posApertura", !!apTxt && !fin);
+  $("posApertura").textContent = apTxt;
   const arr = fin && POS.objetivo ? bandaArranqueMia() : undefined;
   const ver_ = veredictoObjetivo(POS.objetivo, fin, arr, false, objetivoAjeno());
   ver("posFinObj", !!ver_);
@@ -591,20 +800,80 @@ async function turnoDelMotor() {
     if (PEDIDO_POS) { MOTOR_POS.w.postMessage("stop"); await PEDIDO_POS.catch(() => {}); }
     if (yo !== PENSANDO) return;
     const n = NIVELES[NIVEL_POS - 1];
-    MOTOR_POS.enviar("setoption name Skill Level value " + n.skill);
-    /* con las jugadas, para que vea las repeticiones */
-    PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, false, POS.ucis.slice());
-    const r = await PEDIDO_POS;
-    PEDIDO_POS = null;
-    if (yo !== PENSANDO || fenPos() !== fen || !r.mejor) return;
+    let jugada = await jugadaDeApertura(yo, fen);
+    if (yo !== PENSANDO || fenPos() !== fen) return;
+    if (!jugada) {
+      MOTOR_POS.enviar("setoption name Skill Level value " + n.skill);
+      /* con las jugadas, para que vea las repeticiones */
+      PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, false, POS.ucis.slice());
+      const r = await PEDIDO_POS;
+      PEDIDO_POS = null;
+      jugada = r.mejor;
+    }
+    if (yo !== PENSANDO || fenPos() !== fen || !jugada) return;
     const falta = espera - (performance.now() - t0);
     if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
     if (yo !== PENSANDO || fenPos() !== fen) return;
-    moverPos(r.mejor);
+    moverPos(jugada);
   } catch (e) {
     PEDIDO_POS = null;
+    if (MPV_POS) { MPV_POS = false; if (MOTOR_POS) MOTOR_POS.multiPV(1); }
     window.mostrarError("posición: el motor", e);
   }
+}
+/* LA JUGADA DE LA APERTURA, o null si no hay apertura o ya no se sigue.
+   Con más de una candidata, el motor las mira todas con fuerza plena
+   (`searchmoves`, MultiPV = cuántas) y se sortea entre las que quedan a
+   30 de la mejor (`elegirDeLibro`); el MultiPV vuelve a 1 para el resto. */
+const PROF_APERTURA = 12;
+let MPV_POS = false;
+async function jugadaDeApertura(yo, fen) {
+  if (!POS.ap) return null;
+  const mapa = await mapaDelLink(POS.ap);
+  if (yo !== PENSANDO || fenPos() !== fen) return null;
+  const plan = planApertura(POS.ap, mapa, POS.inicial, POS.ucis);
+  if (plan.estado !== "sigue") return null;
+  if (plan.candidatas.length === 1) return plan.candidatas[0];
+  MOTOR_POS.enviar("setoption name Skill Level value 20");
+  MOTOR_POS.multiPV(plan.candidatas.length); MPV_POS = true;
+  PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_APERTURA, false, POS.ucis.slice(), plan.candidatas);
+  const r = await PEDIDO_POS;
+  PEDIDO_POS = null;
+  MOTOR_POS.multiPV(1); MPV_POS = false;
+  return elegirDeLibro(r.lineas, plan.candidatas, Math.random());
+}
+/* el árbol del libro (aperturas-arbol.json, lo arma arbol-aperturas.mjs):
+   se baja solo si un link trae apertura, y una vez */
+let ARBOL_PEDIDO = null;
+function cargarArbol() {
+  return ARBOL_PEDIDO = ARBOL_PEDIDO || fetch("./aperturas-arbol.json").then(r => r.json())
+    .catch(e => { window.LOG.add("!", "sin árbol de aperturas: " + (e.message || e)); return { hijos: [] }; });
+}
+const MAPAS_AP = new Map();
+async function mapaDelLink(ap) {
+  if (!ap || !ap.nombres) return null;
+  const clave = ap.nombres.join("|");
+  if (!MAPAS_AP.has(clave)) {
+    const [lib, arb] = await Promise.all([cargarLibro(), cargarArbol()]);
+    /* sin libro o sin árbol no es "no encontré": es que no bajó */
+    MAPAS_AP.set(clave, lib.lista && lib.lista.length && arb.hijos.length ? mapaApertura(lib.lista, lib.nombres, arb.hijos, ap.nombres) : { falta: true });
+  }
+  return MAPAS_AP.get(clave);
+}
+/* el nombre como lo dice la app; si pasa de 28 letras, el de la familia:
+   con más, "…dejó la apertura con 12…Nbc6; el motor juega por su cuenta."
+   pasa de los dos renglones que se reservan a 386 (revisor de UX, 7-dic) */
+const nombreCortoAp = n => { const e = aperturaEs(n); return e.largo.length <= 28 ? e.largo : e.corto; };
+/* el renglón; mientras baja el libro, nada (y se pinta al llegar) */
+function renglonApertura() {
+  if (!POS || !POS.ap || POS.error) return "";
+  if (POS.ap.nombres && !MAPAS_AP.has(POS.ap.nombres.join("|"))) {
+    mapaDelLink(POS.ap).then(() => pintarPosicion()).catch(() => {});
+    return "";
+  }
+  const mapa = POS.ap.nombres ? MAPAS_AP.get(POS.ap.nombres.join("|")) : null;
+  POS.apTxt = textoApertura(POS.ap, mapa, planApertura(POS.ap, mapa, POS.inicial, POS.ucis), POS.fens, POS.sans, nombreCortoAp);
+  return POS.apTxt;
 }
 function cancelarMotorPos() {
   PENSANDO++;
@@ -681,8 +950,9 @@ function textoProfe(base) {
   /* el color y el nivel se pueden cambiar a mitad y la partida sigue: se
      dice, para no afirmar uno solo de toda la partida */
   const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
-  return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo) + "\n" +
+  return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo) + (POS.ap ? POS.ap.link : "") + "\n" +
     "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + "." + cambios + "\n" +
+    (POS.ap && POS.apTxt ? "Apertura: " + POS.apTxt + "\n" : "") +
     "Resultado: " + res + "." + (POS.objetivo ? " Objetivo: " + (POS.objetivo === "ganar" ? "ganar" : "tablas") + " con " + (POS.objYo === "w" ? "blancas" : "negras") + "." +
       (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
              .replace(/^Cambiaste de color: no cuenta\.$/, "Cambié de color a mitad: no cuenta.").replace(/^Objetivo: \w+ con \w+\.$/, "Jugué con el otro color: no cuenta.").replace(/^El motor la veía/, "Al arrancar, el motor la veía")
@@ -857,10 +1127,15 @@ $("navAnalisis").onclick = seguro("barra: análisis", () => {
 /* EL LINK. Al abrir la app y si cambia el `#` con la app abierta (el profe
    manda otro). */
 function mirarElLink(alAbrir) {
-  const fen = fenDelLink(location.hash);
+  const h = location.hash;
+  const nombres = aperturaDelLink(h), linea = lineaDelLink(h);
+  const ap = nombres || linea ? { nombres, linea,
+    link: (nombres ? "&apertura=" + paramDelLink(h, "apertura") : "") + (linea ? "&linea=" + paramDelLink(h, "linea") : "") } : null;
+  /* con apertura o línea y sin posición, desde la inicial */
+  const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
-  abrirPosicion(fen, { nivel: nivelDelLink(location.hash), color: paramDelLink(location.hash, "color"),
-                      objetivo: objetivoDelLink(location.hash), alAbrir });
+  abrirPosicion(fen, { nivel: nivelDelLink(h), color: paramDelLink(h, "color"),
+                      objetivo: objetivoDelLink(h), ap, alAbrir });
   return true;
 }
 window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)));

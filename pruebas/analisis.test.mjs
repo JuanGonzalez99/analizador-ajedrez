@@ -3345,7 +3345,7 @@ test("una frase menor no le puede ganar el lugar a una oportunidad perdida", () 
      los conceptos: es en TODO el orden de la tarjeta. */
   /* desde la tanda de la tarjeta (2-dic) hay dos órdenes: el de las malas y
      el de las demás; en los dos la menor va después de lo que había */
-  const todo = html.slice(html.indexOf("  const partes = (esMala"),
+  const todo = html.slice(html.indexOf("  const partes = (ordenMala"),
                           html.indexOf(".filter(Boolean).slice(0, ranuras >= 3 ? 3 : 2);"));
   const [malas, demas] = todo.split("\n    : [");
   for (const orden of [malas, demas]) {
@@ -4034,7 +4034,11 @@ test("en una omisión, lo que había va primero (v0.161)", () => {
   const obs = A.observarJugada(f, fens[0]);
   const comoOmision = A.partesDeLaExplicacion({ ...f, cat: "omision" }, "Rd5", true, null, obs, { ranuras: 1 });
   assert.match(comoOmision[0].txt, /^Había mate forzado en 8/, "la primera frase dice qué se dejó pasar");
-  assert.ok(html.includes('const primero = habia && (f.cat === "omision" || (esMala && !mecanismo)) ? [habia] : [];'));
+  assert.ok(html.includes('const primero = habia && (f.cat === "omision" || (ordenMala && !mecanismo)) ? [habia] : [];'));
+  /* la imprecisión, con el orden de las malas (7-dic): sin pérdida armada,
+     lo que había va primero, antes que cualquier logro */
+  const comoImprecision = A.partesDeLaExplicacion({ ...f, cat: "imprecision" }, "Rd5", true, null, obs, { ranuras: 1 });
+  assert.match(comoImprecision[0].txt, /^Había mate forzado en 8/, "en la imprecisión también");
   /* la tarjeta de Juan, con dos ranuras: la segunda dice de quién habla */
   const h = { txt: "Había exd4, que se llevaba el caballo de d4.", marca: "exd4" };
   const at = { txt: "Ataca la dama de d2 con un alfil.", marca: "Ataca" };
@@ -4509,11 +4513,12 @@ const posicion = (() => {
     fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function("Chess", "let POS = null, NIVEL_POS = 4;\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
-    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" +
+    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" +
     ["fenDelLink", "nivelDelLink", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio"].map(tomar).join("\n") +
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio",
+     "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { nivelDelLink, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; } };")(Chess);
+    "\nreturn { nivelDelLink, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, textoApertura };")(Chess);
 })();
 
 /* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo
@@ -5313,4 +5318,141 @@ test("Posiciones: lo que se copia para el profe, en primera persona y en todo de
   posicion.nivel(4);
   assert.match(z, /\[White "Yo y el motor"\]/);
   assert.match(z, /\[Black "Yo y el motor"\]/);
+});
+
+/* LA APERTURA QUE JUEGA EL MOTOR (etapa 4, 7-dic). Con el libro y el árbol
+   de verdad, y los casos que verificó el revisor de ajedrez con chess.js. */
+test("Posiciones: la apertura del link, qué juega el motor y cuándo deja de seguirla", () => {
+  const P = posicion;
+  const libro = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));
+  const arbol = JSON.parse(fs.readFileSync(new URL("../aperturas-arbol.json", import.meta.url), "utf8"));
+  const mapa = n => P.mapaApertura(libro.posiciones, libro.nombres, arbol.hijos, n);
+  const INI = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const uci = sans => { const c = new Chess(INI); return sans.map(s => { const m = c.move(s); return m.from + m.to + (m.promotion || ""); }); };
+  const plan = (nombres, sans, linea = null, ini = INI) => { const ap = { nombres, linea }; return P.planApertura(ap, nombres ? mapa(nombres) : null, ini, uci(sans)); };
+  /* el link */
+  assert.deepEqual(P.aperturaDelLink("#apertura=Sicilian_Defense"), ["Sicilian Defense"]);
+  assert.deepEqual(P.aperturaDelLink("#fen=x&apertura=London_System|Indian_Defense:_London_System"), ["London System", "Indian Defense: London System"]);
+  assert.deepEqual(P.lineaDelLink("#linea=1.e4_c5_2.Nf3"), ["e4", "c5", "Nf3"]);
+  assert.equal(P.aperturaDelLink("#fen=x"), null);
+  /* el nombre: prefijo por palabra entera, sin mayúsculas ni apóstrofos */
+  assert.ok(P.coincideApertura("B90 Sicilian Defense: Najdorf Variation", ["sicilian defense"]));
+  assert.ok(P.coincideApertura("D06 Queen's Gambit", ["queens_gambit".replace(/_/g, " ")]));
+  assert.ok(!P.coincideApertura("A09 Zukertort Opening: Queen's Gambit Invitation", ["Queen's Gambit"]), "no por el medio");
+  assert.ok(!P.coincideApertura("C40 King's Knight Opening", ["King"]), "palabra entera");
+  assert.equal(mapa(["Najdorf"]), null, "lo que no coincide con nada");
+  /* 1. la Siciliana con Juan de negras: 1.e4, y 1...e5 es salir */
+  assert.deepEqual(plan(["Sicilian Defense"], []).candidatas, ["e2e4"]);
+  assert.deepEqual(plan(["Sicilian Defense"], ["e4", "e5"]), { estado: "salio", k: 1 });
+  const s = plan(["Sicilian Defense"], ["e4", "c5"]);
+  assert.equal(s.estado, "sigue"); assert.equal(s.candidatas.length, 20); assert.ok(s.candidatas.includes("g1f3"));
+  /* 2. la Najdorf: c5, después d6 o Nf6, y a6 después de 5.Nc3; 2.Nc3 no */
+  assert.deepEqual(plan(["Sicilian Defense: Najdorf Variation"], ["e4"]).candidatas, ["c7c5"]);
+  assert.deepEqual(plan(["Sicilian Defense: Najdorf Variation"], ["e4", "c5", "Nf3"]).candidatas.sort(), ["d7d6", "g8f6"]);
+  assert.deepEqual(plan(["Sicilian Defense: Najdorf Variation"], ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3"]).candidatas, ["a7a6"]);
+  assert.equal(plan(["Sicilian Defense: Najdorf Variation"], ["e4", "c5", "Nc3"]).estado, "salio");
+  /* 3. la Italiana: 2...d6 no la aleja */
+  assert.deepEqual(plan(["Italian Game"], ["e4", "e5", "Nf3", "d6"]).candidatas, ["f1c4"]);
+  /* 4. el Gambito de Dama: 2...c6 es la Eslava, otra familia */
+  assert.deepEqual(plan(["Queen's Gambit"], ["d4", "d5"]).candidatas, ["c2c4"]);
+  assert.equal(plan(["Queen's Gambit"], ["d4", "d5", "c4", "e6"]).estado, "sigue");
+  assert.deepEqual(plan(["Queen's Gambit"], ["d4", "d5", "c4", "c6"]), { estado: "salio", k: 3 });
+  /* 6. un arranque desde el que no se llega, y una línea que no se puede jugar */
+  assert.equal(plan(["Sicilian Defense"], [], null, "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2").estado, "noLlega");
+  assert.deepEqual(plan(null, [], ["e4", "Nf5"]), { estado: "lineaMal", jugada: "Nf5" });
+  /* la línea: jugada a jugada mientras Juan la repite; al terminar, la apertura */
+  assert.deepEqual(plan(null, ["e4"], ["e4", "c5", "Nf3"]).candidatas, ["c7c5"]);
+  assert.deepEqual(plan(null, ["e4", "e5"], ["e4", "c5", "Nf3"]), { estado: "salio", k: 1, fuente: "linea" });
+  assert.deepEqual(plan(null, ["e4", "c5", "Nf3"], ["e4", "c5", "Nf3"]), { estado: "fin", k: 2, fuente: "linea" });
+  assert.deepEqual(plan(["Sicilian Defense: Najdorf Variation"], ["e4", "c5", "Nf3"], ["e4", "c5", "Nf3"]).candidatas.sort(), ["d7d6", "g8f6"]);
+  /* el fin del libro: lo que venga después ya no es "salir" */
+  const fin = ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"];
+  let k = fin.length, p;
+  for (;;) { p = plan(["Sicilian Defense: Najdorf Variation"], fin); if (p.estado !== "sigue") break;
+    const c = new Chess(INI); fin.forEach(x => c.move(x)); const u = p.candidatas[0];
+    fin.push(c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); if (fin.length > 40) break; }
+  assert.equal(p.estado, "fin", "el libro de la Najdorf se termina");
+  const c = new Chess(INI); fin.forEach(x => c.move(x));
+  fin.push(c.moves()[0]);
+  assert.equal(plan(["Sicilian Defense: Najdorf Variation"], fin).estado, "fin", "y sigue terminado después");
+  /* elegir: a 30 de la mejor, al azar; lo que el motor no contestó no cuenta */
+  const ls = [{ cp: 38, mov: "g1f3" }, { cp: 20, mov: "b1c3" }, { cp: -75, mov: "e1e2" }, { cp: 90, mov: "a2a3" }];
+  const cs = ["g1f3", "b1c3", "e1e2"];
+  assert.deepEqual([0, 0.49, 0.5, 0.99].map(a => P.elegirDeLibro(ls, cs, a)), ["g1f3", "g1f3", "b1c3", "b1c3"]);
+  assert.equal(P.elegirDeLibro([], cs, 0.99), "e1e2", "sin líneas, cualquiera");
+  assert.equal(P.elegirDeLibro([{ mate: 3, mov: "b1c3" }, { cp: 500, mov: "g1f3" }], cs, 0.99), "b1c3", "el mate gana");
+  /* el renglón */
+  const ap = { nombres: ["Sicilian Defense"], linea: null };
+  const fens = [INI, "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"];
+  const es = n => A.aperturaEs(n).largo;
+  assert.equal(P.textoApertura(ap, mapa(ap.nombres), { estado: "sigue" }, fens, [], es), "Defensa siciliana. El motor la sigue.");
+  /* impersonal: cierto aunque Juan haya cambiado de color (revisor, 7-dic) */
+  assert.equal(P.textoApertura(ap, mapa(ap.nombres), { estado: "salio", k: 1 }, fens, ["e4", "e5"], es),
+    "Defensa siciliana. La partida dejó la apertura con 1…e5; el motor juega por su cuenta.");
+  assert.equal(P.textoApertura({ nombres: ["Najdorf"] }, null, { estado: "sinNombre" }, fens, [], es),
+    "No encontré la apertura «Najdorf»: el motor juega por su cuenta.");
+  assert.equal(P.textoApertura(ap, { falta: true }, P.planApertura(ap, { falta: true }, INI, []), fens, [], es),
+    "No pude bajar el libro de aperturas: el motor juega por su cuenta.", "sin libro no es «no encontré»");
+  assert.deepEqual(P.lineaDelLink("#linea=1.e4_1…c5_2.Nf3_Nc6_3.Bb5_a6_0-0"), ["e4", "c5", "Nf3", "Nc6", "Bb5", "a6", "O-O"]);
+  /* LÍNEA × APERTURA (revisor, 7-dic: la línea que transpone dejaba la
+     apertura): al terminar la línea, la apertura se mira desde ahí */
+  const N = ["Sicilian Defense: Najdorf Variation"];
+  const trans = ["Nf3", "c5", "e4", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3"];
+  assert.deepEqual(plan(N, trans, trans).candidatas, ["a7a6"], "la línea transpone a la Najdorf: sigue con a6");
+  assert.equal(plan(N, ["Nf3"], trans).candidatas[0], "c7c5", "mientras dura, la línea");
+  assert.deepEqual(plan(N, ["e4", "c5", "a3"], ["e4", "c5", "a3"]), { estado: "fin", k: 2, fuente: "linea" }, "la línea termina fuera del libro");
+  assert.equal(plan(N, ["e4", "c5", "Nf3", "Nc6"], ["e4", "c5", "Nf3", "d6"]).estado, "salio", "Juan se aparta de la línea y de la apertura");
+  assert.equal(plan(N, ["e4", "c5", "Nf3", "Nf6"], ["e4", "c5", "Nf3", "d6"]).estado, "sigue", "se aparta de la línea y sigue en la apertura");
+  assert.deepEqual(plan(["Sicilian Defense"], ["Nf3", "c5", "e4"], ["Nf3", "c5", "e4"]).estado, "sigue");
+});
+
+/* TODO AL PASO DEL LIBRO CONTRA LAS LEGALES (revisor de ajedrez, 7-dic;
+   causa B: el FEN con "-" donde el libro tiene un al paso que se puede
+   comer dejaba al motor queriendo comer al paso sin derecho, colgado).
+   Cada posición del libro con casilla al paso, escrita con la casilla y
+   con "-": toda candidata es legal en la posición de verdad (chess.js).
+   Atrapa cualquier diferencia entre el libro y el FEN (enroques, al paso). */
+test("Posiciones: las jugadas de libro de la apertura son legales en la posición de verdad", () => {
+  const P = posicion;
+  const libro = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));
+  const arbol = JSON.parse(fs.readFileSync(new URL("../aperturas-arbol.json", import.meta.url), "utf8"));
+  const familias = [...new Set(Object.values(libro.nombres).map(n => n.replace(/^[A-E]\d\d /, "").split(":")[0]))];
+  const mapa = P.mapaApertura(libro.posiciones, libro.nombres, arbol.hijos, familias);
+  let probadas = 0, conAlPaso = 0;
+  const malas = [];
+  for (const p of libro.posiciones.filter(p => p.split(" ")[3] !== "-")) {
+    for (const fen of [p + " 0 1", p.replace(/ \S+$/, " -") + " 0 1"]) {
+      const pl = P.planApertura({ nombres: familias, linea: null }, mapa, fen, []);
+      const leg = new Set(new Chess(fen).moves({ verbose: true }).map(m => m.from + m.to + (m.promotion || "")));
+      for (const u of pl.candidatas || []) if (!leg.has(u)) malas.push(fen + " " + u);
+      probadas++;
+    }
+    if (new Chess(p + " 0 1").moves({ verbose: true }).some(m => m.flags.includes("e"))) conAlPaso++;
+  }
+  assert.deepEqual(malas.slice(0, 5), [], "candidatas ilegales");
+  assert.ok(probadas > 2000 && conAlPaso >= 20, `probadas ${probadas}, con al paso que se come ${conAlPaso}`);
+});
+
+/* LO QUE PROFE.md DICE DE LA APERTURA, CONTRA EL LIBRO (revisor de ajedrez,
+   7-dic: la Londres "en tres" eran cinco, y "Lo que todavía no se puede"
+   seguía nombrando la apertura). Todo nombre entre comillas invertidas con
+   "_" del texto es del libro; toda lista con "|" cubre todos los nombres del
+   libro que contienen su primer nombre; y lo que no se puede no nombra
+   ningún parámetro que la app lee. */
+test("PROFE.md: los nombres de apertura existen y las listas están completas", () => {
+  const P = posicion;
+  const profe = fs.readFileSync(new URL("../PROFE.md", import.meta.url), "utf8");
+  const libro = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));
+  const nombres = Object.values(libro.nombres).map(n => n.replace(/^[A-E]\d\d /, ""));
+  const grupos = [...profe.matchAll(/`([A-Z][\w':|-]*_[\w':|_-]*)`/g)].map(m => m[1].replace(/_/g, " ").split("|"));
+  assert.ok(grupos.length >= 4, "no encontré los nombres de PROFE.md");
+  for (const g of grupos) {
+    for (const n of g) assert.ok(nombres.some(x => P.coincideApertura(x, [n])), `«${n}» no es un nombre del libro`);
+    if (g.length > 1) for (const x of nombres.filter(x => x.includes(g[0].split(": ").pop())))
+      assert.ok(P.coincideApertura(x, g), `la lista de «${g[0]}» deja afuera «${x}»`);
+  }
+  const noSe = (profe.split("## Lo que todavía no se puede")[1] || "").split("\n## ")[0];
+  const pos = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  for (const p of [...pos.matchAll(/paramDelLink\([^,()]+,\s*"(\w+)"\)/g)].map(m => m[1]))
+    assert.ok(!new RegExp("\\b" + p + "\\b", "i").test(noSe), `"Lo que todavía no se puede" nombra ${p}`);
 });

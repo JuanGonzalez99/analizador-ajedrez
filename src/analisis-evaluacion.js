@@ -1234,6 +1234,9 @@ function lectorDelMotor() {
         mov: mv ? mv[1] : (linea[k] && linea[k].mov) || null
       };
     },
+    /* todas las líneas, en orden (la apertura de Posiciones las compara
+       con `searchmoves`); `fin` no cambia, que es lo que guarda la caché */
+    lineas() { return Object.keys(linea).sort((a, b) => a - b).map(k => linea[k]); },
     fin(s) {
       const uno = linea[1] || { cp: 0, mate: null, mov: null };
       const bm = s.split(" ")[1];

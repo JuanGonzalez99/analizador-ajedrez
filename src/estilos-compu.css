@@ -596,11 +596,14 @@
                             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
     #zonaPosicion.oculto::before { display: none; }
     #posTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
-    #zonaPosicion > .cabvista, #posError, #posJugadas, #posFin, .posAcciones, .posProfeFila { grid-column: 2; margin: 0 1px !important; min-width: 0; }
+    #zonaPosicion > .cabvista, #posError, #posApertura, #posJugadas, #posFin, .posAcciones, .posProfeFila { grid-column: 2; margin: 0 1px !important; min-width: 0; }
     body.enVista #zonaPosicion .cabvista { grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
       display: flex; flex-direction: column; align-items: stretch; gap: var(--e-3);
       padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); }
     #posError { grid-row: 2; padding: var(--e-3) var(--e-4); }
+    /* la apertura, arriba de la planilla (la fila del error, que con
+       apertura no se ve) */
+    #posApertura { grid-row: 2; padding: var(--e-2) var(--e-4); border-bottom: 1px solid var(--linea); min-height: 0; }
     #posEstado { display: none; }
     #zonaPosicion .txtCompu { display: inline; }
     #posJuego { display: contents; }

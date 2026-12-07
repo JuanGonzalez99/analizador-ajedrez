@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.33.2**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.34**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -558,7 +558,7 @@ el orden en que se juntan:
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
-| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
+| `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
@@ -566,7 +566,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5510,6 +5510,79 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.34, la apertura que juega el motor, desde el link** (tarea nocturna,
+7-dic; etapa 4). El profe pone en el link de Posiciones `apertura=` (el
+nombre en inglés del libro, `_` por espacio, varios con `|`) y/o `linea=`
+(las jugadas exactas, `e4_c5_Nf3`); sin `fen=`, desde la inicial. **El
+criterio lo fijó el revisor de ajedrez midiendo `aperturas.json`**: la
+apertura son las posiciones cuyo nombre sin ECO empieza con lo pedido por
+palabra entera (el ECO no sirve: 108 nombres caen en más de uno; por el
+medio del nombre tampoco: "Queen's Gambit" se llevaba el Zukertort); antes
+de llegar, el motor juega lo que más acerca y Juan sigue mientras no aleje;
+adentro, sigue mientras la posición esté en el libro y no tenga el nombre
+de otra apertura (2…c6 en el Gambito de Dama es la Eslava); con varias
+candidatas, el motor las mira con `searchmoves` a profundidad 12 y Skill 20
+y sortea entre las que quedan a 30 cp de la mejor (`elegirDeLibro`). **El
+nivel no rige dentro de la apertura** (con nivel 1 salía Ke2 en la
+Siciliana: lo que se practica es la línea); vuelve a regir al salir. Salir
+no tiene vuelta en esa línea; Deshacer sí, porque todo se recalcula desde
+el arranque y lo jugado (`planApertura`, pura). La línea va primero: cuando
+termina o Juan se aparta, la apertura se mira desde ahí (una línea que
+transpone la sigue).
+- **`aperturas-arbol.json`** (139 KB, se baja solo con un link con
+  apertura): las 8.751 jugadas entre posiciones del libro. Armarlo en el
+  navegador eran ~28 s de chess.js en node; lo arma `arbol-aperturas.mjs`
+  y `estaticos` exige que su huella sea la del libro.
+- `Motor.analizar(…, buscar)` suma `searchmoves` y devuelve todas las
+  líneas con `lineas()` del lector de siempre (`fin` no cambia: la nube,
+  `nube/comparar.mjs`, da la misma huella).
+- **El renglón** (`#posApertura`, chico y tenue bajo las jugadas; en la
+  compu, arriba de la planilla), solo mientras se juega: "Defensa
+  siciliana: Najdorf. El motor la sigue.", "…. La partida dejó la apertura
+  con 1…e5; el motor juega por su cuenta." (impersonal: cierto aunque Juan
+  cambie de color), "…. Se terminó el libro en …"; con dos renglones reservados en el celu (revisor de UX: pasar de uno a dos bajaba Deshacer 20 px entre jugadas; `mirar` ahora mide que lo fijo de Posiciones no se mueva entre jugadas), "No encontré la apertura
+  «X»…", "No pude bajar el libro…". El nombre, con `aperturaEs`, como la
+  tarjeta. Copiar para el profe suma "Apertura: …" y devuelve el link con
+  `apertura`/`linea`. `PROFE.md` lo explica (la Londres son cinco nombres:
+  con tres el motor nunca jugaba 2.Bf4).
+- **Lo que corrigió el revisor de ajedrez antes de subir**: un FEN con "-"
+  donde el libro tiene un al paso que se puede comer dejaba al motor
+  colgado queriendo comer al paso (ahora `nodoDelArranque` distingue, y las
+  candidatas se filtran por las legales de la posición de verdad, con una
+  prueba que recorre todo al paso del libro escrito de las dos maneras); la
+  línea que transpone abandonaba la apertura; el renglón decía "el motor
+  salió" con una jugada de Juan tras cambiar de color; y tres cosas falsas
+  en `PROFE.md` (una prueba ahora coteja sus nombres y listas con el
+  libro). **Se acepta**: la primera jugada con muchas candidatas (30 tras
+  1.e4 c5) tarda ~1,3 s más que una búsqueda sola en node; en el celu no se
+  midió.
+
+**v1.34, también: la tarjeta** (segundo ítem de la noche, de Arreglos). **La
+imprecisión se ordena como una mala** (`ordenMala`): lo que se pierde y
+"Había" antes que los logros (33.Re7+ de la armada 7). De yapa, la misma
+causa (la mejor que no mira lo que ya se dijo ni lo que hizo la jugada):
+**"La mejor era X" a secas si la jugada también comió** (`tomoConOtra` o
+`comioIgual`: 25…Rxe1 con Bxe1, 22…Rxe8 con cxb3), y no sale si la frase de
+pérdida ya nombró X ("La captura iba con otra pieza: Rxe3."); y **"En
+cambio," también después de "La mejor era X."** delante de un logro: "La
+mejor era a6. Ataca el caballo…" se leía como si atacara a6 (36 tarjetas,
+también buenas). `frases-motor` suma la imprecisión a sus reglas de malas y
+dos reglas nuevas ("La mejor era X, que…" con la jugada que también comió;
+X nombrada dos veces), 0 contradicciones.
+
+**Prevención del 6-dic, primera parte: el registro de medidas por captura**
+(`MEDIDAS_POR_CAPTURA` y `medirCaptura` en `tira.mjs`). Las medidas que
+barren la página sin pedir nada corren en cada captura de `mirar` (`foto`
+y `fotoM`): el aviso, la reserva, lo que scrollea de costado, y desde ahora
+el texto aplastado, la hoja de más y lo que el mouse no alcanza (las tres
+del tablero de la hoja: dieron {} en toda la app). `estaticos` exige que
+toda medida de `tira.mjs` que toma solo la página esté en el registro o en
+`MEDIDAS_APARTE` con su porqué. `costado` deja pasar las tiras deslizables a
+propósito (un renglón sin barra). Falta la segunda parte: que corran
+también en `largos.mjs` y en `pantallas()`. De yapa, la pasada del tablero
+de la hoja en `mirar` iba a un puerto fijo (8098) y en la nube cortaba la
+corrida antes del resumen final: ahora usa el de la app.
 
 **v1.33.2 [PC], la planilla de las pestañas ya no se pasa del tablero**
 (tarea nocturna, 6-dic; "La compu, lo que quedó", primero de la lista). Con

@@ -472,6 +472,20 @@ chequear("los cuadritos y la explicación siguen a la variante", [
     [...params].filter(p => !profe.includes("**`" + p + "`**")).map(p => p + " no está en PROFE.md"));
 }
 
+/* EL ÁRBOL DE LAS APERTURAS SIGUE AL LIBRO (etapa 4, 7-dic):
+   aperturas-arbol.json se arma de aperturas.json con arbol-aperturas.mjs
+   (~30 s, no entra en las pruebas); si el libro cambia y el árbol no, la
+   apertura del link jugaría sobre otras posiciones sin que nadie se entere. */
+{
+  const { huellaLibro } = await import("../arbol-aperturas.mjs");
+  const libro = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));
+  const arbol = JSON.parse(fs.readFileSync(new URL("../aperturas-arbol.json", import.meta.url), "utf8"));
+  chequear("el árbol de las aperturas está al día con el libro", [
+    ...(arbol.huella !== huellaLibro(libro.posiciones) ? ["la huella no es la del libro: correr node arbol-aperturas.mjs"] : []),
+    ...(arbol.hijos.length !== libro.posiciones.length + 1 ? ["no tiene una lista por posición más la inicial"] : []),
+  ]);
+}
+
 const previo = spawnSync("git", ["show", "HEAD:index.html"],
                          { encoding: "utf8", maxBuffer: 1 << 28 });
 if (previo.status !== 0) {

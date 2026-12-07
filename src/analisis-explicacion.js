@@ -733,7 +733,11 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      restada la recaptura. Por eso son dos frases y no una: "se llevaba el
      caballo" cuando nadie recapturaba, y "ganaba 2 peones en el cambio" cuando
      sí. Si la mejor no era una captura buena, no se agrega nada: no hay dato. */
-  const queHacia = (f.cap && mejorSan && f.cap.san === mejorSan)
+  /* SI LA JUGADA TAMBIÉN COMIÓ ESO, "que se llevaba la dama" no distingue
+     (arreglo del 7-dic; revisor de ajedrez, 6-dic: 25...Rxe1 con la mejor
+     Bxe1): con otra pieza (`tomoConOtra`) o lo mismo (`comioIgual`),
+     "La mejor era Bxe1." a secas */
+  const queHacia = (f.cap && mejorSan && f.cap.san === mejorSan && !f.tomoConOtra && !f.comioIgual)
     ? (f.cap.gana >= (VALOR[f.cap.comida] || 0)
         ? `, que se llevaba ${PIEZA_UN[f.cap.comida] || "una pieza"}`
         : `, que ${saldoDelCambio(f.cap)}`)
@@ -743,7 +747,10 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      Bb5" es el eco que la v0.44 le sacó a las leyendas. Se mira la llegada que
      de verdad está en juego, que con una sola ranura puede no estar. */
   const llegadaEnJuego = ranuras >= 2 ? llegada : (posicional === llegada ? llegada : null);
+  /* ni si lo que se pierde ya la nombró ("La captura iba con otra pieza:
+     Rxe3."), que dos frases sobre la misma jugada son un eco */
   const alternativa = (mejorSan && !(habia && habia.txt.includes(mejorSan)) &&
+                       !(mecanismo && mecanismo.marca === mejorSan) &&
                        !(llegadaEnJuego && llegadaEnJuego.txt.includes(mejorSan)))
     ? { txt: `La mejor era ${mejorSan}${queHacia}.`, marca: mejorSan, uci: f.mejor } : null;
 
@@ -811,7 +818,13 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      pasar, el rumbo y la mejor; lo que la jugada "logra" queda para la ranura
      que sobre. Sin pérdida armada, "Había" va primero, con su "En cambio"
      como en la Omisión. */
-  const primero = habia && (f.cat === "omision" || (esMala && !mecanismo)) ? [habia] : [];
+  /* LA IMPRECISIÓN SE ORDENA COMO UNA MALA (7-dic, arreglo "La imprecisión
+     deja «Había» detrás de los logros"; revisor de ajedrez, v1.30): lo que
+     la explica es lo que se pierde y lo que había, no lo que logra. Con el
+     orden de las buenas, 33.Re7+ de la armada 7 decía "Saca tu torre" y
+     "Había Rxb5" quedaba afuera. */
+  const ordenMala = esMala || f.cat === "imprecision";
+  const primero = habia && (f.cat === "omision" || (ordenMala && !mecanismo)) ? [habia] : [];
   /* LO QUE SE SALVA VA DESPUÉS DE LO QUE GANA MÁS (v0.177): si la clavada o
      la pieza atrapada valen más que lo salvado, van primero. */
   const valeSalvada = salvada && obs ? VALOR[obs.salvadas[0].pieza] || 0 : 0;
@@ -819,7 +832,7 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   const salvaDespues = !!salvada && (ganaMas(ataque) || ganaMas(posicional));
   const logros = [merito, salvaDespues ? null : salvada, ataque, posicional,
                   salvaDespues ? salvada : null];
-  const partes = (esMala
+  const partes = (ordenMala
     ? [...primero, mecanismo, primero.length ? null : habia, ranuras >= 2 ? llegada : null,
        rumbo, alternativa, ...logros, menor, respuesta]
     : [...primero, merito, mecanismo, ...logros.slice(1),
@@ -830,7 +843,10 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      o de la mejor ("En cambio, la posición pasa de ganando a parejo") no
      contrasta nada (tanda de la tarjeta, 2-dic) */
   const esLogro = p => [...logros, menor].includes(p);
-  const salen = primero.length && esLogro(partes[1]) ? enCambio(partes) : partes;
+  /* y después de "La mejor era a6." también: "Ataca el caballo" pegado se
+     lee como si atacara a6 (7-dic, al darle a la imprecisión el orden de
+     las malas, que pone la mejor antes que los logros) */
+  const salen = (primero.length || partes[0] === alternativa) && esLogro(partes[1]) ? enCambio(partes) : partes;
   /* lo armado, haya entrado o no: lo lee `frases` para avisar cuando lo que
      define la tarjeta queda afuera (pruebas/frases-motor.mjs). No enumerable:
      para la app sigue siendo una lista de frases. */

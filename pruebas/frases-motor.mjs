@@ -146,16 +146,30 @@ export function tarjetas(M, p, cache, ranuras = 2) {
 const BANDAS = ["perdiendo", "parejo", "ganando"];
 const BUENAS = ["brillante", "genial", "mejor", "excelente"];
 const MALAS = ["error", "grave", "omision"];
+/* las que se ordenan como malas: lo que se pierde y lo que había antes que
+   los logros (la imprecisión desde el arreglo del 7-dic, "La imprecisión
+   deja «Había» detrás de los logros"; causa B: la regla miraba solo las malas) */
+const ORDEN_MALA = [...MALAS, "imprecision"];
 const ELOGIO = /^(En cambio, )?(Ataca|Clava|Es un ataque doble|Es la captura|Era la única|Salva|Defiende|Tapa|Atrapa|Toma la columna|Descubre|Corona|Enroca|La torre entra|El caballo de [a-h][1-8] se planta|Te quedás|Se queda con la pareja)/i;
 export function contradicciones(t) {
   const { f, partes, txt } = t, out = [];
   const rumbo = /La posición pasa de (\w+) a (\w+)\./.exec(txt);
   if (BUENAS.includes(f.cat) && rumbo && BANDAS.indexOf(rumbo[2]) < BANDAS.indexOf(rumbo[1]))
     out.push(`${f.cat} con el rumbo para abajo`);
-  /* la imprecisión todavía no (v1.30): sumarla da 1, 33.Re7+ de la armada
-     7, que ya estaba; entra con el arreglo "La imprecisión deja «Había»
-     detrás de los logros" de la hoja de ruta */
-  if (MALAS.includes(f.cat) && f.oportunidad && !/Había/.test(txt))
+  /* LA MEJOR, DICHA UNA VEZ Y SIN ATRIBUIRLE LO QUE LA JUGADA TAMBIÉN HIZO
+     (7-dic, revisor de ajedrez del 6-dic; causa F): "La mejor era X, que se
+     llevaba…" con la jugada que también comió eso, y "La mejor era X"
+     después de otra frase que ya nombró X. En cualquier categoría */
+  const mej = /La mejor era ([^\s,.]+)(, que (se llevaba|gana))?/.exec(txt);
+  if (mej && mej[2] && (f.tomoConOtra || f.comioIgual))
+    out.push(`${f.cat}: "La mejor era ${mej[1]}, que…" y la jugada también comió`);
+  /* la jugada entera (c3 no es Bxc3+), y sin la respuesta del rival, que
+     es otra jugada aunque se escriba igual */
+  const sinRival = txt.replace(/El rival tiene [^.]*\./g, "");
+  const veces = mej ? sinRival.split(/[\s:]/).filter(w => w.replace(/[.,]$/, "") === mej[1]).length : 0;
+  if (mej && veces > 1 && !txt.includes("Había " + mej[1]))
+    out.push(`${f.cat}: nombra ${mej[1]} dos veces`);
+  if (ORDEN_MALA.includes(f.cat) && f.oportunidad && !/Había/.test(txt))
     out.push(`${f.cat} con oportunidad sin "Había"`);
   /* LO QUE EXPLICA LA CATEGORÍA NO SE PUEDE CAER (v1.30): la tarjeta saca
      frases de atrás para adelante hasta que entren en lo reservado, salvo
@@ -166,7 +180,7 @@ export function contradicciones(t) {
                   ...(["brillante", "genial"].includes(f.cat) ? [td.merito] : [])].filter(Boolean);
   if (define.some(d => !d.fija)) out.push(`${f.cat} con lo que la explica sin marcar fija`);
   const mec = partes.todas && partes.todas.mecanismo;
-  if (MALAS.includes(f.cat) && mec && !partes.some(p => p.txt.toLowerCase().endsWith(mec.txt.toLowerCase())))
+  if (ORDEN_MALA.includes(f.cat) && mec && !partes.some(p => p.txt.toLowerCase().endsWith(mec.txt.toLowerCase())))
     out.push(`${f.cat} sin su pérdida ("${mec.txt}")`);
   if (MALAS.includes(f.cat) && partes.length && partes.every(p => ELOGIO.test(p.txt)))
     out.push(`${f.cat} que solo elogia`);

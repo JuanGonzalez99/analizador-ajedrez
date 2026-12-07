@@ -1741,6 +1741,49 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     console.log("objetivo:      ", JSON.stringify(obj), "(movidos [], cortado false, alBoton ≥ 8)");
     if (obj.largo386.cortado || obj.largo386.alBoton < 8) console.log("OJO: el título con objetivo no entra a 386");
   }
+  /* LA APERTURA DEL LINK (etapa 4, 7-dic): el renglón mientras el motor la
+     sigue (Juan con negras: el motor abre con 1.e4, la única que acerca a la
+     Najdorf) y después de salirse Juan con 1…e5; el nombre más largo, a 386,
+     sin cortarse; y en la compu, a 1366. Las del celu, `posicion-apertura` y
+     `posicion-apertura-salio`. */
+  {
+    const ap = {};
+    const leer = () => pg.evaluate(() => { const e = document.getElementById("posApertura"), r = e.getBoundingClientRect();
+      return { texto: e.textContent, visible: !!e.getClientRects().length, alto: Math.round(r.height),
+        cortado: e.scrollWidth > e.clientWidth + 1 }; });
+    await pg.evaluate(() => { location.hash = "color=b&apertura=Sicilian_Defense:_Najdorf_Variation"; });
+    await pg.waitForFunction(() => /e4/.test(document.getElementById("posJugadas").textContent) &&
+      document.getElementById("posApertura").textContent, null, { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(400);
+    ap.sigue = await leer();
+    /* LO FIJO NO SE MUEVE ENTRE JUGADAS (revisor de UX, v1.34; causa A: se
+       miraron los dos estados y no el paso de uno al otro, y el renglón que
+       pasaba de uno a dos renglones bajaba Deshacer 20 px). Los botones y el
+       tablero de Posiciones, antes y después de cada jugada de Juan: atrapa
+       todo texto de la pantalla que cambie de largo entre jugadas */
+    const fijoAp = await fijos();
+    await foto("posicion-apertura");
+    await pg.click('#posTablero [data-sq="e7"]'); await pg.click('#posTablero [data-sq="e5"]');
+    await pg.waitForFunction(() => /dejó/.test(document.getElementById("posApertura").textContent), null, { timeout: 8000 }).catch(() => {});
+    await pg.waitForFunction(() => document.querySelectorAll("#posJugadas .j").length >= 3, null, { timeout: 8000 }).catch(() => {});
+    await pg.waitForTimeout(400);
+    ap.salio = await leer();
+    ap.movidos = seMovio(fijoAp, await fijos());
+    if (ap.movidos.length) console.log("OJO: entre jugadas de Posiciones se movió " + ap.movidos.join(", "));
+    await foto("posicion-apertura-salio");
+    await pg.setViewportSize({ width: 386, height: 760 }); await pg.waitForTimeout(200);
+    ap.a386 = await leer();
+    await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(400);
+    await pg.mouse.move(2, 2);
+    await pg.screenshot({ path: path.join(SALIDA, "ancho-1366-posicion-apertura.png"), scale: "css" });
+    await medirCaptura(pg, "ancho-1366-posicion-apertura", MEDIDAS);
+    ap.a1366 = await leer();
+    await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(300);
+    console.log("apertura:      ", JSON.stringify(ap), "(sigue y salio visibles con su texto, cortado false)");
+    for (const [k, v] of Object.entries(ap)) if (k !== "movidos" && (!v.visible || !v.texto || v.cortado)) console.log("OJO: el renglón de la apertura (" + k + "): " + JSON.stringify(v));
+    if (!/El motor la sigue/.test(ap.sigue.texto)) console.log("OJO: con la apertura recién abierta el renglón no dice que la sigue: " + ap.sigue.texto);
+    if (!/dejó la apertura con 1…e5/.test(ap.salio.texto)) console.log("OJO: después de 1…e5 el renglón no dice que salió: " + ap.salio.texto);
+  }
   /* LA POSICIÓN QUE LLEGA YA TERMINADA (revisor, v1.2): sin jugadas de
      Juan, "Otra vez" no tiene a qué volver y no tiene que verse */
   await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; },
@@ -2922,7 +2965,7 @@ for (const [w] of COMPU) {
     await pg.screenshot({ path: path.join(SALIDA, n + ".png") }); };
   for (const [w, h] of [[386, 760], [412, 760], [1366, 768]]) {
     await pg.setViewportSize({ width: w, height: h });
-    await pg.goto(`http://localhost:8098/tablero.html`);
+    await pg.goto(new URL("tablero.html", pg.url()).href);
     await pg.waitForSelector("html[data-listo]", { timeout: 10000 }).catch(() => {});
     const m = await pg.evaluate(celu => ({
       listo: document.documentElement.dataset.listo,

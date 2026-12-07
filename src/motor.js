@@ -616,20 +616,23 @@ class Motor {
 
   /* `movs` (v1.1, Posiciones): las jugadas desde `fen`, para que el motor
      vea la historia; el análisis no las pasa */
-  analizar(fen, prof, limpiar, movs) {
+  /* `buscar` (la apertura de Posiciones, 7-dic): solo entre esas jugadas
+     (`searchmoves`), y devuelve además todas las líneas en `lineas`, sin
+     tocar lo que lee el análisis (la nube lee igual) */
+  analizar(fen, prof, limpiar, movs, buscar) {
     const n = ++this.gos;
     return new Promise((ok, no) => {
       /* la lectura, en el bloque puro: la nube lee igual (`lectorDelMotor`) */
       const lee = lectorDelMotor();
       const fn = (s, de) => {
         if (de !== n) return;
-        if (s.startsWith("bestmove")) { fin(); ok(lee.fin(s)); }
+        if (s.startsWith("bestmove")) { fin(); ok(buscar ? { ...lee.fin(s), lineas: lee.lineas() } : lee.fin(s)); }
         else lee.info(s);
       };
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       const fin = () => { quitar(); soltar(); this.pendientes.delete(n); };
       const p = { n, msgs: (limpiar ? ["ucinewgame"] : []).concat(
-        "position fen " + fen + (movs && movs.length ? " moves " + movs.join(" ") : ""), "go depth " + prof) };
+        "position fen " + fen + (movs && movs.length ? " moves " + movs.join(" ") : ""), "go depth " + prof + (buscar ? " searchmoves " + buscar.join(" ") : "")) };
       /* el que no salió se saca de la cola; al que piensa, "stop" (el plazo
          vencido también: si no, lo seguiría pensando y atrasaría al resto) */
       const abandonar = error => {
@@ -771,7 +774,7 @@ function cargarLibro() {
   return LIBRO_PEDIDO = LIBRO_PEDIDO || (async () => {
     try {
       const d = await (await fetch("./aperturas.json")).json();
-      LIBRO = { pos: new Set(d.posiciones), nombres: d.nombres };
+      LIBRO = { pos: new Set(d.posiciones), nombres: d.nombres, lista: d.posiciones };
     } catch (e) {
       window.LOG.add("!", "sin libro de aperturas: " + (e.message || e));
       LIBRO = { pos: new Set(), nombres: {} };

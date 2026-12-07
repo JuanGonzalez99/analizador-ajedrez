@@ -6,9 +6,9 @@ El norte está en `NORTE.md`; esto es el orden. **Se toma siempre el primer
 (y, como mucho uno por noche, el primero de "Arreglos"). Al terminar uno se
 tacha acá, en el mismo commit.
 
-**Estado (6-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
+**Estado (7-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
 ya están la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
-profe (v1.28), "El objetivo en el link" (v1.32) y el texto para el profe (v1.33.1), y sigue "La apertura que juega el motor, desde el link". De las
+profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) y la apertura del motor desde el link (v1.34), y sigue "Variedad del motor, configurable". De las
 tandas, hechas la Limpieza de código (v1.32.1) y la primera mitad de
 Animaciones (v1.33); la Partida, segunda vuelta, arrancó con la v1.33.2. La compu cerró con la v1.20
 (2-dic). "Velocidad del análisis" cerró con la v1.18 (1-dic), que dejó hecha
@@ -134,16 +134,15 @@ alarga se ve, igual que una etapa.
 
 - [ ] **La tarjeta, segunda vuelta** (5-dic: lo que nació después de la
       v1.21; con el revisor de ajedrez y `npm run frases`; «Saca» ya salió
-      en la v1.32): "Una daily dice «Pensó: sin
-      reloj» y el PGN trae reloj" y "La imprecisión deja «Había» detrás de
-      los logros" (Arreglos); "Dos frases sobre la misma
+      en la v1.32, y en la v1.34 la imprecisión con «Había» y «La mejor era
+      X» cuando la jugada también comió): "Una daily dice «Pensó: sin
+      reloj» y el PGN trae reloj" (Arreglos); "Dos frases sobre la misma
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
       de pérdida nombra una pieza que al rival no le conviene comer",
       "«Atrapa» una pieza que se salva tapando el ataque", "«Tu peón queda
       pasado» sobre un peón que se pierde enseguida", "Ataque doble y
-      «Atrapa» sobre la misma torre" y "«La mejor era X, que se llevaba la
-      dama»…" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
+      «Atrapa» sobre la misma torre" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
       tarjeta" (Relleno).
 - [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
       la v1.24; es también la lista de compu de las noches, abajo; la planilla
@@ -179,7 +178,7 @@ alarga se ve, igual que una etapa.
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
   vacía mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
   tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40
-  px".
+  px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -211,7 +210,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       tarjeta afirma de una pieza se cumple") suma entonces el chequeo de
       "Saca": ninguno de los que la ponían en peligro llega a la casilla nueva.
 
-- [ ] **La imprecisión deja «Había» detrás de los logros** (revisor de
+- [x] ~~**La imprecisión deja «Había» detrás de los logros**~~ (hecho en la v1.34: `ordenMala`; de yapa, «En cambio» también después de «La mejor era X.») (revisor de
       ajedrez, v1.30; ya estaba). 33.Re7+ de la armada 7 (imprecisión, con
       oportunidad Rxb5) dice "Pierde material en el cambio… Saca tu torre
       de e5…" y "Había Rxb5, que se llevaba la torre." no entra: en
@@ -305,8 +304,8 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       da la dama de h5. En `partesDeLaExplicacion`, si el ataque doble ya
       nombra a la atrapada, "Atrapa" sale y entra "Es un jaque descubierto:
       lo da la dama de h5".
-- [ ] **"La mejor era X, que se llevaba la dama" cuando la jugada también
-      se la llevó** (revisor de ajedrez, 6-dic; leve, ya estaba).
+- [x] ~~**"La mejor era X, que se llevaba la dama" cuando la jugada también
+      se la llevó**~~ (hecho en la v1.34, de yapa del de arriba: a secas, y sin repetir la que ya nombró la pérdida) (revisor de ajedrez, 6-dic; leve, ya estaba).
       `1r2r1k1/p5pp/2p2p2/3p4/P2P3b/1PRK3P/2P3P1/4Q3 b - - 0 25` 25...Rxe1
       ("La mejor era Bxe1, que se llevaba la dama"); igual 5.Qxd3 con cxd3.
       `queHacia` no mira `f.tomoConOtra` ni `f.comioIgual`: con cualquiera,
@@ -332,7 +331,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       vez que el link sume algo (apertura, variedad). Es el corte mínimo del
       módulo: con el objetivo y el texto, el profe ya manda links a la app
       en vez de a lichess (revisor de rumbo, 5-dic).
-- [ ] **La apertura que juega el motor, desde el link** (Juan, 26-nov). El
+- [x] ~~**La apertura que juega el motor, desde el link**~~ (hecho en la v1.34: `apertura=` y `linea=`, con el criterio del revisor de ajedrez; el nivel no rige dentro de la apertura; un renglón la cuenta) (Juan, 26-nov). El
       profe dice qué apertura va a intentar el motor (por nombre, contra
       `aperturas.json`, o por jugadas) y el motor la sigue mientras pueda,
       reaccionando a lo que juega Juan: si Juan se va de la línea, elige
@@ -748,6 +747,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       (causa C: el arnés no medía que se hubiera medido). Qué lo evita:
       medir en el primer cuadro visible (no en la pintada) y que `mirar`
       diga OJO si `--galon` sigue vacío en "revision-inicio".
+- [ ] **[PC] La cabecera de Posiciones dice el color dos veces** (revisor de
+      UX, v1.34, lavado de cara; ya estaba): "Te toca con negras" en el
+      subtítulo y "Nivel 4 · negras" en la pastilla, y desde la v1.34 con
+      apertura suma un tercer bloque de texto arriba de la planilla. ¿Qué
+      dato del estado va en el subtítulo y cuál en la pastilla, sin repetir?
+      ¿La apertura podría ser el subtítulo cuando el profe eligió una? Con
+      variantes.
 - [ ] **`mes-varias` y `encadenadas` cambian unos píxeles arriba entre corridas** (6-dic, comparando capturas; ya estaba): en tres corridas seguidas de `mirar`, `mes-varias` salió distinta cada vez en una franja de ~34×6 (2x) arriba al centro, y `encadenadas` una vez en 2×10 arriba, sin cambios que lleguen al celu. Ensucia la comparación byte a byte, que es la que prueba que lo de la compu no se filtró. Ver qué se pinta ahí (¿algo que todavía se mueve o carga al sacar la foto?) y fotografiar quieto, como `__sinMovimiento`.
 
 ### Limpieza de código

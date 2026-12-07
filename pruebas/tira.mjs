@@ -1198,6 +1198,10 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
 export const costado = pg => pg.evaluate(() => [...document.querySelectorAll("body *")].filter(e => {
   if (!e.getClientRects().length || e.closest("svg, .tira, #tiraSc")) return false;
   const cs = getComputedStyle(e);
+  /* una tira que se desliza a propósito (un renglón, sin barra: la de
+     jugadas de Posiciones) no esconde nada en el celu; en la compu la mide
+     `trabados` (7-dic, al correr esta medida en cada captura) */
+  if (cs.whiteSpace === "nowrap" && cs.scrollbarWidth === "none" && /auto|scroll/.test(cs.overflowX)) return false;
   return /auto|scroll|hidden|clip/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 &&
     ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
 }).map(e => `${e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()} (${e.scrollWidth} en ${e.clientWidth})`));

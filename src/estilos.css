@@ -902,6 +902,10 @@
   #posJugadas .n { margin-right: var(--e-1); }
   #posJugadas .j { margin-right: var(--e-2); }
   #posJugadas .vacio { display: none; }
+  /* LA APERTURA DEL LINK (7-dic): un renglón chico y tenue debajo de las
+     jugadas, solo si el link la trae y mientras se juega */
+  #posApertura { margin: var(--e-2) 0 0; font-size: var(--t-secundario); color: var(--tenue); line-height: 20px;
+                 min-height: 40px; }   /* dos renglones desde que aparece: pasar a "dejó la apertura" no baja Deshacer (revisor de UX) */
   /* lo que solo dice la compu (v1.19: el texto de los botones de Posiciones) */
   .txtCompu { display: none; }
   .posAcciones { margin: var(--e-3) 0 0; gap: var(--e-3); }
