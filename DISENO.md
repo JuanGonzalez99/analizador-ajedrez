@@ -395,7 +395,7 @@ apagaba el tablero que se quiere ver; el fondo transparente sigue cerrando
 con un toque afuera). Vale también para "Motor, color y sonido" de
 Posiciones. Nueva partida conserva el velo: reemplaza la partida
 (`data-velo`). Por eso es la única que puede subir sobre el tablero
-(v1.36, con Mis posiciones adentro): no hay nada del tablero que mirar
+(v1.36; desde la v1.37 ya sin Mis posiciones, que se mudó a la entrada del módulo): no hay nada del tablero que mirar
 mientras se elige otra, y `mirar` la informa sin contarla.
 
 **El aviso de un toque** (v1.27): lo que contesta un toque que no hizo
@@ -774,6 +774,14 @@ hay. Las primeras salen del historial del traspaso.
   las columnas, no se lo lleva una sola que no lo usa. *Se le pasó* al
   revisor y a quien programa porque la captura final salió con otros datos
   que la variante (`APRENDIZAJES.md`).
+- **Mis posiciones adentro del "⋯"** (7-dic-2026, sobre la v1.36): *"no
+  sé si me convence que la lista de posiciones esté adentro del más"*. De
+  cuatro maquetas eligió la D, *"vamos por la 4"* (v1.37): la lista es la
+  entrada del módulo y la partida, su hija. *Lectura mía:* lo que uno
+  vuelve a buscar seguido no va escondido detrás de un menú de ajustes;
+  si es "a dónde voy", es una pantalla, y el menú queda para "cómo juego".
+  Y la primera vez que entra a un módulo ve qué puede hacer, no un tablero
+  quieto.
 - **Ajustes como menú colgado con pastillas, en la compu** (28-nov-2026,
   v1.9; *duda, no rechazo*): *"no sé si me copa el menú así. Por ahora
   dejalo, más adelante vemos qué hacemos"*. Queda como está y no se toca

@@ -180,8 +180,8 @@ alarga se ve, igual que una etapa.
   tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40
   px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
-  medio traducido en Mis posiciones", "Mis posiciones: filas que no se
-  distinguen" y "[celu] La hoja de Nueva partida en dos lenguajes".
+  medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
+  distinguen".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -370,7 +370,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       partida en el orden Otra vez, Desde la inicial, Armar…",
       "Posiciones: elegir la pieza al coronar", "Posiciones: avisar que hay
       jugadas atrás", "[PC] Posiciones con teclado", "Arrastrar piezas en
-      Posiciones y en Armar", "Lavado de cara: Posiciones vacía", "[PC]
+      Posiciones y en Armar", "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
       con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
       `Variant`" (Relleno). Se tachan donde viven.
@@ -586,6 +586,12 @@ a Arreglos o a Relleno según lo que sea.
       para practicar sirve. ¿Se marca "Lograda con Deshacer", y una limpia
       después la reemplaza? Es lo que un profe querría saber; es criterio
       de Juan.
+- [ ] **Posición inicial y Armar tiran la partida de "Seguís jugando"**
+      (revisor de UX, v1.37). En la entrada, los dos botones quedan justo
+      arriba de la partida a medias y la reemplazan sin preguntar; si no
+      venía de un link guardado, se pierde entera. Ya pasaba con el "+" en
+      la v1.36. ¿Pide confirmación, o "Seguís jugando" guarda la partida
+      (como una entrada más de la lista)?
 
 ### Ajustes en la compu (28-nov)
 
@@ -666,7 +672,8 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
         el arrastre en la Partida porque "se siente como un tablero de
         verdad".
 - [ ] **[celu] La tarjeta del final de Posiciones vive de 40 px** (revisor
-      de UX, v1.32): se apila debajo de tres filas (jugadas, Deshacer y
+      de UX, v1.32; desde la v1.37 la partida es hija y no lleva la barra
+      de abajo, así que hay ~60 px más, pero la pregunta sigue): se apila debajo de tres filas (jugadas, Deshacer y
       Analizar, Copiar para el profe) y a 760 le sobran ~40 px hasta la
       barra de abajo; cualquier dato nuevo del final la tira debajo. Al
       terminar, ¿qué de lo de arriba deja de hacer falta (Deshacer, la fila
@@ -674,7 +681,9 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       abajo? ¿Otra vez tiene que ir al costado, comiéndole la mitad del
       ancho al texto? Con variantes. En la v1.32 se salió con textos de un
       renglón.
-- [ ] **Lavado de cara: Posiciones vacía** (revisor de UX, v1.3). Desde la
+- [x] **Lavado de cara: Posiciones vacía** (revisor de UX, v1.3). **Hecho
+      en la v1.37**: desde la barra se entra a Mis posiciones, con Desde la
+      inicial y Armar arriba (Juan eligió la variante D). Desde la
       barra, sin link y sin nada jugado, la pantalla es la posición inicial,
       "Todavía no se jugó nada." y un Deshacer apagado: es la primera
       impresión del módulo. ¿Qué ve Juan la primera vez que entra sin link?
@@ -796,9 +805,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       terminar · hoy" seguidos, y a 48 px un peón en b2 o en c2 no se ve.
       Con el revisor de ajedrez: qué texto corto identifica una posición sin
       apertura (el material, "T+P contra T", el número de jugada), o un
-      tablerito más grande en las que repiten título.
-- [ ] **[celu] La hoja de Nueva partida en dos lenguajes** (revisor de UX,
-      v1.36.1): tres botones rellenos de 44 arriba y una lista de filas
+      tablerito más grande en las que repiten título. El revisor de UX lo
+      volvió a ver en la v1.37, ahora que la lista es la entrada: a 48 px
+      (casillas de 6, justo en el límite de `tableritos`) un final de rey y
+      torre son dos puntitos. ¿Qué distingue un link de otro de un vistazo?
+- [x] **[celu] La hoja de Nueva partida en dos lenguajes** (revisor de UX,
+      v1.36.1; **resuelto por la v1.37**: la lista se mudó a la entrada del
+      módulo y la hoja quedó con los tres botones): tres botones rellenos de 44 arriba y una lista de filas
       transparentes abajo. Se lee bien, pero en la compu las tres ya son
       filas: ¿también en el celu, para que la hoja sea una lista con dos
       grupos? Con variantes.

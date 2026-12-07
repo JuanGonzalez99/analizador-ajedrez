@@ -394,7 +394,7 @@ function abrirPosicion(fen, opc) {
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
   POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
-  /* solo lo trae el link: Desde la inicial y Armar arrancan sin objetivo,
+  /* solo lo trae el link: Posición inicial y Armar arrancan sin objetivo,
      Otra vez lo conserva (es la misma posición) */
   POS.objetivo = opc.objetivo === "ganar" || opc.objetivo === "tablas" ? opc.objetivo : null;
   /* EL OBJETIVO ES DE UN COLOR (revisor de ajedrez, v1.32): el del link.
@@ -418,15 +418,27 @@ function abrirPosicion(fen, opc) {
   cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
      vuelve a abrir) y la de abajo queda limpia, así "‹" y el atrás del
-     celu vuelven al inicio sin el `#fen` y no la reabren. Si el link llegó
-     con la app abierta (`hashchange`), el navegador ya creó la entrada: solo
-     se le pone el estado. */
+     celu vuelven sin el `#fen` y no la reabren. Desde la v1.37 la de abajo
+     es Mis posiciones, la entrada del módulo:
+     - al abrir la app con un link, abajo queda la lista;
+     - si el link llegó con la app abierta (`hashchange`), el navegador ya
+       creó la entrada: solo se le pone el estado;
+     - desde la partida (Otra vez no pasa por acá: Posición inicial, Jugar
+       de Armar) se reemplaza la entrada; desde la lista u otra pantalla, se
+       empuja una. `opc.link` es el `#…` de la entrada nueva ("" sin link);
+       sin él, el de la barra de direcciones. */
   try {
-    const sin = location.pathname + location.search, con = sin + location.hash;
+    const sin = location.pathname + location.search, con = sin + (opc.link != null ? opc.link : location.hash);
+    /* Jugar de Armar llega con su entrada ya sacada (`IGNORAR_POP`): está
+       parado en la de abajo, la partida o la lista, aunque VISTA diga armar */
+    const aqui = VISTA === "armar" && history.state && history.state.vista ? history.state.vista : VISTA;
     if (opc.alAbrir) {
-      history.replaceState(null, "", sin);
-      history.pushState({ vista: "posicion", de: "inicio" }, "", con);
-    } else history.replaceState({ vista: "posicion", de: VISTA === "posicion" ? "inicio" : VISTA }, "", con);
+      history.replaceState({ vista: "posiciones", de: "inicio" }, "", sin);
+      history.pushState({ vista: "posicion", de: "posiciones" }, "", con);
+    } else if (opc.hash) history.replaceState({ vista: "posicion", de: aqui === "posicion" ? "posiciones" : aqui }, "", con);
+    else if (aqui === "posicion") history.replaceState({ vista: "posicion", de: (history.state && history.state.de) || "posiciones" }, "", con);
+    else history.pushState({ vista: "posicion", de: aqui }, "", con);
+    POS.url = con;
   } catch (e) { /* nada */ }
   quieto();
   mostrarVista("posicion");
@@ -606,6 +618,9 @@ function bandaArranqueMia() {
   return b === "ganando" ? "perdiendo" : b === "perdiendo" ? "ganando" : b;
 }
 
+/* el camino de la compu se ve donde el "‹" no (estilos-compu, `conRiel`) */
+const CAMINO_POS = matchMedia("(pointer: fine) and (min-width: 1000px)");
+CAMINO_POS.addEventListener("change", () => { if (VISTA === "posicion") pintarPosicion(); });
 function pintarPosicion() {
   if (!POS) return;
   const fin = finPos();
@@ -619,8 +634,12 @@ function pintarPosicion() {
   /* el objetivo, en el título (lo había dejado previsto el revisor en la
      v1.2: "el objetivo del link en el subtítulo"; va en el título porque el
      subtítulo ya cambia con cada jugada) */
+  /* [PC] con el camino a la vista ("Posiciones › …", v1.37) el título va
+     corto: "Posiciones › Posición para sacar tablas" se cortaba en el panel */
+  const conCamino = CAMINO_POS.matches;
   $("posTit").textContent = POS.error || !POS.objetivo || objetivoAjeno() ? "Posición"
-    : POS.objetivo === "ganar" ? "Posición para ganar" : "Posición para sacar tablas";
+    : POS.objetivo === "ganar" ? (conCamino ? "Para ganar" : "Posición para ganar")
+    : (conCamino ? "Para sacar tablas" : "Posición para sacar tablas");
   const nivelTxt = "Nivel " + NIVEL_POS + " · " + (POS.yo === "w" ? "blancas" : "negras");
   $("posNivelTxt").textContent = nivelTxt;
   $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
@@ -694,7 +713,7 @@ function pintarPosicion() {
   $("posAnalizar").disabled = !hayJugadaMia();
   /* sin jugadas de Juan no hay nada jugado que mandar: se apaga con Analizar */
   $("posProfe").disabled = !hayJugadaMia();
-  /* "Desde la inicial" apagado si ya se arrancó de ahí: haría lo mismo que
+  /* "Posición inicial" apagado si ya se arrancó de ahí: haría lo mismo que
      "Otra vez" (revisor, v1.6) */
   $("posInicial").disabled = POS.inicial === FEN_INICIAL;
   /* si la posición llegó ya terminada, "Otra vez" volvería a lo mismo: un
@@ -711,7 +730,6 @@ const HOJAS_POS = { hojaPos: ["btnPosAjustes", "cerrarPos"], hojaNueva: ["btnPos
 let HOJA_POS = null;
 function verHojaPos(abrir, cual = "hojaPos") {
   if (!abrir) cual = HOJA_POS || cual;
-  if (abrir && cual === "hojaNueva") pintarMis();
   const [btn, listo] = HOJAS_POS[cual];
   $("fondoAjustes").classList.toggle("oculto", !abrir);
   $(cual).classList.toggle("oculto", !abrir);
@@ -732,7 +750,7 @@ function verHojaPos(abrir, cual = "hojaPos") {
     h.style.top = Math.round(r.bottom + 8) + "px";
     /* al borde izquierdo de la tarjeta del panel (la planilla va 1 px adentro, v1.19) */
     h.style.left = Math.round(col.left - 1) + "px";
-    /* con Mis posiciones el menú puede pasar la ventana: scrollea adentro */
+    /* si el menú pasa la ventana (una notebook baja), scrollea adentro */
     h.style.maxHeight = Math.max(160, Math.round(innerHeight - r.bottom - 8 - 16)) + "px";
   } else { h.style.top = ""; h.style.left = ""; h.style.maxHeight = ""; }
   /* [PC] colgado no hay "Listo" (v1.19): el foco va a lo primero que se
@@ -761,8 +779,7 @@ $("cerrarNueva").onclick = seguro("posición: cerrar nueva partida", () => verHo
    estaba (recargar abre la inicial, como desde la barra) */
 $("posInicial").onclick = seguro("posición: desde la inicial", () => {
   verHojaPos(false);
-  try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) { /* nada */ }
-  abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w" });
+  abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "" });
 });
 
 /* TOCAR LA PIEZA Y DESPUÉS ADÓNDE. Solo las de Juan y solo en su turno. */
@@ -1227,30 +1244,73 @@ function miniTablero(fen, girado) {
   return s + "</svg>";
 }
 const ICONO_LOGRADA = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const filaMis = (fen, girado, r, attr) => `<button type="button" class="posGuardada" ${attr}>${miniTablero(fen, girado)}` +
+  `<span class="pgTxt"><span class="pgTit">${sinHtml(r.tit)}</span> ` +
+  `<span class="pgEst${r.ok ? " ok" : ""}">${r.ok ? ICONO_LOGRADA : ""}${sinHtml(r.est)}</span></span></button>`;
+/* LA ENTRADA DE POSICIONES (v1.37): el subtítulo cuenta lo logrado (Juan:
+   "que muestre lo logrado"), "Seguís jugando" es la partida que quedó a
+   medias o recién terminada, y abajo cada link. */
 function pintarMis() {
-  const hay = MIS_POS.length > 0;
-  ver("misPosRot", hay);
-  ver("misPos", hay);
-  if (!hay) return void ($("misPos").innerHTML = "");
-  const ahora = Date.now();
-  $("misPos").innerHTML = `<svg width="0" height="0" class="miniDefs" aria-hidden="true" focusable="false"><defs>${PIEZAS.replace(/id="cb-/g, 'id="mini-')}</defs></svg>` +
-    MIS_POS.map((e, i) => {
-      const r = renglonesMis(e, ahora);
-      return `<button type="button" class="posGuardada" data-i="${i}">${miniTablero(e.fen, e.yo === "b")}` +
-        `<span class="pgTxt"><span class="pgTit">${sinHtml(r.tit)}</span> ` +
-        `<span class="pgEst${r.ok ? " ok" : ""}">${r.ok ? ICONO_LOGRADA : ""}${sinHtml(r.est)}</span></span></button>`;
-    }).join("");
+  const hay = MIS_POS.length > 0, ahora = Date.now();
+  const logradas = MIS_POS.filter(e => renglonesMis(e, ahora).ok).length;
+  $("misPosSub").textContent = !hay ? "Jugá contra el motor desde cualquier posición"
+    : cuantas(MIS_POS.length, "posición", "posiciones") + (logradas ? ", " + cuantas(logradas, "lograda", "logradas") : "");
+  /* la que estaba en el tablero, con algo jugado; si vino de un link
+     guardado, su fila no se repite abajo (revisor de UX, v1.37: con un solo
+     link la pantalla era ese link dos veces). El subtítulo la sigue contando */
+  const sigue = POS && !POS.error && POS.sans.length > 0;
+  const filas = MIS_POS.map((e, i) => sigue && POS.clave && e.clave === POS.clave ? ""
+    : filaMis(e.fen, e.yo === "b", renglonesMis(e, ahora), `data-i="${i}"`)).join("");
+  ver("misPosRot", !!filas);
+  ver("misPos", !!filas);
+  ver("misVacia", !hay);
+  const defs = `<svg width="0" height="0" class="miniDefs" aria-hidden="true" focusable="false"><defs>${PIEZAS.replace(/id="cb-/g, 'id="mini-')}</defs></svg>`;
+  $("misPos").innerHTML = filas;
+  ver("misSigue", sigue);
+  $("misSigueFila").innerHTML = defs + (sigue ? filaMis(fenPos(), POS.yo === "b", renglonSigue(), 'id="misSigueBtn"') : "");
 }
+/* los dos renglones de la que se juega: lo mismo que su fila de la lista, y
+   cómo va (el motor está quieto mientras no se la mira: "le toca") */
+function renglonSigue() {
+  const tit = renglonesMis({ yo: POS.yo, obj: objetivoAjeno() ? null : POS.objetivo, ap: nombreApMis(POS.ap) }, 0).tit;
+  const fin = finPos();
+  if (fin) return { tit, est: "Terminó: " + fin.titulo, ok: false };
+  const toca = fenPos().split(" ")[1];
+  return { tit, est: "Jugada " + fenPos().split(" ")[5] + " · " + (toca === POS.yo ? "te toca" : "le toca al motor"), ok: false };
+}
+/* volver a la partida: una entrada nueva con su link, como si se abriera */
+function irAPos() {
+  try { history.pushState({ vista: "posicion", de: VISTA }, "", POS.url || location.href); } catch (e) { /* nada */ }
+  quieto();
+  mostrarVista("posicion");
+  window.scrollTo(0, 0);
+  pintarPosicion();
+}
+/* a la lista sin el link de la partida en la barra (recargar no la reabre) */
+function irAMisPos() {
+  if (VISTA === "posiciones") return void window.scrollTo(0, 0);
+  try { history.pushState({ vista: "posiciones", de: VISTA }, "", location.pathname + location.search); } catch (e) { /* nada */ }
+  quieto();
+  mostrarVista("posiciones");
+  window.scrollTo(0, 0);
+}
+$("misSigueFila").addEventListener("click", seguro("posiciones: seguir", ev => {
+  if (ev.target.closest && ev.target.closest(".posGuardada") && POS) irAPos();
+}));
+$("misInicial").onclick = seguro("posiciones: desde la inicial", () => abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "" }));
+$("misArmar").onclick = seguro("posiciones: armar", () => abrirArmar());
+/* "‹" de la partida: a la lista. Si se vino de ahí, es el atrás */
+$("volverDePos").onclick = seguro("posición: volver", () => {
+  if (history.state && history.state.vista === "posicion" && history.state.de === "posiciones") history.back();
+  else irAMisPos();
+});
 /* tocar una la vuelve a abrir con su link, como si llegara de nuevo (y sube
-   arriba de la lista). En el lugar de la que estaba en el historial, como
-   Desde la inicial. */
-$("misPos").addEventListener("click", seguro("posición: mis posiciones", ev => {
+   arriba de la lista): una entrada nueva encima de la lista */
+$("misPos").addEventListener("click", seguro("posiciones: abrir una", ev => {
   const b = ev.target.closest && ev.target.closest(".posGuardada");
   const e = b && MIS_POS[+b.dataset.i];
   if (!e) return;
-  verHojaPos(false);
-  try { history.replaceState(history.state, "", location.pathname + location.search + e.link); } catch (er) { /* nada */ }
-  if (!mirarElLink(false)) avisar("No se pudo abrir esa posición");
+  if (!abrirDelLink(e.link, { link: e.link })) avisar("No se pudo abrir esa posición");
 }));
 
 /* ARMAR UNA POSICIÓN A MANO (v1.4): una pantalla hija de Posiciones
@@ -1327,11 +1387,7 @@ $("posArmar").onclick = seguro("posición: armar", () => { verHojaPos(false); ab
 $("armJugar").onclick = seguro("armar: jugar", () => {
   if (!ARM || problemaArmado(ARM.cas, ARM.turno)) return;
   const fen = fenArmado(ARM.cas, ARM.turno);
-  const abrir = () => {
-    try { history.replaceState(history.state, "", location.pathname + location.search + "#fen=" + fen.replace(/ /g, "_")); }
-    catch (e) { /* nada */ }
-    abrirPosicion(fen, { color: ARM.turno });
-  };
+  const abrir = () => abrirPosicion(fen, { color: ARM.turno, link: "#fen=" + fen.replace(/ /g, "_") });
   if (history.state && history.state.vista === "armar") {
     IGNORAR_POP = true;
     window.addEventListener("popstate", seguro("armar: jugar", abrir), { once: true });
@@ -1344,12 +1400,9 @@ $("armJugar").onclick = seguro("armar: jugar", () => {
    `irAPantalla`, que empuja la entrada (es el único que empuja), y después
    `abrirPosicion`, que le pone el estado. */
 const FEN_INICIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-$("navPosiciones").onclick = seguro("barra: posiciones", () => {
-  if (VISTA === "posicion") return void window.scrollTo(0, 0);
-  if (POS) return irAPantalla("posicion");
-  irAPantalla("posicion");
-  abrirPosicion(FEN_INICIAL, { color: "w" });
-});
+/* desde la v1.37 la barra abre Mis posiciones, la entrada del módulo, y
+   desde una hija vuelve ahí, como toda pestaña */
+$("navPosiciones").onclick = seguro("barra: posiciones", () => irAMisPos());
 $("navAnalisis").onclick = seguro("barra: análisis", () => {
   if (VISTA === "inicio") return void window.scrollTo(0, 0);
   irAPantalla("inicio");
@@ -1358,15 +1411,18 @@ $("navAnalisis").onclick = seguro("barra: análisis", () => {
 /* EL LINK. Al abrir la app y si cambia el `#` con la app abierta (el profe
    manda otro). */
 function mirarElLink(alAbrir) {
-  const h = location.hash;
+  return abrirDelLink(location.hash, alAbrir ? { alAbrir: true } : { hash: true });
+}
+/* un link (`#fen=…&objetivo=…`) a la partida; false si no trae posición */
+function abrirDelLink(h, extra) {
   const nombres = aperturaDelLink(h), linea = lineaDelLink(h);
   const ap = nombres || linea ? { nombres, linea,
     link: (nombres ? "&apertura=" + paramDelLink(h, "apertura") : "") + (linea ? "&linea=" + paramDelLink(h, "linea") : "") } : null;
   /* con apertura o línea y sin posición, desde la inicial */
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
-  abrirPosicion(fen, { nivel: nivelDelLink(h), variedad: variedadDelLink(h), color: paramDelLink(h, "color"),
-                      objetivo: objetivoDelLink(h), ap, alAbrir, guardar: h });
+  abrirPosicion(fen, Object.assign({ nivel: nivelDelLink(h), variedad: variedadDelLink(h), color: paramDelLink(h, "color"),
+                      objetivo: objetivoDelLink(h), ap, guardar: h }, extra));
   return true;
 }
 window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)));

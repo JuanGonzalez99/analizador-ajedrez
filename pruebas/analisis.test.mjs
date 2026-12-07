@@ -998,9 +998,15 @@ test("solo irAPantalla empuja historial, y sobre la misma url", () => {
      navegador y el "‹" de arriba deshacen siempre lo mismo. */
   /* y la variante, desde la v0.168: el "atrás" de Android la cierra primero */
   /* y la posición del link, desde la v1.1: la misma ruta, con el `#fen` */
-  assert.equal((html.match(/history\.pushState/g) || []).length, 3);
-  assert.ok(html.includes('history.pushState({ vista: "posicion", de: "inicio" }, "", con);') &&
-    html.includes("const sin = location.pathname + location.search, con = sin + location.hash;"),
+  /* desde la v1.37 (Mis posiciones, la entrada del módulo) son seis: la
+     posición del link y la que se abre desde la lista, volver a la partida y
+     volver a la lista. Lo que se cuida es la ruta: cada una empuja la misma,
+     con o sin el `#` */
+  const empujes = [...html.matchAll(/history\.pushState\((\{[^}]*\}|\{ \.\.\.\(history\.state \|\| \{\}\), prueba: true \}), "", ([^)]*?\)?)\);/g)].map(m => m[2]);
+  assert.equal(empujes.length, (html.match(/history\.pushState/g) || []).length, "todo pushState con su ruta a la vista");
+  const RUTAS = ["location.href", "con", "POS.url || location.href", "location.pathname + location.search"];
+  for (const r of empujes) assert.ok(RUTAS.includes(r), "la misma ruta: " + r);
+  assert.ok(html.includes("const sin = location.pathname + location.search, con = sin + (opc.link != null ? opc.link : location.hash);"),
     "la posición empuja la misma ruta, solo con el #");
   const prueba = html.slice(html.indexOf("function abrirPrueba"), html.indexOf("function soltarPrueba"));
   assert.ok(prueba.includes('history.pushState({ ...(history.state || {}), prueba: true }, "", location.href)'),

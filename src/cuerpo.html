@@ -380,14 +380,30 @@ try {
   <div class="tw"><table id="resumen"></table></div>
 </div>
 
+<!-- MIS POSICIONES, LA ENTRADA DEL MÓDULO (v1.37; Juan eligió la 4 de cuatro
+     maquetas, 7-dic: "vamos por la 4"). Tocar Posiciones en la barra abre
+     esto: arrancar (desde la inicial, armar), la que dejaste a medias y cada
+     link que abriste, con su objetivo y si lo lograste. La partida es su
+     hija, con "‹". Sin ninguna guardada, una línea que dice qué va a haber. -->
+<div id="zonaMisPos" class="oculto">
+  <div class="cabvista"><div class="cabTit"><div class="l1"><span class="rival">Posiciones</span></div>
+    <div class="l2"><span id="misPosSub"></span></div></div></div>
+  <div class="fila misAcciones"><button type="button" id="misInicial">Posición inicial</button><button type="button" id="misArmar">Armar una posición</button></div>
+  <div id="misSigue" class="oculto"><p class="ajGrupo" id="misSigueRot">Seguís jugando</p>
+    <div id="misSigueFila" role="group" aria-labelledby="misSigueRot"></div></div>
+  <p class="ajGrupo" id="misPosRot">Mis posiciones</p>
+  <div id="misPos" role="group" aria-labelledby="misPosRot"></div>
+  <p id="misVacia" class="oculto">Cada link del profe que abras queda acá, con su objetivo y si lo lograste.</p>
+</div>
+
 <!-- POSICIONES (v1.1, etapa 4): jugar contra el motor desde una posición que
      llega en un link (`#fen=…`). Es una pantalla aparte y no la Partida: acá
      no hay nada que analizar, solo el tablero, cómo va, y los controles. -->
 <div id="zonaPosicion" class="oculto">
-  <!-- sin "‹" desde la v1.3: Posiciones es hermano de Análisis, no hijo, y
-       se va con la barra de abajo -->
-  <div class="cabvista">
-    <div class="cabTit"><div class="l1"><span class="rival" id="posTit">Posición</span></div>
+  <!-- con "‹" otra vez desde la v1.37: la partida es hija de Mis posiciones
+       (en la v1.3 era la pantalla del módulo y se iba con la barra) -->
+  <div class="cabvista"><h2><button type="button" class="volver" id="volverDePos" aria-label="Volver a Posiciones" title="Volver a Posiciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+    <div class="cabTit"><div class="l1"><span class="camino" id="caminoPos"></span><span class="rival" id="posTit">Posición</span></div>
       <div class="l2"><span id="posEstado" aria-live="polite"></span><span id="posEstadoCompu" class="txtCompu" aria-live="polite"></span></div></div>
     <!-- LO QUE SE ELIGE UNA VEZ, EN UNA HOJA (v1.2, lavado de cara con
          variantes: el revisor eligió D). El botón redondo es el pariente de la
@@ -491,13 +507,10 @@ try {
   <!-- en el orden Otra vez, Desde la inicial, Armar (revisor de UX, v1.19:
        el de la compu, que ya iba así; ahora uno solo en los dos anchos) -->
   <button id="posReiniciar" class="posHojaBtn">Otra vez</button>
-  <button id="posInicial" class="posHojaBtn">Desde la inicial</button>
+  <button id="posInicial" class="posHojaBtn">Posición inicial</button>
   <button id="posArmar" class="posHojaBtn">Armar una posición</button>
-  <!-- MIS POSICIONES (etapa 4, 7-dic): cada link que se abrió, con su
-       tablerito, el objetivo y si se logró; tocar una la vuelve a abrir.
-       Sin ninguna guardada no se muestra. La pinta `pintarMis`. -->
-  <p class="ajGrupo oculto" id="misPosRot">Mis posiciones</p>
-  <div id="misPos" class="oculto" role="group" aria-labelledby="misPosRot"></div>
+  <!-- Mis posiciones vivió acá en la v1.36; desde la v1.37 es la entrada
+       del módulo (#zonaMisPos) -->
 </div>
 <div id="hojaAjustes" class="oculto" role="dialog" aria-modal="true" tabindex="-1"
      aria-labelledby="tituloAjustes">

@@ -339,7 +339,7 @@
      relleno del body. */
   body.enPartida #zonaEstado .barra { top: -8px; }
   /* el volver es la flecha sola: el ::before la lleva a 48 x 48 (revisor), sin pasar del x 4 de antes */
-  #volverDeLaPartida::before, #volverDeArmar::before { inset: -13px -22px -13px -4px; }
+  #volverDeLaPartida::before, #volverDeArmar::before, #volverDePos::before { inset: -13px -22px -13px -4px; }
   /* EL VOLVER NO AGRANDA EL RENGLÓN: lo visible mide lo que medía el h2
      "Revisión", y el área de 48 de §1.7 la pone un ::before invisible. */
   .volver { background: none; border: 0; padding: 0; margin: 0 0 0 -6px; font: inherit;
@@ -881,13 +881,14 @@
      `.cabTit`), el tablero de 360 centrado y debajo las jugadas y los
      controles. `#zonaEstado` no se ve acá. */
   body.enVista #zonaPosicion .cabvista { margin-top: 0; }
-  /* desde la v1.3 es de primer nivel, como el inicio: arriba los mismos 16
-     (los 8 son de las pantallas hijas, que tienen "‹") */
-  body.enPosicion { padding-top: 16px; }
-  /* el título al ras de lo demás (revisor, v1.3): los 4 de `.cabTit` eran el
-     aire después del "‹", que se fue */
-  #zonaPosicion .cabTit { margin-left: 0; }
-  body.enPosicion #zonaEstado { display: none; }
+  /* desde la v1.37 la partida vuelve a ser hija (con "‹" y los 8 de arriba
+     de las hijas), y lo de primer nivel pasa a Mis posiciones: arriba los
+     mismos 16 del inicio, y el título al ras de lo demás (revisor, v1.3: los
+     4 de `.cabTit` son el aire después del "‹") */
+  body.enMisPos { padding-top: 16px; }
+  body.enVista #zonaMisPos .cabvista { margin-top: 0; }
+  #zonaMisPos .cabTit { margin-left: 0; }
+  body.enPosicion #zonaEstado, body.enMisPos #zonaEstado { display: none; }
   #posTablero { user-select: none; -webkit-user-select: none; margin: var(--e-2) 0 0; }
   #posTablero svg.tab { margin: 0 auto; }
   /* LAVADO DE CARA (v1.2): bajo el tablero solo lo que se toca jugando (la
@@ -956,8 +957,15 @@
   .posHojaBtn::before { content: ""; position: absolute; inset: -2px 0; }
   /* MIS POSICIONES (etapa 4, 7-dic): una fila por link, el tablerito de 48
      a la izquierda y dos renglones (qué es, cómo va). Filas de lista, no
-     botones: sin relleno, 56 de alto (toque de 48 de sobra) */
-  #misPosRot { margin-top: var(--e-6); }
+     botones: sin relleno, 56 de alto (toque de 48 de sobra). Desde la v1.37
+     es la entrada del módulo (#zonaMisPos): arriba, las dos maneras de
+     arrancar, del mismo peso y lado a lado (ninguna es la principal) */
+  .misAcciones { display: flex; gap: var(--e-3); margin: var(--e-2) 0 0; }
+  .misAcciones > button { flex: 1; min-height: 44px; padding-left: var(--e-2); padding-right: var(--e-2); position: relative; }
+  /* toque de 48 (§1.7), como los de la hoja de Nueva partida */
+  .misAcciones > button::before { content: ""; position: absolute; inset: -2px 0; }
+  #misSigueRot, #misPosRot { margin-top: var(--e-6); }
+  #misVacia { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-4) 0 0; }
   .miniDefs { position: absolute; }
   .posGuardada { display: flex; align-items: center; gap: var(--e-3); width: 100%; min-height: 56px;
                  margin: 0; padding: var(--e-1) 0; background: transparent; border-radius: 0;
@@ -1683,18 +1691,30 @@
     #hojaNueva .posHojaBtn::before { display: none; }
     @media (hover: hover) { #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); } }
     #hojaNueva .posHojaBtn:disabled { color: var(--tenue); opacity: .5; }
-    /* Mis posiciones en el menú: filas como las de arriba, con hover, y el
-       menú scrollea si pasa la ventana (`verHojaPos` le pone el alto) */
+    /* el menú scrollea si pasa la ventana (`verHojaPos` le pone el alto), y
+       con alto tope la columna flexible no encoge a sus hijos (revisor de
+       UX, v1.36.1) */
     #hojaNueva { overflow-y: auto; }
-    /* con alto tope, la columna flexible encogía las filas de arriba hasta
-       2 px en vez de scrollear (revisor de UX, v1.36.1, con 13 guardadas) */
     #hojaNueva > * { flex: none; }
-    #misPosRot { margin: var(--e-3) var(--e-2) var(--e-1); }
-    /* el tablerito, a 48 como en el celu: a 32 cada casilla eran 4 px y las
-       piezas, textura (revisor de UX, v1.36.1). El alto es del dibujo, no
-       de toque */
-    .posGuardada { min-height: 0; padding: 4px var(--e-2); border-radius: 6px; gap: var(--e-2); }
+    /* [PC] MIS POSICIONES, LA ENTRADA (v1.37): las filas en una grilla de
+       columnas de ~300 (dos a 1000, tres a 1366 con el riel): una lista de
+       celu estirada a 1000 dejaba los dos renglones a 700 px de su tablerito.
+       Tablerito de 64 (casillas de 8); filas con hover y sin raya, y las dos
+       maneras de arrancar como botones chicos a la izquierda (§1.12) */
+    #zonaMisPos { padding-top: var(--e-4); }
+    /* la grilla toma todo el ancho, sin la columna de 1110 del inicio: a
+       1920 quedaban 419 px vacíos a la derecha (§1.12) */
+    body.enMisPos.conBarra { max-width: none; padding-left: 104px; padding-right: var(--e-6); }
+    .misAcciones > button::before { display: none; }
+    .misAcciones { justify-content: flex-start; }
+    .misAcciones > button { flex: none; min-height: 0; height: 36px; padding: 0 var(--e-4); }
+    /* el relleno del hover queda afuera: los tableritos al ras del título */
+    #misPos, #misSigueFila { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--e-1) var(--e-4);
+                             margin: 0 calc(-1 * var(--e-2)); }
+    #misSigueRot, #misPosRot { margin-top: var(--e-8); }
+    .posGuardada { min-height: 0; padding: 6px var(--e-2); border-radius: 6px; gap: var(--e-3); }
     .posGuardada + .posGuardada { border-top: 0; }
+    .posGuardada .mini { width: 64px; height: 64px; }
     @media (hover: hover) { .posGuardada:hover { background: var(--elevada); } }
     #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
                        padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
@@ -1748,7 +1768,7 @@
                                          background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
   }
   @media (pointer: fine) and (min-width: 1000px) {
-    body.enPosicion.conBarra { padding-left: 104px; padding-bottom: 8px; }
+    body.enPosicion { padding-left: 104px; padding-bottom: 8px; }
     #zonaPosicion { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px); }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px) + 368px); }
   }
@@ -1837,15 +1857,15 @@
      "‹" y los de arriba navegan. El mes no es eslabón: es un filtro. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conRiel #navMod { display: flex; }
-    body.conRiel:not(.enPartida):not(.enArmar) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
-    body.conRiel:is(.enPartida, .enArmar) { padding-left: 104px; }
+    body.conRiel:not(.enPartida):not(.enArmar):not(.enPosicion) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    body.conRiel:is(.enPartida, .enArmar, .enPosicion) { padding-left: 104px; }
     #zonaRevision { --riel: 104px; }
     #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
-    body.conRiel :is(#volverDeLaPartida, #volverDelMes, #volverDeArmar) { display: none; }
+    body.conRiel :is(#volverDeLaPartida, #volverDelMes, #volverDeArmar, #volverDePos) { display: none; }
     /* y su <h2>, que vacío seguía sumando el `gap` de 10 de la cabecera: el
        título quedaba 10 a la derecha de las casillas (revisor de UX) */
-    body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar)) { display: none; }
+    body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar, #volverDePos)) { display: none; }
     body.conRiel #zonaMes > .cabvista { display: none; }
     #zonaRevision > .parriba > .cabvista .cabTit { margin-left: var(--izqCurva, 30px); }
     .camino { display: inline; color: var(--tenue); font-weight: 400; }
@@ -1961,6 +1981,7 @@
     body:is(.conRiel, .conBarra) .pie { position: fixed; z-index: 31; left: 0; bottom: var(--e-4); width: 80px;
                         max-width: none; margin: 0; text-align: center; display: block; }
     body.conRiel:is(.enPartida, .enArmar) { padding-bottom: 0; }
+    body.conRiel.enPosicion { padding-bottom: 8px; }
   }
   @media (min-width: 1000px) {
     /* LA BARRA Y LA CURVA, EN EL TENUE: en crema (8,2:1 contra las negras) eran
@@ -2059,7 +2080,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.36.2 · 7-12";
+  window.VERSION = "v1.37 · 7-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2693,14 +2714,30 @@ try {
   <div class="tw"><table id="resumen"></table></div>
 </div>
 
+<!-- MIS POSICIONES, LA ENTRADA DEL MÓDULO (v1.37; Juan eligió la 4 de cuatro
+     maquetas, 7-dic: "vamos por la 4"). Tocar Posiciones en la barra abre
+     esto: arrancar (desde la inicial, armar), la que dejaste a medias y cada
+     link que abriste, con su objetivo y si lo lograste. La partida es su
+     hija, con "‹". Sin ninguna guardada, una línea que dice qué va a haber. -->
+<div id="zonaMisPos" class="oculto">
+  <div class="cabvista"><div class="cabTit"><div class="l1"><span class="rival">Posiciones</span></div>
+    <div class="l2"><span id="misPosSub"></span></div></div></div>
+  <div class="fila misAcciones"><button type="button" id="misInicial">Posición inicial</button><button type="button" id="misArmar">Armar una posición</button></div>
+  <div id="misSigue" class="oculto"><p class="ajGrupo" id="misSigueRot">Seguís jugando</p>
+    <div id="misSigueFila" role="group" aria-labelledby="misSigueRot"></div></div>
+  <p class="ajGrupo" id="misPosRot">Mis posiciones</p>
+  <div id="misPos" role="group" aria-labelledby="misPosRot"></div>
+  <p id="misVacia" class="oculto">Cada link del profe que abras queda acá, con su objetivo y si lo lograste.</p>
+</div>
+
 <!-- POSICIONES (v1.1, etapa 4): jugar contra el motor desde una posición que
      llega en un link (`#fen=…`). Es una pantalla aparte y no la Partida: acá
      no hay nada que analizar, solo el tablero, cómo va, y los controles. -->
 <div id="zonaPosicion" class="oculto">
-  <!-- sin "‹" desde la v1.3: Posiciones es hermano de Análisis, no hijo, y
-       se va con la barra de abajo -->
-  <div class="cabvista">
-    <div class="cabTit"><div class="l1"><span class="rival" id="posTit">Posición</span></div>
+  <!-- con "‹" otra vez desde la v1.37: la partida es hija de Mis posiciones
+       (en la v1.3 era la pantalla del módulo y se iba con la barra) -->
+  <div class="cabvista"><h2><button type="button" class="volver" id="volverDePos" aria-label="Volver a Posiciones" title="Volver a Posiciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+    <div class="cabTit"><div class="l1"><span class="camino" id="caminoPos"></span><span class="rival" id="posTit">Posición</span></div>
       <div class="l2"><span id="posEstado" aria-live="polite"></span><span id="posEstadoCompu" class="txtCompu" aria-live="polite"></span></div></div>
     <!-- LO QUE SE ELIGE UNA VEZ, EN UNA HOJA (v1.2, lavado de cara con
          variantes: el revisor eligió D). El botón redondo es el pariente de la
@@ -2804,13 +2841,10 @@ try {
   <!-- en el orden Otra vez, Desde la inicial, Armar (revisor de UX, v1.19:
        el de la compu, que ya iba así; ahora uno solo en los dos anchos) -->
   <button id="posReiniciar" class="posHojaBtn">Otra vez</button>
-  <button id="posInicial" class="posHojaBtn">Desde la inicial</button>
+  <button id="posInicial" class="posHojaBtn">Posición inicial</button>
   <button id="posArmar" class="posHojaBtn">Armar una posición</button>
-  <!-- MIS POSICIONES (etapa 4, 7-dic): cada link que se abrió, con su
-       tablerito, el objetivo y si se logró; tocar una la vuelve a abrir.
-       Sin ninguna guardada no se muestra. La pinta `pintarMis`. -->
-  <p class="ajGrupo oculto" id="misPosRot">Mis posiciones</p>
-  <div id="misPos" class="oculto" role="group" aria-labelledby="misPosRot"></div>
+  <!-- Mis posiciones vivió acá en la v1.36; desde la v1.37 es la entrada
+       del módulo (#zonaMisPos) -->
 </div>
 <div id="hojaAjustes" class="oculto" role="dialog" aria-modal="true" tabindex="-1"
      aria-labelledby="tituloAjustes">
@@ -6288,7 +6322,7 @@ function escribirExplicacion(el, lista, tocable) {
    análisis las prendía y apagaba por su cuenta, y eso se desincroniza al
    primer descuido. `VISTA` es la pantalla pedida; si no tiene contenido (y no
    hay nada corriendo que la vaya a llenar) se ve el inicio. */
-const HAY = { partida: false, mes: false, posicion: false, armar: false };
+const HAY = { partida: false, mes: false, posicion: false, armar: false, posiciones: true };
 let VISTA = "inicio", OCUPADO = false;
 const SCROLL = { inicio: 0, mes: 0 };
 /* LO ANALIZADO DEL MES QUE SE VE (v0.120): id de partida → tu precisión (o
@@ -6330,19 +6364,24 @@ function mostrarVista(v, opc) {
   document.body.classList.toggle("enPartida", actual === "partida");
   document.body.classList.toggle("enPosicion", actual === "posicion");
   ver("zonaPosicion", actual === "posicion");
+  /* Mis posiciones, la entrada de Posiciones (v1.37): siempre tiene algo */
+  ver("zonaMisPos", actual === "posiciones");
+  document.body.classList.toggle("enMisPos", actual === "posiciones");
+  if (actual === "posiciones") pintarMis();
   /* armar una posición (v1.4): hija de Posiciones, con "‹" y sin la barra */
   document.body.classList.toggle("enArmar", actual === "armar");
   ver("zonaArmar", actual === "armar");
-  /* la barra de los módulos, solo en las de primer nivel; llega entera */
-  const conBarra = actual === "inicio" || actual === "posicion";
+  /* la barra de los módulos, solo en las de primer nivel; llega entera.
+     Desde la v1.37 la de Posiciones es Mis posiciones, y la partida es hija */
+  const conBarra = actual === "inicio" || actual === "posiciones";
   document.body.classList.toggle("conBarra", conBarra);
   barraA(0);
   /* [PC] el riel también en las de segundo nivel (v1.10), marcando el módulo
      de donde se vino; en el celu `conRiel` no muestra nada */
   const deDonde = history.state && history.state.de;
-  const conRiel = actual === "partida" || actual === "mes" || actual === "armar";
+  const conRiel = actual === "partida" || actual === "mes" || actual === "armar" || actual === "posicion";
   document.body.classList.toggle("conRiel", conRiel);
-  const enPos = actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
+  const enPos = actual === "posiciones" || actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
   $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos);
   $("navPosiciones").toggleAttribute("aria-current", (conBarra || conRiel) && enPos);
   if (conBarra || conRiel) $(enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
@@ -6386,13 +6425,16 @@ function mostrarVista(v, opc) {
    `history.back`; los de más arriba navegan como el riel. El mes no es
    eslabón: es un filtro del inicio. */
 function pintarCamino(actual, de) {
-  const nombre = { inicio: "Análisis", mes: "Estadísticas", posicion: "Posiciones" };
-  const volverDe = { partida: "volverDeLaPartida", mes: "volverDelMes", armar: "volverDeArmar" };
-  const caja = { partida: "caminoPartida", mes: "caminoMes", armar: "caminoArmar" };
+  const nombre = { inicio: "Análisis", mes: "Estadísticas", posiciones: "Posiciones", posicion: "Posición" };
+  const volverDe = { partida: "volverDeLaPartida", mes: "volverDelMes", armar: "volverDeArmar", posicion: "volverDePos" };
+  const caja = { partida: "caminoPartida", mes: "caminoMes", armar: "caminoArmar", posicion: "caminoPos" };
   if (!caja[actual]) return;
-  const padre = actual === "mes" ? "inicio" : actual === "armar" ? "posicion"
+  /* desde la v1.37 la partida de Posiciones cuelga de Mis posiciones, y
+     Armar de donde se abrió (la partida o la lista) */
+  const padre = actual === "mes" ? "inicio" : actual === "posicion" ? "posiciones"
+    : actual === "armar" ? (de === "posiciones" ? "posiciones" : "posicion")
     : de === "mes" || de === "posicion" ? de : "inicio";
-  const pasos = padre === "mes" ? ["inicio", "mes"] : [padre];
+  const pasos = padre === "mes" ? ["inicio", "mes"] : padre === "posicion" ? ["posiciones", "posicion"] : [padre];
   const c = $(caja[actual]);
   c.textContent = "";
   pasos.forEach((p, k) => {
@@ -6401,7 +6443,7 @@ function pintarCamino(actual, de) {
     const esPadre = k === pasos.length - 1;
     b.title = esPadre ? `Volver a ${nombre[p]} (Alt+\u2190)` : `Ir a ${nombre[p]}`;
     b.onclick = seguro("camino", () => esPadre ? $(volverDe[actual]).click()
-      : $(p === "posicion" ? "navPosiciones" : "navAnalisis").click());
+      : $(p === "posiciones" ? "navPosiciones" : "navAnalisis").click());
     const s = document.createElement("span");
     s.className = "sepCam"; s.setAttribute("aria-hidden", "true"); s.textContent = "\u203a";
     c.append(b, s);
@@ -11641,7 +11683,7 @@ function abrirPosicion(fen, opc) {
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
   POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
-  /* solo lo trae el link: Desde la inicial y Armar arrancan sin objetivo,
+  /* solo lo trae el link: Posición inicial y Armar arrancan sin objetivo,
      Otra vez lo conserva (es la misma posición) */
   POS.objetivo = opc.objetivo === "ganar" || opc.objetivo === "tablas" ? opc.objetivo : null;
   /* EL OBJETIVO ES DE UN COLOR (revisor de ajedrez, v1.32): el del link.
@@ -11665,15 +11707,27 @@ function abrirPosicion(fen, opc) {
   cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
      vuelve a abrir) y la de abajo queda limpia, así "‹" y el atrás del
-     celu vuelven al inicio sin el `#fen` y no la reabren. Si el link llegó
-     con la app abierta (`hashchange`), el navegador ya creó la entrada: solo
-     se le pone el estado. */
+     celu vuelven sin el `#fen` y no la reabren. Desde la v1.37 la de abajo
+     es Mis posiciones, la entrada del módulo:
+     - al abrir la app con un link, abajo queda la lista;
+     - si el link llegó con la app abierta (`hashchange`), el navegador ya
+       creó la entrada: solo se le pone el estado;
+     - desde la partida (Otra vez no pasa por acá: Posición inicial, Jugar
+       de Armar) se reemplaza la entrada; desde la lista u otra pantalla, se
+       empuja una. `opc.link` es el `#…` de la entrada nueva ("" sin link);
+       sin él, el de la barra de direcciones. */
   try {
-    const sin = location.pathname + location.search, con = sin + location.hash;
+    const sin = location.pathname + location.search, con = sin + (opc.link != null ? opc.link : location.hash);
+    /* Jugar de Armar llega con su entrada ya sacada (`IGNORAR_POP`): está
+       parado en la de abajo, la partida o la lista, aunque VISTA diga armar */
+    const aqui = VISTA === "armar" && history.state && history.state.vista ? history.state.vista : VISTA;
     if (opc.alAbrir) {
-      history.replaceState(null, "", sin);
-      history.pushState({ vista: "posicion", de: "inicio" }, "", con);
-    } else history.replaceState({ vista: "posicion", de: VISTA === "posicion" ? "inicio" : VISTA }, "", con);
+      history.replaceState({ vista: "posiciones", de: "inicio" }, "", sin);
+      history.pushState({ vista: "posicion", de: "posiciones" }, "", con);
+    } else if (opc.hash) history.replaceState({ vista: "posicion", de: aqui === "posicion" ? "posiciones" : aqui }, "", con);
+    else if (aqui === "posicion") history.replaceState({ vista: "posicion", de: (history.state && history.state.de) || "posiciones" }, "", con);
+    else history.pushState({ vista: "posicion", de: aqui }, "", con);
+    POS.url = con;
   } catch (e) { /* nada */ }
   quieto();
   mostrarVista("posicion");
@@ -11853,6 +11907,9 @@ function bandaArranqueMia() {
   return b === "ganando" ? "perdiendo" : b === "perdiendo" ? "ganando" : b;
 }
 
+/* el camino de la compu se ve donde el "‹" no (estilos-compu, `conRiel`) */
+const CAMINO_POS = matchMedia("(pointer: fine) and (min-width: 1000px)");
+CAMINO_POS.addEventListener("change", () => { if (VISTA === "posicion") pintarPosicion(); });
 function pintarPosicion() {
   if (!POS) return;
   const fin = finPos();
@@ -11866,8 +11923,12 @@ function pintarPosicion() {
   /* el objetivo, en el título (lo había dejado previsto el revisor en la
      v1.2: "el objetivo del link en el subtítulo"; va en el título porque el
      subtítulo ya cambia con cada jugada) */
+  /* [PC] con el camino a la vista ("Posiciones › …", v1.37) el título va
+     corto: "Posiciones › Posición para sacar tablas" se cortaba en el panel */
+  const conCamino = CAMINO_POS.matches;
   $("posTit").textContent = POS.error || !POS.objetivo || objetivoAjeno() ? "Posición"
-    : POS.objetivo === "ganar" ? "Posición para ganar" : "Posición para sacar tablas";
+    : POS.objetivo === "ganar" ? (conCamino ? "Para ganar" : "Posición para ganar")
+    : (conCamino ? "Para sacar tablas" : "Posición para sacar tablas");
   const nivelTxt = "Nivel " + NIVEL_POS + " · " + (POS.yo === "w" ? "blancas" : "negras");
   $("posNivelTxt").textContent = nivelTxt;
   $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
@@ -11941,7 +12002,7 @@ function pintarPosicion() {
   $("posAnalizar").disabled = !hayJugadaMia();
   /* sin jugadas de Juan no hay nada jugado que mandar: se apaga con Analizar */
   $("posProfe").disabled = !hayJugadaMia();
-  /* "Desde la inicial" apagado si ya se arrancó de ahí: haría lo mismo que
+  /* "Posición inicial" apagado si ya se arrancó de ahí: haría lo mismo que
      "Otra vez" (revisor, v1.6) */
   $("posInicial").disabled = POS.inicial === FEN_INICIAL;
   /* si la posición llegó ya terminada, "Otra vez" volvería a lo mismo: un
@@ -11958,7 +12019,6 @@ const HOJAS_POS = { hojaPos: ["btnPosAjustes", "cerrarPos"], hojaNueva: ["btnPos
 let HOJA_POS = null;
 function verHojaPos(abrir, cual = "hojaPos") {
   if (!abrir) cual = HOJA_POS || cual;
-  if (abrir && cual === "hojaNueva") pintarMis();
   const [btn, listo] = HOJAS_POS[cual];
   $("fondoAjustes").classList.toggle("oculto", !abrir);
   $(cual).classList.toggle("oculto", !abrir);
@@ -11979,7 +12039,7 @@ function verHojaPos(abrir, cual = "hojaPos") {
     h.style.top = Math.round(r.bottom + 8) + "px";
     /* al borde izquierdo de la tarjeta del panel (la planilla va 1 px adentro, v1.19) */
     h.style.left = Math.round(col.left - 1) + "px";
-    /* con Mis posiciones el menú puede pasar la ventana: scrollea adentro */
+    /* si el menú pasa la ventana (una notebook baja), scrollea adentro */
     h.style.maxHeight = Math.max(160, Math.round(innerHeight - r.bottom - 8 - 16)) + "px";
   } else { h.style.top = ""; h.style.left = ""; h.style.maxHeight = ""; }
   /* [PC] colgado no hay "Listo" (v1.19): el foco va a lo primero que se
@@ -12008,8 +12068,7 @@ $("cerrarNueva").onclick = seguro("posición: cerrar nueva partida", () => verHo
    estaba (recargar abre la inicial, como desde la barra) */
 $("posInicial").onclick = seguro("posición: desde la inicial", () => {
   verHojaPos(false);
-  try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) { /* nada */ }
-  abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w" });
+  abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "" });
 });
 
 /* TOCAR LA PIEZA Y DESPUÉS ADÓNDE. Solo las de Juan y solo en su turno. */
@@ -12474,30 +12533,73 @@ function miniTablero(fen, girado) {
   return s + "</svg>";
 }
 const ICONO_LOGRADA = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const filaMis = (fen, girado, r, attr) => `<button type="button" class="posGuardada" ${attr}>${miniTablero(fen, girado)}` +
+  `<span class="pgTxt"><span class="pgTit">${sinHtml(r.tit)}</span> ` +
+  `<span class="pgEst${r.ok ? " ok" : ""}">${r.ok ? ICONO_LOGRADA : ""}${sinHtml(r.est)}</span></span></button>`;
+/* LA ENTRADA DE POSICIONES (v1.37): el subtítulo cuenta lo logrado (Juan:
+   "que muestre lo logrado"), "Seguís jugando" es la partida que quedó a
+   medias o recién terminada, y abajo cada link. */
 function pintarMis() {
-  const hay = MIS_POS.length > 0;
-  ver("misPosRot", hay);
-  ver("misPos", hay);
-  if (!hay) return void ($("misPos").innerHTML = "");
-  const ahora = Date.now();
-  $("misPos").innerHTML = `<svg width="0" height="0" class="miniDefs" aria-hidden="true" focusable="false"><defs>${PIEZAS.replace(/id="cb-/g, 'id="mini-')}</defs></svg>` +
-    MIS_POS.map((e, i) => {
-      const r = renglonesMis(e, ahora);
-      return `<button type="button" class="posGuardada" data-i="${i}">${miniTablero(e.fen, e.yo === "b")}` +
-        `<span class="pgTxt"><span class="pgTit">${sinHtml(r.tit)}</span> ` +
-        `<span class="pgEst${r.ok ? " ok" : ""}">${r.ok ? ICONO_LOGRADA : ""}${sinHtml(r.est)}</span></span></button>`;
-    }).join("");
+  const hay = MIS_POS.length > 0, ahora = Date.now();
+  const logradas = MIS_POS.filter(e => renglonesMis(e, ahora).ok).length;
+  $("misPosSub").textContent = !hay ? "Jugá contra el motor desde cualquier posición"
+    : cuantas(MIS_POS.length, "posición", "posiciones") + (logradas ? ", " + cuantas(logradas, "lograda", "logradas") : "");
+  /* la que estaba en el tablero, con algo jugado; si vino de un link
+     guardado, su fila no se repite abajo (revisor de UX, v1.37: con un solo
+     link la pantalla era ese link dos veces). El subtítulo la sigue contando */
+  const sigue = POS && !POS.error && POS.sans.length > 0;
+  const filas = MIS_POS.map((e, i) => sigue && POS.clave && e.clave === POS.clave ? ""
+    : filaMis(e.fen, e.yo === "b", renglonesMis(e, ahora), `data-i="${i}"`)).join("");
+  ver("misPosRot", !!filas);
+  ver("misPos", !!filas);
+  ver("misVacia", !hay);
+  const defs = `<svg width="0" height="0" class="miniDefs" aria-hidden="true" focusable="false"><defs>${PIEZAS.replace(/id="cb-/g, 'id="mini-')}</defs></svg>`;
+  $("misPos").innerHTML = filas;
+  ver("misSigue", sigue);
+  $("misSigueFila").innerHTML = defs + (sigue ? filaMis(fenPos(), POS.yo === "b", renglonSigue(), 'id="misSigueBtn"') : "");
 }
+/* los dos renglones de la que se juega: lo mismo que su fila de la lista, y
+   cómo va (el motor está quieto mientras no se la mira: "le toca") */
+function renglonSigue() {
+  const tit = renglonesMis({ yo: POS.yo, obj: objetivoAjeno() ? null : POS.objetivo, ap: nombreApMis(POS.ap) }, 0).tit;
+  const fin = finPos();
+  if (fin) return { tit, est: "Terminó: " + fin.titulo, ok: false };
+  const toca = fenPos().split(" ")[1];
+  return { tit, est: "Jugada " + fenPos().split(" ")[5] + " · " + (toca === POS.yo ? "te toca" : "le toca al motor"), ok: false };
+}
+/* volver a la partida: una entrada nueva con su link, como si se abriera */
+function irAPos() {
+  try { history.pushState({ vista: "posicion", de: VISTA }, "", POS.url || location.href); } catch (e) { /* nada */ }
+  quieto();
+  mostrarVista("posicion");
+  window.scrollTo(0, 0);
+  pintarPosicion();
+}
+/* a la lista sin el link de la partida en la barra (recargar no la reabre) */
+function irAMisPos() {
+  if (VISTA === "posiciones") return void window.scrollTo(0, 0);
+  try { history.pushState({ vista: "posiciones", de: VISTA }, "", location.pathname + location.search); } catch (e) { /* nada */ }
+  quieto();
+  mostrarVista("posiciones");
+  window.scrollTo(0, 0);
+}
+$("misSigueFila").addEventListener("click", seguro("posiciones: seguir", ev => {
+  if (ev.target.closest && ev.target.closest(".posGuardada") && POS) irAPos();
+}));
+$("misInicial").onclick = seguro("posiciones: desde la inicial", () => abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "" }));
+$("misArmar").onclick = seguro("posiciones: armar", () => abrirArmar());
+/* "‹" de la partida: a la lista. Si se vino de ahí, es el atrás */
+$("volverDePos").onclick = seguro("posición: volver", () => {
+  if (history.state && history.state.vista === "posicion" && history.state.de === "posiciones") history.back();
+  else irAMisPos();
+});
 /* tocar una la vuelve a abrir con su link, como si llegara de nuevo (y sube
-   arriba de la lista). En el lugar de la que estaba en el historial, como
-   Desde la inicial. */
-$("misPos").addEventListener("click", seguro("posición: mis posiciones", ev => {
+   arriba de la lista): una entrada nueva encima de la lista */
+$("misPos").addEventListener("click", seguro("posiciones: abrir una", ev => {
   const b = ev.target.closest && ev.target.closest(".posGuardada");
   const e = b && MIS_POS[+b.dataset.i];
   if (!e) return;
-  verHojaPos(false);
-  try { history.replaceState(history.state, "", location.pathname + location.search + e.link); } catch (er) { /* nada */ }
-  if (!mirarElLink(false)) avisar("No se pudo abrir esa posición");
+  if (!abrirDelLink(e.link, { link: e.link })) avisar("No se pudo abrir esa posición");
 }));
 
 /* ARMAR UNA POSICIÓN A MANO (v1.4): una pantalla hija de Posiciones
@@ -12574,11 +12676,7 @@ $("posArmar").onclick = seguro("posición: armar", () => { verHojaPos(false); ab
 $("armJugar").onclick = seguro("armar: jugar", () => {
   if (!ARM || problemaArmado(ARM.cas, ARM.turno)) return;
   const fen = fenArmado(ARM.cas, ARM.turno);
-  const abrir = () => {
-    try { history.replaceState(history.state, "", location.pathname + location.search + "#fen=" + fen.replace(/ /g, "_")); }
-    catch (e) { /* nada */ }
-    abrirPosicion(fen, { color: ARM.turno });
-  };
+  const abrir = () => abrirPosicion(fen, { color: ARM.turno, link: "#fen=" + fen.replace(/ /g, "_") });
   if (history.state && history.state.vista === "armar") {
     IGNORAR_POP = true;
     window.addEventListener("popstate", seguro("armar: jugar", abrir), { once: true });
@@ -12591,12 +12689,9 @@ $("armJugar").onclick = seguro("armar: jugar", () => {
    `irAPantalla`, que empuja la entrada (es el único que empuja), y después
    `abrirPosicion`, que le pone el estado. */
 const FEN_INICIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-$("navPosiciones").onclick = seguro("barra: posiciones", () => {
-  if (VISTA === "posicion") return void window.scrollTo(0, 0);
-  if (POS) return irAPantalla("posicion");
-  irAPantalla("posicion");
-  abrirPosicion(FEN_INICIAL, { color: "w" });
-});
+/* desde la v1.37 la barra abre Mis posiciones, la entrada del módulo, y
+   desde una hija vuelve ahí, como toda pestaña */
+$("navPosiciones").onclick = seguro("barra: posiciones", () => irAMisPos());
 $("navAnalisis").onclick = seguro("barra: análisis", () => {
   if (VISTA === "inicio") return void window.scrollTo(0, 0);
   irAPantalla("inicio");
@@ -12605,15 +12700,18 @@ $("navAnalisis").onclick = seguro("barra: análisis", () => {
 /* EL LINK. Al abrir la app y si cambia el `#` con la app abierta (el profe
    manda otro). */
 function mirarElLink(alAbrir) {
-  const h = location.hash;
+  return abrirDelLink(location.hash, alAbrir ? { alAbrir: true } : { hash: true });
+}
+/* un link (`#fen=…&objetivo=…`) a la partida; false si no trae posición */
+function abrirDelLink(h, extra) {
   const nombres = aperturaDelLink(h), linea = lineaDelLink(h);
   const ap = nombres || linea ? { nombres, linea,
     link: (nombres ? "&apertura=" + paramDelLink(h, "apertura") : "") + (linea ? "&linea=" + paramDelLink(h, "linea") : "") } : null;
   /* con apertura o línea y sin posición, desde la inicial */
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
-  abrirPosicion(fen, { nivel: nivelDelLink(h), variedad: variedadDelLink(h), color: paramDelLink(h, "color"),
-                      objetivo: objetivoDelLink(h), ap, alAbrir, guardar: h });
+  abrirPosicion(fen, Object.assign({ nivel: nivelDelLink(h), variedad: variedadDelLink(h), color: paramDelLink(h, "color"),
+                      objetivo: objetivoDelLink(h), ap, guardar: h }, extra));
   return true;
 }
 window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)));

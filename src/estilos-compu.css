@@ -665,18 +665,30 @@
     #hojaNueva .posHojaBtn::before { display: none; }
     @media (hover: hover) { #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); } }
     #hojaNueva .posHojaBtn:disabled { color: var(--tenue); opacity: .5; }
-    /* Mis posiciones en el menú: filas como las de arriba, con hover, y el
-       menú scrollea si pasa la ventana (`verHojaPos` le pone el alto) */
+    /* el menú scrollea si pasa la ventana (`verHojaPos` le pone el alto), y
+       con alto tope la columna flexible no encoge a sus hijos (revisor de
+       UX, v1.36.1) */
     #hojaNueva { overflow-y: auto; }
-    /* con alto tope, la columna flexible encogía las filas de arriba hasta
-       2 px en vez de scrollear (revisor de UX, v1.36.1, con 13 guardadas) */
     #hojaNueva > * { flex: none; }
-    #misPosRot { margin: var(--e-3) var(--e-2) var(--e-1); }
-    /* el tablerito, a 48 como en el celu: a 32 cada casilla eran 4 px y las
-       piezas, textura (revisor de UX, v1.36.1). El alto es del dibujo, no
-       de toque */
-    .posGuardada { min-height: 0; padding: 4px var(--e-2); border-radius: 6px; gap: var(--e-2); }
+    /* [PC] MIS POSICIONES, LA ENTRADA (v1.37): las filas en una grilla de
+       columnas de ~300 (dos a 1000, tres a 1366 con el riel): una lista de
+       celu estirada a 1000 dejaba los dos renglones a 700 px de su tablerito.
+       Tablerito de 64 (casillas de 8); filas con hover y sin raya, y las dos
+       maneras de arrancar como botones chicos a la izquierda (§1.12) */
+    #zonaMisPos { padding-top: var(--e-4); }
+    /* la grilla toma todo el ancho, sin la columna de 1110 del inicio: a
+       1920 quedaban 419 px vacíos a la derecha (§1.12) */
+    body.enMisPos.conBarra { max-width: none; padding-left: 104px; padding-right: var(--e-6); }
+    .misAcciones > button::before { display: none; }
+    .misAcciones { justify-content: flex-start; }
+    .misAcciones > button { flex: none; min-height: 0; height: 36px; padding: 0 var(--e-4); }
+    /* el relleno del hover queda afuera: los tableritos al ras del título */
+    #misPos, #misSigueFila { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--e-1) var(--e-4);
+                             margin: 0 calc(-1 * var(--e-2)); }
+    #misSigueRot, #misPosRot { margin-top: var(--e-8); }
+    .posGuardada { min-height: 0; padding: 6px var(--e-2); border-radius: 6px; gap: var(--e-3); }
     .posGuardada + .posGuardada { border-top: 0; }
+    .posGuardada .mini { width: 64px; height: 64px; }
     @media (hover: hover) { .posGuardada:hover { background: var(--elevada); } }
     #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
                        padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
@@ -730,7 +742,7 @@
                                          background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
   }
   @media (pointer: fine) and (min-width: 1000px) {
-    body.enPosicion.conBarra { padding-left: 104px; padding-bottom: 8px; }
+    body.enPosicion { padding-left: 104px; padding-bottom: 8px; }
     #zonaPosicion { --ladoTab: clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px); }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 104px - 24px - 368px), 1200px) + 368px); }
   }
@@ -819,15 +831,15 @@
      "‹" y los de arriba navegan. El mes no es eslabón: es un filtro. */
   @media (pointer: fine) and (min-width: 1000px) {
     body.conRiel #navMod { display: flex; }
-    body.conRiel:not(.enPartida):not(.enArmar) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
-    body.conRiel:is(.enPartida, .enArmar) { padding-left: 104px; }
+    body.conRiel:not(.enPartida):not(.enArmar):not(.enPosicion) { padding-left: max(14px, calc(104px - max(0px, (100vw - 1110px) / 2))); }
+    body.conRiel:is(.enPartida, .enArmar, .enPosicion) { padding-left: 104px; }
     #zonaRevision { --riel: 104px; }
     #zonaRevision { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 76px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
     #zonaRevision.sinEvalH { --ladoTab: clamp(360px, min(calc(100vh - var(--altoCab) - 64px), calc(100vw - var(--panel) - 120px - var(--riel))), 1000px); }
-    body.conRiel :is(#volverDeLaPartida, #volverDelMes, #volverDeArmar) { display: none; }
+    body.conRiel :is(#volverDeLaPartida, #volverDelMes, #volverDeArmar, #volverDePos) { display: none; }
     /* y su <h2>, que vacío seguía sumando el `gap` de 10 de la cabecera: el
        título quedaba 10 a la derecha de las casillas (revisor de UX) */
-    body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar)) { display: none; }
+    body.conRiel .cabvista > h2:has(> :is(#volverDeLaPartida, #volverDeArmar, #volverDePos)) { display: none; }
     body.conRiel #zonaMes > .cabvista { display: none; }
     #zonaRevision > .parriba > .cabvista .cabTit { margin-left: var(--izqCurva, 30px); }
     .camino { display: inline; color: var(--tenue); font-weight: 400; }
@@ -943,6 +955,7 @@
     body:is(.conRiel, .conBarra) .pie { position: fixed; z-index: 31; left: 0; bottom: var(--e-4); width: 80px;
                         max-width: none; margin: 0; text-align: center; display: block; }
     body.conRiel:is(.enPartida, .enArmar) { padding-bottom: 0; }
+    body.conRiel.enPosicion { padding-bottom: 8px; }
   }
   @media (min-width: 1000px) {
     /* LA BARRA Y LA CURVA, EN EL TENUE: en crema (8,2:1 contra las negras) eran

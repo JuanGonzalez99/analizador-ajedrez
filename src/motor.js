@@ -126,7 +126,7 @@ function escribirExplicacion(el, lista, tocable) {
    análisis las prendía y apagaba por su cuenta, y eso se desincroniza al
    primer descuido. `VISTA` es la pantalla pedida; si no tiene contenido (y no
    hay nada corriendo que la vaya a llenar) se ve el inicio. */
-const HAY = { partida: false, mes: false, posicion: false, armar: false };
+const HAY = { partida: false, mes: false, posicion: false, armar: false, posiciones: true };
 let VISTA = "inicio", OCUPADO = false;
 const SCROLL = { inicio: 0, mes: 0 };
 /* LO ANALIZADO DEL MES QUE SE VE (v0.120): id de partida → tu precisión (o
@@ -168,19 +168,24 @@ function mostrarVista(v, opc) {
   document.body.classList.toggle("enPartida", actual === "partida");
   document.body.classList.toggle("enPosicion", actual === "posicion");
   ver("zonaPosicion", actual === "posicion");
+  /* Mis posiciones, la entrada de Posiciones (v1.37): siempre tiene algo */
+  ver("zonaMisPos", actual === "posiciones");
+  document.body.classList.toggle("enMisPos", actual === "posiciones");
+  if (actual === "posiciones") pintarMis();
   /* armar una posición (v1.4): hija de Posiciones, con "‹" y sin la barra */
   document.body.classList.toggle("enArmar", actual === "armar");
   ver("zonaArmar", actual === "armar");
-  /* la barra de los módulos, solo en las de primer nivel; llega entera */
-  const conBarra = actual === "inicio" || actual === "posicion";
+  /* la barra de los módulos, solo en las de primer nivel; llega entera.
+     Desde la v1.37 la de Posiciones es Mis posiciones, y la partida es hija */
+  const conBarra = actual === "inicio" || actual === "posiciones";
   document.body.classList.toggle("conBarra", conBarra);
   barraA(0);
   /* [PC] el riel también en las de segundo nivel (v1.10), marcando el módulo
      de donde se vino; en el celu `conRiel` no muestra nada */
   const deDonde = history.state && history.state.de;
-  const conRiel = actual === "partida" || actual === "mes" || actual === "armar";
+  const conRiel = actual === "partida" || actual === "mes" || actual === "armar" || actual === "posicion";
   document.body.classList.toggle("conRiel", conRiel);
-  const enPos = actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
+  const enPos = actual === "posiciones" || actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
   $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos);
   $("navPosiciones").toggleAttribute("aria-current", (conBarra || conRiel) && enPos);
   if (conBarra || conRiel) $(enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
@@ -224,13 +229,16 @@ function mostrarVista(v, opc) {
    `history.back`; los de más arriba navegan como el riel. El mes no es
    eslabón: es un filtro del inicio. */
 function pintarCamino(actual, de) {
-  const nombre = { inicio: "Análisis", mes: "Estadísticas", posicion: "Posiciones" };
-  const volverDe = { partida: "volverDeLaPartida", mes: "volverDelMes", armar: "volverDeArmar" };
-  const caja = { partida: "caminoPartida", mes: "caminoMes", armar: "caminoArmar" };
+  const nombre = { inicio: "Análisis", mes: "Estadísticas", posiciones: "Posiciones", posicion: "Posición" };
+  const volverDe = { partida: "volverDeLaPartida", mes: "volverDelMes", armar: "volverDeArmar", posicion: "volverDePos" };
+  const caja = { partida: "caminoPartida", mes: "caminoMes", armar: "caminoArmar", posicion: "caminoPos" };
   if (!caja[actual]) return;
-  const padre = actual === "mes" ? "inicio" : actual === "armar" ? "posicion"
+  /* desde la v1.37 la partida de Posiciones cuelga de Mis posiciones, y
+     Armar de donde se abrió (la partida o la lista) */
+  const padre = actual === "mes" ? "inicio" : actual === "posicion" ? "posiciones"
+    : actual === "armar" ? (de === "posiciones" ? "posiciones" : "posicion")
     : de === "mes" || de === "posicion" ? de : "inicio";
-  const pasos = padre === "mes" ? ["inicio", "mes"] : [padre];
+  const pasos = padre === "mes" ? ["inicio", "mes"] : padre === "posicion" ? ["posiciones", "posicion"] : [padre];
   const c = $(caja[actual]);
   c.textContent = "";
   pasos.forEach((p, k) => {
@@ -239,7 +247,7 @@ function pintarCamino(actual, de) {
     const esPadre = k === pasos.length - 1;
     b.title = esPadre ? `Volver a ${nombre[p]} (Alt+\u2190)` : `Ir a ${nombre[p]}`;
     b.onclick = seguro("camino", () => esPadre ? $(volverDe[actual]).click()
-      : $(p === "posicion" ? "navPosiciones" : "navAnalisis").click());
+      : $(p === "posiciones" ? "navPosiciones" : "navAnalisis").click());
     const s = document.createElement("span");
     s.className = "sepCam"; s.setAttribute("aria-hidden", "true"); s.textContent = "\u203a";
     c.append(b, s);

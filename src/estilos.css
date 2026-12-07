@@ -333,7 +333,7 @@
      relleno del body. */
   body.enPartida #zonaEstado .barra { top: -8px; }
   /* el volver es la flecha sola: el ::before la lleva a 48 x 48 (revisor), sin pasar del x 4 de antes */
-  #volverDeLaPartida::before, #volverDeArmar::before { inset: -13px -22px -13px -4px; }
+  #volverDeLaPartida::before, #volverDeArmar::before, #volverDePos::before { inset: -13px -22px -13px -4px; }
   /* EL VOLVER NO AGRANDA EL RENGLÓN: lo visible mide lo que medía el h2
      "Revisión", y el área de 48 de §1.7 la pone un ::before invisible. */
   .volver { background: none; border: 0; padding: 0; margin: 0 0 0 -6px; font: inherit;
@@ -875,13 +875,14 @@
      `.cabTit`), el tablero de 360 centrado y debajo las jugadas y los
      controles. `#zonaEstado` no se ve acá. */
   body.enVista #zonaPosicion .cabvista { margin-top: 0; }
-  /* desde la v1.3 es de primer nivel, como el inicio: arriba los mismos 16
-     (los 8 son de las pantallas hijas, que tienen "‹") */
-  body.enPosicion { padding-top: 16px; }
-  /* el título al ras de lo demás (revisor, v1.3): los 4 de `.cabTit` eran el
-     aire después del "‹", que se fue */
-  #zonaPosicion .cabTit { margin-left: 0; }
-  body.enPosicion #zonaEstado { display: none; }
+  /* desde la v1.37 la partida vuelve a ser hija (con "‹" y los 8 de arriba
+     de las hijas), y lo de primer nivel pasa a Mis posiciones: arriba los
+     mismos 16 del inicio, y el título al ras de lo demás (revisor, v1.3: los
+     4 de `.cabTit` son el aire después del "‹") */
+  body.enMisPos { padding-top: 16px; }
+  body.enVista #zonaMisPos .cabvista { margin-top: 0; }
+  #zonaMisPos .cabTit { margin-left: 0; }
+  body.enPosicion #zonaEstado, body.enMisPos #zonaEstado { display: none; }
   #posTablero { user-select: none; -webkit-user-select: none; margin: var(--e-2) 0 0; }
   #posTablero svg.tab { margin: 0 auto; }
   /* LAVADO DE CARA (v1.2): bajo el tablero solo lo que se toca jugando (la
@@ -950,8 +951,15 @@
   .posHojaBtn::before { content: ""; position: absolute; inset: -2px 0; }
   /* MIS POSICIONES (etapa 4, 7-dic): una fila por link, el tablerito de 48
      a la izquierda y dos renglones (qué es, cómo va). Filas de lista, no
-     botones: sin relleno, 56 de alto (toque de 48 de sobra) */
-  #misPosRot { margin-top: var(--e-6); }
+     botones: sin relleno, 56 de alto (toque de 48 de sobra). Desde la v1.37
+     es la entrada del módulo (#zonaMisPos): arriba, las dos maneras de
+     arrancar, del mismo peso y lado a lado (ninguna es la principal) */
+  .misAcciones { display: flex; gap: var(--e-3); margin: var(--e-2) 0 0; }
+  .misAcciones > button { flex: 1; min-height: 44px; padding-left: var(--e-2); padding-right: var(--e-2); position: relative; }
+  /* toque de 48 (§1.7), como los de la hoja de Nueva partida */
+  .misAcciones > button::before { content: ""; position: absolute; inset: -2px 0; }
+  #misSigueRot, #misPosRot { margin-top: var(--e-6); }
+  #misVacia { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-4) 0 0; }
   .miniDefs { position: absolute; }
   .posGuardada { display: flex; align-items: center; gap: var(--e-3); width: 100%; min-height: 56px;
                  margin: 0; padding: var(--e-1) 0; background: transparent; border-radius: 0;

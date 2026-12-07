@@ -1640,6 +1640,10 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
    resultado. Va al final para no cambiar ninguna captura de arriba. */
 {
   await pg.setViewportSize({ width: 412, height: 760 });
+  /* la primera vez, sin nada guardado: Mis posiciones vacía (v1.37) */
+  await pg.evaluate(() => document.getElementById("navPosiciones").click());
+  await pg.waitForSelector("#zonaMisPos:not(.oculto)", { timeout: 10000 });
+  await foto("posiciones-vacia");
   await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; }, fens[0]);
   await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
   await pg.waitForTimeout(300);
@@ -1686,6 +1690,19 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
      renglón y nadie lo frenó; causa C) */
   if (t0.chicos.length || t1.chicos.length || t0.pegados.length || t1.pegados.length)
     console.log("OJO: Posiciones con botones de toque chico o pegados");
+  /* LA ENTRADA CON UNA PARTIDA A MEDIAS (revisor de UX, v1.37; causa A:
+     se fotografiaba solo sin jugadas y "Seguís jugando" no existía en el
+     celu, así que nadie vio la partida repetida en la lista). Lo general:
+     lo que una pantalla muestra según un estado se fotografía prendido y
+     apagado. Y se vuelve a la partida por su fila, como Juan. */
+  await pg.click("#volverDePos"); await pg.waitForSelector("#zonaMisPos:not(.oculto)", { timeout: 10000 });
+  await pg.waitForTimeout(200);
+  await foto("posiciones-sigue");
+  console.log("seguís jugando:", JSON.stringify(await pg.evaluate(() => ({
+    sigue: !document.getElementById("misSigue").classList.contains("oculto"),
+    filas: document.querySelectorAll("#misPos .posGuardada").length }))), "(sigue true)");
+  await pg.click("#misSigueBtn"); await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
+  await pg.waitForTimeout(300);
   /* EL FINAL, que la partida de prueba no alcanza (y `mirar mate` se cae
      antes de llegar acá, en la pasada de la compu): un mate en una y un
      ahogado en una, jugados por Juan. Deshacer y el tablero, en el mismo
@@ -1822,6 +1839,15 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   const nueva = { toque: await toques() };
   console.log("nueva partida:", JSON.stringify(nueva), "(toque sin chicos fuera de Listo)");
   await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);
+  /* MIS POSICIONES, LA ENTRADA (v1.37), con la lista larga: el "‹" de la
+     partida lleva ahí, y el atrás vuelve a la partida */
+  await pg.click("#volverDePos"); await pg.waitForSelector("#zonaMisPos:not(.oculto)", { timeout: 10000 });
+  await foto("posiciones");
+  console.log("toque, posiciones:", JSON.stringify(await toques()));
+  await pg.click("#misPos .posGuardada"); await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
+  await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; },
+    "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3");
+  await pg.waitForTimeout(300);
   await pg.setViewportSize({ width: 386, height: 760 });
   await pg.waitForTimeout(200);
   console.log("posición a 386:", JSON.stringify({ desborde: await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth),
@@ -1974,7 +2000,9 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
    entre la última fila (y la versión) y la barra tiene que haber 8 o más. */
 {
   await pg.setViewportSize({ width: 412, height: 760 });
-  await pg.click("#navAnalisis"); await pg.waitForTimeout(400);
+  /* desde la partida de Posiciones, hija desde la v1.37, la barra no está a
+     la vista en el celu: el toque va por código */
+  await pg.evaluate(() => document.getElementById("navAnalisis").click()); await pg.waitForTimeout(400);
   await pg.evaluate(() => { const l = document.getElementById("partidas"), f = l.querySelector("div[data-i]");
     for (let k = l.children.length; k < 40; k++) l.append(f.cloneNode(true)); });
   const barra = {};
@@ -2554,7 +2582,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   /* a la Partida de la partida de prueba, que es la que tiene de todo */
   await atras("Partida", "volverDeLaPartida");
   await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
-  await pg.click("#navAnalisis");
+  await pg.evaluate(() => document.getElementById("navAnalisis").click());
   await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });
   await pg.waitForTimeout(300);
   await cadaMonitor("inicio", null, "#zonaMeses, #zonaAnalizar, #tarjetaMes, #zonaPartidas");
@@ -2625,7 +2653,13 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await cadaMonitor("mes", null, "#zonaMes");
   await atras("Mes", "volverDelMes");
   await pg.waitForTimeout(300);
+  /* MIS POSICIONES, LA ENTRADA DEL MÓDULO (v1.37), en cada monitor, con la
+     lista larga que dejó la pasada del celu; y de ahí, a la más reciente */
   await pg.click("#navPosiciones");
+  await pg.waitForSelector("#zonaMisPos:not(.oculto)", { timeout: 10000 });
+  await pg.waitForTimeout(300);
+  await cadaMonitor("posiciones", null, "#zonaMisPos");
+  await pg.click("#misPos .posGuardada");
   await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
   await pg.waitForTimeout(300);
   await cadaMonitor("posicion", "#posTablero svg", "#zonaPosicion");

@@ -393,6 +393,72 @@ export const tableritos = pg => pg.evaluate(() => [...document.querySelectorAll(
   return s.getBoundingClientRect().width / 8 < 6;
 }).map(s => (s.closest("[id]") ? "#" + s.closest("[id]").id + " " : "") + "svg " + Math.round(s.getBoundingClientRect().width) + " px"));
 
+/* TEXTO PISADO (revisor de UX, v1.37; causas F y C: el renglón del
+   análisis y su barra quedaron encima del título de una pantalla nueva que
+   no heredó la regla de esconderlos, y nada medía texto sobre texto). Por
+   cada par de renglones de texto a la vista (las cajas de un `Range` sobre
+   cada texto) de elementos que no son uno ancestro del otro, y por cada
+   `.barra` contra los renglones: si se cruzan más de 2 px en los dos
+   sentidos y en ese punto no hay entre los dos nada con fondo opaco (una
+   hoja o un aviso que tapa a propósito), es texto pisado. No nombra zonas:
+   atrapa el rótulo, aviso, progreso o insignia que caiga sobre otro texto
+   en cualquier pantalla. */
+export const textoPisado = pg => pg.evaluate(() => {
+  const opac = new Map();
+  const visible = el => {
+    if (opac.has(el)) return opac.get(el);
+    const cs = getComputedStyle(el);
+    const v = cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.05 &&
+      (!el.parentElement || visible(el.parentElement));
+    opac.set(el, v);
+    return v;
+  };
+  const cajas = [];
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: t => t.nodeValue.trim() && t.parentElement && !t.parentElement.closest("script,style,svg,title,option")
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const r = document.createRange();
+  for (let t; (t = w.nextNode());) {
+    if (!visible(t.parentElement)) continue;
+    r.selectNodeContents(t);
+    for (const c of r.getClientRects()) if (c.width > 1 && c.height > 1) cajas.push({ el: t.parentElement, c });
+  }
+  for (const b of document.querySelectorAll(".barra")) {
+    const c = b.getBoundingClientRect();
+    if (c.width > 1 && c.height > 0 && visible(b)) cajas.push({ el: b, c, barra: true });
+  }
+  const opaco = el => { const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+    return m && (m.length < 4 || parseFloat(m[3]) > 0.9) && !(m.length >= 4 && parseFloat(m[3]) === 0); };
+  /* `elementsFromPoint` saltea lo que lleva `pointer-events: none` (el
+     renglón del análisis lo lleva): mientras se mide, todo cuenta */
+  const todo = document.createElement("style");
+  todo.textContent = "* { pointer-events: auto !important; }";
+  document.head.appendChild(todo);
+  const sale = [], vistos = new Set();
+  for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
+    const A = cajas[i], B = cajas[j];
+    if (A.barra && B.barra || A.el === B.el || A.el.contains(B.el) || B.el.contains(A.el)) continue;
+    const x0 = Math.max(A.c.left, B.c.left), x1 = Math.min(A.c.right, B.c.right);
+    const y0 = Math.max(A.c.top, B.c.top), y1 = Math.min(A.c.bottom, B.c.bottom);
+    if (x1 - x0 <= 2 || y1 - y0 <= (A.barra || B.barra ? 0.5 : 2)) continue;
+    const px = (x0 + x1) / 2, py = (y0 + y1) / 2;
+    if (px < 0 || py < 0 || px > innerWidth || py > innerHeight) continue;
+    const pila = document.elementsFromPoint(px, py);
+    const ia = pila.findIndex(e => e === A.el || A.el.contains(e) && !e.contains(B.el)),
+          ib = pila.findIndex(e => e === B.el || B.el.contains(e) && !e.contains(A.el));
+    if (ia < 0 || ib < 0) continue;
+    const [arriba, abajo] = ia < ib ? [A, B] : [B, A];
+    const tapa = pila.slice(Math.min(ia, ib), Math.max(ia, ib)).some(e => !e.contains(abajo.el) && opaco(e));
+    if (tapa) continue;
+    const nom = e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
+      (e.classList.contains("barra") ? "" : " «" + e.textContent.trim().replace(/\s+/g, " ").slice(0, 18) + "»");
+    const k = nom(arriba.el) + " sobre " + nom(abajo.el);
+    if (!vistos.has(k)) { vistos.add(k); sale.push(k); }
+  }
+  todo.remove();
+  return sale;
+});
+
 /* NOMBRES ACCESIBLES PEGADOS (7-dic, revisor de UX sobre la variedad; causa
    G): un nombre armado con el `textContent` de un rótulo junta sin espacio lo
    que un vecino le metió adentro ("VariedadCuenta solo en el nivel 8", el
@@ -1578,6 +1644,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja de más", fn: hojaDeMas, dice: "una hoja que sube es más alta que lo que tiene" },
   { nombre: "trabado", fn: trabados, compu: true, dice: "el mouse no alcanza lo que scrollea de costado" },
   { nombre: "nombre pegado", fn: nombresPegados, dice: "un nombre accesible junta dos textos sin espacio" },
+  { nombre: "texto pisado", fn: textoPisado, dice: "un texto o una barra cae encima de otro texto" },
   { nombre: "tablerito", fn: tableritos, dice: "un tablero dibujado con casillas de menos de 6 px" },
 ];
 /* Las que toman `pg` y no corren en cada captura, con su porqué. */
