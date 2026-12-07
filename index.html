@@ -2059,7 +2059,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.36.1 · 7-12";
+  window.VERSION = "v1.36.2 · 7-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -11653,7 +11653,7 @@ function abrirPosicion(fen, opc) {
   POS.ap = opc.ap || null;
   /* MIS POSICIONES (etapa 4, 7-dic): solo lo que llega por un link, y solo
      si se puede jugar. Otra vez conserva la clave: un final después cuenta */
-  POS.clave = null; POS.anotado = false; POS.nivelMin = NIVEL_POS;
+  POS.clave = null; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false;
   /* una que llega terminada no es un ejercicio: no se guarda (revisor de ajedrez) */
   if (opc.guardar && !error && !finPos()) {
     POS.clave = claveMis(fen, POS.objetivo, POS.yo, POS.ap);
@@ -11911,10 +11911,10 @@ function pintarPosicion() {
     /* a Mis posiciones, una vez por final (Deshacer y Otra vez lo rearman),
        con una jugada de Juan y con el color de la posición (`anotacionMis`) */
     const an = anotacionMis({ clave: POS.clave, anotado: POS.anotado, fin, mia: hayJugadaMia(), ajeno: colorAjeno(),
-                              obj: POS.objetivo, nivel: POS.nivelMin || NIVEL_POS });
+                              obj: POS.objetivo, nivel: POS.nivelMin || NIVEL_POS, deshizo: POS.deshizo });
     if (an) {
       POS.anotado = true;
-      MIS_POS = anotarTerminada(MIS_POS, POS.clave, an.res, an.logro, Date.now(), an.nivel);
+      MIS_POS = anotarTerminada(MIS_POS, POS.clave, an.res, an.logro, Date.now(), an.nivel, an.conDeshacer);
       guardarMis();
     }
     $("posFin").classList.toggle("gano", cumplido);
@@ -12214,7 +12214,8 @@ function cancelarMotorPos() {
 $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   if (!POS || !hayJugadaMia()) return;
   cancelarMotorPos();
-  POS.anotado = false;
+  /* lo logrado después de esto va "con Deshacer" (Juan, 7-dic) */
+  POS.anotado = false; POS.deshizo = true;
   do { POS.fens.pop(); POS.sans.pop(); POS.ucis.pop(); }
   while (POS.sans.length && new Chess(fenPos()).turn() !== POS.yo);
   POS.desde = null;
@@ -12224,7 +12225,7 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
 function deNuevoPos() {
   if (!POS) return;
   cancelarMotorPos();
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -12408,12 +12409,16 @@ function anotarAbierta(lista, e, ahora) {
   return [nueva].concat(lista.filter(x => x.clave !== e.clave)).slice(0, TOPE_MIS);
 }
 /* terminarla: un intento más, cómo salió, y si se logró. Una vez logrado,
-   queda; con el nivel más alto en que se logró (y la fecha de ese) */
-function anotarTerminada(lista, clave, res, logro, ahora, nivel) {
+   queda; con el mejor logro (y la fecha de ese): el nivel más alto y, al
+   mismo nivel, sin Deshacer antes que con Deshacer (Juan, 7-dic: "Lograda
+   con Deshacer", y una limpia después la reemplaza) */
+function anotarTerminada(lista, clave, res, logro, ahora, nivel, conDeshacer) {
   return lista.map(x => {
     if (x.clave !== clave) return x;
     const y = Object.assign({}, x, { intentos: (x.intentos || 0) + 1, res, ultima: ahora });
-    if (logro && (!x.lograda || (nivel || 0) > (x.nivelLogro || 0))) Object.assign(y, { lograda: ahora, nivelLogro: nivel || null });
+    const n = nivel || 0, n0 = x.nivelLogro || 0;
+    const mejor = !x.lograda || n > n0 || (n === n0 && x.conDeshacer && !conDeshacer);
+    if (logro && mejor) Object.assign(y, { lograda: ahora, nivelLogro: nivel || null, conDeshacer: !!conDeshacer });
     else y.lograda = x.lograda || null;
     return y;
   });
@@ -12425,7 +12430,7 @@ const cumplioObjetivo = (fin, obj) => obj === "ganar" ? fin.gano : fin.gano || f
    es este ejercicio, con objetivo o sin él) */
 function anotacionMis(p) {
   if (!p.clave || p.anotado || !p.fin || !p.mia || p.ajeno) return null;
-  return { res: p.fin.titulo, logro: !!p.obj && cumplioObjetivo(p.fin, p.obj), nivel: p.nivel || null };
+  return { res: p.fin.titulo, logro: !!p.obj && cumplioObjetivo(p.fin, p.obj), nivel: p.nivel || null, conDeshacer: !!p.deshizo };
 }
 /* "hoy", "ayer", "5 dic"; de otro año, "5 dic 2025" */
 function fechaMis(ms, ahora) {
@@ -12448,7 +12453,8 @@ function renglonesMis(e, ahora) {
   if (e.obj && e.lograda && e.nivel && e.nivelLogro && e.nivel > e.nivelLogro)
     return { tit, est: "Sin lograr en nivel " + e.nivel + " · " + fechaMis(e.ultima, ahora), ok: false };
   if (e.obj && e.lograda)
-    return { tit, est: "Lograda" + (e.nivelLogro ? " en nivel " + e.nivelLogro : "") + " · " + fechaMis(e.lograda, ahora), ok: true };
+    return { tit, est: "Lograda" + (e.nivelLogro ? " en nivel " + e.nivelLogro : "") + (e.conDeshacer ? " con Deshacer" : "") +
+      " · " + fechaMis(e.lograda, ahora), ok: true };
   const est = !e.intentos ? "Sin terminar" : e.obj ? "Sin lograr" : e.res || "Terminada";
   return { tit, est: est + " · " + fechaMis(e.ultima, ahora), ok: false };
 }

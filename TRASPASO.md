@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.36.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.36.2**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5510,6 +5510,15 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.36.2, "Lograda con Deshacer"** (7-dic, día; Juan eligió la 2 de dos:
+"me inclino por la 2"). Perder, deshacer y ganar sigue contando, pero la
+fila lo dice: "Lograda en nivel 4 con Deshacer · hoy". Una ganada sin
+Deshacer al mismo nivel la reemplaza; una con Deshacer no pisa a una
+limpia; más nivel gana igual, con o sin (el nivel es lo que pide el
+profe). `POS.deshizo` lo prende Deshacer y lo apagan abrir y Otra vez;
+`anotacionMis` lo pasa como `conDeshacer` y `anotarTerminada` elige el
+mejor logro. Lo guardado antes no tiene el dato y se lee como limpio.
 
 **v1.36.1, Mis posiciones con lo de los revisores** (7-dic, día). La
 v1.36 se subió antes de que terminaran los revisores; esto es lo que

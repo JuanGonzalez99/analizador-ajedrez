@@ -4589,7 +4589,8 @@ test("Mis posiciones: qué se anota de un final (v1.36.1)", () => {
   for (const obj of [null, "ganar", "tablas"]) for (const fin of [gano, tablas, perdio]) {
     const an = mis.anotacionMis({ ...base, obj, fin });
     const logro = obj === "ganar" ? fin === gano : obj === "tablas" ? fin !== perdio : false;
-    assert.deepEqual(an, { res: fin.titulo, logro, nivel: 3 }, obj + " " + fin.titulo);
+    assert.deepEqual(an, { res: fin.titulo, logro, nivel: 3, conDeshacer: false }, obj + " " + fin.titulo);
+    assert.equal(mis.anotacionMis({ ...base, obj, fin, deshizo: true }).conDeshacer, true, "con Deshacer");
     for (const ajeno of ["blancas", "negras", "cambio"])
       assert.equal(mis.anotacionMis({ ...base, obj, fin, ajeno }), null, "con el color ajeno no se anota (" + ajeno + ", " + obj + ")");
     assert.equal(mis.anotacionMis({ ...base, obj, fin, anotado: true }), null, "una vez");
@@ -4616,6 +4617,19 @@ test("Mis posiciones: qué se anota de un final (v1.36.1)", () => {
   assert.deepEqual(mis.renglonesMis(l[0], hoy), { tit: "Ganar con blancas", est: "Sin lograr en nivel 6 · hoy", ok: false });
   l = mis.anotarTerminada(l, "k", "Ganaste", true, hoy, 6);
   assert.equal(mis.renglonesMis(l[0], hoy).est, "Lograda en nivel 6 · hoy");
+  /* CON DESHACER (Juan, 7-dic): se dice, y una limpia al mismo nivel la
+     reemplaza; una con Deshacer no pisa a una limpia; más nivel gana igual */
+  let d = mis.anotarAbierta([], { clave: "d", link: "#d", fen: "x", yo: "w", obj: "ganar", ap: null, nivel: null }, 1);
+  d = mis.anotarTerminada(d, "d", "Ganaste", true, hoy, 4, true);
+  assert.deepEqual(mis.renglonesMis(d[0], hoy), { tit: "Ganar con blancas", est: "Lograda en nivel 4 con Deshacer · hoy", ok: true });
+  d = mis.anotarTerminada(d, "d", "Ganaste", true, hoy + 1, 4, false);
+  assert.equal(mis.renglonesMis(d[0], hoy).est, "Lograda en nivel 4 · hoy", "la limpia reemplaza");
+  d = mis.anotarTerminada(d, "d", "Ganaste", true, hoy + 2, 4, true);
+  assert.equal(d[0].conDeshacer, false, "la de Deshacer no pisa a la limpia"); assert.equal(d[0].lograda, hoy + 1);
+  d = mis.anotarTerminada(d, "d", "Ganaste", true, hoy + 3, 6, true);
+  assert.equal(mis.renglonesMis(d[0], hoy).est, "Lograda en nivel 6 con Deshacer · hoy", "más nivel gana");
+  /* lo de antes de la v1.36.2 no tiene el dato: se lee como limpia */
+  assert.equal(mis.renglonesMis({ ...d[0], conDeshacer: undefined }, hoy).est, "Lograda en nivel 6 · hoy");
 });
 
 /* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo

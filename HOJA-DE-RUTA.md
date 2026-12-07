@@ -581,7 +581,7 @@ a Arreglos o a Relleno según lo que sea.
 
 ### Mis posiciones (7-dic)
 
-- [ ] ⏸ espera a Juan · **"Lograda" con Deshacer de por medio** (revisor
+- [x] ~~**"Lograda" con Deshacer de por medio**~~ (hecho en la v1.36.2: Juan eligió la 2, "Lograda con Deshacer" y una limpia al mismo nivel la reemplaza) (revisor
       de ajedrez, v1.36.1). Hoy perder, deshacer y ganar da "Lograda" igual:
       para practicar sirve. ¿Se marca "Lograda con Deshacer", y una limpia
       después la reemplaza? Es lo que un profe querría saber; es criterio
