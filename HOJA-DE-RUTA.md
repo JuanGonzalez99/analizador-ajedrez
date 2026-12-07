@@ -364,6 +364,22 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
       con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
       `Variant`" (Relleno). Se tachan donde viven.
+- [ ] **Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
+      obvio"*; va al final de la etapa porque es donde se juega contra el
+      motor, y Juan dijo "eventualmente"). Una partida con tiempo para los
+      dos, como en lichess: Juan elige la cadencia, que también puede venir
+      en el link, y el motor piensa según su reloj en vez de hasta una
+      profundidad fija. Antes de dibujar, tres cosas: (1) cómo piensa por
+      tiempo sin que el nivel cambie de fuerza (hoy el nivel es Skill
+      Level más una profundidad tope, `NIVELES` en `src/posicion.js`);
+      (2) la memoria del motor: por tiempo, conservarla dentro de la
+      partida sí lo hace más fuerte, pero con Deshacer la variedad
+      "ninguna" deja de ser fija (v1.35, que la limpia en cada búsqueda):
+      criterio con el revisor de ajedrez; (3) dónde va: la hoja de
+      Posiciones quedó al tope a 745 de alto (revisor de UX, v1.35), así
+      que entra con variantes, no como una fila más. Con reloj también se
+      gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
+      `PROFE.md`.
 
 ## La tarjeta cuenta ideas (pedido de Juan, 15-nov) · después de Posiciones
 
