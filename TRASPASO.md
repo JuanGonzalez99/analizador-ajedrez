@@ -5471,6 +5471,25 @@ caché), así que se actualiza solo con cada push y no hay nada que mantener.
   arregla). Se vio en la captura y no en la medida, porque `recortados` solo
   mira lo que no entra de costado: `aplastados` es todo texto visible cuya
   caja mide menos que un renglón. Probada con el error de vuelta.
+- **El revisor de UX** (veredicto: corregir; diez puntos, todos
+  aplicados): la hoja del detalle se estiraba al 88 % del alto aunque el
+  texto fuera corto (el `dialog` modal es fijo con `inset: 0`: ahora
+  `inset: auto 0 0`); a 1366 no entraban las columnas (Hecho no se veía:
+  `minmax(200px, 1fr)`) ni se alcanzaban los filtros con el mouse (fila
+  con la barra escondida: en la compu se parte en renglones); la épica iba
+  con el color de la columna (el mismo nombre en dos colores: ahora en
+  neutro, y "Sueltos", que es "sin tanda", filtra pero no se pinta); "Hecho
+  20" parecía el total (ahora "20+" y una nota al pie de la columna); el
+  subtítulo del celu cortaba "estado al…" (dos renglones); al filtrar, si
+  la columna a la vista queda vacía, se va a la primera con tarjetas, y la
+  pestaña que da 0 se apaga; la nota ("a prueba con Juan") ya no lleva la
+  caja de [PC]/[celu]; el origen "Juan" dice "pidió Juan", que se confundía
+  con la columna Espera a Juan; las pestañas llevan el punto de color; y
+  44 de toque en las pestañas y la ×. Las dos causas, con medida general en
+  `tira.mjs`: `hojaDeMas()` (una hoja que sube desde abajo más alta que lo
+  que tiene, causa A) y `trabados()` (una caja con la barra escondida que
+  en la compu deja contenido fuera del alcance del mouse, causa C), las dos
+  en el bloque del tablero de `mirar` y probadas con la versión anterior.
 
 **Sin versión: la hoja no nombra lo hecho** (6-dic, día; Juan preguntó cómo
 estaba la hoja). Dos menciones viejas: la tanda "La tarjeta, segunda

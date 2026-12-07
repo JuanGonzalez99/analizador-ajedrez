@@ -63,12 +63,14 @@
   .chip .n { color: var(--tenue); font-variant-numeric: tabular-nums; }
   .chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
   .sep { flex: none; width: 1px; height: 20px; background: var(--borde); }
+  /* en la compu la fila no se desliza con el mouse: se parte en renglones */
+  @media (min-width: 761px) { .filtros { flex-wrap: wrap; overflow: visible; } }
 
   /* las pestañas de columnas: solo en el celu */
   .pestanas { display: none; }
 
   /* el tablero: columnas lado a lado, cada una con su scroll */
-  .tablero { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(264px, 1fr); gap: 12px;
+  .tablero { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px;
              padding: 0 16px 16px; overflow-x: auto; min-height: 0; }
   .col { background: var(--columna); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; }
   .col > header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; }
@@ -77,6 +79,7 @@
   .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
   .lista { overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
   .vacia { color: var(--tenue); padding: 8px 4px 12px; font-size: 13px; }
+  .vacia a { color: var(--foco); }
   .grupo { color: var(--tenue); font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em;
            padding: 8px 4px 0; }
 
@@ -94,6 +97,7 @@
          background: color-mix(in srgb, var(--c, var(--neutro)) 22%, transparent); color: var(--texto); font-size: 11.5px; font-weight: 550;
          max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .etq.suelta { background: transparent; border: 1px solid var(--borde); color: var(--tenue); }
+  .notaT { font-style: italic; color: var(--tenue); font-size: 12px; }
   .etq.sigue { background: var(--etapa); color: #fff; }
   .version { font-variant-numeric: tabular-nums; }
 
@@ -136,10 +140,16 @@
     .lista { padding-top: 8px; }
     /* el dedo: 40 de alto en lo que se toca */
     .chip, .buscar { height: 40px; border-radius: 20px; }
-    .pestanas button, .cerrar, .boton { height: 40px; }
-    .cerrar { width: 40px; }
+    .boton { height: 40px; }
+    .pestanas button, .cerrar { height: 44px; }
+    .cerrar { width: 44px; }
     .det { height: auto; max-height: 88dvh; }
-    dialog { margin: auto 0 0; width: 100vw; height: auto; max-height: 88dvh; border-radius: 16px 16px 0 0;
+    .pestanas button.cero { opacity: .5; }
+    .nombre p { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .pie a { display: inline-block; padding: 10px 0; }
+    /* `inset: auto 0 0`: el dialog modal es fijo con inset 0, y con alto
+       automático se estiraba hasta arriba aunque el texto fuera corto */
+    dialog { inset: auto 0 0 0; margin: 0; width: 100vw; height: auto; max-height: 88dvh; border-radius: 16px 16px 0 0;
              box-shadow: 0 -12px 32px rgb(0 0 0 / .4); }
   }
 </style>
@@ -176,6 +186,8 @@ const md = s => esc(s)
   .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
   .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<em>$2</em>");
 const $ = id => document.getElementById(id);
+/* "Juan" solo se confundía con la columna Espera a Juan: el origen con verbo */
+const deDonde = o => o === "Juan" ? "pidió Juan" : o;
 
 let datos = null;
 const filtro = { epica: null, etiqueta: null, origen: null, texto: "" };
@@ -190,11 +202,14 @@ function tarjeta(t) {
   const col = COL[t.columna];
   const etq = [
     t.sigue ? `<span class="etq sigue">Sigue</span>` : "",
-    ...t.epicas.filter(e => !t.sigue || e !== t.epicas[0]).map(e => `<span class="etq" style="--c:${col.c}">${esc(e)}</span>`),
+    /* la épica en neutro: el color de la tira ya dice la columna, y el mismo
+       nombre en dos colores parecía otra cosa. "Sueltos" es "sin tanda": filtra
+       pero no se pinta */
+    ...t.epicas.filter(e => (!t.sigue || e !== t.epicas[0]) && e !== "Sueltos").map(e => `<span class="etq" style="--c:var(--neutro)">${esc(e)}</span>`),
     ...t.etiquetas.map(e => `<span class="etq suelta">${esc(e)}</span>`),
-    t.nota && !/^espera/.test(t.nota) ? `<span class="etq suelta">${esc(t.nota)}</span>` : "",
+    t.nota && !/^espera/.test(t.nota) ? `<span class="notaT">${esc(t.nota)}</span>` : "",
   ].join("");
-  const pie = [t.origen.join(" · "), t.version ? `<span class="version">v${esc(t.version)}</span>` : ""].filter(Boolean).join(" · ");
+  const pie = [t.origen.map(deDonde).join(" · "), t.version ? `<span class="version">v${esc(t.version)}</span>` : ""].filter(Boolean).join(" · ");
   return `<button type="button" class="tarjeta${t.sigue ? " sigue" : ""}${t.hecho ? " hecha" : ""}" data-id="${t.id}" style="--c:${col.c}">
     <span class="tit">${md(t.titulo)}</span>${etq || pie ? `<span class="meta">${etq}${pie ? `<span>${pie}</span>` : ""}</span>` : ""}</button>`;
 }
@@ -208,12 +223,16 @@ function pintarTablero() {
       if (t.grupo && t.grupo !== grupo && c.id !== "curso") html += `<div class="grupo">${md(t.grupo)}</div>`;
       grupo = t.grupo; html += tarjeta(t);
     }
+    /* Hecho son las más nuevas, no todas: se dice */
+    const tope = c.id === "hecho" && datos.hechosTotal > datos.hechosVistos;
+    if (tope) html += `<p class="vacia">Las ${datos.hechosVistos} más nuevas. El resto, en <a href="https://github.com/JuanGonzalez99/analizador-ajedrez/blob/main/HOJA-DE-RUTA-HECHO.md">lo hecho</a>.</p>`;
     return `<section class="col" id="col-${c.id}" aria-labelledby="h-${c.id}">
-      <header><span class="punto" style="--c:${c.c}"></span><h2 id="h-${c.id}">${c.nombre}</h2><span class="n">${suyos.length}</span></header>
-      <div class="lista">${html || `<p class="vacia">Nada${filtro.epica || filtro.etiqueta || filtro.origen || filtro.texto ? " con este filtro" : ""}.</p>`}</div></section>`;
+      <header><span class="punto" style="--c:${c.c}"></span><h2 id="h-${c.id}">${c.nombre}</h2><span class="n">${suyos.length}${tope ? "+" : ""}</span></header>
+      <div class="lista">${suyos.length ? html : `<p class="vacia">Nada${filtro.epica || filtro.etiqueta || filtro.origen || filtro.texto ? " con este filtro" : ""}.</p>` + (c.id === "hecho" ? html : "")}</div></section>`;
   }).join("");
-  $("pestanas").innerHTML = COLUMNAS.map(c => `<button type="button" role="tab" data-col="${c.id}" aria-selected="${c.id === activa}">
-    ${c.nombre} <span class="n">${visibles.filter(t => t.columna === c.id).length}</span></button>`).join("");
+  $("pestanas").innerHTML = COLUMNAS.map(c => { const n = visibles.filter(t => t.columna === c.id).length;
+    return `<button type="button" role="tab" data-col="${c.id}" aria-selected="${c.id === activa}"${n ? "" : ' class="cero"'}>
+    <span class="punto" style="--c:${c.c}"></span>${c.nombre} <span class="n">${n}</span></button>`; }).join("");
 }
 
 function pintarFiltros() {
@@ -226,7 +245,7 @@ function pintarFiltros() {
     `<span class="sep"></span>` +
     ["PC", "celu"].map(e => chip("etiqueta", e, e, cuenta(t => t.etiquetas.includes(e)))).join("") +
     `<span class="sep"></span>` +
-    origenes.map(o => chip("origen", o, o, cuenta(t => t.origen.includes(o)))).join("");
+    origenes.map(o => chip("origen", o, deDonde(o), cuenta(t => t.origen.includes(o)))).join("");
 }
 
 function abrir(t) {
@@ -238,7 +257,7 @@ function abrir(t) {
   const campos = [
     ["Columna", `<span class="etq" style="--c:${col.c}">${col.nombre}</span>`],
     t.grupo ? ["Sección", esc(t.grupo)] : null,
-    t.epicas.length ? ["Épica", t.epicas.map(e => `<span class="etq" style="--c:${col.c}">${esc(e)}</span>`).join("")] : null,
+    t.epicas.length ? ["Épica", t.epicas.map(e => `<span class="etq">${esc(e)}</span>`).join("")] : null,
     t.etiquetas.length ? ["Dónde", t.etiquetas.map(e => `<span class="etq suelta">${esc(e)}</span>`).join("")] : null,
     t.nota ? ["Espera", esc(t.nota)] : null,
     origen ? ["Origen", md(origen)] : null,
@@ -265,11 +284,18 @@ function resumen() {
 $("filtros").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
   filtro[b.dataset.grupo] = filtro[b.dataset.grupo] === b.dataset.valor ? null : b.dataset.valor;
-  pintarFiltros(); pintarTablero();
+  pintarFiltros(); pintarTablero(); aUnaConTarjetas();
 });
+/* con un filtro, si la columna que se ve quedó vacía, a la primera que tenga
+   (en el celu: si no, "Nada con este filtro" y lo filtrado en otra pestaña) */
+function aUnaConTarjetas() {
+  if ($("col-" + activa).querySelector(".tarjeta")) return;
+  const otra = COLUMNAS.find(c => $("col-" + c.id).querySelector(".tarjeta"));
+  if (otra) $("col-" + otra.id).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+}
 $("filtros").addEventListener("input", e => {
   if (e.target.id !== "buscar") return;
-  filtro.texto = e.target.value.trim().toLowerCase(); pintarTablero();
+  filtro.texto = e.target.value.trim().toLowerCase(); pintarTablero(); aUnaConTarjetas();
 });
 $("tablero").addEventListener("click", e => {
   const b = e.target.closest(".tarjeta"); if (b) abrir(datos.tickets.find(t => t.id === b.dataset.id));

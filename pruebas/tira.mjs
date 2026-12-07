@@ -382,6 +382,36 @@ export const aplastados = (pg, salvo = "") => pg.evaluate(salvo => [...document.
 }).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
             " «" + e.textContent.trim().replace(/\s+/g, " ").slice(0, 24) + "»"), salvo);
 
+/* LA HOJA QUE SUBE MÁS ALTA QUE LO QUE TIENE (7-dic, revisor de UX sobre el
+   tablero; causa A): toda hoja abierta que sube desde abajo —un `dialog`
+   abierto, `[role=dialog]` o lo que se pase en `sel`— pegada al borde de
+   abajo y no a todo el alto, cuyo alto pasa en más de 48 px al fondo de lo
+   que tiene adentro. Un panel de alto completo (arriba en 0) es a propósito y
+   no cuenta. Devuelve "selector: N px de más". */
+export const hojaDeMas = (pg, sel = "") => pg.evaluate(sel => [...document.querySelectorAll("dialog[open], [role=dialog]" + (sel ? ", " + sel : ""))]
+  .filter(e => e.getClientRects().length).map(e => {
+    const r = e.getBoundingClientRect();
+    if (r.top <= 1 || Math.abs(r.bottom - innerHeight) > 2) return null;
+    let fondo = r.top;
+    for (const d of e.querySelectorAll("*")) {
+      if (![...d.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && !/^(IMG|SVG|BUTTON|INPUT|SELECT)$/i.test(d.tagName)) continue;
+      const b = d.getBoundingClientRect(); if (b.height) fondo = Math.max(fondo, b.bottom);
+    }
+    const sobra = Math.round(r.bottom - fondo - parseFloat(getComputedStyle(e).paddingBottom || 0));
+    return sobra > 48 ? (e.id ? "#" + e.id : e.className || e.tagName.toLowerCase()) + ": " + sobra + " px de más" : null;
+  }).filter(Boolean), sel);
+
+/* LO QUE EL MOUSE NO ALCANZA (7-dic, revisor de UX sobre el tablero; causa
+   C): una caja que scrollea de costado con la barra escondida
+   (`scrollbar-width: none`) se desliza con el dedo, pero en la compu queda
+   trabada: lo que se pasa del borde no se alcanza. Correrla solo en anchos
+   de compu. Devuelve "selector: N px fuera". */
+export const trabados = pg => pg.evaluate(() => [...document.querySelectorAll("body *")].filter(e => {
+  if (!e.getClientRects().length || e.scrollWidth <= e.clientWidth + 1) return false;
+  const cs = getComputedStyle(e);
+  return /auto|scroll/.test(cs.overflowX) && cs.scrollbarWidth === "none";
+}).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) + ": " + (e.scrollWidth - e.clientWidth) + " px fuera"));
+
 /* Distancia vertical entre el centro de la MAYÚSCULA de un texto y el centro de
    la tinta de otro elemento. Es la medición que faltó en la v0.91 y mandó
    corregir 8 px que ya estaban bien: la caja del renglón reserva lugar para

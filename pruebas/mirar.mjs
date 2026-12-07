@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { aplastados, costado, avisoTapa, reservaPasada, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { aplastados, hojaDeMas, trabados, costado, avisoTapa, reservaPasada, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -2915,7 +2915,9 @@ for (const [w] of COMPU) {
    `ancho-1366-tablero`. OJO si no termina de leer, si la página scrollea de
    costado (el tablero scrollea adentro, la página no), si una columna queda
    vacía sin filtro, si deslizar no mueve la pestaña, si recorta texto que
-   no está hecho para cortarse o si algo que se toca en el celu no llega a 40. */
+   no está hecho para cortarse o si algo que se toca en el celu no llega a 40;
+   y (revisor de UX) si la hoja del detalle es más alta que su texto o si en
+   la compu queda algo que el mouse no alcanza. */
 {
   const mal = [];
   const fotoE = async n => { await pg.mouse.move(2, 2); await pg.waitForTimeout(150);
@@ -2939,12 +2941,14 @@ for (const [w] of COMPU) {
     if (m.vacias.length) mal.push(`${w}: columnas vacías ${m.vacias.join(", ")}`);
     if (rec.length) mal.push(`${w}: recorta ${rec.join(", ")}`);
     const apl = await aplastados(pg); if (apl.length) mal.push(`${w}: texto aplastado en ${apl.slice(0, 4).join(", ")}`);
+    if (w >= 761) { const tr = await trabados(pg); if (tr.length) mal.push(`${w}: el mouse no alcanza ${tr.join(", ")}`); }
     if (m.bajos.length) mal.push(`${w}: menos de 40 de toque en ${m.bajos.join(", ")}`);
     if (w === 412) {
       await fotoE("tablero");
       await pg.locator(".tarjeta").first().click();
       await pg.waitForTimeout(200);
       await fotoE("tablero-detalle");
+      const hm = await hojaDeMas(pg); if (hm.length) mal.push(`412: la hoja del detalle es más alta que su texto (${hm.join(", ")})`);
       await pg.keyboard.press("Escape");
       await pg.evaluate(() => { const tb = document.getElementById("tablero"); tb.scrollTo({ left: tb.children[1].offsetLeft - 12 }); });
       await pg.waitForTimeout(400);
@@ -2955,7 +2959,7 @@ for (const [w] of COMPU) {
     }
     if (w === 1366) await fotoE("ancho-1366-tablero");
   }
-  console.log("el tablero:", mal.length ? mal.length + " problemas" : "bien", "(tablero.html a 386, 412 y 1366: lee, no scrollea la página de costado, columnas con tarjetas, la pestaña sigue al dedo, no recorta ni aplasta, toque de 40)");
+  console.log("el tablero:", mal.length ? mal.length + " problemas" : "bien", "(tablero.html a 386, 412 y 1366: lee, no scrollea la página de costado, columnas con tarjetas, la pestaña sigue al dedo, no recorta ni aplasta, toque de 40, la hoja a su alto, nada trabado en la compu)");
   for (const x of mal) console.log("OJO: tablero.html: " + x);
 }
 await cerrar();

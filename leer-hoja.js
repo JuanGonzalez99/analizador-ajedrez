@@ -179,5 +179,6 @@ export function tableroDeLaHoja(md, mdHecho = "", { hechas = 20 } = {}) {
     estado, fecha: (estado.match(/\*\*Estado \(([^)]+)\)/) || [])[1] || null,
     etapa: iEtapa >= 0 ? nombreDe(secs[iEtapa].titulo) : null,
     tickets: [...tickets, ...hechos.slice(0, hechas)], epicas,
+    hechosTotal: hechos.length, hechosVistos: Math.min(hechas, hechos.length),
   };
 }
