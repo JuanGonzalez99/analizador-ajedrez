@@ -2774,7 +2774,7 @@ for (const [w] of COMPU) {
    entre el diálogo y el tablero: menos de 8, OJO. Va después del anillo de
    foco para no sumarle los clics. */
 {
-  const aire = {}, conVelo = [], cabFuera = [];
+  const aire = {}, conVelo = [], cabFuera = [], reemplazan = [];
   const pantallasCelu = [["posicion", () => pg.evaluate(() => { location.hash = "fen=" +
       encodeURIComponent("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4") + "&color=w"; })],
     ["partida", async () => { await pg.evaluate(() => { location.hash = ""; document.getElementById("navAnalisis").click(); });
@@ -2808,9 +2808,14 @@ for (const [w] of COMPU) {
         const fuera = [...d.querySelectorAll("h2, .ajCab button")].filter(e => e.getClientRects().length &&
           e.getBoundingClientRect().top < dr.top - 1).map(e => e.id || e.tagName.toLowerCase());
         d.scrollTop = 0;
-        return { aire, velo, fuera };
+        return { aire, velo, fuera, reemplaza: d.hasAttribute("data-velo") };
       }, b);
       aire[`${nom} ${b} ${w}x${h}`] = m && m.aire;
+      /* LA QUE REEMPLAZA LA PARTIDA PUEDE TAPARLO (v1.36, Mis posiciones):
+         la regla de DISENO es "una hoja que CAMBIA el tablero no lo tapa";
+         Nueva partida (`data-velo`) no lo cambia, lo reemplaza, y con la
+         lista sube. Se informa igual, entre paréntesis, y no se cuenta */
+      if (m && m.reemplaza) reemplazan.push(`${nom} ${b} ${w}x${h}`);
       if (m && m.velo) conVelo.push(`${nom} ${b} ${w}x${h}`);
       if (m && m.fuera.length) cabFuera.push(`${nom} ${b} ${w}x${h}: ${m.fuera.join(", ")}`);
       await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);
@@ -2818,7 +2823,7 @@ for (const [w] of COMPU) {
   }
   await pg.setViewportSize({ width: 412, height: 760 });
   console.log("hojas sobre el tablero:", JSON.stringify(aire), "(aire ≥ 8 en todas)");
-  const tapan = Object.entries(aire).filter(([, a]) => a !== null && a < 8).map(([k, a]) => `${k} (${a})`);
+  const tapan = Object.entries(aire).filter(([k, a]) => a !== null && a < 8 && !reemplazan.includes(k)).map(([k, a]) => `${k} (${a})`);
   if (tapan.length) console.log("OJO: una hoja tapa o pega al tablero: " + tapan.join(", "));
   console.log("hojas, velo y cabecera:", JSON.stringify({ conVelo, cabFuera }), "(las dos [])");
   if (conVelo.length) console.log("OJO: una hoja que arranca debajo del tablero lo apaga con el velo: " + conVelo.join(", "));

@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (7-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
 ya están la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
-profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) la apertura del motor desde el link (v1.34) y la variedad del motor (v1.35), y sigue "Mis posiciones". De las
+profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) la apertura del motor desde el link (v1.34) la variedad del motor (v1.35) y Mis posiciones (v1.36), y sigue "Pista". De las
 tandas, hechas la Limpieza de código (v1.32.1) y la primera mitad de
 Animaciones (v1.33); la Partida, segunda vuelta, arrancó con la v1.33.2. La compu cerró con la v1.20
 (2-dic). "Velocidad del análisis" cerró con la v1.18 (1-dic), que dejó hecha
@@ -344,7 +344,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       vez, para que repetir una posición no sea repetir una línea. Se
       elige en la pantalla y puede venir en el link (`&variedad=no|poca|
       mucha`). De fábrica, poca.
-- [ ] **Mis posiciones** (revisor de ajedrez, 26-nov; Juan: "me sirve"). Cada link que se abre queda guardado solo, con la fecha y,
+- [x] ~~**Mis posiciones**~~ (hecho en la v1.36: en la hoja de Nueva partida, con el tablerito, el objetivo y "Lograda", que queda aunque se pierda después) (revisor de ajedrez, 26-nov; Juan: "me sirve"). Cada link que se abre queda guardado solo, con la fecha y,
       si tiene objetivo, si se logró, para volver sin buscar el mensaje del
       profe. Que muestre lo logrado y no solo lo pendiente. Después del
       objetivo.
@@ -669,6 +669,8 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       inicial, Armar, y "Mueven" de Armar con pastillas** (revisor de UX,
       v1.19): en la compu ya va así lo segundo; lo primero espera porque
       cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
+      **El orden, hecho en la v1.36** (con Mis posiciones, que tocaba la
+      hoja igual): queda "Mueven" de Armar con pastillas en el celu.
 
 - [ ] **[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto**
       (revisor de UX, v1.19; ya estaba): a 1000×800 el tablero mide 504 y

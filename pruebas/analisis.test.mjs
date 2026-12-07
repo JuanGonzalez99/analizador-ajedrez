@@ -4521,6 +4521,72 @@ const posicion = (() => {
     "\nreturn { nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
+/* MIS POSICIONES (etapa 4, 7-dic): cada link abierto se guarda, arriba el
+   último, sin duplicarse por nivel; lo logrado queda logrado; las fechas
+   y los dos renglones de la fila. */
+const mis = (() => {
+  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+  return new Function("const TOPE_MIS = 60;\nconst MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];\n" +
+    src.match(/^const claveMis = .*$/m)[0] + "\n" +
+    ["anotarAbierta", "anotarTerminada", "fechaMis", "renglonesMis"].map(tomar).join("\n") +
+    "\nreturn { claveMis, anotarAbierta, anotarTerminada, fechaMis, renglonesMis };")();
+})();
+test("Mis posiciones: guardar, terminar y lo logrado (etapa 4)", () => {
+  const F = "8/8/8/4k3/8/8/3K4/7R w - - 0 1", G = "8/8/8/8/8/5k2/8/4K2R w - - 0 1";
+  const ap = { link: "&apertura=Sicilian_Defense" };
+  /* la clave no lleva nivel ni variedad, y sí objetivo, color y apertura */
+  assert.equal(mis.claveMis(F, "ganar", "w", null), F + "|ganar|w|");
+  assert.notEqual(mis.claveMis(F, "ganar", "w", null), mis.claveMis(F, "ganar", "b", null));
+  assert.notEqual(mis.claveMis(F, null, "w", ap), mis.claveMis(F, null, "w", null));
+  const d1 = new Date(2026, 11, 5, 20).getTime(), d2 = new Date(2026, 11, 7, 10).getTime();
+  const a = { clave: mis.claveMis(F, "ganar", "w", null), link: "#fen=a&nivel=3&objetivo=ganar", fen: F, yo: "w", obj: "ganar", ap: null };
+  const b = { clave: mis.claveMis(G, null, "w", null), link: "#fen=b", fen: G, yo: "w", obj: null, ap: null };
+  let l = mis.anotarAbierta([], a, d1);
+  l = mis.anotarAbierta(l, b, d1 + 1);
+  assert.deepEqual(l.map(e => e.link), ["#fen=b", "#fen=a&nivel=3&objetivo=ganar"], "la última, arriba");
+  /* terminarla sin lograr, logrando, y perder después: queda lograda */
+  l = mis.anotarTerminada(l, a.clave, "Tablas", false, d1 + 2);
+  assert.equal(l[1].intentos, 1); assert.equal(l[1].lograda, null);
+  l = mis.anotarTerminada(l, a.clave, "Ganaste", true, d1 + 3);
+  l = mis.anotarTerminada(l, a.clave, "Perdiste", false, d1 + 4);
+  assert.equal(l[1].intentos, 3); assert.equal(l[1].lograda, d1 + 3, "lo logrado queda");
+  /* reabrir con otro nivel: la misma, arriba, con el link nuevo y lo que sabía */
+  l = mis.anotarAbierta(l, Object.assign({}, a, { link: "#fen=a&nivel=6&objetivo=ganar" }), d2);
+  assert.equal(l.length, 2);
+  assert.equal(l[0].link, "#fen=a&nivel=6&objetivo=ganar");
+  assert.equal(l[0].intentos, 3); assert.equal(l[0].lograda, d1 + 3); assert.equal(l[0].primera, d1); assert.equal(l[0].ultima, d2);
+  /* hasta 60: se va la más vieja */
+  let m = [];
+  for (let i = 0; i < 61; i++) m = mis.anotarAbierta(m, Object.assign({}, b, { clave: "k" + i }), i);
+  assert.equal(m.length, 60); assert.equal(m[0].clave, "k60"); assert.ok(!m.some(e => e.clave === "k0"));
+  /* las fechas */
+  assert.equal(mis.fechaMis(d2 - 3600e3, d2), "hoy");
+  assert.equal(mis.fechaMis(new Date(2026, 11, 6, 23, 59).getTime(), d2), "ayer");
+  assert.equal(mis.fechaMis(d1, d2), "5 dic");
+  assert.equal(mis.fechaMis(new Date(2025, 11, 30).getTime(), new Date(2026, 0, 2).getTime(), ), "30 dic 2025");
+  /* los renglones: lo logrado, lo pendiente, sin objetivo, sin terminar */
+  assert.deepEqual(mis.renglonesMis(l[0], d2), { tit: "Ganar con blancas", est: "Lograda · 5 dic", ok: true });
+  assert.deepEqual(mis.renglonesMis(Object.assign({}, l[0], { lograda: null }), d2), { tit: "Ganar con blancas", est: "Sin lograr · hoy", ok: false });
+  assert.deepEqual(mis.renglonesMis(Object.assign({}, b, { yo: "b", obj: "tablas", intentos: 0, ultima: d1 }), d2),
+                   { tit: "Sacar tablas con negras", est: "Sin terminar · 5 dic", ok: false });
+  assert.equal(mis.renglonesMis(Object.assign({}, b, { intentos: 2, res: "Perdiste", ultima: d2, ap: "Defensa siciliana" }), d2).est, "Perdiste · hoy");
+  assert.equal(mis.renglonesMis(Object.assign({}, b, { ap: "Defensa siciliana", intentos: 0, ultima: d2 }), d2).tit, "Con blancas · Defensa siciliana");
+  /* sin objetivo no hay "Lograda" aunque se haya ganado */
+  assert.equal(mis.renglonesMis(Object.assign({}, b, { intentos: 1, res: "Ganaste", lograda: null, ultima: d2 }), d2).ok, false);
+});
+/* EL LINK SE GUARDA SOLO, y el final se anota una vez: lo que une las
+   funciones puras con la pantalla */
+test("Mis posiciones: el link se guarda y el final se anota una vez", () => {
+  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  assert.ok(/objetivo: objetivoDelLink\(h\), ap, alAbrir, guardar: h \}/.test(src), "mirarElLink pasa el link");
+  assert.ok(/if \(opc\.guardar && !error\)/.test(src), "solo lo que se puede jugar");
+  assert.ok(/POS\.clave && !POS\.anotado && hayJugadaMia\(\)/.test(src), "una vez por final, con una jugada de Juan");
+  const deshacer = src.slice(src.indexOf('$("posDeshacer").onclick'), src.indexOf("function deNuevoPos"));
+  const otraVez = src.slice(src.indexOf("function deNuevoPos"), src.indexOf("function pgnDePos"));
+  assert.ok(deshacer.includes("POS.anotado = false") && otraVez.includes("POS.anotado = false"), "Deshacer y Otra vez rearman el final");
+});
+
 /* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo
    dice el resultado, lo no cumplido se mide con el motor, y el motor visto
    del lado de Juan (la banda del arranque es del que mueve). */

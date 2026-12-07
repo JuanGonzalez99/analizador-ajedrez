@@ -948,6 +948,22 @@
   .posRedondos { display: flex; gap: 14px; flex: none; }
   .posHojaBtn { display: block; width: 100%; min-height: 44px; margin: var(--e-4) 0 0; position: relative; }
   .posHojaBtn::before { content: ""; position: absolute; inset: -2px 0; }
+  /* MIS POSICIONES (etapa 4, 7-dic): una fila por link, el tablerito de 48
+     a la izquierda y dos renglones (qué es, cómo va). Filas de lista, no
+     botones: sin relleno, 56 de alto (toque de 48 de sobra) */
+  #misPosRot { margin-top: var(--e-6); }
+  .miniDefs { position: absolute; }
+  .posGuardada { display: flex; align-items: center; gap: var(--e-3); width: 100%; min-height: 56px;
+                 margin: 0; padding: var(--e-1) 0; background: transparent; border-radius: 0;
+                 text-align: left; font-weight: 400; }
+  .posGuardada + .posGuardada { border-top: 1px solid var(--linea); }
+  .posGuardada .mini { width: 48px; height: 48px; flex: none; display: block; }
+  .pgTxt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+  .pgTit { font-size: var(--t-secundario); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pgEst { font-size: var(--t-leyenda); color: var(--tenue); display: flex; align-items: center; gap: 4px; }
+  /* lo logrado se ve (Juan: "que muestre lo logrado y no solo lo pendiente") */
+  .pgEst.ok { color: var(--acento); }
+  .pgEst svg { flex: none; }
   #posError { margin: var(--e-4) 0 0; }
   /* ARMAR UNA POSICIÓN (v1.4): el tablero de Posiciones; debajo la paleta en
      dos filas de seis y la goma alta en la séptima, "Mueven" y Vaciar ·

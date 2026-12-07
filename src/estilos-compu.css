@@ -665,6 +665,16 @@
     #hojaNueva .posHojaBtn::before { display: none; }
     @media (hover: hover) { #hojaNueva .posHojaBtn:not(:disabled):hover { background: var(--elevada); } }
     #hojaNueva .posHojaBtn:disabled { color: var(--tenue); opacity: .5; }
+    /* Mis posiciones en el menú: filas como las de arriba, con hover, y el
+       menú scrollea si pasa la ventana (`verHojaPos` le pone el alto) */
+    #hojaNueva { overflow-y: auto; }
+    #misPosRot { margin: var(--e-3) var(--e-2) var(--e-1); }
+    /* 40 de alto: con el mouse no hace falta la fila de dedo (§1.12) */
+    .posGuardada { min-height: 0; padding: 4px var(--e-2); border-radius: 6px; gap: var(--e-2); }
+    .posGuardada + .posGuardada { border-top: 0; }
+    .posGuardada .mini { width: 32px; height: 32px; }
+    .pgTxt { gap: 0; line-height: 1.25; }
+    @media (hover: hover) { .posGuardada:hover { background: var(--elevada); } }
     #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
                        padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
     #hojaPos .ajFila > span { font-size: var(--t-secundario); color: var(--tenue); }

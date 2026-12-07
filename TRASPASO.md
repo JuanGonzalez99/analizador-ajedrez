@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.35**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.36**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -566,7 +566,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5510,6 +5510,52 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.36, Mis posiciones** (7-dic, día; etapa 4, "Mis posiciones"). Cada
+link que se abre (`mirarElLink`, al abrir la app o con la app abierta)
+queda guardado solo en `localStorage.misPosiciones`, para volver sin
+buscar el mensaje del profe. **Vive en la hoja de Nueva partida**, debajo de
+Otra vez, Desde la inicial y Armar, con el rótulo "Mis posiciones": es el
+menú de "desde dónde arranca" y ya es una hoja que scrollea (80vh, cabecera
+fija). Una pantalla aparte era más armazón para una lista que se toca y se
+va; si crece mucho, o si Juan la quiere de primera impresión, es el lugar
+del lavado de "Posiciones vacía" (Relleno).
+- **Una fila por posición**: el tablerito del lado de Juan (48 px en el
+  celu, 40 en la compu; `miniTablero`, con una copia de los dibujos de
+  Cburnett con id `mini-`: los del tablero grande faltan si el link vino
+  roto, y un id repetido rompe lo que lo busque) y dos renglones: qué es
+  ("Ganar con blancas", "Sacar tablas con negras", "Con negras", más
+  " · " y la apertura del link si trae) y cómo va ("Lograda · 5 dic" en el
+  acento con una tilde; "Sin lograr · hoy"; sin objetivo, cómo salió la
+  última, "Ganaste · ayer"; abierta y nunca terminada, "Sin terminar").
+  Tocar una la reabre con su link, en el lugar del historial, como Desde la
+  inicial, y sube arriba.
+- **Qué es una posición** (`claveMis`): el arranque limpio, el objetivo, el
+  color de Juan y la apertura del link. El nivel y la variedad no la hacen
+  otra (el mismo ejercicio a otro nivel es el mismo ejercicio): se guarda el
+  último link. Las más recientes arriba, hasta 60 (`TOPE_MIS`).
+- **Lo logrado queda logrado** (Juan: "que muestre lo logrado y no solo lo
+  pendiente"): perder después no lo borra. Logrado es exactamente lo que
+  pinta el borde de acento de la tarjeta del final (`cumplioObjetivo`, que
+  salió de `pintarPosicion`), con el color del link: con el color cambiado
+  no cuenta. Sin objetivo no hay "Lograda", aunque se gane.
+- **Un final se anota una vez** (`POS.anotado`): Deshacer y Otra vez lo
+  rearman, así un segundo final después de deshacer es otro intento. Una
+  posición que llega terminada no es un intento (sin jugada de Juan). Desde
+  la inicial y Armar no se guardan: no son links.
+- **De yapa, el orden de la hoja**: Otra vez, Desde la inicial, Armar (el
+  del Relleno "[celu] El menú Nueva partida en el orden…", que esperaba
+  porque cambiar el HTML movía el celu; ahora se tocaba igual). Queda de ese
+  ítem "Mueven" de Armar con pastillas.
+- En la compu, el menú colgado scrollea si pasa la ventana
+  (`verHojaPos` le pone `max-height`), con filas de hover como las de
+  arriba.
+- Pruebas: guardar, reabrir con otro nivel (la misma, arriba, con lo que
+  sabía), terminar sin lograr, lograr y perder después, el tope, las fechas
+  ("hoy", "ayer", "5 dic", "30 dic 2025") y los renglones; y que el link se
+  guarde, solo jugable, y el final se anote una vez y se rearme.
+  `posicion-nueva` de `mirar` muestra la lista con lo que la pasada fue
+  abriendo.
 
 **v1.35, la variedad del motor, configurable** (7-dic, día; etapa 4).
 Que repetir una posición no sea repetir una línea: `variedad=no|poca|mucha`

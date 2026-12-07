@@ -394,7 +394,9 @@ cabecera (tirador, título y Listo) fija arriba, y va sin velo (el velo
 apagaba el tablero que se quiere ver; el fondo transparente sigue cerrando
 con un toque afuera). Vale también para "Motor, color y sonido" de
 Posiciones. Nueva partida conserva el velo: reemplaza la partida
-(`data-velo`).
+(`data-velo`). Por eso es la única que puede subir sobre el tablero
+(v1.36, con Mis posiciones adentro): no hay nada del tablero que mirar
+mientras se elige otra, y `mirar` la informa sin contarla.
 
 **El aviso de un toque** (v1.27): lo que contesta un toque que no hizo
 nada ("esperá que termine…", "las partidas de Chess960…") es un cartel al

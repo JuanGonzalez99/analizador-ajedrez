@@ -404,6 +404,15 @@ function abrirPosicion(fen, opc) {
   /* la apertura que intenta el motor (7-dic): solo la trae el link, como
      el objetivo; `link` es lo que se le devuelve al profe */
   POS.ap = opc.ap || null;
+  /* MIS POSICIONES (etapa 4, 7-dic): solo lo que llega por un link, y solo
+     si se puede jugar. Otra vez conserva la clave: un final después cuenta */
+  POS.clave = null; POS.anotado = false;
+  if (opc.guardar && !error) {
+    POS.clave = claveMis(fen, POS.objetivo, POS.yo, POS.ap);
+    MIS_POS = anotarAbierta(MIS_POS, { clave: POS.clave, link: opc.guardar, fen, yo: POS.yo, obj: POS.objetivo,
+                                       ap: nombreApMis(POS.ap) }, Date.now());
+    guardarMis();
+  }
   HAY.posicion = true;
   cargarSonidos();
   /* EL HISTORIAL: la entrada de la posición lleva el link (recargar la
@@ -646,8 +655,14 @@ function pintarPosicion() {
   if (fin) {
     /* el borde de acento es "se cumplió": con objetivo, el objetivo; sin
        objetivo, ganar, como siempre (revisor de UX, v1.32) */
-    const cumplido = POS.objetivo && !objetivoAjeno()
-      ? (POS.objetivo === "ganar" ? fin.gano : fin.gano || fin.titulo === "Tablas") : fin.gano;
+    const cumplido = POS.objetivo && !objetivoAjeno() ? cumplioObjetivo(fin) : fin.gano;
+    /* a Mis posiciones, una vez por final: Deshacer y Otra vez lo rearman.
+       Una posición que llegó terminada no es un intento */
+    if (POS.clave && !POS.anotado && hayJugadaMia()) {
+      POS.anotado = true;
+      MIS_POS = anotarTerminada(MIS_POS, POS.clave, fin.titulo, cumplido && !!POS.objetivo && !objetivoAjeno(), Date.now());
+      guardarMis();
+    }
     $("posFin").classList.toggle("gano", cumplido);
     $("posFinTit").textContent = fin.titulo;
     $("posFinSub").textContent = fin.sub;
@@ -689,6 +704,7 @@ const HOJAS_POS = { hojaPos: ["btnPosAjustes", "cerrarPos"], hojaNueva: ["btnPos
 let HOJA_POS = null;
 function verHojaPos(abrir, cual = "hojaPos") {
   if (!abrir) cual = HOJA_POS || cual;
+  if (abrir && cual === "hojaNueva") pintarMis();
   const [btn, listo] = HOJAS_POS[cual];
   $("fondoAjustes").classList.toggle("oculto", !abrir);
   $(cual).classList.toggle("oculto", !abrir);
@@ -709,7 +725,9 @@ function verHojaPos(abrir, cual = "hojaPos") {
     h.style.top = Math.round(r.bottom + 8) + "px";
     /* al borde izquierdo de la tarjeta del panel (la planilla va 1 px adentro, v1.19) */
     h.style.left = Math.round(col.left - 1) + "px";
-  } else { h.style.top = ""; h.style.left = ""; }
+    /* con Mis posiciones el menú puede pasar la ventana: scrollea adentro */
+    h.style.maxHeight = Math.max(160, Math.round(innerHeight - r.bottom - 8 - 16)) + "px";
+  } else { h.style.top = ""; h.style.left = ""; h.style.maxHeight = ""; }
   /* [PC] colgado no hay "Listo" (v1.19): el foco va a lo primero que se
      elige (la pastilla marcada, o la primera fila prendida) */
   if (abrir && h.style.top) {
@@ -942,6 +960,7 @@ function cancelarMotorPos() {
 $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   if (!POS || !hayJugadaMia()) return;
   cancelarMotorPos();
+  POS.anotado = false;
   do { POS.fens.pop(); POS.sans.pop(); POS.ucis.pop(); }
   while (POS.sans.length && new Chess(fenPos()).turn() !== POS.yo);
   POS.desde = null;
@@ -951,7 +970,7 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
 function deNuevoPos() {
   if (!POS) return;
   cancelarMotorPos();
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -1091,6 +1110,113 @@ $("posColor").onchange = seguro("posición: color", () => {
   pintarPosicion();
   turnoDelMotor();
 });
+/* ============ MIS POSICIONES (etapa 4, 7-dic) ============
+   Revisor de ajedrez, 26-nov; Juan: "me sirve". Cada link que se abre queda
+   guardado solo (`localStorage.misPosiciones`), para volver sin buscar el
+   mensaje del profe: con la fecha y, si tiene objetivo, si se logró. Vive
+   en la hoja de Nueva partida, debajo de las tres de siempre, con un
+   tablerito del lado de Juan.
+   - Una posición es el arranque, el objetivo, el color de Juan y la
+     apertura del link (`claveMis`); el nivel y la variedad no la hacen otra:
+     el mismo ejercicio a otro nivel es el mismo ejercicio, y se guarda el
+     último link.
+   - Lo logrado queda logrado (Juan: "que muestre lo logrado y no solo lo
+     pendiente"): perder después no lo borra. Logrado es lo mismo que pinta
+     el borde de acento de la tarjeta del final: el objetivo, con el color
+     del link (con el color cambiado no cuenta).
+   - Las más recientes arriba, y hasta `TOPE_MIS`: con más se va la más vieja. */
+const TOPE_MIS = 60;
+let MIS_POS = [];
+try {
+  const l = JSON.parse(localStorage.getItem("misPosiciones") || "[]");
+  if (Array.isArray(l)) MIS_POS = l.filter(e => e && typeof e.clave === "string" && typeof e.link === "string" && typeof e.fen === "string");
+} catch (e) { /* incógnito, o algo roto: se arranca de cero */ }
+function guardarMis() {
+  try { localStorage.setItem("misPosiciones", JSON.stringify(MIS_POS)); } catch (e) { /* incógnito o lleno */ }
+}
+const claveMis = (fen, obj, yo, ap) => [fen, obj || "", yo, ap ? ap.link : ""].join("|");
+/* la apertura, como la dice la app: el primer nombre del link (la Londres
+   son cinco, el primero alcanza para reconocerla), o las primeras jugadas */
+function nombreApMis(ap) {
+  if (!ap) return null;
+  if (ap.nombres) return nombreCortoAp(ap.nombres[0]) || ap.nombres[0];
+  return ap.linea.slice(0, 4).join(" ") + (ap.linea.length > 4 ? "…" : "");
+}
+/* abrirla: arriba de todo, con la fecha de hoy; lo que ya sabía se queda */
+function anotarAbierta(lista, e, ahora) {
+  const vieja = lista.find(x => x.clave === e.clave);
+  const nueva = Object.assign({ primera: ahora, intentos: 0, res: null, lograda: null }, vieja || {}, e, { ultima: ahora });
+  return [nueva].concat(lista.filter(x => x.clave !== e.clave)).slice(0, TOPE_MIS);
+}
+/* terminarla: un intento más, cómo salió, y si se logró (una vez logrado, queda) */
+function anotarTerminada(lista, clave, res, logro, ahora) {
+  return lista.map(x => x.clave !== clave ? x
+    : Object.assign({}, x, { intentos: (x.intentos || 0) + 1, res, ultima: ahora, lograda: x.lograda || (logro ? ahora : null) }));
+}
+/* si se cumplió el objetivo del link, con este final (el color lo mira el que llama) */
+const cumplioObjetivo = fin => POS.objetivo === "ganar" ? fin.gano : fin.gano || fin.titulo === "Tablas";
+/* "hoy", "ayer", "5 dic"; de otro año, "5 dic 2025" */
+function fechaMis(ms, ahora) {
+  const d = new Date(ms), h = new Date(ahora);
+  const dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dif = Math.round((dia(h) - dia(d)) / 864e5);
+  if (dif === 0) return "hoy";
+  if (dif === 1) return "ayer";
+  return d.getDate() + " " + MESES_CORTOS[d.getMonth()] + (d.getFullYear() !== h.getFullYear() ? " " + d.getFullYear() : "");
+}
+/* los dos renglones de una: qué es (el objetivo con su color, y la apertura)
+   y cómo va. Con objetivo, Lograda o Sin lograr; sin objetivo, cómo salió
+   la última. Abierta y nunca terminada, Sin terminar. */
+function renglonesMis(e, ahora) {
+  const color = e.yo === "w" ? "blancas" : "negras";
+  const tit = (e.obj === "ganar" ? "Ganar con " + color : e.obj === "tablas" ? "Sacar tablas con " + color : "Con " + color) +
+    (e.ap ? " · " + e.ap : "");
+  if (e.obj && e.lograda) return { tit, est: "Lograda · " + fechaMis(e.lograda, ahora), ok: true };
+  const est = !e.intentos ? "Sin terminar" : e.obj ? "Sin lograr" : e.res || "Terminada";
+  return { tit, est: est + " · " + fechaMis(e.ultima, ahora), ok: false };
+}
+/* EL TABLERITO: las piezas de siempre, sin coordenadas ni nada que tocar.
+   Usa una copia de los dibujos con otro id (`mini-`), puesta una vez en la
+   lista: los del tablero grande pueden no estar (un link roto no lo dibuja),
+   y un id repetido rompe lo que lo busque. */
+function miniTablero(fen, girado) {
+  const b = new Chess(fen).board(), L = LADO_PIEZA;
+  let s = `<svg class="mini" viewBox="0 0 ${L * 8} ${L * 8}" aria-hidden="true" focusable="false">`;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const rr = girado ? 7 - r : r, cc = girado ? 7 - c : c;
+    s += `<rect x="${c * L}" y="${r * L}" width="${L}" height="${L}" fill="${(r + c) % 2 === 0 ? "var(--claro)" : "var(--oscuro)"}"/>`;
+    const p = b[rr][cc];
+    if (p) s += `<use href="#mini-${p.color}${p.type}" transform="translate(${c * L} ${r * L})"/>`;
+  }
+  return s + "</svg>";
+}
+const ICONO_LOGRADA = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function pintarMis() {
+  const hay = MIS_POS.length > 0;
+  ver("misPosRot", hay);
+  ver("misPos", hay);
+  if (!hay) return void ($("misPos").innerHTML = "");
+  const ahora = Date.now();
+  $("misPos").innerHTML = `<svg width="0" height="0" class="miniDefs" aria-hidden="true" focusable="false"><defs>${PIEZAS.replace(/id="cb-/g, 'id="mini-')}</defs></svg>` +
+    MIS_POS.map((e, i) => {
+      const r = renglonesMis(e, ahora);
+      return `<button type="button" class="posGuardada" data-i="${i}">${miniTablero(e.fen, e.yo === "b")}` +
+        `<span class="pgTxt"><span class="pgTit">${sinHtml(r.tit)}</span> ` +
+        `<span class="pgEst${r.ok ? " ok" : ""}">${r.ok ? ICONO_LOGRADA : ""}${sinHtml(r.est)}</span></span></button>`;
+    }).join("");
+}
+/* tocar una la vuelve a abrir con su link, como si llegara de nuevo (y sube
+   arriba de la lista). En el lugar de la que estaba en el historial, como
+   Desde la inicial. */
+$("misPos").addEventListener("click", seguro("posición: mis posiciones", ev => {
+  const b = ev.target.closest && ev.target.closest(".posGuardada");
+  const e = b && MIS_POS[+b.dataset.i];
+  if (!e) return;
+  verHojaPos(false);
+  try { history.replaceState(history.state, "", location.pathname + location.search + e.link); } catch (er) { /* nada */ }
+  if (!mirarElLink(false)) avisar("No se pudo abrir esa posición");
+}));
+
 /* ARMAR UNA POSICIÓN A MANO (v1.4): una pantalla hija de Posiciones
    (`VISTA = "armar"`), que arranca con la posición que estaba en el
    tablero. Se toca una pieza de la paleta y después las casillas; la misma
@@ -1204,7 +1330,7 @@ function mirarElLink(alAbrir) {
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
   abrirPosicion(fen, { nivel: nivelDelLink(h), variedad: variedadDelLink(h), color: paramDelLink(h, "color"),
-                      objetivo: objetivoDelLink(h), ap, alAbrir });
+                      objetivo: objetivoDelLink(h), ap, alAbrir, guardar: h });
   return true;
 }
 window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)));

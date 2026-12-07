@@ -488,9 +488,16 @@ try {
     <button class="chico" id="cerrarNueva">Listo</button></div></div>
   <!-- "Otra vez": la misma acción y el mismo nombre que en la tarjeta del
        final (vuelve al arranque de esta partida; revisor, v1.6) -->
+  <!-- en el orden Otra vez, Desde la inicial, Armar (revisor de UX, v1.19:
+       el de la compu, que ya iba así; ahora uno solo en los dos anchos) -->
   <button id="posReiniciar" class="posHojaBtn">Otra vez</button>
-  <button id="posArmar" class="posHojaBtn">Armar una posición</button>
   <button id="posInicial" class="posHojaBtn">Desde la inicial</button>
+  <button id="posArmar" class="posHojaBtn">Armar una posición</button>
+  <!-- MIS POSICIONES (etapa 4, 7-dic): cada link que se abrió, con su
+       tablerito, el objetivo y si se logró; tocar una la vuelve a abrir.
+       Sin ninguna guardada no se muestra. La pinta `pintarMis`. -->
+  <p class="ajGrupo oculto" id="misPosRot">Mis posiciones</p>
+  <div id="misPos" class="oculto" role="group" aria-labelledby="misPosRot"></div>
 </div>
 <div id="hojaAjustes" class="oculto" role="dialog" aria-modal="true" tabindex="-1"
      aria-labelledby="tituloAjustes">
