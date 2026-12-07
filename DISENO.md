@@ -724,6 +724,16 @@ hay. Las primeras salen del historial del traspaso.
   elige.
 
 ### No le copa
+- **Que una herramienta interna se parezca a la app** (7-dic-2026, sobre la
+  primera versión del tablero de la hoja de ruta, que usaba los colores,
+  las listas y el tono de la app): *"esa pantalla es inmirable… se basa
+  mucho en la visual de la app, y no tiene que hacerlo: es otra app
+  distinta. es un visualizador de estados. algo así como un jira"*. Lo que
+  no es el analizador (`tablero.html` y lo que venga de ese tipo) lleva
+  identidad propia, y el sistema de §1 no se le aplica: se juzga como
+  herramienta (se lee de un vistazo, nada pegado ni cortado, cómodo en el
+  celu). Le copó la versión tipo Jira/Trello: columnas, tarjetas con
+  etiquetas, filtros por tanda.
 - **Que la tarjeta elija la idea por los errores de Juan** (4-dic-2026,
   criterio de "La tarjeta cuenta ideas"): se proponía que, entre dos ideas,
   ganara la que nombra una pieza de lejos o un caballo que ataca dos cosas,

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1014">
+<title>Hoja de ruta · tablero</title>
+<!-- EL TABLERO DE LA HOJA DE RUTA (7-dic-2026). Juan: "qué herramientas
+     tengo para ver yo solo el estado de la hoja de ruta", y después, sobre
+     la primera versión: "es otra app distinta. es un visualizador de
+     estados. algo así como un jira", "con identidad visual propia, no la del
+     analizador". Por eso NO usa el sistema de diseño de DISENO.md: tiene su
+     paleta, su letra y sus formas, escritas acá abajo.
+     Lee HOJA-DE-RUTA.md y HOJA-DE-RUTA-HECHO.md en vivo, del mismo sitio,
+     así que se actualiza sola con cada push. No es parte de index.html: no
+     pasa por `juntar` ni sube la versión. La hoja se lee con `leer-hoja.js`,
+     el mismo módulo con el que `npm test` la controla. -->
+<style>
+  /* IDENTIDAD PROPIA: herramienta, no app. Oscuro azulado, densa, tarjetas
+     con sombra corta. Los cuatro colores de tipo pasan el validador de
+     dataviz contra --tarjeta (banda de luz, croma, daltonismo en todos los
+     pares, visión normal, contraste); Más adelante y Hecho van en neutro. */
+  :root {
+    color-scheme: dark;
+    --fondo: #0e1014; --columna: #161920; --tarjeta: #1f232c; --tarjeta-hover: #262b36;
+    --borde: #2a2f3a; --texto: #e7e9ee; --tenue: #98a0ad; --foco: #8fb0ff;
+    --etapa: #4f8cff; --arreglo: #ec6a4f; --relleno: #1fa08a; --juan: #d064c8;
+    --neutro: #7d8594;
+    --sombra: 0 1px 0 rgb(0 0 0 / .35), 0 1px 3px rgb(0 0 0 / .25);
+    --r: 8px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font-size: 14px; line-height: 1.4;
+         display: grid; grid-template-rows: auto auto 1fr; height: 100dvh; overflow: hidden; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+  /* la barra de arriba */
+  .barra { display: flex; align-items: center; gap: 12px; padding: 12px 16px 8px; min-width: 0; }
+  .marca { width: 28px; height: 28px; border-radius: 7px; flex: none; display: grid; place-items: center;
+           background: linear-gradient(135deg, var(--etapa), var(--juan)); }
+  .marca svg { width: 16px; height: 16px; }
+  .nombre { min-width: 0; flex: 1; }
+  .nombre h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  .nombre p { margin: 0; color: var(--tenue); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .boton { background: var(--columna); border: 1px solid var(--borde); border-radius: var(--r);
+           height: 36px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+  .boton:hover { background: var(--tarjeta); }
+
+  /* filtros: una fila que scrollea de costado en el celu */
+  .filtros { display: flex; gap: 8px; padding: 4px 16px 12px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+  .filtros::-webkit-scrollbar { display: none; }
+  .buscar { flex: none; width: 180px; height: 32px; border-radius: 16px; border: 1px solid var(--borde);
+            background: var(--columna); color: var(--texto); padding: 0 12px; font: inherit; }
+  .buscar::placeholder { color: var(--tenue); }
+  .chip { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--borde);
+          background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .chip:hover { background: var(--columna); }
+  .chip[aria-pressed="true"] { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
+  .chip .n { color: var(--tenue); font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+  .sep { flex: none; width: 1px; height: 20px; background: var(--borde); }
+
+  /* las pestañas de columnas: solo en el celu */
+  .pestanas { display: none; }
+
+  /* el tablero: columnas lado a lado, cada una con su scroll */
+  .tablero { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(264px, 1fr); gap: 12px;
+             padding: 0 16px 16px; overflow-x: auto; min-height: 0; }
+  .col { background: var(--columna); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; }
+  .col > header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; }
+  .col > header h2 { margin: 0; font-size: 13px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+  .col > header .n { color: var(--tenue); font-variant-numeric: tabular-nums; }
+  .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+  .lista { overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .vacia { color: var(--tenue); padding: 8px 4px 12px; font-size: 13px; }
+  .grupo { color: var(--tenue); font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em;
+           padding: 8px 4px 0; }
+
+  /* la tarjeta */
+  .tarjeta { text-align: left; background: var(--tarjeta); border: 0; border-radius: var(--r); box-shadow: var(--sombra);
+             padding: 10px 12px 10px 14px; cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 8px;
+             width: 100%; min-height: 44px; flex: none; }
+  .tarjeta::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); }
+  .tarjeta:hover { background: var(--tarjeta-hover); }
+  .tarjeta .tit { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tarjeta.sigue { outline: 1.5px solid var(--etapa); outline-offset: -1.5px; }
+  .tarjeta.hecha .tit { color: var(--tenue); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--tenue); }
+  .etq { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 4px;
+         background: color-mix(in srgb, var(--c, var(--neutro)) 22%, transparent); color: var(--texto); font-size: 11.5px; font-weight: 550;
+         max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .etq.suelta { background: transparent; border: 1px solid var(--borde); color: var(--tenue); }
+  .etq.sigue { background: var(--etapa); color: #fff; }
+  .version { font-variant-numeric: tabular-nums; }
+
+  /* el detalle: panel al costado en la compu, hoja de abajo en el celu */
+  dialog { border: 0; padding: 0; background: var(--columna); color: var(--texto); max-width: none; max-height: none;
+           margin: 0 0 0 auto; height: 100dvh; width: min(460px, 100vw); box-shadow: -12px 0 32px rgb(0 0 0 / .4); }
+  dialog::backdrop { background: rgb(4 6 10 / .6); }
+  .det { display: flex; flex-direction: column; height: 100%; }
+  .det > header { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--borde); }
+  .det h2 { margin: 0; font-size: 18px; line-height: 1.3; flex: 1; }
+  .cerrar { flex: none; width: 36px; height: 36px; border-radius: var(--r); border: 0; background: transparent; cursor: pointer; font-size: 22px; line-height: 1; color: var(--tenue); }
+  .cerrar:hover { background: var(--tarjeta); color: var(--texto); }
+  .det .cuerpo { padding: 16px; overflow-y: auto; }
+  .campos { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 16px; font-size: 13px; }
+  .campos dt { color: var(--tenue); }
+  .campos dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .texto { margin: 0; white-space: normal; overflow-wrap: anywhere; color: #d2d6de; }
+  .texto code, .resumen code { font-size: .9em; background: var(--tarjeta); padding: 1px 4px; border-radius: 4px; }
+  .texto strong { color: var(--texto); }
+  .pie { color: var(--tenue); font-size: 12px; margin-top: 16px; }
+  .pie a { color: var(--foco); }
+  .error { margin: 16px; padding: 16px; background: var(--columna); border-radius: 12px; }
+
+  @media (max-width: 760px) {
+    .barra { padding: 10px 12px 6px; }
+    .boton.ancho { display: none; }
+    .filtros { padding: 4px 12px 8px; }
+    .buscar { width: 140px; }
+    .pestanas { display: flex; gap: 4px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; }
+    .pestanas::-webkit-scrollbar { display: none; }
+    .pestanas button { flex: none; height: 36px; border: 0; background: transparent; border-radius: var(--r); padding: 0 10px;
+                       color: var(--tenue); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .pestanas button[aria-selected="true"] { background: var(--columna); color: var(--texto); font-weight: 600; }
+    body { grid-template-rows: auto auto auto 1fr; }
+    .tablero { grid-auto-columns: calc(100vw - 24px); scroll-snap-type: x mandatory; padding: 0 12px 12px; gap: 12px;
+               scrollbar-width: none; overscroll-behavior-x: contain; }
+    .tablero::-webkit-scrollbar { display: none; }
+    .col { scroll-snap-align: center; }
+    .col > header { display: none; }
+    .lista { padding-top: 8px; }
+    /* el dedo: 40 de alto en lo que se toca */
+    .chip, .buscar { height: 40px; border-radius: 20px; }
+    .pestanas button, .cerrar, .boton { height: 40px; }
+    .cerrar { width: 40px; }
+    .det { height: auto; max-height: 88dvh; }
+    dialog { margin: auto 0 0; width: 100vw; height: auto; max-height: 88dvh; border-radius: 16px 16px 0 0;
+             box-shadow: 0 -12px 32px rgb(0 0 0 / .4); }
+  }
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="marca" aria-hidden="true"><svg viewBox="0 0 16 16" fill="#fff"><rect x="1" y="2" width="4" height="12" rx="1.2"/><rect x="6" y="2" width="4" height="8" rx="1.2"/><rect x="11" y="2" width="4" height="5" rx="1.2"/></svg></div>
+  <div class="nombre"><h1>Hoja de ruta</h1><p id="sub">Leyendo la hoja…</p></div>
+  <button class="boton" id="btnResumen" type="button">Resumen</button>
+</header>
+<nav class="filtros" id="filtros" aria-label="Filtros"></nav>
+<div class="pestanas" id="pestanas" role="tablist" aria-label="Columnas"></div>
+<main class="tablero" id="tablero"></main>
+<dialog id="detalle" aria-labelledby="detTit"></dialog>
+
+<script type="module">
+import { tableroDeLaHoja } from "./leer-hoja.js";
+
+const COLUMNAS = [
+  { id: "curso", nombre: "En curso", c: "var(--etapa)", tipo: "Etapa" },
+  { id: "arreglos", nombre: "Arreglos", c: "var(--arreglo)", tipo: "Arreglo" },
+  { id: "relleno", nombre: "Relleno", c: "var(--relleno)", tipo: "Relleno" },
+  { id: "juan", nombre: "Espera a Juan", c: "var(--juan)", tipo: "Espera a Juan" },
+  { id: "despues", nombre: "Más adelante", c: "var(--neutro)", tipo: "Más adelante" },
+  { id: "hecho", nombre: "Hecho", c: "var(--neutro)", tipo: "Hecho" },
+];
+const COL = Object.fromEntries(COLUMNAS.map(c => [c.id, c]));
+
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/* lo poco de markdown que usa la hoja: negrita, cursiva, código, tachado */
+const md = s => esc(s)
+  .replace(/`([^`]+)`/g, "<code>$1</code>")
+  .replace(/~~([^~]+)~~/g, "<s>$1</s>")
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<em>$2</em>");
+const $ = id => document.getElementById(id);
+
+let datos = null;
+const filtro = { epica: null, etiqueta: null, origen: null, texto: "" };
+let activa = "curso";
+
+const pasa = t => (!filtro.epica || t.epicas.includes(filtro.epica)) &&
+  (!filtro.etiqueta || t.etiquetas.includes(filtro.etiqueta)) &&
+  (!filtro.origen || t.origen.includes(filtro.origen)) &&
+  (!filtro.texto || (t.titulo + " " + t.detalle).toLowerCase().includes(filtro.texto));
+
+function tarjeta(t) {
+  const col = COL[t.columna];
+  const etq = [
+    t.sigue ? `<span class="etq sigue">Sigue</span>` : "",
+    ...t.epicas.filter(e => !t.sigue || e !== t.epicas[0]).map(e => `<span class="etq" style="--c:${col.c}">${esc(e)}</span>`),
+    ...t.etiquetas.map(e => `<span class="etq suelta">${esc(e)}</span>`),
+    t.nota && !/^espera/.test(t.nota) ? `<span class="etq suelta">${esc(t.nota)}</span>` : "",
+  ].join("");
+  const pie = [t.origen.join(" · "), t.version ? `<span class="version">v${esc(t.version)}</span>` : ""].filter(Boolean).join(" · ");
+  return `<button type="button" class="tarjeta${t.sigue ? " sigue" : ""}${t.hecho ? " hecha" : ""}" data-id="${t.id}" style="--c:${col.c}">
+    <span class="tit">${md(t.titulo)}</span>${etq || pie ? `<span class="meta">${etq}${pie ? `<span>${pie}</span>` : ""}</span>` : ""}</button>`;
+}
+
+function pintarTablero() {
+  const visibles = datos.tickets.filter(pasa);
+  $("tablero").innerHTML = COLUMNAS.map(c => {
+    const suyos = visibles.filter(t => t.columna === c.id);
+    let grupo, html = "";
+    for (const t of suyos) {
+      if (t.grupo && t.grupo !== grupo && c.id !== "curso") html += `<div class="grupo">${md(t.grupo)}</div>`;
+      grupo = t.grupo; html += tarjeta(t);
+    }
+    return `<section class="col" id="col-${c.id}" aria-labelledby="h-${c.id}">
+      <header><span class="punto" style="--c:${c.c}"></span><h2 id="h-${c.id}">${c.nombre}</h2><span class="n">${suyos.length}</span></header>
+      <div class="lista">${html || `<p class="vacia">Nada${filtro.epica || filtro.etiqueta || filtro.origen || filtro.texto ? " con este filtro" : ""}.</p>`}</div></section>`;
+  }).join("");
+  $("pestanas").innerHTML = COLUMNAS.map(c => `<button type="button" role="tab" data-col="${c.id}" aria-selected="${c.id === activa}">
+    ${c.nombre} <span class="n">${visibles.filter(t => t.columna === c.id).length}</span></button>`).join("");
+}
+
+function pintarFiltros() {
+  const cuenta = f => datos.tickets.filter(f).length;
+  const origenes = [...new Set(datos.tickets.flatMap(t => t.origen))];
+  const chip = (grupo, valor, texto, n) =>
+    `<button type="button" class="chip" data-grupo="${grupo}" data-valor="${esc(valor)}" aria-pressed="${filtro[grupo] === valor}">${esc(texto)} <span class="n">${n}</span></button>`;
+  $("filtros").innerHTML = `<input class="buscar" id="buscar" type="search" placeholder="Buscar" aria-label="Buscar" value="${esc(filtro.texto)}">` +
+    datos.epicas.map(e => chip("epica", e.nombre, e.nombre, e.cuantos)).join("") +
+    `<span class="sep"></span>` +
+    ["PC", "celu"].map(e => chip("etiqueta", e, e, cuenta(t => t.etiquetas.includes(e)))).join("") +
+    `<span class="sep"></span>` +
+    origenes.map(o => chip("origen", o, o, cuenta(t => t.origen.includes(o)))).join("");
+}
+
+function abrir(t) {
+  const col = COL[t.columna];
+  /* el primer paréntesis del ítem dice de dónde salió: va como campo, no
+     repetido al principio del texto */
+  const m = (t.detalle || "").match(/^\(([^)]{0,200})\)\.?\s*/);
+  const origen = m ? m[1] : null, texto = m ? t.detalle.slice(m[0].length) : (t.detalle || "");
+  const campos = [
+    ["Columna", `<span class="etq" style="--c:${col.c}">${col.nombre}</span>`],
+    t.grupo ? ["Sección", esc(t.grupo)] : null,
+    t.epicas.length ? ["Épica", t.epicas.map(e => `<span class="etq" style="--c:${col.c}">${esc(e)}</span>`).join("")] : null,
+    t.etiquetas.length ? ["Dónde", t.etiquetas.map(e => `<span class="etq suelta">${esc(e)}</span>`).join("")] : null,
+    t.nota ? ["Espera", esc(t.nota)] : null,
+    origen ? ["Origen", md(origen)] : null,
+    t.version ? ["Hecho en", "v" + esc(t.version)] : null,
+  ].filter(Boolean);
+  $("detalle").innerHTML = `<div class="det"><header><h2 id="detTit">${md(t.titulo)}</h2>
+    <button type="button" class="cerrar" aria-label="Cerrar" data-cerrar>×</button></header>
+    <div class="cuerpo"><dl class="campos">${campos.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <p class="texto">${md(texto)}</p></div></div>`;
+  $("detalle").showModal();
+}
+
+function resumen() {
+  $("detalle").innerHTML = `<div class="det"><header><h2 id="detTit">Resumen</h2>
+    <button type="button" class="cerrar" aria-label="Cerrar" data-cerrar>×</button></header>
+    <div class="cuerpo"><p class="texto">${md(datos.estado.replace(/^\*\*Estado \([^)]*\)\.\*\*\s*/, ""))}</p>
+    <p class="pie">${datos.cambio ? `La hoja cambió por última vez el ${esc(datos.cambio)}. ` : ""}
+    <a href="https://github.com/JuanGonzalez99/analizador-ajedrez/blob/main/HOJA-DE-RUTA.md">La hoja entera</a> ·
+    <a href="./">Ir al analizador</a></p></div></div>`;
+  $("detalle").showModal();
+}
+
+/* eventos */
+$("filtros").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  filtro[b.dataset.grupo] = filtro[b.dataset.grupo] === b.dataset.valor ? null : b.dataset.valor;
+  pintarFiltros(); pintarTablero();
+});
+$("filtros").addEventListener("input", e => {
+  if (e.target.id !== "buscar") return;
+  filtro.texto = e.target.value.trim().toLowerCase(); pintarTablero();
+});
+$("tablero").addEventListener("click", e => {
+  const b = e.target.closest(".tarjeta"); if (b) abrir(datos.tickets.find(t => t.id === b.dataset.id));
+});
+$("pestanas").addEventListener("click", e => {
+  const b = e.target.closest("[data-col]"); if (!b) return;
+  $("col-" + b.dataset.col).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+});
+/* en el celu, la pestaña sigue a la columna que quedó a la vista */
+$("tablero").addEventListener("scroll", () => {
+  const tb = $("tablero"), centro = tb.scrollLeft + tb.clientWidth / 2;
+  const col = [...tb.children].find(c => c.offsetLeft <= centro && centro < c.offsetLeft + c.offsetWidth);
+  const id = col && col.id.slice(4);
+  if (id && id !== activa) {
+    activa = id;
+    for (const b of $("pestanas").children) b.setAttribute("aria-selected", b.dataset.col === id);
+    const b = $("pestanas").querySelector(`[data-col="${id}"]`);
+    if (b) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}, { passive: true });
+$("detalle").addEventListener("click", e => {
+  if (e.target.closest("[data-cerrar]") || e.target === $("detalle")) $("detalle").close();
+});
+$("btnResumen").onclick = () => datos && resumen();
+
+async function cargar() {
+  const traer = async f => {
+    const r = await fetch(f, { cache: "no-cache" });
+    if (!r.ok) throw new Error(`${f}: el sitio contestó ${r.status}`);
+    return { texto: await r.text(), cambio: r.headers.get("last-modified") };
+  };
+  const [hoja, hecho] = await Promise.all([traer("HOJA-DE-RUTA.md"), traer("HOJA-DE-RUTA-HECHO.md").catch(() => ({ texto: "" }))]);
+  datos = tableroDeLaHoja(hoja.texto, hecho.texto);
+  datos.cambio = hoja.cambio ? new Date(hoja.cambio).toLocaleString("es-AR",
+    { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : null;
+  $("sub").textContent = [datos.etapa, datos.fecha && "estado al " + datos.fecha].filter(Boolean).join(" · ");
+  pintarFiltros(); pintarTablero();
+  document.documentElement.dataset.listo = "1";
+}
+cargar().catch(err => {
+  $("tablero").innerHTML = `<div class="error">No pude leer la hoja: ${esc(err.message || err)}.</div>`;
+  $("sub").textContent = "Sin datos";
+  document.documentElement.dataset.listo = "error";
+});
+</script>
+</body>
+</html>

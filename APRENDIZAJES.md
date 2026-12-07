@@ -69,6 +69,9 @@ quedan en el registro.
 **Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27):
 - [ ] **Un registro de medidas por captura**: `MEDIDAS_POR_CAPTURA` en `tira.mjs`, que corran `foto` y `fotoM` de `mirar`, el recorrido de `largos.mjs` y `pantallas()`, y un chequeo en `estaticos` que exija que toda medida exportada de `tira.mjs` esté en el registro o tenga su excepción escrita. Atrapa toda medida que se sume: corre sola en todos los estados y anchos. Después de esta, "Un rótulo, un sentido por captura" (de abajo; la causa F se repitió unas ocho veces).
 
+**Del tablero de la hoja, 7-dic** (causa C):
+- [ ] **`aplastados()` en cada captura de la app**, no solo en el tablero: sumarla a `foto` y `fotoM` de `mirar` (o al registro de medidas por captura de arriba, si se hace antes), con OJO por pantalla. Atrapa todo texto que una caja flexible o un alto fijo aplaste, en cualquier pantalla.
+
 **De la pasada del revisor de ajedrez del 6-dic** (causas D, C, B y F; atrapan toda frase futura del mismo tipo, en cualquier mecanismo):
 - **Una frase de pérdida sobrevive a que el rival coma ahí**: en `contradicciones` de `frases-motor`, para toda frase con verbo de pérdida (queda comible, sigue comible, sin defender, a tiro, Destapa, Pierde material) cuya casilla el motor no come, analizar la mejor captura del rival ahí (guardada en `frases-motor.json`) y OJO si le cuesta ≥ 1 peón contra su mejor; los cuatro FEN del Arreglo a `CASOS`. Va con el Arreglo "La frase de pérdida nombra una pieza que al rival no le conviene comer".
 - **"Atrapa" se prueba contra toda respuesta legal**: en la prueba al azar de `npm test` ("lo que la tarjeta afirma de una pieza se cumple"), toda jugada legal del dueño deja a la pieza en peligro (tapar, jaque intermedio, clavar al atacante).
@@ -285,6 +288,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**El tablero de la hoja (7-dic, día).** Dos. (1) El chequeo de ayer reconocía solo títulos en negrita, y un ítem de Relleno seguía diciendo que "Armar una posición a mano" (hecho en la v1.4, sin negrita) era lo que seguía en la etapa 4 (C: el chequeo no tenía el caso) → `estaticos` lee la hoja con `leer-hoja.js`, que reconoce también los títulos sin negrita, el mismo lector del tablero. (2) En el tablero nuevo, los títulos de las tarjetas quedaron con 0 de alto en una columna flexible; se vio en la captura y no en la medida (C: `recortados` mira solo lo que no entra de costado) → `aplastados()` en `tira.mjs`, todo texto visible cuya caja mide menos que un renglón; la usa `mirar` en el tablero, y sirve para cualquier pantalla de la app.
 
 **La hoja nombraba lo hecho (6-dic, día).** Juan preguntó por la hoja y salieron dos menciones de ítems ya hechos: "«Saca»…" en la tanda de la tarjeta (tachado en Arreglos por la v1.32) y "«Sin reloj»…" en Sueltos (hecho en la v1.23.1; el rumbo del 5-dic tocó ese renglón y no lo vio). F: un ítem vive en su lugar y se lo nombra por su título en otro (tandas, Sueltos, la compu, "Lo que ya estaba"), y se tachaba solo donde vive → `estaticos` falla con toda mención abierta que sea el título de un ítem tachado (acá o en lo hecho) sin decir al lado que se hizo, con toda mención de una lista de ítems que no apunta a ninguno, y con un Estado cuyo "sigue" no es el primero abierto de la etapa. Atrapa cualquier lista nueva que nombre ítems y cualquier ítem que se renombre, no solo estas dos.
 

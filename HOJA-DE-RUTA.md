@@ -645,8 +645,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       barra, sin link y sin nada jugado, la pantalla es la posición inicial,
       "Todavía no se jugó nada." y un Deshacer apagado: es la primera
       impresión del módulo. ¿Qué ve Juan la primera vez que entra sin link?
-      (la última posición, un "pegá un link o armala a mano", o lo que traiga
-      "Armar una posición a mano", que es el ítem que sigue en la etapa 4).
+      (la última posición, un "pegá un link o armala a mano", o Armar).
       Desde la v1.4 "Armar" existe, pero solo se llega por la hoja: el
       revisor pidió que el estado vacío tenga también un acceso directo. Y
       la hoja se titula "La partida", y armar una posición no es un ajuste

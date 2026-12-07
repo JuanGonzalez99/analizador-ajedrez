@@ -391,43 +391,53 @@ chequear("los cuadritos y la explicación siguen a la variante", [
      que marca "(Arreglos)" o "(Relleno)"), una mención que no es ítem
      abierto ni título de sección falla también: un ítem renombrado o
      borrado deja la mención apuntando a nada.
-   Lo tachado ([x]) es historia y no se mira. */
+   Lo tachado ([x]) es historia y no se mira. La hoja se lee con
+   `leer-hoja.js`, el mismo módulo que el tablero (`tablero.html`). */
 {
   const leer = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
   const hoja = leer("HOJA-DE-RUTA.md"), hecho = leer("HOJA-DE-RUTA-HECHO.md");
-  const norm = s => s.replace(/[«»"“”*~`]/g, "").replace(/…\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
-  const titulos = (texto, marca) => texto.split(/\n(?=- \[)/)
-    .map(b => b.match(new RegExp("^- \\[" + marca + "\\] (?:~~)?[^*\\n]*?\\*\\*([\\s\\S]+?)\\*\\*")))
-    .filter(Boolean).map(m => norm(m[1]));
-  const abiertos = titulos(hoja, " ");
-  const tachados = [...titulos(hoja, "x"), ...titulos(hecho, "x")];
-  const secciones = [...hoja.matchAll(/^#{2,3} (.+)$/gm)].map(m => norm(m[1].split(/ [·(]/)[0]));
-  /* el título entero, o su principio si es largo ("«La mejor era X…»…"): una
-     frase corta de la tarjeta citada en un ítem ("queda comible") no es mención */
-  const nombra = (lista, n) => n.length >= 8 && lista.some(t => t === n || (n.length >= 20 && t.startsWith(n)));
-  /* bloques: cada ítem y cada párrafo suelto, sin los tachados */
-  const tandas = hoja.slice(hoja.indexOf("\n## Tandas"), hoja.indexOf("\n## Arreglos"));
-  const bloques = hoja.split(/\n(?=- \[)|\n\s*\n/).filter(b => !/^- \[x\]/.test(b));
+  /* la hoja se lee con el mismo módulo que `tablero.html` (7-dic) */
+  const { leerHoja, tableroDeLaHoja, menciones, norm, nombra: nombraT, nombreDe } = await import("../leer-hoja.js");
+  const secs = leerHoja(hoja);
+  const casillas = ss => ss.flatMap(s => s.grupos.flatMap(g => g.items.filter(i => i.casilla)));
+  const abiertos = casillas(secs).filter(i => !i.hecho).map(i => norm(i.titulo));
+  const tachados = casillas([...secs, ...leerHoja(hecho)]).filter(i => i.hecho).map(i => norm(i.titulo));
+  const secciones = secs.flatMap(s => [s.titulo, ...s.grupos.map(g => g.titulo)]).filter(Boolean).map(t => norm(nombreDe(t)));
+  const nombra = (lista, n) => lista.some(t => nombraT(t, n));
   const malas = [];
-  for (const b of bloques) {
-    const esLista = tandas.includes(b) || (/^- \[ \]/.test(b) && /\((Arreglos|Relleno)\)/.test(b));
-    for (const m of b.matchAll(/(?<![\w*])"([^"]{8,160}?)"(?!\w)/g)) {
-      const n = norm(m[1]), cola = b.slice(m.index + m[0].length, m.index + m[0].length + 25);
-      const dichoHecho = /^\s*(se hizo|hech[oa]|\(v\d)/.test(cola);
-      const suelta = m[1].replace(/\s+/g, " ").slice(0, 60);
-      if (nombra(tachados, n) && !nombra(abiertos, n) && !dichoHecho) malas.push(`"${suelta}" ya está hecho`);
-      else if (esLista && !dichoHecho && /^[«\[A-ZÁÉÍÓÚ`¿]/.test(m[1]) && !nombra(abiertos, n) && !nombra(tachados, n) && !secciones.includes(n))
+  for (const s of secs) for (const g of s.grupos) {
+    const enTandas = nombreDe(s.titulo) === "Tandas";
+    /* bloques: cada ítem y cada párrafo suelto, sin los tachados */
+    const bloques = [...g.items.filter(i => !i.hecho).map(i => ({ t: i.texto, lista: enTandas || (i.casilla && /\((Arreglos|Relleno)\)/.test(i.texto)) })),
+                     ...g.parrafos.map(p => ({ t: p, lista: enTandas }))];
+    for (const b of bloques) for (const m of menciones(b.t)) {
+      const suelta = m.texto.slice(0, 60);
+      if (nombra(tachados, m.n) && !nombra(abiertos, m.n) && !m.dicho) malas.push(`"${suelta}" ya está hecho`);
+      else if (b.lista && !m.dicho && /^[«\[A-ZÁÉÍÓÚ`¿]/.test(m.texto) && !nombra(abiertos, m.n) && !nombra(tachados, m.n) && !secciones.includes(m.n))
         malas.push(`"${suelta}" no es ningún ítem`);
     }
   }
   /* y el renglón de Estado, que es otro resumen de lo mismo: lo que dice
-     que "sigue" es el primer ítem abierto de la etapa en curso */
-  const sigue = (hoja.match(/\*\*Estado[^\n]*[\s\S]*?sigue "([^"]+)"/) || [])[1];
-  const etapa = hoja.split(/\n(?=## )/).find(s => /^## .*etapa en curso/.test(s)) || "";
-  const primero = titulos(etapa, " ")[0];
+     que "sigue" es el primer ítem abierto de la etapa en curso (el que el
+     tablero marca "Sigue") */
+  const tb = tableroDeLaHoja(hoja, hecho);
+  const sigue = (tb.estado.match(/sigue "([^"]+)"/) || [])[1];
+  const primero = tb.tickets.find(t => t.sigue);
   if (!sigue || !primero) malas.push("el Estado no dice qué sigue, o no hay etapa en curso");
-  else if (norm(sigue) !== primero) malas.push(`el Estado dice que sigue "${sigue}" y el primero abierto de la etapa es otro`);
+  else if (norm(sigue) !== primero.n) malas.push(`el Estado dice que sigue "${sigue}" y el primero abierto de la etapa es otro`);
   chequear("lo que la hoja nombra en otro lugar sigue abierto", malas);
+
+  /* EL TABLERO ENCUENTRA LO QUE BUSCA (7-dic): lee la hoja por sus títulos,
+     así que renombrar "## Arreglos" o sacar el renglón de Estado lo dejaría
+     con columnas vacías sin que nadie se entere */
+  const faltan = [
+    [/etapa en curso/, "la etapa en curso"], [/^Tandas/, "Tandas"], [/^Arreglos/, "Arreglos"],
+    [/^Relleno/, "Relleno"], [/^Esperan a Juan/, "Esperan a Juan"],
+  ].filter(([re]) => !secs.some(s => re.test(s.titulo))).map(([, n]) => "no hay sección " + n);
+  if (!tb.fecha) faltan.push("el renglón de Estado no dice su fecha");
+  if (!tb.epicas.length) faltan.push("no encontró ninguna tanda abierta");
+  if (!tb.tickets.some(t => t.columna === "hecho")) faltan.push("no encontró nada hecho con su versión");
+  chequear("el tablero encuentra en la hoja lo que muestra", faltan);
 }
 
 /* EL TEXTO PARA EL PROFE SIGUE AL LINK (etapa 4, 6-dic): `PROFE.md` es lo

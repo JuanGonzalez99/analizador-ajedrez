@@ -263,6 +263,12 @@ credencial. Si alguna vez hace falta un PR, se saca el `deny`.
   `%LOCALAPPDATA%\ms-playwright\chromium-1148` (y el headless shell en
   `chromium_headless_shell-1148`) y se crea `INSTALLATION_COMPLETE` en cada
   uno. Ya quedó hecho; vale si se reinstala.
+- **El tablero de la hoja** (7-dic): `tablero.html`, en
+  https://juangonzalez99.github.io/analizador-ajedrez/tablero.html, es
+  donde Juan ve solo cómo va la hoja de ruta, tipo Jira. Lee la hoja en
+  vivo con `leer-hoja.js`: si cambia su forma (los títulos de sección, el
+  renglón de Estado, las viñetas con casilla), `npm test` avisa. Tiene
+  identidad propia: el sistema de `DISENO.md` no se le aplica.
 - `npm run frases` recorre todas las jugadas legales (como buena y como error) de las partidas de
   prueba y lista lo que la tarjeta dice distinto del último commit (`-- ref`
   para otro). Desde la v1.21 hace además una pasada **con el motor de

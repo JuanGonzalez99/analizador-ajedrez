@@ -571,6 +571,13 @@ el orden en que se juntan:
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
+**Fuera de `index.html`, en la raíz** (7-dic): `tablero.html` es el
+tablero de la hoja de ruta, tipo Jira, para que Juan vea solo cómo va; una
+página aparte, con su propia identidad (no usa el sistema de diseño), que no
+pasa por `juntar` ni por la versión. `leer-hoja.js` lee la hoja
+(`leerHoja`, `menciones`, `tableroDeLaHoja`) y lo usan el tablero y
+`estaticos`. El detalle, en §7, "El tablero de la hoja".
+
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
 vista": la hoja vive al final del `<body>`, justo antes del pie, porque es
 `position: fixed`. Ahí adentro están los seis `<select>` de preferencias, que
@@ -5412,6 +5419,58 @@ cada una (desde donde está, el principio y el final): OJO si ninguna
 cambia el tablero, el título o la vista. Probada con el error de vuelta. **Se acepta** que §1.12 diga "los
 controles abajo" del panel: la A los pone bajo el tablero; el texto se
 propone cambiar en el resumen, no de noche (es el sistema de diseño).
+
+**Sin versión: el tablero de la hoja** (7-dic, día). Juan preguntó con qué
+podía ver él solo el estado de la hoja de ruta: no había nada más que el
+archivo en GitHub, el resumen de la mañana o preguntarle a una sesión. Se
+armó **`tablero.html`**, en la raíz, servido por GitHub Pages al lado de la
+app: lee `HOJA-DE-RUTA.md` y `HOJA-DE-RUTA-HECHO.md` en vivo (`fetch` sin
+caché), así que se actualiza solo con cada push y no hay nada que mantener.
+- **Una primera versión se tiró.** Copiaba la visual de la app (sus colores,
+  listas que se despliegan, el renglón de Estado arriba) y Juan la frenó:
+  *"esa pantalla es inmirable… se basa mucho en la visual de la app, y no
+  tiene que hacerlo: es otra app distinta. es un visualizador de estados.
+  algo así como un jira"*. Eligió la 1 de tres (tablero por columnas; las
+  otras eran carriles por épica y una tabla tipo backlog), *"con identidad
+  visual propia, no la del analizador"* (`DISENO.md`, §2).
+- **Cómo es.** Columnas según dónde vive cada ítem: En curso (la etapa, con
+  el primero marcado "Sigue"), Arreglos, Relleno, Espera a Juan, Más
+  adelante (las etapas que siguen) y Hecho (las últimas 20 con versión, de
+  la hoja y de lo hecho, de la más nueva a la más vieja). Las tandas no son
+  tarjetas: son **épicas**, etiquetas en las tarjetas que nombran y chips de
+  filtro arriba, junto con [PC]/[celu] (sacados del título), de dónde salió
+  (el primer paréntesis: Juan, Rev. ajedrez, Rev. UX…) y una búsqueda. Tocar
+  una tarjeta abre el detalle (panel al costado en la compu, hoja de abajo
+  en el celu, un `<dialog>`); "Resumen" muestra el renglón de Estado. En el
+  celu cada columna es una pestaña y se pasa deslizando (`scroll-snap`).
+- **Identidad propia.** Oscuro azulado, denso, tarjetas con sombra corta;
+  su paleta vive en su `:root`. Los cuatro colores de tipo (etapa
+  `#4f8cff`, arreglo `#ec6a4f`, relleno `#1fa08a`, espera `#d064c8`)
+  pasaron el validador de dataviz contra la tarjeta en todos los pares (luz,
+  croma, daltonismo, visión normal, contraste); antes se descartaron tres
+  juegos (violeta contra índigo, ámbar contra coral). Más adelante y Hecho,
+  en neutro. Nada de esto es el sistema de la app y el revisor no lo juzga
+  contra `DISENO.md` §1.
+- **`leer-hoja.js`** lee la hoja en secciones, grupos, viñetas y párrafos;
+  `menciones` y `nombra` son las del chequeo de ayer, y `estaticos` lee la
+  hoja con esto, para que lo que el tablero muestra y lo que la prueba
+  controla no se desfasen. Lee también los títulos sin negrita (hasta los
+  dos puntos o el paréntesis), y con eso el chequeo de ayer encontró una
+  mención más que se le escapaba: un ítem de Relleno decía que "Armar una
+  posición a mano" era lo que seguía en la etapa 4, hecho en la v1.4.
+- **Las pruebas.** `estaticos`: "el tablero encuentra en la hoja lo que
+  muestra" (las cinco secciones, la fecha del Estado, alguna tanda abierta,
+  algo hecho con versión), así que renombrar "## Arreglos" no lo deja vacío
+  en silencio. `mirar`: el tablero a 386, 412 y 1366 (lee, la página no
+  scrollea de costado, ninguna columna vacía, deslizar mueve la pestaña, no
+  recorta ni aplasta, 40 de toque en el celu), con capturas `tablero`,
+  `tablero-detalle`, `tablero-arreglos` y `ancho-1366-tablero`.
+- **`aplastados()`, nueva en `tira.mjs`.** Los títulos de las tarjetas
+  salieron con 0 de alto en la columna de Arreglos: la lista es una columna
+  flexible y las tarjetas se achicaban cuando no entraban (`flex: none` lo
+  arregla). Se vio en la captura y no en la medida, porque `recortados` solo
+  mira lo que no entra de costado: `aplastados` es todo texto visible cuya
+  caja mide menos que un renglón. Probada con el error de vuelta.
 
 **Sin versión: la hoja no nombra lo hecho** (6-dic, día; Juan preguntó cómo
 estaba la hoja). Dos menciones viejas: la tanda "La tarjeta, segunda

@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { costado, avisoTapa, reservaPasada, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { aplastados, costado, avisoTapa, reservaPasada, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -2906,6 +2906,57 @@ for (const [w] of COMPU) {
   if (s2 === s0) mal.push("la tira no se corrió (elegir una jugada más adentro)");
   else if (!(Math.min(s0, s2) < s1 && s1 < Math.max(s0, s2))) mal.push("la tira saltó en vez de correrse");
   for (const x of mal) console.log("OJO: el movimiento: " + x);
+}
+/* EL TABLERO DE LA HOJA (`tablero.html`, 7-dic): donde Juan ve solo cómo va
+   la hoja de ruta, tipo Jira. Lee HOJA-DE-RUTA.md en vivo, así que lo que lo
+   rompe es un cambio en la hoja, no en la app: se mira en cada corrida.
+   Capturas `tablero`, `tablero-detalle` (celu, una tarjeta abierta),
+   `tablero-arreglos` (celu, deslizado a la segunda columna) y
+   `ancho-1366-tablero`. OJO si no termina de leer, si la página scrollea de
+   costado (el tablero scrollea adentro, la página no), si una columna queda
+   vacía sin filtro, si deslizar no mueve la pestaña, si recorta texto que
+   no está hecho para cortarse o si algo que se toca en el celu no llega a 40. */
+{
+  const mal = [];
+  const fotoE = async n => { await pg.mouse.move(2, 2); await pg.waitForTimeout(150);
+    await pg.screenshot({ path: path.join(SALIDA, n + ".png") }); };
+  for (const [w, h] of [[386, 760], [412, 760], [1366, 768]]) {
+    await pg.setViewportSize({ width: w, height: h });
+    await pg.goto(`http://localhost:8098/tablero.html`);
+    await pg.waitForSelector("html[data-listo]", { timeout: 10000 }).catch(() => {});
+    const m = await pg.evaluate(celu => ({
+      listo: document.documentElement.dataset.listo,
+      costado: document.documentElement.scrollWidth - innerWidth,
+      vacias: [...document.querySelectorAll(".col")].filter(c => !c.querySelector(".tarjeta")).map(c => c.id),
+      /* lo que se toca en el celu: chips, pestañas, cerrar, Resumen y las tarjetas */
+      bajos: celu ? [...document.querySelectorAll(".chip, .pestanas button, .boton, .tarjeta")]
+        .filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 40).map(e => e.textContent.trim().slice(0, 20)) : [],
+    }), w < 760);
+    /* cortados a propósito: el subtítulo, las etiquetas y el título de tres renglones */
+    const rec = await recortados(pg, ".nombre, .etq, .tarjeta .tit");
+    if (m.listo !== "1") mal.push(`${w}: no terminó de leer la hoja (${m.listo || "colgada"})`);
+    if (m.costado > 0) mal.push(`${w}: la página scrollea ${m.costado} px de costado`);
+    if (m.vacias.length) mal.push(`${w}: columnas vacías ${m.vacias.join(", ")}`);
+    if (rec.length) mal.push(`${w}: recorta ${rec.join(", ")}`);
+    const apl = await aplastados(pg); if (apl.length) mal.push(`${w}: texto aplastado en ${apl.slice(0, 4).join(", ")}`);
+    if (m.bajos.length) mal.push(`${w}: menos de 40 de toque en ${m.bajos.join(", ")}`);
+    if (w === 412) {
+      await fotoE("tablero");
+      await pg.locator(".tarjeta").first().click();
+      await pg.waitForTimeout(200);
+      await fotoE("tablero-detalle");
+      await pg.keyboard.press("Escape");
+      await pg.evaluate(() => { const tb = document.getElementById("tablero"); tb.scrollTo({ left: tb.children[1].offsetLeft - 12 }); });
+      await pg.waitForTimeout(400);
+      const pest = await pg.evaluate(() => document.querySelector('.pestanas [aria-selected="true"]')?.dataset.col);
+      if (pest !== "arreglos") mal.push(`412: deslizar a Arreglos deja la pestaña en ${pest}`);
+      const apl2 = await aplastados(pg); if (apl2.length) mal.push(`412, en Arreglos: texto aplastado en ${apl2.slice(0, 4).join(", ")}`);
+      await fotoE("tablero-arreglos");
+    }
+    if (w === 1366) await fotoE("ancho-1366-tablero");
+  }
+  console.log("el tablero:", mal.length ? mal.length + " problemas" : "bien", "(tablero.html a 386, 412 y 1366: lee, no scrollea la página de costado, columnas con tarjetas, la pestaña sigue al dedo, no recorta ni aplasta, toque de 40)");
+  for (const x of mal) console.log("OJO: tablero.html: " + x);
 }
 await cerrar();
 /* la partida a medias contra la terminada (v1.17, `amedias.mjs`): con

@@ -366,6 +366,22 @@ export const recortados = (pg, salvo = "") => pg.evaluate(salvo => [...document.
 }).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
             " «" + e.textContent.trim().replace(/\s+/g, " ").slice(0, 24) + "»"), salvo);
 
+/* TEXTO APLASTADO (7-dic, el tablero de la hoja): `recortados` mira lo que
+   no entra de costado, y esto lo que no entra de alto. Todo elemento visible
+   con texto propio cuya caja mide menos que un renglón: pasó con los títulos
+   de las tarjetas, que una columna flexible achicó a 0 cuando no entraban
+   (en la compu la columna era más alta y no se vio). Un corte a propósito en
+   N renglones (`line-clamp`) deja al menos uno y no cuenta. */
+export const aplastados = (pg, salvo = "") => pg.evaluate(salvo => [...document.querySelectorAll("body *")].filter(e => {
+  if (!e.getClientRects().length || (salvo && e.closest(salvo))) return false;
+  if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
+  const cs = getComputedStyle(e);
+  if (cs.display === "inline" || cs.visibility === "hidden") return false;
+  const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+  return e.getBoundingClientRect().height + 1 < Math.min(lh, parseFloat(cs.fontSize) * 1.1);
+}).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
+            " «" + e.textContent.trim().replace(/\s+/g, " ").slice(0, 24) + "»"), salvo);
+
 /* Distancia vertical entre el centro de la MAYÚSCULA de un texto y el centro de
    la tinta de otro elemento. Es la medición que faltó en la v0.91 y mandó
    corregir 8 px que ya estaban bien: la caja del renglón reserva lugar para
