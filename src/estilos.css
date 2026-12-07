@@ -959,7 +959,10 @@
   .posGuardada + .posGuardada { border-top: 1px solid var(--linea); }
   .posGuardada .mini { width: 48px; height: 48px; flex: none; display: block; }
   .pgTxt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-  .pgTit { font-size: var(--t-secundario); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* hasta dos renglones: cortar el nombre de la apertura era sacar lo que la
+     distingue (revisor de UX, v1.36.1) */
+  .pgTit { font-size: var(--t-secundario); font-weight: 600; overflow: hidden;
+           display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .pgEst { font-size: var(--t-leyenda); color: var(--tenue); display: flex; align-items: center; gap: 4px; }
   /* lo logrado se ve (Juan: "que muestre lo logrado y no solo lo pendiente") */
   .pgEst.ok { color: var(--acento); }

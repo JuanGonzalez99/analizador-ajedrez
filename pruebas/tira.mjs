@@ -382,6 +382,17 @@ export const aplastados = (pg, salvo = "") => pg.evaluate(salvo => [...document.
 }).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
             " «" + e.textContent.trim().replace(/\s+/g, " ").slice(0, 24) + "»"), salvo);
 
+/* TABLERITOS QUE NO SE LEEN (revisor de UX, v1.36.1; causa D: faltaba el
+   criterio de que un dibujo chico tiene que poder leerse; a 32 px la casilla
+   medía 4 y las piezas eran textura). Todo SVG a la vista con 64 casillas y piezas
+   (`<use>` de los dibujos de Cburnett, `cb-` o `mini-`) con casillas de
+   menos de 6 px CSS: atrapa la miniatura que venga (Práctica, Lecciones). */
+export const tableritos = pg => pg.evaluate(() => [...document.querySelectorAll("svg")].filter(s => {
+  /* un tablero, no una pieza suelta (la paleta de Armar): 64 casillas y piezas */
+  if (!s.getClientRects().length || !s.querySelector('use[href^="#cb-"], use[href^="#mini-"]') || s.querySelectorAll("rect").length < 64) return false;
+  return s.getBoundingClientRect().width / 8 < 6;
+}).map(s => (s.closest("[id]") ? "#" + s.closest("[id]").id + " " : "") + "svg " + Math.round(s.getBoundingClientRect().width) + " px"));
+
 /* NOMBRES ACCESIBLES PEGADOS (7-dic, revisor de UX sobre la variedad; causa
    G): un nombre armado con el `textContent` de un rótulo junta sin espacio lo
    que un vecino le metió adentro ("VariedadCuenta solo en el nivel 8", el
@@ -1567,6 +1578,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja de más", fn: hojaDeMas, dice: "una hoja que sube es más alta que lo que tiene" },
   { nombre: "trabado", fn: trabados, compu: true, dice: "el mouse no alcanza lo que scrollea de costado" },
   { nombre: "nombre pegado", fn: nombresPegados, dice: "un nombre accesible junta dos textos sin espacio" },
+  { nombre: "tablerito", fn: tableritos, dice: "un tablero dibujado con casillas de menos de 6 px" },
 ];
 /* Las que toman `pg` y no corren en cada captura, con su porqué. */
 export const MEDIDAS_APARTE = {

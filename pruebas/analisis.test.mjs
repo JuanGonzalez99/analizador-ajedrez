@@ -4514,11 +4514,11 @@ const posicion = (() => {
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" +
-    ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
+    ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
      "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
 /* MIS POSICIONES (etapa 4, 7-dic): cada link abierto se guarda, arriba el
@@ -4528,15 +4528,17 @@ const mis = (() => {
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function("const TOPE_MIS = 60;\nconst MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];\n" +
-    src.match(/^const claveMis = .*$/m)[0] + "\n" +
-    ["anotarAbierta", "anotarTerminada", "fechaMis", "renglonesMis"].map(tomar).join("\n") +
-    "\nreturn { claveMis, anotarAbierta, anotarTerminada, fechaMis, renglonesMis };")();
+    src.match(/^const claveMis = .*$/m)[0] + "\n" + src.match(/^const cumplioObjetivo = .*$/m)[0] + "\n" +
+    ["anotarAbierta", "anotarTerminada", "anotacionMis", "fechaMis", "renglonesMis"].map(tomar).join("\n") +
+    "\nreturn { claveMis, anotarAbierta, anotarTerminada, anotacionMis, fechaMis, renglonesMis };")();
 })();
 test("Mis posiciones: guardar, terminar y lo logrado (etapa 4)", () => {
   const F = "8/8/8/4k3/8/8/3K4/7R w - - 0 1", G = "8/8/8/8/8/5k2/8/4K2R w - - 0 1";
   const ap = { link: "&apertura=Sicilian_Defense" };
   /* la clave no lleva nivel ni variedad, y sí objetivo, color y apertura */
-  assert.equal(mis.claveMis(F, "ganar", "w", null), F + "|ganar|w|");
+  assert.equal(mis.claveMis(F, "ganar", "w", null), "8/8/8/4k3/8/8/3K4/7R w - -|ganar|w|");
+  /* sin los contadores: el mismo ejercicio de chess.com y tipeado (v1.36.1) */
+  assert.equal(mis.claveMis(F, null, "w", null), mis.claveMis(F.replace("0 1", "3 40"), null, "w", null));
   assert.notEqual(mis.claveMis(F, "ganar", "w", null), mis.claveMis(F, "ganar", "b", null));
   assert.notEqual(mis.claveMis(F, null, "w", ap), mis.claveMis(F, null, "w", null));
   const d1 = new Date(2026, 11, 5, 20).getTime(), d2 = new Date(2026, 11, 7, 10).getTime();
@@ -4575,16 +4577,45 @@ test("Mis posiciones: guardar, terminar y lo logrado (etapa 4)", () => {
   /* sin objetivo no hay "Lograda" aunque se haya ganado */
   assert.equal(mis.renglonesMis(Object.assign({}, b, { intentos: 1, res: "Ganaste", lograda: null, ultima: d2 }), d2).ok, false);
 });
-/* EL LINK SE GUARDA SOLO, y el final se anota una vez: lo que une las
-   funciones puras con la pantalla */
-test("Mis posiciones: el link se guarda y el final se anota una vez", () => {
-  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
-  assert.ok(/objetivo: objetivoDelLink\(h\), ap, alAbrir, guardar: h \}/.test(src), "mirarElLink pasa el link");
-  assert.ok(/if \(opc\.guardar && !error\)/.test(src), "solo lo que se puede jugar");
-  assert.ok(/POS\.clave && !POS\.anotado && hayJugadaMia\(\)/.test(src), "una vez por final, con una jugada de Juan");
-  const deshacer = src.slice(src.indexOf('$("posDeshacer").onclick'), src.indexOf("function deNuevoPos"));
-  const otraVez = src.slice(src.indexOf("function deNuevoPos"), src.indexOf("function pgnDePos"));
-  assert.ok(deshacer.includes("POS.anotado = false") && otraVez.includes("POS.anotado = false"), "Deshacer y Otra vez rearman el final");
+/* QUÉ SE ANOTA DE UN FINAL (revisor de ajedrez, v1.36.1): la prueba de
+   antes buscaba texto en el código y daba verde con la guarda del color mal
+   puesta ("Con blancas · Ganaste" de un mate con negras). El producto de
+   estados, contra literales: con y sin objetivo, color igual o ajeno (otro
+   color, o cambiado a mitad, como lo da `colorAjeno`), ya anotado, sin
+   jugada de Juan, sin guardar, sin final. */
+test("Mis posiciones: qué se anota de un final (v1.36.1)", () => {
+  const gano = { gano: true, titulo: "Ganaste" }, tablas = { gano: false, titulo: "Tablas" }, perdio = { gano: false, titulo: "Perdiste" };
+  const base = { clave: "k", anotado: false, mia: true, ajeno: null, nivel: 3 };
+  for (const obj of [null, "ganar", "tablas"]) for (const fin of [gano, tablas, perdio]) {
+    const an = mis.anotacionMis({ ...base, obj, fin });
+    const logro = obj === "ganar" ? fin === gano : obj === "tablas" ? fin !== perdio : false;
+    assert.deepEqual(an, { res: fin.titulo, logro, nivel: 3 }, obj + " " + fin.titulo);
+    for (const ajeno of ["blancas", "negras", "cambio"])
+      assert.equal(mis.anotacionMis({ ...base, obj, fin, ajeno }), null, "con el color ajeno no se anota (" + ajeno + ", " + obj + ")");
+    assert.equal(mis.anotacionMis({ ...base, obj, fin, anotado: true }), null, "una vez");
+    assert.equal(mis.anotacionMis({ ...base, obj, fin, mia: false }), null, "sin jugada de Juan");
+    assert.equal(mis.anotacionMis({ ...base, obj, fin, clave: null }), null, "sin guardar (Desde la inicial, Armar)");
+  }
+  assert.equal(mis.anotacionMis({ ...base, obj: "ganar", fin: null }), null, "sin final");
+  /* el color ajeno, sin objetivo también: el POS de mentira de las otras pruebas */
+  posicion.poner({ yo: "b", objYo: "w", cambios: [], objetivo: null });
+  assert.equal(posicion.colorAjeno(), "blancas", "jugó con negras la de blancas");
+  posicion.poner({ yo: "w", objYo: "w", cambios: ["en la jugada 3 pasé a negras", "en la jugada 5 pasé a blancas"], objetivo: null });
+  assert.equal(posicion.colorAjeno(), "cambio", "cambió a mitad y volvió");
+  assert.equal(posicion.objetivoAjeno(), null, "sin objetivo, objetivoAjeno no juzga");
+  posicion.poner({ yo: "w", objYo: "w", cambios: ["en la jugada 3 puse al motor en el nivel 2"], objetivo: null });
+  assert.equal(posicion.colorAjeno(), null);
+  /* lo logrado dice a qué nivel, y el link que pide más todavía no está */
+  let l = mis.anotarAbierta([], { clave: "k", link: "#a", fen: "x", yo: "w", obj: "ganar", ap: null, nivel: 2 }, 1);
+  l = mis.anotarTerminada(l, "k", "Ganaste", true, 2, 2);
+  l = mis.anotarTerminada(l, "k", "Ganaste", true, 3, 1);
+  assert.equal(l[0].nivelLogro, 2, "el más alto"); assert.equal(l[0].lograda, 2, "con la fecha de ese");
+  const hoy = new Date(2026, 11, 7, 12).getTime();
+  assert.equal(mis.renglonesMis({ ...l[0], lograda: hoy, ultima: hoy }, hoy).est, "Lograda en nivel 2 · hoy");
+  l = mis.anotarAbierta(l, { clave: "k", link: "#a6", fen: "x", yo: "w", obj: "ganar", ap: null, nivel: 6 }, hoy);
+  assert.deepEqual(mis.renglonesMis(l[0], hoy), { tit: "Ganar con blancas", est: "Sin lograr en nivel 6 · hoy", ok: false });
+  l = mis.anotarTerminada(l, "k", "Ganaste", true, hoy, 6);
+  assert.equal(mis.renglonesMis(l[0], hoy).est, "Lograda en nivel 6 · hoy");
 });
 
 /* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo

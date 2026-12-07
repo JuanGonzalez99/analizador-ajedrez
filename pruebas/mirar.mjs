@@ -1802,7 +1802,22 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.waitForTimeout(150);
   /* NUEVA PARTIDA (v1.6): la otra hoja, la del "+", con sus tres botones;
      tampoco tapa ni pega al tablero a 745 */
+  /* TODA LISTA QUE CRECE SE FOTOGRAFÍA CON MUCHAS (revisor de UX, v1.36.1;
+     causas A y C: con los 9 links de la pasada el menú de la compu todavía
+     entraba, y con 13 aplastaba las filas de arriba). 16 links más (reyes y
+     torre en otro lugar), y de vuelta a la que estaba; el menú de la compu
+     (`posicion-menu`) los hereda */
+  for (let i = 0; i < 16; i++) {
+    const k = i % 8, K = (i * 3 + (i >> 3)) % 8, fila = (n, p) => (n ? n : "") + p + (7 - n ? 7 - n : "");
+    const fen = "8/8/8/" + fila(k, "k") + "/8/8/" + fila(K, "K") + "/" + (k ? "R7" : "7R") + " w - - 0 1";
+    await pg.evaluate(([f, o]) => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w" + o; }, [fen, i % 3 ? "&objetivo=ganar" : ""]);
+    await pg.waitForTimeout(60);
+  }
+  await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; },
+    "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3");
+  await pg.waitForTimeout(300);
   await pg.click("#btnPosNueva"); await pg.waitForTimeout(250);
+  console.log("mis posiciones:", await pg.evaluate(() => document.querySelectorAll(".posGuardada").length), "(≥ 20: la lista larga)");
   await foto("posicion-nueva");
   const nueva = { toque: await toques() };
   console.log("nueva partida:", JSON.stringify(nueva), "(toque sin chicos fuera de Listo)");
@@ -2122,7 +2137,10 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     const nombre = e => e.id || (e.getAttribute("aria-label") || e.textContent).trim().slice(0, 18);
     const bots = [...document.querySelectorAll("button")].filter(vis)
       .filter(e => !e.closest("#navMod, svg, [data-sq], #armPaleta"));
-    const dedo = bots.filter(e => e.getBoundingClientRect().height >= 43.5)
+    /* el alto que viene de un dibujo (el tablerito de Mis posiciones, v1.36.1)
+       es contenido, no área de toque: un ícono de 20 en un botón de 44 sí cuenta */
+    const dedo = bots.filter(e => e.getBoundingClientRect().height >= 43.5 &&
+        ![...e.querySelectorAll("svg, img")].some(i => i.getBoundingClientRect().height >= e.getBoundingClientRect().height - 16))
       .map(e => `${nombre(e)} ${Math.round(e.getBoundingClientRect().height)}`);
     /* principio y final (|‹ ›|) son las flechas de un reproductor: tan
        universales como ‹ › (v1.11, la barra bajo el tablero) */

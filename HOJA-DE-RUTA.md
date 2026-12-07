@@ -178,7 +178,10 @@ alarga se ve, igual que una etapa.
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
   vacía mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
   tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40
-  px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34).
+  px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
+  y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
+  medio traducido en Mis posiciones", "Mis posiciones: filas que no se
+  distinguen" y "[celu] La hoja de Nueva partida en dos lenguajes".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -310,6 +313,13 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       ("La mejor era Bxe1, que se llevaba la dama"); igual 5.Qxd3 con cxd3.
       `queHacia` no mira `f.tomoConOtra` ni `f.comioIgual`: con cualquiera,
       "La mejor era Bxe1." a secas.
+- [ ] **Un apertura= que no está en el libro, medio traducido en Mis
+      posiciones** (revisor de UX, v1.36.1). `#apertura=Queens_Gambit_Declined`
+      (sin el apóstrofo) o "Sicilian Defense Najdorf Variation" salen en la
+      fila como "Gambito Queens rehusado": `nombreApMis` pasa por
+      `aperturaEs` sin saber si el libro la reconoce (el mapa baja después).
+      Si el motor no la encuentra, la fila no la nombra (o la nombra como
+      vino, entre comillas, como el renglón "No encontré la apertura «X»").
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
@@ -569,6 +579,14 @@ a Arreglos o a Relleno según lo que sea.
       el cargador puesto (la API de batería existe en Chrome y no en
       Safari). Si se hace la acción de la etapa 7, esto importa menos.
 
+### Mis posiciones (7-dic)
+
+- [ ] ⏸ espera a Juan · **"Lograda" con Deshacer de por medio** (revisor
+      de ajedrez, v1.36.1). Hoy perder, deshacer y ganar da "Lograda" igual:
+      para practicar sirve. ¿Se marca "Lograda con Deshacer", y una limpia
+      después la reemplaza? Es lo que un profe querría saber; es criterio
+      de Juan.
+
 ### Ajustes en la compu (28-nov)
 
 - [ ] ⏸ espera a Juan · **El menú de Ajustes de la compu** (v1.9, la B con
@@ -773,6 +791,17 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       ¿La apertura podría ser el subtítulo cuando el profe eligió una? Con
       variantes.
 - [ ] **`mes-varias` y `encadenadas` cambian unos píxeles arriba entre corridas** (6-dic, comparando capturas; ya estaba): en tres corridas seguidas de `mirar`, `mes-varias` salió distinta cada vez en una franja de ~34×6 (2x) arriba al centro, y `encadenadas` una vez en 2×10 arriba, sin cambios que lleguen al celu. Ensucia la comparación byte a byte, que es la que prueba que lo de la compu no se filtró. Ver qué se pinta ahí (¿algo que todavía se mueve o carga al sacar la foto?) y fotografiar quieto, como `__sinMovimiento`.
+- [ ] **Mis posiciones: filas que no se distinguen** (revisor de UX,
+      v1.36.1). Con links sin objetivo salen varios "Con blancas · Sin
+      terminar · hoy" seguidos, y a 48 px un peón en b2 o en c2 no se ve.
+      Con el revisor de ajedrez: qué texto corto identifica una posición sin
+      apertura (el material, "T+P contra T", el número de jugada), o un
+      tablerito más grande en las que repiten título.
+- [ ] **[celu] La hoja de Nueva partida en dos lenguajes** (revisor de UX,
+      v1.36.1): tres botones rellenos de 44 arriba y una lista de filas
+      transparentes abajo. Se lee bien, pero en la compu las tres ya son
+      filas: ¿también en el celu, para que la hoja sea una lista con dos
+      grupos? Con variantes.
 
 ### Limpieza de código
 

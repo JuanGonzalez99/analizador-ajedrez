@@ -106,6 +106,14 @@ de memoria una posición de ajedrez").
   literal: una expresión que repite el código da verde siempre (v1.23.1:
   la daily con `%clk` y cadencia ilegible decía "sin reloj", y su prueba
   comparaba contra el mismo código; causa B).
+- **Una prueba que busca texto en `src/` no prueba el comportamiento**
+  (v1.36.1: "el final se anota una vez" buscaba la condición con una
+  expresión regular y daba verde con la guarda del color mal puesta). La
+  decisión sale a una función pura y se prueba con literales; y **todo
+  dato que se guarda o se dice de un final de Posiciones** se cruza con
+  el producto entero: con y sin objetivo × color igual, otro color,
+  cambiado a mitad × Otra vez y Deshacer después (la guarda del color es
+  `colorAjeno`, no `objetivoAjeno`).
 - **Probá posiciones, no leas código.** La lógica pura sale de
   `pruebas/extraer.mjs` (análisis: `observarJugada`, `partesDeLaExplicacion`,
   `explicarJugada`, `derivarFilas`, `categorizar`…) y de
