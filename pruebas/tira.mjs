@@ -1520,3 +1520,58 @@ export async function quietoAlEncadenar(pg, zona, { cuantos = 4 } = {}) {
   }
   return { grupos: grupos.map(g => `${g.nombre} (${g.n})`), mueven };
 }
+
+/* EL REGISTRO DE MEDIDAS POR CAPTURA (prevención del 6-dic, revisión del
+   criterio; causa A, repetida ~12 veces en una semana): cada medida corría
+   solo en la pasada donde nació (`costado` con nombres largos, `reservaPasada`
+   en una tarjeta, el aviso quieto, lo fijo con el scroll arriba). Las que
+   barren la página entera sin pedir nada viven acá, y `medirCaptura` las
+   corre todas en cada captura de `mirar` (`foto` y `fotoM`), en el estado y
+   el ancho que tenga. `compu: true` es solo desde 761 (lo que pasa con mouse).
+   Una medida nueva que toma solo `pg` entra acá o a `MEDIDAS_APARTE` con su
+   porqué: `npm test` (estaticos, "toda medida en el registro") no deja otra.
+   Pendiente (segunda parte): que corran también en `largos.mjs` y en
+   `pantallas()`, contra su línea base. */
+export const MEDIDAS_POR_CAPTURA = [
+  { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
+  { nombre: "reserva pasada", fn: reservaPasada, dice: "una reserva de renglones se pasa" },
+  { nombre: "de costado", fn: costado, dice: "scrollea de costado" },
+  { nombre: "aplastado", fn: aplastados, dice: "texto aplastado (más bajo que un renglón)" },
+  { nombre: "hoja de más", fn: hojaDeMas, dice: "una hoja que sube es más alta que lo que tiene" },
+  { nombre: "trabado", fn: trabados, compu: true, dice: "el mouse no alcanza lo que scrollea de costado" },
+];
+/* Las que toman `pg` y no corren en cada captura, con su porqué. */
+export const MEDIDAS_APARTE = {
+  anillosConMouse: "lee lo que juntó un recorrido con el mouse; no mide la página quieta",
+  asomaEnEsquinas: "mueve el scroll arriba y abajo: `mirar` la corre por pantalla",
+  apagadosATeclado: "recorre con Tab y cambia el foco: una vez por pantalla",
+  sinEstados: "fuerza hover y foco en todo lo clickeable (~60 ms cada uno): a 1366, por pantalla",
+  recortados: "necesita la lista de lo que se corta a propósito (`NO_SE_CORTA` de mirar)",
+  huecoTablero: "devuelve un número para comparar, no una lista de fallas",
+  layoutViejo: "pide la zona de la pantalla",
+  vacioALosCostados: "devuelve números que `mirar` compara entre anchos",
+  disposicion: "se compara entre los dos lados de cada corte, no sola",
+  hoverComoElegido: "fuerza :hover por CDP en cada lista: a 1366, por pantalla",
+  estirados: "devuelve distancias que se comparan entre anchos",
+  quietoAlEncadenar: "toca botones de la pantalla: cambia el estado",
+  recorte: "herramienta: fotografía, no mide",
+  tira: "herramienta: arma variantes",
+  pantallas: "herramienta: arma variantes",
+};
+export async function medirCaptura(pg, n, acum) {
+  const ancho = (pg.viewportSize() || {}).width || 0;
+  for (const m of MEDIDAS_POR_CAPTURA) {
+    if (m.compu && ancho < 761) continue;
+    const r = await m.fn(pg);
+    if (r.length) (acum[m.nombre] = acum[m.nombre] || {})[n] = r;
+  }
+}
+/* Un renglón por medida y un OJO por la que dio algo. */
+export function informarMedidas(acum, log = console.log) {
+  for (const m of MEDIDAS_POR_CAPTURA) {
+    const a = acum[m.nombre] || {};
+    log((m.nombre + ":").padEnd(16), Object.keys(a).length ? Object.keys(a).length + " capturas" : "{}",
+      `(en cada captura${m.compu ? " de compu" : ""}; ${m.dice}: {})`);
+    if (Object.keys(a).length) log(`OJO: ${m.dice} en ` + Object.entries(a).map(([k, v]) => k + ": " + v.join(", ")).join("; "));
+  }
+}

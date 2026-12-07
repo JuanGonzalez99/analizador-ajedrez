@@ -354,6 +354,25 @@ chequear("los cuadritos y la explicación siguen a la variante", [
   ...(/partes: partesDeLaExplicacion\(f, f\.mejor && f\.mejor !== f\.uci \? sanDeUci\(fenAntes, f\.mejor\) : null,/.test(html) ? [] : ["la explicación de la variante no nombra la mejor"]),
 ]);
 
+/* 7decies. Toda medida del arnés está en el registro (prevención del 6-dic,
+      causa A: cada medida corría solo en la pasada donde nació). Cada
+      función exportada de pruebas/tira.mjs que toma solo la página (`pg`)
+      está en MEDIDAS_POR_CAPTURA —y entonces `mirar` la corre en cada
+      captura— o en MEDIDAS_APARTE con su porqué. Se lee el texto: las
+      pruebas no cargan Playwright. */
+{
+  const tira = fs.readFileSync(new URL("./tira.mjs", import.meta.url), "utf8");
+  const conPg = [...tira.matchAll(/^export (?:const (\w+) = (?:async )?\(?pg\b|async function (\w+)\(pg\b)/gm)].map(m => m[1] || m[2]).filter(n => n !== "medirCaptura");
+  const reg = (tira.match(/MEDIDAS_POR_CAPTURA = \[([\s\S]*?)\n\];/) || [])[1] || "";
+  const ap = (tira.match(/MEDIDAS_APARTE = \{([\s\S]*?)\n\};/) || [])[1] || "";
+  const en = new Set([...[...reg.matchAll(/fn: (\w+)/g)].map(m => m[1]), ...[...ap.matchAll(/^\s+(\w+):/gm)].map(m => m[1])]);
+  chequear("toda medida del arnés en el registro de medidas por captura", [
+    ...(conPg.length < 10 ? ["no encontré las medidas de tira.mjs (¿cambió la forma de exportarlas?)"] : []),
+    ...conPg.filter(n => !en.has(n)).map(n => `${n} (sumarla a MEDIDAS_POR_CAPTURA o a MEDIDAS_APARTE con su porqué)`),
+    ...[...en].filter(n => !conPg.includes(n)).map(n => `${n} está en el registro y no es una medida exportada`),
+  ]);
+}
+
 /* 8. La versión SUBIÓ respecto del último commit, si index.html cambió.
       La versión es lo que ubica un reporte del usuario en el historial (§10) y
       cada push es un deploy en vivo, así que dos deploys distintos no pueden
