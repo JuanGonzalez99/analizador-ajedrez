@@ -472,6 +472,30 @@ chequear("los cuadritos y la explicación siguen a la variante", [
     [...params].filter(p => !profe.includes("**`" + p + "`**")).map(p => p + " no está en PROFE.md"));
 }
 
+/* EL BOTÓN SE LLAMA COMO LA HOJA QUE ABRE (7-dic, revisor de UX; causa F):
+   la hoja de Posiciones pasó a "Nivel, color y sonido" en la v1.25 y el
+   botón siguió diciendo "Nivel y color", que en la compu es lo único que
+   nombra el menú (su título va escondido). Todo diálogo con
+   `aria-labelledby`: cada botón que lo controla (`aria-controls`) lleva
+   ese mismo texto en `aria-label` y `title`, si los tiene. Atrapa el caso
+   al revés también (renombrar el botón y no la hoja). */
+{
+  const h = fs.readdirSync(new URL("../src/", import.meta.url)).filter(n => n.endsWith(".html"))
+    .map(n => fs.readFileSync(new URL("../src/" + n, import.meta.url), "utf8")).join("\n");
+  const malas = [];
+  for (const m of h.matchAll(/<\w+([^>]*role="dialog"[^>]*)>/g)) {
+    const id = (/ id="([^"]+)"/.exec(m[1]) || [])[1], lb = (/aria-labelledby="([^"]+)"/.exec(m[1]) || [])[1];
+    if (!id || !lb) continue;
+    const tit = ((new RegExp('id="' + lb + '"[^>]*>([^<]*)<').exec(h) || [])[1] || "").trim();
+    for (const b of h.matchAll(new RegExp('<button([^>]*aria-controls="' + id + '"[^>]*)>', "g")))
+      for (const at of ["aria-label", "title"]) {
+        const v = (new RegExp(at + '="([^"]*)"').exec(b[1]) || [])[1];
+        if (v !== undefined && v.trim() !== tit) malas.push(`el botón de #${id} dice ${at}="${v}" y la hoja «${tit}»`);
+      }
+  }
+  chequear("el botón se llama como la hoja que abre", malas);
+}
+
 /* EL ÁRBOL DE LAS APERTURAS SIGUE AL LIBRO (etapa 4, 7-dic):
    aperturas-arbol.json se arma de aperturas.json con arbol-aperturas.mjs
    (~30 s, no entra en las pruebas); si el libro cambia y el árbol no, la

@@ -44,6 +44,12 @@ function nivelDelLink(h) {
   const t = paramDelLink(h, "nivel");
   return t && /^\d+$/.test(t) && +t >= 1 && +t <= 8 ? +t : null;
 }
+/* LA VARIEDAD DEL LINK (etapa 4, 7-dic): `no`, `poca` o `mucha`; "ninguna"
+   y "sin" valen por "no". Lo que no se entiende, null (se usa la última). */
+function variedadDelLink(h) {
+  const v = (paramDelLink(h, "variedad") || "").toLowerCase();
+  return /^(no|ninguna|sin)$/.test(v) ? "no" : v === "poca" || v === "mucha" ? v : null;
+}
 function objetivoDelLink(h) {
   const v = (paramDelLink(h, "objetivo") || "").toLowerCase();
   return /^(ganar|gana)$/.test(v) ? "ganar" : /^(tablas|empate)$/.test(v) ? "tablas" : null;
@@ -213,19 +219,57 @@ function planApertura(ap, mapa, inicial, ucis) {
   return candidatas.length ? { estado: "sigue", fuente: "apertura", candidatas } : { estado: "fin", k: ucis.length - 1 };
 }
 /* ENTRE LAS CANDIDATAS, las que quedan a 30 centipeones de la mejor, al
-   azar (`azar` de 0 a 1). `lineas`: las del motor con `searchmoves`, cada
+   azar (`azar` de 0 a 1). Con la variedad (7-dic, revisor de ajedrez):
+   `no`, la mejor siempre; `poca`, los 30 de antes; `mucha`, 60 (para el
+   análisis son todas "Libro": ampliar no contradice las categorías). `lineas`: las del motor con `searchmoves`, cada
    una { cp, mate, mov }; las que no son candidatas no cuentan, y si no
    quedó ninguna (el motor no contestó) vale cualquiera. */
 const MARGEN_APERTURA = 30;
-function elegirDeLibro(lineas, candidatas, azar) {
+const MARGEN_LIBRO = { no: 0, poca: MARGEN_APERTURA, mucha: 60 };
+function elegirDeLibro(lineas, candidatas, azar, variedad = "poca") {
   const puntos = l => l.mate != null ? (l.mate > 0 ? 100000 - l.mate : -100000 - l.mate) : l.cp;
   const val = (lineas || []).filter(l => l && candidatas.includes(l.mov) && (l.cp != null || l.mate != null));
   let pool = candidatas;
   if (val.length) {
     const mejor = Math.max(...val.map(puntos));
-    pool = [...new Set(val.filter(l => puntos(l) >= mejor - MARGEN_APERTURA).map(l => l.mov))];
+    pool = [...new Set(val.filter(l => puntos(l) >= mejor - MARGEN_LIBRO[variedad]).map(l => l.mov))];
   }
+  /* sin variedad, la mejor (la primera que contestó, si empatan) */
+  if (variedad === "no") return val.length ? val.reduce((a, b) => puntos(b) > puntos(a) ? b : a).mov : pool[0];
   return pool[Math.min(pool.length - 1, Math.floor(azar * pool.length))];
+}
+/* LA VARIEDAD DEL MOTOR (etapa 4, 7-dic; criterio del revisor de ajedrez,
+   medido en 44 posiciones, TRASPASO.md §7): que repetir una posición no sea
+   repetir una línea. Solo actúa en el nivel 8 y en la apertura del link:
+   del 1 al 7 el "Skill Level" ya se equivoca al azar (2 a 3 jugadas
+   distintas por posición) y un sorteo encima solo lo haría más flojo; y
+   `no` ahí no puede ser fijo (sembrar el sorteo de Stockfish es reescribir
+   los niveles). En el 8, `no` es MultiPV 1 y `bestmove` (la línea 1 de un
+   MultiPV 2 es otra jugada en 6 de 44); `poca`, MultiPV 2 y las líneas a 15
+   cp o menos de la primera; `mucha`, MultiPV 3 y 30 (con 40 entraba una
+   que a profundidad 22 perdía 1,35). Margen fijo, no creciente: el modo
+   crítico corta por cp y el motor jugaría lo que el análisis marca
+   Imprecisión. Sorteo uniforme: dentro de 15 cp el orden es ruido. */
+const MARGEN_VARIEDAD = { poca: 15, mucha: 30 };
+const mpvDelTurno = (nivel, variedad) => nivel === 8 ? { no: 1, poca: 2, mucha: 3 }[variedad] || 1 : 1;
+/* entre las líneas del motor ({ cp, mate, mov }, la primera es la mejor),
+   las que entran: con mate, el mismo número de mate; sin mate, ningún mate,
+   a lo sumo el margen y en la misma `banda` (±2 peones, del lado del
+   motor; cruzar el 0 dentro de "parejo" vale). Sin líneas, `mejor`. */
+function elegirConVariedad(lineas, mejor, variedad, azar) {
+  const val = (lineas || []).filter(l => l && l.mov && (l.cp != null || l.mate != null));
+  if (variedad === "no" || !MARGEN_VARIEDAD[variedad] || !val.length) return mejor || (val[0] && val[0].mov) || null;
+  const uno = val[0], m = MARGEN_VARIEDAD[variedad];
+  const pool = val.filter(l => uno.mate != null ? l.mate === uno.mate
+    : l.mate == null && uno.cp - l.cp <= m && banda(l.cp / 100) === banda(uno.cp / 100));
+  return pool[Math.min(pool.length - 1, Math.floor(azar * pool.length))].mov;
+}
+/* LO QUE DICE LA HOJA BAJO LA VARIEDAD: dónde actúa, así no promete lo que
+   no hace (revisor de ajedrez: del 1 al 7 sin apertura no cambia nada).
+   Un renglón corto, que entra bajo el rótulo sin agrandar la fila. */
+function notaVariedad(nivel, variedad, hayAp) {
+  if (nivel === 8) return variedad === "no" ? "Siempre la misma jugada" : "Entre jugadas parejas";
+  return hayAp ? "Solo en la apertura" : "Solo en el nivel 8";
 }
 /* una jugada de la partida con su número ("1.e4", "1…e5") */
 function sanConNumero(fen, san) {
@@ -330,6 +374,10 @@ try { NIVEL_POS = Math.min(8, Math.max(1, +localStorage.getItem("nivelPos") || 4
    de fábrica con la A (Juan, 3-dic). La clave es nueva (`sonidoFam`): la
    vieja `sonidoPos` era del sonido sintetizado, apagado de fábrica. */
 const FAMILIAS_SON = ["A", "B", "C", "D", "E"];
+/* LA VARIEDAD DEL MOTOR (etapa 4, 7-dic): de fábrica, poca; la última
+   elegida en la pantalla queda guardada, la del link no (como el nivel). */
+let VARIEDAD_POS = "poca";
+try { const v = localStorage.getItem("variedadPos"); if (["no", "poca", "mucha"].includes(v)) VARIEDAD_POS = v; } catch (e) { /* incógnito */ }
 let SONIDO_POS = "A";
 try { const v = localStorage.getItem("sonidoFam"); if (v === "no" || FAMILIAS_SON.includes(v)) SONIDO_POS = v; } catch (e) { /* incógnito */ }
 
@@ -339,12 +387,13 @@ function abrirPosicion(fen, opc) {
   const error = problemaDelFen(fen);
   if (!error) fen = limpiarFen(fen);
   if (opc.nivel) NIVEL_POS = opc.nivel;
+  if (opc.variedad) VARIEDAD_POS = opc.variedad;
   const turno = fen.split(" ")[1];
   POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error, cambios: [],
           yo: opc.color === "w" || opc.color === "b" ? opc.color : turno };
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
-  POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS;
+  POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   /* solo lo trae el link: Desde la inicial y Armar arrancan sin objetivo,
      Otra vez lo conserva (es la misma posición) */
   POS.objetivo = opc.objetivo === "ganar" || opc.objetivo === "tablas" ? opc.objetivo : null;
@@ -615,6 +664,8 @@ function pintarPosicion() {
   if (ver_ && arr === undefined && /^Midiendo/.test(ver_)) medirArranque();
   $("posNivel").value = String(NIVEL_POS);
   $("posColor").value = POS.yo;
+  $("posVariedad").value = VARIEDAD_POS;
+  $("posVariedadNota").textContent = notaVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap);
   $("posSonido").value = SONIDO_POS;
   $("posDeshacer").disabled = !hayJugadaMia();
   $("posReiniciar").disabled = !hayJugadaMia();
@@ -804,11 +855,17 @@ async function turnoDelMotor() {
     if (yo !== PENSANDO || fenPos() !== fen) return;
     if (!jugada) {
       MOTOR_POS.enviar("setoption name Skill Level value " + n.skill);
+      /* LA MEMORIA LIMPIA EN CADA BÚSQUEDA (7-dic): sin `ucinewgame` el
+         nivel 8 cambiaba de jugada por lo que quedaba de la anterior (tras
+         1.e4: e5, e6 o c5); limpia, la única variedad es la que se elige */
+      const mpv = mpvDelTurno(NIVEL_POS, VARIEDAD_POS);
+      if (mpv > 1) { MOTOR_POS.multiPV(mpv); MPV_POS = true; }
       /* con las jugadas, para que vea las repeticiones */
-      PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, false, POS.ucis.slice());
+      PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, true, POS.ucis.slice());
       const r = await PEDIDO_POS;
       PEDIDO_POS = null;
-      jugada = r.mejor;
+      if (MPV_POS) { MOTOR_POS.multiPV(1); MPV_POS = false; }
+      jugada = mpv > 1 ? elegirConVariedad([{ cp: r.cp, mate: r.mate, mov: r.mejor }, r.segunda, r.tercera], r.mejor, VARIEDAD_POS, Math.random()) : r.mejor;
     }
     if (yo !== PENSANDO || fenPos() !== fen || !jugada) return;
     const falta = espera - (performance.now() - t0);
@@ -836,11 +893,11 @@ async function jugadaDeApertura(yo, fen) {
   if (plan.candidatas.length === 1) return plan.candidatas[0];
   MOTOR_POS.enviar("setoption name Skill Level value 20");
   MOTOR_POS.multiPV(plan.candidatas.length); MPV_POS = true;
-  PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_APERTURA, false, POS.ucis.slice(), plan.candidatas);
+  PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_APERTURA, true, POS.ucis.slice(), plan.candidatas);
   const r = await PEDIDO_POS;
   PEDIDO_POS = null;
   MOTOR_POS.multiPV(1); MPV_POS = false;
-  return elegirDeLibro(r.lineas, plan.candidatas, Math.random());
+  return elegirDeLibro(r.lineas, plan.candidatas, Math.random(), VARIEDAD_POS);
 }
 /* el árbol del libro (aperturas-arbol.json, lo arma arbol-aperturas.mjs):
    se baja solo si un link trae apertura, y una vez */
@@ -894,7 +951,7 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
 function deNuevoPos() {
   if (!POS) return;
   cancelarMotorPos();
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -934,7 +991,7 @@ function textoProfe(base) {
   const nom = c => c === "w" ? "blancas" : "negras";
   /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
   /* el objetivo va solo con su color: el del otro lado no es el ejercicio */
-  const link = (f, nv, yo) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo +
+  const link = (f, nv, yo, va) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo + "&variedad=" + va +
     (POS.objetivo && yo === POS.objYo ? "&objetivo=" + POS.objetivo : "");
   /* EN PRIMERA PERSONA (revisor de ajedrez, v1.28): habla Juan y lo lee el
      profe; "Ganaste" de `finPos` es la tarjeta hablándole a Juan, y en el
@@ -950,8 +1007,8 @@ function textoProfe(base) {
   /* el color y el nivel se pueden cambiar a mitad y la partida sigue: se
      dice, para no afirmar uno solo de toda la partida */
   const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
-  return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo) + (POS.ap ? POS.ap.link : "") + "\n" +
-    "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + "." + cambios + "\n" +
+  return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo, POS.variedad0 || VARIEDAD_POS) + (POS.ap ? POS.ap.link : "") + "\n" +
+    "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + textoVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap) + "." + cambios + "\n" +
     (POS.ap && POS.apTxt ? "Apertura: " + POS.apTxt + "\n" : "") +
     "Resultado: " + res + "." + (POS.objetivo ? " Objetivo: " + (POS.objetivo === "ganar" ? "ganar" : "tablas") + " con " + (POS.objYo === "w" ? "blancas" : "negras") + "." +
       (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
@@ -960,7 +1017,13 @@ function textoProfe(base) {
        : "").trimEnd() : "") + "\n" +
     /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
        que un modelo de lenguaje hace mal (revisor de ajedrez) */
-    "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo) + "\n\n" + pgnDePos("Yo") + "\n";
+    "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n\n" + pgnDePos("Yo") + "\n";
+}
+/* LA VARIEDAD EN EL TEXTO PARA EL PROFE, solo donde actúa (revisor de
+   ajedrez): "sin variedad" en el nivel 4 sería falso, ahí varía igual */
+function textoVariedad(nivel, v, hayAp) {
+  const t = v === "no" ? "sin variedad" : "con " + v + " variedad";
+  return nivel === 8 ? ", " + t : hayAp ? "; en la apertura, " + t : "";
 }
 /* un cambio de color o de nivel con la partida empezada, con la jugada en que pasó */
 function anotarCambio(que) {
@@ -1003,6 +1066,12 @@ $("posNivel").onchange = seguro("posición: nivel", () => {
   NIVEL_POS = +$("posNivel").value;
   anotarCambio("puse al motor en el nivel " + NIVEL_POS);
   try { localStorage.setItem("nivelPos", String(NIVEL_POS)); } catch (e) { /* incógnito */ }
+  pintarPosicion();
+});
+$("posVariedad").onchange = seguro("posición: variedad", () => {
+  VARIEDAD_POS = $("posVariedad").value;
+  anotarCambio(VARIEDAD_POS === "no" ? "le saqué la variedad al motor" : "le puse " + VARIEDAD_POS + " variedad al motor");
+  try { localStorage.setItem("variedadPos", VARIEDAD_POS); } catch (e) { /* incógnito */ }
   pintarPosicion();
 });
 $("posSonido").onchange = seguro("posición: sonido", () => {
@@ -1134,7 +1203,7 @@ function mirarElLink(alAbrir) {
   /* con apertura o línea y sin posición, desde la inicial */
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
-  abrirPosicion(fen, { nivel: nivelDelLink(h), color: paramDelLink(h, "color"),
+  abrirPosicion(fen, { nivel: nivelDelLink(h), variedad: variedadDelLink(h), color: paramDelLink(h, "color"),
                       objetivo: objetivoDelLink(h), ap, alAbrir });
   return true;
 }

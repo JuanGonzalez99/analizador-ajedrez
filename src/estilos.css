@@ -193,6 +193,9 @@
   .ajFila { display: flex; align-items: center; justify-content: space-between;
             gap: var(--e-3); padding: 6px 0; font-size: var(--t-secundario); }
   .ajFila select { min-width: 52%; }
+  /* lo que aclara la fila, bajo su rótulo y dentro de su alto (la variedad
+     de Posiciones, 7-dic: en un renglón propio la hoja tapaba el tablero a 745) */
+  .ajNota { display: block; font-size: var(--t-leyenda); color: var(--tenue); }
   /* Las secciones plegables del mes: el título es la fila que se toca, y con
      todas cerradas se ve de un vistazo qué cortes hay. */
   .seccion { border-top: 1px solid var(--linea); }

@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.34**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.35**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -566,7 +566,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5510,6 +5510,63 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.35, la variedad del motor, configurable** (7-dic, día; etapa 4).
+Que repetir una posición no sea repetir una línea: `variedad=no|poca|mucha`
+en el link y la fila "Variedad" en la hoja de Posiciones (que pasa a
+llamarse "Motor, color y sonido"); de fábrica, poca; la elegida en la
+pantalla queda guardada (`variedadPos`), la del link no, como el nivel.
+**Lo que se midió antes de escribir nada** (node, el motor del repo): hoy
+ya variaba. Los niveles 1 a 7 dan 2 a 5 jugadas distintas por posición
+(el Skill Level de Stockfish sortea con una semilla de la hora, no se puede
+fijar), y el 8 también, pero por ruido: `MOTOR_POS` no limpiaba la memoria
+y la búsqueda dependía de lo que quedaba de la anterior (tras 1.e4: e5, e6
+o c5); desde una página recién abierta, el primer movimiento del 8 era
+siempre el mismo. **El criterio lo fijó el revisor de ajedrez** (44
+posiciones a profundidad 16 contrastadas a 22, 72 finales jugados enteros,
+40 posiciones de libro):
+- **Memoria limpia en toda búsqueda de `MOTOR_POS`** (turno, apertura y
+  arranque: `analizar(…, true, …)`): no cuesta tiempo medible y deja como
+  única variedad la que se elige. Una prueba mira toda llamada del pedazo,
+  así atrapa la que se sume (la Pista).
+- **Solo actúa en el nivel 8 y en la apertura del link.** Del 1 al 7 un
+  sorteo encima del Skill Level no agrega nada (el 7 repite siempre solo
+  donde la segunda queda a ≥30 cp, mediana 366) y en el resto lo hace más
+  flojo. `mpvDelTurno` da MultiPV 1 en esos niveles con cualquier variedad.
+- **En el 8**: `no`, MultiPV 1 y `bestmove` (la línea 1 de un MultiPV 2 es
+  otra jugada en 6 de 44); `poca`, MultiPV 2 y lo que queda a ≤15 cp de la
+  línea 1 (alternativa en 16 de 44; ninguna pierde 0,5 a profundidad 22);
+  `mucha`, MultiPV 3 y ≤30 (20 de 44; 2 de 33 pierden 0,5; con 40 entraba
+  una que perdía 1,35). Margen fijo y no creciente con la ventaja (el modo
+  crítico corta por cp: el motor jugaría lo que el análisis marca
+  Imprecisión), sorteo uniforme (dentro de 15 cp el orden es ruido: la
+  segunda le gana a la primera a profundidad 22 en 6 de 13), con mate solo
+  el mismo número de mate, sin mate ningún mate, y nunca cruzando de
+  `banda` (±2, la de siempre). Costo en node: MultiPV 1, 2 y 3 son 215, 373
+  y 575 ms (la espera a propósito de 500–1500 lo absorbe en parte; en el
+  celu no se midió).
+- **En la apertura** (`elegirDeLibro`): `no`, la mejor candidata;
+  `poca`, los 30 de antes; `mucha`, 60 (para el análisis son todas
+  "Libro").
+- **La pantalla no promete lo que no hace**: bajo el rótulo, un renglón
+  tenue que dice dónde actúa (`notaVariedad`: "Entre jugadas parejas",
+  "Siempre la misma jugada", "Solo en el nivel 8", "Solo en la
+  apertura"). En un renglón propio la hoja tapaba el tablero a 412×745
+  (−10, lo marcó `mirar`); adentro de la fila, la hoja crece solo la fila
+  (aire 12 a 412×745, era 68). Y Copiar para el profe nombra la variedad
+  solo donde actúa ("nivel 8, con poca variedad.", "nivel 4; en la
+  apertura, con poca variedad.", y en el nivel 4 sin apertura nada: "sin
+  variedad" ahí sería falso); los dos links la llevan siempre, el del
+  arranque con la del arranque (`POS.variedad0`). Cambiarla a mitad se
+  anota ("le saqué la variedad al motor"). En la compu el grupo de
+  pastillas toma de nombre solo el rótulo y la nota va como
+  `aria-describedby` (`pastillasDe`); el botón que abre la hoja dice
+  "Motor, color y sonido" (decía "Nivel y color" desde la v1.25). Dos
+  medidas nuevas, del revisor de UX: `estaticos` ("el botón se llama como
+  la hoja que abre") y `nombresPegados` en el registro de `tira.mjs`.
+- **Se acepta**: `no` del 1 al 7 no deja la partida fija (haría falta
+  reescribir el sorteo del Skill Level con semilla, que cambia cómo juega
+  cada nivel; solo si Juan o el profe lo piden). `PROFE.md` lo dice.
 
 **v1.34, la apertura que juega el motor, desde el link** (tarea nocturna,
 7-dic; etapa 4). El profe pone en el link de Posiciones `apertura=` (el

@@ -331,7 +331,13 @@ function pastillasDe(raiz, despues) {
     if (!g || !g.classList.contains("ajSeg")) {
       g = document.createElement("div");
       g.className = "ajSeg"; g.setAttribute("role", "radiogroup");
-      g.setAttribute("aria-label", s.previousElementSibling ? s.previousElementSibling.textContent : s.id);
+      /* el nombre es solo el rótulo (su primer texto): una aclaración adentro
+         del span (`.ajNota`, la variedad de Posiciones) se pegaba al nombre
+         y no se actualizaba; va como descripción, que se lee al día */
+      const rot = s.previousElementSibling;
+      g.setAttribute("aria-label", s.getAttribute("aria-label") || (rot ? rot.firstChild.textContent.trim() : s.id));
+      const nota = rot && rot.querySelector(".ajNota[id]");
+      if (nota) g.setAttribute("aria-describedby", nota.id);
       s.after(g);
       g.addEventListener("click", seguro("ajuste con pastilla", ev => {
         const b = ev.target.closest("button");

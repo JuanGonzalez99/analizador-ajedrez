@@ -4512,13 +4512,13 @@ const posicion = (() => {
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8") +
     fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
-  return new Function("Chess", "let POS = null, NIVEL_POS = 4;\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
-    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" +
-    ["fenDelLink", "nivelDelLink", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
+  return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
+    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" +
+    ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
      "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio",
-     "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
+     "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { nivelDelLink, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, textoApertura };")(Chess);
+    "\nreturn { nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
 /* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo
@@ -4533,6 +4533,10 @@ test("Posiciones: el objetivo del link y si se cumplió (v1.32)", () => {
   for (const [v, esp] of [["2.5", null], ["0", null], ["9", null], ["abc", null], ["", null], ["08", 8], ["1", 1], ["8", 8], ["-3", null], ["1e0", null]])
     assert.equal(posicion.nivelDelLink("#fen=x&nivel=" + v), esp, "nivel=" + v);
   assert.equal(posicion.nivelDelLink("#fen=x"), null, "sin nivel");
+  /* la variedad (7-dic): no, poca o mucha; lo raro se ignora */
+  for (const [v, esp] of [["no", "no"], ["ninguna", "no"], ["Sin", "no"], ["poca", "poca"], ["MUCHA", "mucha"], ["", null], ["si", null], ["2", null], ["muchas", null]])
+    assert.equal(posicion.variedadDelLink("#fen=x&variedad=" + v + "&nivel=3"), esp, "variedad=" + v);
+  assert.equal(posicion.variedadDelLink("#fen=x"), null, "sin variedad");
   assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=GANAR"), "ganar");
   assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=empate"), "tablas");
   assert.equal(posicion.fenDelLink("#fen=4k3/8/8/8/8/8/8/4K3&nivel=3"), "4k3/8/8/8/8/8/8/4K3 w - - 0 1", "campos de menos");
@@ -5255,8 +5259,8 @@ test("Posiciones: lo que se copia para el profe, en primera persona y en todo de
   const fin = ponerJugadas(mate, "w", ["h5f7"]).fen();
   const t = posicion.textoProfe("https://x.github.io/app/");
   const [l1, l2, l3, l4, , ...pgn] = t.split("\n");
-  assert.equal(l1, "Posición: https://x.github.io/app/#fen=r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR_w_KQkq_-_4_4&nivel=4&color=w");
-  assert.equal(l2, "Juego con blancas contra el motor, nivel 4.");
+  assert.equal(l1, "Posición: https://x.github.io/app/#fen=r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR_w_KQkq_-_4_4&nivel=4&color=w&variedad=poca");
+  assert.equal(l2, "Juego con blancas contra el motor, nivel 4.", "en el nivel 4 sin apertura la variedad no actúa: no se nombra");
   assert.equal(l3, "Resultado: Gané (jaque mate en la jugada 4).");
   /* los dos links reabren su posición, y el PGN se lee, termina en mate y cierra con el resultado */
   assert.equal(posicion.fenDelLink(l1.slice(l1.indexOf("#"))), mate);
@@ -5311,9 +5315,9 @@ test("Posiciones: lo que se copia para el profe, en primera persona y en todo de
   for (const u of ["g1f3", "b8c6"]) { const c2 = new Chess(P.fens[P.fens.length - 1]); P.sans.push(c2.move({ from: u.slice(0, 2), to: u.slice(2, 4) }).san); P.ucis.push(u); P.fens.push(c2.fen()); }
   posicion.nivel(6); posicion.anotarCambio("puse al motor en el nivel 6");
   const z = posicion.textoProfe("u");
-  assert.equal(z.split("\n")[0], "Posición: u#fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR_w_KQkq_-_0_1&nivel=4&color=w");
+  assert.equal(z.split("\n")[0], "Posición: u#fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR_w_KQkq_-_0_1&nivel=4&color=w&variedad=poca");
   assert.equal(z.split("\n")[1], "Juego con negras contra el motor, nivel 6. En el medio: en la jugada 2 pasé a negras; en la jugada 3 puse al motor en el nivel 6.");
-  assert.match(z.split("\n")[3], /&nivel=6&color=b$/);
+  assert.match(z.split("\n")[3], /&nivel=6&color=b&variedad=poca$/);
   assert.match(z, /Motor, nivel 4 y otros|Yo y el motor/);
   posicion.nivel(4);
   assert.match(z, /\[White "Yo y el motor"\]/);
@@ -5381,6 +5385,12 @@ test("Posiciones: la apertura del link, qué juega el motor y cuándo deja de se
   assert.deepEqual([0, 0.49, 0.5, 0.99].map(a => P.elegirDeLibro(ls, cs, a)), ["g1f3", "g1f3", "b1c3", "b1c3"]);
   assert.equal(P.elegirDeLibro([], cs, 0.99), "e1e2", "sin líneas, cualquiera");
   assert.equal(P.elegirDeLibro([{ mate: 3, mov: "b1c3" }, { cp: 500, mov: "g1f3" }], cs, 0.99), "b1c3", "el mate gana");
+  /* con la variedad (7-dic): no, la mejor con cualquier azar; poca, 30; mucha, 60, con los bordes */
+  assert.deepEqual([0, 0.5, 0.99].map(a => P.elegirDeLibro(ls, cs, a, "no")), ["g1f3", "g1f3", "g1f3"]);
+  assert.equal(P.elegirDeLibro([{ cp: 10, mov: "b1c3" }, { cp: 40, mov: "g1f3" }], cs, 0, "no"), "g1f3", "no: la mejor aunque no conteste primero");
+  assert.equal(P.elegirDeLibro([], cs, 0.99, "no"), "g1f3", "no y sin líneas: la primera candidata");
+  const borde = (d, v) => P.elegirDeLibro([{ cp: 50, mov: "g1f3" }, { cp: 50 - d, mov: "b1c3" }], cs, 0.99, v);
+  assert.deepEqual([borde(30, "poca"), borde(31, "poca"), borde(60, "mucha"), borde(61, "mucha")], ["b1c3", "g1f3", "b1c3", "g1f3"]);
   /* el renglón */
   const ap = { nombres: ["Sicilian Defense"], linea: null };
   const fens = [INI, "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"];
@@ -5412,6 +5422,86 @@ test("Posiciones: la apertura del link, qué juega el motor y cuándo deja de se
    Cada posición del libro con casilla al paso, escrita con la casilla y
    con "-": toda candidata es legal en la posición de verdad (chess.js).
    Atrapa cualquier diferencia entre el libro y el FEN (enroques, al paso). */
+/* LA VARIEDAD DEL MOTOR (etapa 4, 7-dic): los casos del revisor de ajedrez,
+   con lo esperado escrito literal. */
+test("Posiciones: la variedad del motor elige entre las parecidas, y solo en el nivel 8", () => {
+  const P = posicion, e = P.elegirConVariedad;
+  const L = (...x) => x.map((v, i) => typeof v === "string" ? { mate: +v.slice(1), cp: null, mov: "m" + (i + 1) } : { cp: v, mate: null, mov: "m" + (i + 1) });
+  /* no: la mejor (bestmove) con cualquier azar */
+  for (const a of [0, 0.5, 0.999]) assert.equal(e(L(30, 29, 28), "m1", "no", a), "m1", "no, azar " + a);
+  /* los bordes del margen: 15 entra y 16 no en poca; 30 y 31 en mucha; en mucha cuenta la tercera */
+  assert.equal(e(L(40, 25), "m1", "poca", 0.999), "m2", "poca: 15 entra");
+  assert.equal(e(L(40, 24), "m1", "poca", 0.999), "m1", "poca: 16 no");
+  assert.equal(e(L(40, 30, 10), "m1", "mucha", 0.999), "m3", "mucha: 30 entra, y la tercera");
+  assert.equal(e(L(40, 30, 9), "m1", "mucha", 0.999), "m2", "mucha: 31 no");
+  /* azar 0 y 0,999: el primero y el último del grupo */
+  assert.deepEqual([0, 0.34, 0.67, 0.999].map(a => e(L(40, 35, 30), "m1", "mucha", a)), ["m1", "m2", "m3", "m3"]);
+  /* mates: solo el mismo número; con cp arriba, nunca un mate */
+  assert.deepEqual([0, 0.999].map(a => e(L("#3", "#3", "#5"), "m1", "mucha", a)), ["m1", "m2"], "[#3, #3, #5]: los dos #3");
+  assert.equal(e(L("#3", "#5"), "m1", "poca", 0.999), "m1", "el mate más corto, sin variedad");
+  assert.deepEqual([0, 0.999].map(a => e(L("#-5", "#-5", "#-3"), "m1", "mucha", a)), ["m1", "m2"], "[#-5, #-5, #-3]: los dos #-5");
+  assert.equal(e(L(-900, "#-4"), "m1", "mucha", 0.999), "m1", "cp -900 y un mate en contra: nunca el mate");
+  assert.equal(e(L(900, "#4"), "m1", "mucha", 0.999), "m1", "ni uno a favor si la primera no lo ve");
+  /* la banda (±2 peones del lado del motor): no se cruza; dentro de "parejo", el 0 sí */
+  assert.equal(e(L(205, 195), "m1", "poca", 0.999), "m1", "[205, 195]");
+  assert.equal(e(L(-195, -205), "m1", "poca", 0.999), "m1", "[-195, -205]");
+  assert.equal(e(L(5, -8), "m1", "poca", 0.999), "m2", "[5, -8]: las dos");
+  /* una sola línea, líneas sin jugada o vacías: la línea 1 o bestmove */
+  assert.equal(e(L(40), "m1", "mucha", 0.999), "m1");
+  assert.equal(e([{ cp: 40, mate: null, mov: "m1" }, { cp: 39, mate: null, mov: null }, null], "m1", "mucha", 0.999), "m1", "sin mov no cuenta");
+  assert.equal(e([], "e2e4", "poca", 0.5), "e2e4", "sin líneas, bestmove");
+  assert.equal(e([null, null], null, "poca", 0.5), null);
+  /* del 1 al 7, poca y mucha le piden al motor lo mismo que no (MultiPV 1): el Skill Level ya sortea */
+  for (let n = 1; n <= 7; n++) for (const v of ["no", "poca", "mucha"]) assert.equal(P.mpvDelTurno(n, v), 1, "nivel " + n + " " + v);
+  assert.deepEqual(["no", "poca", "mucha"].map(v => P.mpvDelTurno(8, v)), [1, 2, 3]);
+  /* la nota de la hoja dice dónde actúa */
+  assert.equal(P.notaVariedad(8, "no", false), "Siempre la misma jugada");
+  assert.equal(P.notaVariedad(8, "poca", true), "Entre jugadas parejas");
+  assert.equal(P.notaVariedad(4, "mucha", false), "Solo en el nivel 8");
+  assert.equal(P.notaVariedad(4, "no", true), "Solo en la apertura");
+});
+
+/* CADA BÚSQUEDA DEL MOTOR DE POSICIONES CON LA MEMORIA LIMPIA (revisor de
+   ajedrez, 7-dic: sin `ucinewgame` el nivel 8 cambiaba de jugada por lo que
+   quedaba de la búsqueda anterior, desde la v1.1). Mira toda llamada, así
+   atrapa también la que se sume después (la Pista). */
+test("Posiciones: toda búsqueda del motor de la pantalla limpia la memoria", () => {
+  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const llamadas = [...src.matchAll(/MOTOR_POS\.analizar\(([^;]*)\)/g)].map(m => m[1]);
+  assert.ok(llamadas.length >= 3, "turno, apertura y arranque");
+  for (const a of llamadas) assert.equal(a.split(",")[2].trim(), "true", "sin memoria limpia: " + a);
+});
+
+/* EL TEXTO PARA EL PROFE NOMBRA LA VARIEDAD SOLO DONDE ACTÚA (revisor de ajedrez, 7-dic) */
+test("Posiciones: la variedad en Copiar para el profe", () => {
+  const P = posicion, ini = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const poner = (nivel, v, ap) => {
+    const c = new Chess(ini); c.move("e4"); c.move("e5");
+    P.poner({ inicial: ini, fens: [ini, c.fen()], sans: ["e4", "e5"], ucis: ["e2e4", "e7e5"], yo: "w", yo0: "w", nivel0: nivel, variedad0: v,
+              desde: null, error: null, cambios: [], ap: ap ? { nombres: ["Italian Game"], linea: null, link: "&apertura=Italian_Game" } : null });
+    P.nivel(nivel); P.variedad(v);
+  };
+  const l2 = () => P.textoProfe("u").split("\n")[1];
+  poner(8, "no"); assert.equal(l2(), "Juego con blancas contra el motor, nivel 8, sin variedad.");
+  poner(8, "poca"); assert.equal(l2(), "Juego con blancas contra el motor, nivel 8, con poca variedad.");
+  poner(8, "mucha"); assert.equal(l2(), "Juego con blancas contra el motor, nivel 8, con mucha variedad.");
+  poner(4, "poca", true); assert.equal(l2(), "Juego con blancas contra el motor, nivel 4; en la apertura, con poca variedad.");
+  poner(4, "mucha"); assert.equal(l2(), "Juego con blancas contra el motor, nivel 4.");
+  /* cambiada a mitad: el arranque con la del arranque, Cómo quedó con la de ahora, y los dos reabren */
+  poner(8, "no"); P.variedad("mucha"); P.anotarCambio("le puse mucha variedad al motor");
+  const t = P.textoProfe("u").split("\n");
+  assert.equal(t[1], "Juego con blancas contra el motor, nivel 8, con mucha variedad. En el medio: en la jugada 2 le puse mucha variedad al motor.");
+  assert.equal(P.variedadDelLink(t[0].slice(t[0].indexOf("#"))), "no");
+  assert.match(t[3], /^Cómo quedó: /);
+  assert.equal(P.variedadDelLink(t[3].slice(t[3].indexOf("#"))), "mucha");
+  /* el nivel bajado de 8 a 4 sin apertura: deja de nombrarla, el link la sigue llevando */
+  poner(8, "poca"); P.nivel(4); P.anotarCambio("puse al motor en el nivel 4");
+  const z = P.textoProfe("u").split("\n");
+  assert.equal(z[1], "Juego con blancas contra el motor, nivel 4. En el medio: en la jugada 2 puse al motor en el nivel 4.");
+  assert.match(z[0], /&nivel=8&color=w&variedad=poca/);
+  P.nivel(4); P.variedad("poca");
+});
+
 test("Posiciones: las jugadas de libro de la apertura son legales en la posición de verdad", () => {
   const P = posicion;
   const libro = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));

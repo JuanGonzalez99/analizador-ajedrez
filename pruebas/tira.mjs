@@ -382,6 +382,29 @@ export const aplastados = (pg, salvo = "") => pg.evaluate(salvo => [...document.
 }).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
             " «" + e.textContent.trim().replace(/\s+/g, " ").slice(0, 24) + "»"), salvo);
 
+/* NOMBRES ACCESIBLES PEGADOS (7-dic, revisor de UX sobre la variedad; causa
+   G): un nombre armado con el `textContent` de un rótulo junta sin espacio lo
+   que un vecino le metió adentro ("VariedadCuenta solo en el nivel 8", el
+   grupo de pastillas de `pastillasDe`). En todo diálogo o hoja abierta, cada
+   control con `aria-label` o con su `<label>`: una minúscula pegada a una
+   mayúscula es dos textos juntos. Afuera de los diálogos no mira: ahí hay
+   nombres de usuario con mayúsculas al medio. */
+export const nombresPegados = pg => pg.evaluate(() => {
+  const malos = [];
+  for (const d of document.querySelectorAll("dialog[open], [role=dialog]")) {
+    if (!d.getClientRects().length) continue;
+    for (const e of d.querySelectorAll("[aria-label], select, input, button")) {
+      if (!e.getClientRects().length && e.tagName !== "SELECT") continue;
+      /* el rótulo sin lo que tiene adentro el propio control (las opciones del select, las pastillas) */
+      let n = e.getAttribute("aria-label");
+      if (!n && e.labels && e.labels[0]) { const c = e.labels[0].cloneNode(true); c.querySelectorAll("select, input, .ajSeg").forEach(x => x.remove()); n = c.textContent; }
+      n = n || "";
+      if (/[a-záéíóúñ][A-ZÁÉÍÓÚÑ]/.test(n)) malos.push((e.id ? "#" + e.id : e.className ? "." + String(e.className).split(" ")[0] : e.tagName.toLowerCase()) + " «" + n.trim().slice(0, 40) + "»");
+    }
+  }
+  return [...new Set(malos)];
+});
+
 /* LA HOJA QUE SUBE MÁS ALTA QUE LO QUE TIENE (7-dic, revisor de UX sobre el
    tablero; causa A): toda hoja abierta que sube desde abajo —un `dialog`
    abierto, `[role=dialog]` o lo que se pase en `sel`— pegada al borde de
@@ -1543,6 +1566,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "aplastado", fn: aplastados, dice: "texto aplastado (más bajo que un renglón)" },
   { nombre: "hoja de más", fn: hojaDeMas, dice: "una hoja que sube es más alta que lo que tiene" },
   { nombre: "trabado", fn: trabados, compu: true, dice: "el mouse no alcanza lo que scrollea de costado" },
+  { nombre: "nombre pegado", fn: nombresPegados, dice: "un nombre accesible junta dos textos sin espacio" },
 ];
 /* Las que toman `pg` y no corren en cada captura, con su porqué. */
 export const MEDIDAS_APARTE = {

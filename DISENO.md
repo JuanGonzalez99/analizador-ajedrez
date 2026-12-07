@@ -392,7 +392,7 @@ Posiciones de la v1.2 llevada a Ajustes en la Partida del celu): arranca 8
 debajo del tablero con sus letras, lo que no entra se baja adentro con la
 cabecera (tirador, título y Listo) fija arriba, y va sin velo (el velo
 apagaba el tablero que se quiere ver; el fondo transparente sigue cerrando
-con un toque afuera). Vale también para "Nivel, color y sonido" de
+con un toque afuera). Vale también para "Motor, color y sonido" de
 Posiciones. Nueva partida conserva el velo: reemplaza la partida
 (`data-velo`).
 

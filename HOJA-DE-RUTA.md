@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (7-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
 ya están la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
-profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) y la apertura del motor desde el link (v1.34), y sigue "Variedad del motor, configurable". De las
+profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) la apertura del motor desde el link (v1.34) y la variedad del motor (v1.35), y sigue "Mis posiciones". De las
 tandas, hechas la Limpieza de código (v1.32.1) y la primera mitad de
 Animaciones (v1.33); la Partida, segunda vuelta, arrancó con la v1.33.2. La compu cerró con la v1.20
 (2-dic). "Velocidad del análisis" cerró con la v1.18 (1-dic), que dejó hecha
@@ -339,7 +339,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       queda ninguna, juega por su cuenta. Primero el criterio con el
       revisor de ajedrez (qué es "seguir intentando" una apertura cuando el
       rival se desvía).
-- [ ] **Variedad del motor, configurable** (revisor de ajedrez y Juan,
+- [x] ~~**Variedad del motor, configurable**~~ (hecho en la v1.35: con el criterio del revisor de ajedrez, solo actúa en el nivel 8 y en la apertura, porque del 1 al 7 el motor ya varía solo; memoria limpia en cada búsqueda) (revisor de ajedrez y Juan,
       26-nov). Que entre jugadas de evaluación parecida elija distinto cada
       vez, para que repetir una posición no sea repetir una línea. Se
       elige en la pantalla y puede venir en el link (`&variedad=no|poca|

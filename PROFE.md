@@ -15,7 +15,7 @@ lichess.
 ## El link
 
 ```
-https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&color=<w|b>&objetivo=<ganar|tablas>&apertura=<nombre>&linea=<jugadas>
+https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&apertura=<nombre>&linea=<jugadas>
 ```
 
 Todo va después del `#`, separado por `&`. Solo `fen` es obligatorio, salvo
@@ -35,6 +35,21 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   fábrica, 4). Son los ocho escalones de Stockfish con "Skill Level" y una
   profundidad tope que crecen juntos, como en lichess: el 8 juega con
   toda su habilidad (hasta profundidad 16); para que Juan tenga que demostrar una ventaja, el 6 o más.
+- **`variedad`**: si el motor elige distinto cada vez entre jugadas casi
+  igual de buenas, para que repetir la posición no sea repetir la misma
+  línea: `no`, `poca` o `mucha`. Sin `variedad` (o con otra palabra),
+  la última que usó Juan (de fábrica, `poca`). Cuenta en dos lugares:
+  - **En el nivel 8.** `no`: ante la misma posición juega siempre lo
+    mismo (sirve para que Juan repita una defensa hasta sacarla). `poca`:
+    sortea entre las jugadas a 0,15 o menos de la mejor; `mucha`, a 0,3.
+    Nunca cambia un mate por algo que no lo es, ni una posición ganada o
+    perdida por otra de distinta clase (±2 peones).
+  - **En la apertura** (`apertura`, abajo), en cualquier nivel: `no`, la
+    mejor jugada de libro; `poca`, entre las que quedan a 0,3 de la mejor;
+    `mucha`, a 0,6.
+  Del nivel 1 al 7, fuera de la apertura, no cambia nada: el motor ya juega
+  distinto cada vez, porque se equivoca a propósito y al azar (así es más
+  débil), y `no` ahí no lo puede dejar fijo.
 - **`color`**: con qué juega Juan, `w` (blancas) o `b` (negras). Sin
   `color`, juega con el que mueve en el FEN. Si le das el otro, el motor
   mueve primero.
@@ -56,7 +71,7 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   Lopez, India de Rey = King's Indian Defense, Gambito de Dama = Queen's
   Gambit. No sirve el código ECO (B90): muchos nombres caen en más de uno.
   El motor juega jugadas de libro de esa apertura, buenas y variadas (entre
-  las que quedan a 0,3 de la mejor, al azar), **con toda su fuerza aunque el
+  las que quedan a 0,3 de la mejor, al azar; con `variedad` se cambia), **con toda su fuerza aunque el
   nivel sea bajo**: lo que se practica es la línea. Funciona también si la
   apertura es del lado de Juan (el motor juega su parte y espera). Si Juan
   se va de la apertura, o se termina el libro, juega por su cuenta con el
@@ -70,7 +85,7 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   (una línea que llega a la apertura por otro orden vale), o por su cuenta. Si una jugada
   no se puede hacer, el motor juega por su cuenta desde el principio.
 
-Juan puede cambiar el nivel y el color desde la pantalla, deshacer jugadas
+Juan puede cambiar el nivel, la variedad y el color desde la pantalla, deshacer jugadas
 y volver a empezar: el link es el punto de partida, no una regla.
 
 ## Qué ve Juan
@@ -95,20 +110,23 @@ línea no se puede jugar, lo dice y el motor juega por su cuenta.
 Con el botón **Copiar para el profe**, Juan te pega algo así:
 
 ```
-Posición: https://…/#fen=…&nivel=4&color=w&objetivo=ganar
+Posición: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 Juego con blancas contra el motor, nivel 4.
 (con apertura) Apertura: Defensa siciliana: Najdorf. La partida dejó la apertura con 2.Nc3; el motor juega por su cuenta.
 Resultado: Gané (jaque mate en la jugada 12). Objetivo: ganar con blancas. Lo logré.
-Cómo quedó: https://…/#fen=…&nivel=4&color=w&objetivo=ganar
+Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 
 [Event "Posición"]
 …
 1. Kd2 Kd5 2. …
 ```
 
-- **Posición** es el link con que arrancó, con el color y el nivel del
+- **Posición** es el link con que arrancó, con el color, el nivel y la variedad del
   arranque.
-- Si a mitad cambió el color o el nivel, el segundo renglón suma "En el
+- El segundo renglón nombra la variedad solo donde cuenta: en el nivel 8
+  ("nivel 8, con poca variedad.") o con apertura ("nivel 4; en la
+  apertura, con poca variedad.").
+- Si a mitad cambió el color, el nivel o la variedad, el segundo renglón suma "En el
   medio: en la jugada N …".
 - **Resultado** lo dice en primera persona ("Gané", "Perdí", "Tablas",
   "Sin terminar, me toca a mí (blancas)"), con cómo terminó entre paréntesis.
