@@ -5776,8 +5776,14 @@ el texto aplastado, la hoja de más y lo que el mouse no alcanza (las tres
 del tablero de la hoja: dieron {} en toda la app). `estaticos` exige que
 toda medida de `tira.mjs` que toma solo la página esté en el registro o en
 `MEDIDAS_APARTE` con su porqué. `costado` deja pasar las tiras deslizables a
-propósito (un renglón sin barra). Falta la segunda parte: que corran
-también en `largos.mjs` y en `pantallas()`. De yapa, la pasada del tablero
+propósito (un renglón sin barra). La segunda parte (8-dic, noche): corren
+también en `largos.mjs` (cada pantalla con los nombres de 25 letras, a
+cada tamaño, y con la evaluación en barra de fábrica de la compu) y en
+`pantallas()` (cada variante y estado, solo lo que agrega a la línea
+base). En su primera corrida no trajo nada nuevo: repitió, con los
+nombres largos y la barra vertical, lo del aviso sobre los botones de
+pasar de jugada a 1366 y 1920, que ya está en Relleno ("[PC] Dónde aparece
+el aviso de un toque en la compu"). De yapa, la pasada del tablero
 de la hoja en `mirar` iba a un puerto fijo (8098) y en la nube cortaba la
 corrida antes del resumen final: ahora usa el de la app.
 

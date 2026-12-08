@@ -1112,6 +1112,12 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
      importaba. Lo que se reporta es lo que la variante AGREGA. Y el alto de
      acá es contra el que se compara cuánto empuja cada una. */
   const foto0 = await medirPantalla(pg, medir);
+  /* EL REGISTRO DE MEDIDAS POR CAPTURA (`MEDIDAS_POR_CAPTURA`, abajo), contra
+     la línea base y en cada tamaño (prevención del 6-dic, segunda parte:
+     cada medida corría solo en la pasada donde nació). Atrapa toda medida
+     que se sume al registro, en toda variante y estado, sin nombrarla. */
+  const reg0 = {};
+  await medirCaptura(pg, "celu", reg0);
   /* el texto recortado, también contra la línea base y en cada tamaño */
   const tamanos = anchos.map(t => Array.isArray(t) ? t : [t, 800]);
   const corte0 = { celu: await recortados(pg, cortesOk) };
@@ -1127,6 +1133,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
       await pg.waitForTimeout(espera);
       await reestado();
       corte0[w] = await recortados(pg, cortesOk);
+      await medirCaptura(pg, w, reg0);
       sobra0[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       disp0[w] = await disposicion(pg);
     }
@@ -1135,7 +1142,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
     await reestado();
   }
   for (const v of variantes) {
-    const cortes = {}, sobra = {}, vacio = {}, disp = {};
+    const cortes = {}, sobra = {}, vacio = {}, disp = {}, reg = {};
     await pg.evaluate(({ fn, v }) => new Function("v", fn)(v),
                       { fn: `(${aplicar})(v)`, v });
     await pg.waitForTimeout(espera);
@@ -1160,6 +1167,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
     await pg.screenshot({ path: base + ".png" });
     sueltas.push(base + "-css.png");
     cortes.celu = await recortados(pg, cortesOk);
+    await medirCaptura(pg, "celu", reg);
     /* Y EN PC, SIN QUE SE LO PIDAN (revisor de UX, barra de módulos del
        26-nov: la tanda vino solo de celu y la barra abajo no servía a 1280;
        causas B y F de APRENDIZAJES.md). `anchos: []` lo apaga. Son todos
@@ -1187,6 +1195,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
         }
         await pg.screenshot({ path: `${base}-${w}-css.png`, scale: "css" });
         cortes[w] = await recortados(pg, cortesOk);
+        await medirCaptura(pg, w, reg);
         sobra[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
         vacio[w] = await vacioALosCostados(pg);
         disp[w] = await disposicion(pg);
@@ -1243,6 +1252,14 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
       console.log(`OJO: la variante ${v.clave} deja ${d} px más fuera de la ventana a ${w}`);
     for (const [k, l] of Object.entries(medidas.at(-1).recortaNuevo))
       console.log(`OJO: la variante ${v.clave} recorta texto (${k}): ${l.join(", ")}`);
+    /* el registro: solo lo que la variante agrega a la línea base */
+    medidas.at(-1).registro = {};
+    for (const mm of MEDIDAS_POR_CAPTURA) for (const [k, l] of Object.entries(reg[mm.nombre] || {})) {
+      const nuevo = nuevos(l, (reg0[mm.nombre] || {})[k] || []);
+      if (!nuevo.length) continue;
+      ((medidas.at(-1).registro[mm.nombre] = medidas.at(-1).registro[mm.nombre] || {})[k] = nuevo);
+      console.log(`OJO: la variante ${v.clave} (${k}): ${mm.dice}: ${nuevo.join(", ")}`);
+    }
     if (deshacer)
       await pg.evaluate(({ fn, v }) => new Function("v", fn)(v),
                         { fn: `(${deshacer})(v)`, v });
@@ -1634,8 +1651,9 @@ export async function quietoAlEncadenar(pg, zona, { cuantos = 4 } = {}) {
    el ancho que tenga. `compu: true` es solo desde 761 (lo que pasa con mouse).
    Una medida nueva que toma solo `pg` entra acá o a `MEDIDAS_APARTE` con su
    porqué: `npm test` (estaticos, "toda medida en el registro") no deja otra.
-   Pendiente (segunda parte): que corran también en `largos.mjs` y en
-   `pantallas()`, contra su línea base. */
+   Desde la segunda parte (8-dic) corren también en `largos.mjs` (cada
+   pantalla con los nombres de 25 letras, a cada tamaño) y en `pantallas()`
+   (cada variante y estado, contra su línea base). */
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
   { nombre: "reserva pasada", fn: reservaPasada, dice: "una reserva de renglones se pasa" },

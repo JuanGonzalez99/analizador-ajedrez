@@ -61,7 +61,7 @@
 import fs from "node:fs";
 import A from "./extraer.mjs";
 import * as FM from "./frases-motor.mjs";
-import { abrirApp, COMPU, ALTOS_COMPU, quietoAlEncadenar, layoutViejo , costado as costadoDe } from "./tira.mjs";
+import { abrirApp, COMPU, ALTOS_COMPU, quietoAlEncadenar, layoutViejo , costado as costadoDe, medirCaptura, MEDIDAS_POR_CAPTURA } from "./tira.mjs";
 import { partidaFalsa } from "./falso.mjs";
 
 /* 25 cada uno, con letras anchas: el peor caso de verdad */
@@ -85,7 +85,7 @@ export function corpusDeTarjetas() {
 }
 
 export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
-  const ojos = [], resumen = { cortado: {}, conPuntos: {}, seSale: {}, desalineado: {}, encadenar: {}, viejo: [], pasaDelPie: {} };
+  const ojos = [], resumen = { cortado: {}, conPuntos: {}, seSale: {}, desalineado: {}, encadenar: {}, viejo: [], pasaDelPie: {}, registro: {} };
   const partida = partidaFalsa({ puerto, cual: "reloj", nombres: LARGOS });
   const { pg, cerrar } = await abrirApp({ puerto, partida, alto: 1080, ancho: 1920 });
   await pg.waitForFunction(() => !document.getElementById("revEstado").textContent, null, { timeout: 45000 });
@@ -193,6 +193,9 @@ export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
       if (mal.length) resumen.cortado[`${nombre} ${w}`] = mal;
       if (bien.length) resumen.conPuntos[`${nombre} ${w}`] = [...new Set(bien)];
       if (s.length) resumen.seSale[`${nombre} ${w}`] = s;
+      /* el registro de medidas por captura (tira.mjs), también con el dato
+         más largo y a cada tamaño (prevención del 6-dic, segunda parte) */
+      await medirCaptura(pg, `${nombre} ${w}`, resumen.registro);
     }
   };
 
@@ -321,5 +324,8 @@ export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
   for (const [k, l] of Object.entries(resumen.cortado)) ojos.push(`con nombres de 25 letras, a ${k} queda texto mal cortado (sin "…" o dejando menos de 110 px): ${l.join(", ")}`);
   for (const [k, l] of Object.entries(resumen.desalineado)) ojos.push(`a ${k} un encabezado no queda alineado con los números de su columna: ${l.join(", ")}`);
   for (const [k, l] of Object.entries(resumen.seSale)) ojos.push(`con nombres de 25 letras, a ${k} se sale de su caja: ${l.join(", ")}`);
+  /* "de costado" ya sale arriba, en seSale */
+  for (const m of MEDIDAS_POR_CAPTURA) if (m.nombre !== "de costado")
+    for (const [k, l] of Object.entries(resumen.registro[m.nombre] || {})) ojos.push(`con nombres de 25 letras, a ${k}: ${m.dice}: ${l.join(", ")}`);
   return { resumen, ojos };
 }
