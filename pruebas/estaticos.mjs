@@ -543,7 +543,9 @@ if (previo.status !== 0) {
    - la entrada del traspaso de la versión de ahora (desde la v1.37) lleva
      su renglón `**Decisiones**`. */
 {
-  const DISENO_OK = /^Diseño: (no se ve\b.*|sin variantes \((comportamiento|ajuste|texto)\)\s*|.*\b(\d+|dos|tres|cuatro|cinco|seis) variantes\b.*|.*\beligió\b.*)$/m;
+  const DISENO_OK = /^Diseño: (no se ve\b.*|sin variantes \((comportamiento|ajuste|texto)\)\s*|.*(\d+|dos|tres|cuatro|cinco|seis) variantes.*|.*eligió.*)$/m;
+  /* sin \b alrededor de "eligió": en JS el límite de palabra es ASCII y la
+     "ó" no cuenta como letra ("Juan eligió la 2" no pasaba) */
   const base = spawnSync("git", ["rev-parse", "--verify", "-q", "origin/main"], { encoding: "utf8" });
   if (base.status !== 0) console.log("  --  el renglón Diseño (sin origin/main: no se puede saber qué falta pushear)");
   else {
