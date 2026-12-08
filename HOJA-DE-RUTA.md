@@ -831,6 +831,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       dato del estado va en el subtítulo y cuál en la pastilla, sin repetir?
       ¿La apertura podría ser el subtítulo cuando el profe eligió una? Con
       variantes.
+- [ ] **La noche lee la hoja de ruta entera y pesa un quinto** (medido
+      con `uso.mjs` la noche del 8-dic: releer `HOJA-DE-RUTA.md` fue el 21 %
+      de ~6 M, más que cualquier otra cosa; se lee al arrancar, ~30k tokens, y
+      queda en cada paso). Que `TAREA-NOCTURNA.md` pida leer solo lo que
+      decide el trabajo (el Estado, las Perillas, la etapa en curso, Arreglos
+      y la lista de compu) y grepear Relleno por el nombre cuando haga falta;
+      `npm test` podría imprimir esas secciones juntas.
 - [ ] **El texto para el profe repite un número de jugada** (revisor de
       ajedrez, v1.38; leve, no falso): pista en la jugada 2 de una línea,
       deshacer, y pista en la jugada 2 de otra: "Pedí la pista 3 veces
