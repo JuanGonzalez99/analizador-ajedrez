@@ -37,7 +37,8 @@ describe. §10 tiene las reglas de trabajo.
     tamaño, el texto de una etiqueta, la forma de una marca, una duración.
   - **Las grandes** —cambiar el sistema de diseño, qué pregunta contesta una
     tabla, una pantalla entera nueva, sacar algo que Juan usa— **tampoco
-    frenan** (salvo cambiar el sistema de diseño de noche: eso se propone en
+    frenan**, pero se deciden entre variantes dibujadas ("Cómo trabaja
+    quien programa", abajo) (salvo cambiar el sistema de diseño de noche: eso se propone en
     el resumen y no se aplica, `TAREA-NOCTURNA.md`): se elige la recomendación, se sigue, y se cuentan en el resumen con
     captura. **No se le pregunta** "no sé si esto te copa": no lo contesta
     (20-nov-2026); lee el resumen y, si algo le parece raro, lo dice. Darla
@@ -120,6 +121,190 @@ describe. §10 tiene las reglas de trabajo.
   se prueba también a 386. Una captura de 1500 px de alto no deja dimensionar cuánto se
   ve de verdad.
 - Se escribe en **castellano rioplatense**, igual que el código y el traspaso.
+
+## Cómo trabaja quien programa (de día y de noche)
+
+Estas reglas vivían en `TAREA-NOCTURNA.md`, y las sesiones de día no las
+leían (Juan, 8-dic): Posiciones (v1.1) y Mis posiciones (v1.36) salieron de
+día sin variantes, por la misma causa, y la prevención de la primera vez se
+había escrito en el archivo de la noche. Valen igual a cualquier hora; la
+tarea nocturna las sigue desde acá. Donde dicen "el resumen", de día es el
+mensaje a Juan.
+
+### Decidir la forma
+
+**Algo nuevo que necesita un lugar es forma nueva siempre** (8-dic): una
+pantalla, pero también una sección, una fila, un botón o un renglón fijo
+que se suma a una pantalla que ya existe. La auditoría del 8-dic lo midió:
+los lavados de cara salían con variantes y las funciones nuevas no, de día
+y de noche (v1.32 y v1.34 sumaron renglones a Posiciones sin opciones),
+porque el ítem de una función dice qué hace y no dónde vive. Las variantes
+son **del lugar**, con al menos una que lo haga pantalla propia o entrada
+del módulo, y si la hoja tiene ítems abiertos sobre la pantalla que se toca
+(Relleno o Arreglos), una variante los resuelve junto: patearlos se puede,
+mostrándolo. Y antes de dibujar se contesta por escrito **cada cuánto se
+va a usar** (va en el bloque de Decisiones del traspaso, abajo): el menú
+"⋯" es para cómo se juega, lo que se elige una vez; adónde se va es una
+pantalla (`DISENO.md` §2, Mis posiciones). Un texto que reemplaza a otro en
+el mismo lugar no es forma nueva.
+
+**Una pantalla nueva es forma nueva siempre**, aunque el ítem hable de
+lo que hace y no de cómo se ve (Juan, 26-nov, sobre Posiciones en la
+v1.1: se armó con piezas sueltas, sin variantes, y "los botones están
+raros"). Primero las variantes de la disposición, después el código.
+**Variantes, cuando el ítem pide forma nueva** (un lavado de cara, una
+pantalla, una disposición) y no un ajuste de valores: dibujá de 3 a 4
+sobre la app de verdad con `pruebas/tira.mjs` (`tira()` para un pedazo,
+`pantallas()` para la pantalla entera), con al menos una que cambie la
+estructura y no solo tamaños. **Cada variante en todos los estados de la
+pantalla** (`estados:` de `pantallas()`, 6-dic): vacía, a mitad,
+terminada, con lo que se abre abierto, con negras; si un estado no
+existe para esa pantalla, se dice por qué. **Y en PC también**: `pantallas()` saca
+cada variante sola en todos los tamaños de compu (`COMPU` de
+`tira.mjs`: los cortes de 1000 y 1280 y los monitores de 1366×768 y
+1920×1080); una lista se dibuja larga, con scroll (26-nov, la barra de
+módulos). Todo tamaño o estado que se sume a lo que mira la app se suma
+ahí, en un solo lugar, no en la maqueta de la noche.
+**En un ítem de compu, antes de dibujar**, preguntate cómo sería cada
+componente si hubiera nacido en la compu (con mouse, teclado y ancho), y
+al menos una variante tiene que rediseñar componentes, no reubicar los
+del celu (28-nov: la causa D se repitió tres veces en dos días en la
+compu porque la regla la veía solo quien juzga). lichess y chess.com
+sirven para ver cómo se usa una pantalla de escritorio y para tomar una
+idea puntual, **no para copiarlas**: Juan las encuentra sobrecargadas, y
+las copias literales de la v1.8 (la B y la C) dejaron al revisor casi
+obligado a elegir la otra (Juan, 28-nov). Cada variante tiene que poder
+ganar: si una está de compañía, no cuenta. **Antes de dibujar, grepear
+en `DISENO.md` §2 el nombre de la zona y de la pantalla**: lo que Juan
+ya eligió ahí no lo pisa ninguna variante sin decirlo (29-nov: la C de
+la navegación ponía un título grande en el Mes, donde Juan había
+elegido el mes como título en la v0.109; causa B). El revisor elige una, la elige con un
+ajuste, o dice **ninguna** y qué probar: en ese caso, otra tanda con esa
+dirección. Como mucho dos tandas; si sigue en "ninguna", no se aplica nada
+y se cuenta en el resumen, con las tiras. Lo que se aplica va igual al
+resumen **con la tira de todas y cuál ganó**, para que Juan pueda elegir
+otra. **Y lo que quedó se le manda con los mismos datos que las
+variantes y pegado a la que ganó, en la misma imagen** (Juan, 1-dic,
+sobre la v1.15: la tira tenía 32 partidas inventadas y la final, 12
+copias de la misma, y no se podían comparar; con los mismos datos se vio
+que la final dejaba media pantalla vacía).
+otra. **En un ítem de compu, a Juan se le manda solo la de 1366**
+(`-juntas-1366`; Juan, 28-nov: "no hace falta que mandes las variantes en
+cada resolución"); las de 1920 y los cortes las mira quien programa y el
+revisor, y si en 1920 algo se ve mal se dice en el resumen.
+**Lo que no se aplica por respetar una decisión anterior de Juan** (el
+revisor propone algo que contradice algo que él eligió) va al resumen
+igual, **con una captura de cómo quedaba**: se le muestra para que decida,
+no se le aplica sin él.
+
+### Construir
+
+Las reglas de siempre: un cambio invasivo por tanda,
+el código se edita en `src/` (nunca `index.html` a mano: lo arma
+`npm run juntar`, y `npm test` junta solo),
+`npm test` verde, versión de `index.html` que sube (`src/registro.js`), traspaso actualizado en
+el mismo commit, PC en commits separados, y la comparación byte a byte de
+las capturas del celu contra las de antes del cambio.
+**Antes de pasárselo al revisor, mirá vos lo que él va a mirar** (22-nov):
+la zona en todos sus estados (scroll arriba y abajo, abierta y cerrada,
+hover y foco, cada opción de Ajustes, 386 y los dos lados de cada corte)
+y "¿dónde más vive esto?" (`revisor-ux.md`, "Cómo mirás"). Y en el modo
+en que la usa Juan (simple): si lo que cambió no se ve ahí, decirlo
+(v1.0.9: se le pidió al revisor juzgar un texto que en modo simple está
+escondido). Lo que el
+revisor encuentre que vos podías ver también es un aprendizaje, y tuyo.
+**Si el cambio toca lo que dice la tarjeta**, antes del revisor de
+ajedrez: `npm run frases` (todas las jugadas legales, como buena y como error, de las partidas de
+prueba, contra el último commit; `-- HEAD~1` si ya se commiteó) y mirar en
+el tablero cada familia de frases que cambió (v1.0.4: así se escapaba
+"Defiende" con el atacante comido). **Si se arregla una frase**, además
+`-- --frase <texto>`: lista todas las jugadas donde sale ahora, cambien o
+no, y cada una se mira contra todas las piezas que la sostienen (v1.0.6:
+la pareja de alfiles con el otro alfil colgado decía lo mismo antes y
+después, y la lista de diferencias no podía mostrarla).
+**Un arreglo de lo que dice la tarjeta se prueba también en una posición
+que no sea la del ítem y con otro mecanismo** (recaptura, pieza
+defendida, coronación, clavada), con su prueba de unidad, antes de
+pasarlo al revisor de ajedrez (v1.2.2 y v1.7.1: las dos veces el arreglo
+calzó con la posición del ítem y falló en otra).
+**Si el cambio agrega una regla a `DISENO.md`**, en la misma versión se
+busca en toda la app dónde más vale; lo que aparezca va a Relleno (causa
+B de `APRENDIZAJES.md`: las reglas se aplicaban solo donde nacían).
+**Un arreglo se escribe contra lo que supone el código, no contra el
+caso** (v1.9.2: se arregló "960" y la causa era suponer que todo lo que
+baja de chess.com es ajedrez normal; y se corrigieron dos de las tres
+cuentas de partidas pendientes). Antes de pasarlo al revisor: ¿qué
+suposición rompía el caso, y qué otros casos la rompen? Un solo
+predicado para todos, y si el arreglo saca algo de una cuenta, se
+grepean todas las cuentas de lo mismo (`PARTIDAS.length`,
+`PARTIDAS.filter`, `R.filas.length`…) y pasan por el mismo predicado.
+**Si algo se acepta a sabiendas** ("se acepta", "queda así"), se escribe
+en el traspaso con esa palabra y su porqué: el revisor de rumbo lo vuelve a
+juzgar los sábados (causa E).
+
+### Revisar
+
+Antes de pushear cada versión que cambia algo que se ve, el subagente
+`revisor-ux` con qué cambió y qué versión es (de noche, según la perilla
+"Revisor" de `HOJA-DE-RUTA.md`). Si devuelve "corregir", se corrige y se
+le vuelve a pasar, como mucho dos vueltas; **lo frenado no se pushea**,
+aunque el gancho de cierre pida subir (v1.36: se subió antes de que
+terminaran los revisores y los dos frenaron cosas).
+**Si el revisor frena porque es un parche** sobre algo que pide lavado de
+cara (`revisor-ux.md`, "No se parcha lo que hay que rehacer"), el parche no
+se pushea: se vuelve atrás, si el parche es sobre lo que el ítem construye,
+el lavado se hace dentro del ítem, con variantes; si es sobre otra zona,
+va a "Relleno". **Y quien programa también lo dice**, antes de construir: si el
+ítem es mejorar una parte de una zona que se ve mal entera, no lo hace y
+propone el lavado (decisión de Juan, 9-nov-2026).
+**El revisor de ajedrez** (`.claude/agents/revisor-ajedrez.md`) corre
+además, con las mismas reglas de vueltas, cuando el cambio toca lo que la
+app dice de una partida: la explicación, las categorías, los cuadritos, las
+tablas del Mes o el análisis. Si el cambio es solo visual, no.
+**Lo que deja en
+"lavado de cara" va a `HOJA-DE-RUTA.md`** como ítem nuevo sin tachar, al
+final de **"Relleno"** (o de "Arreglos" si es un error), con lo que dijo el
+revisor; y al resumen, en una línea. **No entra a la etapa en curso** salvo
+que sea un parche sobre lo que el mismo ítem construye (regla "Cómo entra
+lo nuevo", 20-nov: así se alargó la etapa 1).
+
+### Aprender
+
+(Juan, 22-nov: *"que no solamente diga 'hay que cambiar
+esto', sino también 'y por qué el que lo hizo no se dio cuenta'"*). Todo
+revisor devuelve, por cada hallazgo sobre algo que ya estaba o que quien
+programó podía ver, **por qué no se vio** y **qué prevención** lo evita.
+En la misma sesión (de noche, esa noche): la prevención se aplica (la regla al archivo del agente
+que no lo vio, la captura o la medida a `mirar.mjs`, la prueba a
+`npm test`, el paso a este archivo), se anota una línea en el registro de
+`APRENDIZAJES.md`, todo en un commit propio, y va al resumen en "Lo que
+aprendimos". Si la prevención es código y no entra en la noche, va a
+"Prevenciones pendientes" de `APRENDIZAJES.md`, que la noche siguiente
+hace primero. No cuenta como ítem. Vale igual para el mono y para las
+pasadas de los domingos, miércoles y sábados.
+**La prevención va contra la causa, no contra el caso** (Juan, 27-nov):
+antes de aplicarla, decí qué otros casos atrapa, en otras pantallas o en
+lo que todavía no existe. Una medida que nombra un id o una regla que
+nombra una pantalla casi siempre está escrita contra el caso:
+generalizala antes de commitearla.
+
+### Dejar escrito lo que se pensó
+
+Del chat de una sesión queda lo que se hizo, pero el razonamiento llega
+vacío (7-nov), y de la tarea nocturna solo se llega a la última corrida.
+Lo que no se escribe, se pierde. Por eso (Juan, 8-dic):
+
+- **Cada entrada del traspaso de una versión lleva un renglón
+  `- **Decisiones**:`**: qué se eligió, qué se descartó y por qué, cada
+  cuánto se usa lo nuevo si se ve, y qué quedó en duda. Corto: es lo que
+  dejó diagnosticar la v1.36 ("una pantalla aparte era más armazón").
+- **Todo commit que sube la versión termina con un renglón `Diseño:`**,
+  antes de los de autoría: `Diseño: 4 variantes, eligió el revisor la B`,
+  `Diseño: Juan eligió la 2 de dos`, `Diseño: sin variantes (comportamiento)`,
+  `Diseño: sin variantes (ajuste)`, `Diseño: sin variantes (texto)` o
+  `Diseño: no se ve`. Tener que escribir "sin variantes" en algo nuevo que
+  se ve es la alarma. `npm test` lo exige en los commits sin pushear que
+  tocan la versión (`estaticos`, "el renglón Diseño").
 
 ## Dos archivos que no se leen enteros
 

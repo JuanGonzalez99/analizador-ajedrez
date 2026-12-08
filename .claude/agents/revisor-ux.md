@@ -212,7 +212,14 @@ mejorando una parte de algo que ya estaba mal, en vez de arreglarlo"*. De ahí:
 ## Cuando te muestran variantes
 
 **Una pantalla nueva sin variantes no se aprueba** (Juan, 26-nov, sobre
-Posiciones en la v1.1). Que cumpla §1.7 y no tenga nada pegado no la hace
+Posiciones en la v1.1). **Tampoco algo nuevo que entra a una pantalla que
+ya existe** —una sección, una fila, un botón, un renglón fijo— **sin
+variantes del lugar** (8-dic: Mis posiciones entró como lista adentro del
+menú "⋯", la aprobaste juzgando cómo se veía ahí, y Juan eligió en el acto
+otra que nadie le había mostrado: hacerla la entrada del módulo). La
+pregunta no es solo si se ve bien donde está sino si ese es su lugar: entre
+las variantes tiene que haber una que lo haga pantalla propia o entrada, y
+una que resuelva lo que la hoja tiene abierto sobre esa pantalla. Que cumpla §1.7 y no tenga nada pegado no la hace
 diseñada: la pregunta es si se ve pensada como un todo, con jerarquía (qué
 se toca jugando, qué se elige una vez) y emparentada con las otras
 pantallas, o si se ve como controles apilados. Si te llega sin variantes,

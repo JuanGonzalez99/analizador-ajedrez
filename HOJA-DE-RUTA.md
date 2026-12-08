@@ -363,6 +363,9 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       se mueve, la casilla, la idea?), después se dibuja.
       Con la fila de tres acciones (Deshacer, Pista, Analizar) en un solo
       renglón a 386: variantes junto con la Pista (revisor de UX, v1.5).
+      Se dibuja junto con el "Lavado de cara: la partida de Posiciones
+      después de las sumas" (Relleno, 8-dic): la Pista es la sexta cosa que
+      se le suma a esa pantalla, y el lugar del botón es la pregunta.
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
       por la pantalla que tocan, o al final si no: "Armar dice «Lista para
@@ -370,7 +373,8 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       partida en el orden Otra vez, Desde la inicial, Armar…",
       "Posiciones: elegir la pieza al coronar", "Posiciones: avisar que hay
       jugadas atrás", "[PC] Posiciones con teclado", "Arrastrar piezas en
-      Posiciones y en Armar", "[PC]
+      Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
+      después de las sumas", "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
       con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
       `Variant`" (Relleno). Se tachan donde viven.
@@ -681,6 +685,20 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       abajo? ¿Otra vez tiene que ir al costado, comiéndole la mitad del
       ancho al texto? Con variantes. En la v1.32 se salió con textos de un
       renglón.
+- [ ] **Lavado de cara: la partida de Posiciones después de las sumas**
+      (auditoría de variantes, 8-dic). Se lavó con variantes en la v1.2 y
+      después se le sumaron cinco cosas sin opciones de lugar: Analizar al
+      lado de Deshacer (v1.5), el título del objetivo y su renglón en la
+      tarjeta del final (v1.32, noche), lo de la apertura (v1.34, noche), la
+      fila Variedad en la hoja, que pasó a "Motor, color y sonido" (v1.35), y
+      Copiar para el profe (v1.28, con variantes pero solo de sí mismo).
+      Pantalla entera con `pantallas()`, en todos sus estados (vacía, a
+      mitad, terminada con y sin objetivo, con la hoja abierta) y en la
+      compu. Las variantes resuelven o dicen por qué no: "[celu] La tarjeta
+      del final de Posiciones vive de 40 px", "[PC] La columna de Posiciones,
+      vacía mientras se juega", "[PC] Posiciones y Armar dejan 54 a 75 px del
+      tablero al panel" y "[PC] La cabecera de Posiciones dice el color dos
+      veces". Va junto con la Pista, que suma otro botón a la misma pantalla.
 - [x] **Lavado de cara: Posiciones vacía** (revisor de UX, v1.3). **Hecho
       en la v1.37**: desde la barra se entra a Mis posiciones, con Desde la
       inicial y Armar arriba (Juan eligió la variante D). Desde la
@@ -778,7 +796,9 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       lo disparó; en el celu, sobre la tarjeta del final de Posiciones. La
       v1.27 lo llevó a más pantallas. ¿Cuelga de la columna o del botón que
       lo disparó, o hay un lugar fijo que no tape el tablero en ninguna
-      pantalla? `mirar` lo mide desde la v1.28 (línea `aviso encima:`): en
+      pantalla? Y en el celu (auditoría de variantes, 8-dic): el cartel
+      nació en la tanda de la v1.27 sin variantes; el lavado lo mira en los
+      dos anchos. `mirar` lo mide desde la v1.28 (línea `aviso encima:`): en
       la Partida de la compu taparía la barra de controles bajo el tablero
       (1366 y 1920), y en Posiciones del celu, el final y "Otra vez".
 - [ ] **Los chevrones de la tira, a veces sin medir al abrir la Partida**

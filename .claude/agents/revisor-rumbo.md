@@ -53,7 +53,12 @@ miraba hacia dónde va todo.
    acumular preguntas, proponé sacarlas: se decide y se cuenta. Lo único que
    espera a Juan es lo marcado `⏸`, y si eso traba la etapa en curso, decilo.
 7. **Coherencia entre documentos**: perillas viejas, reglas que se
-   contradicen entre `TAREA-NOCTURNA.md`, `CLAUDE.md` y la hoja de ruta, la
+   contradicen entre `TAREA-NOCTURNA.md`, `CLAUDE.md` y la hoja de ruta, y
+   **reglas de cómo trabaja quien programa que viven solo en
+   `TAREA-NOCTURNA.md`** (8-dic: la de las variantes estuvo ahí del 26-nov
+   al 8-dic y las sesiones de día no la leían; lo que vale a cualquier hora
+   va a "Cómo trabaja quien programa" de `CLAUDE.md`, y en la tarea queda lo
+   que es solo de la noche: qué ítem, cuántos, el resumen); la
    lista "Abierto" de `NORTE.md` con cosas ya decididas. **Cada regla nueva
    de la semana, en cualquier documento, se coteja contra las que ya
    tratan lo mismo en los otros** (grep de sus palabras en la tarea,

@@ -532,5 +532,48 @@ if (previo.status !== 0) {
       : [`index.html cambió pero la versión sigue en ${vHtml} (el último commit es ${vAntes})`]);
 }
 
+/* LO QUE SE PENSÓ QUEDA ESCRITO (Juan, 8-dic; CLAUDE.md, "Dejar escrito lo
+   que se pensó"). Del chat queda lo que se hizo y no el porqué: Mis
+   posiciones (v1.36) salió sin variantes y se pudo diagnosticar solo porque
+   el traspaso tenía el argumento. Dos cosas:
+   - todo commit sin pushear que sube la versión dice cómo se decidió la
+     forma en un renglón `Diseño:`; "sin variantes" vale solo con su porqué
+     de los tres que no son forma (comportamiento, ajuste, texto): en algo
+     nuevo que se ve, no hay forma de escribirlo y pasar;
+   - la entrada del traspaso de la versión de ahora (desde la v1.37) lleva
+     su renglón `**Decisiones**`. */
+{
+  const DISENO_OK = /^Diseño: (no se ve\b.*|sin variantes \((comportamiento|ajuste|texto)\)\s*|.*\b(\d+|dos|tres|cuatro|cinco|seis) variantes\b.*|.*\beligió\b.*)$/m;
+  const base = spawnSync("git", ["rev-parse", "--verify", "-q", "origin/main"], { encoding: "utf8" });
+  if (base.status !== 0) console.log("  --  el renglón Diseño (sin origin/main: no se puede saber qué falta pushear)");
+  else {
+    const hs = spawnSync("git", ["log", "--format=%H", "origin/main..HEAD", "--", "src/registro.js"], { encoding: "utf8" })
+      .stdout.split("\n").filter(Boolean);
+    const malas = [];
+    for (const h of hs) {
+      const diff = spawnSync("git", ["show", "--format=", h, "--", "src/registro.js"], { encoding: "utf8" }).stdout;
+      if (!/^\+\s*window\.VERSION = /m.test(diff)) continue;
+      const msg = spawnSync("git", ["log", "-1", "--format=%B", h], { encoding: "utf8" }).stdout;
+      if (!DISENO_OK.test(msg)) malas.push(`${h.slice(0, 7)} sube la versión y no dice cómo se decidió la forma (un renglón "Diseño: …"; ver CLAUDE.md)`);
+    }
+    chequear("el renglón Diseño", malas);
+  }
+  const num = v => v.replace(/^v/, "").split(".").map(Number);
+  const desde = (a, b) => { const pa = num(a), pb = num(b);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d > 0; }
+    return true; };
+  const tr = fs.readFileSync(new URL("../TRASPASO.md", import.meta.url), "utf8");
+  const v = "v" + vHtml;
+  if (desde(v, "v1.37")) {
+    const ini = tr.search(new RegExp("^\\*\\*" + v.replace(/\./g, "\\.") + "[,:. ]", "m"));
+    const resto = ini < 0 ? "" : tr.slice(ini + 3);
+    const fin = resto.search(/^\*\*v\d|^## /m);
+    const entrada = ini < 0 ? "" : resto.slice(0, fin < 0 ? undefined : fin);
+    chequear("la entrada del traspaso dice lo que se pensó",
+      ini < 0 ? [`el traspaso no tiene la entrada de la ${v}`]
+        : /\*\*Decisiones\*\*/.test(entrada) ? [] : [`la entrada de la ${v} no tiene su renglón **Decisiones** (CLAUDE.md, "Dejar escrito lo que se pensó")`]);
+  }
+}
+
 if (fallas.length) { console.error("\nFALLA:\n- " + fallas.join("\n- ")); process.exit(1); }
 console.log("\nchequeos estáticos: todo bien");

@@ -5548,6 +5548,15 @@ inicial" en los dos lugares (decisión del revisor: en la entrada no hay
 título que complete la frase). Para que no vuelva: `textoPisado` en el
 registro de medidas de `tira.mjs` y la captura `posiciones-sigue`.
 
+- **Decisiones**: la lista como entrada (la D de cuatro maquetas, elegida
+  por Juan) y no adentro del "⋯" (lo de la v1.36): se vuelve a ella cada
+  vez que se entra a practicar, y el menú es para cómo se juega. Se
+  descartaron un botón en la cabecera (B) y la lista debajo del tablero
+  (C). "Posición inicial" en vez de "Desde la inicial" lo eligió el revisor.
+  Queda en duda qué hacen Posición inicial y Armar con una partida a medias
+  (Arreglos). Escrito el 8-dic, después de la regla: la v1.37 es la primera
+  que la cumple.
+
 **v1.36.2, "Lograda con Deshacer"** (7-dic, día; Juan eligió la 2 de dos:
 "me inclino por la 2"). Perder, deshacer y ganar sigue contando, pero la
 fila lo dice: "Lograda en nivel 4 con Deshacer · hoy". Una ganada sin
@@ -11021,6 +11030,15 @@ La solución de verdad es una aplicación nativa. Es un proyecto aparte.
   Nunca se renumera hacia atrás: los registros viejos dicen v0.51 y tienen que
   seguir significando eso. Y la fecha se queda al lado (`v0.57 · 06-09`), que ya
   desambigua dos pushes del mismo día.
+- **Las reglas de quien programa viven en `CLAUDE.md`** ("Cómo trabaja
+  quien programa", 8-dic), no en `TAREA-NOCTURNA.md`: las de las variantes
+  estuvieron en la tarea del 26-nov al 8-dic y las sesiones de día no las
+  leían. El disparador de las variantes pasó de "pantalla nueva" a "algo
+  nuevo que necesita un lugar" (una auditoría de las 272 versiones mostró
+  que los lavados salían con variantes y las funciones nuevas no, de día y
+  de noche). Y lo que se pensó queda escrito: `- **Decisiones**:` en cada
+  entrada de versión y `Diseño:` en el commit que sube la versión, los dos
+  exigidos por `estaticos`.
 - **Varias sesiones a la vez** (Juan, 5-dic-2026). El 4-dic dos sesiones
   locales trabajaron en la misma carpeta: una dejó nueve archivos a medio
   editar, `npm test` dio rojo y el push de la otra no salió. Se pensó en

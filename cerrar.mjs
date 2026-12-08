@@ -139,7 +139,7 @@ for (let intento = 1; intento <= 3; intento++) {
       fs.writeFileSync(ruta, fs.readFileSync(ruta, "utf8").replace(RE_VERSION, renglon(v)));
       rearmar();
       ok("add", "--", REGISTRO, "index.html");
-      ok("commit", "-q", "-m", `Cierre: la versión pasa a ${texto(v)} (arriba ya estaba ${texto(arriba)})`);
+      ok("commit", "-q", "-m", `Cierre: la versión pasa a ${texto(v)} (arriba ya estaba ${texto(arriba)})\n\nDiseño: no se ve (solo renumera; el renglón lo pide npm test, CLAUDE.md "Dejar escrito lo que se pensó")`);
     }
   }
   /* index.html tiene que ser el pegado de lo que quedó en src/ */
