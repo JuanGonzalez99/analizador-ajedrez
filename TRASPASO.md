@@ -11141,6 +11141,45 @@ usuario" de `CLAUDE.md`, enteras (8-dic):
   captura. **Importarlo, no reescribirlo**: con eso una maqueta son ~35 líneas
   en vez de ~110, que es de dónde salía el grueso del costo de una tanda.
 
+### Dónde se van los tokens de una sesión (medido el 8-dic)
+
+Juan preguntó cómo venía el uso y si se podía medir, y aclaró para qué:
+*"el objetivo es ver oportunidades de mejora para ahorrar tokens, no anotar
+porque sí"*. Se midió sobre los registros que Claude Code deja de cada sesión
+(`~/.claude/projects/<carpeta del repo>/*.jsonl`, con los tokens de cada
+paso). El script quedó en `pruebas/uso.mjs`.
+
+| lo medido | cuánto | qué quiere decir |
+|---|---|---|
+| contexto al arrancar | ~80k | el piso: herramientas, instrucciones, `CLAUDE.md` y memoria. Se relee en cada paso |
+| contexto al final de las sesiones largas (150 a 450 pasos) | 260k–430k | cada paso relee todo eso, aunque sea un `git status` |
+| releer la caché contra cargarla de nuevo | ×0,1 contra ×2 | una pausa larga obliga a recargar la sesión entera: veinte veces más que releerla. Retomar la del 1-dic después de 9 h recargó 271k de una |
+| lo que más se releyó en las sesiones largas | traspaso + hoja de ruta, 22–27 % | leídos al principio, viajan hasta el final |
+| conectores (Docs, Calendar) | < 1 % | están diferidos: solo viajan los nombres. No vale la pena apagarlos |
+| esta charla (~35 pasos) en el medidor del plan | +1 % semanal, +4 % de la ventana de 5 h | grueso (marca de a 1 %), pero ubica una sesión de 450 pasos en el orden de un cuarto de la semana |
+
+**Lo que se decidió (Juan, 8-dic):**
+
+- **La tarea nocturna se mide sola** al cerrar (`TAREA-NOCTURNA.md`, paso 8):
+  el medidor del plan es de la app de escritorio y en la nube no está, pero
+  el registro de la sesión sí. Hasta el 14-dic la línea va siempre en el
+  resumen; después, solo cuando algo se sale de lo normal. Lo recortable que
+  muestre va a Relleno: la medición está para eso.
+- **El resumen de la mañana queda en `RESUMEN-NOCHE.md`** y termina con una
+  línea fija que invita a contestar desde una sesión nueva. Pasaba que Juan
+  seguía charlando de día dentro de la sesión de la noche (el 3-dic, seis
+  mensajes sobre los sonidos): cada mensaje recargaba la noche entera, unos
+  250k–300k, contra ~80k de una sesión nueva. No se podía contestar en otra
+  porque "el 4" solo existía en esa sesión.
+- **La sesión de la noche, si le escriben de día**, contesta las preguntas
+  sobre lo que hizo y avisa una vez cuando lo que le piden es trabajo nuevo.
+  No lo traba.
+
+**Lo que no se midió:** cuánto pesa en el tope una noche entera. Va a salir
+de `uso.mjs` en el resumen. Y sigue abierto si las sesiones de día conviene
+cortarlas por tanda: cortar una de 450 pasos en tres de 150 bajaría el
+contexto promedio de ~225k a ~150k, un tercio menos.
+
 ### La compu de Juan (Windows) (de `CLAUDE.md`, 8-dic)
 
 - **En la compu de Juan (Windows), tres trampas** (30-nov-2026, v1.12;

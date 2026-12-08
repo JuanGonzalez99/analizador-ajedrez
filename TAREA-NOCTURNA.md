@@ -147,12 +147,24 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    (`mirar`), y si no quedó resuelto se escribe en ese ítem (v1.11: el de
    1366×657 se daba por hecho y seguía en 103; causa G). Las
    dudas no se guardan en la hoja (Juan, 20-nov).
+8. **Medir y guardar el resumen** (Juan, 8-dic). Corré `node pruebas/uso.mjs`:
+   dice cuántos tokens gastó esta sesión y en qué (cómo leerlo, en su
+   cabecera). Va al resumen según "Lo que gastó la noche", abajo. Si muestra
+   algo que se puede recortar —un documento que se relee entero, una espera
+   que obliga a recargar todo, una pasada que se lleva un tercio— va a
+   Relleno como cualquier otro hallazgo. Después escribí el resumen en
+   `RESUMEN-NOCHE.md` (pisa el de la noche anterior), commit y
+   `npm run cerrar`, y mandá ese mismo texto como último mensaje. Queda en
+   el repo para que Juan conteste "el 4" desde una sesión nueva, que es
+   mucho más barata que la de la noche (ver "Si Juan escribe en esta sesión
+   de día").
 
 ## El resumen de la mañana
 
 Dice, en una línea, si el segundo ítem de la noche fue de Arreglos o de compu (lo lee la noche siguiente para alternar).
 
-Es el **último mensaje de la sesión**, y es lo único que Juan lee.
+Es el **último mensaje de la sesión**, y es lo único que Juan lee. Queda
+también en `RESUMEN-NOCHE.md` (paso 8).
 **Todos los ítems van numerados** —también los de cada sección, con
 números corridos de punta a punta del resumen— para que Juan conteste
 "el 4" (Juan, 29-nov). **Cuenta,
@@ -185,10 +197,39 @@ van a Relleno
 (Las capturas van con SendUserFile, a 2x, y se nombran donde corresponda.)
 
 **Lo que sigue** la próxima noche: una línea.
+
+**Lo que gastó la noche** (ver abajo cuándo va): una línea.
+
+Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe
+leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
 ```
+
+La última línea va siempre, igual. **Lo que gastó la noche** va siempre
+hasta el 14-dic, para tener con qué comparar: los pasos, el total
+equivalente y lo que más se releyó, sin jerga ("210 pasos, ~9 M; lo que más
+pesó, releer el traspaso: 17 %"). La noche del 15-dic lee las de la semana
+con `git log -p RESUMEN-NOCHE.md`, escribe acá el rango normal y reemplaza
+este párrafo: desde ahí la línea va solo si la noche se pasa del rango en
+más de la mitad, si una sola cosa se lleva más de un tercio, o si hubo
+recargas después de una pausa. Si `uso.mjs` no encontró el registro, lo dice
+en esa línea, sin estimar a ojo.
 
 Si algo salió mal (un push que falló, una prueba que no pasa, algo que quedó
 sin terminar), va **arriba de todo**, antes de la versión.
+
+## Si Juan escribe en esta sesión de día
+
+Cada mensaje relee la sesión entera, y después de una pausa la vuelve a
+cargar de cero: en la de la noche son 250.000 a 300.000 tokens por mensaje,
+contra ~80.000 en una sesión nueva (medido el 8-dic). Por eso:
+
+- **Una pregunta sobre lo que hiciste esta noche** ("¿por qué elegiste
+  eso?") se contesta acá: es lo único que esta sesión sabe y otra no.
+- **Trabajo nuevo** (un cambio, "el 4 no me copa, dalo vuelta", algo
+  distinto): avisale una vez, en una línea, que conviene una sesión nueva,
+  y que le alcanza con decirle "el 4" porque el resumen está en
+  `RESUMEN-NOCHE.md`. Si igual quiere seguir acá, se sigue: el aviso es para
+  que no se le pase, no para trabarlo.
 
 ## Lo que no se hace de noche
 

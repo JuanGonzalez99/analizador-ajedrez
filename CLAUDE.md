@@ -5,7 +5,10 @@
 Lo que hace cada noche la tarea programada, en `TAREA-NOCTURNA.md`. **Si
 Juan pide "hacé la tanda X"**, es una de las "Tandas" de `HOJA-DE-RUTA.md`
 (2-dic): Arreglos y Relleno agrupados por zona para una sesión de día, una
-versión por tanda, con sus revisores. Lo ya
+versión por tanda, con sus revisores. **Si Juan contesta un número
+suelto** ("el 4", "el 2 no me copa") sin decir de qué, es un ítem del
+resumen de la mañana: está en `RESUMEN-NOCHE.md`, que la tarea pisa cada
+noche (8-dic). Lo ya
 hecho de la hoja de ruta vive en `HOJA-DE-RUTA-HECHO.md`, que no se lee cada
 noche.
 
@@ -309,6 +312,12 @@ traspaso, §10, "Mirar barato".
   aunque salga igual con la versión vieja (1-dic, v1.14.1): el "Failed to
   fetch" que se dio por ruido de la compu de Juan era de la app y tapaba un
   error real.
+- `node pruebas/uso.mjs` dice cuántos tokens gastó la sesión que corre y en
+  qué (8-dic; la tarea nocturna lo corre al cerrar). Lo que más gasta es el
+  largo de la sesión: cada paso relee la charla entera, y después de una
+  pausa la recarga de cero. Medido en nov-dic: una sesión arranca en ~80k y
+  las largas terminan en 300k–430k, y lo que más se relee son el traspaso y
+  la hoja de ruta leídos al principio.
 - **Se pushea derecho a `main`, sin rama ni PR**, así que **cada push es un
   deploy en vivo**. **Y se pushea con `npm run cerrar`**, no con `git push`
   (5-dic): trae `origin/main`, rebasea, rearma `index.html`, sube la versión
