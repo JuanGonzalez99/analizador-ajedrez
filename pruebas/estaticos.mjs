@@ -577,5 +577,15 @@ if (previo.status !== 0) {
   }
 }
 
+/* La noche lee la hoja con `npm run hoja` (8-dic): solo el Estado, "Cómo
+   entra lo nuevo", las Perillas, Arreglos, la etapa en curso y "La compu, lo
+   que quedó". Si un título cambia y el script deja de encontrar alguno, la
+   noche decidiría sin él: que avise acá, de día. */
+{
+  const { hojaDeLaNoche } = await import("./hoja.mjs");
+  const h = hojaDeLaNoche(fs.readFileSync(new URL("../HOJA-DE-RUTA.md", import.meta.url), "utf8"));
+  chequear("npm run hoja encuentra lo que decide la noche", h.faltan.map(f => `no encuentra ${f}`));
+}
+
 if (fallas.length) { console.error("\nFALLA:\n- " + fallas.join("\n- ")); process.exit(1); }
 console.log("\nchequeos estáticos: todo bien");

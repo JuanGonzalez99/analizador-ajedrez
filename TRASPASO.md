@@ -11260,6 +11260,17 @@ paso). El script quedó en `pruebas/uso.mjs`.
 - **La sesión de la noche, si le escriben de día**, contesta las preguntas
   sobre lo que hizo y avisa una vez cuando lo que le piden es trabajo nuevo.
   No lo traba.
+- **La noche lee la hoja con `npm run hoja`** (`pruebas/hoja.mjs`, la
+  misma tarde, con lo que midió la primera noche): releer la hoja entera fue
+  el 21 % de ~6 M, más que cualquier otra cosa. El script imprime entero lo
+  que decide el trabajo (Estado, "Cómo entra lo nuevo", Perillas, Arreglos,
+  la etapa en curso y el párrafo de "La compu, lo que quedó") y del resto un
+  índice con renglón, ítems abiertos y el primero: ~25k caracteres de 70k.
+  Relleno solo era el 40 % de la hoja y de noche casi no se toca. `npm
+  test` controla que encuentre todo; si no, la noche la lee entera. Se
+  descartó partir la hoja en dos archivos: el tablero (`tablero.html`) y
+  los chequeos la leen entera, y moverla rompía más de lo que ahorraba.
+  Queda por ver en la próxima medición cuánto bajó de verdad.
 
 **Lo que no se midió:** cuánto pesa en el tope una noche entera. Va a salir
 de `uso.mjs` en el resumen. Y sigue abierto si las sesiones de día conviene

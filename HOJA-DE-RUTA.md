@@ -831,7 +831,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       dato del estado va en el subtítulo y cuál en la pastilla, sin repetir?
       ¿La apertura podría ser el subtítulo cuando el profe eligió una? Con
       variantes.
-- [ ] **La noche lee la hoja de ruta entera y pesa un quinto** (medido
+- [x] **La noche lee la hoja de ruta entera y pesa un quinto** (hecho el 8-dic: `npm run hoja`) (medido
       con `uso.mjs` la noche del 8-dic: releer `HOJA-DE-RUTA.md` fue el 21 %
       de ~6 M, más que cualquier otra cosa; se lee al arrancar, ~30k tokens, y
       queda en cada paso). Que `TAREA-NOCTURNA.md` pida leer solo lo que

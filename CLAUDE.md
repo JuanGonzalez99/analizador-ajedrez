@@ -317,7 +317,9 @@ traspaso, §10, "Mirar barato".
   largo de la sesión: cada paso relee la charla entera, y después de una
   pausa la recarga de cero. Medido en nov-dic: una sesión arranca en ~80k y
   las largas terminan en 300k–430k, y lo que más se relee son el traspaso y
-  la hoja de ruta leídos al principio.
+  la hoja de ruta leídos al principio. Por eso la hoja se lee con
+  `npm run hoja` (solo lo que decide el trabajo, un tercio del archivo) y
+  el resto se grepea.
 - **Se pushea derecho a `main`, sin rama ni PR**, así que **cada push es un
   deploy en vivo**. **Y se pushea con `npm run cerrar`**, no con `git push`
   (5-dic): trae `origin/main`, rebasea, rearma `index.html`, sube la versión

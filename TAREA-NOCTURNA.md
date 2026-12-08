@@ -85,8 +85,18 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    coincida con `origin/main`. El contenedor puede venir de un clon viejo, y
    una vez arrancó dos versiones atrás y quiso rehacer lo ya hecho.
    `npm install`.
-   Leé `CLAUDE.md` y `HOJA-DE-RUTA.md` enteros, `NORTE.md` y `DISENO.md` por
-   encima, y del traspaso **solo** §10 y las secciones que toque el ítem.
+   Leé `CLAUDE.md` entero, `NORTE.md` y `DISENO.md` por encima, y del
+   traspaso **solo** §10 y las secciones que toque el ítem. **De la hoja de
+   ruta, `npm run hoja`, no el archivo** (8-dic): imprime entero lo que
+   decide la noche (el Estado, "Cómo entra lo nuevo", las Perillas,
+   Arreglos, la etapa en curso y "La compu, lo que quedó") y, del resto, un
+   índice con el renglón de cada sección, cuántos ítems abiertos tiene y el
+   primero. Lo demás (una tanda que nombra la lista de compu, Relleno si la
+   etapa espera a Juan, el final de Relleno para sumar un ítem) se lee con
+   `sed -n` desde el renglón del índice o se grepea por el nombre. Leerla
+   entera era el 21 % de la noche (medido con `uso.mjs` el 8-dic): el
+   script saca dos tercios. Si dice "OJO: no encontré…", esa noche se lee
+   entera.
 2. **Elegir el trabajo.** El primer ítem sin tachar de **la etapa en curso**
    de `HOJA-DE-RUTA.md` que no esté marcado `⏸ espera a Juan`; y de segundo,
    alternando noche por medio (Juan, 2-dic), el primero de "Arreglos" o el

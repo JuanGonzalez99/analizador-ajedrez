@@ -11,6 +11,7 @@
     "mirar:reloj": "node juntar.mjs && node pruebas/mirar.mjs reloj",
     "mono": "node juntar.mjs && node pruebas/mono.mjs",
     "frases": "node juntar.mjs && node pruebas/frases.mjs",
+    "hoja": "node pruebas/hoja.mjs",
     "cerrar": "node cerrar.mjs"
   },
   "devDependencies": {
