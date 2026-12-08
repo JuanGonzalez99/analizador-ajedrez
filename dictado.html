@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de dictado</title>
+<style>
+  :root { color-scheme: light dark; --borde: #8884; --suave: #8881; }
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 0 auto; max-width: 640px; padding: 16px; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .chico { font-size: .88rem; opacity: .75; }
+  section { border: 1px solid var(--borde); border-radius: 12px; padding: 14px; margin: 14px 0; }
+  .frase { background: var(--suave); border-radius: 8px; padding: 10px; font-style: italic; }
+  button, select { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--borde); background: var(--suave); color: inherit; }
+  button.grabando { background: #c33; color: #fff; border-color: #c33; }
+  button:disabled { opacity: .5; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .salida, textarea { width: 100%; box-sizing: border-box; min-height: 84px; border: 1px solid var(--borde); border-radius: 8px; padding: 10px; font: inherit; background: transparent; color: inherit; white-space: pre-wrap; }
+  .estado { font-size: .88rem; margin-top: 6px; opacity: .8; }
+  .si { color: #2a8a3e; } .no { color: #c33; }
+</style>
+</head>
+<body>
+<h1>Prueba de dictado</h1>
+<p class="chico">Para elegir cómo se dicta en el modo "pensar en voz alta". Probá las tres con la misma frase y fijate cuál pone bien los signos. Nada de lo que dictás sale del celu, salvo lo que Chrome ya manda a Google en la A (igual que el teclado).</p>
+<p class="frase">Me está atacando el caballo con el alfil. ¿Qué amenaza? Creo que quiere ir a d5, así que muevo la dama a e2 y cubro.</p>
+
+<section>
+  <h2>A · El dictado de Chrome, adentro de la página</h2>
+  <p class="chico">Un botón y hablás, sin cambiar de teclado. Chrome desde la versión 151 puede poner los signos solo.</p>
+  <p id="srSoporte" class="estado"></p>
+  <div class="fila">
+    <button id="srBoton">🎤 Dictar</button>
+    <label class="chico"><input type="checkbox" id="srPunt" checked> signos automáticos</label>
+  </div>
+  <div id="srSalida" class="salida"></div>
+  <p id="srEstado" class="estado"></p>
+</section>
+
+<section>
+  <h2>B · Whisper, el reconocimiento que corre en el celu</h2>
+  <p class="chico">Grabás, soltás y lo transcribe un modelo que se baja una vez (después queda guardado). Pone signos, pero tarda: fijate cuánto.</p>
+  <div class="fila">
+    <select id="wModelo">
+      <option value="onnx-community/whisper-tiny">chico (≈40 MB)</option>
+      <option value="onnx-community/whisper-base" selected>mediano (≈80 MB)</option>
+      <option value="onnx-community/whisper-small">grande (≈250 MB)</option>
+    </select>
+    <button id="wBoton">🎙️ Grabar</button>
+  </div>
+  <div class="fila chico"><label>o un audio: <input type="file" id="wArchivo" accept="audio/*"></label></div>
+  <div id="wSalida" class="salida"></div>
+  <p id="wEstado" class="estado"></p>
+</section>
+
+<section>
+  <h2>C · El teclado</h2>
+  <p class="chico">Tocá la caja y usá el micrófono del teclado, como lo probaste. Sirve para comparar con lo mismo a la vista.</p>
+  <textarea id="teclado" placeholder="Dictá acá con el teclado"></textarea>
+</section>
+
+<p id="version" class="chico"></p>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const chrome = navigator.userAgent.match(/Chrome\/(\d+)/);
+$("version").textContent = `Navegador: ${chrome ? "Chrome " + chrome[1] : navigator.userAgent}`;
+
+/* ---------- A · Web Speech API ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, dictando = false, finalA = "";
+if (!SR) {
+  $("srSoporte").innerHTML = '<span class="no">Este navegador no tiene dictado en la página.</span>';
+  $("srBoton").disabled = true;
+} else {
+  const tiene = "unspokenPunctuation" in SR.prototype || "unspokenPunctuation" in new SR();
+  $("srSoporte").innerHTML = tiene
+    ? '<span class="si">Tu Chrome tiene los signos automáticos.</span>'
+    : '<span class="no">Tu Chrome no tiene los signos automáticos: va a escribir de corrido.</span>';
+  $("srBoton").onclick = () => dictando ? rec.stop() : empezarA();
+}
+function empezarA() {
+  rec = new SR();
+  rec.lang = "es-AR";
+  rec.interimResults = true;
+  rec.continuous = true;
+  if ("unspokenPunctuation" in rec) rec.unspokenPunctuation = $("srPunt").checked;
+  finalA = "";
+  const t0 = performance.now();
+  rec.onresult = e => {
+    let parcial = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) finalA += r[0].transcript + " ";
+      else parcial += r[0].transcript;
+    }
+    $("srSalida").textContent = finalA + parcial;
+  };
+  rec.onerror = e => { $("srEstado").textContent = "Error: " + e.error; };
+  rec.onend = () => {
+    dictando = false;
+    $("srBoton").textContent = "🎤 Dictar";
+    $("srBoton").classList.remove("grabando");
+    $("srEstado").textContent = `Listo (${((performance.now() - t0) / 1000).toFixed(1)} s hablando).`;
+  };
+  rec.start();
+  dictando = true;
+  $("srBoton").textContent = "⏹ Parar";
+  $("srBoton").classList.add("grabando");
+  $("srEstado").textContent = "Escuchando…";
+}
+
+/* ---------- B · Whisper con transformers.js ---------- */
+let transcriptor = null, modeloCargado = "", grabador = null, trozos = [];
+async function cargarModelo() {
+  const modelo = $("wModelo").value;
+  if (transcriptor && modeloCargado === modelo) return transcriptor;
+  $("wEstado").textContent = "Cargando la librería…";
+  const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
+  const gpu = !!navigator.gpu && !!(await navigator.gpu.requestAdapter().catch(() => null));
+  const avance = {};
+  const opciones = {
+    device: gpu ? "webgpu" : "wasm",
+    dtype: gpu ? { encoder_model: "fp32", decoder_model_merged: "q4" } : "q8",
+    progress_callback: p => {
+      if (p.status === "progress" && p.total) {
+        avance[p.file] = [p.loaded, p.total];
+        const [l, t] = Object.values(avance).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+        $("wEstado").textContent = `Bajando el modelo: ${(l / 1e6).toFixed(0)} de ${(t / 1e6).toFixed(0)} MB…`;
+      }
+    },
+  };
+  const t0 = performance.now();
+  transcriptor = await pipeline("automatic-speech-recognition", modelo, opciones);
+  modeloCargado = modelo;
+  $("wEstado").textContent = `Modelo listo en ${((performance.now() - t0) / 1000).toFixed(1)} s (${gpu ? "con la placa de video" : "con el procesador"}).`;
+  return transcriptor;
+}
+async function aMuestras(blob) {
+  const ctx = new AudioContext({ sampleRate: 16000 });
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close();
+  return buf.getChannelData(0);
+}
+async function transcribir(blob) {
+  $("wBoton").disabled = true;
+  try {
+    const t = await cargarModelo();
+    const audio = await aMuestras(blob);
+    $("wEstado").textContent = "Transcribiendo…";
+    const t0 = performance.now();
+    const r = await t(audio, { language: "spanish", task: "transcribe" });
+    const seg = (performance.now() - t0) / 1000;
+    $("wSalida").textContent = r.text.trim();
+    $("wEstado").textContent = `Tardó ${seg.toFixed(1)} s para ${(audio.length / 16000).toFixed(1)} s de audio.`;
+    window.ultimaTranscripcion = { texto: r.text.trim(), seg };
+  } catch (e) {
+    $("wEstado").textContent = "Error: " + (e.message || e);
+    window.ultimaTranscripcion = { error: String(e.message || e) };
+  } finally {
+    $("wBoton").disabled = false;
+  }
+}
+$("wBoton").onclick = async () => {
+  if (grabador) { grabador.stop(); return; }
+  let flujo;
+  try { flujo = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { $("wEstado").textContent = "Sin permiso para el micrófono."; return; }
+  cargarModelo().catch(() => {}); // que baje mientras hablás
+  trozos = [];
+  grabador = new MediaRecorder(flujo);
+  grabador.ondataavailable = e => trozos.push(e.data);
+  grabador.onstop = () => {
+    flujo.getTracks().forEach(p => p.stop());
+    const blob = new Blob(trozos, { type: grabador.mimeType });
+    grabador = null;
+    $("wBoton").textContent = "🎙️ Grabar";
+    $("wBoton").classList.remove("grabando");
+    transcribir(blob);
+  };
+  grabador.start();
+  $("wBoton").textContent = "⏹ Parar y transcribir";
+  $("wBoton").classList.add("grabando");
+  $("wEstado").textContent = "Grabando…";
+};
+$("wArchivo").onchange = e => { const f = e.target.files[0]; if (f) transcribir(f); };
+</script>
+</body>
+</html>
