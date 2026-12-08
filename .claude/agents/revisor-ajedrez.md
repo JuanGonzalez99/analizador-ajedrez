@@ -210,6 +210,17 @@ de memoria una posición de ajedrez").
   final, tarjeta y tabla), con el caso que los hace distintos. Todo dato o
   frase nueva entra a la prueba de estados de `npm test`; si no entra, es
   un hallazgo.
+- **Lo que la app le sugiere a Juan se puede hacer con su tablero** (v1.38,
+  causa B: la Pista decía "coronar torre" y Posiciones corona siempre a
+  dama; en Saavedra, seguirla era ahogado). Toda pista, flecha o "la mejor
+  era…" que Juan puede querer jugar se prueba pasada por el mismo camino
+  que su toque (la conversión del click), no solo con chess.js.
+- **Lo que se anota de una posición se identifica por arranque y jugadas,
+  no por el número de jugada** (v1.38, causa B: `{con pista}` caía en otra
+  línea después de deshacer más atrás y rejugar). La prueba recorre
+  Deshacer más atrás, rejugar distinto y volver al mismo número. Y un
+  renglón que se suma a un ejemplo (`PROFE.md`, un texto copiado) se coteja
+  con los otros renglones del mismo ejemplo (causa A).
 
 ## Qué decidís vos y qué no
 

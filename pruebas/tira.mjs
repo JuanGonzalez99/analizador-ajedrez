@@ -1118,6 +1118,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
      que se sume al registro, en toda variante y estado, sin nombrarla. */
   const reg0 = {};
   await medirCaptura(pg, "celu", reg0);
+  reg0.filas = { celu: await filasDeBotones(pg) };
   /* el texto recortado, también contra la línea base y en cada tamaño */
   const tamanos = anchos.map(t => Array.isArray(t) ? t : [t, 800]);
   const corte0 = { celu: await recortados(pg, cortesOk) };
@@ -1134,6 +1135,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
       await reestado();
       corte0[w] = await recortados(pg, cortesOk);
       await medirCaptura(pg, w, reg0);
+      reg0.filas[w] = await filasDeBotones(pg);
       sobra0[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       disp0[w] = await disposicion(pg);
     }
@@ -1168,6 +1170,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
     sueltas.push(base + "-css.png");
     cortes.celu = await recortados(pg, cortesOk);
     await medirCaptura(pg, "celu", reg);
+    reg.filas = { celu: await filasDeBotones(pg) };
     /* Y EN PC, SIN QUE SE LO PIDAN (revisor de UX, barra de módulos del
        26-nov: la tanda vino solo de celu y la barra abajo no servía a 1280;
        causas B y F de APRENDIZAJES.md). `anchos: []` lo apaga. Son todos
@@ -1196,6 +1199,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
         await pg.screenshot({ path: `${base}-${w}-css.png`, scale: "css" });
         cortes[w] = await recortados(pg, cortesOk);
         await medirCaptura(pg, w, reg);
+        reg.filas[w] = await filasDeBotones(pg);
         sobra[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
         vacio[w] = await vacioALosCostados(pg);
         disp[w] = await disposicion(pg);
@@ -1254,7 +1258,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
       console.log(`OJO: la variante ${v.clave} recorta texto (${k}): ${l.join(", ")}`);
     /* el registro: solo lo que la variante agrega a la línea base */
     medidas.at(-1).registro = {};
-    for (const mm of MEDIDAS_POR_CAPTURA) for (const [k, l] of Object.entries(reg[mm.nombre] || {})) {
+    for (const mm of [...MEDIDAS_POR_CAPTURA, { nombre: "filas", dice: "una fila de botones se parte o repite un control" }]) for (const [k, l] of Object.entries(reg[mm.nombre] || {})) {
       const nuevo = nuevos(l, (reg0[mm.nombre] || {})[k] || []);
       if (!nuevo.length) continue;
       ((medidas.at(-1).registro[mm.nombre] = medidas.at(-1).registro[mm.nombre] || {})[k] = nuevo);
@@ -1642,6 +1646,24 @@ export async function quietoAlEncadenar(pg, zona, { cuantos = 4 } = {}) {
   return { grupos: grupos.map(g => `${g.nombre} (${g.n})`), mueven };
 }
 
+/* DOS FLECHAS DE LA APP QUE TERMINAN EN LA MISMA CASILLA (revisor de UX,
+   v1.38; causa A: la pista que retoma ponía su punta verde sobre la azul
+   de la jugada del motor y se miró solo que nada se moviera). En todo
+   tablero a la vista, las flechas (`data-flecha`, de `dibujar`) con el
+   mismo destino. Atrapa la jugada contra la mejor, la probada contra la
+   mejor y toda flecha que se sume, en toda pantalla. */
+export const flechasEncimadas = pg => pg.evaluate(() => {
+  const out = [];
+  for (const t of document.querySelectorAll("svg.tab")) {
+    if (!t.getClientRects().length || t.closest(".oculto")) continue;
+    const fl = [...t.querySelectorAll("[data-flecha]")].map(g => g.dataset.flecha);
+    const por = {};
+    for (const u of fl) (por[u.slice(2, 4)] = por[u.slice(2, 4)] || []).push(u);
+    const id = t.parentElement && t.parentElement.id ? "#" + t.parentElement.id : "tablero";
+    for (const [sq, l] of Object.entries(por)) if (l.length > 1) out.push(`${id}: ${l.join(" y ")} en ${sq}`);
+  }
+  return out;
+});
 /* EL REGISTRO DE MEDIDAS POR CAPTURA (prevención del 6-dic, revisión del
    criterio; causa A, repetida ~12 veces en una semana): cada medida corría
    solo en la pasada donde nació (`costado` con nombres largos, `reservaPasada`
@@ -1663,8 +1685,31 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "trabado", fn: trabados, compu: true, dice: "el mouse no alcanza lo que scrollea de costado" },
   { nombre: "nombre pegado", fn: nombresPegados, dice: "un nombre accesible junta dos textos sin espacio" },
   { nombre: "texto pisado", fn: textoPisado, dice: "un texto o una barra cae encima de otro texto" },
+  { nombre: "flechas encima", fn: flechasEncimadas, dice: "dos flechas terminan en la misma casilla" },
   { nombre: "tablerito", fn: tableritos, dice: "un tablero dibujado con casillas de menos de 6 px" },
 ];
+/* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
+   de UX, v1.38; causa C: la B de la Pista salió con dos "Pista" y una fila
+   partida en dos, y `pantallas()` dio "medidas limpias" porque medía
+   empuje, pegados y lo que queda fuera). Por cada `.fila` a la vista:
+   cuántos renglones ocupan sus botones, y todo texto que se repite entre
+   dos botones visibles. `pantallas()` la compara contra la línea base:
+   atrapa una fila que se parte según el ancho o el texto de un estado, y un
+   control duplicado por la maqueta o por el código, en cualquier pantalla. */
+export const filasDeBotones = pg => pg.evaluate(() => {
+  const out = [];
+  for (const f of document.querySelectorAll(".fila")) {
+    if (!f.getClientRects().length || f.closest(".oculto")) continue;
+    const bs = [...f.querySelectorAll("button")].filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== "hidden");
+    if (!bs.length) continue;
+    const nom = f.id ? "#" + f.id : "." + [...f.classList].filter(c => c !== "fila")[0];
+    const tops = new Set(bs.map(b => Math.round(b.getBoundingClientRect().top / 4)));
+    if (tops.size > 1) out.push(`${nom}: ${tops.size} renglones`);
+    const textos = bs.map(b => b.textContent.trim()).filter(Boolean);
+    for (const t of new Set(textos)) if (textos.filter(x => x === t).length > 1) out.push(`${nom}: «${t}» repetido`);
+  }
+  return out;
+});
 /* Las que toman `pg` y no corren en cada captura, con su porqué. */
 export const MEDIDAS_APARTE = {
   anillosConMouse: "lee lo que juntó un recorrido con el mouse; no mide la página quieta",
@@ -1681,6 +1726,7 @@ export const MEDIDAS_APARTE = {
   quietoAlEncadenar: "toca botones de la pantalla: cambia el estado",
   recorte: "herramienta: fotografía, no mide",
   tira: "herramienta: arma variantes",
+  filasDeBotones: "una fila que ocupa dos renglones puede ser a propósito: se compara contra la línea base en `pantallas()`",
   pantallas: "herramienta: arma variantes",
 };
 export async function medirCaptura(pg, n, acum) {

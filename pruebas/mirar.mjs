@@ -1662,6 +1662,32 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   const seMovio = (a, b) => Object.keys(a).filter(k => b[k] && (a[k][0] !== b[k][0] || a[k][1] !== b[k][1]));
   const fijo0 = await fijos();
   await foto("posicion");
+  /* LA PISTA EN SUS DOS ESCALONES (revisor de UX, v1.38; causa A: se miró
+     el rótulo corto y no "Ver la jugada", que partía la fila a 386 y 412):
+     al cambiar el rótulo de un botón no se mueve nada, a los dos anchos.
+     Al arranque, que el falso conoce; la primera jugada borra la marca. */
+  {
+    const pistaMov = {}, f0 = {}, anchosP = [412, 386];
+    const aAncho = async w => { await pg.setViewportSize({ width: w, height: 760 }); await pg.waitForTimeout(200); };
+    for (const w of anchosP) { await aAncho(w); f0[w] = await fijos(); pistaMov[w] = { movidos: [] }; }
+    for (const paso of [1, 2]) {
+      await aAncho(412);
+      await pg.click("#posPista", { timeout: 5000 }).catch(() => console.log(`OJO: la Pista no se pudo tocar (escalón ${paso})`));
+      await pg.waitForFunction(() => !document.getElementById("posEstado").textContent.startsWith("Buscando"), null, { timeout: 8000 }).catch(() => {});
+      await pg.waitForTimeout(200);
+      if (paso === 2) await foto("posicion-pista");
+      for (const w of anchosP) {
+        await aAncho(w);
+        const m = pistaMov[w];
+        m["rotulo" + paso] = await pg.evaluate(() => document.getElementById("posPistaTxt").textContent);
+        m["estado" + paso] = await pg.evaluate(() => document.getElementById("posEstado").textContent);
+        m.movidos = [...new Set([...m.movidos, ...seMovio(f0[w], await fijos())])];
+      }
+    }
+    for (const w of anchosP) if (pistaMov[w].movidos.length) console.log(`OJO: a ${w} la Pista movió ` + pistaMov[w].movidos.join(", "));
+    await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(200);
+    console.log("pista:         ", JSON.stringify(pistaMov), "(movidos [])");
+  }
   const t0 = await toques();
   const { ucis } = FALSA;
   let jugadas = 0;
