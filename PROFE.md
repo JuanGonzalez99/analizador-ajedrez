@@ -113,6 +113,7 @@ Con el botón **Copiar para el profe**, Juan te pega algo así:
 Posición: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 Juego con blancas contra el motor, nivel 4.
 (con apertura) Apertura: Defensa siciliana: Najdorf. La partida dejó la apertura con 2.Nc3; el motor juega por su cuenta.
+(si pidió pistas) Pedí la pista 2 veces (jugadas 5 y 8; en la 8, la jugada entera).
 Resultado: Gané (jaque mate en la jugada 12). Objetivo: ganar con blancas. Lo logré.
 Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 
@@ -135,6 +136,12 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
   veía el motor la posición al arrancar ("Al arrancar, el motor la veía
   ganada."), si llegó a medirla. Si cambió de color a mitad: "Cambié de
   color a mitad: no cuenta.".
+- **Pistas**: si Juan pidió la pista (un botón que primero marca la pieza
+  que conviene mover y, con otro toque, la jugada entera), un renglón dice
+  en qué jugadas y en cuáles vio la jugada entera; es dónde se trabó. En el
+  PGN, la jugada que hizo después de pedirla lleva el comentario
+  `{con pista}` (si después la deshizo, no queda en el PGN, solo en el
+  renglón).
 - **Cómo quedó** es un link a la posición final. **Leé la posición de ese
   FEN, no rejugando el PGN de memoria**: es más seguro.
 - Al final va el PGN de lo jugado, desde la posición del arranque.

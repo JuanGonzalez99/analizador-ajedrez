@@ -4521,12 +4521,70 @@ const posicion = (() => {
   return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" +
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "anotarCambio",
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
+/* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
+   verificados con chess.js y el motor a profundidad 18): la pieza de la
+   mejor, el mate solo si es de Juan y en tres o menos, la única legal sin
+   motor, la coronación que no es dama en palabras; lo que se le cuenta al
+   profe y el comentario del PGN solo en la jugada que quedó. */
+test("la Pista: qué marca y qué dice (etapa 4)", () => {
+  const P = posicion;
+  /* mate en una: la torre */
+  let p = P.pistaDe("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", { mejor: "a1a8", mate: 1, cp: null });
+  assert.deepEqual(p, { desde: "a1", uci: "a1a8", mate: 1, unica: false });
+  assert.equal(P.textoPista(p, 1), "Pista: esa pieza · mate en uno");
+  assert.equal(P.textoPista(p, 2), "Pista: esa jugada · mate en uno");
+  /* varias buenas de piezas distintas (Nxd5 y Bxd5 se llevan la dama): la de la mejor, sin texto de más */
+  p = P.pistaDe("rnb1kbnr/pppp1ppp/8/3q4/2B5/2N5/PPPP1PPP/R1BQK1NR w KQkq - 0 1", { mejor: "c3d5", mate: null, cp: 703 });
+  assert.equal(p.desde, "c3"); assert.equal(P.textoPista(p, 1), "Pista: esa pieza");
+  /* el mate del rival, o largo, no se dice */
+  assert.equal(P.pistaDe("8/8/8/3k4/8/8/2Q5/4K3 b - - 0 1", { mejor: "d5d6", mate: -10 }).mate, null);
+  assert.equal(P.pistaDe("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", { mejor: "a1a8", mate: 4 }).mate, null);
+  /* una sola legal: sin motor, la pieza y la jugada juntas */
+  p = P.pistaDe("k7/8/1K6/8/8/8/8/R7 b - - 0 1", null);
+  assert.deepEqual(p, { desde: "a8", uci: "a8b8", mate: null, unica: true });
+  assert.equal(P.textoPista(p, 2), "Es la única jugada legal");
+  /* objetivo tablas, la única que salva (PROFE.md): el rey a e7 */
+  assert.equal(P.pistaDe("4k3/8/8/4K3/4P3/8/8/8 b - - 0 1", { mejor: "e8e7", cp: -18 }).desde, "e8");
+  /* sin respuesta del motor y más de una legal: nada */
+  assert.equal(P.pistaDe("4k3/8/8/4K3/4P3/8/8/8 b - - 0 1", null), null);
+  /* LO QUE JUAN PUEDE JUGAR (revisor de ajedrez): Posiciones corona siempre
+     a dama, así que la pista busca solo entre esas. En el estudio de
+     Saavedra la mejor del motor es c8=R (c8=Q Rc4+ Qxc4 es ahogado): la
+     lista no la tiene, y toda jugada de la lista, pasada por la conversión
+     del toque (dama), es ella misma */
+  const sa = "8/2P5/8/8/3r4/8/2K5/k7 w - - 0 1", ls = P.jugadasDeJuan(sa);
+  assert.ok(ls.includes("c7c8q") && !ls.some(u => /c8[rbn]$/.test(u)));
+  for (const u of ls) {
+    const m = new Chess(sa).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] ? "q" : undefined });
+    assert.equal(m.from + m.to + (m.promotion || ""), u, "la pista es una jugada que el toque de Juan hace igual");
+  }
+  assert.equal(P.jugadasDeJuan("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"), null, "sin coronaciones no se le pasa lista al motor");
+  /* para el profe */
+  assert.equal(P.textoPistasProfe([]), "");
+  assert.equal(P.textoPistasProfe([{ ply: 0, num: 12, paso: 1 }]), "Pedí la pista una vez (jugada 12).\n");
+  assert.equal(P.textoPistasProfe([{ ply: 0, num: 12, paso: 2 }]), "Pedí la pista una vez (jugada 12, la jugada entera).\n");
+  assert.equal(P.textoPistasProfe([{ ply: 0, num: 12, paso: 1 }, { ply: 6, num: 15, paso: 2 }]), "Pedí la pista 2 veces (jugadas 12 y 15; en la 15, la jugada entera).\n");
+  assert.equal(P.textoPistasProfe([{ ply: 0, num: 3, paso: 2 }, { ply: 2, num: 4, paso: 2 }, { ply: 4, num: 5, paso: 1 }]), "Pedí la pista 3 veces (jugadas 3, 4 y 5; en la 3 y la 4, la jugada entera).\n");
+  /* el PGN: "con pista" en la jugada hecha después de pedirla, por la
+     posición y no por el número: 1.e4 e5, pista, 2.Nf3; deshacer hasta el
+     arranque y 1.d4 d5 2.c4 no lleva nada (revisor de ajedrez, v1.38) */
+  const I = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const pistas = [{ clave: I + " moves e2e4 e7e5", num: 2, paso: 1 }];
+  P.poner({ inicial: I, fens: ["x"], sans: ["e4", "e5", "Nf3"], ucis: ["e2e4", "e7e5", "g1f3"], yo: "w", cambios: [], pistas });
+  assert.match(P.pgnDePos(), /1\. e4 e5 2\. Nf3 \{con pista\} \*$/);
+  P.poner({ inicial: I, fens: ["x"], sans: ["d4", "d5", "c4"], ucis: ["d2d4", "d7d5", "c2c4"], yo: "w", cambios: [], pistas });
+  assert.doesNotMatch(P.pgnDePos(), /con pista/, "la pista de otra línea, en el mismo número, no cae acá");
+  /* una pista en la jugada 1 de la posición de mate */
+  P.poner({ inicial: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", fens: ["x"], sans: ["Ra8#"], ucis: ["a1a8"], yo: "w", cambios: [],
+            pistas: [{ clave: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1 moves ", num: 1, paso: 1 }] });
+  assert.match(P.pgnDePos(), /1\. Ra8# \{con pista\} 1-0$/);
+});
 /* MIS POSICIONES (etapa 4, 7-dic): cada link abierto se guarda, arriba el
    último, sin duplicarse por nivel; lo logrado queda logrado; las fechas
    y los dos renglones de la fila. */
@@ -4595,7 +4653,8 @@ test("Mis posiciones: qué se anota de un final (v1.36.1)", () => {
   for (const obj of [null, "ganar", "tablas"]) for (const fin of [gano, tablas, perdio]) {
     const an = mis.anotacionMis({ ...base, obj, fin });
     const logro = obj === "ganar" ? fin === gano : obj === "tablas" ? fin !== perdio : false;
-    assert.deepEqual(an, { res: fin.titulo, logro, nivel: 3, conDeshacer: false }, obj + " " + fin.titulo);
+    assert.deepEqual(an, { res: fin.titulo, logro, nivel: 3, conDeshacer: false, conPista: false }, obj + " " + fin.titulo);
+    assert.equal(mis.anotacionMis({ ...base, obj, fin, pista: true }).conPista, true, "con Pista");
     assert.equal(mis.anotacionMis({ ...base, obj, fin, deshizo: true }).conDeshacer, true, "con Deshacer");
     for (const ajeno of ["blancas", "negras", "cambio"])
       assert.equal(mis.anotacionMis({ ...base, obj, fin, ajeno }), null, "con el color ajeno no se anota (" + ajeno + ", " + obj + ")");
@@ -4634,6 +4693,19 @@ test("Mis posiciones: qué se anota de un final (v1.36.1)", () => {
   assert.equal(d[0].conDeshacer, false, "la de Deshacer no pisa a la limpia"); assert.equal(d[0].lograda, hoy + 1);
   d = mis.anotarTerminada(d, "d", "Ganaste", true, hoy + 3, 6, true);
   assert.equal(mis.renglonesMis(d[0], hoy).est, "Lograda en nivel 6 con Deshacer · hoy", "más nivel gana");
+  /* CON PISTA (8-dic, revisor de ajedrez): se dice igual; al mismo nivel
+     gana la de menos ayudas, sin poner una por encima de la otra */
+  let q = mis.anotarAbierta([], { clave: "q", link: "#q", fen: "x", yo: "w", obj: "ganar", ap: null, nivel: null }, 1);
+  q = mis.anotarTerminada(q, "q", "Ganaste", true, hoy, 4, true, true);
+  assert.equal(mis.renglonesMis(q[0], hoy).est, "Lograda en nivel 4 con Deshacer y Pista · hoy");
+  q = mis.anotarTerminada(q, "q", "Ganaste", true, hoy + 1, 4, false, true);
+  assert.equal(mis.renglonesMis(q[0], hoy).est, "Lograda en nivel 4 con Pista · hoy", "una ayuda menos reemplaza");
+  q = mis.anotarTerminada(q, "q", "Ganaste", true, hoy + 2, 4, true, false);
+  assert.equal(q[0].lograda, hoy + 1, "con la misma cantidad queda la primera");
+  q = mis.anotarTerminada(q, "q", "Ganaste", true, hoy + 3, 4, false, false);
+  assert.equal(mis.renglonesMis(q[0], hoy).est, "Lograda en nivel 4 · hoy");
+  q = mis.anotarTerminada(q, "q", "Ganaste", true, hoy + 4, 4, false, true);
+  assert.equal(q[0].conPista, false, "la de Pista no pisa a la limpia");
   /* lo de antes de la v1.36.2 no tiene el dato: se lee como limpia */
   assert.equal(mis.renglonesMis({ ...d[0], conDeshacer: undefined }, hoy).est, "Lograda en nivel 6 · hoy");
 });

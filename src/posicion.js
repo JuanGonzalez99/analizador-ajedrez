@@ -389,7 +389,7 @@ function abrirPosicion(fen, opc) {
   if (opc.nivel) NIVEL_POS = opc.nivel;
   if (opc.variedad) VARIEDAD_POS = opc.variedad;
   const turno = fen.split(" ")[1];
-  POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error, cambios: [],
+  POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error, cambios: [], pista: null, conPista: false, pistas: [],
           yo: opc.color === "w" || opc.color === "b" ? opc.color : turno };
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
@@ -642,9 +642,12 @@ function pintarPosicion() {
     : (conCamino ? "Para sacar tablas" : "Posición para sacar tablas");
   const nivelTxt = "Nivel " + NIVEL_POS + " · " + (POS.yo === "w" ? "blancas" : "negras");
   $("posNivelTxt").textContent = nivelTxt;
+  /* la pista de esta posición, si se pidió (se borra al jugar o deshacer) */
+  const pista = POS.pista && !fin && POS.pista.clave === clavePista() ? POS.pista : null;
+  const pistaTxt = pista ? (pista.calculando ? "Buscando una pista…" : textoPista(pista.p, pista.paso)) : "";
   $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
-    : estadoPos() + " · nivel " + NIVEL_POS;
-  $("posEstadoCompu").textContent = POS.error ? "" : fin ? "Terminó" : estadoPos();
+    : pistaTxt || estadoPos() + " · nivel " + NIVEL_POS;
+  $("posEstadoCompu").textContent = POS.error ? "" : fin ? "Terminó" : pistaTxt || estadoPos();
   ver("posError", !!POS.error);
   ver("posJuego", !POS.error);
   ver("btnPosAjustes", !POS.error);
@@ -659,8 +662,14 @@ function pintarPosicion() {
      presta y se devuelve */
   const g = GIRADO;
   GIRADO = POS.yo === "b";
-  $("posTablero").innerHTML = dibujar(fen, POS.ucis[POS.ucis.length - 1] || null, null,
-    { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: POS.desde, destinos });
+  const pp = pista && pista.p;
+  /* con la jugada de la pista a la vista, sola la flecha verde: retomar
+     lo que el motor comió ponía las dos puntas en la misma casilla
+     (revisor de UX, v1.38); la del motor sigue en la tira */
+  const p2 = pp && pista.paso === 2;
+  $("posTablero").innerHTML = dibujar(fen, p2 ? null : POS.ucis[POS.ucis.length - 1] || null, p2 ? pp.uci : null,
+    { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: POS.desde, destinos,
+      resalta: pp && pista.paso === 1 ? { sq: pp.desde } : null });
   GIRADO = g;
   /* la jugada que llega se desliza, la de Juan y la del motor (v1.33,
      `moverPiezas` en el tablero) */
@@ -683,10 +692,10 @@ function pintarPosicion() {
     /* a Mis posiciones, una vez por final (Deshacer y Otra vez lo rearman),
        con una jugada de Juan y con el color de la posición (`anotacionMis`) */
     const an = anotacionMis({ clave: POS.clave, anotado: POS.anotado, fin, mia: hayJugadaMia(), ajeno: colorAjeno(),
-                              obj: POS.objetivo, nivel: POS.nivelMin || NIVEL_POS, deshizo: POS.deshizo });
+                              obj: POS.objetivo, nivel: POS.nivelMin || NIVEL_POS, deshizo: POS.deshizo, pista: POS.conPista });
     if (an) {
       POS.anotado = true;
-      MIS_POS = anotarTerminada(MIS_POS, POS.clave, an.res, an.logro, Date.now(), an.nivel, an.conDeshacer);
+      MIS_POS = anotarTerminada(MIS_POS, POS.clave, an.res, an.logro, Date.now(), an.nivel, an.conDeshacer, an.conPista);
       guardarMis();
     }
     $("posFin").classList.toggle("gano", cumplido);
@@ -709,6 +718,14 @@ function pintarPosicion() {
   $("posVariedadNota").textContent = notaVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap);
   $("posSonido").value = SONIDO_POS;
   $("posDeshacer").disabled = !hayJugadaMia();
+  /* la Pista: "Pista", después "La jugada"; apagada cuando no le toca a
+     Juan, al terminar y con la jugada entera ya a la vista */
+  const pasoP = pista ? pista.paso : 0;
+  $("posPistaTxt").textContent = pasoP === 1 && !pista.p.unica ? "Ver la jugada" : "Pista";
+  /* en el turno del motor no se apaga (parpadearía en cada jugada, como
+     no se apaga Deshacer): el toque espera a que le toque a Juan */
+  $("posPista").disabled = POS.error || !!fin || pasoP === 2 || !!(pista && pista.calculando) || !!POS.pidePista;
+  $("posPista").setAttribute("aria-label", pasoP === 1 ? "Pista: ver la jugada entera" : "Pista: marcar la pieza que conviene mover");
   $("posReiniciar").disabled = !hayJugadaMia();
   $("posAnalizar").disabled = !hayJugadaMia();
   /* sin jugadas de Juan no hay nada jugado que mandar: se apaga con Analizar */
@@ -804,8 +821,10 @@ function moverPos(uci) {
   const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   if (!m) return;
   POS.fens.push(c.fen()); POS.sans.push(m.san); POS.ucis.push(m.from + m.to + (m.promotion || ""));
-  POS.desde = null;
+  POS.desde = null; POS.pista = null;
   pintarPosicion();
+  /* la Pista tocada en el turno del motor, ahora que le toca a Juan */
+  if (POS.pidePista && sePuedePista()) pedirPista();
   /* las dos llegan deslizándose y suenan al apoyarse (la de Juan llegaba
      quieta y sonaba enseguida, de la v1.23 a la v1.33) */
   const tipo = c.game_over() ? "fin" : c.in_check() ? "jaque" : m.captured ? "comer" : "mover";
@@ -979,8 +998,110 @@ function cancelarMotorPos() {
   if (PEDIDO_POS && MOTOR_POS && MOTOR_POS.w) MOTOR_POS.w.postMessage("stop");
 }
 
+/* LA PISTA (etapa 4, 8-dic; criterio del revisor de ajedrez). Dos
+   escalones: el primer toque marca la pieza que mueve la mejor (con el
+   ámbar de "lo que se señala"), el segundo, la jugada entera (la flecha
+   verde de "lo que decía el motor"). La idea en palabras no: no se puede
+   calcular fiable, salvo el mate corto, que sale del número del motor.
+   El motor, a fuerza plena (no al nivel del rival) y con la historia (la
+   repetición puede ser la que salva); cacheada por posición e historia,
+   para que pedirla otra vez o volver con Deshacer marque lo mismo. */
+const PROF_PISTA = 14;
+const PISTAS = new Map();
+const clavePista = () => POS.inicial + " moves " + POS.ucis.join(" ");
+/* qué marca, de lo que contestó el motor (pura): la pieza, la jugada y el
+   mate si es de Juan y en tres o menos. Con una sola legal no se le
+   pregunta al motor (`unica`). */
+function pistaDe(fen, r) {
+  const c = new Chess(fen), legales = c.moves({ verbose: true });
+  if (!legales.length) return null;
+  if (legales.length === 1) { const m = legales[0]; return { desde: m.from, uci: m.from + m.to + (m.promotion || ""), mate: null, unica: true }; }
+  if (!r || !r.mejor) return null;
+  return { desde: r.mejor.slice(0, 2), uci: r.mejor, mate: r.mate > 0 && r.mate <= 3 ? r.mate : null, unica: false };
+}
+/* lo que dice el renglón de estado con la pista a la vista (corto: a 386
+   comparte el renglón con los botones de la cabecera) */
+function textoPista(p, paso) {
+  if (!p) return "";
+  if (p.unica) return "Es la única jugada legal";
+  return "Pista: " + (paso === 2 ? "esa jugada" : "esa pieza") + (p.mate ? " · mate en " + ["uno", "dos", "tres"][p.mate - 1] : "");
+}
+/* LO QUE JUAN PUEDE JUGAR (revisor de ajedrez, v1.38): en Posiciones se
+   corona siempre a dama (elegir la pieza está en Relleno), así que la pista
+   busca solo entre esas: en el estudio de Saavedra la mejor es coronar
+   torre, y seguir la flecha coronando dama es ahogado. La lista para
+   `searchmoves`, o null si no hay nada que sacar. Cuando se pueda elegir
+   la pieza, esto se va. */
+function jugadasDeJuan(fen) {
+  const l = new Chess(fen).moves({ verbose: true });
+  const ok = l.filter(m => !m.promotion || m.promotion === "q").map(m => m.from + m.to + (m.promotion || ""));
+  return ok.length < l.length ? ok : null;
+}
+/* se puede pedir con la partida en juego, a Juan le toca y no hay error */
+function sePuedePista() {
+  if (!POS || POS.error || finPos()) return false;
+  return juegoPos().turn() === POS.yo;
+}
+async function pedirPista() {
+  if (!sePuedePista()) {
+    if (POS && !POS.error && !finPos()) { POS.pidePista = true; pintarPosicion(); }
+    return;
+  }
+  POS.pidePista = false;
+  const clave = clavePista();
+  const ya = POS.pista && POS.pista.clave === clave ? POS.pista : null;
+  /* el segundo toque: la jugada entera */
+  if (ya && ya.p) {
+    if (ya.paso === 1 && !ya.p.unica) { ya.paso = 2; anotarPista(2); }
+    return pintarPosicion();
+  }
+  if (ya && ya.calculando) return;
+  const fen = fenPos();
+  const sola = pistaDe(fen, null);
+  if (sola && sola.unica) { POS.pista = { clave, paso: 2, p: sola }; return pintarPosicion(); }
+  if (PISTAS.has(clave)) { POS.pista = { clave, paso: 1, p: PISTAS.get(clave) }; anotarPista(1); return pintarPosicion(); }
+  POS.pista = { clave, paso: 0, calculando: true, p: null };
+  pintarPosicion();
+  const yo = ++PENSANDO;
+  try {
+    if (!MOTOR_POS) { MOTOR_POS = new Motor("posición"); }
+    await MOTOR_POS.arrancar(16);
+    if (yo !== PENSANDO) return;
+    MOTOR_POS.enviar("setoption name Skill Level value 20");
+    PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_PISTA, true, POS.ucis.slice(), jugadasDeJuan(fen) || undefined);
+    const r = await PEDIDO_POS;
+    PEDIDO_POS = null;
+    if (yo !== PENSANDO || clavePista() !== clave) return;
+    const p = pistaDe(fen, r);
+    if (p) PISTAS.set(clave, p);
+    POS.pista = p ? { clave, paso: 1, p } : null;
+    if (p) anotarPista(1);
+    pintarPosicion();
+  } catch (e) {
+    PEDIDO_POS = null;
+    if (POS.pista && POS.pista.clave === clave) POS.pista = null;
+    pintarPosicion();
+    if (!/cancelado/.test(e && e.message)) window.mostrarError("posición: la pista", e);
+  }
+}
+/* lo que se anota de una pista pedida (no la única legal): lo logrado
+   después va "con Pista" (como Deshacer, Juan 7-dic), y el profe sabe en
+   qué jugada y hasta qué escalón */
+/* Cada pista se guarda con su posición (arranque y jugadas), no con el
+   número de jugada: deshacer más atrás y rejugar otra cosa llega al mismo
+   número en otra posición (revisor de ajedrez, v1.38). */
+function anotarPista(paso) {
+  POS.anotado = false; POS.conPista = true;
+  const [, t, , , , fm] = POS.inicial.split(" ");
+  const k = POS.sans.length, num = (+fm || 1) + Math.floor((k + (t === "b" ? 1 : 0)) / 2), clave = clavePista();
+  const ya = (POS.pistas = POS.pistas || []).find(x => x.clave === clave);
+  if (ya) ya.paso = Math.max(ya.paso, paso);
+  else POS.pistas.push({ clave, num, paso });
+}
+
 /* DESHACER vuelve a la última vez que le tocaba a Juan: su jugada y la
    respuesta del motor juntas. Si el motor estaba pensando, solo la de Juan. */
+$("posPista").onclick = seguro("posición: pista", () => { pedirPista(); });
 $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   if (!POS || !hayJugadaMia()) return;
   cancelarMotorPos();
@@ -988,14 +1109,14 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   POS.anotado = false; POS.deshizo = true;
   do { POS.fens.pop(); POS.sans.pop(); POS.ucis.pop(); }
   while (POS.sans.length && new Chess(fenPos()).turn() !== POS.yo);
-  POS.desde = null;
+  POS.desde = null; POS.pista = null; POS.pidePista = false;
   pintarPosicion();
   turnoDelMotor();
 });
 function deNuevoPos() {
   if (!POS) return;
   cancelarMotorPos();
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -1014,7 +1135,17 @@ function pgnDePos(yo = "Vos") {
     ["Black", mezcla ? yo + " y el motor" : POS.yo === "b" ? yo : motor], ["Result", res]];
   if (POS.inicial !== FEN_INICIAL) cab.push(["SetUp", "1"], ["FEN", POS.inicial]);
   /* el marcador de cierre al final de las jugadas, como pide el PGN (revisor de ajedrez, v1.28) */
-  return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + c.pgn({ max_width: 0 }).split("\n\n").pop() + " " + res;
+  /* la jugada que Juan hizo después de pedir la pista, si quedó en la
+     línea (las de jugadas deshechas van solo en el texto para el profe) */
+  const claves = new Set((POS.pistas || []).map(x => x.clave));
+  const conP = new Set(POS.ucis.map((u, i) => i).filter(i => claves.has(POS.inicial + " moves " + POS.ucis.slice(0, i).join(" "))));
+  let cuerpo = c.pgn({ max_width: 0 }).split("\n\n").pop();
+  if (conP.size) {
+    const j = new Chess(POS.inicial);
+    POS.sans.forEach((san, i) => { j.move(san); if (conP.has(i)) j.set_comment("con pista"); });
+    cuerpo = j.pgn({ max_width: 0 }).split("\n\n").pop();
+  }
+  return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + cuerpo + " " + res;
 }
 $("posAnalizar").onclick = seguro("posición: analizar", () => {
   if (!POS || POS.error || !hayJugadaMia()) return;
@@ -1053,7 +1184,7 @@ function textoProfe(base) {
   const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
   return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo, POS.variedad0 || VARIEDAD_POS) + (POS.ap ? POS.ap.link : "") + "\n" +
     "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + textoVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap) + "." + cambios + "\n" +
-    (POS.ap && POS.apTxt ? "Apertura: " + POS.apTxt + "\n" : "") +
+    (POS.ap && POS.apTxt ? "Apertura: " + POS.apTxt + "\n" : "") + textoPistasProfe(POS.pistas) +
     "Resultado: " + res + "." + (POS.objetivo ? " Objetivo: " + (POS.objetivo === "ganar" ? "ganar" : "tablas") + " con " + (POS.objYo === "w" ? "blancas" : "negras") + "." +
       (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
              .replace(/^Cambiaste de color: no cuenta\.$/, "Cambié de color a mitad: no cuenta.").replace(/^Objetivo: \w+ con \w+\.$/, "Jugué con el otro color: no cuenta.").replace(/^El motor la veía/, "Al arrancar, el motor la veía")
@@ -1062,6 +1193,17 @@ function textoProfe(base) {
     /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
        que un modelo de lenguaje hace mal (revisor de ajedrez) */
     "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n\n" + pgnDePos("Yo") + "\n";
+}
+/* LAS PISTAS EN EL TEXTO PARA EL PROFE (revisor de ajedrez, 8-dic): dónde
+   se trabó, que es lo más útil para él. "" sin pistas. */
+function textoPistasProfe(l) {
+  if (!l || !l.length) return "";
+  const y = ns => ns.join(", ").replace(/, (\d+)$/, " y $1");
+  const enteras = l.filter(x => x.paso === 2).map(x => x.num);
+  const donde = l.length === 1 ? "jugada " + l[0].num + (enteras.length ? ", la jugada entera" : "")
+    : "jugadas " + y(l.map(x => x.num)) + (!enteras.length ? "" : enteras.length === l.length ? "; en todas, la jugada entera"
+      : "; en la " + enteras.join(" y la ") + ", la jugada entera");
+  return "Pedí la pista " + (l.length === 1 ? "una vez" : l.length + " veces") + " (" + donde + ").\n";
 }
 /* LA VARIEDAD EN EL TEXTO PARA EL PROFE, solo donde actúa (revisor de
    ajedrez): "sin variedad" en el nivel 4 sería falso, ahí varía igual */
@@ -1182,13 +1324,17 @@ function anotarAbierta(lista, e, ahora) {
    queda; con el mejor logro (y la fecha de ese): el nivel más alto y, al
    mismo nivel, sin Deshacer antes que con Deshacer (Juan, 7-dic: "Lograda
    con Deshacer", y una limpia después la reemplaza) */
-function anotarTerminada(lista, clave, res, logro, ahora, nivel, conDeshacer) {
+/* Con la Pista (8-dic, revisor de ajedrez): al mismo nivel, la de menos
+   ayudas (0, 1 o 2), sin poner una por encima de la otra; con las mismas,
+   queda la primera. */
+function anotarTerminada(lista, clave, res, logro, ahora, nivel, conDeshacer, conPista) {
   return lista.map(x => {
     if (x.clave !== clave) return x;
     const y = Object.assign({}, x, { intentos: (x.intentos || 0) + 1, res, ultima: ahora });
     const n = nivel || 0, n0 = x.nivelLogro || 0;
-    const mejor = !x.lograda || n > n0 || (n === n0 && x.conDeshacer && !conDeshacer);
-    if (logro && mejor) Object.assign(y, { lograda: ahora, nivelLogro: nivel || null, conDeshacer: !!conDeshacer });
+    const ayudas = !!conDeshacer + !!conPista, ayudas0 = !!x.conDeshacer + !!x.conPista;
+    const mejor = !x.lograda || n > n0 || (n === n0 && ayudas < ayudas0);
+    if (logro && mejor) Object.assign(y, { lograda: ahora, nivelLogro: nivel || null, conDeshacer: !!conDeshacer, conPista: !!conPista });
     else y.lograda = x.lograda || null;
     return y;
   });
@@ -1200,7 +1346,7 @@ const cumplioObjetivo = (fin, obj) => obj === "ganar" ? fin.gano : fin.gano || f
    es este ejercicio, con objetivo o sin él) */
 function anotacionMis(p) {
   if (!p.clave || p.anotado || !p.fin || !p.mia || p.ajeno) return null;
-  return { res: p.fin.titulo, logro: !!p.obj && cumplioObjetivo(p.fin, p.obj), nivel: p.nivel || null, conDeshacer: !!p.deshizo };
+  return { res: p.fin.titulo, logro: !!p.obj && cumplioObjetivo(p.fin, p.obj), nivel: p.nivel || null, conDeshacer: !!p.deshizo, conPista: !!p.pista };
 }
 /* "hoy", "ayer", "5 dic"; de otro año, "5 dic 2025" */
 function fechaMis(ms, ahora) {
@@ -1223,7 +1369,7 @@ function renglonesMis(e, ahora) {
   if (e.obj && e.lograda && e.nivel && e.nivelLogro && e.nivel > e.nivelLogro)
     return { tit, est: "Sin lograr en nivel " + e.nivel + " · " + fechaMis(e.ultima, ahora), ok: false };
   if (e.obj && e.lograda)
-    return { tit, est: "Lograda" + (e.nivelLogro ? " en nivel " + e.nivelLogro : "") + (e.conDeshacer ? " con Deshacer" : "") +
+    return { tit, est: "Lograda" + (e.nivelLogro ? " en nivel " + e.nivelLogro : "") + (e.conDeshacer && e.conPista ? " con Deshacer y Pista" : e.conDeshacer ? " con Deshacer" : e.conPista ? " con Pista" : "") +
       " · " + fechaMis(e.lograda, ahora), ok: true };
   const est = !e.intentos ? "Sin terminar" : e.obj ? "Sin lograr" : e.res || "Terminada";
   return { tit, est: est + " · " + fechaMis(e.ultima, ahora), ok: false };

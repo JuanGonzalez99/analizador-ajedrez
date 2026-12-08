@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.37**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.38**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -566,7 +566,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
 | `revision.js` | la revisión de una partida: `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5510,6 +5510,86 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.38, la Pista en Posiciones** (8-dic, noche; etapa 4). Un botón
+"Pista" al lado de Deshacer, en dos escalones, con el criterio del revisor
+de ajedrez: el primer toque marca la pieza que mueve la mejor (el fondo
+ámbar `--senal` de "lo que se señala", `resalta` de `dibujar`) y el botón
+pasa a "Ver la jugada"; el segundo muestra la jugada con la flecha verde
+de "lo que decía el motor" (`mejor`) y el botón se apaga hasta la próxima
+jugada. El renglón de estado de la cabecera dice "Buscando una pista…",
+"Pista: esa pieza", "Pista: esa jugada", "· mate en dos" si el motor ve
+mate de Juan en tres o menos (lo único de "la idea" que se puede decir
+fiable), y "Es la única jugada legal" (sin motor, y no cuenta como ayuda).
+Busca solo entre lo que Juan puede jugar (`jugadasDeJuan`, `searchmoves`):
+Posiciones corona siempre a dama, y en el estudio de Saavedra la mejor es
+coronar torre (coronando dama, ahogado); cuando se pueda elegir la pieza,
+el filtro se va. Se calcula con `MOTOR_POS` a fuerza plena (Skill Level 20, nunca
+al nivel del rival) a profundidad 14 (`PROF_PISTA`), con la historia (la
+repetición puede ser la que salva unas tablas), y se cachea por arranque y
+jugadas (`PISTAS`): pedirla otra vez o volver con Deshacer marca lo mismo.
+Se puede en la primera jugada y dentro de la apertura del link; tocada en
+el turno del motor, espera a que le toque a Juan (`POS.pidePista`; no se
+apaga en cada jugada, como Deshacer); se apaga al terminar. Jugar,
+Deshacer u Otra vez borran la marca.
+
+Lo que cuenta: `POS.conPista` (como `POS.deshizo`) va a Mis posiciones:
+"Lograda en nivel 4 con Pista", "…con Deshacer y Pista"; al mismo nivel
+gana la de menos ayudas (0, 1 o 2), sin poner una por encima de la otra,
+y con las mismas queda la primera (`anotarTerminada`). En Copiar para el
+profe, un renglón: "Pedí la pista 2 veces (jugadas 12 y 15; en la 15, la
+jugada entera)." (`textoPistasProfe`), y en el PGN `{con pista}` en la
+jugada hecha después de pedirla, si quedó en la línea (`pgnDePos`). Cada
+pista se guarda con su posición (arranque y jugadas, `clavePista`), no con
+el número de jugada: deshacer más atrás y rejugar otra cosa llega al mismo
+número en otra posición.
+`PROFE.md` lo explica.
+
+La forma (el revisor de UX eligió la A entre tres, con un ajuste): los dos
+renglones de abajo del tablero se rearman por alcance. Arriba, lo que se
+toca jugando: Deshacer y Pista, mitad y mitad (44 en el celu, 36 en la
+compu); abajo, chicos, lo que se lleva lo jugado a otro lado: Analizar
+(que bajó de renglón) y Copiar para el profe. Siguen siendo dos renglones:
+el tablero no se mueve y la tarjeta del final no pierde nada. Medido en
+386, 412, 1000, 1366 y 1920, antes, en los dos escalones y al terminar:
+nada cambia de lugar.
+
+De la prevención del revisor: `filasDeBotones` en `tira.mjs`, que
+`pantallas()` compara contra la línea base (una fila que se parte en dos
+renglones o repite un control; la B de la maqueta tenía dos "Pista" y dio
+"medidas limpias"), y en `mirar` la Pista tocada en sus dos escalones a 412
+y 386 sin que se mueva nada (captura `posicion-pista`). El revisor de
+ajedrez frenó, antes de subir, "Pista: coronar torre" (lo que la app no
+deja hacer), `{con pista}` guardado por número de jugada (caía en otra
+línea) y el ejemplo de `PROFE.md` (pistas en la jugada 15 de una partida
+que terminó en la 12); decidió "mate en uno" y no "mate en una". Sus
+reglas nuevas ("lo que se sugiere se puede hacer con el tablero de Juan",
+"lo de una posición, por arranque y jugadas") están en su archivo. Y el
+de UX, en la segunda vuelta: con la pista que retoma, la punta verde caía
+sobre la azul de la jugada del motor; con la jugada de la pista a la vista
+la azul no se dibuja (sigue en la tira y vuelve con la próxima jugada).
+Para que no vuelva: cada flecha de `dibujar` lleva `data-flecha` (no
+cambia el dibujo) y `flechasEncimadas` entra al registro de medidas por
+captura.
+
+- **Decisiones**: dos escalones, pieza y después jugada (el revisor de
+  ajedrez): con uno solo se regala todo o se ayuda poco; se descartaron la
+  casilla de destino (casi siempre es la jugada entera) y la idea en
+  palabras (no se calcula fiable; solo el mate corto). Con varias jugadas
+  casi iguales se marca la de la mejor, sin prometer que sea la única. El
+  lugar: A (tres en fila) con el ajuste de dos renglones por alcance; B (una
+  barra de cuatro con ícono arriba) se descartó porque se lee como la barra
+  de los módulos y "Al profe" saca lo que explica; C (un redondo en la
+  cabecera) porque la cabecera es lo de una vez y en la compu partía la
+  cabecera en dos. "Ver la jugada" y no "La jugada" (el revisor de UX: un
+  botón dice qué hace). Al terminar la Pista queda apagada en su lugar (lo
+  fijo no cambia de forma). Se usa en cada ejercicio, cuando Juan se traba:
+  una o dos por partida. Queda en duda: si el análisis de después dice "la
+  mejor era…" sobre una jugada que siguió la pista y quedó a 0,3 o menos
+  (lo vio el revisor de ajedrez; se mira con partidas reales), y cuánto
+  tarda la profundidad 14 en el celu de Juan (estimado, 1 a 2 s). Lo
+  "con Pista" en Mis posiciones y en el texto del profe se tomó sin
+  preguntar, por coherencia con "Lograda con Deshacer" (Juan, 7-dic).
 
 **v1.37, Mis posiciones es la entrada de Posiciones** (7-dic, día; Juan
 eligió la 4 de cuatro maquetas: *"vamos por la 4"*, después de decir que

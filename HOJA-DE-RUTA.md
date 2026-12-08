@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (7-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
 ya están la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
-profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) la apertura del motor desde el link (v1.34) la variedad del motor (v1.35) y Mis posiciones (v1.36), y sigue "Pista". De las
+profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) la apertura del motor desde el link (v1.34) la variedad del motor (v1.35) y Mis posiciones (v1.36) y la Pista (v1.38), y sigue "Lo que ya estaba de Posiciones y Armar". De las
 tandas, hechas la Limpieza de código (v1.32.1) y la primera mitad de
 Animaciones (v1.33); la Partida, segunda vuelta, arrancó con la v1.33.2. La compu cerró con la v1.20
 (2-dic). "Velocidad del análisis" cerró con la v1.18 (1-dic), que dejó hecha
@@ -181,7 +181,8 @@ alarga se ve, igual que una etapa.
   px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
-  distinguen".
+  distinguen"; y de la Pista (v1.38): "El texto para el profe repite un
+  número de jugada".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -358,7 +359,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       si tiene objetivo, si se logró, para volver sin buscar el mensaje del
       profe. Que muestre lo logrado y no solo lo pendiente. Después del
       objetivo.
-- [ ] **Pista** (Juan, 26-nov): un botón que ayuda sin dar la jugada
+- [x] ~~**Pista**~~ (hecho en la v1.38: dos escalones, la pieza y después la jugada, con el criterio del revisor de ajedrez; Deshacer y Pista arriba, Analizar y Copiar chicos abajo, la A del revisor de UX con ajuste; el lavado de la pantalla quedó aparte, abajo) (Juan, 26-nov): un botón que ayuda sin dar la jugada
       entera. Primero el criterio con el revisor de ajedrez (¿la pieza que
       se mueve, la casilla, la idea?), después se dibuja.
       Con la fila de tres acciones (Deshacer, Pista, Analizar) en un solo
@@ -667,6 +668,11 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       a la izquierda cuando `scrollLeft > 0`.
 - [ ] **[PC] Posiciones con teclado** (revisor de UX, v1.1): Tab se saltea
       el tablero; el resto de la app se juega con teclado desde la v0.153.
+      Y (revisor de UX, v1.38): Posiciones no tiene ningún atajo, ni
+      Deshacer ni la Pista (en `gestos.js` las teclas solo atienden la hoja);
+      §1.12 pide atajo para lo que se hace seguido, y que se vea. ¿Qué teclas
+      (Deshacer, Pista, Otra vez) sin pisar las de la Partida, y dónde se
+      muestran (el título al pasar el mouse, la ayuda con `?`)?
 - [ ] **Arrastrar piezas en Posiciones y en Armar**:
   - **Posiciones: arrastrar la pieza** (v1.1). Hoy es tocar y tocar; el
         arrastre de la Partida está atado a `#tablero`.
@@ -698,7 +704,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       del final de Posiciones vive de 40 px", "[PC] La columna de Posiciones,
       vacía mientras se juega", "[PC] Posiciones y Armar dejan 54 a 75 px del
       tablero al panel" y "[PC] La cabecera de Posiciones dice el color dos
-      veces". Va junto con la Pista, que suma otro botón a la misma pantalla.
+      veces". La Pista ya entró (v1.38) sin este lavado: entre sus variantes
+      la B liberaba ~50 px para la tarjeta del final y perdió (se leía como
+      la barra de los módulos); los dos renglones quedaron por alcance
+      (Deshacer · Pista; Analizar · Copiar). Y (revisor de UX, v1.38) [PC]:
+      el panel mide 301 a 1366 y a 1920, con ~100 px libres a la derecha a
+      1366 y un hueco grande entre la planilla y los botones: ¿el panel toma
+      el ancho que sobra (§1.12) y qué llena su alto además de la planilla?
 - [x] **Lavado de cara: Posiciones vacía** (revisor de UX, v1.3). **Hecho
       en la v1.37**: desde la barra se entra a Mis posiciones, con Desde la
       inicial y Armar arriba (Juan eligió la variante D). Desde la
@@ -819,6 +831,12 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       dato del estado va en el subtítulo y cuál en la pastilla, sin repetir?
       ¿La apertura podría ser el subtítulo cuando el profe eligió una? Con
       variantes.
+- [ ] **El texto para el profe repite un número de jugada** (revisor de
+      ajedrez, v1.38; leve, no falso): pista en la jugada 2 de una línea,
+      deshacer, y pista en la jugada 2 de otra: "Pedí la pista 3 veces
+      (jugadas 1, 2 y 2; en la 2, la jugada entera)". `textoPistasProfe`
+      (`src/posicion.js`): "jugadas 1 y 2 (la 2, en dos líneas
+      distintas)", con ese caso en la prueba.
 - [ ] **`mes-varias` y `encadenadas` cambian unos píxeles arriba entre corridas** (6-dic, comparando capturas; ya estaba): en tres corridas seguidas de `mirar`, `mes-varias` salió distinta cada vez en una franja de ~34×6 (2x) arriba al centro, y `encadenadas` una vez en 2×10 arriba, sin cambios que lleguen al celu. Ensucia la comparación byte a byte, que es la que prueba que lo de la compu no se filtró. Ver qué se pinta ahí (¿algo que todavía se mueve o carga al sacar la foto?) y fotografiar quieto, como `__sinMovimiento`.
 - [ ] **Mis posiciones: filas que no se distinguen** (revisor de UX,
       v1.36.1). Con links sin objetivo salen varios "Con blancas · Sin

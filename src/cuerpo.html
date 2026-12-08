@@ -424,14 +424,16 @@ try {
          en texto, fundido a la izquierda cuando no entra -->
     <p id="posJugadas"></p>
     <p id="posApertura" class="oculto" aria-live="polite"></p>
-    <!-- lo que se toca jugando: la fila no cambia en toda la partida, ni al
-         terminar (ahí "Pista" va a entrar al lado). Analizar (v1.5) lleva lo
-         jugado a la Partida, en cualquier momento -->
-    <div class="fila posAcciones"><button id="posDeshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posAnalizar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Analizar</button></div>
+    <!-- DOS RENGLONES POR ALCANCE (v1.38, la Pista; el revisor eligió la A
+         entre tres, con este ajuste): arriba lo que se toca jugando,
+         Deshacer y Pista mitad y mitad; abajo, chicos, lo que se lleva lo
+         jugado a otro lado: Analizar (v1.5) y Copiar para el profe (v1.28).
+         La fila no cambia en toda la partida, ni al terminar. -->
+    <div class="fila posAcciones"><button id="posDeshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button></div>
     <!-- COPIAR PARA EL PROFE (v1.28, etapa 4; el revisor eligió la D entre
          tres): un renglón propio, aparte de las acciones de jugar, porque no
          juega: se lleva lo jugado afuera. A mitad de partida también. -->
-    <div class="fila posProfeFila"><button type="button" id="posProfe" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="posProfeTxt" aria-live="polite">Copiar para el profe</span></button></div>
+    <div class="fila posProfeFila"><button type="button" id="posAnalizar" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Analizar</button><button type="button" id="posProfe" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="posProfeTxt" aria-live="polite">Copiar para el profe</span></button></div>
     <!-- el final, con peso, debajo de la fila: no la tapa ni la corre -->
     <div id="posFin" class="oculto" aria-live="polite">
       <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div><div id="posFinObj" class="oculto"></div></div>

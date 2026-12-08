@@ -635,11 +635,12 @@
     .posProfeFila { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                     padding: 0 var(--e-4) var(--e-3); }
     .posProfeFila + #posFin { margin-top: 0; }
-    #posProfe { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
-    #posProfe::before { inset: -2px 0; }
-    #posDeshacer, #posAnalizar, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
-    #posDeshacer svg, #posAnalizar svg { width: 18px; height: 18px; }
-    #posDeshacer::before, #posAnalizar::before, #posOtraVez::before { display: none; }
+    #posProfe, #posAnalizar { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
+    #posProfe::before, #posAnalizar::before { inset: -2px 0; }
+    .posProfeFila { gap: var(--e-2); }
+    #posDeshacer, #posPista, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
+    #posDeshacer svg, #posPista svg { width: 18px; height: 18px; }
+    #posDeshacer::before, #posPista::before, #posOtraVez::before { display: none; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
     /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo ni
        "Listo" (se cierra eligiendo, con Esc o clic afuera). Nueva partida: filas

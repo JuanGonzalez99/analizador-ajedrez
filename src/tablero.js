@@ -942,7 +942,9 @@ function dibujar(fen, jugada, mejor, prueba) {
   const flecha = (uci, color, ancho) => {
     if (!uci || uci.length < 4) return "";
     const a = uci.slice(0, 2), z = uci.slice(2, 4);
-    return poligonoFlecha(cx(a), cy(a), cx(z), cy(z), ancho, color, FLECHA_OPACIDAD);
+    /* `data-flecha`: la jugada, para que el arnés vea dos puntas en la
+       misma casilla (v1.38); no cambia el dibujo */
+    return `<g data-flecha="${uci}">` + poligonoFlecha(cx(a), cy(a), cx(z), cy(z), ancho, color, FLECHA_OPACIDAD) + "</g>";
   };
 
   s += flecha(jugada, "var(--f-jugada)", 9);
