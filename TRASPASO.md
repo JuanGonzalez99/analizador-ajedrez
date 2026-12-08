@@ -7039,7 +7039,15 @@ del Mes desaparece y abrir una sale de la caché sin motor; y sin la rama,
 el pedido real a GitHub contesta 404 sin errores. `mono -- --n 2` limpio.
 **Falta**: que Juan cargue los secretos y la primera corrida de verdad (ahí
 se ve si chess.com contesta desde las máquinas de GitHub y cuánto tarda un
-mes entero con sus 4 núcleos).
+mes entero con sus 4 núcleos). **Medido el 8-dic**, con los secretos todavía
+sin cargar: el cron `23 * * * *` corrió una o dos veces por día, no cada hora
+(GitHub demora y suelta los `schedule`; uno más seguido no lo arregla), así
+que la nube es para el Mes y no para la partida recién terminada
+(`HOJA-DE-RUTA.md`, "El análisis después de jugar"). Cada corrida tarda 36 s
+en el checkout de `datos` porque la rama no existe y reintenta; se va solo
+con la primera publicación. Una partida de 82 posiciones con el wasm en Node
+en la compu de Juan: 39,9 s con un motor y 11,6 s con cuatro.
+`raw.githubusercontent.com` contesta con `max-age=300`.
 
 **v1.17.2, en el celu se quedan 4 motores** (medido por Juan el 1-dic en
 su celu, 8 núcleos, con "Cuántos motores rinden" sobre una partida suya de

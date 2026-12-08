@@ -396,7 +396,72 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
       `PROFE.md`.
 
-## La tarjeta cuenta ideas (pedido de Juan, 15-nov) · después de Posiciones
+## El análisis después de jugar (pedido de Juan, 8-dic) · después de Posiciones
+
+Juan, 8-dic: hace un tiempo que no usa la app. Al terminar una 10+5 en la
+app de chess.com tiene que cambiar de app y esperar el análisis, y termina
+usando el analizador de chess.com: *"lo que falta es analizar distinto, y
+menos fricción al cambiar de app"*. Cómo lo usa, en sus palabras: *"voy
+directo a una jugada que me dolió, o a entender en qué momento se me fue la
+partida, y por qué"*; si la perdió salta al error que se acuerda y prueba
+alternativas, si la ganó la recorre entera *"viendo cómo fue evolucionando
+la barra de evaluación jugada a jugada"*; la mejor sugerida *"la juego para
+ver qué pasaba después"*, y si una jugada era buena o mala *"lo veo en base
+a cómo se mueve la barra"*. La curva y el Coach de chess.com son premium: no
+los tiene. Va antes que "La tarjeta cuenta ideas" porque sin esto no usa la
+app (eligió la recomendación el 8-dic: el 1 y el 2 *"son fundamentales"*,
+el 3 y el 4 *"no sé si son necesarias, podemos probar"*, el último *"podría
+andar"*).
+
+Medido el 8-dic: con sus ~40 jugadas, unas 80 posiciones, el análisis tarda
+~37 s en su celu (49 posiciones en 22,0 s con 4 motores, v1.17.2) y se
+navega desde el primer momento (v1.17). chess.com publica la partida en el
+archivo del mes enseguida (`max-age=5`; una terminada hacía 8 minutos ya
+estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
+corre una o dos veces por día (GitHub demora los `schedule`), así que queda
+para el Mes ("La nube", en Esperan a Juan).
+
+- [ ] **Abrir desde "Compartir" de chess.com**. Que la app se instale en el
+      celu (manifest e íconos; Chrome de Android instala desde el menú sin
+      service worker desde la 108, el aviso de instalar sí lo pide) y
+      aparezca entre las apps del botón compartir (`share_target`, GET).
+      chess.com manda texto: *"Observa esta partida de #chess: A vs B -
+      https://www.chess.com/live/game/ID"*. Se lee el número (también
+      `/game/live/ID`), se busca en el mes del usuario guardado y, si no es
+      suya, en el de los dos nombres del texto, y se abre y analiza como si
+      se la hubiera tocado en la lista. Lo que no se reconoce cae al inicio
+      con un renglón que diga qué llegó. Cómo se ofrece instalarla es forma
+      nueva: variantes. La prueba final es compartir de verdad desde su celu:
+      se le pide en el resumen.
+- [ ] **La barra en vivo**. Que la evaluación se mueva mientras el motor
+      piensa, tenue hasta la profundidad de la partida y firme al llegar,
+      en la variante sobre todo (hoy espera ~1,25 s de mediana por jugada en
+      su celu, más en posiciones complicadas) y en la partida mientras se
+      analiza. `Motor.analizar` (`src/motor.js`) ya lee las `info` de cada
+      profundidad y solo contesta al final: que avise las parciales a quien
+      pidió. Lo provisional no entra a la caché, ni a la categoría, ni a la
+      tarjeta (números de distinta profundidad no se comparan, §5.3); lo
+      guardado no cambia y `nube/comparar.mjs` tiene que dar la misma huella.
+- [ ] **La última partida, sin pedirla**. Al abrir la app o volver a ella,
+      si la partida más nueva del usuario terminó hace poco y no está en la
+      caché, se analiza sola: solo esa, solo con la app a la vista, y se para
+      si Juan toca otra. Es la versión chica de "Analizar sin que se lo
+      pidan" (Esperan a Juan), que sigue esperando para el resto del mes.
+      Sirve cuando entra desde el ícono; desde "Compartir" ya arranca sola.
+- [ ] **A prueba: jugar la mejor con un toque, y seguir la línea del
+      motor**. Tocar la jugada mejor la juega en una variante, y "siguiente"
+      sigue la línea que esperaba el motor, de los dos lados (el `pv` ya
+      viene en la salida). Hoy el cuadrito "Mejor" solo prende la flecha
+      (`alternarMejor`, `src/gestos.js`). Se dibuja junto con "La variante
+      como modo" y "El cuadrito Mejor y la flecha verde en la variante"
+      (Esperan a Juan). A prueba: se cuenta con captura y Juan dice si lo usa.
+- [ ] **A prueba: "acá se te fue"**. Marcar en la curva y en la tira la
+      jugada donde la partida se dio vuelta y, si la perdió, abrirla ahí. El
+      criterio, con el revisor de ajedrez antes de dibujar (no es la caída
+      más grande si ya estaba perdida: es cuando dejó de estar bien). A
+      prueba, como el anterior.
+
+## La tarjeta cuenta ideas (pedido de Juan, 15-nov) · después de Posiciones y del análisis después de jugar
 
 Juan lo pidió el 15-nov como trabajo aparte (*"se anota y no se empieza"*) y
 el 2-dic eligió cuándo: después de Posiciones y antes de las estadísticas del
@@ -572,7 +637,11 @@ a Arreglos o a Relleno según lo que sea.
 - [ ] ⏸ espera a Juan: cargar los secretos `CHESS_USUARIO` y
       `FRASE_NUBE`, correr el workflow a mano con su mes de noviembre y
       cargar la frase en el celu (fila del modo dev). Ver en el registro
-      de la corrida si chess.com contestó y cuánto tardó.
+      de la corrida si chess.com contestó y cuánto tardó. Es para el Mes,
+      no para la partida recién terminada (Juan, 8-dic: *"se ejecuta una
+      vez por hora, no cuando termino la partida"*; medido el 8-dic, el
+      cron corre una o dos veces por día). Lo de recién terminada va en "El
+      análisis después de jugar".
 
 ### Analizar en segundo plano (1-dic)
 
@@ -582,7 +651,9 @@ a Arreglos o a Relleno según lo que sea.
       motores, y cuando se toca una ya está lista. En la compu no tiene
       contra; en el celu gasta batería, así que ahí iría apagado o solo con
       el cargador puesto (la API de batería existe en Chrome y no en
-      Safari). Si se hace la acción de la etapa 7, esto importa menos.
+      Safari). Si se hace la acción de la etapa 7, esto importa menos. La
+      versión chica, solo la última partida y con la app a la vista, entró
+      en "El análisis después de jugar" (Juan, 8-dic: *"podría andar"*).
 
 ### Mis posiciones (7-dic)
 
