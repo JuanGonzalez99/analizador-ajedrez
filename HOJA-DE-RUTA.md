@@ -9,8 +9,8 @@ tacha acá, en el mismo commit.
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
 sigue "La última partida, sin pedirla" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, y toda la partida a la vista mientras se analiza, en la v1.43). **Posiciones (etapa 4)**
-queda en pausa con sus dos ítems abiertos ("Lo que ya estaba de Posiciones
-y Armar" y "Jugar con reloj") y se retoma después de **Pensar en voz alta**
+queda en pausa con sus ítems abiertos ("Lo que ya estaba de Posiciones
+y Armar", "Jugar con reloj" y, desde el 9-dic, guardar la partida, Abandonar y Navegar) y se retoma después de **Pensar en voz alta**
 y del **Explorador de aperturas**, que entraron el 9-dic detrás del
 análisis (Juan: pensar en voz alta es *"justo lo que necesito"*; los
 retoques de Posiciones no lo traen de vuelta); ya tenía la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
@@ -188,7 +188,8 @@ alarga se ve, igual que una etapa.
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
   distinguen"; y de la Pista (v1.38): "El texto para el profe repite un
-  número de jugada".
+  número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
+  (Arreglos).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -334,6 +335,18 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       px entre dos toques (`[857,242]` → `[857,260]`). Ver qué cambia de alto
       arriba (el título "En lugar de…" en dos renglones, o la cabecera) y
       fijarlo. Va contra "nada hace saltar lo fijo mientras uno encadena".
+- [ ] **Actualizar lleva siempre al inicio** (Juan, 9-dic: *"si le doy a
+      actualizar en mis posiciones, vuelve al inicio, en vez de quedarse
+      ahí"*). La pantalla se anota en `history.state` (`irAPantalla` en
+      `src/motor.js`, y `src/posicion.js`) sobre la misma dirección, a
+      propósito para que recargar no dé 404 en GitHub Pages; solo cambia
+      el `#fen=` de una posición abierta desde un link. Al arrancar, nada
+      lee esa anotación y la app abre el inicio (`history.state` sobrevive
+      a recargar en Chrome, o se anota en el hash o en `?`, que no dan 404). Recargar tiene que dejar
+      en la misma pantalla, con lo que tenía (la partida de Posiciones, con
+      "La partida contra el motor sobrevive a salir"; el Mes, con su mes;
+      la Partida, en su jugada). Comportamiento, sin variantes; con su
+      prueba en `mono` (Prevenciones pendientes).
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic, sigue después del explorador de aperturas
 
@@ -408,6 +421,34 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       que entra con variantes, no como una fila más. Con reloj también se
       gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
       `PROFE.md`.
+- [ ] **La partida contra el motor sobrevive a salir** (Juan, 9-dic:
+      *"si salís no se guarda"*). "Seguís jugando" vive solo en memoria
+      (`POS`, `src/posicion.js`): `localStorage` guarda la posición de cada
+      link (`MIS_POS`, `guardarMis`), nunca las jugadas, así que cerrar la
+      pestaña, recargar o que Android mate Chrome borra la partida, y desde
+      la posición inicial ni queda el link. Guardar la partida en curso
+      (arranque, jugadas, color, nivel, objetivo, las marcas de Deshacer y
+      Pista) en cada jugada y levantarla al abrir. Resuelve también lo que
+      esperaba a Juan desde la v1.37 ("Posición inicial y Armar tiran la
+      partida de «Seguís jugando»", revisor de UX: los dos botones de la
+      entrada la reemplazaban sin preguntar): se tomó la recomendación, que
+      la partida quede guardada y no pida confirmación. Falta decidir, con
+      variantes si se ve, si quedan varias a medias (una entrada más de la
+      lista) o una sola.
+- [ ] **Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
+      que Posiciones juega desde la posición inicial es una partida entera,
+      y hoy solo termina por mate, ahogado o tablas (`finPos`). Abandonar
+      la termina como perdida, con su tarjeta del final, y cuenta para el
+      objetivo del link y para `PROFE.md` como abandono. Forma nueva: entra
+      con variantes, junto con el lavado de la partida de Posiciones si
+      toca la misma fila.
+- [ ] **Navegar las jugadas de la partida** (Juan, 9-dic: *"si quiero ver
+      qué pasó antes tengo que deshacer"*; le parece básico). Tocar una
+      jugada de la planilla, o ‹ ›, muestra esa posición sin deshacer, y la
+      partida sigue desde la última; la Partida ya navega así. Mientras se
+      mira atrás, el tablero no deja mover (o mover arma una variante, a
+      decidir con el revisor de ajedrez). Forma nueva, con variantes;
+      resuelve de yapa "Posiciones: avisar que hay jugadas atrás".
 - [ ] **La tarjeta cree que la jugada movió una sola pieza** (revisor de
       código, 9-dic; ya estaba). `observarJugada` (`src/analisis-posicion.js`)
       supone que la jugada lleva una pieza de `deDonde` a `donde` sin
@@ -792,12 +833,6 @@ a Arreglos o a Relleno según lo que sea.
       para practicar sirve. ¿Se marca "Lograda con Deshacer", y una limpia
       después la reemplaza? Es lo que un profe querría saber; es criterio
       de Juan.
-- [ ] **Posición inicial y Armar tiran la partida de "Seguís jugando"**
-      (revisor de UX, v1.37). En la entrada, los dos botones quedan justo
-      arriba de la partida a medias y la reemplazan sin preguntar; si no
-      venía de un link guardado, se pierde entera. Ya pasaba con el "+" en
-      la v1.36. ¿Pide confirmación, o "Seguís jugando" guarda la partida
-      (como una entrada más de la lista)?
 
 ### Ajustes en la compu (28-nov)
 
