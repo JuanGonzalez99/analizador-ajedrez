@@ -65,7 +65,6 @@
       <option value="onnx-community/whisper-base" selected>mediano (≈80 MB)</option>
       <option value="onnx-community/whisper-small">grande (≈250 MB)</option>
     </select>
-    <label class="chico"><input type="checkbox" id="dVocab" checked> vocabulario de ajedrez</label>
   </div>
   <div class="fila">
     <button id="dBoton">🎙️ Nota de la jugada 1</button>
@@ -246,7 +245,6 @@ function casillas(t) {
   });
 }
 window.casillas = casillas;
-const VOCAB = "Notas de una partida de ajedrez: el caballo va a d5, la dama a e2, el alfil toma en f7, enroque, peón de h3, la torre a c1, jaque, ¿qué amenaza?";
 const codigoWorker = `
 let t = null, cargado = "";
 self.onmessage = async ({ data }) => {
@@ -264,10 +262,6 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ id: data.id, cargado: (performance.now() - t0) / 1000, gpu });
     }
     const opciones = { language: "spanish", task: "transcribe" };
-    if (data.vocab) {
-      const prev = t.tokenizer.model.tokens_to_ids.get("<|startofprev|>");
-      opciones.prompt_ids = [prev, ...t.tokenizer.encode(" " + data.vocab, { add_special_tokens: false })];
-    }
     const t0 = performance.now();
     const r = await t(data.audio, opciones);
     self.postMessage({ id: data.id, texto: r.text.trim(), seg: (performance.now() - t0) / 1000 });
@@ -296,7 +290,7 @@ function siguiente() {
   ocupado = true;
   const { id, audio } = cola.shift();
   document.getElementById("nota" + id).querySelector(".txt").textContent = "Transcribiendo…";
-  trabajador.postMessage({ id, audio, modelo: $("dModelo").value, vocab: $("dVocab").checked ? VOCAB : "" }, [audio.buffer]);
+  trabajador.postMessage({ id, audio, modelo: $("dModelo").value }, [audio.buffer]);
 }
 async function encolar(blob) {
   const id = nota++;
