@@ -249,11 +249,14 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
       /* LO QUE DICE MIENTRAS PIENSA (v1.41, la barra en vivo): como el de
          verdad, cifras de profundidades menores antes de la final, acá a
          un cuarto, la mitad y tres cuartos de la espera, y distintas de la
-         final para que se vea que la barra se mueve y se asienta. */
-      [[8, 40], [11, -20], [14, 10]].forEach(function (d, j) {
+         final para que se vea que la barra se mueve y se asienta. Cruzan el
+         cero a propósito, como en una posición pareja: así mirar ve si
+         algo de la barra salta con cada cruce (el número lo hacía, revisor
+         de UX, v1.41). */
+      [[8, 35], [11, -30], [14, 20]].forEach(function (d, j) {
         yo.parciales.push(setTimeout(function () {
           postMessage("info depth " + d[0] + " seldepth " + (d[0] + 4) + " multipv 1 score " +
-                      (v.mate === undefined ? "cp " + (v.cp + d[1]) : tipo) + (v.mejor ? " pv " + v.mejor : ""));
+                      (v.mate === undefined ? "cp " + d[1] : tipo) + (v.mejor ? " pv " + v.mejor : ""));
         }, espera * (j + 1) / 4));
       });
       yo.t = setTimeout(function () { pensando = null; contestar(); seguir(); }, espera);

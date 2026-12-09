@@ -569,9 +569,11 @@ else {
         const anotar = () => {
           const b = [...document.querySelectorAll("#evalh, #evalbar")].find(x => !x.classList.contains("oculto"));
           if (!b) return;
-          const e = { vivo: b.classList.contains("vivo"), num: b.querySelector(".num").textContent };
+          const r = b.querySelector(".num").getBoundingClientRect();
+          const e = { vivo: b.classList.contains("vivo"), num: b.querySelector(".num").textContent,
+                      x: Math.round(r.left), y: Math.round(r.top) };
           const u = window.__barra.at(-1);
-          if (!u || u.vivo !== e.vivo || u.num !== e.num) window.__barra.push(e);
+          if (!u || u.vivo !== e.vivo || u.num !== e.num || u.x !== e.x || u.y !== e.y) window.__barra.push(e);
         };
         window.__obsBarra = new MutationObserver(anotar);
         for (const b of document.querySelectorAll("#evalh, #evalbar"))
@@ -590,6 +592,16 @@ else {
       if (!vivas.length) console.log("OJO: la barra en vivo no mostró ninguna cifra provisional mientras pensaba");
       if (vivas.some(e => !/^[+-]?(\d|M)/.test(e.num))) console.log("OJO: la barra en vivo marcó provisional algo que no es una cifra");
       if (ult.vivo || ult.num === "\u2026") console.log("OJO: la barra en vivo no quedó firme al terminar");
+      /* LO QUE SE ACTUALIZA SOLO NO SALTA (revisor de UX, v1.41; causa A: se
+         juzgó un cuadro de algo que es una secuencia). Entre dos estados en
+         vivo de la misma jugada, sin que nadie toque nada, el número no se
+         corre más de 24 px: con las cifras cruzando el cero, saltaba de
+         punta a punta de la barra. */
+      for (let k = 1; k < barra.length; k++) {
+        const a = barra[k - 1], z = barra[k];
+        if (a.vivo && z.vivo && Math.max(Math.abs(z.x - a.x), Math.abs(z.y - a.y)) > 24)
+          console.log(`OJO: el número de la barra salta mientras piensa: ${a.num} (${a.x}, ${a.y}) → ${z.num} (${z.x}, ${z.y})`);
+      }
     }
   }
 

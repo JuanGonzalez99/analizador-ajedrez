@@ -72,6 +72,9 @@ quedan en el registro.
 **Del revisor de código, 9-dic** (causa C: ninguna partida de prueba tiene enroque con jaque ni coronación comiendo que se pierda):
 - **Toda pieza nombrada con su casilla está en esa casilla** (antes o después de la jugada), y **la pieza que da el "jaque descubierto" no se movió**: dos reglas en `contradicciones` de `frases-motor`; y `frases` suma una lista fija de jugadas especiales (enroques con y sin jaque, coronación comiendo y a caballo, al paso). Atrapa toda frase que nombre mal una pieza por enrocar, coronar o comer al paso. Va con el Arreglo "La tarjeta cree que la jugada movió una sola pieza".
 
+**De la v1.41** (revisor de UX; causa A):
+- **Todo lo que se actualiza solo dentro de una jugada, quieto**: `mirar` anota cuadro a cuadro la posición del número de la barra en vivo y avisa si salta más de 24 px; falta lo general: todo texto de la zona que cambia sin que Juan toque nada (el reloj, los contadores de "faltan N", la tarjeta cuando llega la fila, la barra de progreso del Mes), con el mismo `MutationObserver` y el mismo umbral. Hacerlo cuando haya otra zona que se actualice sola.
+
 **De la v1.39** (revisor de UX; causa A):
 - **Toda hoja que scrollea, también bajada hasta el fondo**, en `pantallas({ estados })`: el grupo nuevo de Ajustes quedaba fuera de la captura de la hoja abierta y el revisor tuvo que bajarla a mano. Atrapa todo lo que se suma al final de una hoja larga, en cualquier variante.
 
@@ -1490,3 +1493,17 @@ zona se juzgaba en el único estado, ancho o pantalla que traía el arnés).
   vuelta (marca la comida de exd4 y el peón del al paso). Atrapa toda pieza
   que parpadea o se pierde a mitad de cualquier movimiento, en los dos
   tableros y en los que vengan.
+- **El número de la barra saltaba de punta a punta mientras pensaba** ·
+  revisor de UX, 9-dic, sobre la v1.41 antes del push · con la barra en
+  vivo, las cifras de cada profundidad cruzan el cero en una posición
+  pareja y el número, que va en la punta del que gana, cruzaba la barra
+  entera varias veces por segundo; las variantes se dibujaron en un solo
+  cuadro de un estado que es una secuencia (A) · arreglado con `ladoVivo`
+  (en vivo se queda del lado donde apareció, salvo fuera de la franja
+  40–60); el motor falso manda ahora parciales que cruzan el cero, y
+  `mirar` anota cuadro a cuadro la posición del número mientras piensa una
+  jugada de la variante: OJO si se corre más de 24 px sin que nadie toque
+  nada. Probada con el arreglo apagado (2 saltos en el celu y 2 en la
+  compu). Atrapa todo lo de la barra que se actualiza solo dentro de una
+  jugada; la misma anotación sirve para el reloj, los contadores y la
+  tarjeta cuando llega la fila, el día que se actualicen solos.
