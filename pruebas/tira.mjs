@@ -49,7 +49,8 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null, anch
   const SALIDA = path.join(RAIZ, "capturas");
   fs.mkdirSync(SALIDA, { recursive: true });
   const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
-                  ".json": "application/json", ".wasm": "application/wasm", ".wav": "audio/wav" };
+                  ".json": "application/json", ".wasm": "application/wasm", ".wav": "audio/wav",
+                  ".png": "image/png", ".webmanifest": "application/manifest+json" };
   const srv = http.createServer((req, res) => {
     const ruta = decodeURIComponent(req.url.split("?")[0]);
     /* con `partida`, el servidor contesta además la API de chess.com y sirve un
@@ -457,6 +458,65 @@ export const textoPisado = pg => pg.evaluate(() => {
   }
   todo.remove();
   return sale;
+});
+
+/* UN RÓTULO, UN SENTIDO POR CAPTURA (prevención de la v1.31, revisor de UX;
+   causa F: "Pérdida" sola en el cuadro del Mes —peones por jugada— chocaba
+   con la "Pérdida" de la tarjeta de la jugada, y se renombró midiendo el
+   cuadro sin leer dónde más vivía la palabra). Junta los rótulos a la vista
+   —todo elemento cuyo texto propio son una a tres palabras sin cifras: los
+   `.et`, los `th`, los `dt`, los renglones chicos— con el número que los
+   acompaña (el `th`, el de las celdas de su columna; los demás, el de su
+   padre sin el rótulo), le da una clase a cada número (porcentaje, tiempo,
+   evaluación con signo, decimal, cuenta) y dice OJO si la misma palabra
+   acompaña números de dos clases en la misma captura. Porcentaje y cuenta
+   cuentan como uno ("Malas 5" y "Malas 12 %": cuántas y qué parte), y un
+   nombre de usuario no es un rótulo. No nombra pantallas:
+   atrapa todo rótulo que se repita con otro sentido, en lo que ya está y en
+   lo que venga. */
+export const rotulosDobles = pg => pg.evaluate(() => {
+  const vis = e => e.getClientRects().length && !e.closest(".oculto, [hidden], script, style, svg, option") &&
+    getComputedStyle(e).visibility !== "hidden";
+  const propio = e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join(" ").replace(/\s+/g, " ").trim();
+  const clase = t => {
+    const m = t.match(/[+−-]?\d+(?:[.,]\d+)?\s*%|\d+:\d\d|[+−-]\d+(?:[.,]\d+)?|[#M]\d+\b|\d+[.,]\d+|\b\d+\b/);
+    if (!m) return null;
+    const s = m[0];
+    return /%/.test(s) ? "porcentaje" : /:/.test(s) ? "tiempo" : /^[+−-]|^[#M]/.test(s) ? "evaluación"
+      : /[.,]/.test(s) ? "decimal" : "cuenta";
+  };
+  const por = {};
+  const anotar = (rot, cl, donde) => {
+    if (!cl) return;
+    const k = rot.toLowerCase();
+    ((por[k] ||= { rot, cl: {} }).cl[cl] ||= donde);
+  };
+  const nom = e => e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase();
+  for (const e of document.querySelectorAll("body *")) {
+    if (e.children.length > 2 || !vis(e)) continue;
+    const rot = propio(e);
+    /* un rótulo son palabras comunes: un nombre de usuario ("MewoneX") no */
+    if (!rot || rot.length > 24 || !rot.split(" ").every(w => /^[A-ZÁÉÍÓÚÑ]?[a-záéíóúüñ.]+$/.test(w)) || rot.split(" ").length > 3) continue;
+    if (e.closest("button, a, select, label, [role=tab], [role=option]")) continue;
+    if (e.tagName === "TH") {
+      const tabla = e.closest("table"), i = [...e.parentElement.children].indexOf(e);
+      if (!tabla || i < 0) continue;
+      for (const fila of tabla.querySelectorAll("tbody tr")) {
+        const c = fila.children[i];
+        if (c && vis(c)) { const cl = clase(c.textContent); if (cl) { anotar(rot, cl, nom(tabla)); break; } }
+      }
+      continue;
+    }
+    const p = e.parentElement;
+    if (!p || p === document.body || p.textContent.length > 80) continue;
+    const resto = p.textContent.replace(rot, " ");
+    anotar(rot, clase(resto), nom(p));
+  }
+  /* cuántas y qué parte de eso ("Malas 5" y "Malas 12 %") son el mismo
+     sentido: porcentaje y cuenta van juntos */
+  const sentidos = v => new Set(Object.keys(v.cl).map(c => c === "porcentaje" ? "cuenta" : c)).size;
+  return Object.values(por).filter(v => sentidos(v) > 1)
+    .map(v => `«${v.rot}»: ` + Object.entries(v.cl).map(([c, d]) => `${c} en ${d}`).join(", "));
 });
 
 /* NOMBRES ACCESIBLES PEGADOS (7-dic, revisor de UX sobre la variedad; causa
@@ -1687,6 +1747,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "texto pisado", fn: textoPisado, dice: "un texto o una barra cae encima de otro texto" },
   { nombre: "flechas encima", fn: flechasEncimadas, dice: "dos flechas terminan en la misma casilla" },
   { nombre: "tablerito", fn: tableritos, dice: "un tablero dibujado con casillas de menos de 6 px" },
+  { nombre: "rótulo doble", fn: rotulosDobles, dice: "la misma palabra acompaña números de distinta clase" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
    de UX, v1.38; causa C: la B de la Pista salió con dos "Pista" y una fila

@@ -67,7 +67,7 @@ antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
 **Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27):
-- (La segunda parte del registro se hizo el 8-dic, noche.) Sigue "Un rótulo, un sentido por captura" (de abajo; la causa F se repitió unas ocho veces).
+- (La segunda parte del registro se hizo el 8-dic, noche.) ("Un rótulo, un sentido por captura" se hizo el 9-dic, noche.) Sigue "Un aire que dependía de algo que se esconde" (de abajo).
 
 **De la v1.38** (revisor de UX; causa A):
 - **Los botones frecuentes sin atajo, en la compu** (causa B). En `mirar`, a 1366, por pantalla de primer nivel, listar los botones habilitados sin `aria-keyshortcuts` ni atajo en el `title`, y OJO si alguno se toca seguido (marcado con `data-seguido`). Atrapa todo botón frecuente nuevo sin atajo, en cualquier pantalla.
@@ -91,11 +91,6 @@ quedan en el registro.
   toda pantalla y corte, con las medidas que ya tiene (corte sin "…", tinta
   afuera, hermanos que bajan de renglón). Atrapa el "10 min (40)" de la v1.31
   y cualquier dato nuevo que crezca.
-- **Un rótulo, un sentido por captura.** "Pérdida" sola en el cuadro del
-  Mes chocaba con la "Pérdida" de la tarjeta de la jugada (F: se renombró
-  midiendo el cuadro y no se leyó dónde más vive la palabra). En `mirar`,
-  por captura, juntar los rótulos visibles (`.et`, `th`, los renglones
-  chicos) y OJO si la misma palabra acompaña números de distinta clase.
 - **Un aire que dependía de algo que se esconde.** Al esconder `#capMes` el
   plegable quedó a 0 de los selects; `espacios` lo decía sin OJO, entre
   1.270 líneas de ruido (A). Que los 0 px entre bloques hermanos que no son
@@ -291,6 +286,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Un rótulo, un sentido por captura (9-dic, noche).** Prevención pendiente de la v1.31 (causa F, repetida unas ocho veces: se renombra midiendo un lugar y no se lee dónde más vive la palabra). `rotulosDobles` en `tira.mjs`, en el registro de medidas por captura: junta los rótulos a la vista (una a tres palabras comunes sin cifras: `.et`, `th`, `dt`, renglones chicos), el número que los acompaña (el `th`, el de su columna; los demás, el de su padre), le da una clase (porcentaje y cuenta juntos, tiempo, evaluación con signo, decimal) y dice OJO si la misma palabra lleva dos clases en la misma captura. Probada con el caso de la v1.31 armado a mano ("Pérdida" 0,42 en un cuadro y −1,8 en la tarjeta): da OJO. En la primera corrida dio dos falsos, y se ajustó contra la causa y no contra el caso: un nombre de usuario no es un rótulo (palabras comunes, sin mayúsculas al medio), y "Malas 5" con "Malas 12 %" es el mismo sentido. Atrapa todo rótulo que se repita con otro sentido en cualquier pantalla, también en `largos.mjs` y en cada variante de `pantallas()`.
 
 **La Pista, v1.38 (8-dic, noche).** El revisor de UX vio dos cosas que se podían ver. (1) La variante B de la maqueta salió con dos "Pista" y la fila partida, y `pantallas()` dio "medidas limpias": C (medía empuje, pegados y lo que queda fuera, no un control repetido ni una fila que pasa de renglón) → `filasDeBotones` en `tira.mjs`, contra la línea base en cada variante, estado y ancho; atrapa todo control duplicado y toda fila que se parte según el ancho o el texto de un estado. Probada con la B: da OJO. (2) Lo ya escrito en `src/` partía la fila al pasar a "La jugada" (Analizar caía abajo, 56 px de salto): A (se miró el rótulo corto, no el largo, ni 386) → `mirar` toca la Pista en sus dos escalones a 412 y 386 y dice OJO si algo se mueve. Pendiente lo general: todo botón que cambia de rótulo (Prevenciones pendientes). Y el revisor de ajedrez, dos B y una A: (3) "Pista: coronar torre", cuando Posiciones corona siempre a dama (en Saavedra, seguirla era ahogado) → la pista busca entre lo que Juan puede jugar, una prueba pasa cada sugerencia por la conversión del toque, y una regla en `revisor-ajedrez.md`; atrapa toda sugerencia futura que nombre algo que la interfaz no deja hacer. (4) `{con pista}` guardado por número de jugada caía en otra línea tras deshacer más atrás → por arranque y jugadas, con la prueba de esa rama, y la regla en su archivo; atrapa toda marca futura guardada por número. (5) El ejemplo de `PROFE.md` con una pista después del mate → la misma regla: un renglón nuevo se coteja con su ejemplo. Y en la segunda vuelta del de UX, A: (6) con la pista que retoma, la punta verde caía sobre la azul de la jugada del motor; se midió que nada se moviera y no que dos marcas se taparan → `flechasEncimadas` en el registro de medidas por captura (cada flecha de `dibujar` lleva `data-flecha`); atrapa la jugada contra la mejor, la probada contra la mejor y toda flecha nueva, en toda pantalla. (7) Posiciones sin atajos (B, §1.12 no se recorrió cuando entró Deshacer) → a Relleno, y su prevención a pendientes.
 
