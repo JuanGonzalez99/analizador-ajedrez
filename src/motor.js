@@ -627,7 +627,10 @@ class Motor {
   /* `buscar` (la apertura de Posiciones, 7-dic): solo entre esas jugadas
      (`searchmoves`), y devuelve además todas las líneas en `lineas`, sin
      tocar lo que lee el análisis (la nube lee igual) */
-  analizar(fen, prof, limpiar, movs, buscar) {
+  /* `alInfo` (v1.41, la barra en vivo): cada cifra provisional, con su
+     profundidad, mientras piensa. Es solo para mirar: lo que se devuelve es
+     lo de siempre, a la profundidad pedida. */
+  analizar(fen, prof, limpiar, movs, buscar, alInfo) {
     const n = ++this.gos;
     return new Promise((ok, no) => {
       /* la lectura, en el bloque puro: la nube lee igual (`lectorDelMotor`) */
@@ -635,7 +638,10 @@ class Motor {
       const fn = (s, de) => {
         if (de !== n) return;
         if (s.startsWith("bestmove")) { fin(); ok(buscar ? { ...lee.fin(s), lineas: lee.lineas() } : lee.fin(s)); }
-        else lee.info(s);
+        else {
+          const q = lee.info(s);
+          if (q && alInfo) alInfo(q);
+        }
       };
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       const fin = () => { quitar(); soltar(); this.pendientes.delete(n); };
@@ -747,7 +753,8 @@ async function evaluarPosiciones(fens, prof, onProg, opc = {}) {
     let ev = previas.get(claves[i]);
     if (!ev) {
       const t = performance.now();
-      ev = await m.analizar(fen, prof, opc.limpiar);
+      ev = await m.analizar(fen, prof, opc.limpiar, undefined, undefined,
+                            opc.alInfo ? q => opc.alInfo(i, q) : undefined);
       tiempos.push(performance.now() - t);
       if (retomar) cache.posGuardar(claves[i], ev);
     }

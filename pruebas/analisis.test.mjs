@@ -5782,3 +5782,52 @@ test("tipoDeSon: fin gana a jaque, jaque gana a comer", () => {
   assert.equal(A.tipoDeSon(new Chess().fen(), true), "comer");
   assert.equal(A.tipoDeSon(new Chess().fen(), false), "mover");
 });
+
+/* --- la barra en vivo (v1.41) --- */
+test("lectorDelMotor: lo provisional sale con su profundidad, sin tanteos ni la segunda línea", () => {
+  const l = A.lectorDelMotor();
+  assert.deepEqual(l.info("info depth 9 seldepth 14 multipv 1 score cp 31 nodes 900 pv e2e4 e7e5"), { cp: 31, mate: null, prof: 9 });
+  assert.equal(l.info("info depth 9 seldepth 14 multipv 2 score cp 12 pv d2d4"), undefined, "la segunda línea no es la cifra");
+  assert.equal(l.info("info depth 10 seldepth 15 multipv 1 score cp 60 lowerbound pv e2e4"), undefined, "un tanteo no es la cifra");
+  assert.equal(l.info("info depth 10 currmove e2e4 currmovenumber 1"), undefined);
+  assert.deepEqual(l.info("info depth 10 seldepth 15 score mate -4 pv e2e4"), { cp: null, mate: -4, prof: 10 });
+  /* lo que se guarda no cambia: la última línea manda, como siempre */
+  assert.deepEqual(l.fin("bestmove e2e4"), { cp: null, mate: -4, mejor: "e2e4", segunda: { cp: 12, mate: null, mov: "d2d4" }, tercera: null });
+});
+
+test("barraProvisional: con la cifra final, la barra es la de la fila firme", () => {
+  const pgn = '[White "a"]\n[Black "b"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7';
+  const { jugadas, fens } = A.prepararPartida(pgn);
+  const cifras = [{ cp: 30 }, { cp: -25 }, { cp: 41 }, { mate: 3 }, { mate: -2 }, { cp: -1200 },
+                  { cp: 0 }, { mate: 7 }, { cp: 980 }, { mate: -1 }, { cp: 15 }];
+  const evs = fens.map((_, i) => ({ cp: null, mate: null, ...cifras[i], mejor: "a2a3", segunda: null }));
+  const { filas } = A.derivarFilas(jugadas, fens, evs, { pos: new Set(), nombres: {} }, 0, "critico");
+  filas.forEach((f, i) => {
+    const b = A.barraProvisional({ ...evs[i + 1], prof: 16 }, fens[i + 1]);
+    assert.deepEqual([b.evalBlancas, b.mateDe, b.evalTexto], [f.evalBlancas, f.mateDe, f.evalTexto], f.san);
+    assert.equal(A.llenadoBarra(b), A.llenadoBarra(f), f.san);
+  });
+});
+
+test("motor: las cifras provisionales le llegan solo a quien las pidió", async () => {
+  const { m, cifra } = motorDePrueba();
+  Object.assign(cifra, { A: 111, B: 222 });
+  const vistas = [];
+  const [a, b] = await aTiempo(Promise.all([m.analizar("A", 16, false, undefined, undefined, q => vistas.push(q)),
+                                            m.analizar("B", 16)]));
+  assert.deepEqual([a.cp, b.cp], [111, 222]);
+  assert.deepEqual(vistas, [{ cp: 111, mate: null, prof: 16 }]);
+});
+
+test("ladoVivo: en vivo el número no cruza la barra dentro de la franja 40-60", () => {
+  assert.equal(A.ladoVivo(55, null), true, "la primera elige como siempre");
+  assert.equal(A.ladoVivo(45, null), false);
+  /* una posición pareja que cruza el cero: se queda */
+  let lado = A.ladoVivo(A.winPct(12), null);
+  for (const cp of [-5, 8, -30, 20, -60]) lado = A.ladoVivo(A.winPct(cp), lado);
+  assert.equal(lado, true);
+  /* sale de la franja: cambia */
+  assert.equal(A.ladoVivo(A.winPct(-150), true), false);
+  assert.equal(A.ladoVivo(A.winPct(150), false), true);
+  assert.equal(A.ladoVivo(60, false), false, "el borde todavía es de la franja");
+});

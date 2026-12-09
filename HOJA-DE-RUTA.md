@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "La barra en vivo" (abrir desde el Compartir de chess.com, hecho en la v1.39). **Posiciones (etapa 4)**
+sigue "La última partida, sin pedirla" (abrir desde el Compartir de chess.com, hecho en la v1.39, y la barra en vivo en la variante, en la v1.41). **Posiciones (etapa 4)**
 queda en pausa con sus dos ítems abiertos ("Lo que ya estaba de Posiciones
 y Armar" y "Jugar con reloj") y se retoma después de **Pensar en voz alta**
 y del **Explorador de aperturas**, que entraron el 9-dic detrás del
@@ -443,7 +443,7 @@ estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
 corre una o dos veces por día (GitHub demora los `schedule`), así que queda
 para el Mes ("La nube", en Esperan a Juan).
 
-- [x] ~~**Abrir desde el Compartir de chess.com**~~ (hecho en la v1.39: instalar desde Ajustes › La app; falta que Juan lo pruebe compartiendo de verdad). Que la app se instale en el
+- [x] ~~**Abrir desde el Compartir de chess.com**~~ (hecho en la v1.39: instalar desde Ajustes › La app; Juan lo probó compartiendo de verdad el 9-dic: *"anduvo"*). Que la app se instale en el
       celu (manifest e íconos; Chrome de Android instala desde el menú sin
       service worker desde la 108, el aviso de instalar sí lo pide) y
       aparezca entre las apps del botón compartir (`share_target`, GET).
@@ -455,7 +455,7 @@ para el Mes ("La nube", en Esperan a Juan).
       con un renglón que diga qué llegó. Cómo se ofrece instalarla es forma
       nueva: variantes. La prueba final es compartir de verdad desde su celu:
       se le pide en el resumen.
-- [ ] **La barra en vivo**. Que la evaluación se mueva mientras el motor
+- [x] ~~**La barra en vivo**~~ (hecho en la v1.41 para la variante; lo de la partida a medias pasó a "La jugada que se está analizando, a la vista", abajo). Que la evaluación se mueva mientras el motor
       piensa, tenue hasta la profundidad de la partida y firme al llegar,
       en la variante sobre todo (hoy espera ~1,25 s de mediana por jugada en
       su celu, más en posiciones complicadas) y en la partida mientras se
@@ -470,6 +470,17 @@ para el Mes ("La nube", en Esperan a Juan).
       si Juan toca otra. Es la versión chica de "Analizar sin que se lo
       pidan" (Esperan a Juan), que sigue esperando para el resto del mes.
       Sirve cuando entra desde el ícono; desde "Compartir" ya arranca sola.
+- [ ] **La jugada que se está analizando, a la vista** (lo que quedó de "La barra en vivo"
+      (v1.41)). En la partida a medias solo se puede parar en las
+      jugadas que ya tienen sus dos evaluaciones, así que abajo de la barra
+      nunca hay nada pensándose y la barra en vivo no tiene dónde verse. Que
+      la primera pendiente se pueda mirar: el tablero con la jugada, la
+      tarjeta diciendo que se está analizando y la barra en vivo de la
+      posición que piensa algún motor (`alInfo` de `evaluarPosiciones`, como
+      la variante); las de más adelante siguen sin tocarse. Es forma nueva
+      (un estado de la tarjeta y de la tira): variantes. Sirve cuando Juan
+      recorre una ganada mirando la barra y alcanza al análisis (~37 s en su
+      celu).
 - [ ] **A prueba: jugar la mejor con un toque, y seguir la línea del
       motor**. Tocar la jugada mejor la juega en una variante, y "siguiente"
       sigue la línea que esperaba el motor, de los dos lados (el `pv` ya

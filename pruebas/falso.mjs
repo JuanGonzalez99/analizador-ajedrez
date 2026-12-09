@@ -191,10 +191,10 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
     var s = String(e.data);
     if (colgado) return;
     if (s === "stop") {
-      if (pensando) { clearTimeout(pensando.t); var p = pensando; pensando = null; p.contestar(true); seguir(); }
+      if (pensando) { clearTimeout(pensando.t); pensando.parciales.forEach(clearTimeout); var p = pensando; pensando = null; p.contestar(true); seguir(); }
       return;
     }
-    if (pensando && s.indexOf("go ") === 0) { colgado = true; clearTimeout(pensando.t); postMessage("info string go con el motor pensando: colgado"); return; }
+    if (pensando && s.indexOf("go ") === 0) { colgado = true; clearTimeout(pensando.t); pensando.parciales.forEach(clearTimeout); postMessage("info string go con el motor pensando: colgado"); return; }
     if (pensando && s.indexOf("setoption") === 0) { cola.push(s); return; }
     atender(s);
   };
@@ -245,7 +245,17 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
          y una sola la corta al medio. Ya pasó, y el error no dice eso. */
       var espera = deLaTabla || !LENTO ? 0 : LENTO;
       if (!espera) return contestar();
-      var yo = { contestar: contestar };
+      var yo = { contestar: contestar, parciales: [] };
+      /* LO QUE DICE MIENTRAS PIENSA (v1.41, la barra en vivo): como el de
+         verdad, cifras de profundidades menores antes de la final, acá a
+         un cuarto, la mitad y tres cuartos de la espera, y distintas de la
+         final para que se vea que la barra se mueve y se asienta. */
+      [[8, 40], [11, -20], [14, 10]].forEach(function (d, j) {
+        yo.parciales.push(setTimeout(function () {
+          postMessage("info depth " + d[0] + " seldepth " + (d[0] + 4) + " multipv 1 score " +
+                      (v.mate === undefined ? "cp " + (v.cp + d[1]) : tipo) + (v.mejor ? " pv " + v.mejor : ""));
+        }, espera * (j + 1) / 4));
+      });
       yo.t = setTimeout(function () { pensando = null; contestar(); seguir(); }, espera);
       pensando = yo;
     }

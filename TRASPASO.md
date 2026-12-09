@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.40**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.41**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -555,7 +555,7 @@ el orden en que se juntan:
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
 | `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el aviso de un toque (`avisar`/`borrarAviso`, el cartel de abajo, v1.27), el temporizador de 6 s, panel de diagnóstico |
 | `cuerpo.html` | el HTML de las tres pantallas, Mis posiciones (`zonaMisPos`, la entrada del módulo desde la v1.37), Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas, el aviso de un toque (`aviso`, v1.27) y el pie; el script clásico que pliega la cabecera con usuario guardado (v1.27); abre `<script type="module">` |
-| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
+| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), la barra en vivo (`barraProvisional`, `ladoVivo`, v1.41), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
@@ -567,7 +567,7 @@ el orden en que se juntan:
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
-| `revision.js` | la revisión de una partida (y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
+| `revision.js` | la revisión de una partida (y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
@@ -5510,6 +5510,68 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.41, la barra en vivo** (9-dic, de día; etapa "El análisis después
+de jugar", pedido de Juan: *"si una jugada era buena o mala lo veo en base
+a cómo se mueve la barra"*). En la variante, mientras el motor piensa la
+jugada probada, la barra ya no se queda quieta con "…": desde la
+profundidad 8 (`PROF_VIVO`) muestra la cifra que el motor va diciendo, en
+cada profundidad, con la clase `.vivo` en `#evalh` y `#evalbar` (sin estilo propio: un
+gancho para medir), y al llegar la de la profundidad de la partida queda
+quieta. En vivo, el número no cruza la barra con cada cruce del cero: se
+queda del lado donde apareció y solo cambia si el relleno sale de la
+franja 40–60 (`ladoVivo`, bloque de análisis); el color va con el lado. Medido con el motor de verdad en node: la 11 llega antes de
+los 100 ms y de ahí a la 16 son 0,6-0,7 s; en el celu de Juan, dos o tres
+veces más, así que lo que se ve moverse es de la 8 a la 16.
+
+La plomería: `lectorDelMotor().info` devuelve, de la primera línea de cada
+profundidad, `{ cp, mate, prof }` (no las que traen `lowerbound` o
+`upperbound`, que son tanteos de la búsqueda); `fin` no cambia, así que lo
+guardado y la nube leen igual (`nube/comparar.mjs`: misma huella).
+`Motor.analizar` toma un sexto argumento, `alInfo`, y `evaluarPosiciones`
+lo pasa con `opc.alInfo(i, q)`. La cola de la variante (`atenderCola`,
+`variante.js`) anota la cifra en la jugada (`e.parcial`) si sigue siendo
+la misma jugada de la misma variante, y pide la barra (`pedirBarra`, a lo
+sumo una vez por cuadro). La barra salió de `pintarRevision` a
+`pintarBarra(f)` (`revision.js`), para repintarla sola sin rearmar la
+pantalla en cada profundidad; lo provisional se pinta con
+`barraProvisional(q, fen)` (bloque de análisis, junto a `llenadoBarra`),
+la misma cuenta que `derivarFilas`. Lo provisional no es una fila: la
+tarjeta, los cuadritos, la categoría y la caché siguen esperando la cifra
+final. El motor falso del arnés manda ahora tres profundidades parciales
+(8, 11 y 14, con cifras distintas de la final) mientras demora una jugada
+probada, como el de verdad; `mirar` anota los estados de la barra mientras
+piensa una jugada de la variante ("barra en vivo": tiene que haber
+provisionales, terminar firme, y el número no se corre más de 24 px
+entre dos estados en vivo: las parciales del falso cruzan el cero a
+propósito). En `npm test`: la lectura de lo
+provisional, que con la cifra final la barra provisional sea idéntica a la
+de la fila, que las parciales le lleguen solo al pedido que las pidió, y
+`ladoVivo` con una posición pareja que cruza el cero.
+
+Lo de "y en la partida mientras se analiza" no se hizo: en la partida a
+medias solo se puede parar en jugadas con sus dos evaluaciones, así que
+debajo de la barra nunca hay nada pensándose. Pasó a un ítem propio en la
+etapa ("La jugada que se está analizando, a la vista"), que es forma nueva.
+
+- **Decisiones**: cuatro variantes de cómo se ve lo provisional (A relleno
+  y número apagados, B relleno rayado, C solo el número apagado, D una
+  rayita de acento que avanza con la profundidad, la que cambia la
+  estructura) contra la barra firme de siempre; eligió el revisor de UX
+  ninguna marca: que la barra se mueva ya dice que piensa, y la tarjeta de
+  abajo dice "Probando… · Pensando a profundidad 16". A y C no llegan a
+  4,5:1 en el número (2,0 a 3,0) y A se confunde con "deshabilitado"
+  (§1.7); B es la textura más ruidosa de la pantalla y corta los dígitos;
+  D pone otra medida sobre el mismo eje, la profundidad no avanza pareja
+  en el tiempo (correría al 80 % y se quedaría clavada) y el acento casi
+  no se ve contra el relleno. Al quedar firme la barra no cambia de
+  estilo: el desenlace lo cuenta la tarjeta en ese mismo instante. El
+  revisor frenó además el salto del número (arriba); la franja 40–60 la
+  eligió él. Desde la 8 y no desde la 1: las primeras
+  profundidades saltan de a medio peón y llegan todas en el mismo cuadro
+  (medido). Sin la profundidad escrita en la barra ni en la tarjeta:
+  "Pensando a profundidad 16" ya dice adónde va. Cada cuánto: cada jugada
+  probada en una variante, que es como Juan revisa una perdida.
 
 **v1.40, el sonido también en la Partida** (9-dic, de día; Juan: "en el
 tablero de análisis no hay sonido, cuando en Posiciones sí"). El tablero de

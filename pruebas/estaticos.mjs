@@ -340,9 +340,15 @@ chequear("la tarjeta de la variante no cambia de alto", [
 /* Con una variante abierta, la barra es la de la variante (v0.165, Juan:
    "cuando se prueban jugadas no se mueve la barra de evaluación"). */
 chequear("la barra de evaluación sigue a la variante", [
-  ...(/if \(PRUEBA\.linea\[k\]\.fila\) \{ fb = PRUEBA\.linea\[k\]\.fila; break; \}\n\s+\}[\s\S]{0,600}?const pct = llenadoBarra\(fb\);/.test(html) ? [] : ["la barra lee la jugada de la partida"]),
+  ...(/if \(PRUEBA\.linea\[k\]\.fila\) \{ fb = PRUEBA\.linea\[k\]\.fila; break; \}\n\s+\}[\s\S]{0,1600}?const pct = llenadoBarra\(fb\);/.test(html) ? [] : ["la barra lee la jugada de la partida"]),
   ...(/fb = filaDePosicion\(PRUEBA\.desde0\) \|\| f;/.test(html) ? [] : ["el arranque de la variante muestra la evaluación de después de la jugada"]),
-  ...(/const numB = eB && !eB\.fila && !eB\.error \? "\\u2026" : fb\.evalTexto;/.test(html) && /"horizontal" \? numB : ""/.test(html) ? [] : ["el número de la barra no sigue a la variante, o afirma un número mientras piensa"]),
+  /* desde la v1.41 (la barra en vivo), pensando muestra la cifra
+     provisional si la hay, pero marcada (`.vivo`) en las dos barras; si
+     no, "…" */
+  ...(/const pensando = !!eB && !eB\.fila && !eB\.error;/.test(html) &&
+      /const numB = pensando && !vivo \? "\\u2026" : fb\.evalTexto;/.test(html) && /"horizontal" \? numB : ""/.test(html) &&
+      /\$\("evalbar"\)\.classList\.toggle\("vivo", !!vivo\);/.test(html) && /\$\("evalh"\)\.classList\.toggle\("vivo", !!vivo\);/.test(html)
+      ? [] : ["el número de la barra no sigue a la variante, o afirma un número mientras piensa sin marcarlo provisional"]),
 ]);
 
 /* Y lo demás de la variante habla de la jugada probada (v0.166, revisor de

@@ -539,6 +539,30 @@ function remateEnTablero(fen) {
    Rompe la simetría con 1-0 y 0-1, a propósito: esos dos se leen y ½-½ no. */
 const TEXTO_REMATE = { "1-0": "1-0", "0-1": "0-1", tablas: "Tablas" };
 
+/* LA BARRA CON UNA CIFRA PROVISIONAL (v1.41, la barra en vivo): lo que
+   llega del motor mientras piensa (`lectorDelMotor().info`), con lo justo
+   para la barra (`llenadoBarra` y el número), sacado con la misma cuenta
+   que `derivarFilas`: la cifra viene del que mueve en `fen`. No es una
+   fila: no tiene categoría ni pérdida, y no entra a ninguna cuenta. */
+function barraProvisional(q, fen) {
+  const turno = String(fen).split(" ")[1] === "b" ? "b" : "w";
+  const otro = turno === "w" ? "b" : "w";
+  const mateDe = q.mate === null || q.mate === undefined ? null : (q.mate > 0 ? turno : otro);
+  return { remate: null, mateDe, evalBlancas: aBlancas(q, turno), evalTexto: textoEval(q, turno), prof: q.prof };
+}
+
+/* De qué punta va el número de la barra en vivo (v1.41, revisor de UX):
+   `true` en la de las blancas. La primera cifra provisional elige como
+   siempre (la del que gana); después se queda salvo que el relleno salga
+   de la franja 40–60, y así nunca queda fuera de su color (necesita ~11 %
+   del largo). Sin esto saltaba de punta a punta con cada cruce del cero. */
+function ladoVivo(pct, antes) {
+  if (antes === null || antes === undefined) return pct >= 50;
+  if (pct > 60) return true;
+  if (pct < 40) return false;
+  return antes;
+}
+
 /* QUÉ SONIDO LLEVA UNA JUGADA (v1.40): el de Posiciones (v1.25) y el de la
    Partida eligen igual. Se mira la posición de DESPUÉS: terminada (mate o
    tablas en el tablero) es "fin", en jaque es "jaque", y si no, comer o
@@ -1278,6 +1302,14 @@ function lectorDelMotor() {
         mate: sc[1] === "mate" ? +sc[2] : null,
         mov: mv ? mv[1] : (linea[k] && linea[k].mov) || null
       };
+      /* LO PROVISIONAL (v1.41, la barra en vivo): la primera línea de cada
+         profundidad se devuelve, con su profundidad, para quien quiera
+         mirarla mientras piensa. No la que viene con "lowerbound" o
+         "upperbound": es un tanteo de la búsqueda, no una cifra. Lo que
+         guarda `fin` no cambia (la nube lee igual y la huella es la misma). */
+      const d = / depth (\d+)/.exec(s);
+      if (k === 1 && d && !/ (lower|upper)bound/.test(s))
+        return { cp: linea[1].cp, mate: linea[1].mate, prof: +d[1] };
     },
     /* todas las líneas, en orden (la apertura de Posiciones las compara
        con `searchmoves`); `fin` no cambia, que es lo que guarda la caché */

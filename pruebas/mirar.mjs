@@ -555,6 +555,42 @@ else {
     console.log("encadenar:", JSON.stringify({
       dibujoMs: dibujo, veredictoMs: Date.now() - t0, origenVacio,
       eslabonesAlToque: encadenadas, sinVeredictoTodavia: pendientes }));
+
+    /* LA BARRA EN VIVO (v1.41): una jugada más y se anota cada estado de la
+       barra mientras piensa. Medida y no foto: lo provisional dura décimas
+       con el motor falso, y una foto agarraría un estado distinto en cada
+       corrida. Tiene que haber cifras marcadas `.vivo` (no "…") y terminar
+       firme, sin `.vivo`, con la cifra de la fila. */
+    if (dos) desdeAca.move(dos.san);
+    const tres = desdeAca.moves({ verbose: true })[0];
+    if (tres) {
+      await pg.evaluate(() => {
+        window.__barra = [];
+        const anotar = () => {
+          const b = [...document.querySelectorAll("#evalh, #evalbar")].find(x => !x.classList.contains("oculto"));
+          if (!b) return;
+          const e = { vivo: b.classList.contains("vivo"), num: b.querySelector(".num").textContent };
+          const u = window.__barra.at(-1);
+          if (!u || u.vivo !== e.vivo || u.num !== e.num) window.__barra.push(e);
+        };
+        window.__obsBarra = new MutationObserver(anotar);
+        for (const b of document.querySelectorAll("#evalh, #evalbar"))
+          window.__obsBarra.observe(b, { attributes: true, childList: true, subtree: true, characterData: true });
+      });
+      await pg.click(`#tablero [data-sq="${tres.from}"]`);
+      await pg.click(`#tablero [data-sq="${tres.to}"]`);
+      await pg.waitForFunction(
+        () => !/^Probando/.test(document.getElementById("pTit").textContent || ""),
+        null, { timeout: 30000 });
+      await pg.waitForTimeout(100);
+      const barra = await pg.evaluate(() => { window.__obsBarra.disconnect(); return window.__barra; });
+      const vivas = barra.filter(e => e.vivo);
+      const ult = barra.at(-1) || {};
+      console.log("barra en vivo:", JSON.stringify(barra));
+      if (!vivas.length) console.log("OJO: la barra en vivo no mostró ninguna cifra provisional mientras pensaba");
+      if (vivas.some(e => !/^[+-]?(\d|M)/.test(e.num))) console.log("OJO: la barra en vivo marcó provisional algo que no es una cifra");
+      if (ult.vivo || ult.num === "\u2026") console.log("OJO: la barra en vivo no quedó firme al terminar");
+    }
   }
 
   /* al volver a la partida, la pantalla tiene que quedar EXACTAMENTE como

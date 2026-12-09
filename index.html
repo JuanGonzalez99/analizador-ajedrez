@@ -2090,7 +2090,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.40 · 9-12";
+  window.VERSION = "v1.41 · 9-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3497,6 +3497,30 @@ function remateEnTablero(fen) {
    Rompe la simetría con 1-0 y 0-1, a propósito: esos dos se leen y ½-½ no. */
 const TEXTO_REMATE = { "1-0": "1-0", "0-1": "0-1", tablas: "Tablas" };
 
+/* LA BARRA CON UNA CIFRA PROVISIONAL (v1.41, la barra en vivo): lo que
+   llega del motor mientras piensa (`lectorDelMotor().info`), con lo justo
+   para la barra (`llenadoBarra` y el número), sacado con la misma cuenta
+   que `derivarFilas`: la cifra viene del que mueve en `fen`. No es una
+   fila: no tiene categoría ni pérdida, y no entra a ninguna cuenta. */
+function barraProvisional(q, fen) {
+  const turno = String(fen).split(" ")[1] === "b" ? "b" : "w";
+  const otro = turno === "w" ? "b" : "w";
+  const mateDe = q.mate === null || q.mate === undefined ? null : (q.mate > 0 ? turno : otro);
+  return { remate: null, mateDe, evalBlancas: aBlancas(q, turno), evalTexto: textoEval(q, turno), prof: q.prof };
+}
+
+/* De qué punta va el número de la barra en vivo (v1.41, revisor de UX):
+   `true` en la de las blancas. La primera cifra provisional elige como
+   siempre (la del que gana); después se queda salvo que el relleno salga
+   de la franja 40–60, y así nunca queda fuera de su color (necesita ~11 %
+   del largo). Sin esto saltaba de punta a punta con cada cruce del cero. */
+function ladoVivo(pct, antes) {
+  if (antes === null || antes === undefined) return pct >= 50;
+  if (pct > 60) return true;
+  if (pct < 40) return false;
+  return antes;
+}
+
 /* QUÉ SONIDO LLEVA UNA JUGADA (v1.40): el de Posiciones (v1.25) y el de la
    Partida eligen igual. Se mira la posición de DESPUÉS: terminada (mate o
    tablas en el tablero) es "fin", en jaque es "jaque", y si no, comer o
@@ -4236,6 +4260,14 @@ function lectorDelMotor() {
         mate: sc[1] === "mate" ? +sc[2] : null,
         mov: mv ? mv[1] : (linea[k] && linea[k].mov) || null
       };
+      /* LO PROVISIONAL (v1.41, la barra en vivo): la primera línea de cada
+         profundidad se devuelve, con su profundidad, para quien quiera
+         mirarla mientras piensa. No la que viene con "lowerbound" o
+         "upperbound": es un tanteo de la búsqueda, no una cifra. Lo que
+         guarda `fin` no cambia (la nube lee igual y la huella es la misma). */
+      const d = / depth (\d+)/.exec(s);
+      if (k === 1 && d && !/ (lower|upper)bound/.test(s))
+        return { cp: linea[1].cp, mate: linea[1].mate, prof: +d[1] };
     },
     /* todas las líneas, en orden (la apertura de Posiciones las compara
        con `searchmoves`); `fin` no cambia, que es lo que guarda la caché */
@@ -6890,7 +6922,10 @@ class Motor {
   /* `buscar` (la apertura de Posiciones, 7-dic): solo entre esas jugadas
      (`searchmoves`), y devuelve además todas las líneas en `lineas`, sin
      tocar lo que lee el análisis (la nube lee igual) */
-  analizar(fen, prof, limpiar, movs, buscar) {
+  /* `alInfo` (v1.41, la barra en vivo): cada cifra provisional, con su
+     profundidad, mientras piensa. Es solo para mirar: lo que se devuelve es
+     lo de siempre, a la profundidad pedida. */
+  analizar(fen, prof, limpiar, movs, buscar, alInfo) {
     const n = ++this.gos;
     return new Promise((ok, no) => {
       /* la lectura, en el bloque puro: la nube lee igual (`lectorDelMotor`) */
@@ -6898,7 +6933,10 @@ class Motor {
       const fn = (s, de) => {
         if (de !== n) return;
         if (s.startsWith("bestmove")) { fin(); ok(buscar ? { ...lee.fin(s), lineas: lee.lineas() } : lee.fin(s)); }
-        else lee.info(s);
+        else {
+          const q = lee.info(s);
+          if (q && alInfo) alInfo(q);
+        }
       };
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       const fin = () => { quitar(); soltar(); this.pendientes.delete(n); };
@@ -7010,7 +7048,8 @@ async function evaluarPosiciones(fens, prof, onProg, opc = {}) {
     let ev = previas.get(claves[i]);
     if (!ev) {
       const t = performance.now();
-      ev = await m.analizar(fen, prof, opc.limpiar);
+      ev = await m.analizar(fen, prof, opc.limpiar, undefined, undefined,
+                            opc.alInfo ? q => opc.alInfo(i, q) : undefined);
       tiempos.push(performance.now() - t);
       if (retomar) cache.posGuardar(claves[i], ev);
     }
@@ -8800,8 +8839,17 @@ async function atenderCola() {
         continue;
       }
       try {
+        /* LA BARRA EN VIVO (v1.41): mientras piensa, cada cifra provisional
+           queda en la jugada (`parcial`) y repinta solo la barra
+           (`pedirBarra`). Una que llegue tarde, de una jugada cortada o de
+           otra variante, no se anota. */
+        const alInfo = (_, q) => {
+          if (PRUEBA !== p || p.linea[k] !== e || e.fila) return;
+          e.parcial = q;
+          pedirBarra();
+        };
         const [ev] = await enFila(() => evaluarPosiciones([e.fen], prof, null,
-          Object.assign(opcionesDePantalla(), { aDemanda: true })));
+          Object.assign(opcionesDePantalla(), { aDemanda: true, alInfo })));
         /* Si mientras el motor pensaba se salió de la variante o se cortó la
            línea, lo que vuelve no puede pisar la pantalla nueva. Se mira por
            IDENTIDAD y no por el largo: encadenando, el largo cambia todo el
@@ -13339,6 +13387,93 @@ function pintarParcial() {
   lista.scrollTop = y;
 }
 
+/* LA BARRA DE EVALUACIÓN (salió de `pintarRevision` en la v1.41, para
+   repintarla sola con cada cifra provisional de la variante). `f` es la
+   fila que mira la tarjeta. */
+const PROF_VIVO = 8;
+let LADO_VIVO = null;
+function pintarBarra(f) {
+  let fb = f;
+  if (PRUEBA) {
+    fb = filaDePosicion(PRUEBA.desde0) || f;
+    for (let k = PRUEBA.ver - 1; k >= 0; k--)
+      if (PRUEBA.linea[k].fila) { fb = PRUEBA.linea[k].fila; break; }
+  }
+  /* PENSANDO, EL NÚMERO DICE "…" (v0.167, revisor): el relleno queda quieto
+     donde estaba, pero el número no puede afirmar la evaluación de la jugada
+     anterior sobre el tablero de la nueva. La misma marca que el cuadrito Mejor. */
+  const eB = PRUEBA && PRUEBA.ver > 0 ? PRUEBA.linea[PRUEBA.ver - 1] : null;
+  const pensando = !!eB && !eB.fila && !eB.error;
+  /* LA BARRA EN VIVO (v1.41): pensando, si el motor ya dijo algo a partir
+     de `PROF_VIVO`, la barra lo muestra y lo marca como provisional
+     (`.vivo`), hasta que llega la cifra de la profundidad de la partida y
+     se queda firme. Lo provisional no es una fila: la tarjeta, los
+     cuadritos y la categoría siguen esperando. */
+  const vivo = pensando && eB.parcial && eB.parcial.prof >= PROF_VIVO
+    ? barraProvisional(eB.parcial, eB.fen) : null;
+  if (vivo) fb = vivo;
+  const numB = pensando && !vivo ? "\u2026" : fb.evalTexto;
+  const pct = llenadoBarra(fb);
+  /* EL NÚMERO NO CRUZA LA BARRA MIENTRAS PIENSA (v1.41, revisor de UX): va
+     en la punta del que gana, pero en vivo, en una posición pareja, las
+     cifras de cada profundidad cruzan el cero y el número saltaba de punta a
+     punta varias veces por segundo. En vivo se queda del lado donde apareció
+     y solo cambia si el relleno sale de la franja 40–60 (`ladoVivo`); firme,
+     la regla de siempre. El color va con el lado, no con quién gana. */
+  let gananBlancas = pct >= 50;
+  if (vivo) {
+    const antes = LADO_VIVO && LADO_VIVO.e === eB ? LADO_VIVO.blancas : null;
+    gananBlancas = ladoVivo(pct, antes);
+    LADO_VIVO = { e: eB, blancas: gananBlancas };
+  } else LADO_VIVO = null;
+  const modo = MODO_EVAL;
+
+  $("evalbar").classList.toggle("oculto", modo === "horizontal");
+  $("evalbar").classList.toggle("ancha", modo === "barra");
+  $("evalbar").classList.toggle("girada", GIRADO);
+  $("evalbar").classList.toggle("vivo", !!vivo);
+  $("evalh").classList.toggle("vivo", !!vivo);
+  $("evalfill").style.height = pct + "%";
+
+  $("evalh").classList.toggle("oculto", modo !== "horizontal");
+  /* y el tablero se cobra el alto que la barra horizontal deja de gastar */
+  $("zonaRevision").classList.toggle("sinEvalH", modo !== "horizontal");
+  $("evalfillh").style.width = pct + "%";
+
+  /* claro sobre el relleno, oscuro sobre el fondo: el número siempre contrasta */
+  const tinta = gananBlancas ? "var(--fondo)" : "var(--texto)";
+  const nv = $("evalnum"), nh = $("evalnumh");
+  nv.textContent = modo === "barra" ? (numB === "\u2026" ? numB : textoBarra(numB)) : "";
+  /* EL NÚMERO LARGO SE ACORTA, NO SE ACHICA (v0.105). La barra recorta lo que
+     sobra SIN AVISAR, porque tiene `overflow: hidden` por las esquinas del
+     relleno: "+10.00" a 11 no entra. Hasta la v0.104 se achicaba la letra a 8;
+     ahora `textoBarra()` le saca un decimal y la letra queda en el mínimo. */
+  nv.style.color = tinta;
+  /* con el tablero girado las blancas quedan arriba, así que su punta también */
+  const blancasArriba = GIRADO;
+  const arriba = gananBlancas === blancasArriba;
+  nv.style.top = arriba ? "3px" : "auto";
+  nv.style.bottom = arriba ? "auto" : "3px";
+
+  nh.textContent = modo === "horizontal" ? numB : "";
+  nh.style.color = tinta;
+  nh.style.top = "50%";
+  nh.style.transform = "translateY(-50%)";
+  nh.style.left = gananBlancas ? "6px" : "auto";
+  nh.style.right = gananBlancas ? "auto" : "6px";
+
+}
+/* cada cifra provisional pide la barra; a lo sumo una vez por cuadro */
+let BARRA_PEDIDA = 0;
+function pedirBarra() {
+  if (BARRA_PEDIDA) return;
+  BARRA_PEDIDA = requestAnimationFrame(() => {
+    BARRA_PEDIDA = 0;
+    if (!R || !PRUEBA) return;
+    pintarBarra(IDX < 0 ? filaDeArranque() : R.filas[IDX]);
+  });
+}
+
 /* la partida que tiene dibujada el tablero: si cambia, la pieza no se mueve */
 let R_DIBUJADA = null;
 
@@ -13487,54 +13622,9 @@ function pintarRevision() {
      NO `f`: entrando por "probar otra en su lugar" la variante arranca ANTES de
      la jugada, y `f` es la evaluación de después (revisor de ajedrez: -4.13
      sobre un tablero que vale -2.47). */
-  let fb = f;
-  if (PRUEBA) {
-    fb = filaDePosicion(PRUEBA.desde0) || f;
-    for (let k = PRUEBA.ver - 1; k >= 0; k--)
-      if (PRUEBA.linea[k].fila) { fb = PRUEBA.linea[k].fila; break; }
-  }
-  /* PENSANDO, EL NÚMERO DICE "…" (v0.167, revisor): el relleno queda quieto
-     donde estaba, pero el número no puede afirmar la evaluación de la jugada
-     anterior sobre el tablero de la nueva. La misma marca que el cuadrito Mejor. */
-  const eB = PRUEBA && PRUEBA.ver > 0 ? PRUEBA.linea[PRUEBA.ver - 1] : null;
-  const numB = eB && !eB.fila && !eB.error ? "\u2026" : fb.evalTexto;
-  const pct = llenadoBarra(fb);
-  const gananBlancas = pct >= 50;
-  const modo = MODO_EVAL;
+  pintarBarra(f);
 
-  $("evalbar").classList.toggle("oculto", modo === "horizontal");
-  $("evalbar").classList.toggle("ancha", modo === "barra");
-  $("evalbar").classList.toggle("girada", GIRADO);
-  $("evalfill").style.height = pct + "%";
-
-  $("evalh").classList.toggle("oculto", modo !== "horizontal");
-  /* y el tablero se cobra el alto que la barra horizontal deja de gastar */
-  $("zonaRevision").classList.toggle("sinEvalH", modo !== "horizontal");
-  $("evalfillh").style.width = pct + "%";
-
-  /* claro sobre el relleno, oscuro sobre el fondo: el número siempre contrasta */
-  const tinta = gananBlancas ? "var(--fondo)" : "var(--texto)";
-  const nv = $("evalnum"), nh = $("evalnumh");
-  nv.textContent = modo === "barra" ? (numB === "\u2026" ? numB : textoBarra(numB)) : "";
-  /* EL NÚMERO LARGO SE ACORTA, NO SE ACHICA (v0.105). La barra recorta lo que
-     sobra SIN AVISAR, porque tiene `overflow: hidden` por las esquinas del
-     relleno: "+10.00" a 11 no entra. Hasta la v0.104 se achicaba la letra a 8;
-     ahora `textoBarra()` le saca un decimal y la letra queda en el mínimo. */
-  nv.style.color = tinta;
-  /* con el tablero girado las blancas quedan arriba, así que su punta también */
-  const blancasArriba = GIRADO;
-  const arriba = gananBlancas === blancasArriba;
-  nv.style.top = arriba ? "3px" : "auto";
-  nv.style.bottom = arriba ? "auto" : "3px";
-
-  nh.textContent = modo === "horizontal" ? numB : "";
-  nh.style.color = tinta;
-  nh.style.top = "50%";
-  nh.style.transform = "translateY(-50%)";
-  nh.style.left = gananBlancas ? "6px" : "auto";
-  nh.style.right = gananBlancas ? "auto" : "6px";
-
-  $("veredicto").classList.toggle("invertida", modo === "tarjeta");
+  $("veredicto").classList.toggle("invertida", MODO_EVAL === "tarjeta");
 
   /* en la inicial no hay jugada: pérdida, caída y tiempo no existen */
   /* CON UNA VARIANTE, PÉRDIDA Y CAÍDA SON DE LA JUGADA PROBADA (v0.166,

@@ -242,8 +242,17 @@ async function atenderCola() {
         continue;
       }
       try {
+        /* LA BARRA EN VIVO (v1.41): mientras piensa, cada cifra provisional
+           queda en la jugada (`parcial`) y repinta solo la barra
+           (`pedirBarra`). Una que llegue tarde, de una jugada cortada o de
+           otra variante, no se anota. */
+        const alInfo = (_, q) => {
+          if (PRUEBA !== p || p.linea[k] !== e || e.fila) return;
+          e.parcial = q;
+          pedirBarra();
+        };
         const [ev] = await enFila(() => evaluarPosiciones([e.fen], prof, null,
-          Object.assign(opcionesDePantalla(), { aDemanda: true })));
+          Object.assign(opcionesDePantalla(), { aDemanda: true, alInfo })));
         /* Si mientras el motor pensaba se salió de la variante o se cortó la
            línea, lo que vuelve no puede pisar la pantalla nueva. Se mira por
            IDENTIDAD y no por el largo: encadenando, el largo cambia todo el
