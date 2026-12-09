@@ -6,9 +6,12 @@ El norte está en `NORTE.md`; esto es el orden. **Se toma siempre el primer
 (y, como mucho uno por noche, el primero de "Arreglos"). Al terminar uno se
 tacha acá, en el mismo commit.
 
-**Estado (7-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**:
-ya están la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
-profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) la apertura del motor desde el link (v1.34) la variedad del motor (v1.35) y Mis posiciones (v1.36) y la Pista (v1.38), y sigue "Lo que ya estaba de Posiciones y Armar". De las
+**Estado (8-dic-2026).** La etapa en curso es **El análisis después de
+jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
+sigue "Abrir desde el Compartir de chess.com". **Posiciones (etapa 4)**
+queda en pausa con sus dos ítems abiertos ("Lo que ya estaba de Posiciones
+y Armar" y "Jugar con reloj") y se retoma después; ya tenía la espera del motor (v1.23), el sonido (v1.25) y Copiar para el
+profe (v1.28), "El objetivo en el link" (v1.32), el texto para el profe (v1.33.1) la apertura del motor desde el link (v1.34) la variedad del motor (v1.35) y Mis posiciones (v1.36) y la Pista (v1.38). De las
 tandas, hechas la Limpieza de código (v1.32.1) y la primera mitad de
 Animaciones (v1.33); la Partida, segunda vuelta, arrancó con la v1.33.2. La compu cerró con la v1.20
 (2-dic). "Velocidad del análisis" cerró con la v1.18 (1-dic), que dejó hecha
@@ -322,7 +325,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       Si el motor no la encuentra, la fila no la nombra (o la nombra como
       vino, entre comillas, como el renglón "No encontré la apertura «X»").
 
-## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
+## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic, sigue después del análisis después de jugar
 
 **El primer módulo nuevo, después de partir `index.html`** (reordenamiento
 del 20-nov). La etapa 3 (animaciones) pasó a Relleno: los números quedan como
@@ -396,7 +399,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
       `PROFE.md`.
 
-## El análisis después de jugar (pedido de Juan, 8-dic) · después de Posiciones
+## El análisis después de jugar (pedido de Juan, 8-dic) · etapa en curso
 
 Juan, 8-dic: hace un tiempo que no usa la app. Al terminar una 10+5 en la
 app de chess.com tiene que cambiar de app y esperar el análisis, y termina
@@ -408,10 +411,13 @@ alternativas, si la ganó la recorre entera *"viendo cómo fue evolucionando
 la barra de evaluación jugada a jugada"*; la mejor sugerida *"la juego para
 ver qué pasaba después"*, y si una jugada era buena o mala *"lo veo en base
 a cómo se mueve la barra"*. La curva y el Coach de chess.com son premium: no
-los tiene. Va antes que "La tarjeta cuenta ideas" porque sin esto no usa la
-app (eligió la recomendación el 8-dic: el 1 y el 2 *"son fundamentales"*,
-el 3 y el 4 *"no sé si son necesarias, podemos probar"*, el último *"podría
-andar"*).
+los tiene. Sobre los cinco: los dos primeros *"son fundamentales"*, los
+dos "A prueba" *"no sé si son necesarias, podemos probar"*, y la última
+partida sin pedirla *"podría andar"*. Entró después de Posiciones y el mismo
+día pasó a etapa en curso, adelante de lo que quedaba de Posiciones (Juan:
+*"en principio diría que sí, o después de «lo que ya estaba»"*; *"el reloj
+seguro que puede esperar"*): sin esto no usa la app, y lo de Posiciones son
+retoques de un módulo que no lo trae de vuelta.
 
 Medido el 8-dic: con sus ~40 jugadas, unas 80 posiciones, el análisis tarda
 ~37 s en su celu (49 posiciones en 22,0 s con 4 motores, v1.17.2) y se
@@ -421,7 +427,7 @@ estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
 corre una o dos veces por día (GitHub demora los `schedule`), así que queda
 para el Mes ("La nube", en Esperan a Juan).
 
-- [ ] **Abrir desde "Compartir" de chess.com**. Que la app se instale en el
+- [ ] **Abrir desde el Compartir de chess.com**. Que la app se instale en el
       celu (manifest e íconos; Chrome de Android instala desde el menú sin
       service worker desde la 108, el aviso de instalar sí lo pide) y
       aparezca entre las apps del botón compartir (`share_target`, GET).
