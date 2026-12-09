@@ -395,6 +395,9 @@ function colgarAjustes() {
 }
 const verAjustes = (abrir, desde) => {
   if (abrir && desde) TUERCA = desde;
+  /* el sonido de la Partida muestra el que suena: si no se eligió, el de
+     Posiciones, que pudo cambiar desde la última vez (v1.42) */
+  if (abrir) $("sonidoPartida").value = famPartida();
   const h = $("hojaAjustes"), colgado = abrir && AJ_COMPU();
   h.classList.toggle("colgado", colgado);
   /* los atajos del pie (v1.11) son de la Partida: desde la tuerca del

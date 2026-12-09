@@ -522,6 +522,12 @@ try {
   <p class="ajGrupo">El tablero</p>
   <label class="ajFila"><span>Tema</span>
     <select id="tema" class="chico"></select></label>
+  <!-- v1.42 (Juan, 9-dic: "sumala a los ajustes de la partida"): el sonido
+       del tablero de la Partida, hermano del de Posiciones (mismo rótulo y
+       mismas opciones). Muestra el que suena: el de Posiciones hasta que se
+       elija acá (`famPartida`). Ganó la A de tres variantes. -->
+  <label class="ajFila"><span>Sonido al mover</span>
+    <select id="sonidoPartida" class="chico"><option value="no">no</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></label>
   <p class="ajGrupo">Cómo se ve la partida</p>
   <label class="ajFila"><span>Evaluación</span>
     <select id="verEval" class="chico"></select></label>

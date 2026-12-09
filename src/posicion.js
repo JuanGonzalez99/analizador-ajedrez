@@ -380,6 +380,13 @@ let VARIEDAD_POS = "poca";
 try { const v = localStorage.getItem("variedadPos"); if (["no", "poca", "mucha"].includes(v)) VARIEDAD_POS = v; } catch (e) { /* incógnito */ }
 let SONIDO_POS = "A";
 try { const v = localStorage.getItem("sonidoFam"); if (v === "no" || FAMILIAS_SON.includes(v)) SONIDO_POS = v; } catch (e) { /* incógnito */ }
+/* EL DE LA PARTIDA (v1.42; Juan: poder apagarlo en un tablero sin tocar el
+   otro). null hasta que se elige en los Ajustes de la Partida: mientras
+   tanto suena el de Posiciones, que es lo que la fila muestra (`famPartida`).
+   Elegido, se guarda aparte (`sonidoPartida`) y deja de seguirlo. */
+let SONIDO_PARTIDA = null;
+try { const v = localStorage.getItem("sonidoPartida"); if (v === "no" || FAMILIAS_SON.includes(v)) SONIDO_PARTIDA = v; } catch (e) { /* incógnito */ }
+const famPartida = () => SONIDO_PARTIDA || SONIDO_POS;
 
 function abrirPosicion(fen, opc) {
   opc = opc || {};
@@ -851,9 +858,9 @@ function archivosSon(fam) {
   return { mover: fam + "-mover", comer: fam + "-comer", jaque: fam + "-jaque",
            fin: "fin-" + ("ACE".includes(fam) ? "rey" : "reloj") };
 }
-function cargarSonidos() {
-  if (SONIDO_POS === "no" || !window.fetch) return;
-  for (const n of Object.values(archivosSon(SONIDO_POS))) {
+function cargarSonidos(fam = SONIDO_POS) {
+  if (fam === "no" || !window.fetch) return;
+  for (const n of Object.values(archivosSon(fam))) {
     if (CRUDOS[n]) continue;
     CRUDOS[n] = fetch("sonidos/" + n + ".wav").then(r => {
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -872,10 +879,12 @@ function tocarSon(n, demora) {
     f.start(AUDIO_POS.currentTime + (demora || 0));
   }).catch(e => { delete SONES[n]; window.LOG.add("·", "posición: no suena " + n + ": " + (e && e.message || e)); });
 }
-function sonarPos(tipo, comio) {
-  if (SONIDO_POS === "no") return;
+/* `fam`: la familia que suena; de fábrica la de Posiciones (la Partida
+   pasa la suya, v1.42) */
+function sonarPos(tipo, comio, fam = SONIDO_POS) {
+  if (fam === "no") return;
   try {
-    cargarSonidos();
+    cargarSonidos(fam);
     const A = window.AudioContext || window.webkitAudioContext;
     if (!A) return;
     /* sin ningún toque todavía (juega primero el motor) no nace: el
@@ -884,7 +893,7 @@ function sonarPos(tipo, comio) {
     if (!AUDIO_POS && ua && !ua.hasBeenActive) return;
     if (!AUDIO_POS) AUDIO_POS = new A();
     if (AUDIO_POS.state === "suspended") AUDIO_POS.resume();
-    const a = archivosSon(SONIDO_POS);
+    const a = archivosSon(fam);
     if (tipo === "fin") { tocarSon(comio ? a.comer : a.mover); tocarSon(a.fin, 0.45); }
     else tocarSon(a[tipo]);
   } catch (e) { window.LOG.add("·", "posición: sin sonido: " + (e && e.message || e)); }
@@ -1263,6 +1272,13 @@ $("posVariedad").onchange = seguro("posición: variedad", () => {
   anotarCambio(VARIEDAD_POS === "no" ? "le saqué la variedad al motor" : "le puse " + VARIEDAD_POS + " variedad al motor");
   try { localStorage.setItem("variedadPos", VARIEDAD_POS); } catch (e) { /* incógnito */ }
   pintarPosicion();
+});
+$("sonidoPartida").onchange = seguro("partida: sonido", () => {
+  SONIDO_PARTIDA = $("sonidoPartida").value;
+  try { localStorage.setItem("sonidoPartida", SONIDO_PARTIDA); } catch (e) { /* incógnito */ }
+  /* suena al elegir, como la fila hermana de Posiciones (y el toque es lo
+     que deja sonar al navegador) */
+  sonarPos("mover", false, SONIDO_PARTIDA);
 });
 $("posSonido").onchange = seguro("posición: sonido", () => {
   SONIDO_POS = $("posSonido").value;

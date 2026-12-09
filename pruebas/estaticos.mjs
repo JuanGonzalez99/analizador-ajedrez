@@ -339,6 +339,15 @@ chequear("la tarjeta de la variante no cambia de alto", [
 
 /* Con una variante abierta, la barra es la de la variante (v0.165, Juan:
    "cuando se prueban jugadas no se mueve la barra de evaluación"). */
+/* Las dos filas del sonido son hermanas (v1.42, revisor de UX): la de
+   Posiciones y la de la Partida, con el mismo rótulo y las mismas opciones
+   en el mismo orden. Si se renombran las familias, se renombran en las dos. */
+{
+  const fila = id => (html.match(new RegExp(`<span>([^<]*)</span>\\s*<select id="${id}"[^>]*>([\\s\\S]*?)</select>`)) || []).slice(1).join("|");
+  const a = fila("posSonido"), b = fila("sonidoPartida");
+  chequear("las dos filas del sonido son hermanas", a && a === b ? [] : [`Posiciones «${a}» y la Partida «${b}»`]);
+}
+
 chequear("la barra de evaluación sigue a la variante", [
   ...(/if \(PRUEBA\.linea\[k\]\.fila\) \{ fb = PRUEBA\.linea\[k\]\.fila; break; \}\n\s+\}[\s\S]{0,1600}?const pct = llenadoBarra\(fb\);/.test(html) ? [] : ["la barra lee la jugada de la partida"]),
   ...(/fb = filaDePosicion\(PRUEBA\.desde0\) \|\| f;/.test(html) ? [] : ["el arranque de la variante muestra la evaluación de después de la jugada"]),

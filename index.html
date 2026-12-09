@@ -2090,7 +2090,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.41 · 9-12";
+  window.VERSION = "v1.42 · 9-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2866,6 +2866,12 @@ try {
   <p class="ajGrupo">El tablero</p>
   <label class="ajFila"><span>Tema</span>
     <select id="tema" class="chico"></select></label>
+  <!-- v1.42 (Juan, 9-dic: "sumala a los ajustes de la partida"): el sonido
+       del tablero de la Partida, hermano del de Posiciones (mismo rótulo y
+       mismas opciones). Muestra el que suena: el de Posiciones hasta que se
+       elija acá (`famPartida`). Ganó la A de tres variantes. -->
+  <label class="ajFila"><span>Sonido al mover</span>
+    <select id="sonidoPartida" class="chico"><option value="no">no</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></label>
   <p class="ajGrupo">Cómo se ve la partida</p>
   <label class="ajFila"><span>Evaluación</span>
     <select id="verEval" class="chico"></select></label>
@@ -7651,6 +7657,9 @@ function colgarAjustes() {
 }
 const verAjustes = (abrir, desde) => {
   if (abrir && desde) TUERCA = desde;
+  /* el sonido de la Partida muestra el que suena: si no se eligió, el de
+     Posiciones, que pudo cambiar desde la última vez (v1.42) */
+  if (abrir) $("sonidoPartida").value = famPartida();
   const h = $("hojaAjustes"), colgado = abrir && AJ_COMPU();
   h.classList.toggle("colgado", colgado);
   /* los atajos del pie (v1.11) son de la Partida: desde la tuerca del
@@ -11868,6 +11877,13 @@ let VARIEDAD_POS = "poca";
 try { const v = localStorage.getItem("variedadPos"); if (["no", "poca", "mucha"].includes(v)) VARIEDAD_POS = v; } catch (e) { /* incógnito */ }
 let SONIDO_POS = "A";
 try { const v = localStorage.getItem("sonidoFam"); if (v === "no" || FAMILIAS_SON.includes(v)) SONIDO_POS = v; } catch (e) { /* incógnito */ }
+/* EL DE LA PARTIDA (v1.42; Juan: poder apagarlo en un tablero sin tocar el
+   otro). null hasta que se elige en los Ajustes de la Partida: mientras
+   tanto suena el de Posiciones, que es lo que la fila muestra (`famPartida`).
+   Elegido, se guarda aparte (`sonidoPartida`) y deja de seguirlo. */
+let SONIDO_PARTIDA = null;
+try { const v = localStorage.getItem("sonidoPartida"); if (v === "no" || FAMILIAS_SON.includes(v)) SONIDO_PARTIDA = v; } catch (e) { /* incógnito */ }
+const famPartida = () => SONIDO_PARTIDA || SONIDO_POS;
 
 function abrirPosicion(fen, opc) {
   opc = opc || {};
@@ -12339,9 +12355,9 @@ function archivosSon(fam) {
   return { mover: fam + "-mover", comer: fam + "-comer", jaque: fam + "-jaque",
            fin: "fin-" + ("ACE".includes(fam) ? "rey" : "reloj") };
 }
-function cargarSonidos() {
-  if (SONIDO_POS === "no" || !window.fetch) return;
-  for (const n of Object.values(archivosSon(SONIDO_POS))) {
+function cargarSonidos(fam = SONIDO_POS) {
+  if (fam === "no" || !window.fetch) return;
+  for (const n of Object.values(archivosSon(fam))) {
     if (CRUDOS[n]) continue;
     CRUDOS[n] = fetch("sonidos/" + n + ".wav").then(r => {
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -12360,10 +12376,12 @@ function tocarSon(n, demora) {
     f.start(AUDIO_POS.currentTime + (demora || 0));
   }).catch(e => { delete SONES[n]; window.LOG.add("·", "posición: no suena " + n + ": " + (e && e.message || e)); });
 }
-function sonarPos(tipo, comio) {
-  if (SONIDO_POS === "no") return;
+/* `fam`: la familia que suena; de fábrica la de Posiciones (la Partida
+   pasa la suya, v1.42) */
+function sonarPos(tipo, comio, fam = SONIDO_POS) {
+  if (fam === "no") return;
   try {
-    cargarSonidos();
+    cargarSonidos(fam);
     const A = window.AudioContext || window.webkitAudioContext;
     if (!A) return;
     /* sin ningún toque todavía (juega primero el motor) no nace: el
@@ -12372,7 +12390,7 @@ function sonarPos(tipo, comio) {
     if (!AUDIO_POS && ua && !ua.hasBeenActive) return;
     if (!AUDIO_POS) AUDIO_POS = new A();
     if (AUDIO_POS.state === "suspended") AUDIO_POS.resume();
-    const a = archivosSon(SONIDO_POS);
+    const a = archivosSon(fam);
     if (tipo === "fin") { tocarSon(comio ? a.comer : a.mover); tocarSon(a.fin, 0.45); }
     else tocarSon(a[tipo]);
   } catch (e) { window.LOG.add("·", "posición: sin sonido: " + (e && e.message || e)); }
@@ -12751,6 +12769,13 @@ $("posVariedad").onchange = seguro("posición: variedad", () => {
   anotarCambio(VARIEDAD_POS === "no" ? "le saqué la variedad al motor" : "le puse " + VARIEDAD_POS + " variedad al motor");
   try { localStorage.setItem("variedadPos", VARIEDAD_POS); } catch (e) { /* incógnito */ }
   pintarPosicion();
+});
+$("sonidoPartida").onchange = seguro("partida: sonido", () => {
+  SONIDO_PARTIDA = $("sonidoPartida").value;
+  try { localStorage.setItem("sonidoPartida", SONIDO_PARTIDA); } catch (e) { /* incógnito */ }
+  /* suena al elegir, como la fila hermana de Posiciones (y el toque es lo
+     que deja sonar al navegador) */
+  sonarPos("mover", false, SONIDO_PARTIDA);
 });
 $("posSonido").onchange = seguro("posición: sonido", () => {
   SONIDO_POS = $("posSonido").value;
@@ -13478,9 +13503,9 @@ function pedirBarra() {
 let R_DIBUJADA = null;
 
 /* EL SONIDO EN LA PARTIDA (v1.40; Juan, 9-dic: "en el tablero de análisis
-   no hay sonido, cuando en Posiciones sí"). El mismo de Posiciones
-   (`sonarPos`), con la familia y el "no" que se eligen allá: una sola
-   preferencia para los dos tableros. Suena cuando de lo que mostraba el
+   no hay sonido, cuando en Posiciones sí"). Los golpes de Posiciones
+   (`sonarPos`); desde la v1.42 con su propia fila en los Ajustes de la
+   Partida (`famPartida`: la de Posiciones hasta que se elija). Suena cuando de lo que mostraba el
    tablero a lo que muestra hay UNA jugada, como el deslizamiento: pasar con
    ›, ‹, el deslizar o el teclado, y jugar en la variante. Para atrás suena
    el golpe simple (es la pieza que vuelve, no una jugada nueva). Una
@@ -13493,14 +13518,15 @@ function sonarAlPasar(fen, otra, llega) {
   FEN_SONADO = fen;
   /* la familia se baja al abrir la partida: si no, el primer golpe llega
      tarde (lo baja y lo decodifica recién al pasar) */
-  if (otra) cargarSonidos();
-  if (otra || !antes || antes === fen || SONIDO_POS === "no") return;
+  const fam = famPartida();
+  if (otra) cargarSonidos(fam);
+  if (otra || !antes || antes === fen || fam === "no") return;
   const j = jugadaEntre(antes, fen);
   if (!j) return;
   const tipo = j.atras ? "mover" : tipoDeSon(fen, !!j.m.captured);
   const comio = !j.atras && !!j.m.captured;
-  if (llega) setTimeout(() => { if (FEN_SONADO === fen) sonarPos(tipo, comio); }, llega);
-  else sonarPos(tipo, comio);
+  if (llega) setTimeout(() => { if (FEN_SONADO === fen) sonarPos(tipo, comio, fam); }, llega);
+  else sonarPos(tipo, comio, fam);
 }
 function pintarRevision() {
   const enInicio = IDX < 0;

@@ -412,9 +412,9 @@ function pedirBarra() {
 let R_DIBUJADA = null;
 
 /* EL SONIDO EN LA PARTIDA (v1.40; Juan, 9-dic: "en el tablero de análisis
-   no hay sonido, cuando en Posiciones sí"). El mismo de Posiciones
-   (`sonarPos`), con la familia y el "no" que se eligen allá: una sola
-   preferencia para los dos tableros. Suena cuando de lo que mostraba el
+   no hay sonido, cuando en Posiciones sí"). Los golpes de Posiciones
+   (`sonarPos`); desde la v1.42 con su propia fila en los Ajustes de la
+   Partida (`famPartida`: la de Posiciones hasta que se elija). Suena cuando de lo que mostraba el
    tablero a lo que muestra hay UNA jugada, como el deslizamiento: pasar con
    ›, ‹, el deslizar o el teclado, y jugar en la variante. Para atrás suena
    el golpe simple (es la pieza que vuelve, no una jugada nueva). Una
@@ -427,14 +427,15 @@ function sonarAlPasar(fen, otra, llega) {
   FEN_SONADO = fen;
   /* la familia se baja al abrir la partida: si no, el primer golpe llega
      tarde (lo baja y lo decodifica recién al pasar) */
-  if (otra) cargarSonidos();
-  if (otra || !antes || antes === fen || SONIDO_POS === "no") return;
+  const fam = famPartida();
+  if (otra) cargarSonidos(fam);
+  if (otra || !antes || antes === fen || fam === "no") return;
   const j = jugadaEntre(antes, fen);
   if (!j) return;
   const tipo = j.atras ? "mover" : tipoDeSon(fen, !!j.m.captured);
   const comio = !j.atras && !!j.m.captured;
-  if (llega) setTimeout(() => { if (FEN_SONADO === fen) sonarPos(tipo, comio); }, llega);
-  else sonarPos(tipo, comio);
+  if (llega) setTimeout(() => { if (FEN_SONADO === fen) sonarPos(tipo, comio, fam); }, llega);
+  else sonarPos(tipo, comio, fam);
 }
 function pintarRevision() {
   const enInicio = IDX < 0;
