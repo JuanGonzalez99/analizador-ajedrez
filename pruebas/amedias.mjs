@@ -82,13 +82,13 @@ export async function revisarAMedias({ puerto = 8096, cuales = ["reloj", "negras
     const { pg, cerrar } = await abrirApp({ puerto, partida, alto: 768 });
     await pg.setViewportSize({ width: 1366, height: 768 });
     const inicial = await leer(pg, -1);
-    const sinFilas = await pg.evaluate(() => !document.querySelector("#tiraSc .jg[data-i]"));
+    const sinFilas = await pg.evaluate(() => !document.querySelector("#tiraSc .jg[data-i]:not(.pend)"));
     if (!sinFilas) ojos.push(`a medias (${cual}): la inicial no se pudo leer sin filas (el motor de mentira contestó antes)`);
     /* a medias: con unas cuantas analizadas y unas cuantas pendientes */
     const t0 = Date.now();
     let n = 0, pend = 0;
     while (Date.now() - t0 < 30000) {
-      [n, pend] = await pg.evaluate(() => [document.querySelectorAll("#tiraSc .jg[data-i]").length,
+      [n, pend] = await pg.evaluate(() => [document.querySelectorAll("#tiraSc .jg[data-i]:not(.pend)").length,
                                           document.querySelectorAll("#tiraSc .jg.pend").length]);
       if (n >= 6 && pend >= 4) break;
       await pg.waitForTimeout(100);

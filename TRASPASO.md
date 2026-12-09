@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.42**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.43**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -368,7 +368,11 @@ negras; el falso arranca desde el FEN desde la v1.17). El renglón
 contraste efectivo de lo que no se toca contra lo que sí) y `apagados` [].
 `apagadosATeclado()` (tira.mjs: botones que se ven apagados y no toman el
 mouse, sin `disabled`) corre además en el inicio y en la Partida. Probado
-metiendo de vuelta cada error que vino a atajar.
+metiendo de vuelta cada error que vino a atajar. Desde la v1.43 (las
+pendientes se tocan) además: `caminos` (tira, Fin, teclado y curva llegan
+a la misma última jugada), el relleno que no se mueve encadenando entre
+dos pendientes sin cifra, y la tarjeta de una pendiente igual a la de esa
+jugada al terminar (título y Pensó).
 
 **Las cuatro del revisor sobre la v1.22 (3-dic-2026, `APRENDIZAJES.md`).**
 Antes de la de a medias corre `revisarLargos()` (`pruebas/largos.mjs`), otra
@@ -560,14 +564,14 @@ el orden en que se juntan:
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
-| `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` |
+| `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` (hasta `ultimaJugada`, que a medias es la última de la partida, v1.43) |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
 | `inicio.js` | preferencias guardadas, lo que llega del Compartir de chess.com (`buscarCompartida`, `abrirCompartido`, v1.39) y ofrecer instalar (`ofrecerInstalar`, v1.39), cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
-| `revision.js` | la revisión de una partida (y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
+| `revision.js` | la revisión de una partida (y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17; las pendientes a la vista, `filaVista`, `parcialDe`, `pensandoJugada`, `evaluadaAntesDe`, `textoPendiente`, v1.43), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
 
@@ -5510,6 +5514,82 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.43, toda la partida a la vista mientras se analiza** (9-dic, de día;
+etapa "El análisis después de jugar"; Juan eligió que se pueda ir a todas
+las jugadas y no solo a la que se piensa: *"por qué solo una más, y no
+todas?"*). En la partida a medias (v1.17) se podía ir solo hasta la última
+jugada con sus dos evaluaciones. Ahora se llega a cualquiera, por todos los
+caminos (la tira, la planilla, ‹ ›, Fin, el teclado, la curva y la previa
+del mouse): `irA` frena en `ultimaJugada()` (a medias, `R.total - 1`) y
+todo lo que leía `R.filas[IDX]` lee `filaVista(IDX)`, que para una jugada
+a la que el análisis no llegó arma una fila PENDIENTE (`pend: true`) con lo
+que ya se sabe: la jugada (con su `uci`, para la flecha azul), la posición
+de después, número, turno, tiempo del PGN, la evaluación de la posición de
+después si ya llegó y el `remate` si la partida terminó en el tablero; sin
+categoría, pérdida ni mejor, que necesitan las dos evaluaciones.
+`pendientes()` (la tira y la planilla) sale de ahí.
+
+En una pendiente: el tablero con la jugada; la tarjeta sin símbolo y con
+el borde de la línea, como la inicial, y abajo qué le pasa
+(`textoPendiente`): "El motor la está analizando." si algún motor está
+con su posición de antes o la de después, "El análisis llega acá en 6
+jugadas." si no (cuenta jugadas, como "Analizando 12 de 36"), y "Todavía
+sin analizar." con el análisis parado; los cuadritos Mejor, Pérdida y
+Caída en "…" (Pensó, su tiempo); la barra en vivo si un motor piensa esa
+posición —`analizarElegida` pasa `alInfo` y guarda en `RP.vivos` la última
+cifra provisional de cada posición (`parcialDe`), y `alPosicion` (nuevo
+aviso de `analizarPartida`, cuando una posición tiene la suya) la pasa a
+firme aunque la jugada siga esperando la otra—; si no, "…" con el relleno
+quieto donde estaba. En la tira y la planilla las pendientes siguen a .4
+pero se tocan, y la elegida va entera con el subrayado; en la curva, la
+raya de "estás acá" cae en la parte vacía de la caja (`.acaPend`, las dos
+rayas del SVG en HTML), y el clic en la curva, a medias, cuenta sobre la
+caja entera y la partida entera. Cuando el análisis llega, la tarjeta se
+completa sola (el repintado de siempre, cada 400 ms). El salto al
+próximo error (`saltarAMala`) para atrás desde una pendiente arranca en
+la última analizada. La variante no cambia: mientras se analiza no se
+puede tocar el tablero (`TRABAJANDO`). Lo guardado no cambia: `alPosicion`
+y `alInfo` son solo para mirar.
+
+`amedias.mjs` suma tres cosas (prevención, revisor de UX, causas A y B/F):
+que todos los caminos lleguen a la última jugada (tira, Fin, teclado,
+curva), que encadenando con la flecha a través de la última analizada el
+relleno no se mueva entre dos posiciones sin cifra propia, y que la
+tarjeta de una pendiente, al terminar, sea la de esa jugada. Probadas con
+los dos arreglos apagados: la curva caía en la 10 y la barra saltaba de
+3,4 % a 2,5 %. Sus conteos de analizadas pasaron a `.jg[data-i]:not(.pend)`.
+
+- **Decisiones**: cuatro variantes del renglón de una pendiente, en dos
+  estados (piensa / lejos): A texto ("Analizando…" / "Todavía sin
+  analizar."), B fantasma (dos rayas donde cae la explicación), C cuánto
+  falta, D una barrita de progreso adentro de la tarjeta (la que cambia la
+  estructura). Eligió el revisor de UX la C con ajustes: ahí Juan quiere
+  saber si espera o sigue, y es la única que lo contesta. A en "lejos" no
+  dice nada; B dibuja igual los dos estados, en 30 s se lee como una carga
+  trabada y suma otro idioma de "todavía no" al lado de los "…"; D ponía
+  dos barras verdes de progreso con dos sentidos. Ajustes: "analizando" y
+  no "pensando" (al lado está Pensó, el tiempo del jugador), y el tercer
+  estado con el análisis parado. Frenó además dos cosas, arregladas: la
+  barra tomaba el relleno de la última evaluada antes y saltaba al
+  encadenar, y la curva no llegaba a las pendientes. Juan eligió ir a
+  todas y no solo a la que se piensa; que el motor vaya adonde está él
+  quedó como paso aparte, si hace falta (toca cómo se reparten las
+  posiciones, que está medido). Las pendientes ahora se tocan y quedan
+  más tenues que las analizadas: la regla de la v1.17 ("lo que no se toca
+  no puede verse más claro que lo que sí") ya no tiene a quién aplicarse;
+  se acepta, porque lo tenue dice "sin veredicto". Cada cuánto: cada
+  partida que no estaba en la caché, si Juan la recorre más rápido que el
+  análisis (~37 s en su celu). Queda en duda que "llega acá en N jugadas"
+  se lea bien con varios motores, que a veces terminan fuera de orden.
+  Sin revisor de ajedrez: la tarjeta de una pendiente no dice nada de la
+  partida, y la barra en vivo usa la misma cuenta que la de la variante.
+  "Todavía sin analizar." hoy no sale nunca (Parar vuelve a la `R` de
+  antes y la partida a medias se va): se acepta, queda lista para el día
+  que Parar la deje en pantalla. Segunda vuelta del revisor: aprobado,
+  con la transición medida (tarjeta, tablero y tira quietos cuando la
+  jugada pasa de pendiente a analizada; con movimiento reducido, sin
+  animación).
 
 **v1.42, el sonido con su fila en los Ajustes de la Partida** (9-dic, de
 día; Juan, sobre la v1.40: *"sí, sumala a los ajustes de la partida"*, para

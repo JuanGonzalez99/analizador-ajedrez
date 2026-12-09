@@ -904,6 +904,9 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
                                            cab, jugadas, fens, cadencia, tiempos, reloj });
       alEvaluar = (i, ev) => {
         evsP[i] = ev;
+        /* la posición ya tiene su cifra: la barra en vivo de una pendiente
+           pasa a firme aunque la jugada siga esperando la otra (v1.43) */
+        if (opc.alPosicion) opc.alPosicion(i);
         const a = filasP.length;
         let b = a;
         while (b < jugadas.length && evsP[b] && evsP[b + 1]) b++;

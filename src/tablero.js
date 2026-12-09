@@ -517,9 +517,9 @@ let TABLERO_PREVIO = null;
    tablero pero no para la tira, que se recalcula. */
 let FEN_VISTO = null;
 function previsualizar(i) {
-  if (!R || PRUEBA || !R.filas[i]) return;
+  const f = R && !PRUEBA && filaVista(i);
+  if (!f) return;
   if (TABLERO_PREVIO === null) TABLERO_PREVIO = $("tablero").innerHTML;
-  const f = R.filas[i];
   /* sin flecha verde y sin resaltado: la previa contesta "¿qué pasó acá?", no
      "¿qué convenía?". La capa va vacía y no ausente porque `dibujar` la lee. */
   $("tablero").innerHTML = dibujar(f.fen, f.uci, null,
@@ -661,8 +661,8 @@ const claveAlt = fen => fen + "|" + ((R && R.profBase) || +$("prof").value || 16
    Devuelve también esa jugada, para marcarla en la lista y nombrarla arriba. */
 function baseDeAlternativas() {
   if (!R) return null;
-  const deLaPartida = i => i >= 0 && R.filas[i]
-    ? { fen: fenDeLaJugada(i) || new Chess().fen(), uci: R.filas[i].uci, san: R.filas[i].san }
+  const deLaPartida = i => i >= 0 && filaVista(i)
+    ? { fen: fenDeLaJugada(i) || new Chess().fen(), uci: filaVista(i).uci, san: filaVista(i).san }
     : (FEN_VISTO ? { fen: FEN_VISTO, uci: null, san: null } : null);
   if (!PRUEBA) return deLaPartida(IDX);
   const p = PRUEBA;

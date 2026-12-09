@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "La última partida, sin pedirla" (abrir desde el Compartir de chess.com, hecho en la v1.39, y la barra en vivo en la variante, en la v1.41). **Posiciones (etapa 4)**
+sigue "La última partida, sin pedirla" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, y toda la partida a la vista mientras se analiza, en la v1.43). **Posiciones (etapa 4)**
 queda en pausa con sus dos ítems abiertos ("Lo que ya estaba de Posiciones
 y Armar" y "Jugar con reloj") y se retoma después de **Pensar en voz alta**
 y del **Explorador de aperturas**, que entraron el 9-dic detrás del
@@ -327,6 +327,13 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `aperturaEs` sin saber si el libro la reconoce (el mapa baja después).
       Si el motor no la encuentra, la fila no la nombra (o la nombra como
       vino, entre comillas, como el renglón "No encontré la apertura «X»").
+- [ ] **Las tres mejores se corren 18 px al pasar jugadas en la compu**
+      (`largos.mjs`, visto el 9-dic corriendo `mirar` para la v1.43; ya
+      estaba en la v1.42, no lo trajo esa versión): a 1366 y a 1920, con
+      "Tres mejores" prendido, al tocar en serie `#altLista div.alt` baja 18
+      px entre dos toques (`[857,242]` → `[857,260]`). Ver qué cambia de alto
+      arriba (el título "En lugar de…" en dos renglones, o la cabecera) y
+      fijarlo. Va contra "nada hace saltar lo fijo mientras uno encadena".
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic, sigue después del explorador de aperturas
 
@@ -455,7 +462,7 @@ para el Mes ("La nube", en Esperan a Juan).
       con un renglón que diga qué llegó. Cómo se ofrece instalarla es forma
       nueva: variantes. La prueba final es compartir de verdad desde su celu:
       se le pide en el resumen.
-- [x] ~~**La barra en vivo**~~ (hecho en la v1.41 para la variante; lo de la partida a medias pasó a "La jugada que se está analizando, a la vista", abajo). Que la evaluación se mueva mientras el motor
+- [x] ~~**La barra en vivo**~~ (hecho en la v1.41 para la variante; lo de la partida a medias pasó a "Toda la partida a la vista mientras se analiza", abajo). Que la evaluación se mueva mientras el motor
       piensa, tenue hasta la profundidad de la partida y firme al llegar,
       en la variante sobre todo (hoy espera ~1,25 s de mediana por jugada en
       su celu, más en posiciones complicadas) y en la partida mientras se
@@ -470,16 +477,19 @@ para el Mes ("La nube", en Esperan a Juan).
       si Juan toca otra. Es la versión chica de "Analizar sin que se lo
       pidan" (Esperan a Juan), que sigue esperando para el resto del mes.
       Sirve cuando entra desde el ícono; desde "Compartir" ya arranca sola.
-- [ ] **La jugada que se está analizando, a la vista** (lo que quedó de "La barra en vivo"
-      (v1.41)). En la partida a medias solo se puede parar en las
-      jugadas que ya tienen sus dos evaluaciones, así que abajo de la barra
-      nunca hay nada pensándose y la barra en vivo no tiene dónde verse. Que
-      la primera pendiente se pueda mirar: el tablero con la jugada, la
-      tarjeta diciendo que se está analizando y la barra en vivo de la
-      posición que piensa algún motor (`alInfo` de `evaluarPosiciones`, como
-      la variante); las de más adelante siguen sin tocarse. Es forma nueva
+- [x] ~~**Toda la partida a la vista mientras se analiza**~~ (hecho en la v1.43) (lo que quedó de "La barra en vivo"
+      (v1.41); Juan eligió, 9-dic, que se pueda ir a todas y no solo a la
+      que se piensa: *"por qué solo una más, y no todas?"*). En la partida
+      a medias hoy solo se puede parar en las jugadas que ya tienen sus dos
+      evaluaciones: las de más adelante no se pueden abrir y la barra en
+      vivo no tiene dónde verse. Que se pueda ir a cualquiera: el tablero
+      con la jugada, la tarjeta diciendo que todavía no está analizada, y en
+      la que piensa algún motor, la barra en vivo de esa posición
+      (`alInfo` de `evaluarPosiciones`, como la variante). Cuando el
+      análisis llega, la tarjeta se completa sola. El motor sigue su orden:
+      que vaya adonde está Juan es otro paso, si hace falta. Es forma nueva
       (un estado de la tarjeta y de la tira): variantes. Sirve cuando Juan
-      recorre una ganada mirando la barra y alcanza al análisis (~37 s en su
+      recorre la partida antes de que termine el análisis (~37 s en su
       celu).
 - [ ] **A prueba: jugar la mejor con un toque, y seguir la línea del
       motor**. Tocar la jugada mejor la juega en una variante, y "siguiente"
@@ -1051,6 +1061,18 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       transparentes abajo. Se lee bien, pero en la compu las tres ya son
       filas: ¿también en el celu, para que la hoja sea una lista con dos
       grupos? Con variantes.
+- [ ] **[celu|PC] La tarjeta de una jugada de libro, con el segundo
+      renglón vacío** (revisor de UX, v1.43; ya estaba antes): "7. Nc3 —
+      Libro", "8. O-O", "8... Bxc3", "9. d5" y "9... Bf6" dejan vacío el
+      renglón de abajo también con el análisis terminado, y solo "7... Nxe4"
+      dice "Jugada de apertura conocida."; la tarjeta reserva dos renglones
+      y queda la mitad vacía y despareja entre jugadas vecinas. ¿Qué dice la
+      tarjeta en una jugada de libro cuando el nombre de la apertura no
+      cambia (el nombre de siempre, la frase genérica, otra cosa)? Las de
+      libro tienen que verse parejas. Ojo con DISENO.md §2 (v0.148, v0.159,
+      v0.173: lo que Juan eligió para la tarjeta de libro). Prevención
+      pendiente: `mirar` marca OJO en toda jugada analizada con la tarjeta
+      sin renglón (APRENDIZAJES, Prevenciones pendientes).
 
 ### Limpieza de código
 

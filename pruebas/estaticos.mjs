@@ -349,12 +349,12 @@ chequear("la tarjeta de la variante no cambia de alto", [
 }
 
 chequear("la barra de evaluación sigue a la variante", [
-  ...(/if \(PRUEBA\.linea\[k\]\.fila\) \{ fb = PRUEBA\.linea\[k\]\.fila; break; \}\n\s+\}[\s\S]{0,1600}?const pct = llenadoBarra\(fb\);/.test(html) ? [] : ["la barra lee la jugada de la partida"]),
+  ...(/if \(PRUEBA\.linea\[k\]\.fila\) \{ fb = PRUEBA\.linea\[k\]\.fila; break; \}\n\s+\}[\s\S]{0,2400}?const pct = (?:pendSin && !vivo && !isNaN\(quieto\) \? quieto : )?llenadoBarra\(fb\);/.test(html) ? [] : ["la barra lee la jugada de la partida"]),
   ...(/fb = filaDePosicion\(PRUEBA\.desde0\) \|\| f;/.test(html) ? [] : ["el arranque de la variante muestra la evaluación de después de la jugada"]),
   /* desde la v1.41 (la barra en vivo), pensando muestra la cifra
      provisional si la hay, pero marcada (`.vivo`) en las dos barras; si
-     no, "…" */
-  ...(/const pensando = !!eB && !eB\.fila && !eB\.error;/.test(html) &&
+     no, "…". Desde la v1.43, igual una pendiente de la partida a medias */
+  ...(/const pensando = \(!!eB && !eB\.fila && !eB\.error\) \|\| pendSin;/.test(html) &&
       /const numB = pensando && !vivo \? "\\u2026" : fb\.evalTexto;/.test(html) && /"horizontal" \? numB : ""/.test(html) &&
       /\$\("evalbar"\)\.classList\.toggle\("vivo", !!vivo\);/.test(html) && /\$\("evalh"\)\.classList\.toggle\("vivo", !!vivo\);/.test(html)
       ? [] : ["el número de la barra no sigue a la variante, o afirma un número mientras piensa sin marcarlo provisional"]),

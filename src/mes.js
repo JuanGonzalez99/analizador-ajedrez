@@ -526,7 +526,7 @@ $("mateVista").onchange = seguro("mate a la vista", async () => {
   if (MES || (FUENTE === "todo" && TODO)) pintarMes(MES ? MES.prof : TODO.prof);
   if (R) {
     reDerivar(R);
-    IDX = Math.min(IDX, R.filas.length - 1);
+    IDX = Math.min(IDX, ultimaJugada());
     pintarResumen(R.profBase || +$("prof").value);
     pintarRevision();
   }
@@ -538,7 +538,7 @@ $("modo").onchange = seguro("modo", () => {
   /* TODO no se rehace: cada fila flaca lleva las dos etiquetas. */
   if (R) {
     reDerivar(R);
-    IDX = Math.min(IDX, R.filas.length - 1);
+    IDX = Math.min(IDX, ultimaJugada());
     pintarResumen(R.profBase || +$("prof").value);
     pintarRevision();
   }

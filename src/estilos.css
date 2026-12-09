@@ -746,6 +746,11 @@
      sale óvalo. Ancho y color los pone el JS. */
   .curva .pt { position: absolute; border-radius: 50%; display: block;
                transform: translate(-50%, -50%); pointer-events: none; }
+  /* el "estás acá" de una pendiente (v1.43): las dos rayas del SVG (4 de
+     funda oscura, 2,2 clara) */
+  .curva .acaPend { position: absolute; top: 0; bottom: 0; width: 2.2px; transform: translateX(-50%);
+                    background: var(--eval-blancas); box-shadow: 0 0 0 .9px var(--eval-negras);
+                    pointer-events: none; }
   /* LA TIRA DE JUGADAS (v0.74): horizontal, con la partida ENTERA, centrada
      en la actual, así que siempre se ve si hay más para un lado. Los galones
      dan el paso fino sin arrastrar. */
@@ -808,12 +813,14 @@
   .tira .jg.inv { color: var(--inventada); }
   /* la que todavía está en la cola: se ve, pero no dice un veredicto que no tiene */
   .tira .jg.inv.pend { color: var(--tenue); }
-  /* y las de la partida que el análisis todavía no alcanzó (v1.17): lo mismo,
-     sin poder tocarlas */
-  .tira .jg.pend:not(.inv), .jugadas .jg.pend:not(.inv) { color: var(--tenue); opacity: .4; cursor: default; }
+  /* y las de la partida que el análisis todavía no alcanzó (v1.17): lo mismo.
+     Desde la v1.43 se tocan (llevan a su tablero, sin veredicto) */
+  .tira .jg.pend:not(.inv), .jugadas .jg.pend:not(.inv) { color: var(--tenue); opacity: .4; }
+  /* la elegida, entera: el subrayado de "estás acá" no se apaga */
+  .tira .jg.pend.sel:not(.inv), .jugadas .jg.pend.sel:not(.inv) { opacity: 1; }
   .tira .jg.pend:not(.inv) .sm { display: none; }
   /* y su número, que si no queda más claro que la jugada */
-  .tira .np:has(+ .jg.pend:not(.inv)), .jugadas > div:has(> .jg.pend:not(.inv)):not(:has(> .jg[data-i])) > .np { opacity: .4; }
+  .tira .np:has(+ .jg.pend:not(.inv)), .jugadas > div:has(> .jg.pend:not(.inv)):not(:has(> .jg[data-i]:not(.pend))) > .np { opacity: .4; }
   /* la última de la variante —la recién probada— sale del desvanecido de 24
      del borde derecho: sin esto quedaba pegada a "›" (v0.182; en la compu
      desde la v0.171, con la misma medida). */

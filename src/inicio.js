@@ -791,6 +791,20 @@ async function analizarElegida() {
        en cada posición se comería lo que gana */
     if (!tRep) tRep = setTimeout(repintar, Math.max(0, 400 - (performance.now() - tPint)));
   };
+  /* LO QUE PIENSA CADA MOTOR (v1.43, la partida entera a la vista): la
+     última cifra provisional de cada posición, para la barra en vivo de una
+     pendiente (`parcialDe`). Se borra cuando la posición tiene la suya. Solo
+     se repinta la barra, y solo si se está mirando una pendiente. */
+  const alInfo = (i, q) => {
+    if (!vivo || !RP) return;
+    (RP.vivos = RP.vivos || {})[i] = q;
+    if (R === RP && IDX >= RP.filas.length) pedirBarra();
+  };
+  const alPosicion = i => {
+    if (!vivo || !RP || !RP.vivos) return;
+    delete RP.vivos[i];
+    if (R === RP && IDX >= RP.filas.length && (i === IDX || i === IDX + 1)) pedirBarra();
+  };
   try {
     const prof = +$("prof").value;
     estado("Levantando el motor\u2026");
@@ -799,7 +813,7 @@ async function analizarElegida() {
       estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
                                  : sinHtml(`${fase}: ${hechas} de ${total}`), true);
       progreso(hechas / total);
-    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules, alParcial });
+    }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules, alParcial, alInfo, alPosicion });
     vivo = false;
     clearTimeout(tRep);
     const aMedias = !!RP && R === RP;

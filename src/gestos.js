@@ -64,10 +64,15 @@ $("tablero").addEventListener("click", seguro("tablero", ev => {
    sin recorrer la tira de jugadas. */
 $("curva").addEventListener("click", seguro("curva", ev => {
   if (!R || !R.filas.length) return;
-  /* el dibujo y no la caja: a medias es más angosto (v1.17) */
-  const r = ($("curva").firstElementChild || $("curva")).getBoundingClientRect();
+  /* A MEDIAS, LA CAJA ENTERA Y LA PARTIDA ENTERA (v1.43, revisor de UX: la
+     curva era el único camino que no llegaba a las pendientes). El dibujo
+     ocupa lo analizado (v1.17) y la caja es la partida: la misma cuenta que
+     ubica la raya de una pendiente (`.acaPend`). Terminada, el dibujo. */
+  const c = $("curva"), cr = c.getBoundingClientRect();
+  const r = R.parcial ? { left: cr.left + c.clientLeft, width: c.clientWidth }
+                      : (c.firstElementChild || c).getBoundingClientRect();
   if (!r.width) return;
-  irA(jugadaEnLaCurva(Math.min(1, (ev.clientX - r.left) / r.width), R.filas.length));
+  irA(jugadaEnLaCurva(Math.min(1, (ev.clientX - r.left) / r.width), ultimaJugada() + 1));
 }));
 
 /* LA RUEDA SOBRE EL TABLERO PASA JUGADAS (v0.82). Es el gesto estándar de
@@ -295,7 +300,8 @@ const MALAS = new Set(["imprecision", "error", "omision", "grave"]);
 function saltarAMala(dir) {
   if (!R) return;
   const lado = ladoDelUsuario(R);
-  for (let i = IDX + dir; i >= 0 && i < R.filas.length; i += dir) {
+  /* desde una pendiente (v1.43), para atrás arranca en la última analizada */
+  for (let i = Math.min(IDX + dir, dir < 0 ? R.filas.length - 1 : IDX + dir); i >= 0 && i < R.filas.length; i += dir) {
     const x = R.filas[i];
     if (lado && !VER_AMBOS && x.turno !== lado) continue;
     if (MALAS.has(presentar(x).clave)) { irA(i); return; }
@@ -357,7 +363,7 @@ document.addEventListener("keydown", seguro("teclas", ev => {
       ["ArrowUp", "ArrowDown", "Home", "End"].includes(tecla)) {
     ev.preventDefault();
     if (tecla === "ArrowUp" || tecla === "ArrowDown") pasarConVariante(tecla === "ArrowDown" ? 1 : -1);
-    else irA(tecla === "Home" ? -1 : R.filas.length - 1);
+    else irA(tecla === "Home" ? -1 : ultimaJugada());
     return;
   }
   /* SIN Ctrl, Alt NI Meta TAMPOCO LAS FLECHAS (v0.144): Alt+← es "atrás" del
@@ -412,7 +418,7 @@ document.addEventListener("keydown", seguro("teclas", ev => {
     if (ev.target.matches("input, select, textarea")) return;
     ev.preventDefault();
     if (girar) $("btnGirar").click();
-    else if (!(PRUEBA && PRUEBA.linea.length)) irA(tecla === "Home" ? -1 : R.filas.length - 1);
+    else if (!(PRUEBA && PRUEBA.linea.length)) irA(tecla === "Home" ? -1 : ultimaJugada());
     return;
   }
   if (!nave && !salto) return;
@@ -480,7 +486,7 @@ $("sig").onclick = seguro("siguiente", adelante);
 $("ctlAnt").onclick = seguro("anterior", atras);
 $("ctlSig").onclick = seguro("siguiente", adelante);
 $("ctlPri").onclick = seguro("principio", () => irA(-1));
-$("ctlFin").onclick = seguro("final", () => irA(R.filas.length - 1));
+$("ctlFin").onclick = seguro("final", () => irA(ultimaJugada()));
 try { VER_MEJOR = localStorage.getItem("siempreMejor") === "si"; } catch (e) { /* incógnito */ }
 
 /* ARRASTRAR LA TIRA CON EL MOUSE (v0.80). Reportado desde una compu: en un
@@ -578,7 +584,7 @@ new ResizeObserver(() => {
   girarPend = true;
   requestAnimationFrame(() => {
     girarPend = false;
-    if (R && (IDX < 0 || R.filas[IDX])) { ubicarGirar(IDX < 0 ? null : R.filas[IDX]); centrarTira(); }
+    if (R && (IDX < 0 || filaVista(IDX))) { ubicarGirar(IDX < 0 ? null : filaVista(IDX)); centrarTira(); }
   });
 }).observe(document.querySelector(".revtab"));
 

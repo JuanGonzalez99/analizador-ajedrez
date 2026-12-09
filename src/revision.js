@@ -300,13 +300,31 @@ function acomodarLista(lista) {
    evaluaciones, con lo justo para la tira y la planilla (número, turno y
    jugada). El número y el turno salen del FEN, como en `derivarFilas`. */
 function pendientes() {
-  return R.jugadas.slice(R.filas.length).map((j, k) => {
-    const i = R.filas.length + k;
-    /* el tiempo ya está en el PGN, como en `derivarFilas`: sin él la
-       planilla decía "·", que es "no se midió" (revisor de ajedrez) */
-    return { pend: true, san: j.san, turno: turnoDeFila(R.fens[i], i), n: numeroDeFila(R.fens[i], i),
-             seg: (R.tiempos && R.tiempos[i] != null) ? R.tiempos[i] : null };
-  });
+  return R.jugadas.slice(R.filas.length).map((j, k) => filaVista(R.filas.length + k));
+}
+/* LA FILA DE UNA JUGADA CUALQUIERA (v1.43, la partida entera a la vista
+   mientras se analiza): la de la partida si ya está, y si no —a medias,
+   una jugada a la que el análisis todavía no llegó— una PENDIENTE con lo
+   que ya se sabe: la jugada, la posición de después, el número, el turno y
+   el tiempo (del PGN, como en `derivarFilas`: sin él la planilla decía "·",
+   que es "no se midió", revisor de ajedrez), y la evaluación de la
+   posición de después si ya llegó (para la barra: es la del tablero). Sin
+   categoría, ni pérdida, ni mejor: eso necesita las DOS evaluaciones y es
+   lo que la tarjeta espera. */
+function filaVista(i) {
+  if (!R || i < 0) return null;
+  if (R.filas[i]) return R.filas[i];
+  const j = R.parcial && R.jugadas && R.jugadas[i];
+  if (!j) return null;
+  const f = { pend: true, san: j.san, uci: j.from + j.to + (j.promotion || ""), fen: R.fens[i + 1],
+              turno: turnoDeFila(R.fens[i], i), n: numeroDeFila(R.fens[i], i), mejor: null, rev: null,
+              seg: (R.tiempos && R.tiempos[i] != null) ? R.tiempos[i] : null,
+              remate: null, mateDe: null, evalBlancas: 0, evalTexto: "", sinEval: true };
+  /* la última, si terminó en el tablero: eso no espera al motor */
+  const remate = i === R.total - 1 ? remateEnTablero(f.fen) : null;
+  if (remate) return Object.assign(f, { remate, evalTexto: TEXTO_REMATE[remate], sinEval: false });
+  const ev = filaDePosicion(i + 1);
+  return ev ? Object.assign(f, ev, { sinEval: false }) : f;
 }
 /* "sin reloj" es de la partida: lo dice el PGN (`tieneReloj`, v1.23.1),
    que está desde el principio, también a medias. */
@@ -337,17 +355,28 @@ function pintarBarra(f) {
      donde estaba, pero el número no puede afirmar la evaluación de la jugada
      anterior sobre el tablero de la nueva. La misma marca que el cuadrito Mejor. */
   const eB = PRUEBA && PRUEBA.ver > 0 ? PRUEBA.linea[PRUEBA.ver - 1] : null;
-  const pensando = !!eB && !eB.fila && !eB.error;
+  /* UNA PENDIENTE SIN LA CIFRA DE SU POSICIÓN (v1.43) piensa igual que una
+     jugada probada: en vivo si algún motor la está pensando (`R.vivos`, lo
+     que llega de `alInfo`), y si no "…" con el relleno QUIETO donde estaba
+     (revisor de UX: tomar el de la última evaluada antes lo hacía saltar
+     al encadenar, a una cifra de varias jugadas atrás). Solo si no había
+     ninguno, el de la última evaluada antes. */
+  const pendSin = !PRUEBA && !!f.pend && f.sinEval;
+  if (pendSin) fb = evaluadaAntesDe(IDX + 1);
+  const quieto = parseFloat($("evalfill").style.height);
+  const pensando = (!!eB && !eB.fila && !eB.error) || pendSin;
+  const qVivo = eB ? eB.parcial : pendSin ? parcialDe(IDX + 1) : null;
+  const claveVivo = eB || (pendSin ? "p" + (IDX + 1) : null);
   /* LA BARRA EN VIVO (v1.41): pensando, si el motor ya dijo algo a partir
      de `PROF_VIVO`, la barra lo muestra y lo marca como provisional
      (`.vivo`), hasta que llega la cifra de la profundidad de la partida y
      se queda firme. Lo provisional no es una fila: la tarjeta, los
      cuadritos y la categoría siguen esperando. */
-  const vivo = pensando && eB.parcial && eB.parcial.prof >= PROF_VIVO
-    ? barraProvisional(eB.parcial, eB.fen) : null;
+  const vivo = pensando && qVivo && qVivo.prof >= PROF_VIVO
+    ? barraProvisional(qVivo, eB ? eB.fen : f.fen) : null;
   if (vivo) fb = vivo;
   const numB = pensando && !vivo ? "\u2026" : fb.evalTexto;
-  const pct = llenadoBarra(fb);
+  const pct = pendSin && !vivo && !isNaN(quieto) ? quieto : llenadoBarra(fb);
   /* EL NÚMERO NO CRUZA LA BARRA MIENTRAS PIENSA (v1.41, revisor de UX): va
      en la punta del que gana, pero en vivo, en una posición pareja, las
      cifras de cada profundidad cruzan el cero y el número saltaba de punta a
@@ -356,9 +385,9 @@ function pintarBarra(f) {
      la regla de siempre. El color va con el lado, no con quién gana. */
   let gananBlancas = pct >= 50;
   if (vivo) {
-    const antes = LADO_VIVO && LADO_VIVO.e === eB ? LADO_VIVO.blancas : null;
+    const antes = LADO_VIVO && LADO_VIVO.e === claveVivo ? LADO_VIVO.blancas : null;
     gananBlancas = ladoVivo(pct, antes);
-    LADO_VIVO = { e: eB, blancas: gananBlancas };
+    LADO_VIVO = { e: claveVivo, blancas: gananBlancas };
   } else LADO_VIVO = null;
   const modo = MODO_EVAL;
 
@@ -397,14 +426,37 @@ function pintarBarra(f) {
   nh.style.right = gananBlancas ? "auto" : "6px";
 
 }
+/* LO QUE PIENSAN LOS MOTORES DE LA PARTIDA A MEDIAS (v1.43): la última
+   cifra provisional de cada posición que todavía no tiene la suya. */
+const parcialDe = k => (R.vivos && !(R.evs && R.evs[k]) && R.vivos[k]) || null;
+/* ¿algún motor está con esta jugada? (su posición de antes o la de después) */
+const pensandoJugada = i => !!(parcialDe(i) || parcialDe(i + 1));
+/* el relleno de una posición sin cifra: el de la última evaluada antes */
+function evaluadaAntesDe(k) {
+  for (let j = k - 1; j >= 1; j--) { const x = filaDePosicion(j); if (x) return x; }
+  return filaDeArranque();
+}
+/* LO QUE DICE LA TARJETA DE UNA PENDIENTE (v1.43, la C de cuatro, revisor
+   de UX): lo que Juan quiere saber ahí es si espera o sigue. "Analizando" y
+   no "pensando": al lado está "Pensó", que es el tiempo del jugador. Con el
+   análisis parado, cuánto falta sería mentira. */
+function textoPendiente(i) {
+  if (pensandoJugada(i)) return "El motor la está analizando.";
+  if (!TRABAJANDO) return "Todavía sin analizar.";
+  const faltan = i - R.filas.length + 1;
+  return `El análisis llega acá en ${faltan === 1 ? "una jugada" : faltan + " jugadas"}.`;
+}
 /* cada cifra provisional pide la barra; a lo sumo una vez por cuadro */
 let BARRA_PEDIDA = 0;
 function pedirBarra() {
   if (BARRA_PEDIDA) return;
   BARRA_PEDIDA = requestAnimationFrame(() => {
     BARRA_PEDIDA = 0;
-    if (!R || !PRUEBA) return;
-    pintarBarra(IDX < 0 ? filaDeArranque() : R.filas[IDX]);
+    if (!R || !(PRUEBA || (IDX >= 0 && !R.filas[IDX]))) return;
+    const f = IDX < 0 ? filaDeArranque() : filaVista(IDX);
+    pintarBarra(f);
+    /* y la tarjeta de una pendiente, que dice si algún motor está con ella */
+    if (!PRUEBA && f.pend) $("vSub").textContent = textoPendiente(IDX);
   });
 }
 
@@ -439,12 +491,14 @@ function sonarAlPasar(fen, otra, llega) {
 }
 function pintarRevision() {
   const enInicio = IDX < 0;
-  const f = enInicio ? filaDeArranque() : R.filas[IDX];
+  const f = enInicio ? filaDeArranque() : filaVista(IDX);
+  /* pendiente: una jugada a la que el análisis todavía no llegó (v1.43) */
+  const pend = !!f.pend;
   /* a medias no hay resumen, y la pestaña no se elige ni con el teclado
      (revisor de UX, v1.17: `pointer-events` solo le sacaba el mouse) */
   $("tabResumen").disabled = !!R.parcial;
   if (R.parcial && $("lateral").classList.contains("verRes")) verPestana(false);
-  const c = enInicio ? null : presentar(f);
+  const c = enInicio || pend ? null : presentar(f);
   /* EL SEÑALADO SE VA ACÁ, y por el mismo motivo que las marcas del usuario:
      una frase señala una casilla DE ESTA POSICIÓN, así que en cuanto el tablero
      muestra otra —otra jugada, o una variante— la flecha naranja estaría
@@ -464,7 +518,7 @@ function pintarRevision() {
      categoría alcanza para preguntarlo —`categorizar` devuelve "libro" antes
      que ninguna otra cosa, así que vale en los dos modos— y así el dato no
      necesita un campo nuevo en la fila. */
-  const salioDelLibro = IDX > 0 && R.filas[IDX - 1].cat === "libro" && f.cat !== "libro";
+  const salioDelLibro = !pend && IDX > 0 && R.filas[IDX - 1].cat === "libro" && f.cat !== "libro";
   /* EL RIVAL ACABABA DE ERRAR: la fila anterior, que es del otro color por
      definición —las filas alternan—, cayó en una de las tres categorías malas.
      La imprecisión NO cuenta: "el rival acababa de errar" por una imprecisión
@@ -472,7 +526,7 @@ function pintarRevision() {
   const antesF = IDX > 0 ? R.filas[IDX - 1] : null;
   const rivalErro = !!antesF && antesF.turno !== f.turno &&
                     ["error", "grave", "omision"].includes(antesF.cat);
-  const partes = enInicio ? [] : partesDeLaExplicacion(f, f.mejor === f.uci ? null : sanDeLaMejor(IDX),
+  const partes = enInicio || pend ? [] : partesDeLaExplicacion(f, f.mejor === f.uci ? null : sanDeLaMejor(IDX),
                                        ladoUsr ? f.turno === ladoUsr : null,
                                        sanDeUci(f.fen, f.mejorRival),
                                        observarJugada(f, fenDeLaJugada(IDX)),
@@ -482,7 +536,7 @@ function pintarRevision() {
      `aperturaHastaAca`): "cambia" lo pone EN LUGAR de la frase; "siempre",
      antes. La tarjeta reserva dos renglones (v0.149), y medido a 386 con el
      nombre más largo y una frase entran. */
-  if (!enInicio && f.cat === "libro" && LIBRO) {
+  if (!enInicio && !pend && f.cat === "libro" && LIBRO) {
     const claves = R.filas.slice(0, IDX + 1).map(x => claveLibro(x.fen));
     const fr = fraseDeApertura(aperturaHastaAca(claves, LIBRO.nombres), NOMBRE_AP);
     if (fr) partes.splice(0, NOMBRE_AP === "siempre" ? 0 : partes.length, { txt: fr });
@@ -490,16 +544,20 @@ function pintarRevision() {
   const explicado = partes.map(p => p.txt).join(" ");
   /* En la posición inicial la tarjeta no juzga nada: sin símbolo, con el borde
      de la línea y no de una categoría, y dice qué es y a quién le toca. */
-  const color = enInicio ? "var(--linea)" : `var(--c-${c.clave})`;
+  /* PENDIENTE, TAMPOCO JUZGA (v1.43): la jugada, sin símbolo ni categoría,
+     con el borde de la línea como la inicial, y abajo qué le pasa. */
+  const color = enInicio || pend ? "var(--linea)" : `var(--c-${c.clave})`;
   $("veredicto").style.borderLeftColor = color;
   /* la cabecera de la compu es una sola pieza (v1.8): el borde de la
      categoría corre por la tarjeta, los datos y las tres mejores */
   $("zonaRevision").style.setProperty("--colCat", color);
-  $("vIco").textContent = enInicio ? "" : c.icono;
+  $("vIco").textContent = enInicio || pend ? "" : c.icono;
   $("vIco").style.color = color;
-  $("vIco").classList.toggle("oculto", enInicio);
+  $("vIco").classList.toggle("oculto", enInicio || pend);
   $("vTit").textContent = enInicio ? "Posición inicial"
+    : pend ? `${f.n}${f.turno === "w" ? "." : "..."} ${f.san}`
     : `${f.n}${f.turno === "w" ? "." : "..."} ${f.san} \u2014 ${c.nombre}`;
+  $("veredicto").classList.toggle("pend", pend);
   /* UN SOLO RENGLÓN ABAJO DEL TÍTULO, y qué dice depende de si hay algo que
      decir: la explicación de esta jugada, o la frase fija de la categoría
      cuando no la hay. Nunca las dos, que era el eco de la v0.44.
@@ -514,12 +572,13 @@ function pintarRevision() {
      muestra ninguna. */
   const hayExp = !!explicado;
   $("vSub").textContent = hayExp ? ""
-    : enInicio ? (f.turno === "w" ? "Juegan las blancas." : "Juegan las negras.") : c.desc;
+    : enInicio ? (f.turno === "w" ? "Juegan las blancas." : "Juegan las negras.")
+    : pend ? textoPendiente(IDX) : c.desc;
   $("vSub").classList.toggle("oculto", hayExp);
   pintarExplicacion("vExp", hayExp ? partes : [], !PRUEBA);
   $("vExp").classList.toggle("oculto", !hayExp);
   /* si el número ya viaja en la barra, la tarjeta no lo repite */
-  $("vEv").textContent = MODO_EVAL === "tarjeta" ? f.evalTexto : "";
+  $("vEv").textContent = MODO_EVAL === "tarjeta" ? (f.sinEval ? "\u2026" : f.evalTexto) : "";
 
   /* el rival y su elo salen de las cabeceras del PGN; si la partida no las
      trae (un PGN pegado a mano puede no traerlas) se muestra lo que haya */
@@ -570,8 +629,9 @@ function pintarRevision() {
   const eP = PRUEBA && PRUEBA.ver > 0 ? PRUEBA.linea[PRUEBA.ver - 1] : null;
   const fP = eP && eP.fila;
   /* con variante manda la probada, aunque arranque en la inicial (revisor) */
-  const sinJugada = PRUEBA ? !fP : enInicio;
-  const raya = PRUEBA && eP && !eP.fila && !eP.error ? "\u2026" : "\u2014";
+  const sinJugada = PRUEBA ? !fP : enInicio || pend;
+  /* pendiente (v1.43): todavía no, como lo que piensa en la variante */
+  const raya = (PRUEBA && eP && !eP.fila && !eP.error) || (!PRUEBA && pend) ? "\u2026" : "\u2014";
   $("mPerdida").textContent = sinJugada ? raya : (fP || f).perdida.toFixed(2);
   /* UN DECIMAL, no cero. El cuadrito redondeaba —"21 pt"— mientras la tarjeta
      decía "20.9 puntos de victoria"; cuando los números se fueron de la tarjeta
@@ -664,7 +724,7 @@ function pintarRevision() {
     resalta: RESALTA,
     /* los galones, con la misma regla que "‹" y "›" (abajo de todo) */
     sinAtras: PRUEBA ? PRUEBA.ver === 0 : IDX < 0,
-    sinAdelante: PRUEBA ? PRUEBA.ver === PRUEBA.linea.length : IDX === R.filas.length - 1
+    sinAdelante: PRUEBA ? PRUEBA.ver === PRUEBA.linea.length : IDX === ultimaJugada()
   };
   /* LAS MARCAS DEL USUARIO SE VAN ACÁ, y por eso no hay que acordarse de
      borrarlas en ningún otro lado: cada camino que cambia lo que muestra el
@@ -702,7 +762,7 @@ function pintarRevision() {
   const sinAlternativa = !mejorVista || mejorVista === uciAzul;
   /* "Todavía no" y "no hay" no son lo mismo: el motor está pensando la jugada
      que se acaba de probar, o la variante llegó a un mate y no hay jugada. */
-  const pensando = !!PRUEBA && !vista.ev && !(eP && eP.error);   /* falló: "—" */
+  const pensando = (!!PRUEBA && !vista.ev && !(eP && eP.error)) || (!PRUEBA && pend);   /* falló: "—" */
   $("mMejor").title = mejorVista || "";
   /* prendido según la PREFERENCIA y no según si hay flecha: en una jugada que
      ya era la mejor no hay flecha que dibujar, pero el interruptor sigue
@@ -726,11 +786,11 @@ function pintarRevision() {
   const lado = ladoDelUsuario(R);
   const celda = (x, i, sel) => {
     if (!x) return "";
-    /* todavía sin sus dos evaluaciones (v1.17): se ve, en gris, y no se
-       toca. Sin el "…" de la variante: al lado del número se lee como
-       notación ("5. … d4" parece de negras). El símbolo vacío guarda la
-       columna de la planilla. */
-    if (x.pend) return `<span class="jg pend"><span class="sm"></span><span class="sa">${x.san}</span></span>`;
+    /* todavía sin sus dos evaluaciones (v1.17): se ve, en gris. Sin el "…"
+       de la variante: al lado del número se lee como notación ("5. … d4"
+       parece de negras). El símbolo vacío guarda la columna de la planilla.
+       Desde la v1.43 se toca: lleva al tablero de esa jugada, sin veredicto. */
+    if (x.pend) return `<span class="jg pend${i === sel ? " sel" : ""}" data-i="${i}"><span class="sm"></span><span class="sa">${x.san}</span></span>`;
     const mia = !lado || VER_AMBOS || x.turno === lado;
     const p = presentar(x);
     const col = mia ? `var(--c-${p.clave})` : "var(--tenue)";
@@ -746,7 +806,12 @@ function pintarRevision() {
   /* El número de jugada acompaña a la de las BLANCAS, como se escribe una
      partida. La primera de la tira lo lleva igual aunque sea de las negras, o
      no se sabría en qué jugada arranca lo que se está viendo. */
-  $("curva").innerHTML = dibujarCurva(R.filas, IDX, lado, VER_AMBOS);
+  $("curva").innerHTML = dibujarCurva(R.filas, pend ? -1 : IDX, lado, VER_AMBOS) +
+    /* parado en una pendiente (v1.43) la raya del "estás acá" cae en la
+       parte de la caja que la curva todavía no alcanzó, donde va esa jugada
+       cuando llegue: las dos rayas del SVG, en HTML porque el dibujo no
+       llega hasta ahí */
+    (pend ? `<i class="acaPend" style="left:${((IDX + 1) * 100 / R.total).toFixed(2)}%"></i>` : "");
   /* a medias, la curva ocupa lo analizado y crece hacia la derecha: estirada
      a todo el ancho, cada jugada nueva la achicaría entera (v1.17) */
   const svgC = $("curva").firstElementChild;
@@ -998,7 +1063,7 @@ function pintarRevision() {
      sale por el botón, que es lo único que dice "volver". */
   $("ant").disabled = PRUEBA ? PRUEBA.ver === 0 : IDX < 0;
   $("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length
-                             : IDX === R.filas.length - 1;
+                             : IDX === ultimaJugada();
   /* [PC] la barra de abajo del tablero (v1.11): ‹ › son los de siempre; el
      principio y el final saltan por la partida, así que con una línea
      probada se apagan (se la llevarían puesta sin aviso, como las flechas
@@ -1007,7 +1072,7 @@ function pintarRevision() {
   $("ctlAnt").disabled = $("ant").disabled;
   $("ctlSig").disabled = $("sig").disabled;
   $("ctlPri").disabled = conLinea || IDX < 0;
-  $("ctlFin").disabled = conLinea || IDX === R.filas.length - 1;
+  $("ctlFin").disabled = conLinea || IDX === ultimaJugada();
 }
 
 /* LAS PESTAÑAS DEL PANEL DE LA COMPU (v1.7): Jugadas o Resumen. La elegida

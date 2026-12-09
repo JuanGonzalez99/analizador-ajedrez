@@ -1336,7 +1336,7 @@ test("forzada no es una categoría: no se cuenta en ninguna tabla", () => {
 test("los dos lugares que pintan una jugada usan el mismo presentador", () => {
   /* La tarjeta del veredicto y la tira de jugadas. Si uno se olvida, la misma
      jugada sale forzada en un lado y Mejor en el otro. */
-  assert.ok(html.includes("const c = enInicio ? null : presentar(f);"), "la tarjeta del veredicto");
+  assert.ok(html.includes("const c = enInicio || pend ? null : presentar(f);"), "la tarjeta del veredicto");
   assert.ok(html.includes("const p = presentar(x);"), "la tira de jugadas");
   assert.ok(!html.includes("CATEGORIAS[x.cat].icono"), "quedó el camino viejo en la tira");
   assert.ok(!html.includes("const c = CATEGORIAS[f.cat];"), "quedó el camino viejo en la tarjeta");
@@ -1345,7 +1345,7 @@ test("los dos lugares que pintan una jugada usan el mismo presentador", () => {
      cuadritos de abajo— y con ellos el caso especial de la forzada, que existía
      para que una jugada sin elección no los mostrara. */
   assert.ok(!html.includes("puntos de victoria`"), "los números ya no están en la tarjeta");
-  assert.ok(/\$\("vSub"\)\.textContent = hayExp \? ""\s*: enInicio \? [^\n]+ : c\.desc;/.test(html),
+  assert.ok(/\$\("vSub"\)\.textContent = hayExp \? ""\s*: enInicio \? [^\n]+\s*: pend \? textoPendiente\(IDX\) : c\.desc;/.test(html),
     "un solo renglón: la explicación, o la frase fija cuando no hay");
 });
 
@@ -1735,7 +1735,7 @@ test("las marcas se dibujan DESPUÉS del 'estás acá'", () => {
 test("la curva se pinta con la misma regla de lado que la tira de jugadas", () => {
   /* Si se separaran, la curva marcaría jugadas del rival que la tira pinta en
      gris, o al revés. Comparten `lado` y VER_AMBOS, calculados una sola vez. */
-  assert.ok(html.includes('$("curva").innerHTML = dibujarCurva(R.filas, IDX, lado, VER_AMBOS);'));
+  assert.ok(html.includes('$("curva").innerHTML = dibujarCurva(R.filas, pend ? -1 : IDX, lado, VER_AMBOS)'));
 });
 
 test("la curva marca con el punto chico, la única forma desde la v0.160", () => {
@@ -2242,7 +2242,7 @@ test("la explicación se deriva al pintar y no viaja en la caché", () => {
   /* Es lo que deja que una partida ya analizada estrene el texto sin volver a
      correr el motor: lo que se guarda son las evaluaciones, no las filas. */
   assert.ok(!html.includes("explicacion:"), "no hay campo guardado en la fila");
-  assert.ok(html.includes("const partes = enInicio ? [] : partesDeLaExplicacion("),
+  assert.ok(html.includes("const partes = enInicio || pend ? [] : partesDeLaExplicacion("),
     "se arma en pintarRevision, en cada pintada");
   const campos = (html.match(/const CAMPOS_FLACOS = \[([^\]]+)\]/) || [])[1];
   for (const c of ["oportunidad", "cap", "mateContra", "unicaBuena"])
@@ -3026,7 +3026,7 @@ test("con mouse: previa, rueda y salto al error", () => {
      cambiar sin querer. */
   assert.ok(html.includes("function previsualizar(i)") && html.includes("function volverDeLaPrevia()"),
     "la previa guarda y devuelve el tablero");
-  assert.ok(html.includes("if (!R || PRUEBA || !R.filas[i]) return;"),
+  assert.ok(html.includes("const f = R && !PRUEBA && filaVista(i);\n  if (!f) return;"),
     "y no pisa el tablero mientras hay una variante abierta");
   assert.ok(html.includes('const MQ_MOUSE = window.matchMedia("(hover: hover)");'),
     "en una pantalla táctil no se arma: el toque dispara mouseenter");

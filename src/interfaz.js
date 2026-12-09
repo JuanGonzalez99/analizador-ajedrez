@@ -177,9 +177,15 @@ for (const ev of ["pointerdown", "wheel", "touchstart"])
   $("tiraSc").addEventListener(ev, pararTira, { passive: true });
 
 /* `i` va de -1 —la posición inicial, antes de la primera jugada (v0.124)— a la
-   última fila. */
+   última fila. A medias, a la última JUGADA (v1.43, ver `ultimaJugada`). */
+/* TODA LA PARTIDA A LA VISTA MIENTRAS SE ANALIZA (v1.43; Juan, 9-dic: "por
+   qué solo una más, y no todas?"). A medias se llega a cualquier jugada, no
+   solo a las que ya tienen sus dos evaluaciones: las de más adelante se ven
+   con el tablero, sin veredicto (`filaVista`, `revision.js`). Todo lo que
+   recorre la partida —‹ ›, el final, el teclado, la tira— termina acá. */
+const ultimaJugada = () => (R.parcial ? R.total : R.filas.length) - 1;
 function irA(i) {
-  if (!R || i < -1 || i >= R.filas.length || i === IDX) return;
+  if (!R || i < -1 || i > ultimaJugada() || i === IDX) return;
   IDX = i;
   /* el señalado NO se apaga acá: lo tira `pintarRevision`, que es por donde
      pasan también los caminos que no llaman a `irA` —abrir la variante tocando
