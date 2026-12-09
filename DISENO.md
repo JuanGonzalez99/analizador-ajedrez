@@ -725,6 +725,13 @@ hay. Las primeras salen del historial del traspaso.
   gusta que la hoja tenga pocas cosas; los diales "a prueba" se sacan apenas
   elige.
 
+- **El ícono de la app instalada** (v1.39, 9-dic-2026): el caballo blanco
+  de las piezas del tablero sobre `--fondo`, con una barra en `--acento`.
+  Lo vio en la pantalla de inicio de su celu y compartió una partida desde
+  chess.com: *"anduvo, y el ícono se ve bien"*. *Lectura mía:* lo que sale
+  de la propia app (las piezas, el fondo y el acento de siempre) le cierra
+  más que un dibujo nuevo; un ícono o una marca futura parte de eso.
+
 ### No le copa
 - **Que una herramienta interna se parezca a la app** (7-dic-2026, sobre la
   primera versión del tablero de la hoja de ruta, que usaba los colores,
