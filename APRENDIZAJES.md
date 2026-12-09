@@ -69,6 +69,12 @@ quedan en el registro.
 **Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27):
 - (La segunda parte del registro se hizo el 8-dic, noche.) ("Un rótulo, un sentido por captura" se hizo el 9-dic, noche.) Sigue "Un aire que dependía de algo que se esconde" (de abajo).
 
+**Del revisor de código, 9-dic** (causa C: ninguna partida de prueba tiene enroque con jaque ni coronación comiendo que se pierda):
+- **Toda pieza nombrada con su casilla está en esa casilla** (antes o después de la jugada), y **la pieza que da el "jaque descubierto" no se movió**: dos reglas en `contradicciones` de `frases-motor`; y `frases` suma una lista fija de jugadas especiales (enroques con y sin jaque, coronación comiendo y a caballo, al paso). Atrapa toda frase que nombre mal una pieza por enrocar, coronar o comer al paso. Va con el Arreglo "La tarjeta cree que la jugada movió una sola pieza".
+
+**De la v1.39** (revisor de UX; causa A):
+- **Toda hoja que scrollea, también bajada hasta el fondo**, en `pantallas({ estados })`: el grupo nuevo de Ajustes quedaba fuera de la captura de la hoja abierta y el revisor tuvo que bajarla a mano. Atrapa todo lo que se suma al final de una hoja larga, en cualquier variante.
+
 **De la v1.38** (revisor de UX; causa A):
 - **Los botones frecuentes sin atajo, en la compu** (causa B). En `mirar`, a 1366, por pantalla de primer nivel, listar los botones habilitados sin `aria-keyshortcuts` ni atajo en el `title`, y OJO si alguno se toca seguido (marcado con `data-seguido`). Atrapa todo botón frecuente nuevo sin atajo, en cualquier pantalla.
 - **Todo botón que cambia de rótulo, con su rótulo más largo.** `mirar` mide la Pista en sus dos escalones; falta lo general: por pantalla, juntar los botones cuyo texto cambia según el estado (Parar/Seguir, Copiar/Copiado, Pista/Ver la jugada) y medir con el más largo puesto, a 386 y 412, que la `y` de cada `.fila` no cambie.

@@ -77,19 +77,13 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   de una partida (explicación, categorías, cuadritos, tablas, análisis), y una
   pasada sobre partidas reales los domingos (Juan, 17-nov).
 - **Revisor de código:** los miércoles, desde la tarea nocturna (Juan,
-  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 4,
-  el bloque de análisis, segunda mitad** (`analisis-explicacion.js`,
-  `analisis-posicion.js`; la 1, el CSS, se miró el 18-nov, la 2, el script
-  clásico, el 25-nov, y la 3, `analisis-evaluacion.js`, el 2-dic) (el orden está en `.claude/agents/revisor-codigo.md`).
-  **Pregunta de Juan para el próximo miércoles** (3-dic): `npm run mirar`
-  tarda ~7 min en su compu (98 capturas en el celu y cuatro monitores,
-  hover y foco en todo lo clickeable, ~185 esperas fijas, y 130 s solo en
-  la pasada de nombres largos). ¿Conviene una opción que corra una
-  pantalla sola (por ejemplo `-- --solo posicion`) para los cambios
-  chicos, y dejar la corrida entera para antes de subir? Lo que no puede
-  perder: la comparación byte a byte de las capturas del celu contra la
-  versión anterior, que necesita todas. Que la conteste con lo que
-  ahorraría medido, y si sí, entra a Relleno.
+  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 5,
+  motor, caché y `analizarPartida`** (`src/motor.js`; la 1, el CSS, se miró
+  el 18-nov, la 2, el script clásico, el 25-nov, la 3,
+  `analisis-evaluacion.js`, el 2-dic, y la 4, `analisis-explicacion.js` y
+  `analisis-posicion.js`, el 9-dic) (el orden está en `.claude/agents/revisor-codigo.md`).
+  La pregunta de Juan del 3-dic (una pantalla sola en `mirar`) la contestó
+  el 9-dic: por pantalla no, pero sí `-- --celu` (en Relleno).
 - **Revisor de rumbo:** los sábados, desde la tarea nocturna (Juan, 20-nov):
   mira la hoja de ruta, el norte y estos documentos con mirada global, y los
   ordena (`.claude/agents/revisor-rumbo.md`).
@@ -149,7 +143,8 @@ alarga se ve, igual que una etapa.
       "«Atrapa» una pieza que se salva tapando el ataque", "«Tu peón queda
       pasado» sobre un peón que se pierde enseguida", "Ataque doble y
       «Atrapa» sobre la misma torre" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
-      tarjeta" (Relleno).
+      tarjeta" (Relleno). Y del revisor de código del 9-dic: "La tarjeta
+      cree que la jugada movió una sola pieza" (Arreglos).
 - [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
       la v1.24; es también la lista de compu de las noches, abajo; la planilla
       que se pasaba en pestañas se hizo en la v1.33.2): "[PC] La planilla de las pestañas no es la misma pieza que a
@@ -164,6 +159,11 @@ alarga se ve, igual que una etapa.
       compu, iguales al byte): "Partir `src/revision.js`", "Recortar los
       comentarios de historia del CSS", "Limpieza de comentarios y restos
       (interno)", "Limpiezas del revisor de código (2-dic)".
+- [ ] **Limpieza de código, segunda vuelta** (9-dic, del revisor de
+      código; invisible, capturas iguales al byte): "Recortar el relato de los
+      comentarios de la tarjeta", "`npm run mirar -- --celu`", "Partir
+      `src/posicion.js`", "Un solo armado de \"la pieza que queda a tiro\"",
+      "Un tablero por posición en `observarJugada`" (Relleno).
 - [x] ~~**Animaciones, primera mitad**~~ (hecha en la v1.33, 5-dic; Juan
       eligió la mitad: "el 1, hacela"): la pieza que se mueve, la tira que
       se centra y `prefers-reduced-motion` en todas, de "Que se sienta
@@ -401,6 +401,19 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       que entra con variantes, no como una fila más. Con reloj también se
       gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
       `PROFE.md`.
+- [ ] **La tarjeta cree que la jugada movió una sola pieza** (revisor de
+      código, 9-dic; ya estaba). `observarJugada` (`src/analisis-posicion.js`)
+      supone que la jugada lleva una pieza de `deDonde` a `donde` sin
+      cambiarla. El enroque con jaque sale "jaque descubierto":
+      `5k2/8/8/8/8/8/8/4K2R w K - 0 1` O-O+ dice "Es un jaque descubierto: lo
+      da la torre de f1" (igual O-O-O+ en `3k4/8/8/8/8/8/8/R3K3 w Q - 0 1`). Y
+      la coronación que se pierde: `rk6/1P6/8/8/8/8/2P5/6K1 w - - 0 1`
+      bxa8=Q+ como error dice "El peón de a8 queda aislado" (en a8 hay una
+      dama; `aislado` mira la casilla de llegada). Una sola función "qué movió
+      la jugada" (salida y llegada de cada pieza, y la pieza que queda) para
+      el descubierto, la descubierta, `pasado` y `aislado`; prueba de unidad
+      con las dos posiciones y `npm run frases` sin otras diferencias. Va
+      con su prevención en `frases-motor` (Prevenciones pendientes).
 
 ## El análisis después de jugar (pedido de Juan, 8-dic) · etapa en curso
 
@@ -1080,6 +1093,35 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
         pegado a `omiteMate`. ~1.000–1.500 tokens.
   - **`src/tablas.js` filtra `f.cat !== "libro"` a mano** en la tasa de la
         mejor: que use `fueraDelLibro`, como la precisión y la mediana.
+
+Del revisor de código, 9-dic (zona 4, la segunda mitad del bloque de análisis):
+- [ ] **Recortar el relato de los comentarios de la tarjeta**:
+      `src/analisis-explicacion.js` (`partesDeLaExplicacion`, 54 % de
+      comentarios) y `src/analisis-posicion.js` (`enPeligro`,
+      `estaClavada`, `estaAtrapada`, las clavadas de `observarJugada`, 44 %):
+      dejar la regla, el ejemplo y "(revisor, v0.X)". Unos 4.000–5.000
+      tokens por lectura. De paso, dos comentarios que contradicen el código:
+      `columnaAbierta` ("la semiabierta no la decimos") y "PERO NO SE DICE si
+      comerlo no le cuesta nada" sobre `comeAlQue`. Verificación: el bloque
+      sin comentarios idéntico, `npm test`.
+- [ ] **`npm run mirar -- --celu`** (la respuesta a la pregunta de Juan del
+      3-dic): todo lo que saca capturas del celu y las medidas por captura,
+      salteando los nombres largos (209 s acá, 130 s en la compu de Juan),
+      la sección de monitores y la barrida de hojas contra el tablero. Por
+      pantalla no conviene: `mirar` es un guion donde cada sección arranca
+      donde dejó la anterior. Verificación: entera y `--celu` sobre la misma
+      versión dan las mismas capturas del celu, iguales al byte.
+- [ ] **Partir `src/posicion.js`** (88 KB, ~25.000 tokens): la sección MIS
+      POSICIONES (17 KB) a `mis-posiciones.js`, en `ORDEN` después de
+      `posicion.js`. Verificación: `npm run juntar` y `index.html` idéntico.
+- [ ] **Un solo armado de "la pieza que queda a tiro"** en
+      `partesDeLaExplicacion`: el árbol destapa / a tiro / sin defender (y
+      "sigue comible") está tres veces, y la cuenta `valeMec` también, ya
+      con listas distintas. Dos funciones chicas (`fraseDeAmenazada`,
+      `valorDelMecanismo`). Verificación: `npm run frases` sin diferencias.
+- [ ] **Un tablero por posición en `observarJugada`**: arma cuatro veces
+      el de después y unas siete el de antes, y al rival lo llama de tres
+      maneras. Verificación: `npm run frases` sin diferencias.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
 
