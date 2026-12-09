@@ -6,7 +6,11 @@
 <title>Prueba de dictado</title>
 <style>
   :root { color-scheme: light dark; --borde: #8884; --suave: #8881; }
-  body { font: 16px/1.45 system-ui, sans-serif; margin: 0 auto; max-width: 640px; padding: 16px; }
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 0 auto; max-width: 640px; padding: 16px 16px 170px; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: Canvas; border-top: 1px solid var(--borde); padding: 10px 16px 14px; box-shadow: 0 -4px 12px #0002; }
+  .barra > div { max-width: 640px; margin: 0 auto; }
+  .barra .fila { margin: 0 0 6px; justify-content: space-between; }
+  .barra button { padding: 6px 16px; }
   h1 { font-size: 1.3rem; margin: 0 0 4px; }
   h2 { font-size: 1.05rem; margin: 0 0 6px; }
   p { margin: 0 0 10px; }
@@ -25,7 +29,7 @@
 <body>
 <h1>Prueba de dictado</h1>
 <p class="chico">Para elegir cómo se dicta en el modo "pensar en voz alta". Probá las tres con la misma frase y fijate cuál pone bien los signos. Nada de lo que dictás sale del celu, salvo lo que Chrome ya manda a Google en la A (igual que el teclado).</p>
-<p class="frase">Me está atacando el caballo con el alfil. ¿Qué amenaza? Creo que quiere ir a d5, así que muevo la dama a e2 y cubro.</p>
+<p class="chico">La frase para leer queda fija abajo de la pantalla; con ‹ y › pasás a otra. En la D, cada nota anota qué frase estabas leyendo.</p>
 
 <section>
   <h2>A · El dictado de Chrome, adentro de la página</h2>
@@ -84,10 +88,32 @@
 
 <p id="version" class="chico"></p>
 
+<div class="barra"><div>
+  <div class="fila"><button id="fAnt" aria-label="Frase anterior">‹</button><span id="fNum" class="chico"></span><button id="fSig" aria-label="Frase siguiente">›</button></div>
+  <div id="fTexto" class="frase"></div>
+</div></div>
+
 <script type="module">
 const $ = id => document.getElementById(id);
 const chrome = navigator.userAgent.match(/Chrome\/(\d+)/);
-$("version").textContent = `Navegador: ${chrome ? "Chrome " + chrome[1] : navigator.userAgent}`;
+$("version").textContent = `Navegador: ${chrome ? "Chrome " + chrome[1] : navigator.userAgent} · página v5`;
+
+/* ---------- Las frases para leer, fijas abajo ---------- */
+const FRASES = [
+  "Me está atacando el caballo con el alfil. ¿Qué amenaza? Creo que quiere ir a d5, así que muevo la dama a e2 y cubro.",
+  "Si como en f7 con el alfil, ¿me queda colgado? No, porque el caballo de g5 lo defiende.",
+  "¿Por qué jugó h6? Me quiere sacar el alfil de g5. Lo cambio en f6 y listo.",
+  "Tengo la torre en la columna abierta. ¿La paso a d7 o espero? Me parece que primero enroco.",
+  "Ojo, que si muevo el caballo de c3 me clava la dama con el alfil de b4.",
+  "Estoy un peón arriba. ¿Cambio damas y me voy al final, o es apurado?",
+  "No veo nada claro. Juego a4 para ganar espacio en el flanco de dama.",
+  "Che, me dio jaque en b5. ¿Tapo con el alfil o muevo el rey a f1?",
+];
+let fraseActual = 0;
+function mostrarFrase() { $("fNum").textContent = `Frase ${fraseActual + 1} de ${FRASES.length}`; $("fTexto").textContent = FRASES[fraseActual]; }
+$("fAnt").onclick = () => { fraseActual = (fraseActual + FRASES.length - 1) % FRASES.length; mostrarFrase(); };
+$("fSig").onclick = () => { frase = (frase + 1) % FRASES.length; mostrarFrase(); };
+mostrarFrase();
 
 /* ---------- A · Web Speech API ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -271,7 +297,7 @@ self.onmessage = async ({ data }) => {
   }
 };`;
 const trabajador = new Worker(URL.createObjectURL(new Blob([codigoWorker], { type: "text/javascript" })), { type: "module" });
-const cola = []; let ocupado = false, nota = 1, grabadorD = null;
+const cola = []; let ocupado = false, nota = 1, grabadorD = null, midiendo = null, fraseGrabada = null;
 window.resultadosD = [];
 trabajador.onmessage = ({ data }) => {
   const li = document.getElementById("nota" + data.id);
@@ -281,25 +307,30 @@ trabajador.onmessage = ({ data }) => {
   else {
     const arreglado = casillas(data.texto);
     li.querySelector(".txt").textContent = arreglado;
-    li.querySelector(".crudo").textContent = (arreglado !== data.texto ? `Whisper escribió: «${data.texto}» · ` : "") + `tardó ${data.seg.toFixed(1)} s para ${li.dataset.dur} s`;
+    const m = midiendo && midiendo.id === data.id ? midiendo : null;
+    const traba = !m ? "" : m.trabas ? ` · la pantalla se trabó ${m.trabas} ${m.trabas === 1 ? "vez" : "veces"} (la peor, ${Math.round(m.max)} ms)` : ` · la pantalla no se trabó (la peor pausa, ${Math.round(m.max)} ms)`;
+    data.traba = m && { trabas: m.trabas, max: Math.round(m.max) };
+    li.querySelector(".crudo").textContent = (arreglado !== data.texto ? `Whisper escribió: «${data.texto}» · ` : "") + `tardó ${data.seg.toFixed(1)} s para ${li.dataset.dur} s` + traba;
   }
   window.resultadosD.push(data);
+  midiendo = null;
   ocupado = false; siguiente();
 };
 function siguiente() {
   if (ocupado || !cola.length) return;
   ocupado = true;
   const { id, audio } = cola.shift();
+  midiendo = { id, max: 0, trabas: 0 };
   document.getElementById("nota" + id).querySelector(".txt").textContent = "Transcribiendo…";
   trabajador.postMessage({ id, audio, modelo: $("dModelo").value, placa: $("dPlaca").checked }, [audio.buffer]);
 }
-async function encolar(blob) {
+async function encolar(blob, fr = null) {
   const id = nota++;
   $("dBoton").textContent = `🎙️ Nota de la jugada ${nota}`;
   const audio = await aMuestras(blob);
   const li = document.createElement("li");
   li.id = "nota" + id; li.dataset.dur = (audio.length / 16000).toFixed(1);
-  li.innerHTML = `<div class="txt">En la fila…</div><div class="crudo chico"></div>`;
+  li.innerHTML = (fr !== null ? `<div class="chico">Frase ${fr + 1}</div>` : "") + `<div class="txt">En la fila…</div><div class="crudo chico"></div>`;
   li.style.marginBottom = "8px";
   $("dLista").appendChild(li);
   cola.push({ id, audio });
@@ -318,15 +349,24 @@ $("dBoton").onclick = async () => {
     const blob = new Blob(trozosD, { type: grabadorD.mimeType });
     grabadorD = null;
     $("dBoton").classList.remove("grabando");
-    encolar(blob);
+    encolar(blob, fraseGrabada);
   };
   grabadorD.start();
+  fraseGrabada = fraseActual;
   $("dBoton").textContent = `⏹ Soltar la nota de la jugada ${nota}`;
   $("dBoton").classList.add("grabando");
 };
 $("dArchivos").onchange = async e => { for (const f of e.target.files) await encolar(f); };
 const r0 = performance.now();
-(function reloj() { $("dReloj").textContent = ((performance.now() - r0) / 1000).toFixed(1).replace(".", ",") + " s"; requestAnimationFrame(reloj); })();
+let ultimoCuadro = performance.now();
+(function reloj(ahora) {
+  ahora = ahora || performance.now();
+  const hueco = ahora - ultimoCuadro; ultimoCuadro = ahora;
+  // un cuadro que tarda más de 100 ms ya se nota como traba (a 60 cuadros por segundo son ~17)
+  if (midiendo && !document.hidden) { midiendo.max = Math.max(midiendo.max, hueco); if (hueco > 100) midiendo.trabas++; }
+  $("dReloj").textContent = ((ahora - r0) / 1000).toFixed(1).replace(".", ",") + " s";
+  requestAnimationFrame(reloj);
+})();
 </script>
 </body>
 </html>
