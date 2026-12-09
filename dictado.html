@@ -96,7 +96,7 @@
 <script type="module">
 const $ = id => document.getElementById(id);
 const chrome = navigator.userAgent.match(/Chrome\/(\d+)/);
-$("version").textContent = `Navegador: ${chrome ? "Chrome " + chrome[1] : navigator.userAgent} · página v5`;
+$("version").textContent = `Navegador: ${chrome ? "Chrome " + chrome[1] : navigator.userAgent} · página v6`;
 
 /* ---------- Las frases para leer, fijas abajo ---------- */
 const FRASES = [
@@ -112,7 +112,7 @@ const FRASES = [
 let fraseActual = 0;
 function mostrarFrase() { $("fNum").textContent = `Frase ${fraseActual + 1} de ${FRASES.length}`; $("fTexto").textContent = FRASES[fraseActual]; }
 $("fAnt").onclick = () => { fraseActual = (fraseActual + FRASES.length - 1) % FRASES.length; mostrarFrase(); };
-$("fSig").onclick = () => { frase = (frase + 1) % FRASES.length; mostrarFrase(); };
+$("fSig").onclick = () => { fraseActual = (fraseActual + 1) % FRASES.length; mostrarFrase(); };
 mostrarFrase();
 
 /* ---------- A · Web Speech API ---------- */
@@ -137,6 +137,8 @@ function empezarA() {
   finalA = "";
   const pedazos = [];
   const t0 = performance.now();
+  let pendiente = "";
+  const armar = () => { $("srArmada").textContent = pedazos.map(armarPedazo).filter(Boolean).join(" "); };
   rec.onresult = e => {
     let parcial = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -144,11 +146,14 @@ function empezarA() {
       if (r.isFinal) { finalA += r[0].transcript + " "; pedazos.push(r[0].transcript); }
       else parcial += r[0].transcript;
     }
+    pendiente = parcial;
     $("srSalida").textContent = finalA + parcial;
-    $("srArmada").textContent = pedazos.map(armarPedazo).filter(Boolean).join(" ");
+    armar();
   };
   rec.onerror = e => { $("srEstado").textContent = "Error: " + e.error; };
   rec.onend = () => {
+    // si se paró a mitad de un pedazo, lo que quedó sin cerrar también va
+    if (pendiente.trim()) { pedazos.push(pendiente); pendiente = ""; armar(); }
     dictando = false;
     $("srBoton").textContent = "🎤 Dictar";
     $("srBoton").classList.remove("grabando");
@@ -173,6 +178,7 @@ function frase(t) {
   t = t.trim().replace(/[.,;:¿?¡!]+$/, "");
   if (!t) return "";
   t = t.replace(/(?<=\S )(\p{Lu})(?=\p{Ll})/gu, c => c.toLowerCase()); // "muevo La dama"
+  t = t.replace(/\b([A-H])([1-8])\b/g, (m, l, n) => l.toLowerCase() + n); // "a E2", "en F7"
   t = t.replace(/\ba([a-h][1-8])\b/g, "a $1"); // "la dama ae2"
   t = t.charAt(0).toLowerCase() + t.slice(1);
   const pregunta = INTERROGATIVOS.test(t);
