@@ -1,39 +1,38 @@
-# Resumen de la noche (8-dic)
+# Resumen de la noche (9-dic)
 
-**Versión nueva: v1.38**
+**Versión nueva: v1.39**
 
 **Qué hice**
-1. En Posiciones hay un botón **Pista** al lado de Deshacer. El primer toque marca en el tablero la pieza que conviene mover, con el ámbar de "lo que se señala", y el botón pasa a decir "Ver la jugada". El segundo toque muestra la jugada entera con la flecha verde.
-2. Arriba, en el renglón de estado, dice "Pista: esa pieza" o "Pista: esa jugada", y suma "· mate en dos" si hay mate tuyo en tres o menos. Si hay una sola jugada posible, dice "Es la única jugada legal" sin consultar al motor.
-3. Lo logrado con la pista se anota "Lograda con Pista" en Mis posiciones ("con Deshacer y Pista" si usaste las dos). Copiar para el profe suma un renglón ("Pedí la pista 2 veces (jugadas 5 y 8; en la 8, la jugada entera)"), y en el PGN la jugada que hiciste después de pedirla lleva `{con pista}`.
-4. Los botones de abajo del tablero quedaron por alcance: arriba Deshacer y Pista, grandes y mitad y mitad; abajo, chicos, Analizar y Copiar para el profe. Siguen siendo dos renglones: el tablero no se mueve y la tarjeta del final tiene el mismo lugar.
-5. (No se ve) Las medidas que avisan si algo queda pegado, cortado o tapado corren ahora también en la pasada de nombres largos y en las maquetas de variantes.
+1. La app se puede instalar en el celu y, una vez instalada, aparece entre las apps del botón **Compartir**. Al terminar una partida en chess.com tocás Compartir, elegís **Analizador**, y la app busca la partida y la analiza como si la hubieras tocado en la lista.
+2. Para instalarla: **Ajustes › La app › Instalar** (abajo de todo en la hoja). Si Chrome no abre su aviso, la app te dice cómo: menú ⋮ › Instalar aplicación. Ya instalada, el grupo no aparece más, tampoco si la abrís desde una pestaña de Chrome. En la compu no aparece.
+3. Busca la partida en tu mes, en el mes anterior (una del 31 compartida el 1) y, si no es tuya, en los meses de los dos jugadores del texto. Si no la encuentra, el inicio te dice dónde la buscó y que pruebes en un minuto. Si lo que llega no es una partida de chess.com, te dice qué llegó.
+4. La app tiene ícono propio: el caballo de las piezas sobre el fondo oscuro, con una barra verde.
+5. (No se ve) Una medida nueva avisa si la misma palabra acompaña números de distinta clase en una pantalla (como cuando "Pérdida" decía dos cosas). Probada con ese caso, y en la app no encontró nada.
 
 **Qué elegí por vos**
-6. La pista en dos escalones, primero la pieza y después la jugada. Lo decidió el revisor de ajedrez: con un solo escalón se regala todo o se ayuda poco. Descartó la casilla de destino (casi siempre es la jugada entera) y la idea en palabras (no se puede calcular de forma fiable; solo el mate corto). Si no te copa, se da vuelta.
-7. "Con Pista" en Mis posiciones y en el texto para el profe, igual que elegiste para Deshacer el 7-dic. Al mismo nivel gana la que usó menos ayudas.
-8. Hubo tres variantes del lugar del botón (captura `pista-variantes.png`): A, tres en fila; B, una barra de cuatro con el ícono arriba; C, un botón redondo en la cabecera. Ganó la A con un ajuste del revisor de UX: dos renglones por alcance. B se leía como la barra de los módulos y C partía la cabecera en la compu.
-9. La pista busca solo entre jugadas que podés hacer. En Posiciones se corona siempre a dama, y en el estudio de Saavedra la mejor es coronar torre: seguir la flecha coronando dama terminaba en ahogado.
-10. El lavado de toda la pantalla de Posiciones quedó aparte, en Relleno. La variante que le daba más lugar a la tarjeta del final, la B, perdió.
+6. Dónde se ofrece instalar: hubo cuatro variantes (captura `instalar-variantes.png`). A era un renglón en el inicio, B un grupo en Ajustes, C el cartel de abajo una sola vez y D una pantalla con los pasos. El revisor de UX eligió la **B**, porque es algo de una vez y vos elegiste que lo de una vez va a la hoja. La A bajaba el mes, la C usaba el cartel para hacer publicidad y la D era una pantalla para algo de una vez. Si no te copa, se da vuelta.
+7. Sin service worker. Si lo tuviera, un deploy podría tardar en llegarte y no verías la versión nueva enseguida. Chrome de Android instala igual desde el menú.
+
+**Necesito de vos**
+8. Probalo de verdad: Ajustes › La app › Instalar, y después compartir una partida desde la app de chess.com. Desde la nube no puedo instalar ni compartir, ni entrar al sitio en vivo para revisar que el manifest se sirva bien. Si el renglón del menú ⋮ no dice "Instalar aplicación" (según la versión puede decir "Instalar app" o "Agregar a la pantalla principal"), decime qué dice y cambio el aviso. Fijate también cómo se ve el ícono en la pantalla de inicio.
 
 **Lo que aprendimos**
-11. La B de la maqueta salió con dos botones "Pista" y una fila partida en dos, y las medidas dieron limpias. Ahora las maquetas avisan si una fila se parte o repite un botón.
-12. El rótulo largo ("Ver la jugada") tiraba Analizar al renglón de abajo, con un salto de 56 px. Ahora `mirar` toca la Pista en sus dos escalones a 412 y a 386 y avisa si algo se mueve.
-13. La pista podía decir "coronar torre", algo que la app no deja hacer. Hay una regla nueva para el revisor de ajedrez: lo que la app sugiere se prueba por el mismo camino que tu toque.
-14. `{con pista}` se guardaba por número de jugada y caía en otra línea después de deshacer más atrás. Ahora se guarda por la posición, y la prueba cubre ese caso.
-15. Si la pista es retomar, la flecha verde caía encima de la azul de la jugada del motor. Ahora, con la jugada de la pista a la vista, queda sola la verde, y una medida avisa en toda captura si dos flechas terminan en la misma casilla.
+9. El revisor vio que, con la app instalada pero abierta en una pestaña de Chrome, la app te volvía a ofrecer instalarla. Se probó cada condición por separado y nunca juntas. Ahora queda una marca al instalarla, y lo que se muestra según el aparato se prueba con la tabla entera de combinaciones (paso nuevo para quien programa).
+10. El mono avisó una vez que "Parar no para". Era del arnés: con la máquina cargada, al cerrar miraba Parar una sola vez, antes de que el análisis arrancara. Ahora espera lo que arranca tarde y no lo tapa si de verdad no para.
 
-**Lavados de cara que vio el revisor** (a Relleno)
-16. [PC] El panel de Posiciones mide 301 a 1366 y a 1920, con un hueco grande entre las jugadas y los botones. Va con el lavado de esa pantalla.
-17. [PC] Posiciones no tiene atajos de teclado, ni para Deshacer ni para la Pista.
-18. El texto para el profe puede repetir un número de jugada si pediste la pista en el mismo número en dos líneas distintas. Es leve: no dice nada falso.
+**Lo que vio el revisor de código** (zona: la explicación de la jugada)
+11. Dos frases falsas en jugadas raras: el enroque que da jaque sale como "jaque descubierto", y una coronación que se pierde habla de un "peón aislado" donde hay una dama. Van a Arreglos.
+12. Cinco limpiezas a Relleno, en una tanda nueva ("Limpieza de código, segunda vuelta"): sacar ~4.500 tokens de comentarios viejos, partir el archivo de Posiciones y juntar código copiado.
+13. Tu pregunta sobre `mirar`: por pantalla no conviene, pero sí un `mirar -- --celu` que saque todas las capturas del celu y se saltee lo de la compu y los nombres largos (al menos 3 minutos menos en tu compu). Quedó en Relleno.
 
-**Segundo ítem: tocaba uno de compu y no lo tomé.** "[PC] La planilla de las pestañas" pide variantes en cuatro tamaños de compu con sus revisores, y la sesión ya iba por 331k de contexto. Preferí dejar uno entero que dos a medias. La próxima noche sigue tocando compu.
+**El mono**: 30 recorridos. La única falla fue la del arnés (el 10); la app no rompió nada.
 
-**Lo que sigue** la próxima noche: de la etapa, "Lo que ya estaba de Posiciones y Armar", que empieza por "Armar dice «Lista para jugar» con el que mueve en mate o ahogado". De segundo, el de compu, "La planilla de las pestañas".
+**Segundo ítem: tocaba uno de compu, y por segunda noche no lo tomé.** "La planilla que no es la misma pieza…" pide variantes en cuatro tamaños de compu con sus revisores, y la sesión ya iba por 267k de contexto. Si sigue así, conviene hacerlo en una sesión de día ("hacé la tanda La Partida, segunda vuelta").
 
-**Lo que gastó la noche**: 151 pasos, ~6 M. Lo que más pesó fue releer la hoja de ruta, con el 21 %. Lo anoté en Relleno para leerla por secciones.
+**Lo que sigue** la próxima noche: de la etapa, "La barra en vivo" (que la evaluación se mueva mientras el motor piensa). De segundo, el de compu.
 
-Capturas: `pista-variantes.png` (las tres variantes y cómo quedó) y `pista-jugada-y-final.png` (la jugada entera y el final).
+**Lo que gastó la noche**: 122 pasos, ~4,2 M. Lo que más pesó fue releer el traspaso (15 %), y después el andamio de las capturas (13 %) y la hoja (12 %, contra 21 % ayer con la hoja entera).
+
+Capturas: `instalar-variantes.png` (las cuatro variantes y cómo quedó), `ajustes-instalar-386.png` (la hoja a tu ancho) y `compartido-no-esta-386.png` (cuando no la encuentra).
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
