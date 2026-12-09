@@ -827,7 +827,7 @@ function moverPos(uci) {
   if (POS.pidePista && sePuedePista()) pedirPista();
   /* las dos llegan deslizándose y suenan al apoyarse (la de Juan llegaba
      quieta y sonaba enseguida, de la v1.23 a la v1.33) */
-  const tipo = c.game_over() ? "fin" : c.in_check() ? "jaque" : m.captured ? "comer" : "mover";
+  const tipo = tipoDeSon(c.fen(), !!m.captured);
   if (POS.llega) setTimeout(() => sonarPos(tipo, !!m.captured), POS.llega);
   else sonarPos(tipo, !!m.captured);
   turnoDelMotor();
@@ -841,7 +841,8 @@ function moverPos(uci) {
    el botón del reloj en B y D. Al terminar suena la jugada y, un rato
    después, el fin. Va por Web Audio y no por <audio>: arranca sin demora y
    no se confunde con el sonido mudo que cuida el análisis (`prenderSonido`).
-   Se baja solo la familia elegida, al abrir Posiciones; el contexto de
+   Se baja solo la familia elegida, al abrir Posiciones o una partida
+   (desde la v1.40 suena también en la Partida, `sonarAlPasar`); el contexto de
    audio nace recién con un toque de Juan (su jugada, o el selector), que es
    lo que piden los navegadores para sonar, y ahí se decodifica. */
 let AUDIO_POS = null;

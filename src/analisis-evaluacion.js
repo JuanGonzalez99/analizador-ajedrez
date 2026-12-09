@@ -539,6 +539,19 @@ function remateEnTablero(fen) {
    Rompe la simetría con 1-0 y 0-1, a propósito: esos dos se leen y ½-½ no. */
 const TEXTO_REMATE = { "1-0": "1-0", "0-1": "0-1", tablas: "Tablas" };
 
+/* QUÉ SONIDO LLEVA UNA JUGADA (v1.40): el de Posiciones (v1.25) y el de la
+   Partida eligen igual. Se mira la posición de DESPUÉS: terminada (mate o
+   tablas en el tablero) es "fin", en jaque es "jaque", y si no, comer o
+   mover. El jaque gana a la captura: es lo que más importa oír. */
+function tipoDeSon(fenDespues, comio) {
+  try {
+    const c = new Chess(fenDespues);
+    if (c.game_over()) return "fin";
+    if (c.in_check()) return "jaque";
+  } catch (e) { /* un FEN raro suena como una jugada más */ }
+  return comio ? "comer" : "mover";
+}
+
 /* Cuánto se llena la barra de evaluación, de 0 a 100 y desde las blancas.
 
    El tope de 2 y 98 existe para que la barra nunca se vea vacía: con la

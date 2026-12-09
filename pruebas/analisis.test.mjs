@@ -5765,3 +5765,20 @@ test("ofrecer instalar: la tabla entera de dedo, como app y la marca", () => {
     assert.equal(A.ofreceInstalar({ dedo, comoApp, marca }), dedo && !comoApp && !marca,
       JSON.stringify({ dedo, comoApp, marca }));
 });
+
+/* --- el sonido de una jugada (v1.40): Posiciones y la Partida eligen igual --- */
+test("tipoDeSon: fin gana a jaque, jaque gana a comer", () => {
+  /* mate del pastor: Qxf7# come y termina */
+  const mate = new Chess();
+  ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6"].forEach(s => mate.move(s));
+  const m = mate.move("Qxf7#");
+  assert.equal(A.tipoDeSon(mate.fen(), !!m.captured), "fin");
+  /* Bxf7+ come y da jaque: suena el jaque */
+  const j = new Chess("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1");
+  const b = j.move("Bxf7+");
+  assert.equal(A.tipoDeSon(j.fen(), !!b.captured), "jaque");
+  /* ahogado: termina sin mate */
+  assert.equal(A.tipoDeSon("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", false), "fin");
+  assert.equal(A.tipoDeSon(new Chess().fen(), true), "comer");
+  assert.equal(A.tipoDeSon(new Chess().fen(), false), "mover");
+});

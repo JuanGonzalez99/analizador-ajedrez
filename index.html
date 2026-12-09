@@ -2090,7 +2090,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.39 · 9-12";
+  window.VERSION = "v1.40 · 9-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3496,6 +3496,19 @@ function remateEnTablero(fen) {
    y "Tablas" se eligió mirando las seis formas dibujadas al tamaño real.
    Rompe la simetría con 1-0 y 0-1, a propósito: esos dos se leen y ½-½ no. */
 const TEXTO_REMATE = { "1-0": "1-0", "0-1": "0-1", tablas: "Tablas" };
+
+/* QUÉ SONIDO LLEVA UNA JUGADA (v1.40): el de Posiciones (v1.25) y el de la
+   Partida eligen igual. Se mira la posición de DESPUÉS: terminada (mate o
+   tablas en el tablero) es "fin", en jaque es "jaque", y si no, comer o
+   mover. El jaque gana a la captura: es lo que más importa oír. */
+function tipoDeSon(fenDespues, comio) {
+  try {
+    const c = new Chess(fenDespues);
+    if (c.game_over()) return "fin";
+    if (c.in_check()) return "jaque";
+  } catch (e) { /* un FEN raro suena como una jugada más */ }
+  return comio ? "comer" : "mover";
+}
 
 /* Cuánto se llena la barra de evaluación, de 0 a 100 y desde las blancas.
 
@@ -12254,7 +12267,7 @@ function moverPos(uci) {
   if (POS.pidePista && sePuedePista()) pedirPista();
   /* las dos llegan deslizándose y suenan al apoyarse (la de Juan llegaba
      quieta y sonaba enseguida, de la v1.23 a la v1.33) */
-  const tipo = c.game_over() ? "fin" : c.in_check() ? "jaque" : m.captured ? "comer" : "mover";
+  const tipo = tipoDeSon(c.fen(), !!m.captured);
   if (POS.llega) setTimeout(() => sonarPos(tipo, !!m.captured), POS.llega);
   else sonarPos(tipo, !!m.captured);
   turnoDelMotor();
@@ -12268,7 +12281,8 @@ function moverPos(uci) {
    el botón del reloj en B y D. Al terminar suena la jugada y, un rato
    después, el fin. Va por Web Audio y no por <audio>: arranca sin demora y
    no se confunde con el sonido mudo que cuida el análisis (`prenderSonido`).
-   Se baja solo la familia elegida, al abrir Posiciones; el contexto de
+   Se baja solo la familia elegida, al abrir Posiciones o una partida
+   (desde la v1.40 suena también en la Partida, `sonarAlPasar`); el contexto de
    audio nace recién con un toque de Juan (su jugada, o el selector), que es
    lo que piden los navegadores para sonar, y ahí se decodifica. */
 let AUDIO_POS = null;
@@ -13327,6 +13341,32 @@ function pintarParcial() {
 
 /* la partida que tiene dibujada el tablero: si cambia, la pieza no se mueve */
 let R_DIBUJADA = null;
+
+/* EL SONIDO EN LA PARTIDA (v1.40; Juan, 9-dic: "en el tablero de análisis
+   no hay sonido, cuando en Posiciones sí"). El mismo de Posiciones
+   (`sonarPos`), con la familia y el "no" que se eligen allá: una sola
+   preferencia para los dos tableros. Suena cuando de lo que mostraba el
+   tablero a lo que muestra hay UNA jugada, como el deslizamiento: pasar con
+   ›, ‹, el deslizar o el teclado, y jugar en la variante. Para atrás suena
+   el golpe simple (es la pieza que vuelve, no una jugada nueva). Una
+   jugada lejos en la tira, otra partida, girar o un repintado de la misma
+   posición (llega la evaluación) no suenan. Suena cuando la pieza llega,
+   igual que en Posiciones; sin movimiento (o soltada a mano), en el acto. */
+let FEN_SONADO = null;
+function sonarAlPasar(fen, otra, llega) {
+  const antes = FEN_SONADO;
+  FEN_SONADO = fen;
+  /* la familia se baja al abrir la partida: si no, el primer golpe llega
+     tarde (lo baja y lo decodifica recién al pasar) */
+  if (otra) cargarSonidos();
+  if (otra || !antes || antes === fen || SONIDO_POS === "no") return;
+  const j = jugadaEntre(antes, fen);
+  if (!j) return;
+  const tipo = j.atras ? "mover" : tipoDeSon(fen, !!j.m.captured);
+  const comio = !j.atras && !!j.m.captured;
+  if (llega) setTimeout(() => { if (FEN_SONADO === fen) sonarPos(tipo, comio); }, llega);
+  else sonarPos(tipo, comio);
+}
 function pintarRevision() {
   const enInicio = IDX < 0;
   const f = enInicio ? filaDeArranque() : R.filas[IDX];
@@ -13616,7 +13656,8 @@ function pintarRevision() {
      tablero). Quieta si es otra partida, o si la previa del mouse ya estaba
      mostrando la posición nueva: deslizarla desde la de antes sería mostrar
      dos veces la misma jugada. */
-  moverPiezas($("tablero"), fenVisto, GIRADO, R !== R_DIBUJADA || TABLERO_PREVIO !== null);
+  const llega = moverPiezas($("tablero"), fenVisto, GIRADO, R !== R_DIBUJADA || TABLERO_PREVIO !== null);
+  sonarAlPasar(fenVisto, R !== R_DIBUJADA, llega);
   R_DIBUJADA = R;
   pintarComidas(fenVisto);
   pintarAlternativas();

@@ -323,6 +323,32 @@ function pintarParcial() {
 
 /* la partida que tiene dibujada el tablero: si cambia, la pieza no se mueve */
 let R_DIBUJADA = null;
+
+/* EL SONIDO EN LA PARTIDA (v1.40; Juan, 9-dic: "en el tablero de análisis
+   no hay sonido, cuando en Posiciones sí"). El mismo de Posiciones
+   (`sonarPos`), con la familia y el "no" que se eligen allá: una sola
+   preferencia para los dos tableros. Suena cuando de lo que mostraba el
+   tablero a lo que muestra hay UNA jugada, como el deslizamiento: pasar con
+   ›, ‹, el deslizar o el teclado, y jugar en la variante. Para atrás suena
+   el golpe simple (es la pieza que vuelve, no una jugada nueva). Una
+   jugada lejos en la tira, otra partida, girar o un repintado de la misma
+   posición (llega la evaluación) no suenan. Suena cuando la pieza llega,
+   igual que en Posiciones; sin movimiento (o soltada a mano), en el acto. */
+let FEN_SONADO = null;
+function sonarAlPasar(fen, otra, llega) {
+  const antes = FEN_SONADO;
+  FEN_SONADO = fen;
+  /* la familia se baja al abrir la partida: si no, el primer golpe llega
+     tarde (lo baja y lo decodifica recién al pasar) */
+  if (otra) cargarSonidos();
+  if (otra || !antes || antes === fen || SONIDO_POS === "no") return;
+  const j = jugadaEntre(antes, fen);
+  if (!j) return;
+  const tipo = j.atras ? "mover" : tipoDeSon(fen, !!j.m.captured);
+  const comio = !j.atras && !!j.m.captured;
+  if (llega) setTimeout(() => { if (FEN_SONADO === fen) sonarPos(tipo, comio); }, llega);
+  else sonarPos(tipo, comio);
+}
 function pintarRevision() {
   const enInicio = IDX < 0;
   const f = enInicio ? filaDeArranque() : R.filas[IDX];
@@ -612,7 +638,8 @@ function pintarRevision() {
      tablero). Quieta si es otra partida, o si la previa del mouse ya estaba
      mostrando la posición nueva: deslizarla desde la de antes sería mostrar
      dos veces la misma jugada. */
-  moverPiezas($("tablero"), fenVisto, GIRADO, R !== R_DIBUJADA || TABLERO_PREVIO !== null);
+  const llega = moverPiezas($("tablero"), fenVisto, GIRADO, R !== R_DIBUJADA || TABLERO_PREVIO !== null);
+  sonarAlPasar(fenVisto, R !== R_DIBUJADA, llega);
   R_DIBUJADA = R;
   pintarComidas(fenVisto);
   pintarAlternativas();
