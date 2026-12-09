@@ -58,6 +58,25 @@
 </section>
 
 <section>
+  <h2>D · Whisper en segundo plano</h2>
+  <p class="chico">Como sería en la partida: grabás la nota de una jugada, la soltás y ya podés grabar la de la siguiente. Las transcribe en fila, de a una, mientras seguís. Si el reloj de acá abajo se traba, la transcripción está frenando la pantalla.</p>
+  <div class="fila">
+    <select id="dModelo">
+      <option value="onnx-community/whisper-base" selected>mediano (≈80 MB)</option>
+      <option value="onnx-community/whisper-small">grande (≈250 MB)</option>
+    </select>
+    <label class="chico"><input type="checkbox" id="dVocab" checked> vocabulario de ajedrez</label>
+  </div>
+  <div class="fila">
+    <button id="dBoton">🎙️ Nota de la jugada 1</button>
+    <span id="dReloj" class="chico" style="font-variant-numeric: tabular-nums">0,0 s</span>
+  </div>
+  <div class="fila chico"><label>o audios: <input type="file" id="dArchivos" accept="audio/*" multiple></label></div>
+  <ol id="dLista" style="padding-left: 22px; margin: 8px 0 0"></ol>
+  <p id="dEstado" class="estado"></p>
+</section>
+
+<section>
   <h2>C · El teclado</h2>
   <p class="chico">Tocá la caja y usá el micrófono del teclado, como lo probaste. Sirve para comparar con lo mismo a la vista.</p>
   <textarea id="teclado" placeholder="Dictá acá con el teclado"></textarea>
@@ -213,6 +232,106 @@ $("wBoton").onclick = async () => {
   $("wEstado").textContent = "Grabando…";
 };
 $("wArchivo").onchange = e => { const f = e.target.files[0]; if (f) transcribir(f); };
+
+/* ---------- D · Whisper en segundo plano, en un worker ---------- */
+/* Las casillas dichas con el nombre de la letra ("de cinco", "e 2", "E2") pasan a d5, e2. */
+const LETRAS = { a: "a", be: "b", b: "b", ce: "c", c: "c", de: "d", d: "d", e: "e", efe: "f", f: "f", ge: "g", g: "g", hache: "h", h: "h" };
+const NUMEROS = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8 };
+function casillas(t) {
+  return t.replace(/\b(hache|efe|be|ce|de|ge|[a-h])[ -]?([1-8]|uno|dos|tres|cuatro|cinco|seis|siete|ocho)\b/gi, (m, l, n, pos) => {
+    const letra = LETRAS[l.toLowerCase()];
+    // "a" sola delante de un número es casi siempre la preposición ("la dama a 2"): no se toca
+    if (l.toLowerCase() === "a" && /\s/.test(m)) return m;
+    return letra + (NUMEROS[n.toLowerCase()] || n);
+  });
+}
+window.casillas = casillas;
+const VOCAB = "Notas de una partida de ajedrez: el caballo va a d5, la dama a e2, el alfil toma en f7, enroque, peón de h3, la torre a c1, jaque, ¿qué amenaza?";
+const codigoWorker = `
+let t = null, cargado = "";
+self.onmessage = async ({ data }) => {
+  try {
+    const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
+    if (!t || cargado !== data.modelo) {
+      const gpu = !!self.navigator.gpu && !!(await self.navigator.gpu.requestAdapter().catch(() => null));
+      const t0 = performance.now();
+      t = await pipeline("automatic-speech-recognition", data.modelo, {
+        device: gpu ? "webgpu" : "wasm",
+        dtype: gpu ? { encoder_model: "fp32", decoder_model_merged: "q4" } : "q8",
+        progress_callback: p => { if (p.status === "progress" && p.total) self.postMessage({ id: data.id, bajando: [p.file, p.loaded, p.total] }); },
+      });
+      cargado = data.modelo;
+      self.postMessage({ id: data.id, cargado: (performance.now() - t0) / 1000, gpu });
+    }
+    const opciones = { language: "spanish", task: "transcribe" };
+    if (data.vocab) {
+      const prev = t.tokenizer.model.tokens_to_ids.get("<|startofprev|>");
+      opciones.prompt_ids = [prev, ...t.tokenizer.encode(" " + data.vocab, { add_special_tokens: false })];
+    }
+    const t0 = performance.now();
+    const r = await t(data.audio, opciones);
+    self.postMessage({ id: data.id, texto: r.text.trim(), seg: (performance.now() - t0) / 1000 });
+  } catch (e) {
+    self.postMessage({ id: data.id, error: String(e && e.message || e) });
+  }
+};`;
+const trabajador = new Worker(URL.createObjectURL(new Blob([codigoWorker], { type: "text/javascript" })), { type: "module" });
+const cola = []; let ocupado = false, nota = 1, grabadorD = null;
+window.resultadosD = [];
+trabajador.onmessage = ({ data }) => {
+  const li = document.getElementById("nota" + data.id);
+  if (data.bajando) { $("dEstado").textContent = `Bajando el modelo (${(data.bajando[1] / 1e6).toFixed(0)} de ${(data.bajando[2] / 1e6).toFixed(0)} MB)…`; return; }
+  if (data.cargado !== undefined) { $("dEstado").textContent = `Modelo listo en ${data.cargado.toFixed(1)} s (${data.gpu ? "con la placa de video" : "con el procesador"}).`; return; }
+  if (data.error) li.querySelector(".txt").textContent = "Error: " + data.error;
+  else {
+    const arreglado = casillas(data.texto);
+    li.querySelector(".txt").textContent = arreglado;
+    li.querySelector(".crudo").textContent = (arreglado !== data.texto ? `Whisper escribió: «${data.texto}» · ` : "") + `tardó ${data.seg.toFixed(1)} s para ${li.dataset.dur} s`;
+  }
+  window.resultadosD.push(data);
+  ocupado = false; siguiente();
+};
+function siguiente() {
+  if (ocupado || !cola.length) return;
+  ocupado = true;
+  const { id, audio } = cola.shift();
+  document.getElementById("nota" + id).querySelector(".txt").textContent = "Transcribiendo…";
+  trabajador.postMessage({ id, audio, modelo: $("dModelo").value, vocab: $("dVocab").checked ? VOCAB : "" }, [audio.buffer]);
+}
+async function encolar(blob) {
+  const id = nota++;
+  $("dBoton").textContent = `🎙️ Nota de la jugada ${nota}`;
+  const audio = await aMuestras(blob);
+  const li = document.createElement("li");
+  li.id = "nota" + id; li.dataset.dur = (audio.length / 16000).toFixed(1);
+  li.innerHTML = `<div class="txt">En la fila…</div><div class="crudo chico"></div>`;
+  li.style.marginBottom = "8px";
+  $("dLista").appendChild(li);
+  cola.push({ id, audio });
+  siguiente();
+}
+$("dBoton").onclick = async () => {
+  if (grabadorD) { grabadorD.stop(); return; }
+  let flujo;
+  try { flujo = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { $("dEstado").textContent = "Sin permiso para el micrófono."; return; }
+  const trozosD = [];
+  grabadorD = new MediaRecorder(flujo);
+  grabadorD.ondataavailable = e => trozosD.push(e.data);
+  grabadorD.onstop = () => {
+    flujo.getTracks().forEach(p => p.stop());
+    const blob = new Blob(trozosD, { type: grabadorD.mimeType });
+    grabadorD = null;
+    $("dBoton").classList.remove("grabando");
+    encolar(blob);
+  };
+  grabadorD.start();
+  $("dBoton").textContent = `⏹ Soltar la nota de la jugada ${nota}`;
+  $("dBoton").classList.add("grabando");
+};
+$("dArchivos").onchange = async e => { for (const f of e.target.files) await encolar(f); };
+const r0 = performance.now();
+(function reloj() { $("dReloj").textContent = ((performance.now() - r0) / 1000).toFixed(1).replace(".", ",") + " s"; requestAnimationFrame(reloj); })();
 </script>
 </body>
 </html>
