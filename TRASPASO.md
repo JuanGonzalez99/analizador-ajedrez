@@ -11289,6 +11289,20 @@ revisor, y si en 1920 algo se ve mal se dice en el resumen.
 revisor propone algo que contradice algo que él eligió) va al resumen
 igual, **con una captura de cómo quedaba**: se le muestra para que decida,
 no se le aplica sin él.
+**Un módulo que cambia para qué sirve se repasa contra lo básico** (9-dic,
+día). Juan jugó una partida entera contra el motor en Posiciones y
+encontró cuatro faltas: abandonar, navegar las jugadas, que la partida
+sobreviva a salir y que recargar deje en la misma pantalla. Ninguna estaba
+en la hoja. La causa: todos los revisores juzgan lo que está en la
+pantalla, y lo que falta no sale en ninguna captura; además Posiciones
+nació como ejercicio del profe (ahí Deshacer alcanza y abandonar no tiene
+sentido), y cuando Posición inicial la volvió partida entera nadie volvió
+a preguntar qué necesita una partida (causa B, de un módulo entero). Se
+descartó una pasada semanal de uso de punta a punta (Juan: le cerró la
+versión nueva): cara, y lo básico se encuentra casi todo la primera vez.
+Quedó la lista escrita (`NORTE.md`), una pasada única de cada módulo
+contra ella (Prevenciones pendientes) y esta regla para cuando el uso de
+un módulo cambia.
 
 #### Construir
 

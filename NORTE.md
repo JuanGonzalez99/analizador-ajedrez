@@ -43,7 +43,26 @@ La UX es lo que más le importa a Juan, y hoy la app se ve "medio baqueteada, me
 - **Que se sienta bien, no sólo que se vea bien:** el primer caso son las animaciones del tablero. Sus decisiones chicas (cuánto duran, qué pasa si se pasan jugadas rápido, movimiento reducido) las toma el revisor contra el sistema de diseño.
 - **Celu primero en prioridad, pero cada pantalla se diseña para las dos desde el día uno** (Juan, 27-nov-2026): la versión de compu se dibuja junto con la del celu, no después como adaptación, y sin romper nada del celu. Aunque Juan casi no la use en la compu, si mañana la comparte con alguien que la usa ahí, no se tiene que llevar un disgusto. Qué es "hecha para la compu" está en `DISENO.md` §1.12. El revisor mira capturas de los dos tamaños.
 
-## Cómo trabajamos
+## Lo básico de cualquier app de ajedrez (9-dic)
+
+Lo que alguien que juega da por hecho y por eso nadie pide: los revisores
+juzgan lo que está en la pantalla, y lo que falta no sale en ninguna
+captura. Juan encontró cuatro faltas de una sola partida contra el motor
+(abandonar, navegar, guardar la partida, recargar), y ninguna había llegado
+a la hoja (`APRENDIZAJES.md`, 9-dic). Cada módulo que juega o muestra una
+partida se repasa contra esta lista cuando nace y cuando cambia para qué
+sirve (`CLAUDE.md`, "Decidir la forma"); lo que falte va a la hoja, o se
+escribe por qué ese módulo no lo necesita.
+
+- **Mirar atrás**: ir a cualquier jugada y volver, sin deshacer.
+- **Terminar**: abandonar, y ofrecer o aceptar tablas cuando se juega.
+- **Que nada se pierda**: cerrar, recargar o que el celu mate Chrome deja
+  todo como estaba, la pantalla incluida.
+- **Volver**: Atrás vuelve a donde estaba, nunca afuera de la app sin querer.
+- **El tablero**: girarlo, ver la última jugada, elegir la pieza al coronar.
+- **Llevársela**: copiar o compartir la partida (PGN) y la posición (FEN).
+- **El reloj**, donde se juega con tiempo.
+
 
 Juan es el director: define hacia dónde va y decide lo grande. Claude planifica, construye, prueba y revisa sin consultarle cada paso.
 

@@ -126,6 +126,10 @@ quiera cambiar.
   Decisiones; el "⋯" es para cómo se juega, adónde se va es una pantalla)
   y **grepear `DISENO.md` §2** por la zona y la pantalla: lo que Juan eligió
   no lo pisa ninguna variante sin decirlo.
+- **Cuando algo nuevo cambia para qué sirve un módulo** (un ejercicio que
+  pasa a ser una partida entera), antes de las variantes se lo repasa
+  contra "Lo básico de cualquier app de ajedrez" de `NORTE.md`: lo que
+  falte va a la hoja, o se dice por qué no hace falta.
 - Cada variante **en todos los estados** (vacía, a mitad, terminada, con lo
   que se abre abierto, con negras; si uno no existe, por qué) y **en todos
   los tamaños de compu** (`COMPU` de `tira.mjs`; las listas, largas). Un
