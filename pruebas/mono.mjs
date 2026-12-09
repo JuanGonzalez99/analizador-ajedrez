@@ -772,8 +772,21 @@ async function recorrido(sem, nav) {
       for (const sel of v) if (await pg.locator(sel).isVisible().catch(() => false)) { anotar("volver para parar"); await pg.click(sel).catch(() => {}); break; }
       await pg.waitForTimeout(400);
     }
-    if (await pg.locator("#detener").isVisible().catch(() => false)) { anotar("parar (cierre)"); await pg.click("#detener").catch(() => {}); }
-    const quieto = await pg.waitForFunction(() => document.getElementById("detener").classList.contains("oculto"), null, { timeout: 15000 }).then(() => true).catch(() => false);
+    /* EL CIERRE ESPERA LO QUE ARRANCA TARDE (9-dic, tanda larga del mono:
+       "no para" saltó con la máquina cargada). Se miraba una sola vez si
+       Parar estaba a la vista: un "Analizar el mes" tocado justo antes
+       todavía no había arrancado, nadie lo paraba y a los 15 s seguía. Ahora
+       se toca Parar la primera vez que aparece, y quieto es 2 s seguidos sin
+       Parar; si vuelve a aparecer después de tocarlo (algo que arranca solo)
+       no se toca de nuevo, y la regla salta como antes. */
+    let parado = false, quieto = false, desde = Date.now();
+    for (const fin = Date.now() + 15000; Date.now() < fin;) {
+      const vis = await pg.locator("#detener").isVisible().catch(() => false);
+      if (vis && !parado) { anotar("parar (cierre)"); await pg.click("#detener").catch(() => {}); parado = true; }
+      if (vis) desde = Date.now();
+      else if (Date.now() - desde >= 2000) { quieto = true; break; }
+      await pg.waitForTimeout(250);
+    }
     /* 9. TODO TRABAJO TERMINA, Y PARAR PARA */
     if (!quieto) rotas.push({ regla: "no para", que: "15 s después de Parar sigue ocupado" });
     await pg.waitForTimeout(1200);   /* lo que llegue tarde, como en el error de Parar */

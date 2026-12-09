@@ -151,6 +151,9 @@ quiera cambiar.
   (scroll arriba y abajo, abierta y cerrada, hover y foco, cada opción de
   Ajustes, 386 y los dos lados de cada corte), "¿dónde más vive esto?" y el
   modo simple. Lo que él encuentre y vos podías ver es aprendizaje tuyo.
+- **Lo que se muestra según el entorno** (dedo, hover, modo instalada,
+  ancho) se prueba con la tabla entera de condiciones cruzadas, no de a
+  una: una función sola y su tabla en `npm test` (v1.39).
 - **Si toca la tarjeta**: `npm run frases` antes del revisor de ajedrez,
   mirando en el tablero cada familia que cambió; si se arregla una frase,
   `-- --frase <texto>`, cada jugada contra todas las piezas que la
