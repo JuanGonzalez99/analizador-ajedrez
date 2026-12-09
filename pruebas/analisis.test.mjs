@@ -5735,3 +5735,33 @@ test("PROFE.md: los nombres de apertura existen y las listas están completas", 
   for (const p of [...pos.matchAll(/paramDelLink\([^,()]+,\s*"(\w+)"\)/g)].map(m => m[1]))
     assert.ok(!new RegExp("\\b" + p + "\\b", "i").test(noSe), `"Lo que todavía no se puede" nombra ${p}`);
 });
+
+/* v1.39, "Abrir desde el Compartir de chess.com": lo que manda chess.com y
+   sus otras formas, contra literales */
+test("lo compartido de chess.com: el número, los nombres y lo que no se reconoce", () => {
+  const c = s => A.partidaCompartida(s);
+  const t = x => "?text=" + encodeURIComponent(x);
+  assert.equal(c(""), null, "sin nada compartido");
+  assert.equal(c("?dev=1"), null, "otros parámetros no son compartir");
+  assert.equal(c("?text=%20&url="), null, "vacío");
+  const a = c(t("Observa esta partida de #chess: MewoneX vs pepe_99 - https://www.chess.com/live/game/123456789"));
+  assert.deepEqual(a, { id: "123456789", nombres: ["MewoneX", "pepe_99"],
+    texto: "Observa esta partida de #chess: MewoneX vs pepe_99 - https://www.ches…" });
+  for (const [u, id] of [["https://www.chess.com/game/live/42", "42"], ["https://www.chess.com/game/daily/777", "777"],
+                         ["https://www.chess.com/daily/game/888", "888"], ["https://www.chess.com/es/game/live/99?move=3", "99"],
+                         ["chess.com/game/555", "555"], ["https://www.chess.com/analysis/game/live/31", "31"]])
+    assert.equal(c("?url=" + encodeURIComponent(u)).id, id, u);
+  assert.equal(c(t("https://www.chess.com/member/mewonex")).id, null, "un perfil no es una partida");
+  assert.equal(c(t("mirá https://lichess.org/abc")).id, null);
+  assert.deepEqual(c(t("mirá https://lichess.org/abc")).nombres, []);
+  assert.equal(A.numeroDePartida("https://www.chess.com/game/live/123456789"), "123456789");
+  assert.equal(A.numeroDePartida("https://www.chess.com/game/daily/5/"), "5");
+});
+
+/* v1.39 (revisor de UX): lo que se muestra según el entorno se prueba con
+   la tabla entera, no condición por condición */
+test("ofrecer instalar: la tabla entera de dedo, como app y la marca", () => {
+  for (const dedo of [false, true]) for (const comoApp of [false, true]) for (const marca of [false, true])
+    assert.equal(A.ofreceInstalar({ dedo, comoApp, marca }), dedo && !comoApp && !marca,
+      JSON.stringify({ dedo, comoApp, marca }));
+});

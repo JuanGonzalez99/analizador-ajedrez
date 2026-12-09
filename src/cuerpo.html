@@ -565,6 +565,16 @@ try {
       <option value="5">hasta en 5</option>
       <option value="99">cualquiera</option>
     </select></label>
+  <!-- INSTALAR LA APP (v1.39, "Abrir desde el Compartir de chess.com"): solo
+       instalada aparece entre las apps del Compartir. Se pone una vez, así
+       que va a la hoja (DISENO §2; ganó la B de cuatro variantes). Se dibuja
+       solo con dedo y fuera de la app instalada; si no, el grupo entero no
+       está (`ofrecerInstalar`, inicio.js). -->
+  <div id="ajApp" class="oculto">
+  <p class="ajGrupo">La app</p>
+  <div class="ajFila"><span>Abrir desde chess.com<small class="ajNota">Instalada, aparece en el Compartir de chess.com</small></span>
+    <button type="button" class="chico" id="instalarApp">Instalar</button></div>
+  </div>
   <!-- [PC] LOS ATAJOS, AL PIE DEL MENÚ (v1.11): un atajo que nadie conoce no
        existe (DISENO §1.12). La tecla `?` abre el menú acá. En el celu no van. -->
   <p class="ajGrupo ajAtajos" id="ajAtajos" tabindex="-1">Atajos de teclado</p>

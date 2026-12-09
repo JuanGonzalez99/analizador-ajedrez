@@ -453,7 +453,14 @@ try {
   /* salvo que antes de arrancar se haya escrito otro nombre y tocado Buscar:
      ese gana, lo corre el toque guardado de abajo (revisor de UX, v1.0.10) */
   const escrito = window.TOQUE_PENDIENTE === "buscar" && $("usuario").value.trim();
-  if (u && !escrito) { $("usuario").value = u; $("yaUsuarioNombre").textContent = u; entrada(false); $("buscar").click(); }
+  /* lo que llegó del Compartir de chess.com (v1.39) se abre cuando termina
+     de cargar el mes del usuario guardado; sin usuario, enseguida */
+  const compartida = partidaCompartida(location.search);
+  if (u && !escrito) {
+    $("usuario").value = u; $("yaUsuarioNombre").textContent = u; entrada(false);
+    const busca = $("buscar").onclick();
+    if (compartida) busca.then(seguro("abrir lo compartido", () => abrirCompartido(compartida)));
+  } else if (compartida) seguro("abrir lo compartido", () => abrirCompartido(compartida))();
 } catch (e) { /* incógnito */ }
 /* Buscar tocado antes de que arrancara el módulo (v1.0.10, script
    clásico): se corre ahora. Si el usuario guardado ya largó la búsqueda,

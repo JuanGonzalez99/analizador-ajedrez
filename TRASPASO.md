@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.38**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.39**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -555,14 +555,14 @@ el orden en que se juntan:
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
 | `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el aviso de un toque (`avisar`/`borrarAviso`, el cartel de abajo, v1.27), el temporizador de 6 s, panel de diagnóstico |
 | `cuerpo.html` | el HTML de las tres pantallas, Mis posiciones (`zonaMisPos`, la entrada del módulo desde la v1.37), Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas, el aviso de un toque (`aviso`, v1.27) y el pie; el script clásico que pliega la cabecera con usuario guardado (v1.27); abre `<script type="module">` |
-| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
+| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
-| `inicio.js` | preferencias guardadas, cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
+| `inicio.js` | preferencias guardadas, lo que llega del Compartir de chess.com (`buscarCompartida`, `abrirCompartido`, v1.39) y ofrecer instalar (`ofrecerInstalar`, v1.39), cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
@@ -5510,6 +5510,73 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.39, abrir desde el Compartir de chess.com** (9-dic, noche; etapa "El
+análisis después de jugar"). La app se puede instalar en el celu y, ya
+instalada, aparece entre las apps del botón Compartir. `manifest.webmanifest`
+en la raíz (nombre "Analizador", `display: standalone`, colores de
+`--fondo`, `share_target` GET con `title`, `text` y `url` hacia `./`) y dos
+íconos en `iconos/` que arma `pruebas/iconos.mjs` (el caballo blanco de
+Cburnett del tablero sobre `--fondo` y una barra en `--acento`; todo
+adentro del 80 % del centro, así sirve de "maskable"; se corre a mano si
+cambia el dibujo). En `cabeza.html`, el `<link rel="manifest">`, el
+`theme-color` y el ícono. Sin service worker, a propósito: Chrome de
+Android instala desde el menú sin él, y un service worker con caché haría
+que un deploy no llegue enseguida (la versión es lo que Juan busca para
+saber si llegó). Si algún día hace falta el aviso de instalar de Chrome
+(`beforeinstallprompt`), la app ya lo escucha.
+
+Lo que llega: chess.com manda "Observa esta partida de #chess: A vs B -
+https://www.chess.com/live/game/ID". `partidaCompartida` (bloque de
+análisis, junto a `idPartida`) lee el número (también `/game/live/`,
+`/game/daily/`, `/daily/game/`, `/game/ID`, con idioma adelante o con
+`/analysis/`) y los dos nombres; `numeroDePartida` saca el número de la
+`url` del JSON del mes. En el arranque (`gestos.js`, donde se larga el
+usuario guardado) se espera a que cargue su mes y `abrirCompartido`
+(`inicio.js`) busca con `buscarCompartida`: el mes cargado, su mes anterior
+(una del 31 compartida el 1) y los dos últimos meses de los dos nombres; sin
+usuario guardado, enseguida y solo por los nombres. Se abre por
+`abrirPartida`, como si se la hubiera tocado en la lista (caché, motor
+ocupado y variantes raras por el mismo lugar). Lo que no se reconoce queda en
+el inicio con el renglón del estado: "Llegó «…», que no es una partida de
+chess.com." o "No encontré la partida que compartiste entre las tuyas ni las
+de A y B: si terminó recién, probá de nuevo en un minuto." La dirección se
+limpia antes de buscar (recargar no la vuelve a buscar).
+
+Instalar se ofrece en la hoja de Ajustes, grupo "La app" (`#ajApp`):
+"Abrir desde chess.com", la nota "Instalada, aparece en el Compartir de
+chess.com" y un botón chico "Instalar". Solo con dedo y si no está
+instalada (`ofreceInstalar`, con la marca `appInstalada` que deja la app al
+correr instalada o al instalarse: la pestaña de Chrome comparte el
+almacenamiento con la app instalada, y sin la marca, abrirla desde el
+historial volvía a ofrecerla; si Chrome vuelve a ofrecer instalarla, la desinstaló, y la marca se va). Instalar abre el aviso de Chrome si lo
+ofreció; si no, el aviso de un toque: "Instalala desde el menú ⋮ › Instalar
+aplicación". Todo `button.chico` de una `.ajFila` lleva el toque de 48
+(el `::before` de "Listo").
+
+Para que no se rompa: `pruebas/compartido.mjs`, que corre `mirar` ("lo
+compartido"), abre la app con `?text=` como Android (la propia, una que no
+está, algo que no es de chess.com y sin usuario guardado) y mira adónde
+llega y que la dirección quede limpia; en `npm test`, la lectura del texto
+contra literales y la tabla entera de `ofreceInstalar`; `mirar` saca la
+hoja con el grupo prendido a mano a 412 y 386 (`ajustes-instalar`) y mide
+el aire entre la nota y el botón (16 y 12). `tira.mjs` sirve `.png` y
+`.webmanifest` con su tipo.
+
+- **Decisiones**: cuatro variantes del lugar de Instalar (un renglón en el
+  inicio con ×, el grupo en Ajustes, el cartel de un toque una vez, una
+  pantalla propia con tres pasos); eligió el revisor la B con ajustes: se
+  usa una vez en la vida y Juan eligió "lo que se pone una vez, a la hoja"
+  (DISENO §2); A bajaba el mes, que es el título, C usaba el aviso de un
+  toque como publicidad y si se perdía no volvía, D era una pantalla para
+  algo de una vez. El riesgo de la B es que no se descubra: lo dice el
+  resumen. En la compu no se ofrece (Compartir de chess.com es del celu).
+  Se descartó el service worker (arriba). Queda en duda lo que no se puede
+  probar desde la nube: que Android ofrezca la app en Compartir, el nombre
+  exacto del renglón del menú ⋮ en su Chrome y el ícono a 48 dp; se le pide
+  a Juan en el resumen. Se acepta que a 386 la nota vaya en dos renglones
+  (es la parte que explica). Cada cuánto: instalar, una vez; compartir,
+  cada partida que quiera analizar al terminar.
 
 **v1.38, la Pista en Posiciones** (8-dic, noche; etapa 4). Un botón
 "Pista" al lado de Deshacer, en dos escalones, con el criterio del revisor

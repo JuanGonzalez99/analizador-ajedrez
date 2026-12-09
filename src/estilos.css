@@ -181,15 +181,18 @@
   /* "Listo" es botón chico, 36 (§1.7); los selects son CAMPOS y van a 44, que
      son lo que más se toca acá y la hoja tiene lugar de sobra (lo pidió el
      revisor). Con 6 de relleno entre fila y fila quedan 12 de select a select. */
-  .ajCab .chico { min-height: 36px; position: relative; }
+  .ajCab .chico, .ajFila button.chico { min-height: 36px; position: relative; }
   /* el toque de 48 sin cambiar lo que se ve (v1.27, §1.7; lo marcaba el
      renglón "toque" de `mirar` en todas las hojas) */
-  .ajCab .chico::before { content: ""; position: absolute; inset: -6px 0; }
+  .ajCab .chico::before, .ajFila button.chico::before { content: ""; position: absolute; inset: -6px 0; }
+  .ajFila button.chico { flex: none; }
   /* LA LÍNEA VA POR GRUPO Y NO POR PERILLA (v0.91.1): con una raya entre cada
      perilla los grupos dejaban de leerse. Adentro separa el aire. */
   .ajGrupo { font-size: var(--t-leyenda); color: var(--tenue); margin: var(--e-4) 0 var(--e-1);
              border-bottom: 1px solid var(--linea); padding-bottom: var(--e-1); }
   .ajGrupo:first-of-type { margin-top: var(--e-2); }
+  /* el grupo de instalar va envuelto (se esconde entero): no es el primero */
+  #ajApp > .ajGrupo { margin-top: var(--e-4); }
   .ajFila { display: flex; align-items: center; justify-content: space-between;
             gap: var(--e-3); padding: 6px 0; font-size: var(--t-secundario); }
   .ajFila select { min-width: 52%; }

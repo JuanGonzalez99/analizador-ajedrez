@@ -28,6 +28,7 @@ import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
 import { aplastados, hojaDeMas, trabados, costado, medirCaptura, informarMedidas, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
+import { revisarCompartido } from "./compartido.mjs";
 import { revisarLargos } from "./largos.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
@@ -686,6 +687,24 @@ console.log("cierre:  ", await cierreEl.count() ? JSON.stringify((await cierreEl
     return { renglones: c.getClientRects().length, alBorde: +(rh.bottom - rc.bottom).toFixed(1), toque };
   })));
   await foto("ajustes-fondo");
+  /* EL GRUPO "LA APP" (v1.39): sale solo con dedo y fuera de la app
+     instalada, y el arnés arranca sin dedo, así que ninguna captura lo
+     tendría. Se prende a mano, al fondo, a 412 y a 386 (la nota en dos
+     renglones), y se mide el aire entre la nota y el botón. */
+  for (const w of [412, 386]) {
+    await pg.setViewportSize({ width: w, height: 760 });
+    await pg.evaluate(() => { document.getElementById("ajApp").classList.remove("oculto");
+      const h = document.getElementById("hojaAjustes"); h.scrollTop = h.scrollHeight; });
+    await pg.waitForTimeout(150);
+    console.log(`hoja de ajustes con "La app", a ${w}:`, JSON.stringify(await pg.evaluate(() => {
+      const t = document.querySelector("#ajApp .ajFila > span").getBoundingClientRect(), b = document.getElementById("instalarApp").getBoundingClientRect();
+      return { aire: Math.round(b.left - t.right), botón: Math.round(b.width) + "x" + Math.round(b.height),
+               renglones: (n => Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)))(document.querySelector("#ajApp .ajNota")) };
+    })), "(aire 12 o más)");
+    await foto(w === 412 ? "ajustes-instalar" : "ajustes-instalar-386");
+  }
+  await pg.evaluate(() => document.getElementById("ajApp").classList.add("oculto"));
+  await pg.setViewportSize({ width: 412, height: 760 });
   await pg.evaluate(() => { document.getElementById("hojaAjustes").scrollTop = 0; });
   await pg.click("#cerrarAjustes");
   await pg.evaluate(y => window.scrollTo(0, y), y);
@@ -3100,6 +3119,11 @@ await cerrar();
 {
   const { resumen, ojos } = await revisarAMedias();
   console.log("a medias:", JSON.stringify(resumen), "(difiere 0, contraste maxNoTocable ≤ minTocable, apagados [])");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+{
+  const { resumen, ojos } = await revisarCompartido();
+  console.log("lo compartido:", JSON.stringify(resumen), "(la propia y sin usuario abren la partida; lo demás dice qué pasó)");
   for (const o of ojos) console.log("OJO: " + o);
 }
 informarMedidas(MEDIDAS);

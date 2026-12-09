@@ -1150,6 +1150,38 @@ function idPartida(g) {
   return "pgn:" + hashTexto((g && g.pgn) || String(g));
 }
 
+/* LO QUE LLEGA DEL COMPARTIR DE CHESS.COM (v1.39, "Abrir desde el Compartir
+   de chess.com"). La app instalada figura entre las apps del botón compartir
+   (`share_target` del manifest, GET) y Android la abre con `?text=…` (y
+   `title`, `url`, que chess.com no suele llenar). chess.com manda "Observa
+   esta partida de #chess: A vs B - https://www.chess.com/live/game/ID";
+   también vienen `/game/live/ID`, `/game/daily/ID`, `/daily/game/ID`,
+   `/game/ID` y con idioma adelante (`/es/…`). Devuelve null si no llegó nada
+   compartido, y si llegó: { id (el número, o null si no es una partida de
+   chess.com), nombres (los dos de "A vs B", o []), texto (lo que llegó, para
+   decirlo si no se reconoce) }. El número es lo que se busca: la `url` del
+   JSON del mes termina en él. */
+function partidaCompartida(busqueda) {
+  let p;
+  try { p = new URLSearchParams(busqueda || ""); } catch (e) { return null; }
+  if (!["text", "url", "title"].some(k => (p.get(k) || "").trim())) return null;
+  const todo = ["title", "text", "url"].map(k => p.get(k) || "").join(" ").replace(/\s+/g, " ").trim();
+  const link = (todo.match(/(?:https?:\/\/)?(?:www\.|m\.)?chess\.com\/\S+/i) || [""])[0];
+  const id = (link.match(/\/(?:game|live|daily)\/(?:(?:live|daily|game)\/)?(\d+)(?:[/?#]|$)/i) || [])[1] || null;
+  const vs = todo.match(/([A-Za-z0-9_-]{2,25})\s+vs\.?\s+([A-Za-z0-9_-]{2,25})/i);
+  return { id, nombres: vs ? [vs[1], vs[2]] : [], texto: todo.length > 70 ? todo.slice(0, 69) + "…" : todo };
+}
+/* SI SE OFRECE INSTALAR LA APP (v1.39): solo con dedo (Compartir de
+   chess.com es del celu) y si no está instalada. Instalada se sabe de dos
+   maneras: corriendo como app (`display-mode: standalone`) o por la marca
+   que deja cuando corrió así o se instaló (`appInstalada`, en el almacenamiento
+   que la pestaña de Chrome comparte con la app). Sin la marca, abrirla
+   desde el historial de Chrome volvía a ofrecer lo que ya tenía (revisor de
+   UX, v1.39). Una función sola para probar la tabla entera. */
+const ofreceInstalar = ({ dedo, comoApp, marca }) => !!dedo && !comoApp && !marca;
+/* el número de una partida de chess.com por su `url` del JSON del mes */
+const numeroDePartida = url => ((url || "").match(/\/(\d+)\/?$/) || [])[1] || null;
+
 /* chess.js EXIGE una línea en blanco entre las cabeceras y las jugadas, y si
    falta no lee nada: devuelve false y el error solo dice "no pude leer ese
    PGN". Pasa de verdad —un PGN copiado a mano suele venir con el "1. e4"

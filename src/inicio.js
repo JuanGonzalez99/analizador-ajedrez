@@ -515,6 +515,53 @@ async function abrirPartida(g) {
   await analizarElegida();
 }
 
+/* ABRIR LO QUE LLEGÓ DEL COMPARTIR (v1.39; `partidaCompartida` lee el
+   texto). La partida se busca primero en el mes cargado del usuario
+   guardado, después en su mes anterior (una partida del 31 compartida el 1)
+   y, si no es suya, en los dos últimos meses de los dos nombres del texto. Se
+   abre por `abrirPartida`, como si se la hubiera tocado en la lista: la
+   caché, el aviso si el motor está ocupado y la variante rara pasan por el
+   mismo lugar. Lo que no se reconoce queda en el inicio, con el renglón del
+   estado diciendo qué llegó. La dirección se limpia antes de buscar: volver
+   a cargar la página no la busca de nuevo. */
+async function buscarCompartida(c) {
+  const es = g => numeroDePartida(g && g.url) === c.id;
+  const cargado = $("meses").value;
+  const enLista = PARTIDAS.find(es);
+  if (enLista) return enLista;
+  const nombres = [...new Set([USUARIO, ...c.nombres].filter(Boolean).map(n => n.toLowerCase()))];
+  for (const n of nombres) {
+    try {
+      const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(n)}/games/archives`);
+      if (!r.ok) continue;
+      for (const m of ((await r.json()).archives || []).slice(-2).reverse()) {
+        if (n === USUARIO && m === cargado) continue;
+        const rm = await fetch(m);
+        if (!rm.ok) continue;
+        const g = ((await rm.json()).games || []).find(es);
+        if (g) return g;
+      }
+    } catch (e) { window.LOG.add("!", `compartida, meses de ${n}: ${e.message || e}`); }
+  }
+  return null;
+}
+async function abrirCompartido(c) {
+  try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) { /* nada */ }
+  window.LOG.add("·", `compartido: ${c.id || "sin número"}${c.nombres.length ? " · " + c.nombres.join(" vs ") : ""}`);
+  if (!c.id) { estado(`Llegó «${c.texto}», que no es una partida de chess.com.`); return; }
+  estado("Busco la partida que compartiste…");
+  const g = await buscarCompartida(c);
+  if (!g) {
+    const otros = c.nombres.filter(n => n.toLowerCase() !== USUARIO);
+    const de = USUARIO ? " entre las tuyas" + (otros.length ? ` ni las de ${otros.join(" y ")}` : "")
+      : otros.length ? ` entre las de ${otros.join(" y ")}` : "";
+    estado(`No encontré la partida que compartiste${de}: si terminó recién, probá de nuevo en un minuto.`);
+    return;
+  }
+  estado("");
+  await abrirPartida(g);
+}
+
 $("usarPgn").onclick = seguro("pgn", () => {
   const t = $("pgn").value.trim();
   if (!t) return;
@@ -799,3 +846,38 @@ async function analizarElegida() {
   ocupado(false);
 }
 
+
+/* OFRECER INSTALAR LA APP (v1.39, "Abrir desde el Compartir de chess.com").
+   Instalada, la app figura entre las del botón Compartir (`share_target` del
+   manifest) y chess.com le pasa la partida. El grupo "La app" de Ajustes se
+   dibuja solo con dedo (Compartir de chess.com es del celu) y fuera de la
+   app instalada; al instalarla se va. "Instalar" abre el aviso de Chrome si
+   el navegador lo ofreció (`beforeinstallprompt`); si no, el aviso de un
+   toque dice cómo (DISENO §1.7: un toque que no pudo hacer lo que
+   prometía). */
+let PEDIDO_INSTALAR = null;
+const marcarInstalada = () => { try { localStorage.setItem("appInstalada", "1"); } catch (e) { /* incógnito */ } };
+function ofrecerInstalar() {
+  const mm = q => window.matchMedia && window.matchMedia(q).matches;
+  const comoApp = mm("(display-mode: standalone)") || navigator.standalone === true;
+  if (comoApp) marcarInstalada();
+  let marca = false; try { marca = localStorage.getItem("appInstalada") === "1"; } catch (e) { /* incógnito */ }
+  ver("ajApp", ofreceInstalar({ dedo: mm("(pointer: coarse)"), comoApp, marca }));
+}
+/* Chrome lo ofrece solo si la app no está instalada: si llega, la
+   desinstaló, y la marca se va (el grupo vuelve) */
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); PEDIDO_INSTALAR = e;
+  try { localStorage.removeItem("appInstalada"); } catch (x) { /* incógnito */ }
+  ofrecerInstalar();
+});
+window.addEventListener("appinstalled", () => { PEDIDO_INSTALAR = null; marcarInstalada(); ver("ajApp", false); window.LOG.add("·", "app instalada"); });
+$("instalarApp").onclick = seguro("instalar", async () => {
+  if (!PEDIDO_INSTALAR) { avisar("Instalala desde el menú ⋮ › Instalar aplicación"); return; }
+  const p = PEDIDO_INSTALAR;
+  p.prompt();
+  const { outcome } = await p.userChoice;
+  window.LOG.add("·", "instalar: " + outcome);
+  if (outcome === "accepted") { PEDIDO_INSTALAR = null; marcarInstalada(); ver("ajApp", false); }
+});
+ofrecerInstalar();

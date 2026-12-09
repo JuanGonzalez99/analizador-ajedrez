@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "Abrir desde el Compartir de chess.com". **Posiciones (etapa 4)**
+sigue "La barra en vivo" (abrir desde el Compartir de chess.com, hecho en la v1.39). **Posiciones (etapa 4)**
 queda en pausa con sus dos ítems abiertos ("Lo que ya estaba de Posiciones
 y Armar" y "Jugar con reloj") y se retoma después de **Pensar en voz alta**
 y del **Explorador de aperturas**, que entraron el 9-dic detrás del
@@ -430,7 +430,7 @@ estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
 corre una o dos veces por día (GitHub demora los `schedule`), así que queda
 para el Mes ("La nube", en Esperan a Juan).
 
-- [ ] **Abrir desde el Compartir de chess.com**. Que la app se instale en el
+- [x] ~~**Abrir desde el Compartir de chess.com**~~ (hecho en la v1.39: instalar desde Ajustes › La app; falta que Juan lo pruebe compartiendo de verdad). Que la app se instale en el
       celu (manifest e íconos; Chrome de Android instala desde el menú sin
       service worker desde la 108, el aviso de instalar sí lo pide) y
       aparezca entre las apps del botón compartir (`share_target`, GET).
