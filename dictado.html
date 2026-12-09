@@ -65,6 +65,7 @@
       <option value="onnx-community/whisper-base" selected>mediano (≈80 MB)</option>
       <option value="onnx-community/whisper-small">grande (≈250 MB)</option>
     </select>
+    <label class="chico"><input type="checkbox" id="dPlaca"> con la placa de video (puede colgar el celu)</label>
   </div>
   <div class="fila">
     <button id="dBoton">🎙️ Nota de la jugada 1</button>
@@ -250,15 +251,15 @@ let t = null, cargado = "";
 self.onmessage = async ({ data }) => {
   try {
     const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
-    if (!t || cargado !== data.modelo) {
-      const gpu = !!self.navigator.gpu && !!(await self.navigator.gpu.requestAdapter().catch(() => null));
+    if (!t || cargado !== data.modelo + data.placa) {
+      const gpu = data.placa && !!self.navigator.gpu && !!(await self.navigator.gpu.requestAdapter().catch(() => null));
       const t0 = performance.now();
       t = await pipeline("automatic-speech-recognition", data.modelo, {
         device: gpu ? "webgpu" : "wasm",
         dtype: gpu ? { encoder_model: "fp32", decoder_model_merged: "q4" } : "q8",
         progress_callback: p => { if (p.status === "progress" && p.total) self.postMessage({ id: data.id, bajando: [p.file, p.loaded, p.total] }); },
       });
-      cargado = data.modelo;
+      cargado = data.modelo + data.placa;
       self.postMessage({ id: data.id, cargado: (performance.now() - t0) / 1000, gpu });
     }
     const opciones = { language: "spanish", task: "transcribe" };
@@ -290,7 +291,7 @@ function siguiente() {
   ocupado = true;
   const { id, audio } = cola.shift();
   document.getElementById("nota" + id).querySelector(".txt").textContent = "Transcribiendo…";
-  trabajador.postMessage({ id, audio, modelo: $("dModelo").value }, [audio.buffer]);
+  trabajador.postMessage({ id, audio, modelo: $("dModelo").value, placa: $("dPlaca").checked }, [audio.buffer]);
 }
 async function encolar(blob) {
   const id = nota++;
