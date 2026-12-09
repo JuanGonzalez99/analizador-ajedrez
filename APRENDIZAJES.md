@@ -73,7 +73,8 @@ quedan en el registro.
 - **Toda pieza nombrada con su casilla está en esa casilla** (antes o después de la jugada), y **la pieza que da el "jaque descubierto" no se movió**: dos reglas en `contradicciones` de `frases-motor`; y `frases` suma una lista fija de jugadas especiales (enroques con y sin jaque, coronación comiendo y a caballo, al paso). Atrapa toda frase que nombre mal una pieza por enrocar, coronar o comer al paso. Va con el Arreglo "La tarjeta cree que la jugada movió una sola pieza".
 
 **De la v1.41** (revisor de UX; causa A):
-- **Todo lo que se actualiza solo dentro de una jugada, quieto**: `mirar` anota cuadro a cuadro la posición del número de la barra en vivo y avisa si salta más de 24 px; falta lo general: todo texto de la zona que cambia sin que Juan toque nada (el reloj, los contadores de "faltan N", la tarjeta cuando llega la fila, la barra de progreso del Mes), con el mismo `MutationObserver` y el mismo umbral. Hacerlo cuando haya otra zona que se actualice sola.
+- **Toda jugada analizada con su renglón en la tarjeta** (revisor de UX, v1.43, causa A: el estado "libro sin nombre nuevo" no estaba entre los mirados): `mirar` recorre todas las filas de las partidas de prueba y marca OJO si `vSub` y `vExp` quedan vacíos (salvo la inicial). Hacerlo junto con el lavado de "La tarjeta de una jugada de libro" (Relleno): antes, saltaría con lo que ya se sabe.
+- **Todo lo que se actualiza solo dentro de una jugada, quieto**: `mirar` anota cuadro a cuadro la posición del número de la barra en vivo y avisa si salta más de 24 px; falta lo general: todo texto de la zona que cambia sin que Juan toque nada (el reloj, los contadores de "faltan N", la tarjeta cuando llega la fila, la barra de progreso del Mes), con el mismo `MutationObserver` y el mismo umbral. Hacerlo cuando haya otra zona que se actualice sola. Desde la v1.43 ya la hay: la tarjeta de una pendiente cambia sola ("El análisis llega acá en N jugadas" baja, y pasa a "analizando" y al veredicto) y su barra pasa de vivo a firme; y el encadenar con la flecha, que la v1.43 mide solo en la partida a medias, vale para toda zona fija.
 
 **De la v1.39** (revisor de UX; causa A):
 - **Toda hoja que scrollea, también bajada hasta el fondo**, en `pantallas({ estados })`: el grupo nuevo de Ajustes quedaba fuera de la captura de la hoja abierta y el revisor tuvo que bajarla a mano. Atrapa todo lo que se suma al final de una hoja larga, en cualquier variante.
@@ -1507,3 +1508,25 @@ zona se juzgaba en el único estado, ancho o pantalla que traía el arnés).
   compu). Atrapa todo lo de la barra que se actualiza solo dentro de una
   jugada; la misma anotación sirve para el reloj, los contadores y la
   tarjeta cuando llega la fila, el día que se actualicen solos.
+- **La barra de una pendiente saltaba al encadenar** · revisor de UX,
+  9-dic, sobre la v1.43 antes del push · sin cifra propia, el relleno
+  tomaba el de la última posición evaluada antes, y encadenando con la
+  flecha pasaba de lo que se veía (el vivo, −0.20) a una cifra de varias
+  jugadas atrás; se miró cada estado quieto y no la secuencia (A, **la
+  misma causa que el número de la v1.41, el mismo día**) · arreglado
+  dejando el relleno quieto donde estaba; `amedias.mjs` encadena ahora con
+  la flecha a través de la última analizada y marca OJO si el relleno se
+  mueve entre dos posiciones sin cifra propia. Probada con el arreglo
+  apagado. Atrapa cualquier zona fija que se repinte con datos de otra
+  posición mientras se encadena. Que A se repita en un día dice que la
+  secuencia hay que medirla siempre que algo se actualiza o se encadena,
+  no solo mirarla: ya está en Prevenciones pendientes (lo general de
+  "todo lo que se actualiza solo"), se le suma este caso.
+- **La curva no llevaba a las pendientes** · revisor de UX, 9-dic, sobre
+  la v1.43 antes del push · se cambió adónde se puede ir y se probó por la
+  tira y la planilla, no por cada camino que recorre la partida (B/F) ·
+  arreglado (a medias, la curva cuenta sobre la caja y la partida
+  enteras); `amedias.mjs` mide que la tira, Fin, el teclado y la curva
+  lleguen a la misma última jugada. Probada con el arreglo apagado (la
+  curva caía en la 10). Atrapa cualquier camino que se quede atrás cuando
+  cambia hasta dónde se navega: las pendientes, el libro, el final.

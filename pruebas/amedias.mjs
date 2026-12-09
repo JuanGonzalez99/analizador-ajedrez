@@ -100,7 +100,50 @@ export async function revisarAMedias({ puerto = 8096, cuales = ["reloj", "negras
     const cyt = await curvaYTiempos(pg);
     const con = await contrastes(pg);
     const apagados = await apagadosATeclado(pg);
-    resumen[cual] = { hechas: n, pendientes: pend, contraste: con, apagados };
+    /* LAS PENDIENTES (v1.43, revisor de UX; causas A y B/F): (1) todo camino
+       que recorre la partida llega a la misma jugada, la última, analizada o
+       no —la tira, Fin, el teclado y la curva; la curva quedaba en la última
+       analizada—, y (2) encadenando con la flecha a través de la última
+       analizada, entre dos posiciones que no tienen cifra propia ("…" y sin
+       barra en vivo) el relleno no se mueve: tomaba el de varias jugadas
+       atrás y saltaba. Atrapa cualquier camino nuevo o zona fija que se
+       repinte con datos de otra posición. Y la tarjeta de una pendiente,
+       al terminar, es la de esa jugada (título y Pensó). */
+    const ultima = await pg.evaluate(() => document.querySelectorAll("#tiraSc .jg[data-i]").length - 1);
+    const elegida = () => pg.evaluate(() => { const s = document.querySelector("#tiraSc .jg.sel"); return s ? +s.dataset.i : -1; });
+    const caminos = {};
+    await pg.evaluate(i => document.querySelector(`#tiraSc span[data-i="${i}"]`).click(), ultima); caminos.tira = await elegida();
+    await pg.evaluate(() => document.querySelector('#tiraSc span[data-i="0"]').click());
+    await pg.evaluate(() => document.getElementById("ctlFin").click()); caminos.fin = await elegida();
+    await pg.evaluate(() => document.querySelector('#tiraSc span[data-i="0"]').click());
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur());
+    await pg.keyboard.press("End"); caminos.teclado = await elegida();
+    await pg.evaluate(() => document.querySelector('#tiraSc span[data-i="0"]').click());
+    const cb = await pg.evaluate(() => { const c = document.getElementById("curva"), r = c.getBoundingClientRect(); return { x: r.right - 3, y: r.top + r.height / 2 }; });
+    await pg.mouse.click(cb.x, cb.y); caminos.curva = await elegida();
+    const noLlegan = Object.entries(caminos).filter(([, v]) => v !== ultima).map(([k, v]) => `${k} → ${v}`);
+    if (noLlegan.length) ojos.push(`a medias (${cual}): no todos los caminos llegan a la última jugada (${ultima}): ${noLlegan.join(", ")}`);
+    const hechasAhora = await pg.evaluate(() => document.querySelectorAll("#tiraSc .jg[data-i]:not(.pend)").length);
+    await pg.evaluate(i => document.querySelector(`#tiraSc span[data-i="${i}"]`).click(), Math.max(0, hechasAhora - 2));
+    const pasos = [];
+    for (let k = 0; k < 6; k++) {
+      await pg.keyboard.press("ArrowRight");
+      await pg.waitForTimeout(30);
+      pasos.push(await pg.evaluate(() => ({ i: +(document.querySelector("#tiraSc .jg.sel") || { dataset: { i: -1 } }).dataset.i,
+        alto: document.getElementById("evalfill").style.height, ancho: document.getElementById("evalfillh").style.width,
+        sinCifra: [document.getElementById("evalnum").textContent, document.getElementById("evalnumh").textContent].includes("\u2026") &&
+                  !document.getElementById("evalh").classList.contains("vivo") && !document.getElementById("evalbar").classList.contains("vivo") })));
+    }
+    for (let k = 1; k < pasos.length; k++)
+      if (pasos[k - 1].sinCifra && pasos[k].sinCifra && (pasos[k - 1].alto !== pasos[k].alto || pasos[k - 1].ancho !== pasos[k].ancho))
+        ojos.push(`a medias (${cual}): la barra saltó entre dos pendientes sin cifra (${pasos[k - 1].i} → ${pasos[k].i}: ${pasos[k - 1].alto} → ${pasos[k].alto})`);
+    const iPend = ultima;
+    await pg.evaluate(i => document.querySelector(`#tiraSc span[data-i="${i}"]`).click(), iPend);
+    await pg.waitForTimeout(60);
+    const pendAntes = await pg.evaluate(() => ({ tit: document.getElementById("vTit").textContent, penso: document.getElementById("mPenso").textContent,
+      sub: document.getElementById("vSub").textContent }));
+    resumen[cual] = { caminos, pasos: pasos.length, pendiente: pendAntes.sub };
+    resumen[cual] = { ...resumen[cual], hechas: n, pendientes: pend, contraste: con, apagados };
     if (con.maxNoTocable > con.minTocable)
       ojos.push(`a medias (${cual}): algo que no se toca se ve más claro que algo que sí (${con.maxNoTocable} contra ${con.minTocable})`);
     if (apagados.length) ojos.push(`a medias (${cual}): botones apagados al alcance del teclado: ${apagados.join(", ")}`);
@@ -109,8 +152,11 @@ export async function revisarAMedias({ puerto = 8096, cuales = ["reloj", "negras
     await pg.waitForTimeout(500);
     const fin = await curvaYTiempos(pg);
     const despues = { [-1]: await leer(pg, -1) };
-    for (const i of cuales_i) despues[i] = await leer(pg, i);
     const difiere = [];
+    const pendDespues = await leer(pg, iPend);
+    if (!pendDespues || !pendDespues.tarjeta.startsWith(pendAntes.tit) || !pendDespues.cuadritos.includes(pendAntes.penso))
+      difiere.push(`la pendiente ${iPend} decía «${pendAntes.tit} · ${pendAntes.penso}» y al terminar «${pendDespues && pendDespues.tarjeta}»`);
+    for (const i of cuales_i) despues[i] = await leer(pg, i);
     for (const k of ["tarjeta", "cuadritos", "barra"]) if (inicial[k] !== despues[-1][k]) difiere.push(`inicial ${k}: «${inicial[k]}» → «${despues[-1][k]}»`);
     for (const i of cuales_i) for (const k of Object.keys(antes[i] || {}))
       if (antes[i][k] !== despues[i][k]) difiere.push(`jugada ${i} ${k}: «${antes[i][k]}» → «${despues[i][k]}»`);
