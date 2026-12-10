@@ -743,6 +743,12 @@ hay. Las primeras salen del historial del traspaso.
   herramienta (se lee de un vistazo, nada pegado ni cortado, cómodo en el
   celu). Le copó la versión tipo Jira/Trello: columnas, tarjetas con
   etiquetas, filtros por tanda.
+- **Cambiar la prioridad desde la ficha del tablero** (10-dic-2026): entre
+  botones en la ficha, un modo Ordenar con flechas en cada tarjeta y
+  arrastrar en la compu, eligió la ficha sola (*"mandale a la 1"*). Lo que
+  se ordena se ordena de a uno, abriendo lo que se quiere mover; no un modo
+  aparte. Y aceptó que el orden de las etapas sea el lugar en la hoja, y que
+  cuál es la etapa en curso se siga cambiando por chat.
 - **Que la tarjeta elija la idea por los errores de Juan** (4-dic-2026,
   criterio de "La tarjeta cuenta ideas"): se proponía que, entre dos ideas,
   ganara la que nombra una pieza de lejos o un caballo que ataca dos cosas,

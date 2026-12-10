@@ -4,7 +4,11 @@ De dónde sale lo que hace cada noche la tarea programada (`TAREA-NOCTURNA.md`).
 El norte está en `NORTE.md`; esto es el orden. **Se toma siempre el primer
 ítem sin tachar de la etapa en curso** que no esté marcado `⏸ espera a Juan`
 (y, como mucho uno por noche, el primero de "Arreglos"). Al terminar uno se
-tacha acá, en el mismo commit.
+tacha acá, en el mismo commit. **Las etapas van en el orden en que están
+escritas** (10-dic): la primera después de Arreglos es la etapa en curso y,
+cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
+Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
+este archivo.
 
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
@@ -350,7 +354,176 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       la Partida, en su jugada). Comportamiento, sin variantes; con su
       prueba en `mono` (Prevenciones pendientes).
 
-## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic, sigue después del explorador de aperturas
+## El análisis después de jugar (pedido de Juan, 8-dic) · etapa en curso
+
+Juan, 8-dic: hace un tiempo que no usa la app. Al terminar una 10+5 en la
+app de chess.com tiene que cambiar de app y esperar el análisis, y termina
+usando el analizador de chess.com: *"lo que falta es analizar distinto, y
+menos fricción al cambiar de app"*. Cómo lo usa, en sus palabras: *"voy
+directo a una jugada que me dolió, o a entender en qué momento se me fue la
+partida, y por qué"*; si la perdió salta al error que se acuerda y prueba
+alternativas, si la ganó la recorre entera *"viendo cómo fue evolucionando
+la barra de evaluación jugada a jugada"*; la mejor sugerida *"la juego para
+ver qué pasaba después"*, y si una jugada era buena o mala *"lo veo en base
+a cómo se mueve la barra"*. La curva y el Coach de chess.com son premium: no
+los tiene. Sobre los cinco: los dos primeros *"son fundamentales"*, los
+dos "A prueba" *"no sé si son necesarias, podemos probar"*, y la última
+partida sin pedirla *"podría andar"*. Entró después de Posiciones y el mismo
+día pasó a etapa en curso, adelante de lo que quedaba de Posiciones (Juan:
+*"en principio diría que sí, o después de «lo que ya estaba»"*; *"el reloj
+seguro que puede esperar"*): sin esto no usa la app, y lo de Posiciones son
+retoques de un módulo que no lo trae de vuelta.
+
+Medido el 8-dic: con sus ~40 jugadas, unas 80 posiciones, el análisis tarda
+~37 s en su celu (49 posiciones en 22,0 s con 4 motores, v1.17.2) y se
+navega desde el primer momento (v1.17). chess.com publica la partida en el
+archivo del mes enseguida (`max-age=5`; una terminada hacía 8 minutos ya
+estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
+corre una o dos veces por día (GitHub demora los `schedule`), así que queda
+para el Mes ("La nube", en Esperan a Juan).
+
+- [x] ~~**Abrir desde el Compartir de chess.com**~~ (hecho en la v1.39: instalar desde Ajustes › La app; Juan lo probó compartiendo de verdad el 9-dic: *"anduvo"*). Que la app se instale en el
+      celu (manifest e íconos; Chrome de Android instala desde el menú sin
+      service worker desde la 108, el aviso de instalar sí lo pide) y
+      aparezca entre las apps del botón compartir (`share_target`, GET).
+      chess.com manda texto: *"Observa esta partida de #chess: A vs B -
+      https://www.chess.com/live/game/ID"*. Se lee el número (también
+      `/game/live/ID`), se busca en el mes del usuario guardado y, si no es
+      suya, en el de los dos nombres del texto, y se abre y analiza como si
+      se la hubiera tocado en la lista. Lo que no se reconoce cae al inicio
+      con un renglón que diga qué llegó. Cómo se ofrece instalarla es forma
+      nueva: variantes. La prueba final es compartir de verdad desde su celu:
+      se le pide en el resumen.
+- [x] ~~**La barra en vivo**~~ (hecho en la v1.41 para la variante; lo de la partida a medias pasó a "Toda la partida a la vista mientras se analiza", abajo). Que la evaluación se mueva mientras el motor
+      piensa, tenue hasta la profundidad de la partida y firme al llegar,
+      en la variante sobre todo (hoy espera ~1,25 s de mediana por jugada en
+      su celu, más en posiciones complicadas) y en la partida mientras se
+      analiza. `Motor.analizar` (`src/motor.js`) ya lee las `info` de cada
+      profundidad y solo contesta al final: que avise las parciales a quien
+      pidió. Lo provisional no entra a la caché, ni a la categoría, ni a la
+      tarjeta (números de distinta profundidad no se comparan, §5.3); lo
+      guardado no cambia y `nube/comparar.mjs` tiene que dar la misma huella.
+- [x] ~~**La última partida, sin pedirla**~~ (hecho en la v1.44: se analiza sola en su fila, "analizando…" con la barra al pie, sin salir del inicio; eligió el revisor la C de cuatro). Al abrir la app o volver a ella,
+      si la partida más nueva del usuario terminó hace poco y no está en la
+      caché, se analiza sola: solo esa, solo con la app a la vista, y se para
+      si Juan toca otra. Es la versión chica de "Analizar sin que se lo
+      pidan" (Esperan a Juan), que sigue esperando para el resto del mes.
+      Sirve cuando entra desde el ícono; desde "Compartir" ya arranca sola.
+- [x] ~~**Toda la partida a la vista mientras se analiza**~~ (hecho en la v1.43) (lo que quedó de "La barra en vivo"
+      (v1.41); Juan eligió, 9-dic, que se pueda ir a todas y no solo a la
+      que se piensa: *"por qué solo una más, y no todas?"*). En la partida
+      a medias hoy solo se puede parar en las jugadas que ya tienen sus dos
+      evaluaciones: las de más adelante no se pueden abrir y la barra en
+      vivo no tiene dónde verse. Que se pueda ir a cualquiera: el tablero
+      con la jugada, la tarjeta diciendo que todavía no está analizada, y en
+      la que piensa algún motor, la barra en vivo de esa posición
+      (`alInfo` de `evaluarPosiciones`, como la variante). Cuando el
+      análisis llega, la tarjeta se completa sola. El motor sigue su orden:
+      que vaya adonde está Juan es otro paso, si hace falta. Es forma nueva
+      (un estado de la tarjeta y de la tira): variantes. Sirve cuando Juan
+      recorre la partida antes de que termine el análisis (~37 s en su
+      celu).
+- [ ] **A prueba: jugar la mejor con un toque, y seguir la línea del
+      motor**. Tocar la jugada mejor la juega en una variante, y "siguiente"
+      sigue la línea que esperaba el motor, de los dos lados (el `pv` ya
+      viene en la salida). Hoy el cuadrito "Mejor" solo prende la flecha
+      (`alternarMejor`, `src/gestos.js`). Se dibuja junto con "La variante
+      como modo" y "El cuadrito Mejor y la flecha verde en la variante"
+      (Esperan a Juan). A prueba: se cuenta con captura y Juan dice si lo usa.
+- [ ] **A prueba: "acá se te fue"**. Marcar en la curva y en la tira la
+      jugada donde la partida se dio vuelta y, si la perdió, abrirla ahí. El
+      criterio, con el revisor de ajedrez antes de dibujar (no es la caída
+      más grande si ya estaba perdida: es cuando dejó de estar bien). A
+      prueba, como el anterior.
+
+## Pensar en voz alta (pedido de Juan, 8-dic)
+
+Juan, 8-dic, después de mirar mychesscoach.app: *"algo que me ayudaría
+mucho, principalmente a aprender principios, identificar la raíz de mis
+errores, y demás, es algo que me imagino deben hacer los profes en la vida
+real: jugar con el alumno, y que el alumno explique su proceso de
+pensamiento"*. Lo veía en un chat con Claude, pero la espera de cada
+respuesta lo hacía incómodo. La propuesta que le copó (*"creo que es justo
+lo que necesito, y metido adentro de la app"*): **la app junta y Claude
+corrige al final, una sola vez**. Juan juega contra el motor en Posiciones
+y antes de cada jugada dicta una línea; la nota queda pegada a la jugada.
+Lo de corregir en el momento o al final: se corrige al final, como hacen los
+profes (cortar en cada jugada rompe la partida y termina pensando el profe),
+y en el medio solo se frena en los momentos críticos. El plan de estudio
+del profe (objetivo, diagnóstico, ritmo) se afina con Juan aparte (*"me
+copa, lo vamos afinando"*): no es de la app.
+
+**El dictado, medido en su A54 el 8 y 9-dic** con una página de prueba
+suelta (ya borrada), las mismas frases de ajedrez en todas. El dictado de
+Chrome adentro de la página (Web Speech API) es el que mejor entiende: dos
+de cuatro frases sin un error en las casillas, al instante y sin trabar
+nada; erra cosas que la posición aclara ("de dos" por e2, "en roco").
+Chrome pone signos solo con `unspokenPunctuation` desde la 151, pero en
+Android (Chrome 158) no lo trae; en la compu sí. Whisper corriendo en el
+celu (transformers.js, modelo base) pone mejor los signos pero entiende peor
+(casillas en una de cuatro), tarda 13–15 s por cada 8–10 s de audio con el
+procesador, traba la pantalla 400–700 ms por nota, y con dos modelos
+cargados cuelga la pestaña. El teclado escribe de corrido igual que Chrome.
+Armar los signos con reglas (punto en cada pausa, pregunta si arranca con
+"qué") no alcanza: no sabe dónde termina una pregunta. **Juan eligió (9-dic)
+guardar las notas como salen, sin signos, y que Claude las ordene al
+leerlas**, con la posición al lado. Ponerles signos con un modelo de
+lenguaje adentro de la app, con una clave suya, quedó afuera por ahora
+(*"no sé si me cierra"*).
+
+- [ ] **La nota de cada jugada**. En una partida de Posiciones, un botón de
+      micrófono dicta la nota de la jugada que se va a hacer (Web Speech
+      API en `es-AR`, `continuous` con resultados parciales a la vista, y
+      `unspokenPunctuation` donde exista); también se puede escribir. Queda
+      pegada a la jugada, se ve al repasar la partida, sobrevive a Deshacer
+      como las demás jugadas y se guarda con la partida. Forma nueva:
+      variantes (dónde va el botón en una pantalla que ya está al tope,
+      cómo se ven las notas en la partida, si se prende como modo).
+- [ ] **El momento crítico**. La app frena antes de que Juan mueva cuando
+      hay algo que mirar: la mejor le saca mucho a la segunda. Pide que
+      piense (y dicte) sin decir qué hay. Primero el criterio con el revisor
+      de ajedrez: el umbral, cuántas veces por partida como mucho, y que no
+      salte en las de libro ni con la partida ya decidida.
+- [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
+      como comentario del PGN junto a lo que dijo el motor (la mejor y la
+      evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
+      leerlas: vienen sin signos y con casillas mal oídas que la posición
+      aclara, y lo que se busca es el patrón de pensamiento (qué no mira, en
+      qué se apura), no la jugada suelta.
+
+## Explorador de aperturas (pedido de Juan, 8-dic)
+
+Juan, 8-dic, sobre la pestaña Explore de mychesscoach.app (el nombre y el
+ECO, el tablero con flechas a las respuestas más jugadas, y una fila por
+jugada con cuánto se juega y la barra blancas / tablas / negras, de partidas
+de jugadores de 1000 a 1800): *"me copa esto de las aperturas, creo que es
+una forma útil y sencilla de aprenderlas. de hecho, cuando planteé lo de que
+el motor juegue una apertura predeterminada, apuntaba un poco a esto"*. La
+apertura del motor desde el link (v1.34) sigue el libro; lo que faltaba es
+qué juega la gente de su nivel.
+
+- [ ] **De dónde salen los números**. Dos caminos, a decidir con números
+      antes de dibujar: el explorador de lichess en vivo (lo más completo;
+      confirmar si contesta sin cuenta y desde el navegador) o un archivo
+      propio armado de la base pública de lichess, las primeras 10 a 12
+      jugadas para una franja de rating, partido como `aperturas.json`
+      (anda sin internet y no depende de nadie; medir cuánto pesa).
+- [ ] **La pantalla**. Tocar una jugada baja un nivel; arriba el nombre de
+      la apertura (de `aperturas.json`). Forma nueva: variantes, celu y
+      compu, y una que la haga entrada de Lecciones.
+- [ ] **Tus partidas al lado**. En cada posición, además de lo que juega la
+      gente, lo que le jugaron a Juan y cómo le fue (puntos, con las tablas
+      como ½, nunca mezclados con el porcentaje de victorias), y en qué
+      jugada se le suele ir la evaluación en esa apertura.
+- [ ] **El motor juega lo que juega la gente**. En Posiciones, la apertura
+      del link puede seguir las frecuencias en vez del libro, para practicar
+      contra las respuestas que se va a cruzar. Criterio con el revisor de
+      ajedrez (cuánto azar, hasta qué jugada); va también en `PROFE.md`.
+- [ ] **A prueba: adiviná la jugada**. Desde una apertura, Juan adivina la
+      respuesta más jugada en cada paso. Se cuenta con captura y Juan dice si
+      lo usa.
+
+## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic
 
 **El primer módulo nuevo, después de partir `index.html`** (reordenamiento
 del 20-nov). La etapa 3 (animaciones) pasó a Relleno: los números quedan como
@@ -472,176 +645,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       con las dos posiciones y `npm run frases` sin otras diferencias. Va
       con su prevención en `frases-motor` (Prevenciones pendientes).
 
-## El análisis después de jugar (pedido de Juan, 8-dic) · etapa en curso
-
-Juan, 8-dic: hace un tiempo que no usa la app. Al terminar una 10+5 en la
-app de chess.com tiene que cambiar de app y esperar el análisis, y termina
-usando el analizador de chess.com: *"lo que falta es analizar distinto, y
-menos fricción al cambiar de app"*. Cómo lo usa, en sus palabras: *"voy
-directo a una jugada que me dolió, o a entender en qué momento se me fue la
-partida, y por qué"*; si la perdió salta al error que se acuerda y prueba
-alternativas, si la ganó la recorre entera *"viendo cómo fue evolucionando
-la barra de evaluación jugada a jugada"*; la mejor sugerida *"la juego para
-ver qué pasaba después"*, y si una jugada era buena o mala *"lo veo en base
-a cómo se mueve la barra"*. La curva y el Coach de chess.com son premium: no
-los tiene. Sobre los cinco: los dos primeros *"son fundamentales"*, los
-dos "A prueba" *"no sé si son necesarias, podemos probar"*, y la última
-partida sin pedirla *"podría andar"*. Entró después de Posiciones y el mismo
-día pasó a etapa en curso, adelante de lo que quedaba de Posiciones (Juan:
-*"en principio diría que sí, o después de «lo que ya estaba»"*; *"el reloj
-seguro que puede esperar"*): sin esto no usa la app, y lo de Posiciones son
-retoques de un módulo que no lo trae de vuelta.
-
-Medido el 8-dic: con sus ~40 jugadas, unas 80 posiciones, el análisis tarda
-~37 s en su celu (49 posiciones en 22,0 s con 4 motores, v1.17.2) y se
-navega desde el primer momento (v1.17). chess.com publica la partida en el
-archivo del mes enseguida (`max-age=5`; una terminada hacía 8 minutos ya
-estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
-corre una o dos veces por día (GitHub demora los `schedule`), así que queda
-para el Mes ("La nube", en Esperan a Juan).
-
-- [x] ~~**Abrir desde el Compartir de chess.com**~~ (hecho en la v1.39: instalar desde Ajustes › La app; Juan lo probó compartiendo de verdad el 9-dic: *"anduvo"*). Que la app se instale en el
-      celu (manifest e íconos; Chrome de Android instala desde el menú sin
-      service worker desde la 108, el aviso de instalar sí lo pide) y
-      aparezca entre las apps del botón compartir (`share_target`, GET).
-      chess.com manda texto: *"Observa esta partida de #chess: A vs B -
-      https://www.chess.com/live/game/ID"*. Se lee el número (también
-      `/game/live/ID`), se busca en el mes del usuario guardado y, si no es
-      suya, en el de los dos nombres del texto, y se abre y analiza como si
-      se la hubiera tocado en la lista. Lo que no se reconoce cae al inicio
-      con un renglón que diga qué llegó. Cómo se ofrece instalarla es forma
-      nueva: variantes. La prueba final es compartir de verdad desde su celu:
-      se le pide en el resumen.
-- [x] ~~**La barra en vivo**~~ (hecho en la v1.41 para la variante; lo de la partida a medias pasó a "Toda la partida a la vista mientras se analiza", abajo). Que la evaluación se mueva mientras el motor
-      piensa, tenue hasta la profundidad de la partida y firme al llegar,
-      en la variante sobre todo (hoy espera ~1,25 s de mediana por jugada en
-      su celu, más en posiciones complicadas) y en la partida mientras se
-      analiza. `Motor.analizar` (`src/motor.js`) ya lee las `info` de cada
-      profundidad y solo contesta al final: que avise las parciales a quien
-      pidió. Lo provisional no entra a la caché, ni a la categoría, ni a la
-      tarjeta (números de distinta profundidad no se comparan, §5.3); lo
-      guardado no cambia y `nube/comparar.mjs` tiene que dar la misma huella.
-- [x] ~~**La última partida, sin pedirla**~~ (hecho en la v1.44: se analiza sola en su fila, "analizando…" con la barra al pie, sin salir del inicio; eligió el revisor la C de cuatro). Al abrir la app o volver a ella,
-      si la partida más nueva del usuario terminó hace poco y no está en la
-      caché, se analiza sola: solo esa, solo con la app a la vista, y se para
-      si Juan toca otra. Es la versión chica de "Analizar sin que se lo
-      pidan" (Esperan a Juan), que sigue esperando para el resto del mes.
-      Sirve cuando entra desde el ícono; desde "Compartir" ya arranca sola.
-- [x] ~~**Toda la partida a la vista mientras se analiza**~~ (hecho en la v1.43) (lo que quedó de "La barra en vivo"
-      (v1.41); Juan eligió, 9-dic, que se pueda ir a todas y no solo a la
-      que se piensa: *"por qué solo una más, y no todas?"*). En la partida
-      a medias hoy solo se puede parar en las jugadas que ya tienen sus dos
-      evaluaciones: las de más adelante no se pueden abrir y la barra en
-      vivo no tiene dónde verse. Que se pueda ir a cualquiera: el tablero
-      con la jugada, la tarjeta diciendo que todavía no está analizada, y en
-      la que piensa algún motor, la barra en vivo de esa posición
-      (`alInfo` de `evaluarPosiciones`, como la variante). Cuando el
-      análisis llega, la tarjeta se completa sola. El motor sigue su orden:
-      que vaya adonde está Juan es otro paso, si hace falta. Es forma nueva
-      (un estado de la tarjeta y de la tira): variantes. Sirve cuando Juan
-      recorre la partida antes de que termine el análisis (~37 s en su
-      celu).
-- [ ] **A prueba: jugar la mejor con un toque, y seguir la línea del
-      motor**. Tocar la jugada mejor la juega en una variante, y "siguiente"
-      sigue la línea que esperaba el motor, de los dos lados (el `pv` ya
-      viene en la salida). Hoy el cuadrito "Mejor" solo prende la flecha
-      (`alternarMejor`, `src/gestos.js`). Se dibuja junto con "La variante
-      como modo" y "El cuadrito Mejor y la flecha verde en la variante"
-      (Esperan a Juan). A prueba: se cuenta con captura y Juan dice si lo usa.
-- [ ] **A prueba: "acá se te fue"**. Marcar en la curva y en la tira la
-      jugada donde la partida se dio vuelta y, si la perdió, abrirla ahí. El
-      criterio, con el revisor de ajedrez antes de dibujar (no es la caída
-      más grande si ya estaba perdida: es cuando dejó de estar bien). A
-      prueba, como el anterior.
-
-## Pensar en voz alta (pedido de Juan, 8-dic) · después del análisis después de jugar
-
-Juan, 8-dic, después de mirar mychesscoach.app: *"algo que me ayudaría
-mucho, principalmente a aprender principios, identificar la raíz de mis
-errores, y demás, es algo que me imagino deben hacer los profes en la vida
-real: jugar con el alumno, y que el alumno explique su proceso de
-pensamiento"*. Lo veía en un chat con Claude, pero la espera de cada
-respuesta lo hacía incómodo. La propuesta que le copó (*"creo que es justo
-lo que necesito, y metido adentro de la app"*): **la app junta y Claude
-corrige al final, una sola vez**. Juan juega contra el motor en Posiciones
-y antes de cada jugada dicta una línea; la nota queda pegada a la jugada.
-Lo de corregir en el momento o al final: se corrige al final, como hacen los
-profes (cortar en cada jugada rompe la partida y termina pensando el profe),
-y en el medio solo se frena en los momentos críticos. El plan de estudio
-del profe (objetivo, diagnóstico, ritmo) se afina con Juan aparte (*"me
-copa, lo vamos afinando"*): no es de la app.
-
-**El dictado, medido en su A54 el 8 y 9-dic** con una página de prueba
-suelta (ya borrada), las mismas frases de ajedrez en todas. El dictado de
-Chrome adentro de la página (Web Speech API) es el que mejor entiende: dos
-de cuatro frases sin un error en las casillas, al instante y sin trabar
-nada; erra cosas que la posición aclara ("de dos" por e2, "en roco").
-Chrome pone signos solo con `unspokenPunctuation` desde la 151, pero en
-Android (Chrome 158) no lo trae; en la compu sí. Whisper corriendo en el
-celu (transformers.js, modelo base) pone mejor los signos pero entiende peor
-(casillas en una de cuatro), tarda 13–15 s por cada 8–10 s de audio con el
-procesador, traba la pantalla 400–700 ms por nota, y con dos modelos
-cargados cuelga la pestaña. El teclado escribe de corrido igual que Chrome.
-Armar los signos con reglas (punto en cada pausa, pregunta si arranca con
-"qué") no alcanza: no sabe dónde termina una pregunta. **Juan eligió (9-dic)
-guardar las notas como salen, sin signos, y que Claude las ordene al
-leerlas**, con la posición al lado. Ponerles signos con un modelo de
-lenguaje adentro de la app, con una clave suya, quedó afuera por ahora
-(*"no sé si me cierra"*).
-
-- [ ] **La nota de cada jugada**. En una partida de Posiciones, un botón de
-      micrófono dicta la nota de la jugada que se va a hacer (Web Speech
-      API en `es-AR`, `continuous` con resultados parciales a la vista, y
-      `unspokenPunctuation` donde exista); también se puede escribir. Queda
-      pegada a la jugada, se ve al repasar la partida, sobrevive a Deshacer
-      como las demás jugadas y se guarda con la partida. Forma nueva:
-      variantes (dónde va el botón en una pantalla que ya está al tope,
-      cómo se ven las notas en la partida, si se prende como modo).
-- [ ] **El momento crítico**. La app frena antes de que Juan mueva cuando
-      hay algo que mirar: la mejor le saca mucho a la segunda. Pide que
-      piense (y dicte) sin decir qué hay. Primero el criterio con el revisor
-      de ajedrez: el umbral, cuántas veces por partida como mucho, y que no
-      salte en las de libro ni con la partida ya decidida.
-- [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
-      como comentario del PGN junto a lo que dijo el motor (la mejor y la
-      evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
-      leerlas: vienen sin signos y con casillas mal oídas que la posición
-      aclara, y lo que se busca es el patrón de pensamiento (qué no mira, en
-      qué se apura), no la jugada suelta.
-
-## Explorador de aperturas (pedido de Juan, 8-dic) · después de pensar en voz alta
-
-Juan, 8-dic, sobre la pestaña Explore de mychesscoach.app (el nombre y el
-ECO, el tablero con flechas a las respuestas más jugadas, y una fila por
-jugada con cuánto se juega y la barra blancas / tablas / negras, de partidas
-de jugadores de 1000 a 1800): *"me copa esto de las aperturas, creo que es
-una forma útil y sencilla de aprenderlas. de hecho, cuando planteé lo de que
-el motor juegue una apertura predeterminada, apuntaba un poco a esto"*. La
-apertura del motor desde el link (v1.34) sigue el libro; lo que faltaba es
-qué juega la gente de su nivel.
-
-- [ ] **De dónde salen los números**. Dos caminos, a decidir con números
-      antes de dibujar: el explorador de lichess en vivo (lo más completo;
-      confirmar si contesta sin cuenta y desde el navegador) o un archivo
-      propio armado de la base pública de lichess, las primeras 10 a 12
-      jugadas para una franja de rating, partido como `aperturas.json`
-      (anda sin internet y no depende de nadie; medir cuánto pesa).
-- [ ] **La pantalla**. Tocar una jugada baja un nivel; arriba el nombre de
-      la apertura (de `aperturas.json`). Forma nueva: variantes, celu y
-      compu, y una que la haga entrada de Lecciones.
-- [ ] **Tus partidas al lado**. En cada posición, además de lo que juega la
-      gente, lo que le jugaron a Juan y cómo le fue (puntos, con las tablas
-      como ½, nunca mezclados con el porcentaje de victorias), y en qué
-      jugada se le suele ir la evaluación en esa apertura.
-- [ ] **El motor juega lo que juega la gente**. En Posiciones, la apertura
-      del link puede seguir las frecuencias en vez del libro, para practicar
-      contra las respuestas que se va a cruzar. Criterio con el revisor de
-      ajedrez (cuánto azar, hasta qué jugada); va también en `PROFE.md`.
-- [ ] **A prueba: adiviná la jugada**. Desde una apertura, Juan adivina la
-      respuesta más jugada en cada paso. Se cuenta con captura y Juan dice si
-      lo usa.
-
-## La tarjeta cuenta ideas (pedido de Juan, 15-nov) · después de Posiciones
+## La tarjeta cuenta ideas (pedido de Juan, 15-nov)
 
 Juan lo pidió el 15-nov como trabajo aparte (*"se anota y no se empieza"*) y
 el 2-dic eligió cuándo: después de Posiciones y antes de las estadísticas del
@@ -683,7 +687,7 @@ Todo va con revisor de ajedrez, y `npm run frases` después de cada cambio.
       cambio la ve "perdida" y la tarjeta calla "Coronás" (bien), pero no dice
       qué gana.
 
-## Estadísticas del Mes (pedidos de Juan, 20-nov) · después de las ideas de la tarjeta
+## Estadísticas del Mes (pedidos de Juan, 20-nov)
 
 - [ ] **"Por tramo" pasa a etapas: apertura, juego medio y final** (Juan,
       20-nov: *"en vez de 'de la 1 a la 10' se podría poner 'en apertura'"*).

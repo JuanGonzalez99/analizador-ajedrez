@@ -108,7 +108,10 @@
   .det { display: flex; flex-direction: column; height: 100%; }
   .det > header { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--borde); }
   .det h2 { margin: 0; font-size: 18px; line-height: 1.3; flex: 1; }
-  .cerrar { flex: none; width: 36px; height: 36px; border-radius: var(--r); border: 0; background: transparent; cursor: pointer; font-size: 22px; line-height: 1; color: var(--tenue); }
+  .cerrar { flex: none; width: 40px; height: 40px; border-radius: var(--r); border: 0; background: transparent; cursor: pointer; font-size: 22px; line-height: 1; color: var(--tenue);
+           /* más grande que el renglón del título: se corre para que su centro
+              quede en el del primer renglón (revisor de UX, 10-dic) */
+           margin: -8px -8px 0 0; }
   .cerrar:hover { background: var(--tarjeta); color: var(--texto); }
   .det .cuerpo { padding: 16px; overflow-y: auto; }
   .campos { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 16px; font-size: 13px; }
@@ -118,6 +121,37 @@
   .texto code, .resumen code { font-size: .9em; background: var(--tarjeta); padding: 1px 4px; border-radius: 4px; }
   .texto strong { color: var(--texto); }
   .pie { color: var(--tenue); font-size: 12px; margin-top: 16px; }
+  .det .cuerpo { flex: 0 1 auto; min-height: 0; }
+
+  /* LA PRIORIDAD (10-dic): al pie de la ficha, siempre a la vista aunque el
+     texto scrollee. Mover es reescribir la hoja (leer-hoja.js, moverEnHoja) */
+  .prio { border-top: 1px solid var(--borde); padding: 12px 16px 16px; display: grid; gap: 10px; flex: none; }
+  .prio .donde { font-size: 12px; color: var(--tenue); margin: 0; }
+  .prio .donde b { color: var(--texto); font-weight: 600; }
+  .prio .donde.ok { color: var(--texto); }
+  .prio .donde.mal { color: var(--arreglo); }
+  .prio .fila { display: flex; gap: 8px; flex-wrap: wrap; }
+  .prio .fila[hidden] { display: none; }
+  /* con Mover a abierto, la lista scrollea y deja ver el título y los campos */
+  /* Mover a… abierto: scrollea solo la lista, y el puesto, los tres botones
+     y Mover a… quedan quietos (revisor de UX, 10-dic). Un destino por
+     renglón: primero las columnas, después las etapas con su rótulo */
+  #moverA { display: grid; gap: 8px; max-height: 40dvh; overflow-y: auto; }
+  #moverA[hidden] { display: none; }
+  #moverA .donde { margin-top: 4px; }
+  #moverA .boton { white-space: normal; height: auto; min-height: 40px; padding-top: 8px; padding-bottom: 8px; text-align: left; width: 100%; }
+  .prio .boton { display: inline-flex; align-items: center; gap: 6px; }
+  .prio .boton[disabled] { opacity: .4; cursor: default; }
+  .prio .boton[disabled]:hover { background: var(--columna); }
+  /* un botón que se ve como enlace: 40 de toque sin que se vea más grande */
+  .enlace { background: none; border: 0; padding: 12px 6px; margin: -12px -6px; color: var(--foco); cursor: pointer; font: inherit; text-decoration: underline; }
+  .grupo.etapa { background: none; border: 0; text-align: left; cursor: pointer; display: flex; align-items: flex-end; gap: 4px;
+                 font-family: inherit; width: 100%; }
+  .grupo.etapa:hover { color: var(--texto); }
+  .clave { width: 100%; height: 40px; border-radius: var(--r); border: 1px solid var(--borde); background: var(--fondo);
+           color: var(--texto); padding: 0 12px; font: inherit; }
+  .pasos { margin: 12px 0 16px; padding-left: 20px; color: #d2d6de; display: grid; gap: 6px; }
+  .pasos a, .texto a { color: var(--foco); }
   .pie a { color: var(--foco); }
   .error { margin: 16px; padding: 16px; background: var(--columna); border-radius: 12px; }
 
@@ -142,11 +176,12 @@
     .chip, .buscar { height: 40px; border-radius: 20px; }
     .boton { height: 40px; }
     .pestanas button, .cerrar { height: 44px; }
-    .cerrar { width: 44px; }
+    .cerrar { width: 44px; margin: -10px -10px 0 0; }
     .det { height: auto; max-height: 88dvh; }
     .pestanas button.cero { opacity: .5; }
     .nombre p { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .pie a { display: inline-block; padding: 10px 0; }
+    .grupo.etapa { min-height: 40px; padding-bottom: 4px; }
     /* `inset: auto 0 0`: el dialog modal es fijo con inset 0, y con alto
        automático se estiraba hasta arriba aunque el texto fuera corto */
     dialog { inset: auto 0 0 0; margin: 0; width: 100vw; height: auto; max-height: 88dvh; border-radius: 16px 16px 0 0;
@@ -166,7 +201,7 @@
 <dialog id="detalle" aria-labelledby="detTit"></dialog>
 
 <script type="module">
-import { tableroDeLaHoja } from "./leer-hoja.js";
+import { tableroDeLaHoja, moverEnHoja, listaDe, textoDeFicha, MOVIBLES, DONDE } from "./leer-hoja.js";
 
 const COLUMNAS = [
   { id: "curso", nombre: "En curso", c: "var(--etapa)", tipo: "Etapa" },
@@ -220,7 +255,10 @@ function pintarTablero() {
     const suyos = visibles.filter(t => t.columna === c.id);
     let grupo, html = "";
     for (const t of suyos) {
-      if (t.grupo && t.grupo !== grupo && c.id !== "curso") html += `<div class="grupo">${md(t.grupo)}</div>`;
+      /* en Más adelante el grupo es la etapa, y se toca para ordenarla */
+      if (t.grupo && t.grupo !== grupo && c.id !== "curso") html += c.id === "despues"
+        ? `<button type="button" class="grupo etapa" data-etapa="${esc(t.grupo)}">${md(t.grupo)} <span aria-hidden="true">›</span></button>`
+        : `<div class="grupo">${md(t.grupo)}</div>`;
       grupo = t.grupo; html += tarjeta(t);
     }
     /* Hecho son las más nuevas, no todas: se dice */
@@ -252,8 +290,7 @@ function abrir(t) {
   const col = COL[t.columna];
   /* el primer paréntesis del ítem dice de dónde salió: va como campo, no
      repetido al principio del texto */
-  const m = (t.detalle || "").match(/^\(([^)]{0,200})\)\.?\s*/);
-  const origen = m ? m[1] : null, texto = m ? t.detalle.slice(m[0].length) : (t.detalle || "");
+  const { origen, texto } = textoDeFicha(t);
   const campos = [
     ["Columna", `<span class="etq" style="--c:${col.c}">${col.nombre}</span>`],
     t.grupo ? ["Sección", esc(t.grupo)] : null,
@@ -266,8 +303,175 @@ function abrir(t) {
   $("detalle").innerHTML = `<div class="det"><header><h2 id="detTit">${md(t.titulo)}</h2>
     <button type="button" class="cerrar" aria-label="Cerrar" data-cerrar>×</button></header>
     <div class="cuerpo"><dl class="campos">${campos.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
-    <p class="texto">${md(texto)}</p></div></div>`;
-  $("detalle").showModal();
+    <p class="texto">${md(texto)}</p></div>${prioDe(t)}</div>`;
+  abierto = { item: t.n };
+  if (!$("detalle").open) $("detalle").showModal();
+}
+
+/* LA PRIORIDAD (10-dic, Juan: "cambiar fácilmente de prioridad las cosas
+   desde el tablero"). Eligió la ficha de entre tres (la ficha, un modo
+   Ordenar con flechas en cada tarjeta, arrastrar en la compu). Sin clave
+   el tablero es de solo lectura, y su dirección es pública: los botones
+   salen solo con la clave cargada (`conectar`). Lo que espera a Juan y lo
+   hecho no se mueven; cuál es la etapa en curso tampoco (por chat). */
+const ordinal = (k, f) => `${k + 1}.${f ? "ª" : "º"}`;
+let estado = null;   // { texto, clase } la línea de arriba de los botones después de guardar
+let ocupado = false;
+let abierto = null;  // qué ficha está abierta: { item: n } o { etapa: nombre }
+function prioDe(t) {
+  if (t.hecho || !MOVIBLES.includes(t.columna)) return "";
+  if (!clave) return `<div class="prio"><p class="donde">¿Cambiar la prioridad? <button type="button" class="enlace" data-conectar>Conectá el tablero</button></p></div>`;
+  const lista = listaDe(datos, t), k = lista.indexOf(t), ult = k === lista.length - 1;
+  const en = t.columna === "curso" ? "la etapa en curso" : t.grupo ? t.grupo : DONDE[t.columna];
+  const linea = estado ? `<p class="donde ${estado.clase}" role="status">${estado.texto}</p>`
+    : `<p class="donde">Prioridad: <b>${ordinal(k)} de ${lista.length}</b> en ${esc(en)}${t.sigue ? ": es lo que sigue" : ""}</p>`;
+  const b = (accion, texto, off, extra = "") => `<button type="button" class="boton" data-accion="${accion}"${extra}${off || ocupado ? " disabled" : ""}>${texto}</button>`;
+  const destinos = [["curso", "En curso, al final", "var(--etapa)"], ["arreglos", "Arreglos, al principio", "var(--arreglo)"],
+    ["relleno", "Relleno, al principio", "var(--relleno)"]].filter(([d]) => d !== t.columna);
+  /* mover a otra columna se usa menos: va plegado, para que la ficha deje
+     ver su texto */
+  const etapas = datos.etapas.filter(e => !(t.columna === "despues" && e.nombre === t.grupo))
+    .map(e => [`etapa:${e.nombre}`, esc(e.nombre), "var(--neutro)"]);
+  const destino = ([d, n, c]) => b("a", `<span class="punto" style="--c:${c}"></span>${n}`, false, ` data-destino="${d}"`);
+  return `<div class="prio">${linea}
+    <div class="fila">${b("principio", "⤒ Al principio", k === 0)}${b("subir", "↑ Subir", k === 0)}${b("bajar", "↓ Bajar", ult)}</div>
+    <div class="fila"><button type="button" class="boton" data-plegar aria-expanded="false" aria-controls="moverA"${ocupado ? " disabled" : ""}>Mover a… <span aria-hidden="true">▾</span></button></div>
+    <div id="moverA" hidden>${destinos.map(destino).join("")}
+      ${etapas.length ? `<p class="donde">Al final de una etapa:</p>${etapas.map(destino).join("")}` : ""}</div></div>`;
+}
+
+/* la ficha de una etapa de Más adelante: qué es, cuánto tiene y su lugar */
+function abrirEtapa(nombre) {
+  const e = datos.etapas.find(x => x.nombre === nombre); if (!e) return;
+  const k = datos.etapas.indexOf(e), n = datos.etapas.length;
+  const linea = estado ? `<p class="donde ${estado.clase}" role="status">${estado.texto}</p>`
+    : `<p class="donde">Prioridad: <b>${ordinal(k, true)} de ${n}</b> en Más adelante${k === 0 ? ": es la que viene después de la etapa en curso" : ""}</p>`;
+  const b = (accion, texto, off) => `<button type="button" class="boton" data-accion="${accion}"${off || ocupado ? " disabled" : ""}>${texto}</button>`;
+  $("detalle").innerHTML = `<div class="det"><header><h2 id="detTit">${md(e.nombre)}</h2>
+    <button type="button" class="cerrar" aria-label="Cerrar" data-cerrar>×</button></header>
+    <div class="cuerpo"><dl class="campos"><dt>Columna</dt><dd><span class="etq" style="--c:var(--neutro)">Más adelante</span></dd>
+    <dt>Abiertos</dt><dd>${e.abiertos} ${e.abiertos === 1 ? "ítem" : "ítems"}</dd></dl>
+    ${e.intro.length ? e.intro.map(p => `<p class="texto">${md(p)}</p>`).join("") : `<p class="texto">Sin texto de presentación.</p>`}</div>
+    ${clave ? `<div class="prio">${linea}<div class="fila">${b("principio", "⤒ Al principio", k === 0)}${b("subir", "↑ Subir", k === 0)}${b("bajar", "↓ Bajar", k === n - 1)}</div>
+      <p class="donde">Cuál es la etapa en curso se cambia por chat: es frenar lo que se está haciendo.</p></div>`
+      : `<div class="prio"><p class="donde">¿Cambiar la prioridad? <button type="button" class="enlace" data-conectar>Conectá el tablero</button></p></div>`}</div>`;
+  abierto = { etapa: e.nombre };
+  if (!$("detalle").open) $("detalle").showModal();
+}
+const reabrir = () => {
+  if (!abierto) return;
+  if (abierto.etapa) return abrirEtapa(abierto.etapa);
+  const t = datos.tickets.find(x => !x.hecho && x.n === abierto.item);
+  if (t) abrir(t); else $("detalle").close();
+};
+
+/* GITHUB: la hoja se lee y se escribe con la API de contenidos, con una
+   clave fina que solo toca este repositorio (Contents: read and write). Se
+   guarda en este navegador y nada más */
+const REPO = "JuanGonzalez99/analizador-ajedrez", API = `https://api.github.com/repos/${REPO}`;
+let clave = (() => { try { return localStorage.getItem("tableroClave") || ""; } catch { return ""; } })();
+const gh = (ruta, op = {}) => fetch(API + ruta, { ...op, cache: "no-store", headers: { Authorization: `Bearer ${clave}`,
+  Accept: "application/vnd.github+json", ...(op.body ? { "Content-Type": "application/json" } : {}) } });
+const deB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const aB64 = t => { const by = new TextEncoder().encode(t); let s = "";
+  for (let i = 0; i < by.length; i += 0x8000) s += String.fromCharCode(...by.subarray(i, i + 0x8000)); return btoa(s); };
+const RUTA = "/contents/HOJA-DE-RUTA.md";
+async function hojaRemota() {
+  const r = await gh(RUTA + "?ref=main");
+  if (r.status === 401) throw Object.assign(new Error("GitHub no acepta la clave (¿venció?)"), { clave: true });
+  if (!r.ok) throw new Error(`GitHub contestó ${r.status} al leer la hoja`);
+  const j = await r.json();
+  return { texto: deB64(j.content), sha: j.sha };
+}
+async function escribirHoja(texto, sha, mensaje) {
+  const r = await gh(RUTA, { method: "PUT", body: JSON.stringify({ message: mensaje, content: aB64(texto), sha, branch: "main" }) });
+  if (r.status === 409 || r.status === 422) return null;       // la hoja cambió entre leer y escribir: se reintenta
+  if (r.status === 401 || r.status === 403) throw new Error("GitHub no deja escribir con esta clave: tiene que tener Contents en «Read and write»");
+  if (!r.ok) throw new Error(`GitHub contestó ${r.status} al guardar`);
+  return (await r.json()).content.sha;
+}
+let hechoTexto = "", ultimo = null;
+function aplicar(texto) {
+  const cambio = datos?.cambio;
+  datos = tableroDeLaHoja(texto, hechoTexto);
+  datos.cambio = cambio;
+  $("sub").textContent = [datos.etapa, datos.fecha && "estado al " + datos.fecha].filter(Boolean).join(" · ");
+  pintarFiltros(); pintarTablero();
+}
+/* guardar un movimiento: lee la hoja recién, la mueve y la escribe; si
+   alguien la cambió en el medio, de nuevo (tres veces) */
+async function mover(pedido) {
+  ocupado = true; estado = { texto: "Guardando…", clase: "" }; reabrir();
+  try {
+    for (let i = 0; i < 3; i++) {
+      const { texto, sha } = await hojaRemota();
+      const r = moverEnHoja(texto, pedido);
+      const nuevo = await escribirHoja(r.md, sha, `Hoja: ${r.mensaje} (desde el tablero).`);
+      if (!nuevo) continue;
+      ultimo = { antes: texto, sha: nuevo, mensaje: r.mensaje };
+      aplicar(r.md);
+      /* la línea dice dónde quedó, no qué se hizo: dos Subir seguidos
+         dicen dos cosas distintas, y el título ya está arriba (revisor de
+         UX, 10-dic). El qué se hizo va en el commit */
+      estado = { texto: `Guardado: ahora ${puestoDe(pedido, r.n)}. <button type="button" class="enlace" data-deshacer>Deshacer</button>`, clase: "ok" };
+      return;
+    }
+    throw new Error("la hoja cambió tres veces mientras guardaba; probá de nuevo");
+  } catch (err) {
+    estado = { texto: "No se guardó: " + esc(err.message || err) + "." + (err.clave ? ` <button type="button" class="enlace" data-conectar="otra">Conectar de nuevo</button>` : ""), clase: "mal" };
+  } finally { ocupado = false; reabrir(); }
+}
+function puestoDe(pedido, n) {
+  if (pedido.etapa != null) {
+    const k = datos.etapas.findIndex(e => e.nombre === pedido.etapa);
+    return `<b>${ordinal(k, true)} de ${datos.etapas.length}</b> en Más adelante`;
+  }
+  const t = datos.tickets.find(x => !x.hecho && x.n === n); if (!t) return "en otro lugar";
+  const lista = listaDe(datos, t);
+  const en = t.columna === "curso" ? "la etapa en curso" : t.grupo ? `${esc(t.grupo)}${t.columna === "relleno" ? " (Relleno)" : t.columna === "despues" ? " (Más adelante)" : ""}` : DONDE[t.columna];
+  return `<b>${ordinal(lista.indexOf(t))} de ${lista.length}</b> en ${en}`;
+}
+async function deshacer() {
+  if (!ultimo) return;
+  ocupado = true; estado = { texto: "Deshaciendo…", clase: "" }; reabrir();
+  try {
+    const nuevo = await escribirHoja(ultimo.antes, ultimo.sha, `Hoja: se deshace lo último, ${ultimo.mensaje} (desde el tablero).`);
+    if (!nuevo) throw new Error("la hoja cambió después de tu cambio; movelo de vuelta con los botones");
+    aplicar(ultimo.antes); ultimo = null;
+    estado = { texto: "Deshecho: quedó como estaba.", clase: "ok" };
+  } catch (err) {
+    estado = { texto: "No se deshizo: " + esc(err.message || err) + "." + (err.clave ? ` <button type="button" class="enlace" data-conectar="otra">Conectar de nuevo</button>` : ""), clase: "mal" };
+  } finally { ocupado = false; reabrir(); }
+}
+
+/* conectar: la clave se crea en GitHub (fina, solo este repositorio,
+   Contents en lectura y escritura) y se pega acá. Se prueba antes de
+   guardarla: si no puede escribir, se dice */
+let volverA = null;   // la ficha desde la que se fue a conectar, para volver a ella
+function conectar(msj = "", otra = false) {
+  if (abierto) volverA = abierto;
+  abierto = null; estado = null;
+  const conClave = clave && !otra;
+  $("detalle").innerHTML = `<div class="det"><header><h2 id="detTit">${conClave ? "Conectado para ordenar" : "Conectar para ordenar"}</h2>
+    <button type="button" class="cerrar" aria-label="Cerrar" data-cerrar>×</button></header>
+    <div class="cuerpo">${conClave ? `<p class="texto">Este navegador tiene la clave: las fichas muestran los botones de prioridad, y cada cambio es un commit a la hoja.</p>
+      <p class="pie"><button type="button" class="enlace" data-desconectar>Desconectar este navegador</button></p>`
+    : `<p class="texto">Para mover cosas, el tablero escribe en la hoja con una clave de GitHub que solo puede tocar este repositorio. Queda guardada en este navegador.</p>
+      <ol class="pasos"><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Creá una clave en GitHub</a>
+      (Fine-grained token).</li><li>En <i>Repository access</i>, elegí <i>Only select repositories</i> y este repositorio.</li>
+      <li>En <i>Permissions</i>, <i>Contents</i>: <i>Read and write</i>. Lo demás, como está.</li><li>Copiá la clave y pegala acá.</li></ol>
+      <form id="formClave"><input class="clave" id="clave" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="La clave de GitHub">
+      <div class="fila" style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="boton">Conectar</button></div></form>
+      ${msj ? `<p class="pie" role="status">${msj}</p>` : ""}`}</div></div>`;
+  if (!$("detalle").open) $("detalle").showModal();
+}
+async function probarClave(c) {
+  const r = await fetch(API, { cache: "no-store", headers: { Authorization: `Bearer ${c}`, Accept: "application/vnd.github+json" } });
+  if (r.status === 401) return "GitHub no reconoce esa clave.";
+  if (r.status === 404) return "Esa clave no ve este repositorio: en Repository access tiene que estar elegido.";
+  if (!r.ok) return `GitHub contestó ${r.status}.`;
+  const j = await r.json();
+  return j.permissions && j.permissions.push ? null : "Esa clave puede leer pero no escribir: Contents tiene que estar en «Read and write».";
 }
 
 function resumen() {
@@ -276,7 +480,9 @@ function resumen() {
     <div class="cuerpo"><p class="texto">${md(datos.estado.replace(/^\*\*Estado \([^)]*\)\.\*\*\s*/, ""))}</p>
     <p class="pie">${datos.cambio ? `La hoja cambió por última vez el ${esc(datos.cambio)}. ` : ""}
     <a href="https://github.com/JuanGonzalez99/analizador-ajedrez/blob/main/HOJA-DE-RUTA.md">La hoja entera</a> ·
-    <a href="./">Ir al analizador</a></p></div></div>`;
+    <a href="./">Ir al analizador</a> ·
+    <button type="button" class="enlace" data-conectar>${clave ? "Conectado para ordenar" : "Conectar para ordenar"}</button></p></div></div>`;
+  abierto = null;
   $("detalle").showModal();
 }
 
@@ -298,6 +504,8 @@ $("filtros").addEventListener("input", e => {
   filtro.texto = e.target.value.trim().toLowerCase(); pintarTablero(); aUnaConTarjetas();
 });
 $("tablero").addEventListener("click", e => {
+  estado = null;
+  const g = e.target.closest(".grupo.etapa"); if (g) return abrirEtapa(g.dataset.etapa);
   const b = e.target.closest(".tarjeta"); if (b) abrir(datos.tickets.find(t => t.id === b.dataset.id));
 });
 $("pestanas").addEventListener("click", e => {
@@ -317,8 +525,32 @@ $("tablero").addEventListener("scroll", () => {
   }
 }, { passive: true });
 $("detalle").addEventListener("click", e => {
-  if (e.target.closest("[data-cerrar]") || e.target === $("detalle")) $("detalle").close();
+  if (e.target.closest("[data-cerrar]") || e.target === $("detalle")) return $("detalle").close();
+  const cn = e.target.closest("[data-conectar]"); if (cn) return conectar("", cn.dataset.conectar === "otra");
+  if (e.target.closest("[data-deshacer]")) return deshacer();
+  if (e.target.closest("[data-desconectar]")) {
+    try { localStorage.removeItem("tableroClave"); } catch {}
+    clave = ""; ultimo = null; return conectar("Listo: este navegador ya no puede mover nada.");
+  }
+  const pl = e.target.closest("[data-plegar]");
+  if (pl) { const o = $("moverA"); o.hidden = !o.hidden; pl.setAttribute("aria-expanded", !o.hidden); return; }
+  const b = e.target.closest("[data-accion]"); if (!b || b.disabled || ocupado || !abierto) return;
+  mover(abierto.etapa ? { etapa: abierto.etapa, accion: b.dataset.accion }
+    : { item: abierto.item, accion: b.dataset.accion, destino: b.dataset.destino });
 });
+$("detalle").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = $("clave").value.trim(); if (!c) return;
+  const boton = e.target.querySelector("button"); boton.disabled = true; boton.textContent = "Probando…";
+  const mal = await probarClave(c).catch(() => "No pude hablar con GitHub.");
+  if (mal) return conectar(mal);
+  clave = c; try { localStorage.setItem("tableroClave", c); } catch {}
+  try { aplicar((await hojaRemota()).texto); } catch {}
+  /* si se vino de una ficha, de vuelta a ella, ya con los botones */
+  if (volverA) { abierto = volverA; volverA = null; estado = null; return reabrir(); }
+  conectar();
+});
+$("detalle").addEventListener("close", () => { estado = null; abierto = null; volverA = null; });
 $("btnResumen").onclick = () => datos && resumen();
 
 async function cargar() {
@@ -327,7 +559,11 @@ async function cargar() {
     if (!r.ok) throw new Error(`${f}: el sitio contestó ${r.status}`);
     return { texto: await r.text(), cambio: r.headers.get("last-modified") };
   };
-  const [hoja, hecho] = await Promise.all([traer("HOJA-DE-RUTA.md"), traer("HOJA-DE-RUTA-HECHO.md").catch(() => ({ texto: "" }))]);
+  /* con la clave, la hoja se lee de GitHub y no del sitio: GitHub Pages
+     tarda un minuto en mostrar lo que se acaba de mover */
+  const deGitHub = clave ? hojaRemota().then(r => ({ texto: r.texto, cambio: null })).catch(() => traer("HOJA-DE-RUTA.md")) : traer("HOJA-DE-RUTA.md");
+  const [hoja, hecho] = await Promise.all([deGitHub, traer("HOJA-DE-RUTA-HECHO.md").catch(() => ({ texto: "" }))]);
+  hechoTexto = hecho.texto;
   datos = tableroDeLaHoja(hoja.texto, hecho.texto);
   datos.cambio = hoja.cambio ? new Date(hoja.cambio).toLocaleString("es-AR",
     { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : null;

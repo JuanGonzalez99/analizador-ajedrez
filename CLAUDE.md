@@ -295,7 +295,11 @@ traspaso, §10, "Mirar barato".
   donde Juan ve solo cómo va la hoja de ruta, tipo Jira. Lee la hoja en
   vivo con `leer-hoja.js`: si cambia su forma (los títulos de sección, el
   renglón de Estado, las viñetas con casilla), `npm test` avisa. Tiene
-  identidad propia: el sistema de `DISENO.md` no se le aplica.
+  identidad propia: el sistema de `DISENO.md` no se le aplica. Desde el
+  10-dic **también escribe**: con la clave de GitHub de Juan, la ficha
+  sube, baja y muda ítems y etapas, y cada cambio es un commit a `main`
+  con su nombre ("Hoja: … (desde el tablero)"). Antes de tocar la hoja,
+  traer `origin/main`: puede haber movido algo.
 - `npm run frases` recorre todas las jugadas legales (como buena y como error) de las partidas de
   prueba y lista lo que la tarjeta dice distinto del último commit (`-- ref`
   para otro). Desde la v1.21 hace además una pasada **con el motor de

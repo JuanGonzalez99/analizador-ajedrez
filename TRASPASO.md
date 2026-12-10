@@ -580,7 +580,13 @@ tablero de la hoja de ruta, tipo Jira, para que Juan vea solo cómo va; una
 página aparte, con su propia identidad (no usa el sistema de diseño), que no
 pasa por `juntar` ni por la versión. `leer-hoja.js` lee la hoja
 (`leerHoja`, `menciones`, `tableroDeLaHoja`) y lo usan el tablero y
-`estaticos`. El detalle, en §7, "El tablero de la hoja".
+`estaticos`. El detalle, en §7, "El tablero de la hoja". Desde el 10-dic
+el tablero también **escribe** la hoja: con la clave de GitHub de Juan
+cargada, la ficha mueve ítems y etapas (`moverEnHoja`, `listaDe`,
+`MOVIBLES` en `leer-hoja.js`; la parte de GitHub, `hojaRemota`,
+`escribirHoja`, `mover`, `deshacer` y `conectar`, en el propio
+`tablero.html`; pruebas en `pruebas/hoja.test.mjs`). §7, "La prioridad
+desde el tablero".
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
 vista": la hoja vive al final del `<body>`, justo antes del pie, porque es
@@ -5494,6 +5500,94 @@ caché), así que se actualiza solo con cada push y no hay nada que mantener.
   que tiene, causa A) y `trabados()` (una caja con la barra escondida que
   en la compu deja contenido fuera del alcance del mouse, causa C), las dos
   en el bloque del tablero de `mirar` y probadas con la versión anterior.
+
+**Sin versión: la prioridad desde el tablero** (10-dic, día). Juan: *"¿hay
+forma de cambiar fácilmente de prioridad las cosas, desde la página de
+tablero?"*. La prioridad es el orden de la hoja (la noche toma el primer
+ítem abierto de la etapa en curso y el primero de Arreglos), así que
+cambiarla es reescribir `HOJA-DE-RUTA.md`, y el tablero solo leía.
+- **Cómo escribe.** Con la API de contenidos de GitHub y una clave fina de
+  Juan (solo este repositorio, Contents en lectura y escritura), guardada en
+  `localStorage.tableroClave` de su navegador. Cada movimiento lee la hoja
+  recién de GitHub (no de Pages, que tarda un minuto), la mueve con
+  `moverEnHoja` y la escribe con el `sha` que leyó: si alguien pusheó en el
+  medio, GitHub contesta 409 y se rehace, hasta tres veces. Es un commit a
+  `main` con el autor de la clave, "Hoja: «…» sube un lugar de Arreglos
+  (desde el tablero)". Deshacer escribe la hoja de antes con el `sha` del
+  commit propio: si otro cambió algo después, no pisa y lo dice. Sin clave
+  no hay ni un botón (la dirección es pública); la ficha ofrece "Conectá el
+  tablero", que explica cómo sacar la clave y la prueba antes de guardarla
+  (`permissions.push`).
+- **Qué mueve.** Ítems de En curso, Arreglos, Relleno y Más adelante: al
+  principio, subir y bajar **dentro de la lista que muestra el tablero**
+  (`listaDe`: misma columna y mismo grupo), y "Mover a…" (plegado): En
+  curso al final, Arreglos y Relleno al principio (se movió por algo), una
+  etapa de Más adelante al final. Y las etapas de Más adelante: tocando su
+  título en esa columna se abre su ficha con al principio, subir y bajar.
+  **No mueve**: lo que espera a Juan (sacarlo es contestar), lo hecho, las
+  tandas (nombran ítems dentro de un texto) ni **cuál es la etapa en
+  curso** (es frenar lo que se está haciendo: por chat).
+- **Mover es cortar y pegar renglones.** `leerHoja` ahora guarda `desde` y
+  `fin` de cada ítem y de cada sección (`fin` sin los blancos ni el `---`
+  del final). Dentro de una lista se mueven los ítems y **lo que hay entre
+  ellos queda en su lugar** (los ítems a veces van separados por un blanco y
+  a veces no, y en el medio puede haber un tachado): así subir y bajar
+  dejan la hoja idéntica, y la prueba lo exige con cada ítem de la hoja de
+  verdad (150 idas y vueltas). Entre columnas, se va con el blanco que lo
+  separaba del vecino y llega con el aire que usa la lista de destino. Las
+  etapas se rearman como un tramo, una detrás de otra con un blanco.
+- **El renglón de Estado.** `estaticos` exige que su `sigue "…"` sea el
+  primer ítem abierto de la etapa en curso; si un movimiento cambia ese
+  primero, `moverEnHoja` lo cambia también ahí (las comillas del título
+  pasan a «»). Si no, la próxima sesión arrancaría con `npm test` en rojo:
+  los commits del tablero no pasan por el gancho de push.
+- **Las etapas: el orden es el lugar.** Al mirar las etapas apareció que
+  **Posiciones no salía en ningún lado del tablero**: en pausa desde el
+  8-dic, quedó escrita arriba de la etapa en curso, y Más adelante era "lo
+  de abajo". El orden de verdad vivía en los títulos ("· después de…"), una
+  cadena que el archivo no seguía. Se ordenaron las secciones como van y se
+  sacaron los "después de"; la regla está al principio de la hoja (la
+  primera después de Arreglos es la etapa en curso, y cuando cierra pasa a
+  serlo la de abajo) y en `estaticos` ("todo lo abierto está en el tablero,
+  y las etapas van en el orden de la hoja", probado con la hoja vieja: da
+  los seis avisos). Más adelante toma ahora toda etapa entre Arreglos y
+  Esperan a Juan que no sea la en curso, esté arriba o abajo.
+- **Las pruebas.** `pruebas/hoja.test.mjs` (en `npm test`): idas y vueltas
+  de cada ítem y de cada etapa de la hoja de verdad, y una hoja chica con
+  lo que complica (blancos mezclados, un tachado en el medio, una etapa sin
+  ítems antes del `---`, CRLF). `mirar`: con GitHub de mentira (una copia de
+  la hoja en memoria que contesta 409 si el `sha` no es el último), el
+  puesto en la ficha, Subir con su commit, Deshacer idéntico, subir una
+  etapa y nada sin clave; capturas `tablero-prioridad`, `tablero-mover` y
+  `tablero-etapa`.
+- **El revisor de UX** (corregir, cinco puntos, todos aplicados): con
+  "Mover a…" abierto scrolleaba toda la sección y su propio botón quedaba
+  fuera de la vista (ahora scrollea solo la lista, un destino por renglón,
+  las etapas bajo "Al final de una etapa:"); después de guardar, la línea
+  repetía el título y dos Subir seguidos decían lo mismo (ahora dice dónde
+  quedó: "Guardado: ahora 2.º de 12 en Arreglos"; el qué se hizo va en el
+  commit); Deshacer, "Conectá el tablero" y la × medían menos de 40 (los
+  `.enlace` llevan 12 px de relleno con margen negativo, la × 40); conectar
+  desde una ficha dejaba en "Conectado" y no en la ficha (ahora vuelve, y un
+  401 trae "Conectar de nuevo" en la misma línea); y 67 fichas empezaban con
+  ":" o "." (ya estaba desde el 7-dic: la regex del origen esperaba ")." y
+  la hoja escribe "):"; ahora `textoDeFicha` en `leer-hoja.js`, con su
+  prueba). Decidió además "Prioridad" también en la ficha de la etapa (una
+  medida, una palabra) y 12 px entre el párrafo y los pasos de Conectar.
+  Segunda vuelta: aprobado, con la × corrida hacia arriba y a la derecha
+  (al llevarla a 40 quedaba más baja que un título de un renglón).
+  Las prevenciones, en `APRENDIZAJES.md`.
+- **Decisiones**: de tres maneras dibujadas (botones en la ficha, un modo
+  Ordenar con flechas en cada tarjeta, arrastrar en la compu) Juan eligió
+  la ficha sola. Antes se descartó pasar a Jira, Trello o GitHub Projects:
+  la hoja es lo que leen la noche, las sesiones y `npm test`, y Projects
+  solo se lee por GraphQL, que las sesiones tienen cerrado. También se
+  descartó que el tablero arme un issue para la noche (llega al día
+  siguiente) y que copie un pedido para el chat. Cada cuánto: unas veces
+  por semana, cuando Juan quiere que algo vaya antes; por eso "Mover a"
+  va plegado y los tres botones quedan a la vista. En duda: que en
+  Relleno "al principio" sea del primer grupo (Retoques) y no de uno a
+  elegir; y que el autor de esos commits sea Juan y no una sesión.
 
 **Sin versión: la hoja no nombra lo hecho** (6-dic, día; Juan preguntó cómo
 estaba la hoja). Dos menciones viejas: la tanda "La tarjeta, segunda
