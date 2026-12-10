@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { aplastados, hojaDeMas, trabados, costado, medirCaptura, informarMedidas, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarCompartido } from "./compartido.mjs";
 import { revisarUltima } from "./ultima.mjs";
@@ -3112,6 +3112,26 @@ for (const [w] of COMPU) {
    la compu queda algo que el mouse no alcanza. */
 {
   const mal = [];
+  /* LO QUE SE TOCA EN EL CELU, TODO (10-dic, revisor de UX; causa C: la
+     lista era por clases —chips, pestañas, .boton, tarjetas— y la × y los
+     enlaces nuevos se le escapaban). Todo botón, enlace o campo a la vista,
+     menos los enlaces dentro de un texto corrido (un párrafo o un paso) */
+  const bajos40 = () => pg.evaluate(() => [...document.querySelectorAll("button, a, input, select, [role=button]")]
+    .filter(e => e.getClientRects().length && !(e.tagName === "A" && e.closest("p, li")))
+    .filter(e => e.getBoundingClientRect().height < 39.5).map(e => (e.textContent.trim() || e.getAttribute("aria-label") || e.tagName).slice(0, 20)));
+  /* LA × A LA ALTURA DEL TÍTULO (10-dic, revisor de UX; causa G: al
+     llevarla a 40 de toque quedó más baja que un título de un renglón, y la
+     medida de toque mira el alto, no dónde cae). El centro del botón de
+     cerrar de la hoja abierta, contra el centro del primer renglón de su
+     título (con un Range): más de 4 px es corrido. Devuelve los px o 0 */
+  const cruzCorrida = () => pg.evaluate(() => {
+    const d = document.querySelector("dialog[open]"), x = d?.querySelector(".cerrar"), h = d?.querySelector("h2");
+    if (!x || !h) return 0;
+    const r = document.createRange(); r.selectNodeContents(h);
+    const l = r.getClientRects()[0], c = x.getBoundingClientRect();
+    const dif = Math.abs((c.top + c.bottom) / 2 - (l.top + l.bottom) / 2);
+    return dif > 4 ? Math.round(dif) : 0;
+  });
   const fotoE = async n => { await pg.mouse.move(2, 2); await pg.waitForTimeout(150);
     await pg.screenshot({ path: path.join(SALIDA, n + ".png") }); };
   for (const [w, h] of [[386, 760], [412, 760], [1366, 768]]) {
@@ -3122,9 +3142,6 @@ for (const [w] of COMPU) {
       listo: document.documentElement.dataset.listo,
       costado: document.documentElement.scrollWidth - innerWidth,
       vacias: [...document.querySelectorAll(".col")].filter(c => !c.querySelector(".tarjeta")).map(c => c.id),
-      /* lo que se toca en el celu: chips, pestañas, cerrar, Resumen y las tarjetas */
-      bajos: celu ? [...document.querySelectorAll(".chip, .pestanas button, .boton, .tarjeta")]
-        .filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 40).map(e => e.textContent.trim().slice(0, 20)) : [],
     }), w < 760);
     /* cortados a propósito: el subtítulo, las etiquetas y el título de tres renglones */
     const rec = await recortados(pg, ".nombre, .etq, .tarjeta .tit");
@@ -3134,7 +3151,7 @@ for (const [w] of COMPU) {
     if (rec.length) mal.push(`${w}: recorta ${rec.join(", ")}`);
     const apl = await aplastados(pg); if (apl.length) mal.push(`${w}: texto aplastado en ${apl.slice(0, 4).join(", ")}`);
     if (w >= 761) { const tr = await trabados(pg); if (tr.length) mal.push(`${w}: el mouse no alcanza ${tr.join(", ")}`); }
-    if (m.bajos.length) mal.push(`${w}: menos de 40 de toque en ${m.bajos.join(", ")}`);
+    if (w < 760) { const b = await bajos40(); if (b.length) mal.push(`${w}: menos de 40 de toque en ${b.join(", ")}`); }
     if (w === 412) {
       await fotoE("tablero");
       await pg.locator(".tarjeta").first().click();
@@ -3151,7 +3168,93 @@ for (const [w] of COMPU) {
     }
     if (w === 1366) await fotoE("ancho-1366-tablero");
   }
-  console.log("el tablero:", mal.length ? mal.length + " problemas" : "bien", "(tablero.html a 386, 412 y 1366: lee, no scrollea la página de costado, columnas con tarjetas, la pestaña sigue al dedo, no recorta ni aplasta, toque de 40, la hoja a su alto, nada trabado en la compu)");
+  /* LA PRIORIDAD DESDE EL TABLERO (10-dic): con la clave cargada y GitHub
+     de mentira (lee y escribe una copia de la hoja en memoria), la ficha
+     muestra su puesto y los botones; Subir lo sube uno en su columna con
+     un commit, Deshacer deja la hoja idéntica, y la ficha de una etapa de
+     Más adelante la mueve. Sin clave, ni un botón: el tablero es público.
+     Capturas `tablero-prioridad`, `tablero-mover` (Mover a… abierto) y
+     `tablero-etapa` (celu) */
+  {
+    const fs2 = await import("node:fs");
+    const original = fs2.readFileSync(new URL("../HOJA-DE-RUTA.md", import.meta.url), "utf8");
+    let hojaGH = original, ver = 1; const commits = [];
+    await pg.route("https://api.github.com/**", rt => {
+      const q = rt.request();
+      if (/contents/.test(q.url()) && q.method() === "GET") return rt.fulfill({ json: { sha: "s" + ver, content: Buffer.from(hojaGH).toString("base64") } });
+      if (/contents/.test(q.url()) && q.method() === "PUT") {
+        const j = q.postDataJSON(); if (j.sha !== "s" + ver) return rt.fulfill({ status: 409, json: {} });
+        hojaGH = Buffer.from(j.content, "base64").toString("utf8"); ver++; commits.push(j.message);
+        return rt.fulfill({ json: { content: { sha: "s" + ver } } });
+      }
+      return rt.fulfill({ json: { permissions: { push: true } } });
+    });
+    await pg.setViewportSize({ width: 412, height: 760 });
+    await pg.evaluate(() => localStorage.setItem("tableroClave", "falsa"));
+    await pg.goto(new URL("tablero.html", pg.url()).href);
+    await pg.waitForSelector("html[data-listo]", { timeout: 10000 }).catch(() => {});
+    const titulos = () => pg.evaluate(() => [...document.querySelectorAll("#col-arreglos .tarjeta .tit")].map(e => e.textContent));
+    const antes = await titulos();
+    await pg.click('[data-col="arreglos"]'); await pg.waitForTimeout(400);
+    await pg.locator("#col-arreglos .tarjeta").nth(2).click(); await pg.waitForTimeout(200);
+    const puesto = await pg.evaluate(() => document.querySelector(".prio .donde")?.textContent || "");
+    if (!/3\.º de \d+ en Arreglos/.test(puesto)) mal.push(`prioridad: la ficha no dice su puesto ("${puesto.slice(0, 50)}")`);
+    await fotoE("tablero-prioridad");
+    { const c = await cruzCorrida(); if (c) mal.push(`prioridad: la × está ${c} px corrida del primer renglón del título`); }
+    { const b = await bajos40(); if (b.length) mal.push(`prioridad: menos de 40 de toque en ${b.join(", ")}`); }
+    await pg.click("[data-plegar]"); await pg.waitForTimeout(150);
+    await fotoE("tablero-mover");
+    { const t = await abiertoTapado(pg); if (t.length) mal.push(`prioridad: con Mover a… abierto, ${t.join(", ")}`); }
+    await pg.click("[data-plegar]"); await pg.waitForTimeout(100);
+    const hm = await hojaDeMas(pg); if (hm.length) mal.push(`prioridad: la hoja del detalle es más alta que su texto (${hm.join(", ")})`);
+    await pg.click('[data-accion="subir"]');
+    await pg.waitForSelector(".prio .donde.ok, .prio .donde.mal", { timeout: 5000 }).catch(() => {});
+    const despues = await titulos();
+    if (despues[1] !== antes[2] || despues[2] !== antes[1]) mal.push("prioridad: Subir no lo subió un lugar en Arreglos");
+    if (commits.length !== 1 || !/sube un lugar de Arreglos/.test(commits[0] || "")) mal.push(`prioridad: el commit de Subir no es el esperado (${commits.join(" | ")})`);
+    await pg.click("[data-deshacer]");
+    await pg.waitForSelector('.prio .donde.ok:not(:has([data-deshacer])), .prio .donde.mal', { timeout: 5000 }).catch(() => {});
+    if (hojaGH !== original) mal.push("prioridad: Deshacer no dejó la hoja idéntica");
+    /* dos Subir seguidos dicen dos cosas: la línea dice dónde quedó (revisor
+       de UX, 10-dic; causa C: se apretaba una sola vez) */
+    const linea = () => pg.evaluate(() => document.querySelector(".prio [role=status]")?.textContent || "");
+    await pg.click('[data-accion="subir"]'); await pg.waitForSelector(".prio .donde.ok, .prio .donde.mal", { timeout: 5000 }).catch(() => {});
+    const l1 = await linea();
+    await pg.click('[data-accion="subir"]'); await pg.waitForFunction(a => (document.querySelector(".prio [role=status]")?.textContent || "") !== a && !/Guardando/.test(document.querySelector(".prio [role=status]")?.textContent || ""), l1, { timeout: 5000 }).catch(() => {});
+    const l2 = await linea();
+    if (!l1 || l1 === l2) mal.push(`prioridad: dos Subir seguidos dicen lo mismo ("${l1.slice(0, 40)}")`);
+    if (await pg.locator(".prio [role=status] [data-deshacer]").count()) { const b = await bajos40(); if (b.length) mal.push(`prioridad, guardado: menos de 40 de toque en ${b.join(", ")}`); }
+    await pg.keyboard.press("Escape");
+    await pg.click('[data-col="despues"]'); await pg.waitForTimeout(400);
+    await pg.locator(".grupo.etapa").nth(1).click(); await pg.waitForTimeout(200);
+    await fotoE("tablero-etapa");
+    const etapaAntes = await pg.evaluate(() => document.querySelectorAll(".grupo.etapa")[1].dataset.etapa);
+    await pg.click('[data-accion="subir"]');
+    await pg.waitForSelector(".prio .donde.ok, .prio .donde.mal", { timeout: 5000 }).catch(() => {});
+    const etapaPrimera = await pg.evaluate(() => document.querySelector(".grupo.etapa")?.dataset.etapa);
+    if (etapaPrimera !== etapaAntes) mal.push("prioridad: Subir en la ficha de una etapa no la subió");
+    await pg.keyboard.press("Escape");
+    await pg.evaluate(() => localStorage.removeItem("tableroClave"));
+    await pg.goto(new URL("tablero.html", pg.url()).href);
+    await pg.waitForSelector("html[data-listo]", { timeout: 10000 }).catch(() => {});
+    await pg.locator(".tarjeta").first().click(); await pg.waitForTimeout(200);
+    if (await pg.locator("[data-accion]").count()) mal.push("prioridad: sin la clave la ficha muestra botones para mover");
+    /* el camino entero: ficha → Conectá → pegar la clave → de vuelta en la
+       misma ficha, ya con los botones (revisor de UX, 10-dic; causas A y F) */
+    const fichaAntes = await pg.evaluate(() => document.getElementById("detTit")?.textContent);
+    await pg.click("[data-conectar]"); await pg.waitForTimeout(150);
+    { const b = await bajos40(); if (b.length) mal.push(`conectar: menos de 40 de toque en ${b.join(", ")}`); }
+    { const c = await cruzCorrida(); if (c) mal.push(`conectar: la × está ${c} px corrida del primer renglón del título`); }
+    await pg.fill("#clave", "falsa"); await pg.click("#formClave button");
+    await pg.waitForSelector(".prio [data-accion]", { timeout: 5000 }).catch(() => {});
+    const fichaDespues = await pg.evaluate(() => document.getElementById("detTit")?.textContent);
+    if (fichaDespues !== fichaAntes || !(await pg.locator(".prio [data-accion]").count()))
+      mal.push(`conectar desde una ficha no vuelve a ella con los botones (queda en "${fichaDespues}")`);
+    await pg.keyboard.press("Escape");
+    await pg.evaluate(() => localStorage.removeItem("tableroClave"));
+    await pg.unroute("https://api.github.com/**");
+  }
+  console.log("el tablero:", mal.length ? mal.length + " problemas" : "bien", "(tablero.html a 386, 412 y 1366: lee, no scrollea la página de costado, columnas con tarjetas, la pestaña sigue al dedo, no recorta ni aplasta, toque de 40, la hoja a su alto, nada trabado en la compu; la prioridad: el puesto, Subir, Deshacer, la etapa y nada sin clave)");
   for (const x of mal) console.log("OJO: tablero.html: " + x);
 }
 await cerrar();

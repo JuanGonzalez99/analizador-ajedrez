@@ -472,6 +472,26 @@ chequear("los cuadritos y la explicación siguen a la variante", [
   if (!tb.epicas.length) faltan.push("no encontró ninguna tanda abierta");
   if (!tb.tickets.some(t => t.columna === "hecho")) faltan.push("no encontró nada hecho con su versión");
   chequear("el tablero encuentra en la hoja lo que muestra", faltan);
+
+  /* NADA ABIERTO QUEDA AFUERA DEL TABLERO, Y LAS ETAPAS VAN EN EL ORDEN EN
+     QUE ESTÁN ESCRITAS (10-dic). Posiciones, en pausa, quedó escrita arriba
+     de la etapa en curso y el tablero, que tomaba Más adelante como "lo de
+     abajo", no la mostraba en ningún lado, mientras el orden de verdad
+     vivía en una cadena de "después de…" en los títulos que el archivo no
+     respetaba. Ahora el orden es el lugar: la etapa en curso es la primera
+     después de Arreglos, ningún título de etapa dice "después de", y todo
+     ítem abierto con casilla de Arreglos para abajo es una tarjeta (si una
+     sección nueva no encaja en ninguna columna, salta acá). */
+  const iArr = secs.findIndex(s => /^Arreglos/.test(s.titulo)), iJ = secs.findIndex(s => /^Esperan a Juan/.test(s.titulo));
+  const enTablero = new Set(tb.tickets.filter(t => !t.hecho).map(t => t.n));
+  const orden = [
+    ...secs.slice(iArr).flatMap(s => s.grupos.flatMap(g => g.items)).filter(i => i.casilla && !i.hecho && !enTablero.has(norm(i.titulo)))
+      .map(i => `"${i.titulo.slice(0, 60)}" (${i.seccion}) no sale en el tablero`),
+    ...(/etapa en curso/.test(secs[iArr + 1]?.titulo || "") ? [] : ["la etapa en curso no es la primera sección después de Arreglos"]),
+    ...secs.slice(iArr + 1, iJ).filter(s => /después de/.test(s.titulo.slice(nombreDe(s.titulo).length)))
+      .map(s => `"${nombreDe(s.titulo)}" dice en el título después de qué va: el orden es el lugar`),
+  ];
+  chequear("todo lo abierto está en el tablero, y las etapas van en el orden de la hoja", orden);
 }
 
 /* EL TEXTO PARA EL PROFE SIGUE AL LINK (etapa 4, 6-dic): `PROFE.md` es lo

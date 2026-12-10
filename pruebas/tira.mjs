@@ -572,6 +572,26 @@ export const trabados = pg => pg.evaluate(() => [...document.querySelectorAll("b
   return /auto|scroll/.test(cs.overflowX) && cs.scrollbarWidth === "none";
 }).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) + ": " + (e.scrollWidth - e.clientWidth) + " px fuera"));
 
+/* LO QUE SE ABRE Y SE TAPA A SÍ MISMO (10-dic, revisor de UX sobre la
+   prioridad del tablero; causa A: "Mover a…" abierto scrolleaba su caja y
+   su propio botón quedaba arriba, fuera de la vista, con la lista para
+   cerrarlo escondida). Todo control abierto (`[aria-expanded=true]`) a la
+   vista tiene que seguir adentro de la parte visible de cada caja que lo
+   contiene y scrollea. Atrapa cualquier plegable o menú que, al abrirse,
+   empuje o scrollee fuera de la vista el botón que lo cierra. Devuelve
+   "texto del botón: N px tapado". */
+export const abiertoTapado = pg => pg.evaluate(() => [...document.querySelectorAll('[aria-expanded="true"]')].filter(e => e.getClientRects().length).map(e => {
+  const r = e.getBoundingClientRect();
+  for (let p = e.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    if (!/auto|scroll|hidden/.test(cs.overflowY) || p.scrollHeight <= p.clientHeight + 1) continue;
+    const c = p.getBoundingClientRect();
+    const fuera = Math.max(c.top - r.top, r.bottom - c.bottom);
+    if (fuera > 2) return (e.textContent.trim().slice(0, 24) || e.id || e.tagName.toLowerCase()) + ": " + Math.round(fuera) + " px tapado";
+  }
+  return null;
+}).filter(Boolean));
+
 /* Distancia vertical entre el centro de la MAYÚSCULA de un texto y el centro de
    la tinta de otro elemento. Es la medición que faltó en la v0.91 y mandó
    corregir 8 px que ya estaban bien: la caja del renglón reserva lugar para
@@ -1818,6 +1838,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "aplastado", fn: aplastados, dice: "texto aplastado (más bajo que un renglón)" },
   { nombre: "hoja de más", fn: hojaDeMas, dice: "una hoja que sube es más alta que lo que tiene" },
   { nombre: "trabado", fn: trabados, compu: true, dice: "el mouse no alcanza lo que scrollea de costado" },
+  { nombre: "abierto tapado", fn: abiertoTapado, dice: "un control abierto quedó fuera de la vista de su caja" },
   { nombre: "nombre pegado", fn: nombresPegados, dice: "un nombre accesible junta dos textos sin espacio" },
   { nombre: "texto pisado", fn: textoPisado, dice: "un texto o una barra cae encima de otro texto" },
   { nombre: "flechas encima", fn: flechasEncimadas, dice: "dos flechas terminan en la misma casilla" },

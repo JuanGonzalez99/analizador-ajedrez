@@ -1539,3 +1539,53 @@ zona se juzgaba en el único estado, ancho o pantalla que traía el arnés).
   lleguen a la misma última jugada. Probada con el arreglo apagado (la
   curva caía en la 10). Atrapa cualquier camino que se quede atrás cuando
   cambia hasta dónde se navega: las pendientes, el libro, el final.
+- **Posiciones no salía en el tablero** · quien programaba, 10-dic, al
+  contarle a Juan qué etapas hay · el tablero tomaba Más adelante como "lo
+  escrito abajo de la etapa en curso", y al pausar Posiciones (8-dic) quedó
+  escrita arriba; el orden de verdad vivía en otro lado, en los "después
+  de…" de los títulos (G: un cambio en la hoja dejó mal al tablero; D: no
+  había regla de dónde vive el orden) · arreglado; `estaticos` exige que
+  todo ítem abierto de Arreglos para abajo sea una tarjeta, que la etapa en
+  curso sea la primera después de Arreglos y que ningún título de etapa
+  diga "después de". Probado con la hoja vieja (seis avisos). Atrapa
+  cualquier sección nueva o mudada que el tablero no sepa poner en una
+  columna, y que el orden de las etapas vuelva a escribirse en dos
+  lugares.
+- **"Mover a…" abierto tapaba su propio botón** · revisor de UX, 10-dic,
+  sobre la prioridad del tablero antes del push · el estado abierto se
+  fotografió pero no se midió (A) · arreglado (scrollea solo la lista);
+  `abiertoTapado` en `tira.mjs`, en el registro de medidas por captura y en
+  el bloque del tablero de `mirar`: todo `[aria-expanded=true]` a la vista
+  sigue adentro de la parte visible de cada caja que lo contiene y
+  scrollea. Atrapa cualquier plegable o menú, de la app o del tablero, que
+  al abrirse se lleve fuera de la vista el botón que lo cierra.
+- **Dos Subir seguidos decían lo mismo** · revisor de UX, 10-dic · el arnés
+  apretaba Subir una vez (C) · arreglado (la línea dice dónde quedó);
+  `mirar` aprieta Subir dos veces y exige que la línea de estado cambie.
+  Atrapa cualquier aviso de resultado que diga lo que se pidió y no lo que
+  pasó.
+- **Enlaces y la × del tablero de menos de 40** · revisor de UX, 10-dic ·
+  la medida de toque del tablero era una lista de clases y lo nuevo no
+  estaba en ella (C) · arreglado; `bajos40` en `mirar` mide todo botón,
+  enlace o campo a la vista (salvo enlaces dentro de un texto corrido), en
+  el tablero, la ficha conectada, después de guardar y en Conectar. Atrapa
+  cualquier control nuevo del tablero sin tener que nombrarlo.
+- **Conectar desde una ficha no volvía a ella** · revisor de UX, 10-dic ·
+  no se recorrió el camino entero, ficha → conectar → pegar → volver (A/F)
+  · arreglado; `mirar` hace ese camino sin clave y exige terminar en la
+  misma ficha con los botones. Atrapa cualquier desvío que deje lejos de lo
+  que se estaba haciendo.
+- **67 fichas del tablero empezaban con ":" o "."** · revisor de UX,
+  10-dic; ya estaba desde el 7-dic y se le pasó también a él · el arnés
+  mide cajas y no lo que dice la ficha (C/F) · arreglado; `textoDeFicha` en
+  `leer-hoja.js` la usan el tablero y `pruebas/hoja.test.mjs`, que exige
+  que ningún ítem de la hoja de verdad empiece con puntuación. Atrapa
+  cualquier forma nueva de escribir el origen o el título en la hoja.
+- **La × del tablero quedó más baja que el título** · revisor de UX,
+  10-dic, segunda vuelta · estaba bien hasta que el arreglo del toque la
+  agrandó, y la medida de toque mira el alto y no dónde cae (G) ·
+  arreglado (margen negativo arriba y a la derecha); `cruzCorrida` en el
+  bloque del tablero de `mirar` compara el centro de la × con el del
+  primer renglón del título, con un título de un renglón (Conectar) y uno
+  de dos (la ficha). Atrapa cualquier control que cambie de tamaño al
+  lado del texto que encabeza una hoja o un panel del tablero.
