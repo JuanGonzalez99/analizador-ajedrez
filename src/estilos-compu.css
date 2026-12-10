@@ -440,6 +440,13 @@
     :is(#partidas, #mesLista) > div > .prec { text-align: right; }
     :is(#partidas, #mesLista) > div .prec[data-n] { font-size: 0; }
     :is(#partidas, #mesLista) > div .prec[data-n]::after { content: attr(data-n); font-size: var(--t-secundario); }
+    /* la barra de la que se analiza sola, al pie de su celda y no de toda la
+       fila: una raya de 1800 px pesaría más que el dato (v1.44, revisor). La
+       celda toma el alto entero de la fila, así el pie de la barra cae sobre
+       la raya de la fila (segunda vuelta: centrada, caía a la altura del
+       texto, como un guion); solo esa celda, las otras no se tocan */
+    #partidas > div > .prec.corre { position: relative; align-self: stretch; display: flex;
+                                    align-items: center; justify-content: flex-end; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla, #mesLista > div.cabTabla { display: grid; min-height: 32px; cursor: default;
                       font-size: var(--t-leyenda); font-weight: 600; color: var(--tenue); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla > *, #mesLista > div.cabTabla > * { display: block; font-size: inherit; color: inherit; font-weight: inherit; }

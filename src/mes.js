@@ -6,6 +6,8 @@ $("seguirMes").onclick = seguro("seguir el mes", () => correrMes(false));
    es lo que hace la tarjeta "Estadísticas" cuando el mes está analizado de
    otra vez y todavía no se juntó (v0.120). */
 async function correrMes(desdeCero, soloCache) {
+  /* la última partida que se analiza sola (v1.44) cede el motor */
+  await soltarLaSola(true);
   /* con el motor ocupado no se arranca otro (v1.26; ya estaba): la
      tarjeta "Estadísticas", tocada con el Mes corriendo y todavía sin
      resultados, largaba un segundo Mes encima del primero, que pisaba

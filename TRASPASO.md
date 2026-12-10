@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.43**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.44**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -559,14 +559,14 @@ el orden en que se juntan:
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
 | `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el aviso de un toque (`avisar`/`borrarAviso`, el cartel de abajo, v1.27), el temporizador de 6 s, panel de diagnóstico |
 | `cuerpo.html` | el HTML de las tres pantallas, Mis posiciones (`zonaMisPos`, la entrada del módulo desde la v1.37), Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas, el aviso de un toque (`aviso`, v1.27) y el pie; el script clásico que pliega la cabecera con usuario guardado (v1.27); abre `<script type="module">` |
-| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), la barra en vivo (`barraProvisional`, `ladoVivo`, v1.41), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
+| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), la barra en vivo (`barraProvisional`, `ladoVivo`, v1.41), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), cuál se analiza sola (`ultimaParaAnalizar`, `PLAZO_SOLA`, v1.44), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `segundosPensados`), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` (hasta `ultimaJugada`, que a medias es la última de la partida, v1.43) |
 | `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
-| `inicio.js` | preferencias guardadas, lo que llega del Compartir de chess.com (`buscarCompartida`, `abrirCompartido`, v1.39) y ofrecer instalar (`ofrecerInstalar`, v1.39), cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18) |
+| `inicio.js` | preferencias guardadas, lo que llega del Compartir de chess.com (`buscarCompartida`, `abrirCompartido`, v1.39) y ofrecer instalar (`ofrecerInstalar`, v1.39), cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18), la última partida sin pedirla al final (v1.44: `intentarSola`, `alVolver`, `soltarLaSola`, `callada`; las variables `SOLA`, `SOLA_PEDIDA`, `PROG_SOLA`, `SOLAS_PARADAS` viven arriba de todo) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
@@ -5514,6 +5514,77 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.44, la última partida, sin pedirla** (10-dic, noche; etapa "El
+análisis después de jugar"). Al abrir la app con usuario guardado o al
+volver a ella, si la partida más nueva del mes es tuya, terminó hace menos
+de 6 h y no está en la caché, se analiza sola sin salir del inicio.
+`ultimaParaAnalizar` (bloque de análisis) decide cuál: la de `end_time`
+mayor, y si esa no corresponde, ninguna (una vieja sin analizar es del Mes,
+no de "terminé recién"). `intentarSola` (al final de `inicio.js`) la larga
+por `analizarElegida({ sola: true })`, que con `callada()` (corre sola y
+nadie la pidió) no pinta el renglón del estado ni su barra ni Parar, no
+deja de mostrar "Analizar el mes" y no entra a la Partida: el progreso va en
+la fila, "analizando…" en el lugar de "sin analizar" y la barra de siempre
+(`.barra > i`, `filaSola`) al pie de la fila en el celu y al pie de su celda
+en la compu; al terminar, ahí mismo aparece "prec. N". No prende el sonido
+mudo (corre solo con la app a la vista, y el sonido puede pausar la música
+de otra app). Al volver (`alVolver`, `visibilitychange`, a lo sumo cada
+30 s) se baja de nuevo el archivo de partidas y el mes si es el que se mira
+(chess.com publica enseguida); con partidas nuevas, `cargarMes(url, bajado)`
+repinta sin "Cargando…"; si empezó un mes, se busca de nuevo. Lo que la
+para: tocarla la abre a medias (`SOLA_PEDIDA`: desde ahí es una partida más,
+con su texto y su Parar); tocar otra, cambiar de mes, pegar un PGN, ir al
+Mes, Analizar lo jugado de Posiciones o irse a otra pantalla
+(`soltarLaSola`); esconder la app la para y volver la retoma; parada por
+Juan, no vuelve a arrancar en la sesión (`SOLAS_PARADAS`).
+
+Para que no se rompa: `npm test` prueba la tabla entera de
+`ultimaParaAnalizar` contra literales (orden, plazo justo y pasado, futuro,
+ajena, con negras, variante, ya analizada sin caer a la de antes); y
+`pruebas/ultima.mjs`, que corre `mirar` ("la última, sola"), abre la app con
+la caché vacía y un mes de cuatro partidas (`partidaFalsa({ terminada,
+cuantas })`, nuevo: la más nueva de hace 10 minutos y con el rival más largo)
+y mira que arranque en su fila sin renglón ni Parar, que no se mueva la fila
+ni el botón del mes al arrancar ni al terminar, que termine en el inicio con
+su precisión (medido con la pantalla quieta, 800 ms después: la tarjeta
+Estadísticas aparecía un momento más tarde y empujaba la fila 81 px), que
+la barra esté al pie de su fila a 1366 y a 412 (±1), que tocada abra la
+Partida con el texto de siempre, que
+esconder la pare y volver la retome, y que cambiar de mes la deje quieta.
+Probado con el caso de vuelta (la que entraba a la Partida al terminar y la
+que seguía con la app escondida dan OJO). Las capturas de `mirar` no
+cambian: su partida falsa terminó en 2025.
+
+- **Decisiones**: cuatro variantes de dónde se ve (A, el renglón del
+  estado arriba con Parar y la barra; B, igual con la fila diciendo
+  "analizando…"; C, todo en la fila; D, abrir la Partida a medias como
+  Compartir); eligió el revisor de UX la C con ajustes: A y B rearman la
+  zona debajo del dedo al arrancar y al terminar (esconden "Analizar el mes"
+  y ponen Parar donde Juan iba a tocar; medido con un mes de seis, la fila
+  salta 27 px), A se contradice ("sin analizar" mientras se analiza) y
+  repite el rival; D cambia de pantalla sola también al volver a la app por
+  otra cosa (Compartir es una intención, el ícono no). Sin Parar para la que
+  corre sola: es una partida de menos de un minuto y todo lo demás que se
+  toca la para; un Parar suelto no diría qué para. "analizando…" sin el
+  "N de M": ocupa lo de "sin analizar" y el cuánto lo dice la barra. El
+  plazo de 6 h es mío: cubre "terminé y abro la app" con margen y deja
+  afuera la de anoche al otro día (esa es del Mes); se da vuelta en
+  `PLAZO_SOLA`. En la segunda vuelta el revisor frenó dos cosas: al
+  terminar la primera analizada del mes aparecía la tarjeta Estadísticas y
+  empujaba la fila que Juan iba a tocar (en la compu corría el botón del
+  mes 245 px) → si no estaba al arrancar, sale en el próximo pintado del
+  inicio (`TARJETA_ESPERA`, motor.js); y en la compu la barra caía a la
+  altura del texto porque la celda está centrada en la fila → solo la celda
+  de la que corre (`.prec.corre`) toma el alto entero. Se acepta que
+  "analizando…" recorte el rival largo unas letras más que "prec. 85": dura
+  un minuto y no cambia el alto. Se descartó buscar la última en el archivo de partidas
+  si se está mirando otro mes: ahí Juan está mirando otra cosa. Cada
+  cuánto: cada partida que Juan termina y abre la app desde el ícono,
+  varias por semana. Queda en duda cuánto tarda en su celu con el inicio a
+  la vista y si al volver de chess.com la app recarga (Chrome puede haberla
+  cerrado): en los dos casos arranca igual, por el arranque o por la
+  vuelta.
 
 **v1.43, toda la partida a la vista mientras se analiza** (9-dic, de día;
 etapa "El análisis después de jugar"; Juan eligió que se pueda ir a todas

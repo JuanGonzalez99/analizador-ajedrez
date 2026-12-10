@@ -29,6 +29,7 @@ import { partidaFalsa } from "./falso.mjs";
 import { aplastados, hojaDeMas, trabados, costado, medirCaptura, informarMedidas, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarCompartido } from "./compartido.mjs";
+import { revisarUltima } from "./ultima.mjs";
 import { revisarLargos } from "./largos.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
@@ -3172,6 +3173,11 @@ await cerrar();
 {
   const { resumen, ojos } = await revisarCompartido();
   console.log("lo compartido:", JSON.stringify(resumen), "(la propia y sin usuario abren la partida; lo demás dice qué pasó)");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+{
+  const { resumen, ojos } = await revisarUltima();
+  console.log("la última, sola:", JSON.stringify(resumen), "(arranca en su fila sin renglón ni Parar, termina en el inicio con su precisión, tocada abre con el texto de siempre, retoma, parada queda quieta)");
   for (const o of ojos) console.log("OJO: " + o);
 }
 informarMedidas(MEDIDAS);

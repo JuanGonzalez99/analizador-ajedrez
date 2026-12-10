@@ -1030,3 +1030,10 @@
   #armJugar::before { content: ""; position: absolute; inset: -2px 0; }
   /* lo que frena, en texto y no en tenue: se lee sin gritar (revisor) */
   #armEstado.frena { color: var(--texto); }
+
+  /* LA ÚLTIMA PARTIDA, ANALIZÁNDOSE SOLA (v1.44, revisor de UX): la barra de
+     siempre al pie de la fila, sin riel propio (hace de riel la raya de la
+     fila); en la compu, al pie de su celda (estilos-compu) */
+  #partidas > div[data-i] { position: relative; }
+  #partidas .filaSola { position: absolute; left: 0; right: 0; bottom: -1px; margin: 0;
+                        background: transparent; border-radius: 0; }

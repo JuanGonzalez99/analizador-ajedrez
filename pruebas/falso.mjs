@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import { Chess } from "../chess.js";
 
-export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null } = {}) {
+export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null, terminada = 1757000000, cuantas = 1 } = {}) {
   const CUAL = cual;
   /* Qué partida se mira: `npm run mirar <nombre>` lee `partida-<nombre>.pgn`.
      Hay más de una porque CÓMO TERMINA LA PARTIDA es una pantalla propia y la
@@ -275,7 +275,11 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
   const MOTIVO = process.env.MOTIVO || "resigned";
   const JUEGO = {
     url: "https://www.chess.com/game/live/1", pgn: PGN, time_class: "rapid",
-    end_time: 1757000000, rules: "chess",
+    /* `terminada`: hace cuánto terminó, en segundos de reloj (v1.44). La de
+       siempre es vieja, así que "La última partida, sin pedirla" no la toca y
+       las capturas de siempre no cambian; la prueba de esa función pasa una
+       de recién. */
+    end_time: terminada, rules: "chess",
     white: { username: cabPgn("White", "Blancas"), rating: +cabPgn("WhiteElo", "600"),
              result: RES === "1-0" ? "win" : MOTIVO },
     black: { username: cabPgn("Black", "Negras"), rating: +cabPgn("BlackElo", "600"),
@@ -286,7 +290,16 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
        título del Mes sale de ahí ("Octubre 2026"), y con "/api/mes" la captura
        decía "api/mes" */
     "/api/archives": { archives: [`http://localhost:${puerto}/api/mes/2026/10`] },
-    "/api/mes/2026/10": { games: [JUEGO] },
+    /* `cuantas` (v1.44, revisor de UX: todas las capturas del inicio eran de
+       un mes de una partida, y eso escondía lo que depende de la lista —el
+       botón del mes, la fila que salta—): la de siempre es la más nueva y
+       las otras, un día antes cada una, con rivales de largo variado (la más nueva, el más largo), la
+       misma partida con otra `url` (otro id, sin analizar). */
+    "/api/mes/2026/10": { games: [...Array.from({ length: cuantas - 1 }, (_, k) => {
+      const riv = ["ana", "Pepe_Argento", "zz9", "MaximilianoWolf"][k % 4];
+      return { ...JUEGO, url: `https://www.chess.com/game/live/${100 + k}`, end_time: terminada - 86400 * (cuantas - 1 - k),
+               black: { ...JUEGO.black, username: riv } };
+    }), cuantas > 1 ? { ...JUEGO, black: { ...JUEGO.black, username: "AlejandroFernandez1999" } } : JUEGO] },
   };
   return { ucis, PGN, CUAL, SUFIJO, jugadas, fens, forma, base, cabPgn, FALSO, API, tabla };
 }

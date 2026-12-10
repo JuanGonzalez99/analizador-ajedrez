@@ -1157,8 +1157,9 @@ function pgnDePos(yo = "Vos") {
   }
   return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + cuerpo + " " + res;
 }
-$("posAnalizar").onclick = seguro("posición: analizar", () => {
+$("posAnalizar").onclick = seguro("posición: analizar", async () => {
   if (!POS || POS.error || !hayJugadaMia()) return;
+  await soltarLaSola(true);
   if (TRABAJANDO) return avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes" : "Esperá que termine el análisis");
   cancelarMotorPos();
   ELEGIDA = pgnDePos(); ELEGIDA_ID = idPartida({ pgn: ELEGIDA });

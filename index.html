@@ -1041,6 +1041,13 @@
   /* lo que frena, en texto y no en tenue: se lee sin gritar (revisor) */
   #armEstado.frena { color: var(--texto); }
 
+  /* LA ÚLTIMA PARTIDA, ANALIZÁNDOSE SOLA (v1.44, revisor de UX): la barra de
+     siempre al pie de la fila, sin riel propio (hace de riel la raya de la
+     fila); en la compu, al pie de su celda (estilos-compu) */
+  #partidas > div[data-i] { position: relative; }
+  #partidas .filaSola { position: absolute; left: 0; right: 0; bottom: -1px; margin: 0;
+                        background: transparent; border-radius: 0; }
+
   /* EN PANTALLA ANCHA, DOS COLUMNAS (v0.80). Las dos entran enteras en 700 de
      la principal + 22 + 360 de la lista + 28 de márgenes = 1110; desde la
      v0.118 el bloque arranca antes (abajo). Mover un ancho sin mover el corte
@@ -1482,6 +1489,13 @@
     :is(#partidas, #mesLista) > div > .prec { text-align: right; }
     :is(#partidas, #mesLista) > div .prec[data-n] { font-size: 0; }
     :is(#partidas, #mesLista) > div .prec[data-n]::after { content: attr(data-n); font-size: var(--t-secundario); }
+    /* la barra de la que se analiza sola, al pie de su celda y no de toda la
+       fila: una raya de 1800 px pesaría más que el dato (v1.44, revisor). La
+       celda toma el alto entero de la fila, así el pie de la barra cae sobre
+       la raya de la fila (segunda vuelta: centrada, caía a la altura del
+       texto, como un guion); solo esa celda, las otras no se tocan */
+    #partidas > div > .prec.corre { position: relative; align-self: stretch; display: flex;
+                                    align-items: center; justify-content: flex-end; }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla, #mesLista > div.cabTabla { display: grid; min-height: 32px; cursor: default;
                       font-size: var(--t-leyenda); font-weight: 600; color: var(--tenue); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.cabTabla > *, #mesLista > div.cabTabla > * { display: block; font-size: inherit; color: inherit; font-weight: inherit; }
@@ -2097,7 +2111,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.43 · 9-12";
+  window.VERSION = "v1.44 · 10-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -4189,6 +4203,23 @@ function partidaCompartida(busqueda) {
 const ofreceInstalar = ({ dedo, comoApp, marca }) => !!dedo && !comoApp && !marca;
 /* el número de una partida de chess.com por su `url` del JSON del mes */
 const numeroDePartida = url => ((url || "").match(/\/(\d+)\/?$/) || [])[1] || null;
+
+/* LA ÚLTIMA PARTIDA, SIN PEDIRLA (v1.44): cuál se analiza sola al abrir la
+   app o volver a ella. Solo la más nueva del mes (la de `end_time` mayor):
+   si esa no corresponde, ninguna, porque una vieja sin analizar es del Mes,
+   no de "terminé recién". Corresponde si es tuya, terminó hace menos de
+   `plazo` segundos, no está analizada y no es una variante rara. Pura, para
+   probar la tabla entera: lo de la app entra por parámetro. */
+const PLAZO_SOLA = 6 * 3600;
+function ultimaParaAnalizar(partidas, { esMia, yaEsta, ahora, plazo = PLAZO_SOLA }) {
+  let g = null;
+  for (const p of partidas || []) if (p && p.end_time && (!g || p.end_time > g.end_time)) g = p;
+  if (!g || !esMia(g) || yaEsta(g)) return null;
+  const hace = ahora - g.end_time;
+  if (hace < 0 || hace > plazo) return null;
+  if (varianteRara(g.pgn, g.rules)) return null;
+  return g;
+}
 
 /* chess.js EXIGE una línea en blanco entre las cabeceras y las jugadas, y si
    falta no lee nada: devuelve false y el error solo dice "no pude leer ese
@@ -6443,6 +6474,8 @@ const SCROLL = { inicio: 0, mes: 0 };
    se terminó de mirar la caché: antes, ni la fila dice "sin analizar" ni el
    botón dice cuántas faltan. */
 const PREC = new Map();
+/* la tarjeta Estadísticas espera al próximo pintado del inicio (v1.44, `intentarSola`) */
+let TARJETA_ESPERA = false;
 let ESCANEADO = false;
 /* [PC] la apertura de cada partida, por id, para la columna de la tabla de la
    compu (v1.15): el nombre del libro hasta donde la partida lo siguió */
@@ -6516,7 +6549,10 @@ function mostrarVista(v, opc) {
   ver("zonaEstado", actual === "inicio" || OCUPADO);
   /* la tarjeta está apenas hay algo analizado del mes, aunque las
      estadísticas todavía no se hayan armado: tocarla las arma de la caché */
-  ver("tarjetaMes", HAY.mes || PREC.size > 0);
+  /* salvo recién terminada la última partida que se analizó sola (v1.44,
+     `TARJETA_ESPERA`): sale en el próximo pintado del inicio */
+  if (actual !== "inicio") TARJETA_ESPERA = false;
+  ver("tarjetaMes", (HAY.mes || PREC.size > 0) && !TARJETA_ESPERA);
   $("tarjetaMesTit").textContent = HAY.mes && FUENTE === "todo"
     ? "Estadísticas de todo lo analizado" : "Estadísticas";
   const nAnal = HAY.mes && MES && MES.resultados ? MES.resultados.length : PREC.size;
@@ -9017,6 +9053,12 @@ $("verRival").onchange = seguro("rival", () => {
   try { localStorage.setItem("verRival", VER_AMBOS ? "si" : "no"); } catch (e) { /* incógnito */ }
   if (R) pintarRevision();
 });
+/* la última partida que se analiza sola (v1.44; abajo de todo, `intentarSola`) */
+let SOLA = null, SOLA_PEDIDA = false, PROG_SOLA = 0;
+const ANALIZANDO_SOLA = "analizando\u2026";
+/* corre sola y nadie la pidió: no se ve más que en su fila */
+const callada = () => SOLA && !SOLA_PEDIDA;
+const SOLAS_PARADAS = new Set();
 let MES = null;
 let MESES = [];        /* urls de todos los archivos mensuales del usuario */
 let TODO = null;       /* filas flacas de todo lo analizado, o null */
@@ -9176,7 +9218,7 @@ $("usuario").addEventListener("keydown", e => {
   if (e.key === "Escape" && document.body.classList.contains("cambiando")) { e.preventDefault(); $("cambiarUsuario").click(); }
 });
 
-$("meses").onchange = seguro("mes", () => cargarMes($("meses").value));
+$("meses").onchange = seguro("mes", async () => { await soltarLaSola(true); return cargarMes($("meses").value); });
 
 /* El interruptor cambia de dónde salen las tablas. La primera vez que se pide
    "todo lo analizado" hay que barrer la caché; después queda en memoria y
@@ -9289,20 +9331,23 @@ $("fuente").onchange = seguro("fuente", async () => {
 });
 
 let CARGA = 0;
-async function cargarMes(url) {
+async function cargarMes(url, bajado = null) {
   const yo = ++CARGA;
+  TARJETA_ESPERA = false;
   PREC.clear(); ESCANEADO = false;
   pintarPasoMes();
   /* el botón del mes se va mientras carga (v0.178.3, lo encontró el mono):
      quedaba el del mes anterior, "faltan 12" sobre una lista que decía
      "Cargando…", y tocarlo analizaba las partidas del mes que ya no se ve */
   pintarBotonMes();
-  $("partidas").innerHTML = "<div>Cargando…</div>";
+  /* lo que ya se bajó al volver a la app (`alVolver`) no repinta
+     "Cargando…": la lista de antes queda hasta que llega la nueva */
+  if (!bajado) $("partidas").innerHTML = "<div>Cargando…</div>";
   $("partidasMarcador").textContent = ""; ver("partidasMarcador", false);
   ver("zonaPartidas", true);
   HAY.mes = false; mostrarVista();
   MES = null;
-  const j = await (await fetch(url)).json();
+  const j = bajado || await (await fetch(url)).json();
   if (yo !== CARGA) return;
   PARTIDAS = (j.games || []).reverse();
   window.LOG.add("·", `mes ${url.slice(-7)}: ${PARTIDAS.length} partidas`);
@@ -9381,7 +9426,9 @@ function anotarAnalizada(g, r) {
 function pintarBotonMes() {
   const faltan = PARTIDAS.filter(g => !PREC.has(idPartida(g)) && !varianteRara(g.pgn, g.rules)).length;
   $("analizarMes").textContent = `Analizar el mes \u00b7 faltan ${faltan}`;
-  ver("analizarMes", ESCANEADO && faltan > 0 && !OCUPADO);
+  /* con la última partida analizándose sola el botón se queda: tocarlo le
+     saca el motor (v1.44, revisor de UX: que nada salte bajo el dedo) */
+  ver("analizarMes", ESCANEADO && faltan > 0 && (!OCUPADO || !!callada()));
 }
 
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -9423,10 +9470,13 @@ function filaDePartida(g, i, prec, sel, cab, rara = false) {
     /* data-n: lo que dice la celda en la tabla de la compu (el número solo,
        o la raya de "sin analizar"); el texto del celu no se parte, porque
        partirlo en dos piezas le corre el interletrado un píxel */
-    `<span class="prec"${num ? ` data-n="${prec}"` : prec === "sin analizar" ? ' data-n="\u2014"' : ""}` +
+    `<span class="prec${prec === ANALIZANDO_SOLA ? " corre" : ""}"${num ? ` data-n="${prec}"` : prec === "sin analizar" ? ' data-n="\u2014"' : ""}` +
     `${num ? ' title="tu precisión"' : rara ? ' title="no se analiza todavía"'
       : prec === "sin analizar" ? ' title="sin analizar · se analiza al abrirla"' : ""}>` +
-    `${num ? "prec.\u00a0" + prec : prec}</span>` +
+    `${num ? "prec.\u00a0" + prec : prec}` +
+    /* la que se analiza sola (v1.44): la barra de siempre, al pie de la
+       fila en el celu y al pie de su celda en la compu */
+    `${prec === ANALIZANDO_SOLA ? `<span class="barra filaSola"><i style="width:${Math.round(PROG_SOLA * 100)}%"></i></span>` : ""}</span>` +
     `<span class="fecha">${g.end_time ? fechaCorta(g.end_time) : ""}</span>` +
     `<span class="cad">${cad ? cad.nombre : ""}</span><span class="ap" title="${sinHtml(ap)}">${sinHtml(ap)}</span></div>`;
 }
@@ -9446,6 +9496,7 @@ function pintarFilas() {
     const p = PREC.get(id);
     const rara = varianteRara(g.pgn, g.rules);
     const prec = rara || (!ESCANEADO && !PREC.has(id) ? ""
+      : SOLA === id && !PREC.has(id) ? ANALIZANDO_SOLA
       : !PREC.has(id) ? "sin analizar" : p == null ? "analizada" : p);
     return filaDePartida(g, i, prec, id === vista, null, !!rara);
   }).join("");
@@ -9511,6 +9562,10 @@ $("mesSig").onclick = () => pasarMes(1);
    revisor: muda era peor). */
 async function abrirPartida(g) {
   if (!g) return;
+  /* la que se analiza sola (v1.44): tocarla la abre a medias, como si se la
+     hubiera pedido; tocar otra la para y abre la otra */
+  if (SOLA && SOLA === idPartida(g)) { SOLA_PEDIDA = true; ver("detener", true); }
+  else await soltarLaSola(true);
   if (HAY.partida && R && R.meta && idPartida(R.meta) === idPartida(g)) { irAPantalla("partida"); return; }
   if (TRABAJANDO) {
     avisarOcupado();
@@ -9582,6 +9637,7 @@ $("usarPgn").onclick = seguro("pgn", () => {
     return;
   }
   /* un PGN pegado no trae el JSON del mes, así que no hay motivo que mostrar */
+  if (SOLA) return soltarLaSola(true).then(() => $("usarPgn").onclick());
   ELEGIDA = t; ELEGIDA_ID = idPartida({ pgn: t }); ELEGIDA_META = null; ELEGIDA_YO = null;
   return analizarElegida();
 });
@@ -9605,7 +9661,7 @@ function ocupado(si) {
      un botón, así que lo que se apaga es el toque, no un `disabled`. */
   TRABAJANDO = si;
   OCUPADO = si;
-  ver("detener", si);
+  ver("detener", si && !callada());
   const meses = $("fuente").querySelector("optgroup");
   if (meses) meses.disabled = si;
   /* Y EL DE LA ENTRADA, que es el mismo estado (v1.14.1, lo encontró el
@@ -9613,7 +9669,7 @@ function ocupado(si) {
      se olvidó de este. Cambiar de mes acá con el Mes corriendo pasaba por
      `cargarMes`, que deja `MES` en null, y el Mes se rompía ("No se pudo:
      Cannot read properties of null"). */
-  $("meses").disabled = si;
+  $("meses").disabled = si && !SOLA;
   pintarPasoMes();
   pintarBotonMes();
   ver("seguirMes", HAY_SEGUIR && !si);
@@ -9630,7 +9686,9 @@ function ocupado(si) {
   /* y la jugada probada que Parar dejó sin evaluar */
   if (!si && PRUEBA) atenderCola();
   if (si) CANCELAR = false;
-  if (si) { pedirPantalla(); prenderSonido(); } else { soltarPantalla(); apagarSonido(); }
+  /* la que se analiza sola no prende el sonido mudo: corre solo con la app
+     a la vista, y el sonido puede pausar la música de otra app (v1.44) */
+  if (si) { pedirPantalla(); if (!SOLA) prenderSonido(); } else { soltarPantalla(); apagarSonido(); }
 }
 
 /* UN SONIDO QUE NO SE OYE, PARA QUE ANDROID NO CONGELE EL ANÁLISIS (v1.13).
@@ -9719,16 +9777,22 @@ document.addEventListener("visibilitychange", () => {
 });
 /* y cada motor suelta lo que pensaba (v1.26): si no, la terminaba igual y
    atrasaba lo que se pidiera enseguida */
-$("detener").onclick = () => { CANCELAR = true; pool.cortar(); borrarAviso(); estado("Deteniendo\u2026"); };
+$("detener").onclick = () => { if (SOLA) SOLAS_PARADAS.add(SOLA); CANCELAR = true; pool.cortar(); borrarAviso(); estado("Deteniendo\u2026"); };
 
-async function analizarElegida() {
+async function analizarElegida({ sola = false } = {}) {
   if (!ELEGIDA) return;
   ocupado(true);
   anotarConfig();
   /* el mes NO se borra: sus datos siguen siendo válidos y con dos vistas
      perderlo por analizar una partida sería perder una pestaña entera */
   HAY.partida = false; mostrarVista();
-  progreso(0);
+  /* la que corre sola y nadie pidió no pinta el renglón del estado ni su
+     barra: su progreso va en la fila (`filaSola`) */
+  const prog = f => { if (!callada()) return progreso(f);
+    PROG_SOLA = f; const b = document.querySelector("#partidas .filaSola > i"); if (b) b.style.width = Math.round(f * 100) + "%"; };
+  const decir = (t, html) => { if (!callada()) estado(t, html); };
+  if (sola) pintarFilas();
+  prog(0);
   /* SE ENTRA EN SECO A LA PARTIDA (v0.120) si no sale de la caché enseguida:
      el progreso va en su cabecera. Los 300 ms son los de la barra (v0.111):
      una partida ya analizada sale antes y se pasa directo, sin una pantalla
@@ -9749,7 +9813,7 @@ async function analizarElegida() {
   const quien = rivalM ? `<span class="deQuien"> vs ${sinHtml(rivalM)} \u00b7</span>` : "";
   /* desde Posiciones (v1.5) también se entra: el "‹" de la Partida vuelve
      a la posición, que sigue como estaba */
-  const tEntrar = setTimeout(() => {
+  const tEntrar = sola ? null : setTimeout(() => {
     if ((VISTA === "inicio" || VISTA === "posicion") && OCUPADO) { fui = true; irAPantalla("partida"); }
   }, 300);
   /* LA PARTIDA A MEDIAS (v1.17, "Velocidad del análisis"): apenas se sabe
@@ -9773,8 +9837,8 @@ async function analizarElegida() {
      barrido, el híbrido) siguen las posiciones. */
   let prendidas = 0;
   const decirProgreso = () => {
-    estado(`Analizando${quien} ${prendidas} de ${RP.total}`, true);
-    progreso(prendidas / RP.total);
+    decir(`Analizando${quien} ${prendidas} de ${RP.total}`, true);
+    prog(prendidas / RP.total);
   };
   const repintar = () => {
     tRep = null;
@@ -9793,6 +9857,7 @@ async function analizarElegida() {
       HAY.partida = true;
       pintarRevision();
       mostrarVista();
+      if (sola && SOLA_PEDIDA && VISTA === "inicio") { fui = true; irAPantalla("partida"); }
       return;
     }
     RP.apertura = p.apertura;
@@ -9816,12 +9881,15 @@ async function analizarElegida() {
   };
   try {
     const prof = +$("prof").value;
-    estado("Levantando el motor\u2026");
+    decir("Levantando el motor\u2026");
     const r = await analizarPartida(ELEGIDA, prof, ELEGIDA_ID, (hechas, total, fase) => {
+      /* la que corre sola se para si Juan se va a otra pantalla que no sea
+         ella (el Mes, Posiciones): la app a la vista es la condición */
+      if (sola && SOLA && VISTA !== "inicio" && VISTA !== "partida") soltarLaSola(false);
       if (fase === "análisis" && RP) return decirProgreso();
-      estado(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
-                                 : sinHtml(`${fase}: ${hechas} de ${total}`), true);
-      progreso(hechas / total);
+      decir(fase === "análisis" ? `Analizando${quien} ${hechas} de ${total}`
+                                : sinHtml(`${fase}: ${hechas} de ${total}`), true);
+      prog(hechas / total);
     }, { ...opcionesDePantalla(), rules: ELEGIDA_META && ELEGIDA_META.rules, alParcial, alInfo, alPosicion });
     vivo = false;
     clearTimeout(tRep);
@@ -9832,7 +9900,7 @@ async function analizarElegida() {
        el motivo salía ahí y no acá. */
     R.meta = ELEGIDA_META;
     if (ELEGIDA_YO) R.yo = ELEGIDA_YO;
-    progreso(1);
+    prog(1);
     /* venía a medias: la jugada que mirabas y el giro que elegiste se quedan */
     if (aMedias) IDX = Math.min(IDX, R.filas.length - 1);
     else {
@@ -9844,7 +9912,7 @@ async function analizarElegida() {
     clearTimeout(tEntrar);
     HAY.partida = true;
     if (VISTA === "partida") { quieto(); mostrarVista(); }
-    else if (!fui) irAPantalla("partida");
+    else if (!fui && (!sola || SOLA_PEDIDA)) irAPantalla("partida");
     else mostrarVista();
     estado("");
     anotarAnalizada(ELEGIDA_META, R);
@@ -9861,7 +9929,7 @@ async function analizarElegida() {
       estado("");
       window.LOG.add("·", "analizar: detenido");
     } else {
-      estado(e.aviso ? e.message : "No se pudo: " + e.message);
+      decir(e.aviso ? e.message : "No se pudo: " + e.message);
       window.LOG.add(e.aviso ? "!" : "ERR", "analizar: " + (e.message || e));
     }
   }
@@ -9904,6 +9972,73 @@ $("instalarApp").onclick = seguro("instalar", async () => {
   if (outcome === "accepted") { PEDIDO_INSTALAR = null; marcarInstalada(); ver("ajApp", false); }
 });
 ofrecerInstalar();
+
+/* LA ÚLTIMA PARTIDA, SIN PEDIRLA (v1.44, etapa "El análisis después de
+   jugar"). Al abrir la app o volver a ella, si la partida más nueva del mes
+   es tuya, terminó hace poco y no está analizada (`ultimaParaAnalizar`), se
+   analiza sola, sin salir del inicio: el renglón del estado dice "Analizando
+   tu última partida" con su Parar y su barra, y al terminar la fila muestra
+   la precisión. Solo esa, solo con la app a la vista (al esconderse se
+   para, y al volver se retoma) y solo desde el inicio: en la Partida o el
+   Mes Juan está mirando otra cosa. Tocarla la abre a medias; tocar otra,
+   cambiar de mes, pegar un PGN, ir al Mes o a Posiciones la para. Parada
+   por Juan (Parar u otra), no vuelve a arrancar sola en esta sesión. */
+/* (SOLA, SOLA_PEDIDA, PROG_SOLA y SOLAS_PARADAS viven arriba de todo: `ocupado` los lee) */
+async function soltarLaSola(porJuan) {
+  if (!SOLA) return;
+  if (porJuan) SOLAS_PARADAS.add(SOLA);
+  CANCELAR = true; pool.cortar();
+  while (SOLA) await new Promise(r => setTimeout(r, 40));
+}
+async function intentarSola() {
+  if (!USUARIO || OCUPADO || VISTA !== "inicio" || document.visibilityState !== "visible" || !ESCANEADO) return;
+  if (!MESES.length || $("meses").value !== MESES[MESES.length - 1]) return;
+  const g = ultimaParaAnalizar(PARTIDAS, {
+    esMia: x => !!ladoEnJuego(x, USUARIO),
+    yaEsta: x => PREC.has(idPartida(x)) || SOLAS_PARADAS.has(idPartida(x)),
+    ahora: Date.now() / 1000 });
+  if (!g) return;
+  ELEGIDA = g.pgn; ELEGIDA_ID = idPartida(g); ELEGIDA_META = g; ELEGIDA_YO = null;
+  window.LOG.add("·", `la última partida, sola: ${ELEGIDA_ID.slice(0, 40)}`);
+  SOLA = ELEGIDA_ID; SOLA_PEDIDA = false; PROG_SOLA = 0;
+  /* si la tarjeta Estadísticas no estaba (la primera analizada del mes), no
+     aparece al terminar: empujaría la fila que Juan está por tocar (revisor
+     de UX, v1.44). Aparece en el próximo pintado del inicio: otro mes, otra
+     pantalla o volver a la app. */
+  if (!HAY.mes && !PREC.size) TARJETA_ESPERA = true;
+  try { await analizarElegida({ sola: true }); } finally { SOLA = null; SOLA_PEDIDA = false; pintarFilas(); }
+}
+/* AL VOLVER A LA APP: chess.com publica la partida en el archivo del mes
+   enseguida (`max-age=5`, medido el 8-dic), así que se baja de nuevo el mes
+   que se está mirando si es el último, y si trae partidas nuevas se repinta
+   la lista sin "Cargando…". Si empezó un mes (la partida del 1 con la app
+   abierta desde el 31), se busca de nuevo. A lo sumo cada 30 s. */
+let VUELTA = 0;
+async function alVolver() {
+  if (!USUARIO || OCUPADO || VISTA !== "inicio" || !MESES.length) return;
+  /* recién bajado: la que se paró al esconder la app se retoma igual */
+  if (Date.now() - VUELTA < 30000) return intentarSola();
+  const ultimo = MESES[MESES.length - 1];
+  if ($("meses").value !== ultimo) return;
+  VUELTA = Date.now();
+  try {
+    const ra = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(USUARIO)}/games/archives`);
+    const arch = ra.ok ? (await ra.json()).archives || [] : [];
+    if (arch.length && arch[arch.length - 1] !== ultimo) await $("buscar").onclick();
+    else {
+      const rm = await fetch(ultimo);
+      if (!rm.ok) return;
+      const j = await rm.json();
+      if (OCUPADO || VISTA !== "inicio" || $("meses").value !== ultimo) return;
+      if ((j.games || []).length !== PARTIDAS.length) await cargarMes(ultimo, j);
+    }
+  } catch (e) { window.LOG.add("!", "al volver, el mes: " + (e.message || e)); return; }
+  await intentarSola();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") { if (!SOLA) TARJETA_ESPERA = false; mostrarVista(); seguro("volver a la app", alVolver)(); }
+  else if (SOLA) soltarLaSola(false);
+});
 /* ============ el mes ============ */
 $("analizarMes").onclick = seguro("analizar el mes", () => correrMes(true));
 $("seguirMes").onclick = seguro("seguir el mes", () => correrMes(false));
@@ -9912,6 +10047,8 @@ $("seguirMes").onclick = seguro("seguir el mes", () => correrMes(false));
    es lo que hace la tarjeta "Estadísticas" cuando el mes está analizado de
    otra vez y todavía no se juntó (v0.120). */
 async function correrMes(desdeCero, soloCache) {
+  /* la última partida que se analiza sola (v1.44) cede el motor */
+  await soltarLaSola(true);
   /* con el motor ocupado no se arranca otro (v1.26; ya estaba): la
      tarjeta "Estadísticas", tocada con el Mes corriendo y todavía sin
      resultados, largaba un segundo Mes encima del primero, que pisaba
@@ -12684,8 +12821,9 @@ function pgnDePos(yo = "Vos") {
   }
   return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + cuerpo + " " + res;
 }
-$("posAnalizar").onclick = seguro("posición: analizar", () => {
+$("posAnalizar").onclick = seguro("posición: analizar", async () => {
   if (!POS || POS.error || !hayJugadaMia()) return;
+  await soltarLaSola(true);
   if (TRABAJANDO) return avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes" : "Esperá que termine el análisis");
   cancelarMotorPos();
   ELEGIDA = pgnDePos(); ELEGIDA_ID = idPartida({ pgn: ELEGIDA });
@@ -14728,6 +14866,9 @@ try {
     $("usuario").value = u; $("yaUsuarioNombre").textContent = u; entrada(false);
     const busca = $("buscar").onclick();
     if (compartida) busca.then(seguro("abrir lo compartido", () => abrirCompartido(compartida)));
+    /* sin nada compartido, la última partida se analiza sola si terminó
+       hace poco (v1.44) */
+    else busca.then(seguro("la última partida", intentarSola));
   } else if (compartida) seguro("abrir lo compartido", () => abrirCompartido(compartida))();
 } catch (e) { /* incógnito */ }
 /* Buscar tocado antes de que arrancara el módulo (v1.0.10, script

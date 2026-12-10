@@ -5831,3 +5831,33 @@ test("ladoVivo: en vivo el número no cruza la barra dentro de la franja 40-60",
   assert.equal(A.ladoVivo(A.winPct(150), false), true);
   assert.equal(A.ladoVivo(60, false), false, "el borde todavía es de la franja");
 });
+
+/* v1.44, "La última partida, sin pedirla": la tabla entera de cuándo se
+   analiza sola, contra literales. Solo la más nueva del mes (por
+   `end_time`, no por el orden del arreglo), tuya, de hace menos de 6 h, sin
+   analizar y no de una variante rara; si la más nueva no corresponde, no se
+   cae a una más vieja. */
+test("la última partida que se analiza sola: cuál, y cuándo ninguna", () => {
+  const AHORA = 1_800_000_000;
+  const p = (id, hace, extra = {}) => ({ url: "https://www.chess.com/game/live/" + id, end_time: AHORA - hace,
+    pgn: '[Event "x"]\n\n1. e4 e5 *', rules: "chess", white: { username: "yo" }, black: { username: "otro" }, ...extra });
+  const elegir = (ps, o = {}) => {
+    const g = A.ultimaParaAnalizar(ps, { esMia: x => x.white.username === "yo" || x.black.username === "yo",
+      yaEsta: x => (o.hechas || []).includes(x.url), ahora: AHORA });
+    return g && g.url.split("/").pop();
+  };
+  assert.equal(A.PLAZO_SOLA, 6 * 3600);
+  assert.equal(elegir([p(1, 9000), p(2, 600)]), "2", "la más nueva, aunque venga primera la otra");
+  assert.equal(elegir([p(2, 600), p(1, 9000)]), "2");
+  assert.equal(elegir([p(1, 6 * 3600)]), "1", "justo en el plazo");
+  assert.equal(elegir([p(1, 6 * 3600 + 1)]), null, "pasado el plazo");
+  assert.equal(elegir([p(1, -60)]), null, "un end_time en el futuro (reloj corrido): no");
+  assert.equal(elegir([p(1, 9000), p(2, 600)], { hechas: ["https://www.chess.com/game/live/2"] }), null,
+    "la más nueva ya analizada: ninguna, no la de antes");
+  assert.equal(elegir([p(1, 600, { white: { username: "a" }, black: { username: "b" } })]), null, "ajena");
+  assert.equal(elegir([p(1, 600, { white: { username: "otro" }, black: { username: "yo" } })]), "1", "con negras");
+  assert.equal(elegir([p(1, 600, { rules: "chess960" })]), null, "variante rara");
+  assert.equal(elegir([p(1, 600, { end_time: undefined })]), null, "sin end_time");
+  assert.equal(elegir([]), null);
+  assert.equal(elegir(null), null);
+});

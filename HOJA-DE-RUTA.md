@@ -8,7 +8,7 @@ tacha acá, en el mismo commit.
 
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "La última partida, sin pedirla" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, y toda la partida a la vista mientras se analiza, en la v1.43). **Posiciones (etapa 4)**
+sigue "A prueba: jugar la mejor con un toque, y seguir la línea del motor" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, toda la partida a la vista mientras se analiza, en la v1.43, y la última partida sin pedirla, en la v1.44). **Posiciones (etapa 4)**
 queda en pausa con sus ítems abiertos ("Lo que ya estaba de Posiciones
 y Armar", "Jugar con reloj" y, desde el 9-dic, guardar la partida, Abandonar y Navegar) y se retoma después de **Pensar en voz alta**
 y del **Explorador de aperturas**, que entraron el 9-dic detrás del
@@ -189,7 +189,8 @@ alarga se ve, igual que una etapa.
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
   distinguen"; y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
-  (Arreglos).
+  (Arreglos); y de la v1.44: "[PC] La fila marcada se corre 3 px en la tabla
+  del inicio".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -200,7 +201,8 @@ esperan con el menú de Ajustes ⏸. **Desde el 5-dic**, en este orden (cuánto
 se siente): los [PC] de "La Partida, segunda vuelta" (la planilla que se pasaba en pestañas, hecha en la v1.33.2; sigue la planilla que no es
 la misma pieza, las tres mejores que se corren, y los tres que scrollean de
 costado, juntos), después "[PC] Dónde aparece el aviso de un toque en la
-compu" ("[PC] El Mes a 1920" se hizo en la v1.31, tanda del Mes). Si una sesión de día hace la tanda, las
+compu" ("[PC] El Mes a 1920" se hizo en la v1.31, tanda del Mes), y
+"[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4.
 
@@ -519,7 +521,7 @@ para el Mes ("La nube", en Esperan a Juan).
       pidió. Lo provisional no entra a la caché, ni a la categoría, ni a la
       tarjeta (números de distinta profundidad no se comparan, §5.3); lo
       guardado no cambia y `nube/comparar.mjs` tiene que dar la misma huella.
-- [ ] **La última partida, sin pedirla**. Al abrir la app o volver a ella,
+- [x] ~~**La última partida, sin pedirla**~~ (hecho en la v1.44: se analiza sola en su fila, "analizando…" con la barra al pie, sin salir del inicio; eligió el revisor la C de cuatro). Al abrir la app o volver a ella,
       si la partida más nueva del usuario terminó hace poco y no está en la
       caché, se analiza sola: solo esa, solo con la app a la vista, y se para
       si Juan toca otra. Es la versión chica de "Analizar sin que se lo
@@ -1115,6 +1117,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       v0.173: lo que Juan eligió para la tarjeta de libro). Prevención
       pendiente: `mirar` marca OJO en toda jugada analizada con la tarjeta
       sin renglón (APRENDIZAJES, Prevenciones pendientes).
+- [ ] **[PC] La fila marcada se corre 3 px en la tabla del inicio**
+      (revisor de UX, v1.44; ya estaba): `.lista > div.sel` (`estilos.css`)
+      pone `border-left: 3px` y `padding-left: 9px`, que en la tabla de la
+      compu no descuenta el borde del relleno de la fila: el rival queda en
+      x≈124 contra 121 en las otras. Desde la v1.44 se ve más seguido (la
+      última partida analizada sola queda marcada). En `estilos-compu.css`,
+      el relleno izquierdo de `.sel` igual al de la fila menos 3.
 
 ### Limpieza de código
 

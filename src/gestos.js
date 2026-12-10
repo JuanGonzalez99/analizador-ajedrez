@@ -466,6 +466,9 @@ try {
     $("usuario").value = u; $("yaUsuarioNombre").textContent = u; entrada(false);
     const busca = $("buscar").onclick();
     if (compartida) busca.then(seguro("abrir lo compartido", () => abrirCompartido(compartida)));
+    /* sin nada compartido, la última partida se analiza sola si terminó
+       hace poco (v1.44) */
+    else busca.then(seguro("la última partida", intentarSola));
   } else if (compartida) seguro("abrir lo compartido", () => abrirCompartido(compartida))();
 } catch (e) { /* incógnito */ }
 /* Buscar tocado antes de que arrancara el módulo (v1.0.10, script

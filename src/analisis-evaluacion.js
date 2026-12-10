@@ -1219,6 +1219,23 @@ const ofreceInstalar = ({ dedo, comoApp, marca }) => !!dedo && !comoApp && !marc
 /* el número de una partida de chess.com por su `url` del JSON del mes */
 const numeroDePartida = url => ((url || "").match(/\/(\d+)\/?$/) || [])[1] || null;
 
+/* LA ÚLTIMA PARTIDA, SIN PEDIRLA (v1.44): cuál se analiza sola al abrir la
+   app o volver a ella. Solo la más nueva del mes (la de `end_time` mayor):
+   si esa no corresponde, ninguna, porque una vieja sin analizar es del Mes,
+   no de "terminé recién". Corresponde si es tuya, terminó hace menos de
+   `plazo` segundos, no está analizada y no es una variante rara. Pura, para
+   probar la tabla entera: lo de la app entra por parámetro. */
+const PLAZO_SOLA = 6 * 3600;
+function ultimaParaAnalizar(partidas, { esMia, yaEsta, ahora, plazo = PLAZO_SOLA }) {
+  let g = null;
+  for (const p of partidas || []) if (p && p.end_time && (!g || p.end_time > g.end_time)) g = p;
+  if (!g || !esMia(g) || yaEsta(g)) return null;
+  const hace = ahora - g.end_time;
+  if (hace < 0 || hace > plazo) return null;
+  if (varianteRara(g.pgn, g.rules)) return null;
+  return g;
+}
+
 /* chess.js EXIGE una línea en blanco entre las cabeceras y las jugadas, y si
    falta no lee nada: devuelve false y el error solo dice "no pude leer ese
    PGN". Pasa de verdad —un PGN copiado a mano suele venir con el "1. e4"

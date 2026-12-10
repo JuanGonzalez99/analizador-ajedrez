@@ -135,6 +135,8 @@ const SCROLL = { inicio: 0, mes: 0 };
    se terminó de mirar la caché: antes, ni la fila dice "sin analizar" ni el
    botón dice cuántas faltan. */
 const PREC = new Map();
+/* la tarjeta Estadísticas espera al próximo pintado del inicio (v1.44, `intentarSola`) */
+let TARJETA_ESPERA = false;
 let ESCANEADO = false;
 /* [PC] la apertura de cada partida, por id, para la columna de la tabla de la
    compu (v1.15): el nombre del libro hasta donde la partida lo siguió */
@@ -208,7 +210,10 @@ function mostrarVista(v, opc) {
   ver("zonaEstado", actual === "inicio" || OCUPADO);
   /* la tarjeta está apenas hay algo analizado del mes, aunque las
      estadísticas todavía no se hayan armado: tocarla las arma de la caché */
-  ver("tarjetaMes", HAY.mes || PREC.size > 0);
+  /* salvo recién terminada la última partida que se analizó sola (v1.44,
+     `TARJETA_ESPERA`): sale en el próximo pintado del inicio */
+  if (actual !== "inicio") TARJETA_ESPERA = false;
+  ver("tarjetaMes", (HAY.mes || PREC.size > 0) && !TARJETA_ESPERA);
   $("tarjetaMesTit").textContent = HAY.mes && FUENTE === "todo"
     ? "Estadísticas de todo lo analizado" : "Estadísticas";
   const nAnal = HAY.mes && MES && MES.resultados ? MES.resultados.length : PREC.size;
