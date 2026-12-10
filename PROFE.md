@@ -178,7 +178,8 @@ https://juangonzalez99.github.io/analizador-ajedrez/#fen=4k3/8/8/4K3/4P3/8/8/8_b
 
 ## Lo que todavía no se puede
 
-Que el motor varíe sus jugadas cuando juega por su cuenta, pedir una
-pista o ejercicios de varias jugadas ("encontrá cómo ganar material"):
-vienen después. Si los pedís en el link, la app los ignora y la posición se
-juega igual.
+Ejercicios de varias jugadas ("encontrá cómo ganar material"): vienen
+después. Tampoco se puede mandar una pista en el link: la Pista es un botón
+que Juan toca cuando se traba, y te cuenta en qué jugadas la usó (arriba,
+"Lo que Juan te manda de vuelta"). Si en el link ponés algo que la app no
+conoce, lo ignora y la posición se juega igual.
