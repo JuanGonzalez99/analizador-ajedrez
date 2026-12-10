@@ -432,9 +432,16 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       esperaba a Juan desde la v1.37 ("Posición inicial y Armar tiran la
       partida de «Seguís jugando»", revisor de UX: los dos botones de la
       entrada la reemplazaban sin preguntar): se tomó la recomendación, que
-      la partida quede guardada y no pida confirmación. Falta decidir, con
-      variantes si se ve, si quedan varias a medias (una entrada más de la
-      lista) o una sola.
+      la partida quede guardada y no pida confirmación (Juan, 10-dic: *"me
+      parece bien"*). **Y se puede borrar** (Juan, 10-dic: *"no dejaría
+      afuera la posibilidad de «borrar» una partida"*): una guardada que ya
+      no interesa se saca a mano, sin esperar a que la tape otra. Hoy
+      tampoco se puede sacar un link de Mis posiciones (solo se va el más
+      viejo al pasar `TOPE_MIS`): el mismo gesto sirve para las dos, y
+      deshacible un rato (un aviso con Deshacer) mejor que pedir
+      confirmación. Falta decidir, con variantes porque se ve, si quedan
+      varias a medias (una entrada más de la lista) o una sola, y cómo se
+      borra (deslizar la fila, un "⋯" en la fila, un modo editar).
 - [ ] **Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
       que Posiciones juega desde la posición inicial es una partida entera,
       y hoy solo termina por mate, ahogado o tablas (`finPos`). Abandonar
