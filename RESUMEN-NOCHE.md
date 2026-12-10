@@ -1,38 +1,37 @@
-# Resumen de la noche (9-dic)
+# Resumen de la noche (10-dic)
 
-**Versión nueva: v1.39**
+**Versión nueva: v1.44**
 
 **Qué hice**
-1. La app se puede instalar en el celu y, una vez instalada, aparece entre las apps del botón **Compartir**. Al terminar una partida en chess.com tocás Compartir, elegís **Analizador**, y la app busca la partida y la analiza como si la hubieras tocado en la lista.
-2. Para instalarla: **Ajustes › La app › Instalar** (abajo de todo en la hoja). Si Chrome no abre su aviso, la app te dice cómo: menú ⋮ › Instalar aplicación. Ya instalada, el grupo no aparece más, tampoco si la abrís desde una pestaña de Chrome. En la compu no aparece.
-3. Busca la partida en tu mes, en el mes anterior (una del 31 compartida el 1) y, si no es tuya, en los meses de los dos jugadores del texto. Si no la encuentra, el inicio te dice dónde la buscó y que pruebes en un minuto. Si lo que llega no es una partida de chess.com, te dice qué llegó.
-4. La app tiene ícono propio: el caballo de las piezas sobre el fondo oscuro, con una barra verde.
-5. (No se ve) Una medida nueva avisa si la misma palabra acompaña números de distinta clase en una pantalla (como cuando "Pérdida" decía dos cosas). Probada con ese caso, y en la app no encontró nada.
+1. Tu última partida se analiza sola. Terminás en chess.com, abrís la app desde el ícono (o volvés a ella si ya estaba abierta) y, si la partida más nueva del mes es tuya, terminó hace menos de 6 horas y todavía no está analizada, arranca sola sin sacarte del inicio.
+2. Mientras se analiza, lo único que cambia es su fila: donde decía "sin analizar" dice "analizando…", con la barra verde al pie de la fila. No aparece nada arriba y nada se corre de lugar. Al terminar, en ese mismo lugar aparece "prec. 85".
+3. Si la tocás mientras se analiza, se abre a medias, como siempre. Si tocás otra, cambiás de mes, vas al Mes o a Posiciones, se para. Si te vas de la app también se para, y al volver sigue. Si la paraste vos, no vuelve a arrancar sola hasta que cierres la app.
+4. Al volver a la app, el mes se baja de nuevo, así que la partida que terminaste recién aparece sin tener que recargar. Si empezó un mes nuevo, lo busca.
+5. (No se ve) Una medida nueva marca OJO cuando dos bloques quedan pegados a 0 px porque se escondió lo que les daba aire (como pasó en el Mes cuando se fue el renglón de arriba). Corre en todas las capturas y en la app no encontró nada.
 
 **Qué elegí por vos**
-6. Dónde se ofrece instalar: hubo cuatro variantes (captura `instalar-variantes.png`). A era un renglón en el inicio, B un grupo en Ajustes, C el cartel de abajo una sola vez y D una pantalla con los pasos. El revisor de UX eligió la **B**, porque es algo de una vez y vos elegiste que lo de una vez va a la hoja. La A bajaba el mes, la C usaba el cartel para hacer publicidad y la D era una pantalla para algo de una vez. Si no te copa, se da vuelta.
-7. Sin service worker. Si lo tuviera, un deploy podría tardar en llegarte y no verías la versión nueva enseguida. Chrome de Android instala igual desde el menú.
-
-**Necesito de vos**
-8. Probalo de verdad: Ajustes › La app › Instalar, y después compartir una partida desde la app de chess.com. Desde la nube no puedo instalar ni compartir, ni entrar al sitio en vivo para revisar que el manifest se sirva bien. Si el renglón del menú ⋮ no dice "Instalar aplicación" (según la versión puede decir "Instalar app" o "Agregar a la pantalla principal"), decime qué dice y cambio el aviso. Fijate también cómo se ve el ícono en la pantalla de inicio.
+6. Dónde se ve que se está analizando: hubo cuatro variantes (captura `ultima-variantes.png`). A era el renglón de estado arriba con Parar, B lo mismo pero con la fila diciendo "analizando…", C todo en la fila y D abrir la partida directamente, como desde Compartir. El revisor de UX eligió la **C**. La A y la B esconden "Analizar el mes" y ponen Parar justo donde ibas a tocar, y la lista salta al empezar y al terminar. La D te cambia de pantalla sin que lo pidas, también cuando volvés a la app por otra cosa. Si no te copa, se da vuelta.
+7. La que se analiza sola no tiene botón Parar: es una partida de menos de un minuto, y cualquier otra cosa que toques la para.
+8. El plazo de 6 horas lo elegí yo. Alcanza para "terminé y abro la app" y deja afuera la de anoche cuando abrís a la mañana (esa queda para el Mes). Se cambia con un número.
+9. Mientras corre sola no suena el audio mudo que evita que Android congele la app. Como se para cuando te vas, no hace falta, y así no te pausa la música.
 
 **Lo que aprendimos**
-9. El revisor vio que, con la app instalada pero abierta en una pestaña de Chrome, la app te volvía a ofrecer instalarla. Se probó cada condición por separado y nunca juntas. Ahora queda una marca al instalarla, y lo que se muestra según el aparato se prueba con la tabla entera de combinaciones (paso nuevo para quien programa).
-10. El mono avisó una vez que "Parar no para". Era del arnés: con la máquina cargada, al cerrar miraba Parar una sola vez, antes de que el análisis arrancara. Ahora espera lo que arranca tarde y no lo tapa si de verdad no para.
+10. Las variantes se dibujaron con un mes de una sola partida, y así no se veía que la A hacía saltar la lista. Ahora el arnés puede armar un mes de varias partidas con nombres largos, y la prueba de esta función mide que nada se mueva.
+11. Al terminar la primera partida analizada del mes aparecía la tarjeta Estadísticas y empujaba la fila 81 px. Ahora aparece la próxima vez que se pinte el inicio. La prueba mide con la pantalla quieta, y quedó pendiente hacer esa medida para todo lo que aparece sin que se toque nada.
+12. En la compu, la barra caía a la altura del texto y se veía como un guion. Ahora cae al pie de la fila, y la prueba mide pie contra pie.
 
-**Lo que vio el revisor de código** (zona: la explicación de la jugada)
-11. Dos frases falsas en jugadas raras: el enroque que da jaque sale como "jaque descubierto", y una coronación que se pierde habla de un "peón aislado" donde hay una dama. Van a Arreglos.
-12. Cinco limpiezas a Relleno, en una tanda nueva ("Limpieza de código, segunda vuelta"): sacar ~4.500 tokens de comentarios viejos, partir el archivo de Posiciones y juntar código copiado.
-13. Tu pregunta sobre `mirar`: por pantalla no conviene, pero sí un `mirar -- --celu` que saque todas las capturas del celu y se saltee lo de la compu y los nombres largos (al menos 3 minutos menos en tu compu). Quedó en Relleno.
+**Lavados de cara que vio el revisor**
+13. En la tabla del inicio de la compu, la fila marcada se corre 3 px a la derecha (ya estaba). Va a Relleno.
 
-**El mono**: 30 recorridos. La única falla fue la del arnés (el 10); la app no rompió nada.
+**Segundo ítem: tocaba uno de compu, y por tercera noche no lo tomé.** "La planilla que no es la misma pieza…" pide variantes en cuatro tamaños de compu con sus revisores, y la sesión ya iba por 273k de contexto. Se haría mejor de día ("hacé la tanda La Partida, segunda vuelta"). La próxima noche toca Arreglos.
 
-**Segundo ítem: tocaba uno de compu, y por segunda noche no lo tomé.** "La planilla que no es la misma pieza…" pide variantes en cuatro tamaños de compu con sus revisores, y la sesión ya iba por 267k de contexto. Si sigue así, conviene hacerlo en una sesión de día ("hacé la tanda La Partida, segunda vuelta").
+**Necesito de vos**
+14. Probalo de verdad: terminá una partida en chess.com y abrí la app desde el ícono. Desde la nube no puedo ver cuánto tarda en tu celu, ni si Chrome mantiene la app abierta cuando volvés de chess.com. En los dos casos tendría que arrancar igual.
 
-**Lo que sigue** la próxima noche: de la etapa, "La barra en vivo" (que la evaluación se mueva mientras el motor piensa). De segundo, el de compu.
+Capturas: `ultima-variantes.png` (las cuatro), `ultima-corre.png` y `ultima-corre-386.png` (a mitad, en tu celu), `ultima-lista.png` (terminada) y `ancho-1366-ultima-corre.png` (la compu).
 
-**Lo que gastó la noche**: 122 pasos, ~4,2 M. Lo que más pesó fue releer el traspaso (15 %), y después el andamio de las capturas (13 %) y la hoja (12 %, contra 21 % ayer con la hoja entera).
+**Lo que sigue** la próxima noche: de la etapa, "A prueba: jugar la mejor con un toque, y seguir la línea del motor". De segundo, el primero de Arreglos (Armar dice "Lista para jugar" con mate o ahogado).
 
-Capturas: `instalar-variantes.png` (las cuatro variantes y cómo quedó), `ajustes-instalar-386.png` (la hoja a tu ancho) y `compartido-no-esta-386.png` (cuando no la encuentra).
+**Lo que gastó la noche**: 128 pasos, ~4,0 M. Lo que más pesó fue releer el resumen de anoche, inicio.js y un comando suelto (14 % cada uno), y después el traspaso (12 %).
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
