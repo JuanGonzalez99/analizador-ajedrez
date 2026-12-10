@@ -616,7 +616,12 @@ export const alinear = (raiz, selTexto, selVecino) => raiz.evaluate(
    cambió. Son ~100 tokens contra los 417 de una pantalla a escala CSS.
    Solo mira elementos que se dibujan y que no son ancestros uno del otro: un
    hijo adentro de su padre se superpone siempre y eso no es una falla. */
-export const espacios = (raiz, selector, minimo = 8, topear = true) => raiz.evaluate(
+export const espacios = async (raiz, selector, minimo = 8, topear = true) => {
+  const r = await espaciosCrudos(raiz, selector, minimo, topear);
+  const cero = r.error ? [] : await pegadosACero(raiz, selector);
+  return cero.length ? { ...r, OJO_pegadosACero: cero } : r;
+};
+const espaciosCrudos = (raiz, selector, minimo, topear) => raiz.evaluate(
   ([sel, min, topear]) => {
     const cont = document.querySelector(sel);
     if (!cont) return { error: `no encontré ${sel}` };
@@ -663,6 +668,76 @@ export const espacios = (raiz, selector, minimo = 8, topear = true) => raiz.eval
     const tope = (a, n) => topear && a.length > n ? [...a.slice(0, n), `… y ${a.length - n} más`] : a;
     return { encimados: tope(encimados, 8), pegados: tope(pegados, 8), mirados: cajas.length };
   }, [selector, minimo, topear]);
+
+/* OJO, PEGADOS A CERO (prevención del 10-dic, causa A). Al esconder
+   `#capMes` el plegable quedó a 0 px de los selects, y `espacios` lo decía
+   entre los `pegados` sin OJO, perdido en el ruido: 0 px entre la etiqueta y
+   el valor de un dato es normal, entre dos bloques no. Acá van solo los que
+   no pueden ser a propósito: dos HERMANOS uno encima del otro, los dos
+   bloques con algo adentro (no renglones de texto sueltos, que toman el aire
+   de su interlineado), a menos de medio píxel, y que no sean de una misma
+   serie (filas de Ajustes, secciones del Mes: las separa su borde) ni de un
+   mismo control (el `summary` y lo que abre, una lista, una tabla). Corre en
+   cada captura sobre toda la página (`MEDIDAS_POR_CAPTURA`) y dentro de todo
+   `espacios()`: atrapa cualquier aire que dependía de algo que se esconde o
+   se muda, en cualquier pantalla, sin nombrar ninguna. En la primera corrida
+   sobre toda la app dio 89 capturas de ruido (el título en dos renglones, las
+   pestañas sobre su panel, las columnas de la grilla) y se ajustó contra la
+   causa: hace falta un control o dibujo en alguno, ninguno con caja propia,
+   ninguno un renglón de texto, y que el padre no sea una grilla (la segunda
+   corrida dejó 80 de esas tres clases).
+   Probada con el caso de vuelta (`#capMes` escondido sin su regla: "div.fila ~ details.quemide"). */
+export const pegadosACero = (pg, selector = "body") => pg.evaluate(sel => {
+  const raiz = document.querySelector(sel);
+  if (!raiz) return [];
+  const nombrar = el => {
+    if (el.id) return "#" + el.id;
+    const cl = typeof el.className === "string" && el.className.trim();
+    if (cl) return el.tagName.toLowerCase() + "." + cl.split(/\s+/)[0];
+    const i = [...(el.parentElement?.children || [])].indexOf(el) + 1;
+    return el.tagName.toLowerCase() + ":nth-child(" + i + ")";
+  };
+  const bloque = el => /^(block|flex|grid|flow-root|list-item|table)$/.test(getComputedStyle(el).display);
+  const serie = p => p.matches("[role=group],[role=radiogroup],[role=tablist],[role=toolbar],[role=list],[role=listbox],ul,ol,table,tbody,thead,tr,details,svg,[data-tira]");
+  const seVe = el => el.firstElementChild && (el.textContent.trim() || el.querySelector("svg,img,canvas,input,select,button"));
+  const control = el => !!el.querySelector("svg,img,canvas,input,select,button,textarea") || el.matches("button,select,input");
+  const caja = el => { const c = getComputedStyle(el);
+    return (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || c.backgroundImage !== "none"
+      || ["Top", "Bottom"].some(k => parseFloat(c["border" + k + "Width"]) > 0 && c["border" + k + "Style"] !== "none") || c.boxShadow !== "none"; };
+  /* un renglón: todo lo de adentro va en línea y entra en un renglón y
+     medio (el título en dos líneas, "Santico26 · cambiar"): lo separa su
+     interlineado. Un bloque con selects de 44 no lo es. */
+  const renglon = el => { const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3;
+    return [...el.children].every(c => getComputedStyle(c).display.startsWith("inline") || getComputedStyle(c).display === "none")
+      && el.getBoundingClientRect().height <= lh * 1.6; };
+  const out = [];
+  for (const p of [raiz, ...raiz.querySelectorAll("*")]) {
+    if (p.children.length < 2 || serie(p) || p.closest("svg,[data-tira]")) continue;
+    /* las columnas de una grilla de pantalla se separan por su `gap` y sus
+       cajas: 0 entre áreas es la disposición, no un aire perdido */
+    if (getComputedStyle(p).display.endsWith("grid")) continue;
+    const hs = [...p.children].filter(h => h.getClientRects().length && getComputedStyle(h).visibility !== "hidden"
+      && bloque(h) && seVe(h)).map(h => ({ h, r: h.getBoundingClientRect() })).filter(c => c.r.width > 1 && c.r.height > 1);
+    for (let i = 0; i < hs.length; i++)
+      for (let j = i + 1; j < hs.length; j++) {
+        const a = hs[i], b = hs[j];
+        if (a.h.tagName === b.h.tagName && a.h.className === b.h.className) continue;
+        /* dos renglones de texto (el título en dos líneas, `.l1` y `.l2`)
+           toman el aire de su interlineado: hace falta un control o un
+           dibujo en alguno para que el 0 sea un bloque contra otro */
+        if (!control(a.h) && !control(b.h)) continue;
+        if (renglon(a.h) || renglon(b.h)) continue;
+        /* una caja con fondo, borde o sombra pegada a otra es a propósito
+           (las pestañas sobre su panel, la cabecera sobre su tabla, las
+           columnas de una grilla): se ve dónde termina cada una */
+        if (caja(a.h) || caja(b.h)) continue;
+        const dx = Math.max(b.r.left - a.r.right, a.r.left - b.r.right);
+        const dy = Math.max(b.r.top - a.r.bottom, a.r.top - b.r.bottom);
+        if (dx < 0 && dy >= 0 && dy < 0.5) out.push(`${nombrar(a.h)} ~ ${nombrar(b.h)}`);
+      }
+  }
+  return out;
+}, selector);
 
 /* --- DIBUJAR LAS VARIANTES ----------------------------------------------- */
 
@@ -1747,6 +1822,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "texto pisado", fn: textoPisado, dice: "un texto o una barra cae encima de otro texto" },
   { nombre: "flechas encima", fn: flechasEncimadas, dice: "dos flechas terminan en la misma casilla" },
   { nombre: "tablerito", fn: tableritos, dice: "un tablero dibujado con casillas de menos de 6 px" },
+  { nombre: "pegado a cero", fn: pegadosACero, dice: "dos bloques hermanos quedan a 0 px, uno encima del otro" },
   { nombre: "rótulo doble", fn: rotulosDobles, dice: "la misma palabra acompaña números de distinta clase" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor

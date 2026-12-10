@@ -67,7 +67,7 @@ antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
 **Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27):
-- (La segunda parte del registro se hizo el 8-dic, noche.) ("Un rótulo, un sentido por captura" se hizo el 9-dic, noche.) Sigue "Un aire que dependía de algo que se esconde" (de abajo).
+- (La segunda parte del registro se hizo el 8-dic, noche.) ("Un rótulo, un sentido por captura" se hizo el 9-dic, noche.) ("Un aire que dependía de algo que se esconde" se hizo el 10-dic, noche.) Sigue "Todo tramo de ancho, no solo el del ítem" (de abajo).
 
 **Del revisor de código, 9-dic** (causa C: ninguna partida de prueba tiene enroque con jaque ni coronación comiendo que se pierda):
 - **Toda pieza nombrada con su casilla está en esa casilla** (antes o después de la jugada), y **la pieza que da el "jaque descubierto" no se movió**: dos reglas en `contradicciones` de `frases-motor`; y `frases` suma una lista fija de jugadas especiales (enroques con y sin jaque, coronación comiendo y a caballo, al paso). Atrapa toda frase que nombre mal una pieza por enrocar, coronar o comer al paso. Va con el Arreglo "La tarjeta cree que la jugada movió una sola pieza".
@@ -105,10 +105,6 @@ quedan en el registro.
   toda pantalla y corte, con las medidas que ya tiene (corte sin "…", tinta
   afuera, hermanos que bajan de renglón). Atrapa el "10 min (40)" de la v1.31
   y cualquier dato nuevo que crezca.
-- **Un aire que dependía de algo que se esconde.** Al esconder `#capMes` el
-  plegable quedó a 0 de los selects; `espacios` lo decía sin OJO, entre
-  1.270 líneas de ruido (A). Que los 0 px entre bloques hermanos que no son
-  un mismo control salgan con OJO, sin el ruido de lo escondido.
 - **Todo tramo de ancho, no solo el del ítem.** Se arregló 1920 y de 1110 a
   1699 seguía centrado (B). `vacioALosCostados` en cada corte de `@media`
   de la pantalla ±1 y en el medio de cada tramo, leídos del CSS.
@@ -300,6 +296,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Un aire que dependía de algo que se esconde (10-dic, noche).** Prevención pendiente de la tanda del Mes (v1.31, causa A): al esconder `#capMes` el plegable quedó a 0 px de los selects, y `espacios` lo decía entre los `pegados`, sin OJO y perdido entre cientos de renglones. `pegadosACero` en `tira.mjs`, en el registro de medidas por captura (toda la página, en cada captura de `mirar`, `largos` y `pantallas()`) y dentro de todo `espacios()`: dos hermanos bloque uno encima del otro a menos de medio píxel, con un control o dibujo en alguno, ninguno con caja propia (fondo, borde, sombra) y que no sean de una misma serie ni de un mismo control. La primera corrida sobre toda la app dio 89 capturas de ruido (el título en dos renglones, las pestañas sobre su panel, las columnas de la grilla) y se ajustó contra la causa, no contra cada caso: hace falta un control o dibujo en alguno, ninguno con caja propia, ninguno un renglón de texto y un padre que no sea grilla. Con eso da {} en toda la app. Probada con el caso de vuelta (`#capMes` escondido sin su regla: "div.fila ~ details.quemide"). Atrapa todo aire que dependía de algo que se esconde o se muda, en cualquier pantalla.
 
 **Lo que falta no sale en ninguna captura (9-dic, día).** Juan jugó una partida entera contra el motor en Posiciones y encontró cuatro faltas que no estaban en la hoja: abandonar, navegar las jugadas sin deshacer, que la partida sobreviva a salir y que recargar deje en la misma pantalla. B (Posiciones nació como ejercicio del profe, donde Deshacer alcanza; cuando Posición inicial la volvió partida entera, se la siguió revisando como ejercicio) y C (`mirar` y `mono` levantan la app de cero y nunca recargan ni salen a mitad de partida); de fondo, todos los revisores juzgan lo que está en la pantalla, y lo básico no lo pide nadie porque se da por hecho. → la lista de lo básico en `NORTE.md`, la regla en `CLAUDE.md` ("Decidir la forma": un módulo que cambia para qué sirve se repasa contra ella) y dos pendientes: la pasada única de cada módulo y `mono` que recarga. Se descartó una pasada semanal de uso de punta a punta: cara, y repetiría lo mismo. Atrapa lo que falte en cualquier módulo que nazca o cambie de uso.
 
