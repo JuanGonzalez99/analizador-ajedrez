@@ -2625,7 +2625,13 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
          a la vista en la zona se prende, se fotografía, se mide y se apaga. */
       const prendibles = await pg.evaluate(z => [...document.querySelectorAll(z)]
         .flatMap(e => [...e.querySelectorAll("[aria-pressed][id]")])
-        .filter(t => t.offsetParent !== null && t.getAttribute("aria-pressed") === "false").map(t => t.id), zona);
+        .filter(t => t.offsetParent !== null && t.getAttribute("aria-pressed") === "false")
+        /* solo lo que se puede tocar: detrás del velo de una hoja abierta
+           no (11-dic: Nota, el primer prendible de Posiciones, tapado por
+           la hoja de nivel y color, colgaba la corrida) */
+        .filter(t => { const r = t.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return e && t.contains(e); })
+        .map(t => t.id), zona);
       /* los que no tienen id no se recorren: se dicen, agrupados por quién
          los tiene (revisión del criterio, 29-nov), para que un botón
          prendible nuevo sin id no quede afuera sin que nadie se entere */

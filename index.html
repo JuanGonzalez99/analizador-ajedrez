@@ -934,10 +934,36 @@
   .txtCompu { display: none; }
   .posAcciones { margin: var(--e-3) 0 0; gap: var(--e-3); }
   /* secundario con ícono y texto, 44 a la vista y 48 de toque (§1.7) */
-  #posDeshacer, #posPista { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2);
+  #posDeshacer, #posPista, #posNota { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2);
                  padding: 0 var(--e-3); position: relative; flex: 1 1 0; min-width: 0; white-space: nowrap; }
-  #posDeshacer::before, #posPista::before { content: ""; position: absolute; inset: -2px 0; }
-  #posPista svg, #posDeshacer svg { flex: none; }
+  #posDeshacer::before, #posPista::before, #posNota::before { content: ""; position: absolute; inset: -2px 0; }
+  #posPista svg, #posDeshacer svg, #posNota svg { flex: none; }
+  /* LA NOTA (11-dic): escuchando, el botón en acento y sin pulso (nada se
+     mueve solo); la caja, debajo de todo, con borde de acento mientras se
+     escribe o se dicta, y lo que el dictado todavía no confirmó en tenue */
+  #posNota[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento, #111); }
+  /* con tope (unos cuatro renglones): una nota larga no se va bajo el
+     pliegue mientras se dicta, se corre adentro (revisor de UX, v1.45) */
+  #posNotaCaja { margin: 20px 0 0; padding: var(--e-3) var(--e-4); background: var(--superficie); max-height: 150px; overflow-y: auto;
+                 border: 1px solid var(--linea); border-radius: 12px; }
+  #posNotaCaja.vivo { border-color: var(--acento); }
+  #posFin + #posNotaCaja { margin-top: var(--e-3); }
+  #posNotaTit { margin: 0 0 2px; font-size: var(--t-secundario); color: var(--tenue); }
+  #posNotaVivo { min-height: 44px; cursor: text; }
+  /* escuchando sin nada dicho: que se vea que también se escribe (revisor
+     de UX, v1.45: tocar la caja era el único camino y no se anunciaba) */
+  #posNotaVivo:empty::before { content: "Hablá, o tocá acá para escribir"; color: var(--tenue); }
+  #posNotaVivo, #posNotaVer { margin: 0; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #posNotaVivo .parcial { color: var(--tenue); }
+  #posNotaEsc { display: block; width: 100%; height: auto; min-height: 44px; margin: 0; padding: 0; border: 0; background: none;
+                font: inherit; line-height: 1.4; color: var(--texto); resize: none; }
+  #posNotaEsc:focus-visible { outline: none; }
+  /* la jugada con nota: un globito tenue (un punto de color se leería como
+     categoría, §1.2), y la abierta con la marca de lo elegido (§1.7) */
+  #posJugadas .glob { width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; color: var(--tenue); }
+  #posJugadas .j[data-nota] { cursor: pointer; }
+  #posJugadas .j.abierta { background: color-mix(in srgb, var(--acento) 14%, transparent); border-radius: 6px; }
+  #posJugadas .notaPlan { display: none; }
   /* COPIAR PARA EL PROFE (v1.28): chico, a 12 de la fila de arriba y a 20
      de la tarjeta del final (revisor de UX: con 14/14 se leía como una sola
      columna pareja). 36 a la vista y 48 de toque con el margen invisible. */
@@ -1694,9 +1720,21 @@
     #posProfe, #posAnalizar { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
     #posProfe::before, #posAnalizar::before { inset: -2px 0; }
     .posProfeFila { gap: var(--e-2); }
-    #posDeshacer, #posPista, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
-    #posDeshacer svg, #posPista svg { width: 18px; height: 18px; }
-    #posDeshacer::before, #posPista::before, #posOtraVez::before { display: none; }
+    #posDeshacer, #posPista, #posNota, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
+    #posDeshacer svg, #posPista svg, #posNota svg { width: 18px; height: 18px; }
+    #posDeshacer::before, #posPista::before, #posNota::before, #posOtraVez::before { display: none; }
+    /* [PC] LA NOTA (11-dic; revisor de UX): las de las jugadas hechas viven
+       en la planilla, un renglón debajo de su jugada a lo ancho, como los
+       comentarios de lichess, y se ven todas al repasar; la que se escribe
+       va al pie del panel, arriba de Deshacer, en la fila del final (al
+       terminar ya está todo en la planilla y la caja no se muestra) */
+    #posJugadas .notaPlan { display: block; grid-column: 1 / -1; padding: 0 0 var(--e-1) calc(44px + var(--e-2));
+                            font-size: var(--t-leyenda); line-height: 18px; color: var(--tenue); white-space: pre-wrap; overflow-wrap: anywhere; }
+    #posNotaCaja { grid-column: 2; grid-row: 4; margin: 0 1px !important; min-width: 0; border-radius: 0;
+                   border-width: 1px 0 0; padding: var(--e-2) var(--e-4); max-height: 30vh; overflow-y: auto; }
+    #posNotaCaja.vivo { border-color: var(--acento); border-width: 1px 0 0; }
+    #posFin:not(.oculto) ~ #posNotaCaja { display: none; }
+    #posJugadas .j[data-nota] { cursor: default; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
     /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo ni
        "Listo" (se cierra eligiendo, con Esc o clic afuera). Nueva partida: filas
@@ -2111,7 +2149,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.44 · 10-12";
+  window.VERSION = "v1.45 · 11-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2794,7 +2832,7 @@ try {
          Deshacer y Pista mitad y mitad; abajo, chicos, lo que se lleva lo
          jugado a otro lado: Analizar (v1.5) y Copiar para el profe (v1.28).
          La fila no cambia en toda la partida, ni al terminar. -->
-    <div class="fila posAcciones"><button id="posDeshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button></div>
+    <div class="fila posAcciones"><button id="posDeshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button><button id="posNota" type="button" aria-pressed="false" aria-controls="posNotaCaja" title="Nota: lo que pensás antes de jugar (N)" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="posNotaTxt">Nota</span></button></div>
     <!-- COPIAR PARA EL PROFE (v1.28, etapa 4; el revisor eligió la D entre
          tres): un renglón propio, aparte de las acciones de jugar, porque no
          juega: se lleva lo jugado afuera. A mitad de partida también. -->
@@ -2803,6 +2841,17 @@ try {
     <div id="posFin" class="oculto" aria-live="polite">
       <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div><div id="posFinObj" class="oculto"></div></div>
       <button id="posOtraVez" class="btnPrincipal">Otra vez</button>
+    </div>
+    <!-- LA NOTA DE CADA JUGADA (11-dic, "Pensar en voz alta"; el revisor
+         eligió la A entre cuatro): lo que Juan piensa antes de su jugada,
+         dictado o escrito, debajo de todo (el lugar libre: nada se corre al
+         dictar) y debajo del final, que no pierde su lugar. Muestra la que
+         se está escribiendo o la de una jugada tocada en la tira. -->
+    <div id="posNotaCaja" class="oculto" aria-live="polite">
+      <p id="posNotaTit"></p>
+      <p id="posNotaVivo" class="oculto"></p>
+      <textarea id="posNotaEsc" rows="2" placeholder="Lo que pensás antes de jugar" aria-labelledby="posNotaTit"></textarea>
+      <p id="posNotaVer" class="oculto"></p>
     </div>
   </div>
 </div>
@@ -2953,6 +3002,7 @@ try {
     <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
     <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
     <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
+    <dt><kbd>n</kbd></dt><dd>en Posiciones, la nota de la próxima jugada</dd>
     <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
     <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
     <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
@@ -6484,6 +6534,8 @@ const APERT = new Map();
 function mostrarVista(v, opc) {
   opc = opc || {};
   if (v && v !== VISTA) {
+    /* el dictado de la nota no sigue escuchando en otra pantalla (11-dic) */
+    if (VISTA === "posicion") pararDictado();
     /* al salir se guarda dónde estabas. Volver y encontrar la lista arriba de
        todo, después de haber bajado veinte partidas, es no volver. */
     if (VISTA in SCROLL) SCROLL[VISTA] = window.scrollY;
@@ -12055,12 +12107,14 @@ const famPartida = () => SONIDO_PARTIDA || SONIDO_POS;
 function abrirPosicion(fen, opc) {
   opc = opc || {};
   cancelarMotorPos();
+  pararDictado();
   const error = problemaDelFen(fen);
   if (!error) fen = limpiarFen(fen);
   if (opc.nivel) NIVEL_POS = opc.nivel;
   if (opc.variedad) VARIEDAD_POS = opc.variedad;
   const turno = fen.split(" ")[1];
   POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error, cambios: [], pista: null, conPista: false, pistas: [],
+          notas: [], notaPend: "", notaEditando: false, notaAbierta: null,
           yo: opc.color === "w" || opc.color === "b" ? opc.color : turno };
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
@@ -12180,14 +12234,28 @@ function jugadasPos() {
   const p = POS.inicial.split(" ");
   let n = +p[5] || 1, blancas = p[1] === "w";
   const out = [];
+  /* las notas (11-dic): el globito en la jugada y, para la planilla de la
+     compu, el texto en un renglón a lo ancho al cerrar la fila (en el celu
+     no se ve: la tira es un renglón) */
+  const notas = POS.notas || [];
+  let enFila = [];
+  const cerrarFila = () => { for (const t of enFila) out.push(`<span class="notaPlan">${sinHtml(t)}</span>`); enFila = []; };
+  const jug = (s, i) => {
+    const t = notas[i];
+    if (!t) return `<span class="j" data-i="${i}">${sinHtml(s)}</span>`;
+    enFila.push(t);
+    return `<span class="j${POS.notaAbierta === i ? " abierta" : ""}" data-i="${i}" data-nota="1">${sinHtml(s)}` +
+      `<svg class="glob" viewBox="0 0 24 24" role="img" aria-label="con nota"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span>`;
+  };
   POS.sans.forEach((s, i) => {
-    if (blancas) out.push(`<span class="n">${n}.</span><span class="j">${sinHtml(s)}</span>`);
+    if (blancas) out.push(`<span class="n">${n}.</span>` + jug(s, i));
     /* arrancando con negras, una celda vacía en el lugar de las blancas:
        en la compu la tira es una planilla de tres columnas (v1.19); en el
        celu no se ve */
-    else { out.push((i === 0 ? `<span class="n">${n}…</span><span class="j vacio"></span>` : "") + `<span class="j">${sinHtml(s)}</span>`); n++; }
+    else { out.push((i === 0 ? `<span class="n">${n}…</span><span class="j vacio"></span>` : "") + jug(s, i)); n++; cerrarFila(); }
     blancas = !blancas;
   });
+  cerrarFila();
   return out.join("");
 }
 
@@ -12389,6 +12457,7 @@ function pintarPosicion() {
   $("posVariedadNota").textContent = notaVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap);
   $("posSonido").value = SONIDO_POS;
   $("posDeshacer").disabled = !hayJugadaMia();
+  pintarNota(fin);
   /* la Pista: "Pista", después "La jugada"; apagada cuando no le toca a
      Juan, al terminar y con la jugada entera ya a la vista */
   const pasoP = pista ? pista.paso : 0;
@@ -12493,6 +12562,7 @@ function moverPos(uci) {
   if (!m) return;
   POS.fens.push(c.fen()); POS.sans.push(m.san); POS.ucis.push(m.from + m.to + (m.promotion || ""));
   POS.desde = null; POS.pista = null;
+  pegarNota(POS.sans.length - 1);
   pintarPosicion();
   /* la Pista tocada en el turno del motor, ahora que le toca a Juan */
   if (POS.pidePista && sePuedePista()) pedirPista();
@@ -12773,6 +12843,139 @@ function anotarPista(paso) {
   else POS.pistas.push({ clave, num, paso });
 }
 
+/* LA NOTA DE CADA JUGADA (11-dic, etapa "El análisis después de jugar",
+   de "Pensar en voz alta"; el revisor de UX eligió la A entre cuatro: un
+   tercer botón en la fila de jugar, porque actúa sobre la jugada que viene,
+   como Deshacer y Pista). Juan dicta o escribe lo que piensa ANTES de su
+   jugada; al jugar, se pega a esa jugada (`POS.notas[i]`, i el índice en
+   `POS.sans`) tal como salió, sin signos (Juan, 9-dic: Claude las ordena al
+   leerlas). El dictado es el de Chrome (Web Speech API, medido en su A54:
+   el que mejor entiende las casillas), en es-AR, continuo y con lo parcial
+   a la vista en tenue; termina al mover, y lo parcial se pega igual. Sin
+   micrófono (otro navegador, permiso negado) la caja se escribe. Deshacer
+   devuelve la nota de la jugada deshecha a la caja. Las notas viven en
+   `POS`: cuando la partida se guarde ("La partida contra el motor
+   sobrevive a salir") van con ella. */
+const RECONOCER = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const DICT = { rec: null, base: "", parcial: "", sinMic: false };
+const NOTA_EN_PLANILLA = matchMedia("(min-width: 1000px)");
+const juntarNota = (...l) => l.map(x => (x || "").trim()).filter(Boolean).join(" ");
+function pararDictado() {
+  const r = DICT.rec;
+  DICT.rec = null;
+  if (POS && DICT.parcial) POS.notaPend = juntarNota(POS.notaPend, DICT.parcial);
+  DICT.parcial = "";
+  if (r) try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) { /* ya parado */ }
+}
+function empezarDictado() {
+  const r = new RECONOCER();
+  r.lang = "es-AR"; r.continuous = true; r.interimResults = true;
+  /* los signos que no se dicen, donde Chrome los ponga (en la compu sí; en
+     Android, Chrome 158 no lo trae y se ignora) */
+  if ("unspokenPunctuation" in r) try { r.unspokenPunctuation = true; } catch (e) { /* nada */ }
+  DICT.rec = r; DICT.base = POS.notaPend; DICT.parcial = "";
+  r.onresult = ev => {
+    let fin = "", par = "";
+    for (const x of ev.results) if (x.isFinal) fin += " " + x[0].transcript; else par += " " + x[0].transcript;
+    POS.notaPend = juntarNota(DICT.base, fin); DICT.parcial = par.trim();
+    pintarNota(finPos());
+  };
+  /* Android lo corta solo después de un silencio: queda lo dicho, y el
+     botón vuelve a "Nota" para seguir */
+  r.onend = () => { if (DICT.rec !== r) return; pararDictado(); if (!POS.notaPend.trim()) POS.notaEditando = false; pintarNota(finPos()); };
+  r.onerror = ev => {
+    if (DICT.rec !== r) return;
+    if (/not-allowed|service-not-allowed|audio-capture/.test(ev.error)) {
+      DICT.sinMic = true;
+      window.avisar && window.avisar("Sin micrófono: la nota se escribe.");
+    }
+    pararDictado(); pintarNota(finPos());
+    if (DICT.sinMic) $("posNotaEsc").focus();
+  };
+  try { r.start(); } catch (e) { DICT.rec = null; DICT.sinMic = true; }
+}
+/* al jugar Juan: lo escrito y lo parcial se pegan a su jugada */
+function pegarNota(i) {
+  const texto = juntarNota(POS.notaPend, DICT.parcial);
+  pararDictado();
+  if (texto) POS.notas[i] = texto;
+  POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
+}
+/* Deshacer dejó `largo` jugadas: la nota de la primera deshecha de Juan
+   vuelve a la caja y las demás de más adelante se van con sus jugadas */
+function devolverNota(largo) {
+  pararDictado();
+  const vuelve = (POS.notas || []).slice(largo).find(Boolean);
+  POS.notas = (POS.notas || []).slice(0, largo);
+  POS.notaAbierta = null;
+  if (vuelve) { POS.notaPend = juntarNota(vuelve, POS.notaPend); POS.notaEditando = true; }
+}
+/* el número de la próxima jugada de Juan, para el título de la caja */
+function proximaDeJuan() {
+  const [, t, , , , fm] = fenPos().split(" ");
+  return (+fm || 1) + (t !== POS.yo && POS.yo === "w" ? 1 : 0);
+}
+function pintarNota(fin) {
+  if (!POS) return;
+  const b = $("posNota"), escucha = !!DICT.rec;
+  b.disabled = !!fin || !!POS.error;
+  b.setAttribute("aria-pressed", escucha ? "true" : "false");
+  $("posNotaTxt").textContent = escucha ? "Parar" : "Nota";
+  const ab = POS.notaAbierta, caja = $("posNotaCaja");
+  const abierta = ab != null && POS.notas[ab];
+  const escribe = !fin && POS.notaEditando;
+  ver("posNotaCaja", !!(abierta || escribe));
+  caja.classList.toggle("vivo", !abierta && escribe);
+  ver("posNotaVer", !!abierta);
+  ver("posNotaVivo", !abierta && escribe && escucha);
+  ver("posNotaEsc", !abierta && escribe && !escucha);
+  if (abierta) {
+    $("posNotaTit").textContent = "Antes de jugar " + sanConNumero(POS.fens[ab], POS.sans[ab]);
+    $("posNotaVer").textContent = POS.notas[ab];
+  } else if (escribe) {
+    $("posNotaTit").textContent = "Antes de jugar la " + proximaDeJuan();
+    if (escucha) {
+      $("posNotaVivo").innerHTML = sinHtml(POS.notaPend) + (DICT.parcial ? ` <span class="parcial">${sinHtml(DICT.parcial)}</span>` : "");
+      /* lo último dicho, a la vista: la caja tiene tope y se corre sola */
+      caja.scrollTop = caja.scrollHeight;
+    }
+    else if ($("posNotaEsc").value !== POS.notaPend) $("posNotaEsc").value = POS.notaPend;
+  }
+}
+/* la tira, sin tocar el tablero: abrir o cerrar la nota de una jugada */
+function repintarTiraPos() {
+  const tira = $("posJugadas"), x = tira.scrollLeft, y = tira.scrollTop;
+  tira.innerHTML = jugadasPos() || "Todavía no se jugó nada.";
+  tira.scrollLeft = x; tira.scrollTop = y;
+  pintarNota(finPos());
+}
+$("posNota").onclick = seguro("posición: nota", () => {
+  if (!POS) return;
+  /* parar sin haber dicho nada cierra la caja: no hay nota que mostrar */
+  if (DICT.rec) { pararDictado(); if (!POS.notaPend.trim()) POS.notaEditando = false; pintarNota(finPos()); return; }
+  POS.notaAbierta = null; POS.notaEditando = true;
+  if (RECONOCER && !DICT.sinMic) empezarDictado();
+  repintarTiraPos();
+  if (!DICT.rec) $("posNotaEsc").focus();
+});
+/* ni con la app tapada: el micrófono no queda abierto de fondo */
+document.addEventListener("visibilitychange", () => { if (document.hidden && DICT.rec) { pararDictado(); pintarNota(finPos()); } });
+$("posNotaEsc").oninput = () => { if (POS) POS.notaPend = $("posNotaEsc").value; };
+/* tocar lo que se está dictando para corregirlo: para el dictado y escribe */
+$("posNotaVivo").onclick = () => { pararDictado(); pintarNota(finPos()); $("posNotaEsc").focus(); };
+$("posJugadas").addEventListener("click", ev => {
+  const j = ev.target.closest && ev.target.closest(".j[data-nota]");
+  /* [PC] en la compu la nota ya está a la vista en la planilla: el clic no
+     la repite abajo (revisor de UX, v1.45) */
+  if (!j || !POS || NOTA_EN_PLANILLA.matches) return;
+  /* abrir una vieja mientras se dicta para el micrófono: no queda grabando
+     a ciegas; lo dicho vuelve al cerrarla (revisor de UX, v1.45) */
+  if (DICT.rec) pararDictado();
+  const i = +j.dataset.i;
+  POS.notaAbierta = POS.notaAbierta === i ? null : i;
+  repintarTiraPos();
+});
+
 /* DESHACER vuelve a la última vez que le tocaba a Juan: su jugada y la
    respuesta del motor juntas. Si el motor estaba pensando, solo la de Juan. */
 $("posPista").onclick = seguro("posición: pista", () => { pedirPista(); });
@@ -12784,12 +12987,17 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   do { POS.fens.pop(); POS.sans.pop(); POS.ucis.pop(); }
   while (POS.sans.length && new Chess(fenPos()).turn() !== POS.yo);
   POS.desde = null; POS.pista = null; POS.pidePista = false;
+  /* la nota de la jugada deshecha vuelve a escribirse (sobrevive a
+     Deshacer, como la jugada que se vuelve a pensar) */
+  devolverNota(POS.sans.length);
   pintarPosicion();
   turnoDelMotor();
 });
 function deNuevoPos() {
   if (!POS) return;
   cancelarMotorPos();
+  pararDictado();
+  POS.notas = []; POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
   POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
@@ -14774,6 +14982,12 @@ document.addEventListener("keydown", seguro("teclas", ev => {
   /* [PC] EN POSICIONES, ← o Ctrl/Cmd+Z deshacen (v1.2.1, revisor): es lo
      que hace "‹" en la Partida. No mientras se escribe ni se elige en un
      select, y nunca con la Partida a la vista. */
+  /* [PC] N dicta o escribe la nota de la próxima jugada (11-dic) */
+  if (VISTA === "posicion" && sola && !ev.shiftKey && tecla.toLowerCase() === "n" && !ev.target.matches("input, select, textarea")) {
+    ev.preventDefault();
+    if (!$("posNota").disabled) $("posNota").click();
+    return;
+  }
   if (VISTA === "posicion" && !ev.target.matches("input, select, textarea") &&
       ((sola && tecla === "ArrowLeft") ||
        ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && tecla.toLowerCase() === "z"))) {

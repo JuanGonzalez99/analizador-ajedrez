@@ -145,6 +145,8 @@ const APERT = new Map();
 function mostrarVista(v, opc) {
   opc = opc || {};
   if (v && v !== VISTA) {
+    /* el dictado de la nota no sigue escuchando en otra pantalla (11-dic) */
+    if (VISTA === "posicion") pararDictado();
     /* al salir se guarda dónde estabas. Volver y encontrar la lista arriba de
        todo, después de haber bajado veinte partidas, es no volver. */
     if (VISTA in SCROLL) SCROLL[VISTA] = window.scrollY;

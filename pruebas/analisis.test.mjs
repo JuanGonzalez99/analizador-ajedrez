@@ -5861,3 +5861,44 @@ test("la última partida que se analiza sola: cuál, y cuándo ninguna", () => {
   assert.equal(elegir([]), null);
   assert.equal(elegir(null), null);
 });
+/* LA NOTA DE CADA JUGADA (11-dic): se pega a la jugada de Juan con lo
+   parcial del dictado, Deshacer la devuelve a la caja (también jugando con
+   negras, donde Deshacer saca dos), y la planilla la pone en un renglón
+   después de cerrar la fila, también si la partida arranca con negras. */
+const notas = (() => {
+  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+  const motor = fs.readFileSync(new URL("../src/motor.js", import.meta.url), "utf8");
+  return new Function("ctx", "let POS = null;\n" + motor.match(/^const sinHtml = .*$/m)[0] + "\n" +
+    src.match(/^const DICT = .*$/m)[0] + "\n" + src.match(/^const juntarNota = .*$/m)[0] + "\n" +
+    ["pararDictado", "pegarNota", "devolverNota", "jugadasPos"].map(tomar).join("\n") +
+    "\nreturn { DICT, pegarNota, devolverNota, jugadasPos, poner: p => { POS = p; } };")();
+})();
+test("la nota de cada jugada: pegar, deshacer y la planilla", () => {
+  const P = { inicial: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", sans: [], notas: [], notaPend: "", notaEditando: true, notaAbierta: null, yo: "w" };
+  notas.poner(P);
+  P.notaPend = "salgo con el peón"; notas.DICT.parcial = "del rey";
+  P.sans.push("e4"); notas.pegarNota(0);
+  assert.equal(P.notas[0], "salgo con el peón del rey");
+  assert.equal(P.notaPend, ""); assert.equal(P.notaEditando, false); assert.equal(notas.DICT.parcial, "");
+  P.sans.push("e5", "Nf3"); P.notaPend = "  "; notas.pegarNota(2);
+  assert.equal(P.notas[2], undefined, "sin texto no se pega nada");
+  P.sans.push("Nc6", "Bc4"); P.notaPend = "a <f7>"; notas.pegarNota(4);
+  const h = notas.jugadasPos();
+  /* el renglón de la nota de e4 va después de e5 (cierra la fila), y el de Bc4 al final */
+  assert.ok(h.indexOf("notaPlan\">salgo") > h.indexOf(">e5<"), h);
+  assert.ok(h.endsWith('<span class="notaPlan">a &lt;f7&gt;</span>'), h);
+  assert.equal((h.match(/class="glob"/g) || []).length, 2);
+  /* Deshacer dejó 4 jugadas: la de Bc4 vuelve a la caja */
+  P.sans.length = 4; notas.devolverNota(4);
+  assert.equal(P.notaPend, "a <f7>"); assert.equal(P.notaEditando, true); assert.deepEqual(Object.keys(P.notas), ["0"]);
+  /* con negras: arranca con negras, la nota de 1…e5 y su renglón al final */
+  const N = { inicial: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", sans: ["e5"], notas: ["contesto simétrico"], notaPend: "", notaAbierta: null, yo: "b" };
+  notas.poner(N);
+  const hn = notas.jugadasPos();
+  assert.match(hn, /1…<\/span><span class="j vacio"><\/span><span class="j" data-i="0" data-nota="1">e5/);
+  assert.ok(hn.endsWith('<span class="notaPlan">contesto simétrico</span>'), hn);
+  /* Deshacer con negras saca la de Juan y la del motor: vuelve la de Juan */
+  N.sans.push("Nf3", "Nc6", "Bc4"); N.notas[2] = "desarrollo"; N.sans.length = 2; notas.devolverNota(2);
+  assert.equal(N.notaPend, "desarrollo"); assert.equal(N.notas.length, 2);
+});

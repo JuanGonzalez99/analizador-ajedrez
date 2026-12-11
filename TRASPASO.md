@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.44**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.45**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -570,7 +570,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
 | `revision.js` | la revisión de una partida (y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17; las pendientes a la vista, `filaVista`, `parcialDe`, `pensandoJugada`, `evaluadaAntesDe`, `textoPendiente`, v1.43), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5608,6 +5608,66 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.45, la nota de cada jugada** (11-dic, noche; etapa "El análisis
+después de jugar", primer paso de "Pensar en voz alta"). En la partida de
+Posiciones, un tercer botón en la fila de jugar, **Nota** (micrófono), al lado
+de Deshacer y Pista. Tocado, escucha con el dictado de Chrome (Web Speech
+API, `es-AR`, continuo, con resultados parciales; `unspokenPunctuation` donde
+exista) y dice "Parar" en acento, sin pulso; lo dicho va en una caja debajo
+de todo (debajo de Analizar y Copiar, y debajo del final si lo hay), con lo
+parcial en tenue, titulada "Antes de jugar la N". Tocar lo que se dicta lo
+para y deja escribir; sin micrófono (otro navegador, permiso negado) la caja
+se escribe directo. **Al jugar Juan, la nota (con lo parcial) se pega a esa
+jugada** (`POS.notas[i]`, i en `POS.sans`), el dictado termina y la caja se
+vacía. En la tira, la jugada con nota lleva un globito tenue; tocarla abre su
+nota en la misma caja ("Antes de jugar 3.Bc4") y la marca con el acento al
+14 %, y tocarla de nuevo la cierra. **Deshacer** devuelve a la caja la nota
+de la jugada deshecha (`devolverNota`), y las de más adelante se van con sus
+jugadas; Empezar de nuevo las borra. Al terminar, Nota queda apagado. Se para
+de escuchar al irse de la pantalla (`mostrarVista`) o esconder la app. En la
+compu, las notas viven en la planilla, un renglón debajo de su fila a lo
+ancho (`.notaPlan`, como los comentarios de lichess), y la que se escribe va
+al pie del panel arriba de Deshacer (en la fila del final; al terminar no se
+muestra); N la abre (`aria-keyshortcuts`). Código: `RECONOCER`, `DICT`,
+`juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`,
+`proximaDeJuan`, `pintarNota`, `repintarTiraPos` en `posicion.js`, y
+`jugadasPos` arma el globito y los renglones. Para que no se rompa: una
+prueba de unidad (pegar con lo parcial, sin texto no se pega, la planilla
+con la nota al cerrar la fila y escapada, Deshacer con blancas y con negras,
+arrancando con negras). Después del revisor de UX (corregir): abrir una nota
+vieja para el dictado (no queda grabando a ciegas; lo dicho vuelve al
+cerrarla), en la compu el clic en una jugada con nota no abre nada (ya está en
+la planilla; `NOTA_EN_PLANILLA`, sin `cursor: pointer`), la caja del celu con
+tope de 150 y corrida al final en cada resultado, parar sin haber dicho nada
+cierra la caja (para escribir con micrófono se toca la caja mientras escucha:
+para y deja escribir; por eso `#posNotaVivo` mide 44 de alto y, vacío, dice en tenue «Hablá, o tocá acá para escribir»), la N en la
+ayuda de `?`, y `.notaPlan` a `--t-leyenda`. `mirar` toca solo los
+prendibles que se alcanzan (no los tapados por el velo de una hoja).
+
+- **Decisiones**: la forma, entre cuatro variantes (tira `nota-*-juntas`): A
+  botón en la fila de jugar, B un campo siempre a la vista entre la tira y
+  Deshacer, C el campo abajo de todo prendido como modo desde la hoja, D un
+  micrófono en la cabecera con una hoja que sube. El revisor de UX eligió la
+  A: se toca antes de casi cada jugada y actúa sobre la que viene, como
+  Deshacer y Pista; B bajaba 52 px la fila en todas las partidas, C mezclaba
+  en un mismo campo la nota que se escribe y la de una jugada vieja, D
+  quedaba lejos del pulgar y su hoja con Listo es lo que §1.12 no quiere en
+  la compu. Ajustes suyos: globito gris y no punto verde (un punto se lee
+  como categoría, §1.2), el mismo título para la nota en curso y la abierta,
+  Nota apagado al terminar y no escondido (la fila no cambia de forma), y en
+  la compu las notas en la planilla. Cada cuánto: antes de casi cada jugada
+  cuando Juan juega pensando en voz alta; en las demás partidas, nunca (cuesta
+  un botón). Quedó afuera, con su porqué: llevar la nota a la tarjeta al
+  tocar Analizar (otra pantalla; va con "Las notas para el profe", que la
+  lleva al PGN), guardarla con la partida (la partida todavía no se guarda:
+  `POS.notas` va con ella cuando "La partida contra el motor sobrevive a
+  salir"), y en la compu escribir la nota en un renglón al pie de la planilla
+  como pidió el revisor (va en una caja al pie del panel, que es lo mismo a
+  la vista y no rearma la planilla). En duda: si Chrome de Android corta el
+  dictado continuo después de un silencio (lo hace en otras páginas): el
+  botón vuelve a "Nota" con lo dicho guardado y se toca de nuevo; y si con
+  el teclado abierto el tablero salta en el A54 (se pide en el resumen).
 
 **v1.44, la última partida, sin pedirla** (10-dic, noche; etapa "El
 análisis después de jugar"). Al abrir la app con usuario guardado o al

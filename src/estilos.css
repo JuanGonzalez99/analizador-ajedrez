@@ -924,10 +924,36 @@
   .txtCompu { display: none; }
   .posAcciones { margin: var(--e-3) 0 0; gap: var(--e-3); }
   /* secundario con ícono y texto, 44 a la vista y 48 de toque (§1.7) */
-  #posDeshacer, #posPista { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2);
+  #posDeshacer, #posPista, #posNota { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2);
                  padding: 0 var(--e-3); position: relative; flex: 1 1 0; min-width: 0; white-space: nowrap; }
-  #posDeshacer::before, #posPista::before { content: ""; position: absolute; inset: -2px 0; }
-  #posPista svg, #posDeshacer svg { flex: none; }
+  #posDeshacer::before, #posPista::before, #posNota::before { content: ""; position: absolute; inset: -2px 0; }
+  #posPista svg, #posDeshacer svg, #posNota svg { flex: none; }
+  /* LA NOTA (11-dic): escuchando, el botón en acento y sin pulso (nada se
+     mueve solo); la caja, debajo de todo, con borde de acento mientras se
+     escribe o se dicta, y lo que el dictado todavía no confirmó en tenue */
+  #posNota[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento, #111); }
+  /* con tope (unos cuatro renglones): una nota larga no se va bajo el
+     pliegue mientras se dicta, se corre adentro (revisor de UX, v1.45) */
+  #posNotaCaja { margin: 20px 0 0; padding: var(--e-3) var(--e-4); background: var(--superficie); max-height: 150px; overflow-y: auto;
+                 border: 1px solid var(--linea); border-radius: 12px; }
+  #posNotaCaja.vivo { border-color: var(--acento); }
+  #posFin + #posNotaCaja { margin-top: var(--e-3); }
+  #posNotaTit { margin: 0 0 2px; font-size: var(--t-secundario); color: var(--tenue); }
+  #posNotaVivo { min-height: 44px; cursor: text; }
+  /* escuchando sin nada dicho: que se vea que también se escribe (revisor
+     de UX, v1.45: tocar la caja era el único camino y no se anunciaba) */
+  #posNotaVivo:empty::before { content: "Hablá, o tocá acá para escribir"; color: var(--tenue); }
+  #posNotaVivo, #posNotaVer { margin: 0; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #posNotaVivo .parcial { color: var(--tenue); }
+  #posNotaEsc { display: block; width: 100%; height: auto; min-height: 44px; margin: 0; padding: 0; border: 0; background: none;
+                font: inherit; line-height: 1.4; color: var(--texto); resize: none; }
+  #posNotaEsc:focus-visible { outline: none; }
+  /* la jugada con nota: un globito tenue (un punto de color se leería como
+     categoría, §1.2), y la abierta con la marca de lo elegido (§1.7) */
+  #posJugadas .glob { width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; color: var(--tenue); }
+  #posJugadas .j[data-nota] { cursor: pointer; }
+  #posJugadas .j.abierta { background: color-mix(in srgb, var(--acento) 14%, transparent); border-radius: 6px; }
+  #posJugadas .notaPlan { display: none; }
   /* COPIAR PARA EL PROFE (v1.28): chico, a 12 de la fila de arriba y a 20
      de la tarjeta del final (revisor de UX: con 14/14 se leía como una sola
      columna pareja). 36 a la vista y 48 de toque con el margen invisible. */

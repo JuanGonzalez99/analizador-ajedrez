@@ -645,9 +645,21 @@
     #posProfe, #posAnalizar { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
     #posProfe::before, #posAnalizar::before { inset: -2px 0; }
     .posProfeFila { gap: var(--e-2); }
-    #posDeshacer, #posPista, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
-    #posDeshacer svg, #posPista svg { width: 18px; height: 18px; }
-    #posDeshacer::before, #posPista::before, #posOtraVez::before { display: none; }
+    #posDeshacer, #posPista, #posNota, #posOtraVez { min-height: 0; height: 36px; padding: 0 12px 0 10px; }
+    #posDeshacer svg, #posPista svg, #posNota svg { width: 18px; height: 18px; }
+    #posDeshacer::before, #posPista::before, #posNota::before, #posOtraVez::before { display: none; }
+    /* [PC] LA NOTA (11-dic; revisor de UX): las de las jugadas hechas viven
+       en la planilla, un renglón debajo de su jugada a lo ancho, como los
+       comentarios de lichess, y se ven todas al repasar; la que se escribe
+       va al pie del panel, arriba de Deshacer, en la fila del final (al
+       terminar ya está todo en la planilla y la caja no se muestra) */
+    #posJugadas .notaPlan { display: block; grid-column: 1 / -1; padding: 0 0 var(--e-1) calc(44px + var(--e-2));
+                            font-size: var(--t-leyenda); line-height: 18px; color: var(--tenue); white-space: pre-wrap; overflow-wrap: anywhere; }
+    #posNotaCaja { grid-column: 2; grid-row: 4; margin: 0 1px !important; min-width: 0; border-radius: 0;
+                   border-width: 1px 0 0; padding: var(--e-2) var(--e-4); max-height: 30vh; overflow-y: auto; }
+    #posNotaCaja.vivo { border-color: var(--acento); border-width: 1px 0 0; }
+    #posFin:not(.oculto) ~ #posNotaCaja { display: none; }
+    #posJugadas .j[data-nota] { cursor: default; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
     /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo ni
        "Listo" (se cierra eligiendo, con Esc o clic afuera). Nueva partida: filas

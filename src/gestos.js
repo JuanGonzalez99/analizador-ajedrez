@@ -374,6 +374,12 @@ document.addEventListener("keydown", seguro("teclas", ev => {
   /* [PC] EN POSICIONES, ← o Ctrl/Cmd+Z deshacen (v1.2.1, revisor): es lo
      que hace "‹" en la Partida. No mientras se escribe ni se elige en un
      select, y nunca con la Partida a la vista. */
+  /* [PC] N dicta o escribe la nota de la próxima jugada (11-dic) */
+  if (VISTA === "posicion" && sola && !ev.shiftKey && tecla.toLowerCase() === "n" && !ev.target.matches("input, select, textarea")) {
+    ev.preventDefault();
+    if (!$("posNota").disabled) $("posNota").click();
+    return;
+  }
   if (VISTA === "posicion" && !ev.target.matches("input, select, textarea") &&
       ((sola && tecla === "ArrowLeft") ||
        ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && tecla.toLowerCase() === "z"))) {

@@ -429,7 +429,7 @@ try {
          Deshacer y Pista mitad y mitad; abajo, chicos, lo que se lleva lo
          jugado a otro lado: Analizar (v1.5) y Copiar para el profe (v1.28).
          La fila no cambia en toda la partida, ni al terminar. -->
-    <div class="fila posAcciones"><button id="posDeshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button></div>
+    <div class="fila posAcciones"><button id="posDeshacer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button><button id="posNota" type="button" aria-pressed="false" aria-controls="posNotaCaja" title="Nota: lo que pensás antes de jugar (N)" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="posNotaTxt">Nota</span></button></div>
     <!-- COPIAR PARA EL PROFE (v1.28, etapa 4; el revisor eligió la D entre
          tres): un renglón propio, aparte de las acciones de jugar, porque no
          juega: se lleva lo jugado afuera. A mitad de partida también. -->
@@ -438,6 +438,17 @@ try {
     <div id="posFin" class="oculto" aria-live="polite">
       <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div><div id="posFinObj" class="oculto"></div></div>
       <button id="posOtraVez" class="btnPrincipal">Otra vez</button>
+    </div>
+    <!-- LA NOTA DE CADA JUGADA (11-dic, "Pensar en voz alta"; el revisor
+         eligió la A entre cuatro): lo que Juan piensa antes de su jugada,
+         dictado o escrito, debajo de todo (el lugar libre: nada se corre al
+         dictar) y debajo del final, que no pierde su lugar. Muestra la que
+         se está escribiendo o la de una jugada tocada en la tira. -->
+    <div id="posNotaCaja" class="oculto" aria-live="polite">
+      <p id="posNotaTit"></p>
+      <p id="posNotaVivo" class="oculto"></p>
+      <textarea id="posNotaEsc" rows="2" placeholder="Lo que pensás antes de jugar" aria-labelledby="posNotaTit"></textarea>
+      <p id="posNotaVer" class="oculto"></p>
     </div>
   </div>
 </div>
@@ -588,6 +599,7 @@ try {
     <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
     <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
     <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
+    <dt><kbd>n</kbd></dt><dd>en Posiciones, la nota de la próxima jugada</dd>
     <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
     <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
     <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
