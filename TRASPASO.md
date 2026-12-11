@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.45**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.45.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5608,6 +5608,21 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.45.1, Armar no deja jugar una posición sin jugadas** (11-dic, noche;
+Arreglos, del revisor de UX en la v1.19). Llevar a Armar el final de una
+partida (mate, mueven negras) dejaba "Lista para jugar" y Jugar prendido:
+`problemaArmado` no miraba si el que mueve tiene jugadas. Ahora, después de
+lo de siempre, dice "Las negras están en jaque mate" o "Las blancas están
+ahogadas" (el color del turno elegido) y Jugar se apaga. Un link que llega
+ya terminado sigue abriéndose (se ve el final, y no se guarda en Mis
+posiciones): la regla vale solo para Armar, que es para jugar. Prueba de
+unidad: mate y ahogado de cada color, y la misma posición con el otro turno.
+
+- **Decisiones**: las palabras son las del ítem; el texto va en el
+  subtítulo, donde Armar ya dice qué le falta, con la misma marca de "frena".
+  Sin variantes (texto en un lugar que ya existe). Cada cuánto: casi nunca
+  (llevar un final a Armar), pero sin esto Jugar abría una partida terminada.
 
 **v1.45, la nota de cada jugada** (11-dic, noche; etapa "El análisis
 después de jugar", primer paso de "Pensar en voz alta"). En la partida de

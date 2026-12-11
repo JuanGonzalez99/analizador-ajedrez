@@ -241,7 +241,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       (5-dic, v1.32: en 33.Re7+ ya entra "Había Rxb5", porque la frase de
       la torre que se iba a perder dejó de ocupar la ranura; el orden de la
       imprecisión sigue siendo el de las buenas, y eso es lo que falta.)
-- [ ] **Armar dice "Lista para jugar" con el que mueve en mate o ahogado**
+- [x] ~~**Armar dice "Lista para jugar" con el que mueve en mate o ahogado**~~ (hecho en la v1.45.1: "Las negras están en jaque mate" o "…ahogadas", y Jugar apagado)
       (revisor de UX, v1.19; ya estaba). Llevar a Armar la posición del
       final (mate en f7, mueven negras) deja Jugar prendido:
       `problemaArmado` (`src/posicion.js`) no mira si el que mueve no tiene
@@ -572,7 +572,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
       por la pantalla que tocan, o al final si no: "Armar dice «Lista para
-      jugar» con el que mueve en mate o ahogado" (Arreglos); "[celu] El menú Nueva
+      jugar» con el que mueve en mate o ahogado" (v1.45.1, hecho; era de Arreglos); "[celu] El menú Nueva
       partida en el orden Otra vez, Desde la inicial, Armar…",
       "Posiciones: elegir la pieza al coronar", "Posiciones: avisar que hay
       jugadas atrás", "[PC] Posiciones con teclado", "Arrastrar piezas en

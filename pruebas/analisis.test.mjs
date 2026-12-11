@@ -4828,6 +4828,13 @@ test("Posiciones: armar a mano, el FEN de ida y vuelta y lo que falta (v1.4)", (
   assert.equal(posicion.problemaArmado({ e1: "wk", e8: "bk", d8: "bk" }, "w"), "Hay más de un rey negro");
   assert.equal(posicion.problemaArmado({ e1: "wk", e8: "bk", a8: "wp" }, "w"), "Hay un peón en la octava fila");
   assert.equal(posicion.problemaArmado({ e1: "wk", e8: "bk", e2: "wr" }, "w"), "El rey negro está en jaque y mueven blancas");
+  /* el que mueve sin jugadas: mate y ahogado, de cada color (Arreglos, 11-dic) */
+  const casM = f => posicion.casillasDe(f + " w - - 0 1");
+  assert.equal(posicion.problemaArmado(casM("7k/6Q1/6K1/8/8/8/8/8"), "b"), "Las negras están en jaque mate");
+  assert.equal(posicion.problemaArmado(casM("7k/5Q2/6K1/8/8/8/8/8"), "b"), "Las negras están ahogadas");
+  assert.equal(posicion.problemaArmado(casM("8/8/8/8/8/1k6/1q6/K7"), "w"), "Las blancas están en jaque mate");
+  assert.equal(posicion.problemaArmado(casM("8/8/8/8/8/1k6/2q5/K7"), "w"), "Las blancas están ahogadas");
+  assert.equal(posicion.problemaArmado(casM("7k/5Q2/6K1/8/8/8/8/8"), "w"), null, "con jugadas, se juega");
   assert.equal(posicion.problemaArmado({ e1: "wk", e8: "bk", e2: "wr" }, "b"), null);
   assert.equal(posicion.problemaArmado(posicion.casillasDe(ini), "w"), null);
 });

@@ -363,7 +363,14 @@ function problemaArmado(cas, turno) {
   if (otro.in_check())
     return "El rey " + (turno === "w" ? "negro" : "blanco") + " está en jaque y mueven " + (turno === "w" ? "blancas" : "negras");
   const p = problemaDelFen(fen);
-  return p ? p[0].toUpperCase() + p.slice(1) : null;
+  if (p) return p[0].toUpperCase() + p.slice(1);
+  /* el que mueve no tiene jugadas: no hay partida que jugar (revisor de
+     UX, v1.19; Jugar quedaba prendido con el mate de la Partida). Un link
+     que llega terminado sí se abre (se ve el final); Armar es para jugar */
+  const c = new Chess(fen), color = turno === "w" ? "blancas" : "negras";
+  if (c.in_checkmate()) return "Las " + color + " están en jaque mate";
+  if (c.in_stalemate()) return "Las " + color + " están ahogadas";
+  return null;
 }
 
 let NIVEL_POS = 4;
