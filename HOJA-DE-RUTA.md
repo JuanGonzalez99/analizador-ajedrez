@@ -443,6 +443,12 @@ para el Mes ("La nube", en Esperan a Juan).
       como las demás jugadas y se guarda con la partida. Forma nueva:
       variantes (dónde va el botón en una pantalla que ya está al tope,
       cómo se ven las notas en la partida, si se prende como modo).
+- [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
+      como comentario del PGN junto a lo que dijo el motor (la mejor y la
+      evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
+      leerlas: vienen sin signos y con casillas mal oídas que la posición
+      aclara, y lo que se busca es el patrón de pensamiento (qué no mira, en
+      qué se apura), no la jugada suelta.
 
 ## Pensar en voz alta (pedido de Juan, 8-dic)
 
@@ -484,12 +490,6 @@ lenguaje adentro de la app, con una clave suya, quedó afuera por ahora
       piense (y dicte) sin decir qué hay. Primero el criterio con el revisor
       de ajedrez: el umbral, cuántas veces por partida como mucho, y que no
       salte en las de libro ni con la partida ya decidida.
-- [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
-      como comentario del PGN junto a lo que dijo el motor (la mejor y la
-      evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
-      leerlas: vienen sin signos y con casillas mal oídas que la posición
-      aclara, y lo que se busca es el patrón de pensamiento (qué no mira, en
-      qué se apura), no la jugada suelta.
 
 ## Explorador de aperturas (pedido de Juan, 8-dic)
 
