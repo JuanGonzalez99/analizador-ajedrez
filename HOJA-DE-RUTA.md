@@ -12,7 +12,7 @@ este archivo.
 
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "La nota de cada jugada" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, toda la partida a la vista mientras se analiza, en la v1.43, y la última partida sin pedirla, en la v1.44). **Posiciones (etapa 4)**
+sigue "Las notas para el profe" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, toda la partida a la vista mientras se analiza, en la v1.43, y la última partida sin pedirla, en la v1.44). **Posiciones (etapa 4)**
 queda en pausa con sus ítems abiertos ("Lo que ya estaba de Posiciones
 y Armar", "Jugar con reloj" y, desde el 9-dic, guardar la partida, Abandonar y Navegar) y se retoma después de **Pensar en voz alta**
 y del **Explorador de aperturas**, que entraron el 9-dic detrás del
@@ -423,6 +423,12 @@ para el Mes ("La nube", en Esperan a Juan).
       (un estado de la tarjeta y de la tira): variantes. Sirve cuando Juan
       recorre la partida antes de que termine el análisis (~37 s en su
       celu).
+- [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
+      como comentario del PGN junto a lo que dijo el motor (la mejor y la
+      evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
+      leerlas: vienen sin signos y con casillas mal oídas que la posición
+      aclara, y lo que se busca es el patrón de pensamiento (qué no mira, en
+      qué se apura), no la jugada suelta.
 - [ ] **La nota de cada jugada**. En una partida de Posiciones, un botón de
       micrófono dicta la nota de la jugada que se va a hacer (Web Speech
       API en `es-AR`, `continuous` con resultados parciales a la vista, y
@@ -443,12 +449,6 @@ para el Mes ("La nube", en Esperan a Juan).
       criterio, con el revisor de ajedrez antes de dibujar (no es la caída
       más grande si ya estaba perdida: es cuando dejó de estar bien). A
       prueba, como el anterior.
-- [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
-      como comentario del PGN junto a lo que dijo el motor (la mejor y la
-      evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
-      leerlas: vienen sin signos y con casillas mal oídas que la posición
-      aclara, y lo que se busca es el patrón de pensamiento (qué no mira, en
-      qué se apura), no la jugada suelta.
 
 ## Pensar en voz alta (pedido de Juan, 8-dic)
 
