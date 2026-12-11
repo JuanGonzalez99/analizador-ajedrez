@@ -194,7 +194,8 @@ alarga se ve, igual que una etapa.
   distinguen"; y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
   (Arreglos); y de la v1.44: "[PC] La fila marcada se corre 3 px en la tabla
-  del inicio".
+  del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
+  celu centrada".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -1128,6 +1129,14 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       x≈124 contra 121 en las otras. Desde la v1.44 se ve más seguido (la
       última partida analizada sola queda marcada). En `estilos-compu.css`,
       el relleno izquierdo de `.sel` igual al de la fila menos 3.
+- [ ] **[PC] Posiciones y Armar a 999, la columna del celu centrada**
+      (`tramosDeAncho` de `mirar`, 11-dic; ya estaba): de 700 a 999 las dos
+      pantallas son la columna del celu en el medio, con 261 a 300 px vacíos
+      a cada lado (26 a 30 % del ancho útil, §1.12), mientras la Partida a
+      ese ancho sí usa el costado. Es una ventana angosta de notebook o una
+      tableta acostada. Decidir con variantes si ese tramo toma la
+      disposición de la compu (tablero y panel) o una propia; va con "[PC]
+      La columna de Posiciones, vacía mientras se juega".
 
 ### Limpieza de código
 

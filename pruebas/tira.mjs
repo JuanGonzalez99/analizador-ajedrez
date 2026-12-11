@@ -40,6 +40,8 @@
    su viewport es de ~420 x 810. Se dibuja a 412 x 760, que es el caso apretado
    —con la barra de direcciones a la vista—, porque es el que decide si algo
    entra. */
+import * as fsSync from "node:fs";
+
 export async function abrirApp({ puerto = 8098, alto = 900, partida = null, ancho = 412 } = {}) {
   const [{ chromium }, http, fs, path, { fileURLToPath }] = await Promise.all([
     import("playwright"), import("node:http"), import("node:fs"),
@@ -1052,6 +1054,30 @@ export async function layoutViejo(pg, zona) {
   const b = await foto();
   if (a.length !== b.length) return [`cambió la cantidad de cajas (${a.length} → ${b.length})`];
   return a.map((x, i) => x === b[i] ? null : `${x} → ${b[i].split(" ").slice(1).join(" ")}`).filter(Boolean).slice(0, 5);
+}
+
+/* TODO TRAMO DE ANCHO DE LA COMPU, leído del CSS (prevención pendiente de
+   la v1.31, causa B: se arregló 1920 y de 1110 a 1699 seguía centrado,
+   porque se medía solo en los monitores del ítem). Devuelve, ordenados,
+   cada corte de @media de 1000 para arriba a los dos lados (c-1 y c) y el
+   medio de cada tramo hasta `hasta`. No nombra ningún corte: uno nuevo en
+   `src/*.css` entra solo. La usa `mirar` para `vacioALosCostados`. */
+export function tramosDeAncho(desde = 1000, hasta = 1920) {
+  const src = new URL("../src/", import.meta.url);
+  const css = fsSync.readdirSync(src).filter(f => f.endsWith(".css"))
+    .map(f => fsSync.readFileSync(new URL(f, src), "utf8")).join("\n");
+  const cortes = new Set();
+  for (const m of css.matchAll(/@media[^{]*/g))
+    for (const c of m[0].matchAll(/(min|max)-width:\s*(\d+)px|width\s*>=\s*(\d+)px/g)) {
+      const v = +(c[2] || c[3]); const min = c[1] !== "max";
+      const corte = min ? v : v + 1;           // el primer ancho del tramo de arriba
+      if (corte >= desde && corte <= hasta) cortes.add(corte);
+    }
+  const bordes = [...new Set([desde, ...cortes, hasta + 1])].sort((a, b) => a - b);
+  const anchos = new Set();
+  for (const c of cortes) { anchos.add(c - 1); anchos.add(c); }
+  for (let i = 0; i + 1 < bordes.length; i++) anchos.add(Math.round((bordes[i] + bordes[i + 1] - 1) / 2));
+  return [...anchos].filter(w => w >= desde - 1 && w <= hasta).sort((a, b) => a - b);
 }
 
 /* Cuánto queda vacío a cada lado de lo dibujado, sin contar el riel ni lo

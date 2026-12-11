@@ -67,7 +67,7 @@ antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro.
 
 **Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27):
-- (La segunda parte del registro se hizo el 8-dic, noche.) ("Un rótulo, un sentido por captura" se hizo el 9-dic, noche.) ("Un aire que dependía de algo que se esconde" se hizo el 10-dic, noche.) Sigue "Todo tramo de ancho, no solo el del ítem" (de abajo).
+- (La segunda parte del registro se hizo el 8-dic, noche.) ("Un rótulo, un sentido por captura" se hizo el 9-dic, noche.) ("Un aire que dependía de algo que se esconde" se hizo el 10-dic, noche.) ("Todo tramo de ancho, no solo el del ítem" se hizo el 11-dic, noche.) Sigue "El dato más largo de todo texto variable, no solo los nombres" (de abajo).
 
 **Del revisor de código, 9-dic** (causa C: ninguna partida de prueba tiene enroque con jaque ni coronación comiendo que se pierda):
 - **Toda pieza nombrada con su casilla está en esa casilla** (antes o después de la jugada), y **la pieza que da el "jaque descubierto" no se movió**: dos reglas en `contradicciones` de `frases-motor`; y `frases` suma una lista fija de jugadas especiales (enroques con y sin jaque, coronación comiendo y a caballo, al paso). Atrapa toda frase que nombre mal una pieza por enrocar, coronar o comer al paso. Va con el Arreglo "La tarjeta cree que la jugada movió una sola pieza".
@@ -108,9 +108,6 @@ quedan en el registro.
   toda pantalla y corte, con las medidas que ya tiene (corte sin "…", tinta
   afuera, hermanos que bajan de renglón). Atrapa el "10 min (40)" de la v1.31
   y cualquier dato nuevo que crezca.
-- **Todo tramo de ancho, no solo el del ítem.** Se arregló 1920 y de 1110 a
-  1699 seguía centrado (B). `vacioALosCostados` en cada corte de `@media`
-  de la pantalla ±1 y en el medio de cada tramo, leídos del CSS.
 - **`estirado` que mide el componente y no la pantalla** (C): que compare la
   misma tabla a 1366 y 1920 y marque solo si la distancia crece.
 
@@ -299,6 +296,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Todo tramo de ancho, no solo el del ítem (11-dic, noche).** Prevención pendiente de la tanda del Mes (v1.31, causa B: se arregló 1920 y de 1110 a 1699 seguía centrado, porque el vacío a los costados se medía solo en los monitores del ítem). `tramosDeAncho()` en `tira.mjs` lee los cortes de `@media` de todo `src/*.css` de 1000 para arriba y devuelve cada corte a los dos lados y el medio de cada tramo (hoy 999, 1000, 1350, 1699, 1700 y 1810); `mirar` mide `vacioALosCostados` en cada uno, en cada pantalla de la pasada de monitores, con la misma vara que en 1366 y 1920 (ni el Mes ni donde el tablero toma el alto). No nombra ningún corte: uno nuevo en el CSS entra solo. En la primera corrida encontró uno que ya estaba: Posiciones y Armar a 999 son la columna del celu centrada, con 26 a 30 % vacío a cada lado (a Relleno). Atrapa toda pantalla que quede centrada o topada en un tramo que ningún monitor de `COMPU` pisa.
 
 **La última partida, sin pedirla, v1.44 (10-dic, noche).** El revisor de UX frenó dos veces. (1) Las cuatro variantes se dibujaron con el mes de prueba de una partida, donde no hay botón del mes ni Estadísticas que se escondan, y así no se veía que la A (la que estaba escrita) rearmaba la zona bajo el dedo al arrancar y al terminar: A (un solo estado de los datos; todas las capturas del inicio en el celu son de un mes de una partida) → `partidaFalsa({ cuantas })` arma un mes de N partidas con rivales de largo variado, y `ultima.mjs` corre con cuatro y mide la fila y el botón del mes al arrancar y al terminar. Atrapa todo lo que dependa de la lista (botón, tarjeta, saltos) en las maquetas que lo pidan. (2) Con la C, al terminar la primera del mes aparecía Estadísticas y empujaba la fila 81 px; `ultima.mjs` lo marcó en la pasada de `mirar` pero se midió solo después de mandar las capturas: A (se miraron las capturas antes que la salida del arnés) → la medida espera la pantalla quieta, y lo general (todo lo que arranca o termina solo, medido asentado) va a pendientes. (3) La barra de la compu caía a la altura del texto: D (se confió en el comentario "al pie de su celda" y nadie midió dónde cae ese pie) → `ultima.mjs` mide pie contra pie a 1366 y 412; atrapa toda marca "al pie de" cuya referencia sea la caja de otro elemento en esa fila.
 

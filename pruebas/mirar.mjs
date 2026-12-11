@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarCompartido } from "./compartido.mjs";
 import { revisarUltima } from "./ultima.mjs";
@@ -2542,6 +2542,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   const DISP = {};
   const juntarDisp = (donde, d) => { for (const [k, l] of Object.entries(d)) for (const x of l) {
     const c = `${k}|${x}`; (DISP[c] = DISP[c] || []).push(donde); } };
+  const TRAMOS = {};
   const CORTES = [[386, 760], [699, 800], [700, 800], [999, 800], [1000, 800]];
   const cadaMonitor = async (nombre, tab, zona, extra, antes) => {
     for (const [w, h] of CORTES) {
@@ -2553,6 +2554,17 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       if (w >= 1000 && tab) HUECOS[`${nombre} ${w}`] = await huecoTablero(pg);
       /* en el celu lo abierto no se cierra al cambiar la ventana: se cierra acá */
       if (antes) { await pg.keyboard.press("Escape"); await pg.waitForTimeout(200); }
+    }
+    /* el vacío a los costados en todo tramo de ancho, no solo en los
+       monitores (`tramosDeAncho`, leído del CSS; prevención de la v1.31,
+       causa B): cada corte a los dos lados y el medio de cada tramo */
+    for (const w of tramosDeAncho()) {
+      await pg.setViewportSize({ width: w, height: 800 }); await pg.waitForTimeout(250);
+      await pg.evaluate(() => scrollTo(0, 0));
+      if (antes) await antes();
+      const m = await medidaM(tab, zona);
+      TRAMOS[`${nombre} ${w}`] = { tablero: m.tablero, vacio: await vacioALosCostados(pg) };
+      if (antes) { await pg.keyboard.press("Escape"); await pg.waitForTimeout(150); }
     }
     for (const [w, h] of MONITORES) {
       await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(400);
@@ -2811,6 +2823,14 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   console.log("hueco del tablero:", JSON.stringify(Object.fromEntries(Object.entries(HUECOS).map(([k, v]) => [k, v && `${v.hueco} ${v.quien}`]))), "(32 desde la casilla, §1.5)");
   for (const [k, v] of Object.entries(HUECOS))
     if (v && Math.abs(v.hueco - 32) > 2) console.log(`OJO: a ${k} el tablero queda a ${v.hueco} de ${v.quien} desde la casilla (32, §1.5)`);
+  /* el mismo vacío en cada tramo leído del CSS (`tramosDeAncho`), con la
+     misma vara que en los monitores: ni el Mes ni donde el tablero toma el alto */
+  for (const [k, v] of Object.entries(TRAMOS)) {
+    if (/^mes/.test(k) || (v.tablero && v.tablero >= 800 - 130)) continue;
+    for (const lado of ["izq", "der"])
+      if (v.vacio[lado] > v.vacio.util * .2) console.log(`OJO: a ${k}×800 (tramo del CSS) quedan ${v.vacio[lado]} px vacíos a la ${lado === "izq" ? "izquierda" : "derecha"} (${Math.round(v.vacio[lado] / v.vacio.util * 100)} % del ancho útil, §1.12)`);
+  }
+  console.log(`vacío a los costados medido en ${Object.keys(TRAMOS).length} tramos del CSS (${tramosDeAncho().join(", ")})`);
   for (const [k, v] of Object.entries(MON)) {
     const [w, h] = MONITORES.find(m => k.endsWith(" " + m[0]));
     if (v.tablero && v.sobra > 0) console.log(`OJO: a ${k} hay que bajar ${v.sobra} px para ver la pantalla entera`);
