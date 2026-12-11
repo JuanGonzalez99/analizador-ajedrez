@@ -12,7 +12,7 @@ este archivo.
 
 **Estado (8-dic-2026).** La etapa en curso es **El análisis después de
 jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "A prueba: jugar la mejor con un toque, y seguir la línea del motor" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, toda la partida a la vista mientras se analiza, en la v1.43, y la última partida sin pedirla, en la v1.44). **Posiciones (etapa 4)**
+sigue "La nota de cada jugada" (abrir desde el Compartir de chess.com, hecho en la v1.39, la barra en vivo en la variante, en la v1.41, toda la partida a la vista mientras se analiza, en la v1.43, y la última partida sin pedirla, en la v1.44). **Posiciones (etapa 4)**
 queda en pausa con sus ítems abiertos ("Lo que ya estaba de Posiciones
 y Armar", "Jugar con reloj" y, desde el 9-dic, guardar la partida, Abandonar y Navegar) y se retoma después de **Pensar en voz alta**
 y del **Explorador de aperturas**, que entraron el 9-dic detrás del
@@ -423,6 +423,14 @@ para el Mes ("La nube", en Esperan a Juan).
       (un estado de la tarjeta y de la tira): variantes. Sirve cuando Juan
       recorre la partida antes de que termine el análisis (~37 s en su
       celu).
+- [ ] **La nota de cada jugada**. En una partida de Posiciones, un botón de
+      micrófono dicta la nota de la jugada que se va a hacer (Web Speech
+      API en `es-AR`, `continuous` con resultados parciales a la vista, y
+      `unspokenPunctuation` donde exista); también se puede escribir. Queda
+      pegada a la jugada, se ve al repasar la partida, sobrevive a Deshacer
+      como las demás jugadas y se guarda con la partida. Forma nueva:
+      variantes (dónde va el botón en una pantalla que ya está al tope,
+      cómo se ven las notas en la partida, si se prende como modo).
 - [ ] **A prueba: jugar la mejor con un toque, y seguir la línea del
       motor**. Tocar la jugada mejor la juega en una variante, y "siguiente"
       sigue la línea que esperaba el motor, de los dos lados (el `pv` ya
@@ -435,14 +443,6 @@ para el Mes ("La nube", en Esperan a Juan).
       criterio, con el revisor de ajedrez antes de dibujar (no es la caída
       más grande si ya estaba perdida: es cuando dejó de estar bien). A
       prueba, como el anterior.
-- [ ] **La nota de cada jugada**. En una partida de Posiciones, un botón de
-      micrófono dicta la nota de la jugada que se va a hacer (Web Speech
-      API en `es-AR`, `continuous` con resultados parciales a la vista, y
-      `unspokenPunctuation` donde exista); también se puede escribir. Queda
-      pegada a la jugada, se ve al repasar la partida, sobrevive a Deshacer
-      como las demás jugadas y se guarda con la partida. Forma nueva:
-      variantes (dónde va el botón en una pantalla que ya está al tope,
-      cómo se ven las notas en la partida, si se prende como modo).
 - [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
       como comentario del PGN junto a lo que dijo el motor (la mejor y la
       evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
