@@ -435,6 +435,14 @@ para el Mes ("La nube", en Esperan a Juan).
       criterio, con el revisor de ajedrez antes de dibujar (no es la caída
       más grande si ya estaba perdida: es cuando dejó de estar bien). A
       prueba, como el anterior.
+- [ ] **La nota de cada jugada**. En una partida de Posiciones, un botón de
+      micrófono dicta la nota de la jugada que se va a hacer (Web Speech
+      API en `es-AR`, `continuous` con resultados parciales a la vista, y
+      `unspokenPunctuation` donde exista); también se puede escribir. Queda
+      pegada a la jugada, se ve al repasar la partida, sobrevive a Deshacer
+      como las demás jugadas y se guarda con la partida. Forma nueva:
+      variantes (dónde va el botón en una pantalla que ya está al tope,
+      cómo se ven las notas en la partida, si se prende como modo).
 
 ## Pensar en voz alta (pedido de Juan, 8-dic)
 
@@ -471,14 +479,6 @@ leerlas**, con la posición al lado. Ponerles signos con un modelo de
 lenguaje adentro de la app, con una clave suya, quedó afuera por ahora
 (*"no sé si me cierra"*).
 
-- [ ] **La nota de cada jugada**. En una partida de Posiciones, un botón de
-      micrófono dicta la nota de la jugada que se va a hacer (Web Speech
-      API en `es-AR`, `continuous` con resultados parciales a la vista, y
-      `unspokenPunctuation` donde exista); también se puede escribir. Queda
-      pegada a la jugada, se ve al repasar la partida, sobrevive a Deshacer
-      como las demás jugadas y se guarda con la partida. Forma nueva:
-      variantes (dónde va el botón en una pantalla que ya está al tope,
-      cómo se ven las notas en la partida, si se prende como modo).
 - [ ] **El momento crítico**. La app frena antes de que Juan mueva cuando
       hay algo que mirar: la mejor le saca mucho a la segunda. Pide que
       piense (y dicte) sin decir qué hay. Primero el criterio con el revisor
