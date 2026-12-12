@@ -166,6 +166,9 @@ quiera cambiar.
 - **Un arreglo va contra lo que supone el código, no contra el caso**: qué
   suposición rompía y qué otros casos la rompen; un solo predicado, y si
   saca algo de una cuenta, todas las cuentas de lo mismo pasan por él.
+- **Antes de tachar un ítem, grepear la hoja por su nombre**: todo ítem
+  que diga que "va con" él o que él lo resuelve se mide en esa misma
+  versión, y si no quedó resuelto se escribe en ese ítem (causa G, v1.11).
 - Una regla nueva en `DISENO.md` se busca en toda la app; lo que aparezca,
   a Relleno. Lo aceptado a sabiendas se escribe en el traspaso con "se
   acepta" y su porqué.

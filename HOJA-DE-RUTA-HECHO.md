@@ -10,6 +10,265 @@ hace falta saber cómo se llegó a algo. Lo mudó acá el reordenamiento del
 
 Lo que el revisor de rumbo mudó los sábados, tal cual estaba en la hoja.
 
+### Mudado el 12-dic (revisor de rumbo)
+
+Tal cual estaba en la hoja.
+
+#### Tandas (Juan, 2-dic) · para sesiones de día, y la lista de compu de las noches
+
+- [x] ~~**Limpieza de código**~~ (hecha en la v1.32.1, 5-dic) (invisible: las capturas del celu y de la
+      compu, iguales al byte): "Partir `src/revision.js`", "Recortar los
+      comentarios de historia del CSS", "Limpieza de comentarios y restos
+      (interno)", "Limpiezas del revisor de código (2-dic)".
+- [x] ~~**Animaciones, primera mitad**~~ (hecha en la v1.33, 5-dic; Juan
+      eligió la mitad: "el 1, hacela"): la pieza que se mueve, la tira que
+      se centra y `prefers-reduced-motion` en todas, de "Que se sienta
+      bien".
+
+#### Arreglos
+
+- [x] ~~**"Saca" a una casilla que el atacante sigue mirando**~~ (hecho en la v1.32: "Lleva… donde queda defendida", el peón "Avanza"; de yapa, el rey que no puede retomar y la pieza que va a perderse no "se salva") (revisor de
+      ajedrez, v1.23.2; leve, impreciso y no falso). `comoSeSalva` dice
+      "saca" siempre que la pieza se movió: `6k1/8/8/8/3q4/1P6/8/R6K w`,
+      1.Ra4 dice "Saca tu torre de a1, que estaba sin defender" y la dama
+      sigue mirando a4 (la torre quedó defendida por b3, no fuera de alcance).
+      Ahí lo cierto es otro verbo ("Lleva tu torre a una casilla defendida", a
+      decidir con el revisor). La prueba al azar de `npm test` ("lo que la
+      tarjeta afirma de una pieza se cumple") suma entonces el chequeo de
+      "Saca": ninguno de los que la ponían en peligro llega a la casilla nueva.
+- [x] ~~**La imprecisión deja «Había» detrás de los logros**~~ (hecho en la v1.34: `ordenMala`; de yapa, «En cambio» también después de «La mejor era X.») (revisor de
+      ajedrez, v1.30; ya estaba). 33.Re7+ de la armada 7 (imprecisión, con
+      oportunidad Rxb5) dice "Pierde material en el cambio… Saca tu torre
+      de e5…" y "Había Rxb5, que se llevaba la torre." no entra: en
+      `partesDeLaExplicacion` (`src/analisis-explicacion.js`) la
+      imprecisión usa el orden de las buenas. Darle el de las malas (lo
+      que se pierde, lo que había, después los logros) y sumar
+      "imprecision" a la regla de "Había" de `pruebas/frases-motor.mjs`
+      (hoy da 1, este). Correr `npm run frases` y mirar todo lo que cambia.
+      Por qué no se vio: causa B, la regla miraba solo las malas.
+      (5-dic, v1.32: en 33.Re7+ ya entra "Había Rxb5", porque la frase de
+      la torre que se iba a perder dejó de ocupar la ranura; el orden de la
+      imprecisión sigue siendo el de las buenas, y eso es lo que falta.)
+- [x] ~~**Armar dice "Lista para jugar" con el que mueve en mate o ahogado**~~ (hecho en la v1.45.1: "Las negras están en jaque mate" o "…ahogadas", y Jugar apagado)
+      (revisor de UX, v1.19; ya estaba). Llevar a Armar la posición del
+      final (mate en f7, mueven negras) deja Jugar prendido:
+      `problemaArmado` (`src/posicion.js`) no mira si el que mueve no tiene
+      jugadas. Decir "Las negras están en jaque mate" o "…ahogadas" y
+      apagar Jugar, con su prueba (mate y ahogado, de cada color).
+- [x] ~~**"La mejor era X, que se llevaba la dama" cuando la jugada también
+      se la llevó**~~ (hecho en la v1.34, de yapa del de arriba: a secas, y sin repetir la que ya nombró la pérdida) (revisor de ajedrez, 6-dic; leve, ya estaba).
+      `1r2r1k1/p5pp/2p2p2/3p4/P2P3b/1PRK3P/2P3P1/4Q3 b - - 0 25` 25...Rxe1
+      ("La mejor era Bxe1, que se llevaba la dama"); igual 5.Qxd3 con cxd3.
+      `queHacia` no mira `f.tomoConOtra` ni `f.comioIgual`: con cualquiera,
+      "La mejor era Bxe1." a secas.
+
+#### El análisis después de jugar (pedido de Juan, 8-dic) · etapa en curso
+
+- [x] ~~**Abrir desde el Compartir de chess.com**~~ (hecho en la v1.39: instalar desde Ajustes › La app; Juan lo probó compartiendo de verdad el 9-dic: *"anduvo"*). Que la app se instale en el
+      celu (manifest e íconos; Chrome de Android instala desde el menú sin
+      service worker desde la 108, el aviso de instalar sí lo pide) y
+      aparezca entre las apps del botón compartir (`share_target`, GET).
+      chess.com manda texto: *"Observa esta partida de #chess: A vs B -
+      https://www.chess.com/live/game/ID"*. Se lee el número (también
+      `/game/live/ID`), se busca en el mes del usuario guardado y, si no es
+      suya, en el de los dos nombres del texto, y se abre y analiza como si
+      se la hubiera tocado en la lista. Lo que no se reconoce cae al inicio
+      con un renglón que diga qué llegó. Cómo se ofrece instalarla es forma
+      nueva: variantes. La prueba final es compartir de verdad desde su celu:
+      se le pide en el resumen.
+- [x] ~~**La barra en vivo**~~ (hecho en la v1.41 para la variante; lo de la partida a medias pasó a "Toda la partida a la vista mientras se analiza", abajo). Que la evaluación se mueva mientras el motor
+      piensa, tenue hasta la profundidad de la partida y firme al llegar,
+      en la variante sobre todo (hoy espera ~1,25 s de mediana por jugada en
+      su celu, más en posiciones complicadas) y en la partida mientras se
+      analiza. `Motor.analizar` (`src/motor.js`) ya lee las `info` de cada
+      profundidad y solo contesta al final: que avise las parciales a quien
+      pidió. Lo provisional no entra a la caché, ni a la categoría, ni a la
+      tarjeta (números de distinta profundidad no se comparan, §5.3); lo
+      guardado no cambia y `nube/comparar.mjs` tiene que dar la misma huella.
+- [x] ~~**La última partida, sin pedirla**~~ (hecho en la v1.44: se analiza sola en su fila, "analizando…" con la barra al pie, sin salir del inicio; eligió el revisor la C de cuatro). Al abrir la app o volver a ella,
+      si la partida más nueva del usuario terminó hace poco y no está en la
+      caché, se analiza sola: solo esa, solo con la app a la vista, y se para
+      si Juan toca otra. Es la versión chica de "Analizar sin que se lo
+      pidan" (Esperan a Juan), que sigue esperando para el resto del mes.
+      Sirve cuando entra desde el ícono; desde "Compartir" ya arranca sola.
+- [x] ~~**Toda la partida a la vista mientras se analiza**~~ (hecho en la v1.43) (lo que quedó de "La barra en vivo"
+      (v1.41); Juan eligió, 9-dic, que se pueda ir a todas y no solo a la
+      que se piensa: *"por qué solo una más, y no todas?"*). En la partida
+      a medias hoy solo se puede parar en las jugadas que ya tienen sus dos
+      evaluaciones: las de más adelante no se pueden abrir y la barra en
+      vivo no tiene dónde verse. Que se pueda ir a cualquiera: el tablero
+      con la jugada, la tarjeta diciendo que todavía no está analizada, y en
+      la que piensa algún motor, la barra en vivo de esa posición
+      (`alInfo` de `evaluarPosiciones`, como la variante). Cuando el
+      análisis llega, la tarjeta se completa sola. El motor sigue su orden:
+      que vaya adonde está Juan es otro paso, si hace falta. Es forma nueva
+      (un estado de la tarjeta y de la tira): variantes. Sirve cuando Juan
+      recorre la partida antes de que termine el análisis (~37 s en su
+      celu).
+- [x] ~~**La nota de cada jugada**~~ (hecho en la v1.45: un botón Nota en la fila de jugar, la caja debajo de todo, globito en la tira y en la compu la nota en la planilla; eligió el revisor la A de cuatro; falta guardarla con la partida y llevarla a Analizar). En una partida de Posiciones, un botón de
+      micrófono dicta la nota de la jugada que se va a hacer (Web Speech
+      API en `es-AR`, `continuous` con resultados parciales a la vista, y
+      `unspokenPunctuation` donde exista); también se puede escribir. Queda
+      pegada a la jugada, se ve al repasar la partida, sobrevive a Deshacer
+      como las demás jugadas y se guarda con la partida. Forma nueva:
+      variantes (dónde va el botón en una pantalla que ya está al tope,
+      cómo se ven las notas en la partida, si se prende como modo).
+
+#### Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic
+
+- [x] ~~**El objetivo en el link**~~ (hecho en la v1.32: en el título mientras se juega y un renglón en la tarjeta del final, lo no cumplido medido con el motor sobre el arranque, del color del link; en Copiar para el profe) (revisor de ajedrez y Juan, 26-nov):
+      `ganar` o `tablas` (contra la máquina y sin reloj, ganar es dar mate:
+      no son dos objetivos). Al terminar, "Lo lograste" o "Era ganado y
+      quedó tablas", siempre medido con el motor. Definir el formato junto
+      con el texto para el profe. Va antes que la Pista: la pista ayuda
+      hacia un objetivo. (Los de "encontrá cómo ganar material", que pueden
+      ser varias jugadas, van en Práctica.)
+- [x] ~~**El texto para el profe**~~ (hecho en la v1.33.1: `PROFE.md`, y `npm test` exige cada parámetro del link ahí; de yapa, el nivel del link solo entero): el formato del link (posición, objetivo)
+      explicado para su proyecto de claude.ai. Se rehace en una línea cada
+      vez que el link sume algo (apertura, variedad). Es el corte mínimo del
+      módulo: con el objetivo y el texto, el profe ya manda links a la app
+      en vez de a lichess (revisor de rumbo, 5-dic).
+- [x] ~~**La apertura que juega el motor, desde el link**~~ (hecho en la v1.34: `apertura=` y `linea=`, con el criterio del revisor de ajedrez; el nivel no rige dentro de la apertura; un renglón la cuenta) (Juan, 26-nov). El
+      profe dice qué apertura va a intentar el motor (por nombre, contra
+      `aperturas.json`, o por jugadas) y el motor la sigue mientras pueda,
+      reaccionando a lo que juega Juan: si Juan se va de la línea, elige
+      entre las jugadas que siguen dentro de esa apertura y, si ya no
+      queda ninguna, juega por su cuenta. Primero el criterio con el
+      revisor de ajedrez (qué es "seguir intentando" una apertura cuando el
+      rival se desvía).
+- [x] ~~**Variedad del motor, configurable**~~ (hecho en la v1.35: con el criterio del revisor de ajedrez, solo actúa en el nivel 8 y en la apertura, porque del 1 al 7 el motor ya varía solo; memoria limpia en cada búsqueda) (revisor de ajedrez y Juan,
+      26-nov). Que entre jugadas de evaluación parecida elija distinto cada
+      vez, para que repetir una posición no sea repetir una línea. Se
+      elige en la pantalla y puede venir en el link (`&variedad=no|poca|
+      mucha`). De fábrica, poca.
+- [x] ~~**Mis posiciones**~~ (hecho en la v1.36: en la hoja de Nueva partida, con el tablerito, el objetivo y "Lograda", que queda aunque se pierda después) (revisor de ajedrez, 26-nov; Juan: "me sirve"). Cada link que se abre queda guardado solo, con la fecha y,
+      si tiene objetivo, si se logró, para volver sin buscar el mensaje del
+      profe. Que muestre lo logrado y no solo lo pendiente. Después del
+      objetivo.
+- [x] ~~**Pista**~~ (hecho en la v1.38: dos escalones, la pieza y después la jugada, con el criterio del revisor de ajedrez; Deshacer y Pista arriba, Analizar y Copiar chicos abajo, la A del revisor de UX con ajuste; el lavado de la pantalla quedó aparte, abajo) (Juan, 26-nov): un botón que ayuda sin dar la jugada
+      entera. Primero el criterio con el revisor de ajedrez (¿la pieza que
+      se mueve, la casilla, la idea?), después se dibuja.
+      Con la fila de tres acciones (Deshacer, Pista, Analizar) en un solo
+      renglón a 386: variantes junto con la Pista (revisor de UX, v1.5).
+      Se dibuja junto con el "Lavado de cara: la partida de Posiciones
+      después de las sumas" (Relleno, 8-dic): la Pista es la sexta cosa que
+      se le suma a esa pantalla, y el lugar del botón es la pregunta.
+
+#### Etapa 7 · Análisis automático
+
+- [x] ~~Probar que una acción de GitHub puede correr Stockfish y cuánto tarda
+      una partida.~~ (hecho en la v1.18: el mismo wasm en Node, cifras idénticas)
+- [x] ~~El formato de los resultados y que la app los lea en vez de analizar.~~ (hecho en la v1.18: cifrado en la rama datos, traerDeLaNube)
+
+#### Mis posiciones (7-dic)
+
+- [x] ~~**"Lograda" con Deshacer de por medio**~~ (hecho en la v1.36.2: Juan eligió la 2, "Lograda con Deshacer" y una limpia al mismo nivel la reemplaza) (revisor
+      de ajedrez, v1.36.1). Hoy perder, deshacer y ganar da "Lograda" igual:
+      para practicar sirve. ¿Se marca "Lograda con Deshacer", y una limpia
+      después la reemplaza? Es lo que un profe querría saber; es criterio
+      de Juan.
+
+#### Retoques y lavados de cara
+
+- [x] **Lavado de cara: Posiciones vacía** (revisor de UX, v1.3). **Hecho
+      en la v1.37**: desde la barra se entra a Mis posiciones, con Desde la
+      inicial y Armar arriba (Juan eligió la variante D). Desde la
+      barra, sin link y sin nada jugado, la pantalla es la posición inicial,
+      "Todavía no se jugó nada." y un Deshacer apagado: es la primera
+      impresión del módulo. ¿Qué ve Juan la primera vez que entra sin link?
+      (la última posición, un "pegá un link o armala a mano", o Armar).
+      Desde la v1.4 "Armar" existe, pero solo se llega por la hoja: el
+      revisor pidió que el estado vacío tenga también un acceso directo. Y
+      la hoja se titula "La partida", y armar una posición no es un ajuste
+      de la partida: decidir por dónde se llega (revisor de UX, v1.4).
+- [x] ~~**[PC] En pestañas, con las tres mejores y la ventana baja, la
+      planilla se pasa del tablero**~~ (hecho en la v1.33.2: el piso de la lista, de 300 a 174; era de cuando las tres mejores vivían en la lista) (revisor de UX, v1.24; lo marca la
+      medida nueva de `largos.mjs`): 45 a 1366×720, 8 a 1366×760 y a
+      1600×760 (el `min-height` de 300). Va con la de arriba: qué cede
+      cuando el alto no da.
+- [x] **La noche lee la hoja de ruta entera y pesa un quinto** (hecho el 8-dic: `npm run hoja`) (medido
+      con `uso.mjs` la noche del 8-dic: releer `HOJA-DE-RUTA.md` fue el 21 %
+      de ~6 M, más que cualquier otra cosa; se lee al arrancar, ~30k tokens, y
+      queda en cada paso). Que `TAREA-NOCTURNA.md` pida leer solo lo que
+      decide el trabajo (el Estado, las Perillas, la etapa en curso, Arreglos
+      y la lista de compu) y grepear Relleno por el nombre cuando haga falta;
+      `npm test` podría imprimir esas secciones juntas.
+- [x] **[celu] La hoja de Nueva partida en dos lenguajes** (revisor de UX,
+      v1.36.1; **resuelto por la v1.37**: la lista se mudó a la entrada del
+      módulo y la hoja quedó con los tres botones): tres botones rellenos de 44 arriba y una lista de filas
+      transparentes abajo. Se lee bien, pero en la compu las tres ya son
+      filas: ¿también en el celu, para que la hoja sea una lista con dos
+      grupos? Con variantes.
+
+#### Limpieza de código
+
+- [x] ~~**Recortar los comentarios de historia del CSS**~~ (hecho en la v1.32.1, de una vez: 123 comentarios de más de tres renglones a una o dos líneas, 35 KB menos; el CSS sin comentarios, idéntico), en tres noches por
+      tramos (renglones 6–500, 500–1000 y el bloque de PC) (revisor de
+      código, 18-nov; interno). De los 107 KB del CSS, 65 son comentarios
+      (~16.000 tokens) y 48 KB cuentan cómo se llegó (versión, "Juan dijo",
+      variantes descartadas). Cada uno queda en una línea con el porqué
+      medido y "§7, v0.X"; si el número no está en el traspaso, se muda
+      antes de borrar. Verificación: el CSS sin comentarios idéntico antes y
+      después, `npm test` y capturas byte a byte. Ahorro: 6.000–8.000 tokens
+      por lectura del CSS.
+- [x] ~~**Limpieza de comentarios y restos (interno)**~~ (hecho en la v1.32.1: los cuatro):
+  - **Recortar el relato en comentarios largos del análisis de esta
+        semana**: `cambioEn` (`src/analisis-posicion.js`), "LO QUE SE PIERDE EN EL CAMBIO" (grep,
+        que arranca diciendo "desde dos peones" cuando el código pide uno),
+        `puedeComer`, "CÓMO SE SALVÓ" y el mecanismo del cambio (grep en
+        `src/analisis-*.js`). Quedarse con el porqué medido y los FEN. ~600 tokens; solo
+        comentarios (`git diff -w`). Interno.
+  - **El script clásico**: dos comentarios que dicen lo mismo (`src/registro.js`)
+        y uno falso ("corre en la cabeza": corre al principio del body); la
+        rama `e.reason` de `mostrarError`, que no corre nunca; el
+        `URL.createObjectURL` de Descargar sin liberar. Interno.
+  - (Menor) El redondeo de la precisión repetido en `pintarFilas` y
+        `pintarLista`: que viva en `filaDePartida`. Interno.
+  - **Comentarios huérfanos que el corte dejó a la vista** (revisor de
+        código, 25-nov, sobre la etapa 2). `src/mes.js` termina con "Por debajo
+        de esta cantidad de jugadas no se muestra porcentaje…", que ya es falso
+        (`tablas.js` abre con "Ya no hay mínimo para los porcentajes (v0.50)");
+        y al principio de `tablas.js`, "Una fila por mecanismo…", pegado a otro:
+        confirmar si le falta su código antes de borrarlo. Interno.
+- [x] ~~**Limpiezas del revisor de código (2-dic)**~~ (hecho en la v1.32.1; del selector largo quedan 12, los que comparten regla con `#mesLista`: anidados, el Mes los perdería), todas internas:
+  - **La nube copia la clave y la lectura del motor** (`nube/analizar.mjs`:
+        `PROF`, `VARIANTE`, `MOTOR_VER`, `claveDe`, `MotorNode.analizar`,
+        contra `cache.clave` y `Motor.analizar` de `src/motor.js`): el día que
+        suba `MOTOR_VER`, la nube guarda claves que la app no lee y nadie se
+        entera. Pasar la lectura de las líneas al bloque puro (como
+        `claveNube`) y una prueba que compare `claveDe(id)` con la clave de la
+        app.
+  - **El selector de ~80 letras repetido 39 veces** en `src/estilos-compu.css`
+        (`body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto))`,
+        tabla del inicio y del Mes): anidarlas bajo uno solo. ~900 tokens;
+        capturas de compu idénticas.
+  - **Comentarios con relato en `src/analisis-evaluacion.js`**: el de
+        `entrega` en `derivarFilas` (función borrada en la v1.0.8), "EL MATE
+        EN CONTRA" ("Reportado desde el celular…"), el segundo párrafo de
+        `cambioEn`, la cabecera de la nube (repite la de `nube/analizar.mjs`);
+        y el de "Un mate forzado soltado es Omisión…" en `categorizar`, que va
+        pegado a `omiteMate`. ~1.000–1.500 tokens.
+  - **`src/tablas.js` filtra `f.cat !== "libro"` a mano** en la tasa de la
+        mejor: que use `fueraDelLibro`, como la precisión y la mediana.
+
+#### Que se sienta bien (la vieja etapa 3: animaciones)
+
+- [x] ~~La pieza que se mueve al pasar de jugada~~ (hecho en la v1.33:
+      `moverPiezas` en `tablero.js`, en la Partida, la variante y
+      Posiciones, también la jugada de Juan).
+- [x] ~~La tira se centra con movimiento~~ (hecho en la v1.33: `moverTira`
+      en `interfaz.js`).
+- [x] ~~`prefers-reduced-motion` en todas~~ (v1.33: las de CSS ya lo
+      tenían desde la v0.104; las de JS, la pieza y la tira, preguntan con
+      `sinMovimiento`).
+
+#### Sueltos de los revisores (25 al 28-nov)
+
+- [x] ~~**Partir `src/revision.js`**~~ (hecho en la v1.32.1: `gestos.js`, con el Resumen subido a `revision.js`) (revisor de código, 25-nov; el 2-dic ya pasa los ~25.000 tokens, arriba del umbral de ~20.000): es el
+      pedazo más grande (~20.000 tokens) y casi la mitad de abajo son gestos y
+      teclado (desde el arrastre hasta las teclas): un `gestos.js` aparte, sumado a `ORDEN`. Interno, armado
+      idéntico al byte.
+
 ### Mudado el 5-dic (revisor de rumbo)
 
 Tal cual estaba en la hoja.

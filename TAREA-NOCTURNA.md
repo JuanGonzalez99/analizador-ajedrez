@@ -29,7 +29,9 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    cuatro revisores: **una causa que se repitió pese a su prevención** pide
    una prevención más fuerte —casi siempre, de regla escrita a medida del
    arnés—, y los casos del registro se juntan en principios para que los
-   archivos no crezcan sin fin; **y busca las prevenciones escritas contra
+   archivos no crezcan sin fin; si las Prevenciones pendientes pasan de
+   20, las junta en principios o archiva las que perdieron sentido, con el
+   porqué, hasta dejarlas en 20; **y busca las prevenciones escritas contra
    el caso** —las que nombran un id, una pantalla o una jugada— para
    reescribirlas contra la causa, 27-nov)
    qué reglas generales salen de los gustos y de los errores, cuáles del
@@ -101,7 +103,8 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    de `HOJA-DE-RUTA.md` que no esté marcado `⏸ espera a Juan`; y de segundo,
    alternando noche por medio (Juan, 2-dic), el primero de "Arreglos" o el
    primero de "La compu, lo que quedó" (en "Tandas"): el resumen dice cuál
-   tocó la última vez. Si el de compu es de la misma pantalla que el de la
+   tocó la última vez; si no se tomó, igual cuenta como su turno
+   (perilla "Por noche"). Si el de compu es de la misma pantalla que el de la
    etapa, el siguiente de compu. Si una tanda de "Tandas" está a medias
    porque la hizo una sesión de día, se sigue desde lo que quedó sin tachar.
    Si todo lo que queda de la etapa espera a Juan, el primero de "Relleno". Si todo espera a Juan, **no hagas
@@ -124,7 +127,9 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    de lo nuevo). Si es grande, se parte y se hace la primera parte. El ítem
    de la etapa va igual esa noche. Lo que nace esa misma noche y cabe se
    sigue aplicando esa noche (regla del 22-nov, paso 5bis). Son lo que
-   evita que vuelva a escaparse algo que ya se escapó.
+   evita que vuelva a escaparse algo que ya se escapó. De `APRENDIZAJES.md`
+   se lee solo "Prevenciones pendientes" (con `sed -n` desde su título
+   hasta "## Registro"); el registro lo lee la revisión del domingo.
 4. **Construir.** Con las reglas de `CLAUDE.md`, "Cómo trabaja quien
    programa" (Construir).
 5. **Revisar.** Según la perilla "Revisor" de `HOJA-DE-RUTA.md`:
@@ -151,11 +156,8 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    frena por un conflicto, `git rebase --abort` y va primero en el resumen; si
    el push falla por otra cosa, no más de cuatro intentos, y también primero.
 7. **Cerrar.** Tachá en `HOJA-DE-RUTA.md` lo hecho (el revisor de rumbo lo
-   muda los sábados a `HOJA-DE-RUTA-HECHO.md`), commit y push. **Y antes de
-   tachar, grepeá la hoja por el nombre del ítem**: todo otro ítem que
-   diga "va con" él o que él lo resuelve se mide en esa misma versión
-   (`mirar`), y si no quedó resuelto se escribe en ese ítem (v1.11: el de
-   1366×657 se daba por hecho y seguía en 103; causa G). Las
+   muda los sábados a `HOJA-DE-RUTA-HECHO.md`), commit y push. Antes de tachar, la regla de `CLAUDE.md`
+   (Construir): grepear la hoja por el nombre. Las
    dudas no se guardan en la hoja (Juan, 20-nov).
 8. **Medir y guardar el resumen** (Juan, 8-dic). Corré `node pruebas/uso.mjs`:
    dice cuántos tokens gastó esta sesión y en qué (cómo leerlo, en su
@@ -245,8 +247,7 @@ contra ~80.000 en una sesión nueva (medido el 8-dic). Por eso:
 
 - Nada que la hoja de ruta marque `⏸ espera a Juan`.
 - Cambiar el sistema de diseño (`DISENO.md` §1): se propone en el resumen y no se aplica.
-- Subir el número mayor. **La única excepción es la v1.0**, que Juan ya
-  decidió (20-nov): sale con el ítem "Cierre: v1.0" de la hoja de ruta. La
-  v2.0 y las siguientes las decide él.
+- Subir el número mayor: la v2.0 y las siguientes las decide Juan (la
+  v1.0, la única excepción, ya salió).
 - Borrar algo que Juan usa.
 - Usar el MCP de GitHub, abrir PRs o pushear a otra rama que no sea `main`.

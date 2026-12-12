@@ -16,7 +16,7 @@ Tampoco es un producto público: cada push a main es deploy en vivo, y está bie
 
 ## Módulos
 
-Cinco módulos, con una regla común: nada de topes diarios. El orden está en `HOJA-DE-RUTA.md`; el primero es Posiciones (20-nov-2026).
+Cinco módulos, con una regla común: nada de topes diarios. El orden está en `HOJA-DE-RUTA.md`: el primero fue Posiciones (20-nov-2026), y desde el 8-dic va adelante el análisis después de jugar (Juan).
 
 | Módulo | Qué hace | Referencia |
 | --- | --- | --- |
@@ -63,6 +63,7 @@ escribe por qué ese módulo no lo necesita.
 - **Llevársela**: copiar o compartir la partida (PGN) y la posición (FEN).
 - **El reloj**, donde se juega con tiempo.
 
+## Cómo trabajamos
 
 Juan es el director: define hacia dónde va y decide lo grande. Claude planifica, construye, prueba y revisa sin consultarle cada paso.
 
@@ -74,6 +75,3 @@ Juan es el director: define hacia dónde va y decide lo grande. Claude planifica
 - **Que la app sume cosas nuevas** (20-nov-2026): los lavados de cara y retoques que levantan los revisores van a una lista de relleno y no frenan la etapa en curso; los errores de lo que la app dice van a una lista de arreglos, uno por noche como mucho. Los sábados, un revisor de rumbo mira la hoja de ruta y estos documentos con mirada global y los ordena, porque Juan no los va a revisar.
 - **El resto del CLAUDE.md actual sigue igual.**
 
-## Abierto
-
-- [x] Análisis automático: el proceso de afuera (Juan, 1-dic: "podríamos probar, pero no quiero depender de eso"), hecho en la v1.18 con GitHub Actions y el mismo motor; la app sigue analizando sola si no corre. La app nativa queda como proyecto aparte.
