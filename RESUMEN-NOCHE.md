@@ -1,39 +1,40 @@
-# Resumen de la noche (11-dic)
+# Resumen de la noche (12-dic)
 
-**Versión nueva: v1.45.1**
+**Versión nueva: v1.46**
 
 **Qué hice**
-1. La nota de cada jugada (v1.45). En una partida de Posiciones hay un tercer botón al lado de Deshacer y Pista: **Nota**, con un micrófono. Lo tocás y escucha. El botón dice "Parar" en verde, y lo que vas diciendo aparece debajo de todo, en una caja que dice "Antes de jugar la 5". Lo que todavía no se confirmó se ve más tenue. Si tocás la caja, deja de escuchar y podés escribir o corregir.
-2. Cuando hacés tu jugada, la nota se pega a esa jugada tal como salió, sin signos. En la tira, la jugada lleva un globito gris. Si la tocás, ves lo que pensabas ("Antes de jugar 3.Bc4"), y si la volvés a tocar, se cierra.
-3. Si deshacés una jugada que tenía nota, la nota vuelve a la caja para que la sigas. Empezar de nuevo las borra. Al terminar la partida, Nota queda apagado. Si te vas de la pantalla o de la app, deja de escuchar.
-4. En la compu, las notas aparecen en la planilla, en un renglón tenue debajo de cada jugada, y se ven todas juntas. La que estás escribiendo va al pie del panel, arriba de Deshacer, y la tecla N la abre.
-5. Armar ya no deja jugar una posición terminada (v1.45.1). Si llevás a Armar un final en mate o ahogado, dice "Las negras están en jaque mate" (o "…ahogadas") y Jugar queda apagado.
-6. (No se ve) El arnés ahora mide el vacío a los costados en todos los anchos de compu que salen del CSS, no solo en 1366 y 1920. Encontró que Posiciones y Armar, en una ventana de 700 a 999, son la columna del celu centrada, con un cuarto vacío a cada lado. Va a Relleno.
+1. Las notas para el profe (v1.46). Cuando tocás **Copiar para el profe** en una partida de Posiciones, la app primero la analiza, como Analizar. Mientras tanto, el botón dice "Analizando 12 de 40". Si ya la habías analizado, copia al toque, y si tocás Analizar después, también sale al toque.
+2. En el PGN que se copia, cada jugada con nota lleva lo que dijiste ("Pensé: me preocupa el alfil de c4…") y lo que dijo el motor: la categoría, cuál era la mejor y su cifra, y en qué quedó con la tuya. Si la acertaste dice "era la mejor", y en una jugada de libro solo dice en qué quedó.
+3. Tus errores, omisiones y errores graves van marcados como **"Momento crítico"**, tengan nota o no, con cuál era la mejor.
+4. Si mientras analiza tocás el botón otra vez (o Analizar), aparece "Analizando para el profe" con **Parar**. Parado, copia sin lo del motor y el botón dice **"Copiado sin el motor"**. Lo mismo si la app estaba analizando el mes. Si te vas de Posiciones, se para y no copia nada.
+5. Analizar lo jugado también lleva tus notas en el PGN, sin lo del motor.
+6. El archivo del profe (`PROFE.md`) ahora explica cómo leer las notas: que vienen dictadas y sin signos, qué son "Motor" y "Momento crítico", y que lo que se busca es el patrón de cómo pensás.
+7. (No se ve) La pasada de "lo más largo" del arnés ahora prueba también la apertura de nombre más largo del libro, la cadencia más larga, septiembre y 120 partidas, para que los contadores lleguen a tres cifras. No encontró nada nuevo.
 
 **Qué elegí por vos**
-7. Dónde va la nota: hubo cuatro variantes (captura `nota-dictando-juntas.png`). A era un botón en la fila de jugar; B, un campo siempre a la vista arriba de Deshacer; C, el campo abajo de todo, prendido como modo desde las perillas; D, un micrófono en la cabecera con una hoja que sube. El revisor eligió la **A**: la nota se toca antes de casi cada jugada y actúa sobre la que viene, igual que Deshacer y Pista. La B bajaba la fila en todas las partidas, también en las que no dictás. La C mezclaba en el mismo lugar la nota que escribís y una vieja. La D quedaba lejos del pulgar. Si no te copa, se da vuelta.
-8. La marca de "tiene nota" es un globito gris y no un punto verde, porque un punto de color se lee como la categoría de la jugada.
-9. Si tocás Nota y lo parás sin haber dicho nada, la caja se cierra. Para escribir teniendo micrófono, tocás la caja mientras escucha, y ahí dice "Hablá, o tocá acá para escribir".
-10. Todavía no hay dos cosas. La nota no se guarda si cerrás la app, porque la partida entera tampoco se guarda: va con "La partida contra el motor sobrevive a salir". Y no llega a la tarjeta cuando tocás Analizar: va con "Las notas para el profe", que es lo que sigue.
+8. Analizar al tocar Copiar, y no en segundo plano mientras jugás. En segundo plano le competiría al motor que juega en tu celu. Y copiar solo lo ya analizado haría que el mismo botón diera textos distintos según algo que no se ve. El costo es la espera de Analizar la primera vez (~37 s una partida de 40 jugadas). Si no te copa, se da vuelta.
+9. "Momento crítico" son tus errores con las categorías que ya usa la app, sin una regla nueva. Buscar el punto donde la partida se dio vuelta es lo de "acá se te fue", que está más adelante en la etapa.
+10. Sin variantes: el progreso va en el mismo botón (en Posiciones no hay renglón de estado), y el ícono queda quieto mientras analiza (el número ya cuenta el avance).
+11. El segundo ítem de la noche (de compu) **no se aplicó**. Era que las tres mejores no bajen 18 px en la compu cuando pasás de una alternativa a otra. Lo arreglé haciendo que las dos tarjetas guarden el mismo alto. El revisor lo frenó porque la tarjeta del veredicto quedaba con un renglón vacío en todas las jugadas (captura `tres-mejores-frenada.png`: el hueco abajo de "La mejor era Bb5."). Lo volví atrás. El ítem pasa a ser un rediseño de esa tarjeta con variantes, para la próxima noche de compu. Mientras tanto sigue el salto de antes, que pasa una sola vez.
+
+**El rumbo**
+12. La semana sumó cosas nuevas: siete versiones de lo que se estaba armando, entre ellas compartir desde chess.com, la barra en vivo, la última partida sola y la nota dictada de cada jugada.
+13. Se agregó un paso chico antes de seguir: que una partida a medias, con sus notas, no se pierda si se cierra la app. Si no, dictar una partida entera es un riesgo. Es lo que sigue en la etapa.
+14. Los arreglos se están juntando (11). El segundo lugar de las noches se trabó tres noches con un ítem de compu demasiado grande, y quedó destrabado: un segundo que no se toma igual cuenta como su turno. Si un día tenés una sesión, "hacé la tanda La tarjeta, segunda vuelta" se lleva seis de una.
+15. Además, la hoja quedó sin los 31 ítems tachados (se mudaron al archivo de lo hecho), y el Estado está al día.
 
 **Lo que aprendimos**
-11. El revisor encontró que, si abrías una nota vieja mientras dictabas, el micrófono seguía grabando sin que se viera. Las situaciones se probaron de a una y no cruzadas. Ahora abrir una vieja para el micrófono, y quedó pendiente una prueba que cruza cada situación con cada toque.
-12. En la compu, tocar una jugada repetía abajo la nota que ya estaba en la planilla. Era el gesto del celu heredado tal cual: ahora en la compu el toque no abre nada.
-13. Una nota larga se iba por debajo de la pantalla mientras hablabas. Ahora la caja tiene tope y se corre sola hasta lo último que dijiste.
-14. El arnés tocaba todos los botones que se prenden, también los tapados por una hoja abierta, y con Nota se colgaba. Ahora toca solo los que se pueden alcanzar.
+16. No se podía parar el análisis de Copiar, y "Copiado" decía lo mismo con el motor y sin él: se miró el rótulo y no qué pasa al tocar otra vez, ni cada final posible. Ahora hay una regla: un final que puede salir distinto lleva su propio rótulo.
+17. Un mate distinto del que eligió el motor salía como "la mejor era…", y una jugada de libro también. Era porque se comparaba contra la jugada del motor en vez de usar la categoría. Ahora hay una prueba que pasa la frase por todas las jugadas de verdad de las partidas de prueba.
+18. El ejemplo de `PROFE.md` tenía cifras inventadas. Ahora salen del motor, y hay una regla: un ejemplo para el profe se arma corriendo el motor.
+19. Reservar lugar para algo que nunca llega es un hueco, no un costo: lo de las tres mejores. Hay una regla para eso, y dos medidas para el arnés quedaron pendientes.
 
-**Lavados de cara que vio el revisor**
-15. En la compu, la planilla de Posiciones ocupa todo el alto del medio aunque tenga una sola línea, y el tablero queda a 54–75 px del panel. Ya estaba en Relleno.
+**Segundo ítem: esta noche fue de compu** (frenado, ver el 11). La próxima toca uno de Arreglos.
 
-**Segundo ítem: esta noche fue de Arreglos** (Armar con mate o ahogado). La próxima toca uno de compu.
+Capturas: `profe-analizando.png` (el botón mientras analiza, en tu celu) y `tres-mejores-frenada.png` (el hueco que frenó el revisor, en la compu).
 
-**Necesito de vos**
-16. Probá la nota en tu celu: dictá antes de un par de jugadas. Desde la nube no puedo saber si Chrome te pide permiso para el micrófono una sola vez o cada vez, si corta el dictado después de un silencio (si pasa, el botón vuelve a "Nota" con lo dicho guardado y lo tocás de nuevo), ni si el tablero salta cuando se abre el teclado para escribir.
+**Lo que sigue** la próxima noche: de la etapa, "La partida en curso y sus notas sobreviven a salir". De segundo, el primero de Arreglos: "Una daily dice «Pensó: sin reloj»…".
 
-Capturas: `nota-dictando-juntas.png` (las cuatro variantes), `nota-dictando.png` (dictando, en tu celu), `nota-abierta.png` (una nota vieja abierta), `nota-larga.png` (una nota larga), `ancho-1366-nota.png` (la compu, con las notas en la planilla) y `armar-mate.png`.
-
-**Lo que sigue** la próxima noche: de la etapa, "Las notas para el profe" (Copiar para el profe lleva cada nota junto a lo que dijo el motor). De segundo, el de compu: "La planilla que no es la misma pieza…".
-
-**Lo que gastó la noche**: 169 pasos, ~5,3 M. Lo que más pesó fue mirar capturas (14 %), y después releer los aprendizajes y la hoja (12 % cada uno).
+**Lo que gastó la noche**: 170 pasos, ~7,1 M (la noche 4,9 M y los revisores 2,1 M). Lo que más pesó fue releer el resumen de ayer (12 %), y después traer la rama y la tarea (10 % y 8 %).
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
