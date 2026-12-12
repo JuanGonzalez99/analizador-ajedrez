@@ -5224,12 +5224,12 @@ test("lo que el motor le dice al profe no contradice la categoría (frases-motor
     const { filas } = A.derivarFilas(p.jugadas, p.fens, e, libro, 0, "critico", null, A.MATE_A_LA_VISTA, p.previa);
     filas.forEach((f, i) => {
       const t = posicion.motorDeLaFila(f, e[i], p.fens[i], false);
-      vistas.add(f.cat);
+      vistas.add(f.cat); if (f.remate) vistas.add("final");
       if (/^(brillante|genial|mejor|libro)$/.test(f.cat) && /la mejor era/.test(t)) malas.push(`${p.de} ${f.san} (${f.cat}): ${t}`);
       if (f.remate && /quedó en/.test(t)) malas.push(`${p.de} ${f.san} (final): ${t}`);
     });
   }
-  assert.ok(vistas.has("libro") && vistas.has("mejor") && vistas.has("grave"), "faltan categorías: " + [...vistas]);
+  assert.ok(["libro", "mejor", "grave", "final"].every(c => vistas.has(c)), "faltan casos: " + [...vistas]);
   assert.deepEqual(malas, []);
 });
 test("con el motor de verdad, ninguna tarjeta se contradice (frases-motor.json)", async () => {
