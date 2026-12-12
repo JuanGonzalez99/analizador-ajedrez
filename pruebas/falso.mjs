@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import { Chess } from "../chess.js";
 
-export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null, terminada = 1757000000, cuantas = 1 } = {}) {
+export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null, terminada = 1757000000, cuantas = 1, pgn = null, mes = "2026/10" } = {}) {
   const CUAL = cual;
   /* Qué partida se mira: `npm run mirar <nombre>` lee `partida-<nombre>.pgn`.
      Hay más de una porque CÓMO TERMINA LA PARTIDA es una pantalla propia y la
@@ -26,7 +26,12 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
      tablas—, así que sin esto no había forma de mirarlas. Ahí vivió el bug del
      `mate 0`: la jugada que daba el mate salía "Omisión" y la barra decía "M0". */
 
-  let PGN = fs.readFileSync(new URL(`./partida-${CUAL}.pgn`, import.meta.url), "utf8");
+  /* `pgn` (12-dic, "el dato más largo de todo texto variable"): un PGN
+     armado en el momento en lugar del archivo; lo usa `largos.mjs` para la
+     partida de la apertura de nombre más largo del libro. Y `mes`
+     ("AAAA/MM"), el archivo del mes que contesta la API: el más largo de
+     nombre es septiembre. Nunca en la pasada de las capturas. */
+  let PGN = pgn || fs.readFileSync(new URL(`./partida-${CUAL}.pgn`, import.meta.url), "utf8");
   /* EL DATO MÁS LARGO (prevención del 3-dic, revisor de UX sobre la v1.22;
      causa A: el Resumen se miró con "Santico26"). `nombres: [blancas,
      negras]` cambia los dos jugadores del PGN —y con eso el de la API y el
@@ -289,13 +294,13 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
     /* la ruta termina en AAAA/MM como la de chess.com: desde la v0.108 el
        título del Mes sale de ahí ("Octubre 2026"), y con "/api/mes" la captura
        decía "api/mes" */
-    "/api/archives": { archives: [`http://localhost:${puerto}/api/mes/2026/10`] },
+    "/api/archives": { archives: [`http://localhost:${puerto}/api/mes/${mes}`] },
     /* `cuantas` (v1.44, revisor de UX: todas las capturas del inicio eran de
        un mes de una partida, y eso escondía lo que depende de la lista —el
        botón del mes, la fila que salta—): la de siempre es la más nueva y
        las otras, un día antes cada una, con rivales de largo variado (la más nueva, el más largo), la
        misma partida con otra `url` (otro id, sin analizar). */
-    "/api/mes/2026/10": { games: [...Array.from({ length: cuantas - 1 }, (_, k) => {
+    [`/api/mes/${mes}`]: { games: [...Array.from({ length: cuantas - 1 }, (_, k) => {
       const riv = ["ana", "Pepe_Argento", "zz9", "MaximilianoWolf"][k % 4];
       return { ...JUEGO, url: `https://www.chess.com/game/live/${100 + k}`, end_time: terminada - 86400 * (cuantas - 1 - k),
                black: { ...JUEGO.black, username: riv } };

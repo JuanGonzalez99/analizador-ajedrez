@@ -63,6 +63,7 @@ import A from "./extraer.mjs";
 import * as FM from "./frases-motor.mjs";
 import { abrirApp, COMPU, ALTOS_COMPU, quietoAlEncadenar, layoutViejo , costado as costadoDe, medirCaptura, MEDIDAS_POR_CAPTURA } from "./tira.mjs";
 import { partidaFalsa } from "./falso.mjs";
+import { Chess } from "../chess.js";
 
 /* 25 cada uno, con letras anchas: el peor caso de verdad */
 export const LARGOS = ["Maximiliano_Wolfenstein99", "GuillermoWashingtonRuiz_8"];
@@ -84,10 +85,49 @@ export function corpusDeTarjetas() {
   return { media: [...out.media.values()], larga: [...out.larga.values()] };
 }
 
+/* EL DATO MÁS LARGO DE TODO TEXTO VARIABLE, NO SOLO LOS NOMBRES
+   (prevención de la tanda del Mes, v1.31, causa A: "10 min (40)" se miró
+   con contadores de una cifra). La segunda pasada de `revisarLargos` abre
+   la app con los extremos de todo lo que cambia de largo a la vez: los
+   nombres de 25 letras, la apertura de nombre más largo del libro (ya
+   traducida, buscada acá y no escrita a mano: si el libro o la traducción
+   cambian, sigue siendo la más larga), la cadencia de nombre más largo de
+   las que ofrece chess.com, el mes más largo (septiembre) y 120 partidas,
+   para que todo contador llegue a tres cifras. No nombra un lugar: lo que
+   barre es cada pantalla a cada tamaño, con las mismas medidas. */
+export const CADENCIA_LARGA = "2700+45";   /* "45 | 45", la más larga de chess.com */
+export function aperturaMasLarga() {
+  const d = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));
+  let fin = null, nombre = "";
+  for (const [k, n] of Object.entries(d.nombres)) { const l = A.aperturaEs(n).largo; if (l.length > nombre.length) { fin = k; nombre = l; } }
+  /* el camino más corto hasta ahí, pasando solo por posiciones del libro */
+  const libro = new Set(d.posiciones), clave = f => f.split(" ").slice(0, 4).join(" ");
+  const cola = [[new Chess().fen(), []]], visto = new Set([clave(cola[0][0])]);
+  while (cola.length) {
+    const [f, camino] = cola.shift();
+    if (clave(f) === fin) return { nombre, jugadas: camino };
+    const c = new Chess(f);
+    for (const m of c.moves()) {
+      c.move(m); const k = clave(c.fen());
+      if (libro.has(k) && !visto.has(k)) { visto.add(k); cola.push([c.fen(), [...camino, m]]); }
+      c.undo();
+    }
+  }
+  throw new Error(`no encontré el camino del libro hasta «${nombre}»`);
+}
+export function pgnExtremo() {
+  const { jugadas } = aperturaMasLarga();
+  const [base, inc] = CADENCIA_LARGA.split("+").map(Number);
+  const reloj = { w: base, b: base }, hms = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const cuerpo = jugadas.map((m, i) => { const lado = i % 2 ? "b" : "w"; reloj[lado] -= (i === 6 ? 754 : 37) - inc;   /* una de 12 minutos: el gasto de cuatro cifras */
+    return (i % 2 ? "" : `${i / 2 + 1}. `) + `${m} {[%clk ${hms(reloj[lado])}]}`; }).join(" ");
+  return `[Event "Live Chess"]\n[White "Blancas"]\n[Black "Negras"]\n[WhiteElo "1999"]\n[BlackElo "2001"]\n[Result "1-0"]\n[TimeControl "${CADENCIA_LARGA}"]\n\n${cuerpo} 1-0\n`;
+}
+
 export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
   const ojos = [], resumen = { cortado: {}, conPuntos: {}, seSale: {}, desalineado: {}, encadenar: {}, viejo: [], pasaDelPie: {}, registro: {} };
   const partida = partidaFalsa({ puerto, cual: "reloj", nombres: LARGOS });
-  const { pg, cerrar } = await abrirApp({ puerto, partida, alto: 1080, ancho: 1920 });
+  let { pg, cerrar } = await abrirApp({ puerto, partida, alto: 1080, ancho: 1920 });
   await pg.waitForFunction(() => !document.getElementById("revEstado").textContent, null, { timeout: 45000 });
   await pg.waitForTimeout(400);
   /* 0. EL ANÁLISIS QUE TERMINA CON LA VENTANA YA EN LA COMPU (revisor de
@@ -320,6 +360,31 @@ export async function revisarLargos({ puerto = 8095, salvo = "" } = {}) {
   await pg.waitForTimeout(400);
   await barrer("mes");
   await cerrar();
+
+  /* 3. LOS EXTREMOS DE TODO TEXTO VARIABLE (arriba, `pgnExtremo`): otra
+     app, la misma barrida en la Partida, el inicio y el Mes */
+  {
+    const ext = partidaFalsa({ puerto, pgn: pgnExtremo(), nombres: LARGOS, mes: "2026/09", cuantas: 120 });
+    ({ pg, cerrar } = await abrirApp({ puerto, partida: ext, alto: 1080, ancho: 1920 }));
+    await pg.waitForFunction(() => !document.getElementById("revEstado").textContent, null, { timeout: 45000 });
+    await pg.waitForTimeout(400);
+    resumen.extremos = { apertura: aperturaMasLarga().nombre, cadencia: CADENCIA_LARGA, mes: "septiembre", partidas: 120 };
+    await barrer("extremos-partida");
+    await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(300);
+    await atras("Partida", "volverDeLaPartida");
+    await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });
+    await pg.waitForTimeout(300);
+    resumen.extremos.filas = await pg.locator("#partidas div[data-i]").count();
+    if (resumen.extremos.filas < 120) ojos.push(`la pasada de los extremos no llegó a las 120 partidas (${resumen.extremos.filas} filas): los contadores no se midieron con tres cifras`);
+    await barrer("extremos-inicio");
+    await pg.evaluate(() => document.getElementById("tarjetaMes").click());
+    await pg.waitForSelector("#zonaMes:not(.oculto)", { timeout: 30000 });
+    await pg.waitForFunction(() => !document.getElementById("revEstado").textContent, null, { timeout: 240000 }).catch(() => {});
+    await pg.waitForTimeout(400);
+    resumen.extremos.tresCifrasEnElMes = await pg.evaluate(() => (document.getElementById("zonaMes").textContent.match(/(?<!\d)\d{3}(?!\d)/g) || []).slice(0, 3).join(" "));
+    await barrer("extremos-mes");
+    await cerrar();
+  }
 
   for (const [k, l] of Object.entries(resumen.cortado)) ojos.push(`con nombres de 25 letras, a ${k} queda texto mal cortado (sin "…" o dejando menos de 110 px): ${l.join(", ")}`);
   for (const [k, l] of Object.entries(resumen.desalineado)) ojos.push(`a ${k} un encabezado no queda alineado con los números de su columna: ${l.join(", ")}`);
