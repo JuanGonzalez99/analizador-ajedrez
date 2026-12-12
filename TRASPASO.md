@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.45.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.46**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -570,7 +570,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`; desde la v1.46 con las notas y lo que dijo el motor: `comentarioDePos`, `limpiarNota`, `motorDeLaFila`, `copiarTexto`, `PROFE_LISTO`, `PROFE_CORRE`, `rotuloProfe`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
 | `revision.js` | la revisión de una partida (y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17; las pendientes a la vista, `filaVista`, `parcialDe`, `pensandoJugada`, `evaluadaAntesDe`, `textoPendiente`, v1.43), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5608,6 +5608,67 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.46, las notas para el profe** (12-dic, noche; etapa "El análisis
+después de jugar"). El PGN de una partida de Posiciones lleva la nota de cada
+jugada como comentario ("Pensé: …", tal como se dictó; llaves y corchetes
+pasan a paréntesis, porque cierran el comentario o abren un comando como
+`[%clk`). Analizar lo jugado la lleva así, sin el motor. **Copiar para el
+profe analiza antes la partida** con `analizarPartida`, la misma partida
+(`pgnDePos()`), profundidad, opciones y caché que Analizar: si ya se
+analizó sale al toque, y Analizar después también. Mientras, el botón dice
+"Analizando N de M" (con `ocupado`, como cualquier análisis: Parar y el
+resto se traban igual). Con el análisis, cada jugada con nota suma lo que
+dijo el motor ("Motor: imprecisión; la mejor era d5 (+0.40), quedó en
++0.90."; "era la mejor (+0.40)" cuando la categoría es brillante, genial o
+mejor, no cuando coincide con `f.mejor`, porque un mate distinto del que
+eligió el motor también es Mejor; "Motor: libro; quedó en +0.15." en una de
+libro; y la última, "es mate" o "termina en tablas" según `f.remate`), y
+cada error, omisión o error grave de
+Juan, con nota o sin ella, va como "Momento crítico: …". Las cifras, desde
+las blancas como en todo PGN: la de la mejor es la de la posición de antes,
+la otra la de después. Si otra cosa usa el motor (el Mes, otra partida), se
+copia sin él y el texto suma "(Sin lo del motor: la app estaba analizando el
+mes.)" y el botón dice "Copiado sin el motor"; un segundo toque mientras
+analiza (o Analizar) da el aviso "Analizando para el profe" con Parar, y
+parado copia sin el motor ("paré el análisis"); salir de Posiciones lo
+para y no copia nada; el rótulo usa cifras de ancho fijo y el botón no
+baja del ancho de reposo (`anchoProfe`), para que no tiemble; si la
+partida cambia mientras piensa, no copia y avisa; si el
+portapapeles no deja escribir después de la espera, el botón queda en "Tocá
+para copiar" con el texto armado, y el toque siguiente lo copia. `PROFE.md`
+explica cómo leer las notas. Prueba de unidad: con negras desde una posición
+que no es la inicial, la nota en la última jugada de Juan, una nota con
+llaves y corchetes, un error sin nota, la jugada que era la mejor, el mate
+al final, el color cambiado a mitad y el renglón "Sin lo del motor"; y
+otra que pasa `motorDeLaFila` por todas las filas de verdad
+(`derivarFilas` con el libro y las evaluaciones de `frases-motor.json`):
+nunca "la mejor era" con brillante, genial, mejor o libro, ni "quedó en"
+en el final.
+
+- **Decisiones**: analizar al copiar, y no mientras se juega ni solo si ya
+  se tocó Analizar: en segundo plano competiría con el motor que juega en
+  el celu y sería otro trabajo vivo detrás de la pantalla (la prevención
+  pendiente de la v1.45); copiar solo lo ya analizado haría que el mismo
+  botón diera dos textos distintos según algo que no se ve. La espera es la
+  de Analizar (~37 s una partida de 40 jugadas en su celu, la primera vez).
+  Momentos críticos = los errores de Juan con las categorías de la app, no
+  una regla nueva: son las que ya revisa el revisor de ajedrez, y "acá se
+  te fue" (A prueba) es la que va a buscar el punto donde se dio vuelta.
+  Con el color cambiado a mitad no se sabe de quién es cada jugada: van
+  solo las notas (se acepta, es raro). "Pensé:" y no "Nota:" porque la nota
+  se dicta antes de jugar. El rótulo del botón cambia en el mismo lugar
+  (sin variantes): medido a 386, 412, 1000 y 1366, la fila no se parte con
+  el más largo ("Analizando 80 de 80") ni se mueve nada a su izquierda.
+  Cada cuánto: cada partida que Juan le mande al profe; las notas, en las
+  que dicte. Del revisor de UX: el progreso en el botón y no en un renglón
+  aparte (en Posiciones no hay renglón de estado), el ícono quieto mientras
+  analiza (el contador ya cuenta; un spinner sería movimiento solo) y el
+  botón prendido (apagado haría ilegible el contador). Del de ajedrez: el
+  ejemplo de `PROFE.md` con cifras del Stockfish del repo a profundidad 16
+  y coherente con su renglón de apertura; la forzada con nota dice "era la
+  mejor" y la tarjeta "Forzada": se acepta (cierto y rarísimo). Queda en duda si al profe le sirve más la cifra de antes o
+  solo la pérdida: se ve cuando lo use.
 
 **v1.45.1, Armar no deja jugar una posición sin jugadas** (11-dic, noche;
 Arreglos, del revisor de UX en la v1.19). Llevar a Armar el final de una

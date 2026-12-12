@@ -4516,15 +4516,16 @@ test("a los 6 s sin módulo no hay cartel rojo si los archivos responden bien (v
 const posicion = (() => {
   /* limpiarFen se mudó al bloque de análisis en la v1.5 */
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8") +
-    fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8");
+    fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8") +
+    fs.readFileSync(new URL("../src/motor.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
-    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" +
+    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio",
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -4584,6 +4585,44 @@ test("la Pista: qué marca y qué dice (etapa 4)", () => {
   P.poner({ inicial: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", fens: ["x"], sans: ["Ra8#"], ucis: ["a1a8"], yo: "w", cambios: [],
             pistas: [{ clave: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1 moves ", num: 1, paso: 1 }] });
   assert.match(P.pgnDePos(), /1\. Ra8# \{con pista\} 1-0$/);
+});
+/* LAS NOTAS PARA EL PROFE (12-dic): la nota de cada jugada en el PGN, y con
+   el análisis, lo que dijo el motor en las que tienen nota y en los errores
+   de Juan (momentos críticos). Con negras, desde una posición que no es la
+   inicial, con la nota en la última jugada de Juan, una nota con llaves y
+   corchetes, una jugada que era la mejor y el mate al final. */
+test("las notas y lo que dijo el motor van en el PGN para el profe", () => {
+  const P = posicion;
+  const I = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+  const sans = ["f6", "d4", "g5", "Qh5#"], c = new Chess(I), fens = [I], ucis = [];
+  for (const m of sans) { const x = c.move(m); ucis.push(x.from + x.to); fens.push(c.fen()); }
+  const notas = ["quiero {el} centro [%clk 1:00]", "", "ataco con   el peón", ""];
+  P.poner({ inicial: I, fens, sans, ucis, yo: "b", cambios: [], pistas: [], notas });
+  /* sin análisis (Analizar): solo las notas, limpias */
+  assert.equal(P.pgnDePos().split("\n\n").pop(),
+    "1. ... f6 {Pensé: quiero (el) centro (%clk 1:00)} 2. d4 g5 {Pensé: ataco con el peón} 3. Qh5# 1-0");
+  const evs = [{ cp: -40, mate: null, mejor: "d7d5" }, { cp: 90, mate: null, mejor: "d2d4" }, { cp: -110, mate: null, mejor: "d7d5" },
+               { cp: null, mate: 1, mejor: "d1h5" }, { cp: null, mate: 0, mejor: null }];
+  const filas = [{ cat: "imprecision", uci: "f7f6", mejor: "d7d5", evalTexto: "+0.90" }, { cat: "mejor", uci: "d2d4", mejor: "d2d4", evalTexto: "+1.10" },
+                 { cat: "grave", uci: "g7g5", mejor: "d7d5", evalTexto: "M1" }, { cat: "mejor", uci: "d1h5", mejor: "d1h5", evalTexto: "mate" }];
+  const pgn = P.pgnDePos("Yo", { filas, evs, fens });
+  assert.equal(pgn.split("\n\n").pop(),
+    "1. ... f6 {Pensé: quiero (el) centro (%clk 1:00). Motor: imprecisión; la mejor era d5 (+0.40), quedó en +0.90.} 2. d4 " +
+    "g5 {Pensé: ataco con el peón. Momento crítico: error grave; la mejor era d5 (+1.10), quedó en M1.} 3. Qh5# 1-0");
+  /* el error sin nota también sale, como momento crítico; la jugada del motor, nunca */
+  P.poner({ inicial: I, fens, sans, ucis, yo: "b", cambios: [], pistas: [], notas: [] });
+  const sin = P.pgnDePos("Yo", { filas, evs, fens }).split("\n\n").pop();
+  assert.equal(sin, "1. ... f6 2. d4 g5 {Momento crítico: error grave; la mejor era d5 (+1.10), quedó en M1.} 3. Qh5# 1-0");
+  /* la mejor, dicha como tal; y con el color cambiado a mitad no se sabe de quién es cada jugada: solo las notas */
+  const filas2 = filas.map((f, i) => i === 0 ? { ...f, cat: "mejor", mejor: "f7f6" } : f);
+  P.poner({ inicial: I, fens, sans, ucis, yo: "b", cambios: [], pistas: [], notas: ["algo"] });
+  assert.match(P.pgnDePos("Yo", { filas: filas2, evs, fens }), /1\. \.\.\. f6 \{Pensé: algo\. Motor: era la mejor \(\+0\.40\)\.\}/);
+  P.poner({ inicial: I, fens, sans, ucis, yo: "b", cambios: ["en la jugada 2 pasé a blancas"], pistas: [], notas: [] });
+  assert.doesNotMatch(P.pgnDePos("Yo", { filas, evs, fens }), /Momento crítico/);
+  /* el texto para el profe dice cuando va sin el motor */
+  P.poner({ inicial: I, fens, sans, ucis, yo: "b", cambios: [], pistas: [], notas: [] });
+  assert.match(P.textoProfe("u", null, "la app estaba analizando el mes"), /\n\(Sin lo del motor: la app estaba analizando el mes\.\)\n/);
+  assert.doesNotMatch(P.textoProfe("u", { filas, evs, fens }), /Sin lo del motor/);
 });
 /* MIS POSICIONES (etapa 4, 7-dic): cada link abierto se guarda, arriba el
    último, sin duplicarse por nivel; lo logrado queda logrado; las fechas
@@ -5161,6 +5200,38 @@ test("un peón por otro en otra casilla no es recaptura", () => {
 
 /* --- la tarjeta con el motor de verdad (tanda de la tarjeta, 2-dic) --- */
 
+/* LO QUE DICE EL MOTOR AL PROFE, SOBRE FILAS DE VERDAD (revisor de
+   ajedrez, v1.46; causa B: la primera prueba armaba las filas a mano, donde
+   la categoría y `f.mejor` siempre coinciden, y daba verde sobre una rama
+   que la app nunca produce). Cada fila de las partidas de prueba, las
+   armadas y los casos de la hoja, con `derivarFilas`, el libro de verdad y
+   las evaluaciones guardadas, pasa por `motorDeLaFila`: lo que la categoría
+   dice que fue la mejor nunca sale como "la mejor era", tampoco la de
+   libro, y el final nunca dice "quedó en 1-0". Atrapa todo desacuerdo
+   entre la categoría y la frase. */
+test("lo que el motor le dice al profe no contradice la categoría (frases-motor.json)", async () => {
+  const FM = await import("./frases-motor.mjs");
+  const { evs } = JSON.parse(fs.readFileSync(new URL("./frases-motor.json", import.meta.url), "utf8"));
+  const ap = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));
+  const libro = { pos: new Set(ap.posiciones), nombres: ap.nombres };
+  const dir = new URL("./", import.meta.url);
+  const pgns = fs.readdirSync(dir).filter(n => n.endsWith(".pgn")).map(n => [n, fs.readFileSync(new URL(n, dir), "utf8")]);
+  const armadas = fs.readFileSync(new URL("./frases/armadas.pgn", import.meta.url), "utf8")
+    .split("\n\n\n").filter(x => x.trim()).map((x, i) => [`armada ${i + 1}`, x]);
+  const malas = [], vistas = new Set();
+  for (const p of FM.partidasDe(A, [...pgns, ...armadas]).filter(p => p.fens.every(f => evs[f]))) {
+    const e = p.fens.map(f => evs[f]);
+    const { filas } = A.derivarFilas(p.jugadas, p.fens, e, libro, 0, "critico", null, A.MATE_A_LA_VISTA, p.previa);
+    filas.forEach((f, i) => {
+      const t = posicion.motorDeLaFila(f, e[i], p.fens[i], false);
+      vistas.add(f.cat);
+      if (/^(brillante|genial|mejor|libro)$/.test(f.cat) && /la mejor era/.test(t)) malas.push(`${p.de} ${f.san} (${f.cat}): ${t}`);
+      if (f.remate && /quedó en/.test(t)) malas.push(`${p.de} ${f.san} (final): ${t}`);
+    });
+  }
+  assert.ok(vistas.has("libro") && vistas.has("mejor") && vistas.has("grave"), "faltan categorías: " + [...vistas]);
+  assert.deepEqual(malas, []);
+});
 test("con el motor de verdad, ninguna tarjeta se contradice (frases-motor.json)", async () => {
   /* Las mismas reglas que `npm run frases` (pruebas/frases-motor.mjs), sobre
      las evaluaciones guardadas: las partidas de prueba, las doce armadas y los

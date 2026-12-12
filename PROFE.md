@@ -119,7 +119,7 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 
 [Event "Posición"]
 …
-1. Kd2 Kd5 2. …
+1. e4 c5 2. Nc3 Nc6 3. Bc4 {Pensé: apunto a efe siete. Motor: bien; la mejor era Nge2 (+0.32), quedó en +0.04.} e6 4. Qg4 {Momento crítico: error; la mejor era Nf3 (+0.21), quedó en -1.01.} …
 ```
 
 - **Posición** es el link con que arrancó, con el color, el nivel y la variedad del
@@ -142,6 +142,28 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
   PGN, la jugada que hizo después de pedirla lleva el comentario
   `{con pista}` (si después la deshizo, no queda en el PGN, solo en el
   renglón).
+- **Las notas y el motor** (desde el 12-dic): en el PGN, cada jugada
+  puede llevar un comentario entre llaves.
+  - `{Pensé: …}` es lo que Juan dictó (o escribió) **antes** de hacer esa
+    jugada. Viene del dictado del celu: sin signos, con palabras mal
+    oídas, y las casillas a veces confundidas ("de cuatro" por d4, "be"
+    por b). La posición aclara qué quiso decir; no lo corrijas, interpretalo.
+  - Después de una nota, `Motor: …` es lo que dijo el motor de esa jugada:
+    la categoría (imprecisión, error, libro…), la mejor y su cifra, y en
+    qué quedó con la que jugó Juan ("era la mejor" si la acertó; en una de
+    libro, solo en qué quedó). Las cifras son desde las blancas, como en
+    cualquier PGN: +0.40 es que están mejor las blancas, M3 es mate de las
+    blancas en 3 y -M3, mate de las negras en 3.
+  - `Momento crítico: …` marca los errores, omisiones y errores graves de
+    Juan, tengan nota o no: es donde la partida cambió. Si la jugada con
+    nota es un momento crítico, después de la nota va esto en lugar de
+    `Motor: …`.
+  - Lo que se busca es el **patrón de pensamiento**: qué no mira (las
+    jugadas del rival, una pieza colgada), en qué se apura, qué se le
+    repite entre partidas. Más que la jugada suelta, lo que dice la nota
+    contra lo que pasó en el tablero.
+  - Si la app estaba ocupada analizando otra cosa, el texto lo dice
+    ("Sin lo del motor: …") y el PGN trae solo las notas.
 - **Cómo quedó** es un link a la posición final. **Leé la posición de ese
   FEN, no rejugando el PGN de memoria**: es más seguro.
 - Al final va el PGN de lo jugado, desde la posición del arranque.

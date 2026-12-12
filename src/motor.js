@@ -147,6 +147,9 @@ function mostrarVista(v, opc) {
   if (v && v !== VISTA) {
     /* el dictado de la nota no sigue escuchando en otra pantalla (11-dic) */
     if (VISTA === "posicion") pararDictado();
+    /* ni lo del profe sigue analizando detrás (revisor de UX, v1.46): se
+       para, y al no estar a la vista no copia nada */
+    if (VISTA === "posicion" && PROFE_CORRE) { CANCELAR = true; pool.cortar(); }
     /* al salir se guarda dónde estabas. Volver y encontrar la lista arriba de
        todo, después de haber bajado veinte partidas, es no volver. */
     if (VISTA in SCROLL) SCROLL[VISTA] = window.scrollY;

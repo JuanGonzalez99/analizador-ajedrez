@@ -960,6 +960,15 @@
   .posProfeFila { margin: var(--e-3) 0 0; }
   .posProfeFila { gap: var(--e-3); }
   #posProfe, #posAnalizar { display: inline-flex; align-items: center; gap: var(--e-2); position: relative; }
+  /* EL RÓTULO QUE CUENTA NO TIEMBLA (revisor de UX, v1.46): cifras del mismo
+     ancho y el botón nunca más angosto que en reposo ("Copiar para el
+     profe", medido al tocarlo: `anchoProfe`); solo crece al pasar a dos
+     cifras */
+  /* solo mientras analiza: prendidas en reposo cambian el dibujo de
+     "Copiar para el profe" aunque no lleve cifras (las capturas del celu
+     dejaban de ser idénticas) */
+  #posProfe.corre #posProfeTxt { font-variant-numeric: tabular-nums; }
+  #posProfe.corre { cursor: progress; }
   #posProfe::before, #posAnalizar::before { content: ""; position: absolute; inset: -6px 0; }
   .posProfeFila + #posFin { margin-top: 20px; }
   /* EL FINAL CON PESO: lo hace el título grande, no el color (un rojo para la

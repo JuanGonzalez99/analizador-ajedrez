@@ -1297,7 +1297,46 @@ function deNuevoPos() {
    va al análisis de siempre —tarjeta, curva, cuadritos—, como un PGN pegado
    pero sabiendo de qué lado jugó Juan. El "‹" de la Partida vuelve acá. Con
    la partida sin terminar el resultado va en "*". */
-function pgnDePos(yo = "Vos") {
+/* LAS NOTAS Y LO QUE DIJO EL MOTOR (12-dic, "Las notas para el profe"):
+   cada jugada puede llevar un comentario del PGN con, en este orden, "con
+   pista", la nota de Juan ("Pensé: …", tal como la dictó) y, si llega el
+   análisis (`an`, lo que devuelve `analizarPartida` de esta misma partida),
+   lo que dijo el motor: en las jugadas con nota siempre, y en las de Juan
+   que fueron error, omisión o error grave, como "Momento crítico" aunque no
+   tengan nota. Analizar lleva las notas sin el motor (lo dice la tarjeta);
+   el texto para el profe, con. */
+function comentarioDePos(i, an, deJuan) {
+  const partes = [];
+  const nota = (POS.notas || [])[i];
+  if (nota) partes.push("Pensé: " + limpiarNota(nota));
+  const f = an && an.filas && an.filas[i];
+  if (f && an.evs && an.evs[i]) {
+    const critico = deJuan(i) && /^(error|omision|grave)$/.test(f.cat);
+    if (nota || critico) partes.push(motorDeLaFila(f, an.evs[i], an.fens[i], critico));
+  }
+  return partes.join(". ");
+}
+/* las llaves cierran el comentario del PGN y los corchetes abren un
+   comando (`[%clk`): la nota es texto libre dictado, así que se cambian */
+const limpiarNota = t => String(t).replace(/[{\[]/g, "(").replace(/[}\]]/g, ")").replace(/\s+/g, " ").trim();
+/* "Motor: error; la mejor era Nf3 (+0.35), quedó en -1.20." La cifra, desde
+   las blancas, como cualquier PGN; la de la mejor es la de la posición de
+   antes (lo que daba jugar la mejor), la otra la de después. Si la jugada
+   era la mejor lo dice LA CATEGORÍA, no comparar con `f.mejor`: un mate
+   distinto del que eligió el motor también es "Mejor" (`esMejor`, revisor
+   de ajedrez, v1.46). La de libro no dice "la mejor era": suena a que se
+   apartó de algo. Y el final dice cómo terminó, con `f.remate`. */
+function motorDeLaFila(f, evAntes, fenAntes, critico) {
+  const cat = CATEGORIAS[f.cat] ? CATEGORIAS[f.cat].nombre.toLowerCase() : "";
+  const antes = textoEval(evAntes, fenAntes.split(" ")[1]);
+  const mejor = f.mejor ? sanDeUci(fenAntes, f.mejor) : null;
+  const fue = /^(brillante|genial|mejor)$/.test(f.cat) || (f.mejor && f.mejor === f.uci);
+  const fin = f.remate ? (f.remate === "tablas" ? "termina en tablas" : "es mate") : "quedó en " + f.evalTexto;
+  const que = fue ? "era la mejor (" + antes + ")" + (f.remate ? ", y " + fin : "")
+    : f.cat === "libro" || !mejor ? fin : "la mejor era " + mejor + " (" + antes + "), " + fin;
+  return (critico ? "Momento crítico: " : "Motor: ") + (cat && f.cat !== "mejor" ? cat + "; " : "") + que + ".";
+}
+function pgnDePos(yo = "Vos", an = null) {
   const c = juegoPos();
   const res = c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
   const motor = "Motor, nivel " + ((POS.cambios || []).some(c => /nivel/.test(c)) ? (POS.nivel0 || NIVEL_POS) + " y otros" : NIVEL_POS);
@@ -1313,9 +1352,11 @@ function pgnDePos(yo = "Vos") {
   const claves = new Set((POS.pistas || []).map(x => x.clave));
   const conP = new Set(POS.ucis.map((u, i) => i).filter(i => claves.has(POS.inicial + " moves " + POS.ucis.slice(0, i).join(" "))));
   let cuerpo = c.pgn({ max_width: 0 }).split("\n\n").pop();
-  if (conP.size) {
+  const deJuan = i => !mezcla && (i % 2 === 0) === (POS.inicial.split(" ")[1] === POS.yo);
+  const coment = POS.sans.map((s, i) => [conP.has(i) ? "con pista" : "", comentarioDePos(i, an, deJuan)].filter(Boolean).join(". "));
+  if (coment.some(Boolean)) {
     const j = new Chess(POS.inicial);
-    POS.sans.forEach((san, i) => { j.move(san); if (conP.has(i)) j.set_comment("con pista"); });
+    POS.sans.forEach((san, i) => { j.move(san); if (coment[i]) j.set_comment(coment[i]); });
     cuerpo = j.pgn({ max_width: 0 }).split("\n\n").pop();
   }
   return cab.map(([k, v]) => `[${k} "${v}"]`).join("\n") + "\n\n" + cuerpo + " " + res;
@@ -1323,7 +1364,10 @@ function pgnDePos(yo = "Vos") {
 $("posAnalizar").onclick = seguro("posición: analizar", async () => {
   if (!POS || POS.error || !hayJugadaMia()) return;
   await soltarLaSola(true);
-  if (TRABAJANDO) return avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes" : "Esperá que termine el análisis");
+  /* con Parar adentro (revisor de UX, v1.46): en Posiciones no se ve
+     `#detener`, y lo del profe corre acá mismo */
+  if (TRABAJANDO) return avisar(QUE_CORRE === "mes" ? "Esperá que termine el mes" : QUE_CORRE === "profe" ? "Analizando para el profe" : "Esperá que termine el análisis",
+    { texto: "Parar", hacer: () => $("detener").click() });
   cancelarMotorPos();
   ELEGIDA = pgnDePos(); ELEGIDA_ID = idPartida({ pgn: ELEGIDA });
   ELEGIDA_META = null; ELEGIDA_YO = POS.yo;
@@ -1336,7 +1380,7 @@ $("posAnalizar").onclick = seguro("posición: analizar", async () => {
    cabecera). A mitad de partida también: trabarse es cuando más sirve. El
    objetivo y si se cumplió entran con "El objetivo en el link". */
 let PROFE_T = null;
-function textoProfe(base) {
+function textoProfe(base, an = null, sinMotor = "") {
   const nom = c => c === "w" ? "blancas" : "negras";
   /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
   /* el objetivo va solo con su color: el del otro lado no es el ejercicio */
@@ -1366,7 +1410,8 @@ function textoProfe(base) {
        : "").trimEnd() : "") + "\n" +
     /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
        que un modelo de lenguaje hace mal (revisor de ajedrez) */
-    "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n\n" + pgnDePos("Yo") + "\n";
+    "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n" + (sinMotor ? "(Sin lo del motor: " + sinMotor + ".)\n" : "") +
+    "\n" + pgnDePos("Yo", an) + "\n";
 }
 /* LAS PISTAS EN EL TEXTO PARA EL PROFE (revisor de ajedrez, 8-dic): dónde
    se trabó, que es lo más útil para él. "" sin pistas. */
@@ -1390,23 +1435,21 @@ function anotarCambio(que) {
   if (!POS || POS.fens.length < 2) return;
   POS.cambios = (POS.cambios || []).concat("en la jugada " + fenPos().split(" ")[5] + " " + que);
 }
-$("posProfe").onclick = seguro("posición: copiar para el profe", () => {
-  if (!POS || POS.error || !hayJugadaMia()) return;
-  const t = textoProfe(location.origin + location.pathname);
-  /* LA CONFIRMACIÓN EN EL MISMO BOTÓN (revisor de UX, v1.28): el aviso de
-     abajo tapaba la tarjeta del final en el celu y caía sobre el tablero en
-     la compu, lejos del clic. 2 s con la tilde y "Copiado", en seco, y
-     vuelve solo; el aviso queda para el error. */
-  const ok = () => {
-    const b = $("posProfe"), svg = b.querySelector("svg");
-    if (!b.dataset.icono) b.dataset.icono = svg.innerHTML;
-    svg.innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
-    $("posProfeTxt").textContent = "Copiado";
-    clearTimeout(PROFE_T);
-    PROFE_T = setTimeout(() => { svg.innerHTML = b.dataset.icono; $("posProfeTxt").textContent = "Copiar para el profe"; }, 2000);
-  };
-  /* sin el portapapeles moderno (o si lo niega), el viejo con un área de
-     texto; si tampoco, se dice (alert no: en el celu tapa todo) */
+/* COPIAR, CON LO QUE DIJO EL MOTOR (12-dic): antes de copiar se analiza la
+   partida como lo haría Analizar (la misma partida, la misma profundidad y
+   la misma caché: si ya se analizó sale al toque, y Analizar después
+   también). Mientras, el botón dice "Analizando N de M". Si otra cosa usa
+   el motor, se copia sin él y el texto lo dice. Si la partida cambió
+   mientras pensaba (una jugada, Deshacer), no se copia: el análisis es de
+   otra. Y si el portapapeles no deja escribir después de esperar (el
+   navegador pide un toque reciente), queda listo y el botón dice "Tocá para
+   copiar": el toque siguiente copia lo ya armado. */
+let PROFE_LISTO = null, PROFE_CORRE = false;
+const rotuloProfe = t => { $("posProfeTxt").textContent = t; };
+/* el ancho de reposo como piso mientras el rótulo cambia; se suelta al volver */
+const anchoProfe = si => { const b = $("posProfe");
+  if (!si) b.style.minWidth = ""; else if (!b.style.minWidth && $("posProfeTxt").textContent === "Copiar para el profe") b.style.minWidth = b.getBoundingClientRect().width + "px"; };
+function copiarTexto(t, ok, falla) {
   const aMano = () => {
     const a = document.createElement("textarea");
     a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
@@ -1414,10 +1457,71 @@ $("posProfe").onclick = seguro("posición: copiar para el profe", () => {
     let hecho = false;
     try { hecho = document.execCommand("copy"); } catch (e) { hecho = false; }
     a.remove();
-    if (hecho) ok(); else avisar("No se pudo copiar: el navegador no lo deja");
+    if (hecho) ok(); else falla();
   };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, aMano);
   else aMano();
+}
+$("posProfe").onclick = seguro("posición: copiar para el profe", async () => {
+  if (!POS || POS.error || !hayJugadaMia()) return;
+  /* el segundo toque mientras analiza contesta, con Parar (revisor de UX,
+     v1.46: en Posiciones no hay renglón de estado ni `#detener` a la vista);
+     al parar se copia sin el motor */
+  if (PROFE_CORRE) return avisar("Analizando para el profe", { texto: "Parar", hacer: () => $("detener").click() });
+  const base = location.origin + location.pathname;
+  /* LA CONFIRMACIÓN EN EL MISMO BOTÓN (revisor de UX, v1.28): el aviso de
+     abajo tapaba la tarjeta del final en el celu y caía sobre el tablero en
+     la compu, lejos del clic. 2 s con la tilde y "Copiado", en seco, y
+     vuelve solo; el aviso queda para el error. */
+  /* "Copiado sin el motor" si faltó lo que se pidió (revisor de UX, v1.46:
+     la misma tilde decía lo mismo con el motor y sin él) */
+  const ok = (sin = false) => {
+    PROFE_LISTO = null;
+    const b = $("posProfe"), svg = b.querySelector("svg");
+    if (!b.dataset.icono) b.dataset.icono = svg.innerHTML;
+    svg.innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    rotuloProfe(sin ? "Copiado sin el motor" : "Copiado");
+    clearTimeout(PROFE_T);
+    PROFE_T = setTimeout(() => { svg.innerHTML = b.dataset.icono; rotuloProfe("Copiar para el profe"); anchoProfe(false); }, 2000);
+  };
+  const pgn = pgnDePos();
+  /* lo ya armado de un toque anterior, si la partida es la misma */
+  if (PROFE_LISTO && PROFE_LISTO.pgn === pgn) { const sin = PROFE_LISTO.sin;
+    return copiarTexto(PROFE_LISTO.t, () => ok(sin), () => avisar("No se pudo copiar: el navegador no lo deja")); }
+  PROFE_LISTO = null;
+  await soltarLaSola(true);
+  /* sin falla de copiado al esperar: el texto queda listo para el toque siguiente */
+  const listo = (t, sin) => { PROFE_LISTO = { pgn, t, sin }; rotuloProfe("Tocá para copiar"); };
+  if (TRABAJANDO) {
+    const t = textoProfe(base, null, QUE_CORRE === "mes" ? "la app estaba analizando el mes" : "la app estaba analizando otra partida");
+    return copiarTexto(t, () => ok(true), () => avisar("No se pudo copiar: el navegador no lo deja"));
+  }
+  let an = null, parado = false;
+  PROFE_CORRE = true;
+  anchoProfe(true);
+  $("posProfe").classList.add("corre");
+  ocupado(true);
+  QUE_CORRE = "profe";
+  try {
+    rotuloProfe("Analizando\u2026");
+    an = await analizarPartida(pgn, +$("prof").value, idPartida({ pgn }), (h, tot, fase) => {
+      if (fase === "análisis") rotuloProfe("Analizando " + h + " de " + tot);
+    }, { ...opcionesDePantalla() });
+  } catch (e) {
+    an = null;
+    parado = CANCELAR;
+    window.LOG.add("!", "copiar para el profe: " + (e && e.message));
+  } finally {
+    PROFE_CORRE = false;
+    $("posProfe").classList.remove("corre");
+    QUE_CORRE = null;
+    ocupado(false);
+  }
+  /* si se fue de Posiciones mientras pensaba, se paró y no se copia */
+  if (VISTA !== "posicion") { rotuloProfe("Copiar para el profe"); anchoProfe(false); return; }
+  if (!POS || pgnDePos() !== pgn) { rotuloProfe("Copiar para el profe"); anchoProfe(false); return avisar("La partida cambió mientras analizaba: tocá de nuevo"); }
+  const t = textoProfe(base, an, an ? "" : parado ? "paré el análisis" : "el análisis no terminó");
+  copiarTexto(t, () => ok(!an), () => listo(t, !an));
 });
 /* desde la hoja se cierra, así se ve la posición de vuelta */
 $("posReiniciar").onclick = seguro("posición: de nuevo", () => { verHojaPos(false); deNuevoPos(); });
