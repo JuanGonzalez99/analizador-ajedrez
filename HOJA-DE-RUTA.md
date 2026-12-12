@@ -12,10 +12,10 @@ este archivo.
 
 **Estado (12-dic-2026).** La etapa en curso es **El análisis después
 de jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "Las notas para el profe". Ya están abrir desde el Compartir de
+sigue "La partida en curso y sus notas sobreviven a salir (lo mínimo)". Ya están abrir desde el Compartir de
 chess.com (v1.39), la barra en vivo (v1.41), toda la partida a la vista
 mientras se analiza (v1.43), la última partida sin pedirla (v1.44) y la
-nota de cada jugada (v1.45). Después vienen **Pensar en voz alta** (queda
+nota de cada jugada (v1.45) y las notas para el profe (v1.46). Después vienen **Pensar en voz alta** (queda
 el momento crítico) y el **Explorador de aperturas**, que entraron el 9-dic
 (Juan: pensar en voz alta es *"justo lo que necesito"*), y recién ahí se
 retoma **Posiciones (etapa 4)**, en pausa con "Lo que ya estaba de
@@ -343,7 +343,7 @@ estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
 corre una o dos veces por día (GitHub demora los `schedule`), así que queda
 para el Mes ("La nube", en Esperan a Juan).
 
-- [ ] **Las notas para el profe**. "Copiar para el profe" lleva cada nota
+- [x] ~~**Las notas para el profe**~~ (hecho en la v1.46: Copiar analiza antes y lleva cada nota con lo que dijo el motor, y los errores como momentos críticos; Analizar lleva las notas). "Copiar para el profe" lleva cada nota
       como comentario del PGN junto a lo que dijo el motor (la mejor y la
       evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
       leerlas: vienen sin signos y con casillas mal oídas que la posición
@@ -880,6 +880,25 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       1366 y a 1920, `#altLista div.alt` de [857,242] a [857,260]; ver qué
       cambia de alto arriba, el título "En lugar de…" en dos renglones o la
       cabecera. Va contra "nada hace saltar lo fijo mientras uno encadena".)
+      **12-dic: reservar no alcanza, es un lavado con variantes.** Se probó
+      (v1.46.1, frenada por el revisor de UX y no subida): que las dos
+      tarjetas guarden lo mismo deja quieta la lista, pero el veredicto queda
+      con un renglón vacío que nunca se llena (`encajarExplicacion` recorta a
+      `--rExp`) y se ve en todas las jugadas. La causa es de forma: la
+      variante tiene un renglón que el veredicto no tiene (`#pSub`, cuyo
+      "pierde 10.33" además repite el cuadrito Pérdida de abajo; lo nuevo es
+      solo "en la partida Qh5+ pierde 4.66"), y se parte en tres piezas
+      (tarjeta punteada, cuadritos sueltos y la lista con el borde del
+      veredicto) mientras el veredicto es una sola. La pregunta del
+      rediseño: cómo tienen las dos los mismos renglones para que la lista
+      no se mueva sin reservar nada. Direcciones: la comparación con lo
+      jugado adentro de un valor (el cuadrito Pérdida, o la fila de la
+      jugada de la partida en la lista); lo que crece debajo de la lista,
+      con la lista pegada al título; la variante como el mismo veredicto en
+      otro estado. No pisar (§2): "La tarjeta que no cambia de alto" y "Las
+      tres mejores son las que había en lugar de la jugada que se mira".
+      3 o 4 variantes, en la próxima noche de compu; hasta entonces queda el
+      salto de 18 (pasa una vez; el hueco se vería siempre).
 - [ ] **[PC] El Resumen deja ver 92 px de un nombre largo a 1000** (lo
       marcó la pasada de nombres de 25 letras, 3-dic): por debajo de la
       vara de 110 del rival. Con el Resumen repartido de la v1.24 deja 96.
@@ -981,7 +1000,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       disposición de la compu (tablero y panel) o una propia; va con "[PC]
       La columna de Posiciones, vacía mientras se juega".
 - [ ] **Las notas de Posiciones en la tarjeta de la Partida** (revisor de
-      rumbo, 12-dic; lo que la v1.45 dejó para "Las notas para el profe"):
+      rumbo, 12-dic; lo que la v1.45 dejó para "Las notas para el profe" (v1.46), que no lo trajo):
       al analizar una partida dictada, la nota de cada jugada a la vista en
       la Partida. Forma nueva: variantes.
 

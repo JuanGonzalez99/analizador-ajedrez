@@ -169,6 +169,10 @@ quiera cambiar.
 - **Antes de tachar un ítem, grepear la hoja por su nombre**: todo ítem
   que diga que "va con" él o que él lo resuelve se mide en esa misma
   versión, y si no quedó resuelto se escribe en ese ítem (causa G, v1.11).
+- **Reservar lugar para algo que en ese estado nunca llega es un hueco**,
+  no un costo (v1.46.1): si para que nada salte una tarjeta tiene que
+  guardar un renglón vacío para siempre, la causa es de forma y va con
+  variantes.
 - **Un final que puede salir distinto** (completo, sin el motor, cortado)
   lleva su propio rótulo, y se mira cada uno (v1.46). **Un ejemplo para
   otro lector** (`PROFE.md`) sale de correr el motor del repo y se coteja
