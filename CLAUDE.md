@@ -169,6 +169,10 @@ quiera cambiar.
 - **Antes de tachar un ítem, grepear la hoja por su nombre**: todo ítem
   que diga que "va con" él o que él lo resuelve se mide en esa misma
   versión, y si no quedó resuelto se escribe en ese ítem (causa G, v1.11).
+- **Un final que puede salir distinto** (completo, sin el motor, cortado)
+  lleva su propio rótulo, y se mira cada uno (v1.46). **Un ejemplo para
+  otro lector** (`PROFE.md`) sale de correr el motor del repo y se coteja
+  con el resto del mismo ejemplo.
 - Una regla nueva en `DISENO.md` se busca en toda la app; lo que aparezca,
   a Relleno. Lo aceptado a sabiendas se escribe en el traspaso con "se
   acepta" y su porqué.
