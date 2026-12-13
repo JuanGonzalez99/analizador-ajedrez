@@ -232,6 +232,12 @@ try {
          Mientras algo corre, el estado ocupa el lugar del subtítulo. -->
     <div class="cabTit"><div class="l1"><span class="camino" id="caminoPartida"></span><span id="revRival" class="rival"></span><span id="revElo" class="elo"></span><span id="revFin" class="fin"></span></div>
       <div class="l2"><span id="revAp"></span><span id="revEstado"></span></div></div>
+    <!-- COPIAR PARA EL PROFE, EN LA COMPU (13-dic; el revisor eligió la C de
+         cuatro con este ajuste): la acción de la página en la barra de la
+         página, a la izquierda de la tuerca, chico con ícono y texto. En el
+         celu no se dibuja: allá va al pie del Resumen. Apagado mientras se
+         analiza. -->
+    <button type="button" id="revProfeCab" class="chico revProfe"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="revProfeTxt" aria-live="polite">Copiar para el profe</span></button>
     <!-- LA TUERCA ESTÁ DIBUJADA, no es el glifo ⚙ del sistema (v0.92). Es la
          misma lección de las piezas de la v27 (§4bis): un glifo depende de la
          fuente del aparato y el que sale es el hueco pensado para texto
@@ -378,6 +384,11 @@ try {
   <p class="cap" id="capResumen"></p>
   <div class="marcador" id="marcador"></div>
   <div class="tw"><table id="resumen"></table></div>
+  <!-- COPIAR PARA EL PROFE, EN EL CELU (13-dic, la C de cuatro): la partida
+       entera se lleva desde el resumen de la partida entera, al terminar de
+       repasarla. El Resumen sale con el análisis terminado, así que el
+       botón llega cuando ya se puede usar. En la compu va a la cabecera. -->
+  <div class="fila revProfeFila"><button type="button" id="revProfe" class="chico revProfe"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="revProfeTxt" aria-live="polite">Copiar para el profe</span></button></div>
 </div>
 
 <!-- MIS POSICIONES, LA ENTRADA DEL MÓDULO (v1.37; Juan eligió la 4 de cuatro

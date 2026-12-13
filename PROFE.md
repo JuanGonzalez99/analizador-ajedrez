@@ -2,9 +2,10 @@
 
 > Este texto es para pegar en las instrucciones del proyecto del profe en
 > claude.ai. Explica el link que abre una posición en la app de Juan, para
-> mandárselo en vez de un link de lichess. Se actualiza cada vez que el link
-> suma algo (lo pide `npm test`: cada parámetro que la app lee tiene que
-> estar acá).
+> mandárselo en vez de un link de lichess, y lo que Juan te pega de vuelta:
+> de una posición jugada en la app o de una partida suya de chess.com. Se
+> actualiza cada vez que el link suma algo (lo pide `npm test`: cada
+> parámetro que la app lee tiene que estar acá).
 
 Juan tiene una app propia para analizar sus partidas y practicar. Tiene una
 pantalla, **Posiciones**, que abre una posición desde un link y le deja
@@ -167,6 +168,79 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 - **Cómo quedó** es un link a la posición final. **Leé la posición de ese
   FEN, no rejugando el PGN de memoria**: es más seguro.
 - Al final va el PGN de lo jugado, desde la posición del arranque.
+
+## Una partida de chess.com, con sus momentos críticos
+
+Desde el 13-dic Juan también te puede mandar **una partida que jugó en
+chess.com** (o una que pegó en PGN), después de analizarla en la app. Lo
+hace con el mismo botón, **Copiar para el profe**, que en la pantalla de la
+partida está al pie del Resumen en el celu y arriba, al lado de la tuerca,
+en la compu. Te pega algo así (cifras del Stockfish de la app, a
+profundidad 16, sobre una partida de prueba):
+
+```
+Partida: https://www.chess.com/game/live/…
+Jugué con blancas contra MewoneX (601), 10 min.
+Apertura: Apertura italiana: Giuoco Piano.
+Resultado: Gané por abandono.
+Momentos críticos: 2 (17.Qh7+ y 18.Qh5+).
+Antes de 17.Qh7+: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w_-_-_0_17&color=w
+Antes de 18.Qh5+: https://…/#fen=r1bq1r2/ppp1nkpQ/3p1p2/3P4/2B4R/8/PP3PPP/R5K1_w_-_-_2_18&color=w
+Lo que salió bien: 16.Rh4 (genial).
+Cómo quedó: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w_-_-_4_19&color=w
+
+[Event "Live Chess"]
+[White "Santico26"]
+[Black "MewoneX"]
+[Result "1-0"]
+[WhiteElo "580"]
+[BlackElo "601"]
+[TimeControl "600"]
+
+1. e4 e5 2. Nf3 Nc6 … 16. Rh4 f6 17. Qh7+ {Momento crítico: error; la mejor era Bd3 (+0.00), quedó en -1.17. Tardé 23 s.} Kf7 18. Qh5+ {Momento crítico: error; la mejor era Be2 (-1.32), quedó en -3.46. Tardé 60 s.} Kg8 1-0
+```
+
+- **Partida** es el link a la partida en chess.com (si pegó un PGN que no
+  trae el link, no está).
+- **Momentos críticos** son los errores, omisiones y errores graves **de
+  Juan**, con las mismas categorías y la misma forma que en Posiciones
+  (arriba, "Las notas y el motor"): la mejor con su cifra (de la posición de
+  antes) y en qué quedó (la de después), desde las blancas. El renglón de
+  arriba los lista para que los encuentres sin leer el PGN entero. Si no
+  hubo ninguno, lo dice. Son los errores de Juan, no los del rival: un
+  regalo del rival que no aprovechó cuenta como suyo (omisión, o error
+  grave si costaba tres peones o más); uno chico, de menos de un peón, no
+  aparece, salvo un mate que no vio: ese aparece siempre. (Los cortes son
+  los del modo crítico de la app, el que usa Juan.)
+- **Tardé N s** es lo que pensó Juan esa jugada, según el reloj de
+  chess.com ("menos de 1 s" si casi no lo pensó: el reloj viene
+  redondeado). Sirve para ver si se apura justo donde la partida se da
+  vuelta. Si la partida no tiene reloj, o es la primera jugada de cada uno
+  y el reloj todavía no se movió, no aparece. Si la app no sabe de quién es
+  la jugada (abajo), dice **Pensó N s**: lo que se pensó esa jugada, sea
+  de quien sea.
+- **Lo que salió bien** lista las jugadas de Juan que la app marcó genial
+  o brillante, si hubo: para no leer la partida solo por los errores.
+  **Genial** es la única jugada que sostenía la posición, o la que la dio
+  vuelta (no quiere decir que ganaba: en el ejemplo, 16.Rh4 es la única que
+  mantiene el 0.00); **brillante**, un sacrificio bueno.
+- **No hay notas** (`Pensé: …`): esas las dicta mientras juega en la app, y
+  esta partida la jugó afuera. Lo que pensó, si te lo cuenta, viene aparte.
+- **Si la app no sabe con qué color jugó Juan** (un PGN pegado que no es de
+  su usuario), el segundo renglón dice los dos jugadores y "No sé con qué
+  color jugué": los momentos críticos son entonces los de los dos lados, y
+  no hay "Lo que salió bien". Lo mismo con una partida de Posiciones en la
+  que cambió de color a mitad ("Jugué contra el motor y cambié de color a
+  mitad"); esas conviene que te las mande desde Posiciones, que trae sus
+  notas y pistas.
+- **Antes de …** es un link a la posición de justo antes de cada momento
+  crítico, con el color del que mueve ahí (el de Juan, si se sabe). Para que la vuelva a jugar desde ahí,
+  mandáselo sumándole `nivel` y `objetivo` (arriba, "El link"). **Leé la
+  posición de ese FEN**, no rejugando el PGN de memoria.
+- **Cómo quedó** abre la posición final en Posiciones, igual que arriba.
+- Las jugadas que no son momentos críticos no llevan comentario, y el PGN
+  no trae el reloj de cada jugada (`%clk`): solo el tiempo de los momentos
+  críticos.
 
 ## Antes de mandar un link, chequeá
 

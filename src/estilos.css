@@ -970,6 +970,16 @@
   #posProfe.corre #posProfeTxt { font-variant-numeric: tabular-nums; }
   #posProfe.corre { cursor: progress; }
   #posProfe::before, #posAnalizar::before { content: ""; position: absolute; inset: -6px 0; }
+  /* COPIAR PARA EL PROFE EN LA PARTIDA (13-dic): la misma pieza que
+     #posProfe (ícono, texto, 36 a la vista y 48 de toque). En el celu, al
+     pie del Resumen a 24 de la tabla: entre secciones (§1.5), para que no
+     se lea como un renglón más de ella. El de la cabecera es de la compu. */
+  .revProfe { display: inline-flex; align-items: center; gap: var(--e-2); position: relative; }
+  .revProfe::before { content: ""; position: absolute; inset: -6px 0; }
+  .revProfe svg { flex: none; }
+  .revProfeFila { margin: var(--e-6) 0 0; }
+  #revProfeCab { display: none; }
+  .revProfe:disabled { opacity: .4; cursor: default; }
   .posProfeFila + #posFin { margin-top: 20px; }
   /* EL FINAL CON PESO: lo hace el título grande, no el color (un rojo para la
      derrota grita). Borde de acento solo si ganaste. "Otra vez" es el único

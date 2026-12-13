@@ -1413,6 +1413,78 @@ function textoProfe(base, an = null, sinMotor = "") {
     "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n" + (sinMotor ? "(Sin lo del motor: " + sinMotor + ".)\n" : "") +
     "\n" + pgnDePos("Yo", an) + "\n";
 }
+/* COPIAR PARA EL PROFE DESDE LA PARTIDA (13-dic, pregunta del profe: "¿se
+   puede importar una partida de chess.com y exportarla con los momentos
+   críticos, como en Posiciones?"). Lo mismo que el de Posiciones, para una
+   partida analizada (`r`, la `R` de la Partida): de dónde salió, con qué
+   color y contra quién, el resultado, la lista de los momentos críticos y
+   el PGN con cada uno comentado por `motorDeLaFila`. Sin notas: se jugó
+   afuera de la app. Sí el tiempo que pensó esa jugada, si el reloj lo dice:
+   "se apura" es de lo que busca el profe (PROFE.md). Sin saber de qué lado
+   jugó Juan (un PGN pegado sin su usuario), los momentos críticos son de
+   los dos lados y se avisa. Pura: el resultado y la apertura los pone quien
+   llama (`desenlace`, `aperturaEs`), y `base` es la dirección de la app. */
+function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}) {
+  const nom = c => c === "w" ? "blancas" : "negras";
+  const cab = r.cab || {}, meta = r.meta || null;
+  /* UNA PARTIDA DE POSICIONES CON EL COLOR CAMBIADO A MITAD (revisor de
+     ajedrez, v1.47): `pgnDePos` pone "… y el motor" en los dos lados; ahí
+     no se sabe de quién es cada jugada y se trata como sin color */
+  const mezcla = /y el motor$/.test(cab.White || "") && /y el motor$/.test(cab.Black || "");
+  if (mezcla) lado = null;
+  /* un PGN que salió de la app y se pegó suelto: el color de "Yo" o "Vos"
+     es el de Juan (revisor de ajedrez, v1.47) */
+  else if (!lado) lado = /^(Yo|Vos)$/.test(cab.White || "") ? "w" : /^(Yo|Vos)$/.test(cab.Black || "") ? "b" : null;
+  const deJuan = i => !lado || r.fens[i].split(" ")[1] === lado;
+  /* el tiempo en primera persona solo si la jugada es seguro de Juan; sin
+     color es de cualquiera de los dos (revisor de ajedrez, v1.47). Los
+     relojes vienen redondeados: 0 es "menos de 1" */
+  const tiempo = t => t == null ? "" : (lado ? " Tardé " : " Pensó ") +
+    (t < 1 ? "menos de 1" : t < 10 ? String(t).replace(".", ",") : Math.round(t)) + " s.";
+  const criticos = [], bien = [];
+  const coment = r.jugadas.map((j, i) => {
+    const f = r.filas[i];
+    if (!f || !r.evs || !r.evs[i] || !deJuan(i)) return "";
+    /* lo que salió bien, en un renglón (revisor de ajedrez, v1.47: que el
+       profe no lea solo los errores; NORTE) */
+    if (lado && /^(brillante|genial)$/.test(f.cat)) bien.push(sanConNumero(r.fens[i], j.san) + " (" + CATEGORIAS[f.cat].nombre.toLowerCase() + ")");
+    if (!/^(error|omision|grave)$/.test(f.cat)) return "";
+    criticos.push({ san: sanConNumero(r.fens[i], j.san), fen: r.fens[i] });
+    return motorDeLaFila(f, r.evs[i], r.fens[i], true) + tiempo(r.tiempos && r.tiempos[i]);
+  });
+  /* la cabecera que sirve para leerla; las de chess.com de más (zona
+     horaria, hora UTC, la posición final) no dicen nada. El arranque sale
+     de lo que se rejuega (`fens[0]`, ya limpio), no del FEN crudo de la
+     cabecera (revisor de ajedrez, v1.47: un "KQkq" sin torres pasaba) */
+  const claves = ["Event", "Site", "Date", "White", "Black", "Result", "WhiteElo", "BlackElo", "TimeControl", "Termination"];
+  const val = k => k === "White" || k === "Black" ? String(cab[k]).replace(/^Vos\b/, "Yo") : String(cab[k]);
+  const cabPgn = claves.filter(k => cab[k]).map(k => `[${k} "${val(k).replace(/"/g, "'")}"]`)
+    .concat(r.fens[0] !== new Chess().fen() ? ['[SetUp "1"]', `[FEN "${r.fens[0]}"]`] : []).join("\n");
+  const j = new Chess(r.fens[0]);
+  r.jugadas.forEach((m, i) => { j.move({ from: m.from, to: m.to, promotion: m.promotion }); if (coment[i]) j.set_comment(coment[i]); });
+  const res = /^(1-0|0-1|1\/2-1\/2)$/.test(cab.Result || "") ? cab.Result : "*";
+  const cuerpo = j.pgn({ max_width: 0 }).split("\n\n").pop() + " " + res;
+  const nombre = c => { const n = c === "w" ? cab.White : cab.Black, e = c === "w" ? cab.WhiteElo : cab.BlackElo;
+    return (n || nom(c)) + (e && e !== "?" ? " (" + e + ")" : ""); };
+  const cad = r.cadencia ? ", " + r.cadencia.nombre : "";
+  const link = (meta && meta.url) || (/^https?:\/\//.test(cab.Link || "") ? cab.Link : "");
+  const y = l => l.join(", ").replace(/, ([^,]+)$/, " y $1");
+  const fin = r.fens[r.fens.length - 1];
+  return (link ? "Partida: " + link + "\n" : "") +
+    (lado ? "Jugué con " + nom(lado) + " contra " + nombre(lado === "w" ? "b" : "w") + cad + ".\n"
+      : mezcla ? "Jugué contra el motor y cambié de color a mitad: los momentos críticos son de los dos colores.\n"
+      : "Blancas: " + nombre("w") + ". Negras: " + nombre("b") + cad + ". No sé con qué color jugué: los momentos críticos son de los dos.\n") +
+    (apertura ? "Apertura: " + apertura + ".\n" : "") +
+    (resultado ? "Resultado: " + resultado + ".\n" : "") +
+    "Momentos críticos: " + (criticos.length ? criticos.length + " (" + y(criticos.map(c => c.san)) + ")." : "ninguno (ni un error, omisión o error grave" + (lado ? " mío" : "") + ").") + "\n" +
+    /* la posición de antes de cada uno, en un link: para mandarlo a
+       jugarla de nuevo sin rearmarla rejugando el PGN (lo que un modelo de
+       lenguaje hace mal, revisor de ajedrez, v1.28) */
+    criticos.map(c => "Antes de " + c.san + ": " + base + "#fen=" + c.fen.replace(/ /g, "_") + "&color=" + c.fen.split(" ")[1] + "\n").join("") +
+    (bien.length ? "Lo que salió bien: " + y(bien) + ".\n" : "") +
+    "Cómo quedó: " + base + "#fen=" + fin.replace(/ /g, "_") + (lado ? "&color=" + lado : "") + "\n" +
+    "\n" + cabPgn + "\n\n" + cuerpo + "\n";
+}
 /* LAS PISTAS EN EL TEXTO PARA EL PROFE (revisor de ajedrez, 8-dic): dónde
    se trabó, que es lo más útil para él. "" sin pistas. */
 function textoPistasProfe(l) {

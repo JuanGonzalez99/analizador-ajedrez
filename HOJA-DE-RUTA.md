@@ -190,7 +190,9 @@ alarga se ve, igual que una etapa.
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
   (Arreglos); y de la v1.44: "[PC] La fila marcada se corre 3 px en la tabla
   del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
-  celu centrada".
+  celu centrada"; y de la v1.47 (revisor de ajedrez): "Cuánto le quedaba
+  en los momentos críticos" y "Los links «Antes de» también en el texto
+  de Posiciones".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -352,6 +354,12 @@ para el Mes ("La nube", en Esperan a Juan).
       lleva las mismas notas en el PGN (lo que la v1.45 dejó para acá).
       Mostrarlas en la tarjeta de la Partida no es de este ítem: va al final
       de Relleno.
+- [x] ~~**Copiar para el profe desde la Partida**~~ (hecho en la v1.47,
+      13-dic, de día; pedido de Juan con una pregunta del profe): una
+      partida de chess.com analizada se copia con sus momentos críticos,
+      un link a la posición de antes de cada uno y el tiempo que pensó. En
+      el celu al pie del Resumen; en la compu en la cabecera. Es la mitad
+      de "Llevársela" de `NORTE.md` (el PGN pelado y el FEN sueltos no).
 - [ ] **La partida en curso y sus notas sobreviven a salir (lo mínimo)**
       (revisor de rumbo, 12-dic: la v1.45 dejó la nota sin guardar porque
       "va con «La partida contra el motor sobrevive a salir»", que está en
@@ -1131,3 +1139,12 @@ Pendientes que estaban anotados solo en el traspaso.
       las jugadas estén en notación algebraica", que es falso. Con un FEN
       que no es la inicial, si falla un O-O o el campo de enroque es X-FEN
       ("GEge"), decir "parece de Chess960". Raro: lichess manda la cabecera.
+- [ ] **Cuánto le quedaba en los momentos críticos** (revisor de ajedrez,
+      v1.47): sumar "me quedaban N s" al "Tardé N s" del texto para el
+      profe de la Partida. En el ejemplo de `PROFE.md`, 18.Qh5+ deja a Juan
+      con 1 s, y el apuro de tiempo es el patrón que busca el profe. El
+      `restan` ya está en `segundosPensados`; no se emite todavía.
+- [ ] **Los links «Antes de» también en el texto de Posiciones** (revisor
+      de ajedrez, v1.47): el de la Partida trae un link a la posición de
+      antes de cada momento crítico; el de Posiciones (`textoProfe`), no.
+      Que los dos digan lo mismo, y `PROFE.md` en un solo lugar.

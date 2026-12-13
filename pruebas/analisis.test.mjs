@@ -4522,10 +4522,10 @@ const posicion = (() => {
   return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio",
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "textoProfePartida",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { textoProfePartida, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -4623,6 +4623,79 @@ test("las notas y lo que dijo el motor van en el PGN para el profe", () => {
   P.poner({ inicial: I, fens, sans, ucis, yo: "b", cambios: [], pistas: [], notas: [] });
   assert.match(P.textoProfe("u", null, "la app estaba analizando el mes"), /\n\(Sin lo del motor: la app estaba analizando el mes\.\)\n/);
   assert.doesNotMatch(P.textoProfe("u", { filas, evs, fens }), /Sin lo del motor/);
+});
+/* COPIAR PARA EL PROFE DESDE LA PARTIDA (13-dic, pregunta del profe): una
+   partida de chess.com ya analizada, con Juan de negras. Los momentos
+   críticos son solo los suyos (el error de las blancas no), con lo que
+   tardó si el reloj lo dice; la cabecera del PGN sin lo de más; sin saber
+   el color, los de los dos lados y se avisa. */
+test("Copiar para el profe desde la Partida: los momentos críticos de una partida importada", () => {
+  const P = posicion;
+  const c = new Chess(), fens = [c.fen()];
+  for (const m of ["e4", "e5", "Qh5", "Nc6", "Bc4", "Nf6", "Qxf7#"]) { c.move(m); fens.push(c.fen()); }
+  const jugadas = c.history({ verbose: true });
+  const evs = [{ cp: 30 }, { cp: 30 }, { cp: 30 }, { cp: -20 }, { cp: 30 }, { cp: 30 }, { mate: 1 }, { mate: 0 }];
+  const filas = [{ cat: "libro", uci: "e2e4", evalTexto: "+0.30" }, { cat: "libro", uci: "e7e5", evalTexto: "+0.30" },
+    { cat: "error", uci: "d1h5", mejor: "g1f3", evalTexto: "-0.20" }, { cat: "mejor", uci: "b8c6", mejor: "b8c6", evalTexto: "+0.30" },
+    { cat: "mejor", uci: "f1c4", mejor: "f1c4", evalTexto: "+0.30" }, { cat: "grave", uci: "g8f6", mejor: "g7g6", evalTexto: "M1" },
+    { cat: "mejor", uci: "h5f7", mejor: "h5f7", evalTexto: "mate", remate: "mate" }];
+  const cab = { Event: "Live Chess", Site: "Chess.com", Date: "2026.12.10", White: "Rival", Black: "Juan", Result: "1-0",
+    WhiteElo: "640", BlackElo: "610", TimeControl: "600", Termination: "Rival won by checkmate", Timezone: "UTC", CurrentPosition: "x" };
+  const r = { cab, jugadas, fens, filas, evs, tiempos: [null, null, 4, 7.5, 2, 3.25, 1], cadencia: { nombre: "10 min" },
+    meta: { url: "https://www.chess.com/game/live/1" } };
+  const t = P.textoProfePartida(r, "b", "https://app/", { resultado: "Perdí por mate", apertura: "Apertura de peón de rey" });
+  const [l1, l2, l3, l4, l5, l6] = t.split("\n");
+  assert.equal(l1, "Partida: https://www.chess.com/game/live/1");
+  assert.equal(l2, "Jugué con negras contra Rival (640), 10 min.");
+  assert.equal(l3, "Apertura: Apertura de peón de rey.");
+  assert.equal(l4, "Resultado: Perdí por mate.");
+  assert.equal(l5, "Momentos críticos: 1 (3…Nf6).");
+  assert.equal(l6, "Antes de 3…Nf6: https://app/#fen=" + fens[5].replace(/ /g, "_") + "&color=b");
+  assert.equal(t.split("\n")[6], "Cómo quedó: https://app/#fen=" + fens[7].replace(/ /g, "_") + "&color=b");
+  assert.ok(t.includes('[Termination "Rival won by checkmate"]') && !t.includes("Timezone") && !t.includes("CurrentPosition"), "la cabecera, sin lo de más");
+  assert.ok(t.trimEnd().endsWith("3. Bc4 Nf6 {Momento crítico: error grave; la mejor era g6 (-0.30), quedó en M1. Tardé 3,25 s.} 4. Qxf7# 1-0"), t.split("\n").pop() || t.trimEnd().split("\n").pop());
+  assert.ok(!/Qh5 \{/.test(t), "el error del rival no es momento crítico de Juan");
+  /* sin saber el color, los de los dos lados */
+  const t2 = P.textoProfePartida({ ...r, meta: null, tiempos: null }, null, "u/", {});
+  assert.match(t2, /^Blancas: Rival \(640\)\. Negras: Juan \(610\), 10 min\. No sé con qué color jugué: los momentos críticos son de los dos\.\n/);
+  assert.match(t2, /Momentos críticos: 2 \(2\.Qh5 y 3…Nf6\)\.\nAntes de 2\.Qh5: u\/#fen=\S+_w_\S+&color=w\nAntes de 3…Nf6: u\/#fen=\S+_b_\S+&color=b\n/);
+  assert.match(t2, /2\. Qh5 \{Momento crítico: error; la mejor era Nf3 \(\+0\.30\), quedó en -0\.20\.\}/);
+  /* ninguno */
+  const limpias = filas.map(f => ({ ...f, cat: "mejor" }));
+  assert.match(P.textoProfePartida({ ...r, filas: limpias }, "b", "u/"), /Momentos críticos: ninguno \(ni un error, omisión o error grave mío\)\./);
+  /* revisor de ajedrez, v1.47. Sin color y con reloj, nadie habla en
+     primera persona: "Pensó", nunca "Tardé" (causa A: la prueba sin color
+     iba sin tiempos) */
+  const t3 = P.textoProfePartida({ ...r, meta: null }, null, "u/", {});
+  assert.ok(!t3.includes("Tardé") && /Qh5 \{[^}]*Pensó 4 s\.\}/.test(t3) && /Nf6 \{[^}]*Pensó 3,25 s\.\}/.test(t3), t3);
+  /* el reloj redondeado: 0 es "menos de 1" */
+  assert.match(P.textoProfePartida({ ...r, tiempos: r.tiempos.map((x, i) => i === 5 ? 0 : x) }, "b", "u/"), /Tardé menos de 1 s\./);
+  /* lo que salió bien, solo de Juan y con color */
+  const filasB = filas.map((f, i) => i === 3 ? { ...f, cat: "genial" } : i === 4 ? { ...f, cat: "brillante" } : f);
+  assert.match(P.textoProfePartida({ ...r, filas: filasB }, "b", "u/"), /\nLo que salió bien: 2…Nc6 \(genial\)\.\n/);
+  assert.doesNotMatch(P.textoProfePartida({ ...r, filas: filasB }, null, "u/"), /Lo que salió bien/);
+  /* de Posiciones con el color cambiado a mitad: sin colores, como pgnDePos */
+  const tm = P.textoProfePartida({ ...r, cab: { ...cab, White: "Vos y el motor", Black: "Vos y el motor" } }, "b", "u/");
+  assert.match(tm, /^Partida: \S+\nJugué contra el motor y cambié de color a mitad: los momentos críticos son de los dos colores\.\n/);
+  assert.ok(!tm.includes("Tardé"), "cambiado a mitad no habla en primera persona del tiempo");
+  /* un PGN de la app pegado suelto: "Yo" da el color aunque no llegue el lado */
+  const ty = P.textoProfePartida({ ...r, meta: null, cab: { ...cab, White: "Motor, nivel 4", Black: "Yo" } }, null, "u/");
+  assert.match(ty, /^Jugué con negras contra Motor, nivel 4 \(640\), 10 min\.\n/);
+  /* EL PGN DEL TEXTO SE VUELVE A LEER IGUAL (causa B: la cabecera FEN se
+     copiaba cruda): desde un FEN con enroques que el tablero no sostiene,
+     ya limpio en fens[0], la cabecera lleva el limpio y chess.js rejuega
+     las mismas jugadas desde ahí */
+  const F0 = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", cf = new Chess(F0), ff = [F0];
+  for (const m of ["e4", "Kd7", "e5"]) { cf.move(m); ff.push(cf.fen()); }
+  const jf = cf.history({ verbose: true });
+  const rf = { cab: { White: "Juan", Black: "X", Result: "*", SetUp: "1", FEN: "4k3/8/8/8/8/8/4P3/4K3 w KQkq - 0 1" }, jugadas: jf, fens: ff,
+    filas: [{ cat: "mejor" }, { cat: "error", uci: "e8d7", mejor: "e8e7", evalTexto: "+9.00" }, { cat: "mejor" }],
+    evs: [{ cp: 900 }, { cp: -100 }, { cp: 900 }, { cp: 900 }] };
+  const pf = P.textoProfePartida(rf, "b", "u/").split("\n\n").slice(1).join("\n\n");
+  assert.ok(pf.includes(`[FEN "${F0}"]`) && !pf.includes("KQkq"), pf);
+  const vuelta = new Chess(); assert.ok(vuelta.load_pgn(pf), "el PGN del texto se lee");
+  assert.deepEqual(vuelta.history(), ["e4", "Kd7", "e5"]);
+  while (vuelta.undo()); assert.equal(vuelta.fen(), F0);
 });
 /* MIS POSICIONES (etapa 4, 7-dic): cada link abierto se guarda, arriba el
    último, sin duplicarse por nivel; lo logrado queda logrado; las fechas

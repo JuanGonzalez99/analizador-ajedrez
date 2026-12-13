@@ -100,6 +100,20 @@ export async function revisarAMedias({ puerto = 8096, cuales = ["reloj", "negras
     const cyt = await curvaYTiempos(pg);
     const con = await contrastes(pg);
     const apagados = await apagadosATeclado(pg);
+    /* LO QUE SE LLEVA LA PARTIDA ENTERA, APAGADO A MEDIAS (13-dic, Copiar
+       para el profe en la Partida): con jugadas pendientes no hay partida
+       entera para copiar. Todo botón a la vista que dice "Copiar" o
+       "Compartir" tiene que estar apagado; atrapa el de la cabecera y el que
+       se sume mañana (PGN, FEN), en el celu y en la compu. */
+    for (const [w, h] of [[1366, 768], [412, 760]]) {
+      await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(150);
+      const [vistos, vivos] = await pg.evaluate(() => { const l = [...document.querySelectorAll("#zonaRevision button, #zonaResumen button")]
+        .filter(b => b.getClientRects().length && /copiar|compartir/i.test(b.textContent));
+        return [l.length, l.filter(b => !b.disabled).map(b => b.id || b.textContent.trim())]; });
+      if (vivos.length) ojos.push(`a medias (${cual}), a ${w}: se puede tocar lo que se lleva la partida entera: ${vivos.join(", ")}`);
+      (resumen.copiarVivo = resumen.copiarVivo || {})[`${cual} ${w}`] = `${vivos.length} de ${vistos} a la vista`;
+    }
+    await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(150);
     /* LAS PENDIENTES (v1.43, revisor de UX; causas A y B/F): (1) todo camino
        que recorre la partida llega a la misma jugada, la última, analizada o
        no —la tira, Fin, el teclado y la curva; la curva quedaba en la última

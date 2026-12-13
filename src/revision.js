@@ -497,6 +497,7 @@ function pintarRevision() {
   /* a medias no hay resumen, y la pestaña no se elige ni con el teclado
      (revisor de UX, v1.17: `pointer-events` solo le sacaba el mouse) */
   $("tabResumen").disabled = !!R.parcial;
+  pintarProfePartida();
   if (R.parcial && $("lateral").classList.contains("verRes")) verPestana(false);
   const c = enInicio || pend ? null : presentar(f);
   /* EL SEÑALADO SE VA ACÁ, y por el mismo motivo que las marcas del usuario:
@@ -1139,3 +1140,48 @@ function pintarResumen(prof) {
   /* el Resumen terminado cambia lo que le queda a la curva (v1.24) */
   altoCurva();
 }
+
+/* COPIAR PARA EL PROFE DESDE LA PARTIDA (13-dic, pregunta del profe). El
+   texto lo arma `textoProfePartida` (posicion.js), con lo que la Partida ya
+   analizó: no corre el motor, así que se copia de un toque. Dos botones, el
+   del pie del Resumen (celu) y el de la cabecera (compu), un solo manejo.
+   La confirmación en el mismo botón, como el de Posiciones: tilde y
+   "Copiado" 2 s, con el ancho de reposo como piso para que la cabecera no
+   salte. Mientras se analiza, el de la cabecera está apagado; el del celu
+   ni se ve (el Resumen sale al terminar). */
+const RES_PROFE = { gane: "Gané", perdi: "Perdí", empate: "Tablas" };
+const RES_CAB = { "1-0": "ganaron las blancas", "0-1": "ganaron las negras", "1/2-1/2": "tablas" };
+function resultadoParaProfe(r, lado) {
+  if (!lado) return RES_CAB[r.cab && r.cab.Result] || "";
+  const d = desenlace(lado, r.meta, r.cab);
+  return d.res ? RES_PROFE[d.res] + (d.motivo && d.motivo !== "otro motivo" ? " por " + d.motivo : "") : "";
+}
+let REV_PROFE_T = null;
+function rotuloRevProfe(copiado) {
+  for (const b of document.querySelectorAll(".revProfe")) {
+    const svg = b.querySelector("svg");
+    if (!b.dataset.icono) b.dataset.icono = svg.innerHTML;
+    if (copiado && !b.style.minWidth && b.getClientRects().length) b.style.minWidth = b.getBoundingClientRect().width + "px";
+    if (!copiado) b.style.minWidth = "";
+    svg.innerHTML = copiado ? '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' : b.dataset.icono;
+    b.querySelector(".revProfeTxt").textContent = copiado ? "Copiado" : "Copiar para el profe";
+  }
+}
+function pintarProfePartida() {
+  const b = $("revProfeCab"), listo = !!R && !R.parcial;
+  b.disabled = !listo;
+  b.title = listo ? "La partida con sus momentos críticos, para pegarle al profe" : "Se copia cuando termine el análisis";
+}
+const copiarProfePartida = seguro("partida: copiar para el profe", () => {
+  if (!R || R.parcial) return;
+  const lado = ladoDelUsuario(R);
+  const t = textoProfePartida(R, lado, location.origin + location.pathname,
+    { resultado: resultadoParaProfe(R, lado), apertura: aperturaEs(R.apertura).largo });
+  copiarTexto(t, () => {
+    rotuloRevProfe(true);
+    clearTimeout(REV_PROFE_T);
+    REV_PROFE_T = setTimeout(() => rotuloRevProfe(false), 2000);
+  }, () => avisar("No se pudo copiar: el navegador no lo deja"));
+});
+$("revProfe").onclick = copiarProfePartida;
+$("revProfeCab").onclick = copiarProfePartida;
