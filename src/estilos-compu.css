@@ -537,6 +537,14 @@
      a 25 letras), la fuerza y el resultado nunca; el resultado en palabras,
      en 14 y sin color; 12 hasta la barra. */
   .cabTit { flex: 1 1 auto; min-width: 0; margin-left: 4px; line-height: 1.25; }
+  /* [PC] COPIAR PARA EL PROFE EN LA CABECERA (13-dic, la C del revisor con
+     su ajuste): el chico de §1.7 (32 de alto, radio 10, sin borde), a 8 de
+     la tuerca y centrado con ella; no el círculo, que es solo de la tuerca */
+  @media (min-width: 1000px) {
+    #revProfeCab { display: inline-flex; flex: none; min-height: 0; height: 32px; padding: 0 12px 0 10px;
+                   font-size: var(--t-secundario); margin-right: -2px; transform: translateY(-2.25px); }
+    #revProfeCab::before { inset: -2px 0; }
+  }
   .cabTit .l1 { display: flex; align-items: baseline; gap: 5px; font-size: var(--t-cuerpo, 16px);
                 white-space: nowrap; }
   .cabTit .rival { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
