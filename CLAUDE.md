@@ -122,6 +122,10 @@ quiera cambiar.
 - **Variantes del lugar**: una lo hace pantalla propia o entrada del
   módulo; si la hoja tiene ítems abiertos sobre esa pantalla, una los
   resuelve (patearlos se puede, mostrándolo).
+  Antes de dibujar cada una, **escribir qué alcance tiene la zona donde
+  cae** (la jugada, la partida, cómo se ve, adónde se va) y descartar la
+  que no coincide con el del control (v1.47: copiar la partida no va en la
+  hoja de "cómo se ve").
 - Antes de dibujar: **escribir cada cuánto se va a usar** (va en
   Decisiones; el "⋯" es para cómo se juega, adónde se va es una pantalla)
   y **grepear `DISENO.md` §2** por la zona y la pantalla: lo que Juan eligió
@@ -176,7 +180,9 @@ quiera cambiar.
 - **Un final que puede salir distinto** (completo, sin el motor, cortado)
   lleva su propio rótulo, y se mira cada uno (v1.46). **Un ejemplo para
   otro lector** (`PROFE.md`) sale de correr el motor del repo y se coteja
-  con el resto del mismo ejemplo.
+  con el resto del mismo ejemplo. Y una frase suya que resume un criterio
+  del análisis (qué categoría sale, cuándo se mide el reloj) se prueba
+  contra cada rama de la función que lo decide, no de memoria (v1.47).
 - Una regla nueva en `DISENO.md` se busca en toda la app; lo que aparezca,
   a Relleno. Lo aceptado a sabiendas se escribe en el traspaso con "se
   acepta" y su porqué.

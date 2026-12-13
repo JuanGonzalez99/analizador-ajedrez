@@ -221,6 +221,13 @@ de memoria una posición de ajedrez").
   Deshacer más atrás, rejugar distinto y volver al mismo número. Y un
   renglón que se suma a un ejemplo (`PROFE.md`, un texto copiado) se coteja
   con los otros renglones del mismo ejemplo (causa A).
+- **Toda frase para otro lector que resume un criterio del análisis**
+  (`PROFE.md`, la ayuda: qué categoría sale, los cortes, Mate a la vista,
+  cuándo mide el reloj) **se prueba contra cada rama** de la función que lo
+  decide (`categorizar`, `segundosPensados`…), con un caso por rama y
+  también con el otro modo (v1.47, causa B: "un regalo chico no aparece"
+  se escribió pensando en la rama de material y un mate soltado sale
+  Omisión con pérdida chica). Atrapa toda paráfrasis de un criterio.
 
 ## Qué decidís vos y qué no
 
