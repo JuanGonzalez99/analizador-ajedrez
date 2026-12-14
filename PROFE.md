@@ -116,6 +116,7 @@ Juego con blancas contra el motor, nivel 4.
 (con apertura) Apertura: Defensa siciliana: Najdorf. La partida dejó la apertura con 2.Nc3; el motor juega por su cuenta.
 (si pidió pistas) Pedí la pista 2 veces (jugadas 5 y 8; en la 8, la jugada entera).
 Resultado: Gané (jaque mate en la jugada 12). Objetivo: ganar con blancas. Lo logré.
+Análisis: Stockfish a profundidad 16.
 Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 
 [Event "Posición"]
@@ -130,6 +131,10 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
   apertura, con poca variedad.").
 - Si a mitad cambió el color, el nivel o la variedad, el segundo renglón suma "En el
   medio: en la jugada N …".
+- **Análisis** dice a qué profundidad analizó el motor lo que dice cada
+  "Motor: …" o "Momento crítico: …" (sin ese renglón, el texto salió sin el motor). Hoy es siempre
+  16, pero se puede cambiar en la app: **compará cifras solo entre textos
+  con la misma profundidad**.
 - **Resultado** lo dice en primera persona ("Gané", "Perdí", "Tablas",
   "Sin terminar, me toca a mí (blancas)"), con cómo terminó entre paréntesis.
   Con objetivo: "Lo logré." (o "Lo logré, y de más." si pediste tablas y
@@ -176,18 +181,19 @@ chess.com** (o una que pegó en PGN), después de analizarla en la app. Lo
 hace con el mismo botón, **Copiar para el profe**, que en la pantalla de la
 partida está al pie del Resumen en el celu y arriba, al lado de la tuerca,
 en la compu. Te pega algo así (cifras del Stockfish de la app, a
-profundidad 16, sobre una partida de prueba):
+profundidad 16, sobre una partida de prueba en la que Juan es MewoneX, con
+negras):
 
 ```
 Partida: https://www.chess.com/game/live/…
-Jugué con blancas contra MewoneX (601), 10 min.
+Jugué con negras contra Santico26 (580), 10 min.
 Apertura: Apertura italiana: Giuoco Piano.
-Resultado: Gané por abandono.
-Momentos críticos: 2 (17.Qh7+ y 18.Qh5+).
-Antes de 17.Qh7+: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w_-_-_0_17&color=w
-Antes de 18.Qh5+: https://…/#fen=r1bq1r2/ppp1nkpQ/3p1p2/3P4/2B4R/8/PP3PPP/R5K1_w_-_-_2_18&color=w
-Lo que salió bien: 16.Rh4 (genial).
-Cómo quedó: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w_-_-_4_19&color=w
+Resultado: Perdí por abandono.
+Análisis: Stockfish a profundidad 16.
+Donde más pensé: 10…Ne7 (2:17) y 7…Nxe4 (1:33).
+Momentos críticos: 1 (18…Kg8).
+Antes de 18…Kg8: https://…/#fen=r1bq1r2/ppp1nkp1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_b_-_-_3_18&color=b
+Cómo quedó: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w_-_-_4_19&color=b
 
 [Event "Live Chess"]
 [White "Santico26"]
@@ -197,7 +203,7 @@ Cómo quedó: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w
 [BlackElo "601"]
 [TimeControl "600"]
 
-1. e4 e5 2. Nf3 Nc6 … 16. Rh4 f6 17. Qh7+ {Momento crítico: error; la mejor era Bd3 (+0.00), quedó en -1.17. Tardé 23 s.} Kf7 18. Qh5+ {Momento crítico: error; la mejor era Be2 (-1.32), quedó en -3.46. Tardé 60 s.} Kg8 1-0
+1. e4 e5 2. Nf3 Nc6 … 17. Qh7+ Kf7 18. Qh5+ Kg8 {Momento crítico: error grave; la mejor era Ng6 (-3.46), quedó en +0.00. Tardé 57 s, me quedaba 1 s.} 1-0
 ```
 
 - **Partida** es el link a la partida en chess.com (si pegó un PGN que no
@@ -212,18 +218,27 @@ Cómo quedó: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w
   grave si costaba tres peones o más); uno chico, de menos de un peón, no
   aparece, salvo un mate que no vio: ese aparece siempre. (Los cortes son
   los del modo crítico de la app, el que usa Juan.)
-- **Tardé N s** es lo que pensó Juan esa jugada, según el reloj de
-  chess.com ("menos de 1 s" si casi no lo pensó: el reloj viene
-  redondeado). Sirve para ver si se apura justo donde la partida se da
+- **Tardé N s, me quedaban M:SS**: lo que pensó Juan esa jugada y lo que
+  le quedaba en el reloj después de jugarla, según el reloj de chess.com
+  ("menos de 1 s" si casi no lo pensó: el reloj viene redondeado; debajo
+  del minuto, en segundos). Tardar 2 s con 10 en el reloj es apurarse por
+  necesidad; con 5 minutos, por costumbre. En el ejemplo, 18…Kg8 le llevó
+  57 s y lo dejó con 1 en el reloj. Sirve para ver si se apura justo donde la partida se da
   vuelta. Si la partida no tiene reloj, o es la primera jugada de cada uno
   y el reloj todavía no se movió, no aparece. Si la app no sabe de quién es
-  la jugada (abajo), dice **Pensó N s**: lo que se pensó esa jugada, sea
+  la jugada (abajo), dice **Pensó N s, le quedaban M:SS**: lo que se pensó esa jugada, sea
   de quien sea.
+- **Donde más pensé** son las dos jugadas de Juan que más tiempo le
+  llevaron, de la que más a la que menos, en minutos desde el minuto: dónde
+  se le fue el reloj, que con los momentos críticos solos no se ve. Sin
+  reloj, o sin saber con qué color jugó, no está. El reloj de cada jugada
+  (`%clk`) no va en el PGN: con esto y los momentos críticos alcanza; si
+  hace falta el ritmo entero, se suma.
 - **Lo que salió bien** lista las jugadas de Juan que la app marcó genial
   o brillante, si hubo: para no leer la partida solo por los errores.
   **Genial** es la única jugada que sostenía la posición, o la que la dio
-  vuelta (no quiere decir que ganaba: en el ejemplo, 16.Rh4 es la única que
-  mantiene el 0.00); **brillante**, un sacrificio bueno.
+  vuelta (no quiere decir que ganaba: puede ser la única que mantiene el
+  0.00); **brillante**, un sacrificio bueno. En el ejemplo no hubo.
 - **No hay notas** (`Pensé: …`): esas las dicta mientras juega en la app, y
   esta partida la jugó afuera. Lo que pensó, si te lo cuenta, viene aparte.
 - **Si la app no sabe con qué color jugó Juan** (un PGN pegado que no es de

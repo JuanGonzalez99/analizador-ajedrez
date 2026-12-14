@@ -2176,7 +2176,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.47 · 13-12";
+  window.VERSION = "v1.48 · 14-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3726,13 +3726,19 @@ const HMS = /\[%clk\s+([\d:.]+)\]/;
    Los relojes vienen redondeados, así que un gasto apenas negativo es ruido y
    no un dato: se recorta en 0, igual que hace `perdida`. La primera jugada de
    cada lado es el caso conocido: chess.com escribe el reloj inicial intacto,
-   así que da 0 aunque se haya pensado una décima. */
-function segundosPensados(base, jugadas, fens, cad) {
-  if (!cad) return jugadas.map(() => null);
+   así que da 0 aunque se haya pensado una décima.
+
+   Y CUÁNTO QUEDABA (v1.48, pedido del profe: "tardar 2 s con 10 en el reloj
+   es apurarse por necesidad; con 5 minutos, por costumbre"): `quedan[i]` es
+   el reloj de quien jugó, después de jugar, tal como lo escribió chess.com.
+   Ese sí vale en la primera de cada lado: es el reloj, no una resta. */
+function relojesDe(base, jugadas, fens, cad) {
+  const quedan = jugadas.map(() => null);
+  if (!cad) return { tiempos: jugadas.map(() => null), quedan };
   const porFen = new Map(base.get_comments().map(c => [c.fen, c.comment]));
   const queda = { w: cad.base, b: cad.base };
   const primera = { w: true, b: true };
-  return jugadas.map((j, i) => {
+  const tiempos = jugadas.map((j, i) => {
     const m = HMS.exec(porFen.get(fens[i + 1]) || "");
     if (!m) return null;
     const p = m[1].split(":").map(Number);
@@ -3741,6 +3747,7 @@ function segundosPensados(base, jugadas, fens, cad) {
                  : p.length === 2 ? p[0] * 60 + p[1] : p[0];
     const gasto = queda[j.color] - restan + cad.inc;
     queda[j.color] = restan;
+    quedan[i] = restan;
     /* LA PRIMERA DE CADA LADO CON EL RELOJ INTACTO NO SE MIDIÓ (v1.11.1,
        §4duotrigies): chess.com y lichess no largan el reloj hasta la primera
        jugada de cada uno y escriben el inicial (o el inicial más el
@@ -3751,11 +3758,9 @@ function segundosPensados(base, jugadas, fens, cad) {
     const quieto = primera[j.color] && restan >= cad.base;
     primera[j.color] = false;
     if (quieto) return null;
-    /* Este mismo bucle tiene `restan`, que es "cuánto te quedaba" —la otra
-       pregunta del tiempo, §7.8—. No se emite hasta que haya algo que la use:
-       cada campo que se agrega acá pesa también en las filas flacas. */
     return Math.max(0, Math.round(gasto * 10) / 10);
   });
+  return { tiempos, quedan };
 }
 
 /* LO QUE EL FEN DICE Y EL TABLERO NO SOSTIENE, se limpia en silencio
@@ -3850,15 +3855,15 @@ function prepararPartida(pgn, rules) {
     fens.push(rep.fen());
   }
   const cadencia = leerCadencia(cab);
-  return { cab, jugadas, fens, cadencia,
-           tiempos: segundosPensados(base, jugadas, fens, cadencia),
+  const { tiempos, quedan } = relojesDe(base, jugadas, fens, cadencia);
+  return { cab, jugadas, fens, cadencia, tiempos, quedan,
            reloj: !!cadencia && base.get_comments().some(c => HMS.test(c.comment)) };
 }
 
 /* ¿LA PARTIDA TRAE RELOJ? (v1.23.1, revisor de ajedrez, v1.11.1). Lo dice
    el PGN —algún `%clk`, con una cadencia que permita restarlo—, no si se
    llegó a medir algún tiempo: con una jugada por lado los dos relojes
-   están intactos, todo da null (`segundosPensados`, "no se midió") y la
+   están intactos, todo da null (`relojesDe`, "no se midió") y la
    partida se contaba "sin reloj". Un solo predicado para la tarjeta, la
    planilla y el Mes. Lo que no trae `reloj` (un objeto armado antes de
    esto) cae a la cuenta vieja. */
@@ -7299,7 +7304,7 @@ async function analizarHibrido(jugadas, fens, prof, onProg, opc) {
 }
 
 async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
-  const { cab, jugadas, fens, cadencia, tiempos, reloj } = prepararPartida(pgn, opc.rules);
+  const { cab, jugadas, fens, cadencia, tiempos, quedan, reloj } = prepararPartida(pgn, opc.rules);
   const libro = await cargarLibro();
   const vte = variante(opc);
   const prog = (h, t, fase) => { if (onProg) onProg(h, t, fase); };
@@ -7312,7 +7317,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
     const d = derivarFilas(jugadas, fens, guardado.evs, libro, 0, MODO(), tiempos, MATE_VISTA());
     (guardado.revs || []).forEach(r => { if (d.filas[r.i]) d.filas[r.i].rev = r.rev; });
     return { filas: d.filas, cab, apertura: d.apertura, id, deCache: true,
-             jugadas, fens, cadencia, tiempos, reloj, evs: guardado.evs, revs: guardado.revs || [],
+             jugadas, fens, cadencia, tiempos, quedan, reloj, evs: guardado.evs, revs: guardado.revs || [],
              profBase: guardado.profBase || prof, revisadas: (guardado.revs || []).length };
   }
   if (guardado) window.LOG.add("!", "caché descartada por largo distinto en " + id);
@@ -7338,7 +7343,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
       const evsP = new Array(fens.length), filasP = [];
       let apP = "";
       const avisar = () => opc.alParcial({ filas: filasP, apertura: apP, evs: evsP,
-                                           cab, jugadas, fens, cadencia, tiempos, reloj });
+                                           cab, jugadas, fens, cadencia, tiempos, quedan, reloj });
       alEvaluar = (i, ev) => {
         evsP[i] = ev;
         /* la posición ya tiene su cifra: la barra en vivo de una pendiente
@@ -7366,7 +7371,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
       { evs: r.evs, n: r.evs.length, profBase: r.profBase, revs });
   }
   return { filas: r.filas, cab, apertura: r.apertura, id, deCache: false,
-           jugadas, fens, cadencia, tiempos, reloj, evs: r.evs,
+           jugadas, fens, cadencia, tiempos, quedan, reloj, evs: r.evs,
            revs: r.filas.map((f, i) => f.rev ? { i, rev: f.rev } : null).filter(Boolean),
            profBase: r.profBase, revisadas: r.revisadas };
 }
@@ -9941,7 +9946,7 @@ async function analizarElegida({ sola = false } = {}) {
     if (!vivo) return;
     if (!RP) {
       RP = { filas: p.filas, cab: p.cab, apertura: p.apertura, id: ELEGIDA_ID,
-             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos, reloj: p.reloj,
+             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos, quedan: p.quedan, reloj: p.reloj,
              evs: p.evs, revs: [], parcial: true, total: p.jugadas.length, meta: ELEGIDA_META };
       if (ELEGIDA_YO) RP.yo = ELEGIDA_YO;
       R = RP;
@@ -11075,7 +11080,7 @@ function comoTermino(cab, meta) {
    sería mentira. Abajo del minuto va en segundos secos porque es el rango donde
    está casi todo; arriba, en m:ss, que es como lo lee un ajedrecista. */
 /* LA DÉCIMA SOLO CUANDO EL DATO LA TRAE (v0.93). No es una precisión que la app
-   elija: `segundosPensados` RESTA dos relojes del PGN, así que la décima existe
+   elija: `relojesDe` RESTA dos relojes del PGN, así que la décima existe
    si chess.com la escribió. Medido sobre `partida-reloj.pgn` (10+0): los 36
    relojes vienen al segundo entero y los 36 gastos salen enteros. El código de
    `normalizarPgn` documenta que también escribe `{[%clk 0:04:58.4]}` —blitz,
@@ -13164,7 +13169,7 @@ function textoProfe(base, an = null, sinMotor = "") {
       (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
              .replace(/^Cambiaste de color: no cuenta\.$/, "Cambié de color a mitad: no cuenta.").replace(/^Objetivo: \w+ con \w+\.$/, "Jugué con el otro color: no cuenta.").replace(/^El motor la veía/, "Al arrancar, el motor la veía")
              .replace(/^El objetivo era ganar\.$|^El objetivo eran tablas\.$/, "")
-       : "").trimEnd() : "") + "\n" +
+       : "").trimEnd() : "") + "\n" + textoProfundidad(an) +
     /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
        que un modelo de lenguaje hace mal (revisor de ajedrez) */
     "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n" + (sinMotor ? "(Sin lo del motor: " + sinMotor + ".)\n" : "") +
@@ -13181,6 +13186,29 @@ function textoProfe(base, an = null, sinMotor = "") {
    jugó Juan (un PGN pegado sin su usuario), los momentos críticos son de
    los dos lados y se avisa. Pura: el resultado y la apertura los pone quien
    llama (`desenlace`, `aperturaEs`), y `base` es la dirección de la app. */
+/* LOS SEGUNDOS DEL RELOJ, para el profe: vienen redondeados, así que 0 es
+   "menos de 1"; con decimales debajo de 10 (con coma) */
+function segProfe(t) {
+  return (t < 1 ? "menos de 1" : t < 10 ? String(t).replace(".", ",") : Math.round(t)) + " s";
+}
+/* un reloj o un tiempo largo: "4:10" desde el minuto, "45 s" antes; con
+   horas, "1:02:05" (una partida de 90 minutos) */
+function relojProfe(t) {
+  /* de 59,5 para arriba el redondeo ya da 60: "1:00", no "60 s" */
+  if (t < 59.5) return segProfe(t);
+  const s = Math.round(t), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
+}
+/* A QUÉ PROFUNDIDAD SE ANALIZÓ (v1.48, pregunta del profe: "si comparo
+   cifras de profundidades distintas, me equivoco"). De lo que devolvió el
+   análisis (`profBase`), no del menú: una partida de la caché puede venir de
+   otra. Con el barrido de la PC es 13, aunque las dudosas se revisen más
+   hondo: las cifras y las categorías del texto son las de 13 (`motorDeLaFila`
+   no lee `f.rev`), y nombrar la otra haría creer que son de ahí (revisor de
+   ajedrez, v1.48) */
+function textoProfundidad(an) {
+  return an && an.profBase ? "Análisis: Stockfish a profundidad " + an.profBase + ".\n" : "";
+}
 function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}) {
   const nom = c => c === "w" ? "blancas" : "negras";
   const cab = r.cab || {}, meta = r.meta || null;
@@ -13196,8 +13224,15 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
   /* el tiempo en primera persona solo si la jugada es seguro de Juan; sin
      color es de cualquiera de los dos (revisor de ajedrez, v1.47). Los
      relojes vienen redondeados: 0 es "menos de 1" */
-  const tiempo = t => t == null ? "" : (lado ? " Tardé " : " Pensó ") +
-    (t < 1 ? "menos de 1" : t < 10 ? String(t).replace(".", ",") : Math.round(t)) + " s.";
+  const tiempo = (t, q) => t == null ? "" : (lado ? " Tardé " : " Pensó ") + segProfe(t) +
+    (q == null ? "" : (lado ? ", me " : ", le ") + (q < 1 || segProfe(q) === "1 s" ? "quedaba " : "quedaban ") + relojProfe(q)) + ".";
+  /* DONDE MÁS PENSÓ (v1.48, propuesta del profe): con los momentos críticos
+     solos se ve el final de la historia y no dónde se fue el reloj. Las dos
+     jugadas de Juan que más pensó, de la que más a la que menos; sin color
+     no se sabe de quién es cada una y no va */
+  const pensadas = !lado || !r.tiempos ? [] : r.jugadas.map((m, i) => ({ i, t: r.tiempos[i] }))
+    .filter(x => x.t != null && x.t > 0 && deJuan(x.i)).sort((a, b) => b.t - a.t || a.i - b.i).slice(0, 2)
+    .map(x => sanConNumero(r.fens[x.i], r.jugadas[x.i].san) + " (" + relojProfe(x.t) + ")");
   const criticos = [], bien = [];
   const coment = r.jugadas.map((j, i) => {
     const f = r.filas[i];
@@ -13207,7 +13242,7 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
     if (lado && /^(brillante|genial)$/.test(f.cat)) bien.push(sanConNumero(r.fens[i], j.san) + " (" + CATEGORIAS[f.cat].nombre.toLowerCase() + ")");
     if (!/^(error|omision|grave)$/.test(f.cat)) return "";
     criticos.push({ san: sanConNumero(r.fens[i], j.san), fen: r.fens[i] });
-    return motorDeLaFila(f, r.evs[i], r.fens[i], true) + tiempo(r.tiempos && r.tiempos[i]);
+    return motorDeLaFila(f, r.evs[i], r.fens[i], true) + tiempo(r.tiempos && r.tiempos[i], r.quedan && r.quedan[i]);
   });
   /* la cabecera que sirve para leerla; las de chess.com de más (zona
      horaria, hora UTC, la posición final) no dicen nada. El arranque sale
@@ -13225,14 +13260,16 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
     return (n || nom(c)) + (e && e !== "?" ? " (" + e + ")" : ""); };
   const cad = r.cadencia ? ", " + r.cadencia.nombre : "";
   const link = (meta && meta.url) || (/^https?:\/\//.test(cab.Link || "") ? cab.Link : "");
-  const y = l => l.join(", ").replace(/, ([^,]+)$/, " y $1");
+  /* sin regex: "7,5 s" lleva coma y partía mal la lista (v1.48) */
+  const y = l => l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l.join("");
   const fin = r.fens[r.fens.length - 1];
   return (link ? "Partida: " + link + "\n" : "") +
     (lado ? "Jugué con " + nom(lado) + " contra " + nombre(lado === "w" ? "b" : "w") + cad + ".\n"
       : mezcla ? "Jugué contra el motor y cambié de color a mitad: los momentos críticos son de los dos colores.\n"
       : "Blancas: " + nombre("w") + ". Negras: " + nombre("b") + cad + ". No sé con qué color jugué: los momentos críticos son de los dos.\n") +
     (apertura ? "Apertura: " + apertura + ".\n" : "") +
-    (resultado ? "Resultado: " + resultado + ".\n" : "") +
+    (resultado ? "Resultado: " + resultado + ".\n" : "") + textoProfundidad(r) +
+    (pensadas.length ? "Donde más pensé: " + y(pensadas) + ".\n" : "") +
     "Momentos críticos: " + (criticos.length ? criticos.length + " (" + y(criticos.map(c => c.san)) + ")." : "ninguno (ni un error, omisión o error grave" + (lado ? " mío" : "") + ").") + "\n" +
     /* la posición de antes de cada uno, en un link: para mandarlo a
        jugarla de nuevo sin rearmarla rejugando el PGN (lo que un modelo de

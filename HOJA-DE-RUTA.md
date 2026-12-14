@@ -191,7 +191,7 @@ alarga se ve, igual que una etapa.
   (Arreglos); y de la v1.44: "[PC] La fila marcada se corre 3 px en la tabla
   del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Cuánto le quedaba
-  en los momentos críticos" y "Los links «Antes de» también en el texto
+  en los momentos críticos" (v1.48) y "Los links «Antes de» también en el texto
   de Posiciones".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
@@ -1139,11 +1139,12 @@ Pendientes que estaban anotados solo en el traspaso.
       las jugadas estén en notación algebraica", que es falso. Con un FEN
       que no es la inicial, si falla un O-O o el campo de enroque es X-FEN
       ("GEge"), decir "parece de Chess960". Raro: lichess manda la cabecera.
-- [ ] **Cuánto le quedaba en los momentos críticos** (revisor de ajedrez,
-      v1.47): sumar "me quedaban N s" al "Tardé N s" del texto para el
-      profe de la Partida. En el ejemplo de `PROFE.md`, 18.Qh5+ deja a Juan
-      con 1 s, y el apuro de tiempo es el patrón que busca el profe. El
-      `restan` ya está en `segundosPensados`; no se emite todavía.
+- [x] ~~**Cuánto le quedaba en los momentos críticos**~~ (hecho en la
+      v1.48: "Tardé 57 s, me quedaba 1 s.", con "Donde más pensé" arriba,
+      propuesta del profe, y la profundidad del análisis en los dos textos)
+      (revisor de ajedrez, v1.47): sumar "me quedaban N s" al "Tardé N s" del texto para el
+      profe de la Partida. El `restan` ya estaba en `segundosPensados`
+      (hoy `relojesDe`).
 - [ ] **Los links «Antes de» también en el texto de Posiciones** (revisor
       de ajedrez, v1.47): el de la Partida trae un link a la posición de
       antes de cada momento crítico; el de Posiciones (`textoProfe`), no.

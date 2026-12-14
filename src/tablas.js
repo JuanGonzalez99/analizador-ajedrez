@@ -341,7 +341,7 @@ function comoTermino(cab, meta) {
    sería mentira. Abajo del minuto va en segundos secos porque es el rango donde
    está casi todo; arriba, en m:ss, que es como lo lee un ajedrecista. */
 /* LA DÉCIMA SOLO CUANDO EL DATO LA TRAE (v0.93). No es una precisión que la app
-   elija: `segundosPensados` RESTA dos relojes del PGN, así que la décima existe
+   elija: `relojesDe` RESTA dos relojes del PGN, así que la décima existe
    si chess.com la escribió. Medido sobre `partida-reloj.pgn` (10+0): los 36
    relojes vienen al segundo entero y los 36 gastos salen enteros. El código de
    `normalizarPgn` documenta que también escribe `{[%clk 0:04:58.4]}` —blitz,

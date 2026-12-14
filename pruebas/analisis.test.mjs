@@ -4522,10 +4522,10 @@ const posicion = (() => {
   return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "textoProfePartida",
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { textoProfePartida, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -4649,9 +4649,10 @@ test("Copiar para el profe desde la Partida: los momentos críticos de una parti
   assert.equal(l2, "Jugué con negras contra Rival (640), 10 min.");
   assert.equal(l3, "Apertura: Apertura de peón de rey.");
   assert.equal(l4, "Resultado: Perdí por mate.");
-  assert.equal(l5, "Momentos críticos: 1 (3…Nf6).");
-  assert.equal(l6, "Antes de 3…Nf6: https://app/#fen=" + fens[5].replace(/ /g, "_") + "&color=b");
-  assert.equal(t.split("\n")[6], "Cómo quedó: https://app/#fen=" + fens[7].replace(/ /g, "_") + "&color=b");
+  assert.equal(l5, "Donde más pensé: 2…Nc6 (7,5 s) y 3…Nf6 (3,25 s).");
+  assert.equal(l6, "Momentos críticos: 1 (3…Nf6).");
+  assert.equal(t.split("\n")[6], "Antes de 3…Nf6: https://app/#fen=" + fens[5].replace(/ /g, "_") + "&color=b");
+  assert.equal(t.split("\n")[7], "Cómo quedó: https://app/#fen=" + fens[7].replace(/ /g, "_") + "&color=b");
   assert.ok(t.includes('[Termination "Rival won by checkmate"]') && !t.includes("Timezone") && !t.includes("CurrentPosition"), "la cabecera, sin lo de más");
   assert.ok(t.trimEnd().endsWith("3. Bc4 Nf6 {Momento crítico: error grave; la mejor era g6 (-0.30), quedó en M1. Tardé 3,25 s.} 4. Qxf7# 1-0"), t.split("\n").pop() || t.trimEnd().split("\n").pop());
   assert.ok(!/Qh5 \{/.test(t), "el error del rival no es momento crítico de Juan");
@@ -4668,6 +4669,24 @@ test("Copiar para el profe desde la Partida: los momentos críticos de una parti
      iba sin tiempos) */
   const t3 = P.textoProfePartida({ ...r, meta: null }, null, "u/", {});
   assert.ok(!t3.includes("Tardé") && /Qh5 \{[^}]*Pensó 4 s\.\}/.test(t3) && /Nf6 \{[^}]*Pensó 3,25 s\.\}/.test(t3), t3);
+  /* CUÁNTO LE QUEDABA Y A QUÉ PROFUNDIDAD (v1.48, dudas del profe): el
+     reloj de después de la jugada, "4:10" desde el minuto y en segundos
+     antes; la profundidad la del análisis (`profBase`), no la del menú; el
+     barrido dice la de las dudosas. Y donde más pensó, con horas y sin color */
+  const quedan = [600, 600, 590, 585.5, 588, 8.7, 587];
+  const tq = P.textoProfePartida({ ...r, quedan, tiempos: r.tiempos.map((x, i) => i === 3 ? 185 : x), profBase: 16 }, "b", "u/", { resultado: "Perdí por mate" });
+  assert.match(tq, /\nResultado: Perdí por mate\.\nAnálisis: Stockfish a profundidad 16\.\nDonde más pensé: 2…Nc6 \(3:05\) y 3…Nf6 \(3,25 s\)\.\nMomentos críticos/);
+  assert.match(tq, /Nf6 \{[^}]*Tardé 3,25 s, me quedaban 8,7 s\.\}/);
+  assert.match(P.textoProfePartida({ ...r, quedan: quedan.map((x, i) => i === 5 ? 0.4 : x) }, "b", "u/"), /Tardé 3,25 s, me quedaba menos de 1 s\./);
+  assert.match(P.textoProfePartida({ ...r, quedan: quedan.map((x, i) => i === 5 ? 250 : x) }, "b", "u/"), /Tardé 3,25 s, me quedaban 4:10\./);
+  assert.match(P.textoProfePartida({ ...r, quedan }, null, "u/"), /Pensó 4 s, le quedaban 9:50\./);
+  assert.doesNotMatch(P.textoProfePartida({ ...r, quedan }, null, "u/"), /Donde más pensé/);
+  assert.equal(P.relojProfe(3725), "1:02:05");
+  assert.equal(P.relojProfe(60), "1:00");
+  /* con el barrido, la de las cifras (13), no la de la revisión: el texto no la usa */
+  assert.equal(P.textoProfundidad({ profBase: 13, filas: [{}, { rev: { prof: 18 } }] }), "Análisis: Stockfish a profundidad 13.\n");
+  assert.equal(P.relojProfe(59.7), "1:00");
+  assert.equal(P.textoProfundidad(null), "");
   /* el reloj redondeado: 0 es "menos de 1" */
   assert.match(P.textoProfePartida({ ...r, tiempos: r.tiempos.map((x, i) => i === 5 ? 0 : x) }, "b", "u/"), /Tardé menos de 1 s\./);
   /* lo que salió bien, solo de Juan y con color */

@@ -653,13 +653,19 @@ const HMS = /\[%clk\s+([\d:.]+)\]/;
    Los relojes vienen redondeados, así que un gasto apenas negativo es ruido y
    no un dato: se recorta en 0, igual que hace `perdida`. La primera jugada de
    cada lado es el caso conocido: chess.com escribe el reloj inicial intacto,
-   así que da 0 aunque se haya pensado una décima. */
-function segundosPensados(base, jugadas, fens, cad) {
-  if (!cad) return jugadas.map(() => null);
+   así que da 0 aunque se haya pensado una décima.
+
+   Y CUÁNTO QUEDABA (v1.48, pedido del profe: "tardar 2 s con 10 en el reloj
+   es apurarse por necesidad; con 5 minutos, por costumbre"): `quedan[i]` es
+   el reloj de quien jugó, después de jugar, tal como lo escribió chess.com.
+   Ese sí vale en la primera de cada lado: es el reloj, no una resta. */
+function relojesDe(base, jugadas, fens, cad) {
+  const quedan = jugadas.map(() => null);
+  if (!cad) return { tiempos: jugadas.map(() => null), quedan };
   const porFen = new Map(base.get_comments().map(c => [c.fen, c.comment]));
   const queda = { w: cad.base, b: cad.base };
   const primera = { w: true, b: true };
-  return jugadas.map((j, i) => {
+  const tiempos = jugadas.map((j, i) => {
     const m = HMS.exec(porFen.get(fens[i + 1]) || "");
     if (!m) return null;
     const p = m[1].split(":").map(Number);
@@ -668,6 +674,7 @@ function segundosPensados(base, jugadas, fens, cad) {
                  : p.length === 2 ? p[0] * 60 + p[1] : p[0];
     const gasto = queda[j.color] - restan + cad.inc;
     queda[j.color] = restan;
+    quedan[i] = restan;
     /* LA PRIMERA DE CADA LADO CON EL RELOJ INTACTO NO SE MIDIÓ (v1.11.1,
        §4duotrigies): chess.com y lichess no largan el reloj hasta la primera
        jugada de cada uno y escriben el inicial (o el inicial más el
@@ -678,11 +685,9 @@ function segundosPensados(base, jugadas, fens, cad) {
     const quieto = primera[j.color] && restan >= cad.base;
     primera[j.color] = false;
     if (quieto) return null;
-    /* Este mismo bucle tiene `restan`, que es "cuánto te quedaba" —la otra
-       pregunta del tiempo, §7.8—. No se emite hasta que haya algo que la use:
-       cada campo que se agrega acá pesa también en las filas flacas. */
     return Math.max(0, Math.round(gasto * 10) / 10);
   });
+  return { tiempos, quedan };
 }
 
 /* LO QUE EL FEN DICE Y EL TABLERO NO SOSTIENE, se limpia en silencio
@@ -777,15 +782,15 @@ function prepararPartida(pgn, rules) {
     fens.push(rep.fen());
   }
   const cadencia = leerCadencia(cab);
-  return { cab, jugadas, fens, cadencia,
-           tiempos: segundosPensados(base, jugadas, fens, cadencia),
+  const { tiempos, quedan } = relojesDe(base, jugadas, fens, cadencia);
+  return { cab, jugadas, fens, cadencia, tiempos, quedan,
            reloj: !!cadencia && base.get_comments().some(c => HMS.test(c.comment)) };
 }
 
 /* ¿LA PARTIDA TRAE RELOJ? (v1.23.1, revisor de ajedrez, v1.11.1). Lo dice
    el PGN —algún `%clk`, con una cadencia que permita restarlo—, no si se
    llegó a medir algún tiempo: con una jugada por lado los dos relojes
-   están intactos, todo da null (`segundosPensados`, "no se midió") y la
+   están intactos, todo da null (`relojesDe`, "no se midió") y la
    partida se contaba "sin reloj". Un solo predicado para la tarjeta, la
    planilla y el Mes. Lo que no trae `reloj` (un objeto armado antes de
    esto) cae a la cuenta vieja. */

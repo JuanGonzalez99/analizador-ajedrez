@@ -1407,7 +1407,7 @@ function textoProfe(base, an = null, sinMotor = "") {
       (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
              .replace(/^Cambiaste de color: no cuenta\.$/, "Cambié de color a mitad: no cuenta.").replace(/^Objetivo: \w+ con \w+\.$/, "Jugué con el otro color: no cuenta.").replace(/^El motor la veía/, "Al arrancar, el motor la veía")
              .replace(/^El objetivo era ganar\.$|^El objetivo eran tablas\.$/, "")
-       : "").trimEnd() : "") + "\n" +
+       : "").trimEnd() : "") + "\n" + textoProfundidad(an) +
     /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
        que un modelo de lenguaje hace mal (revisor de ajedrez) */
     "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n" + (sinMotor ? "(Sin lo del motor: " + sinMotor + ".)\n" : "") +
@@ -1424,6 +1424,29 @@ function textoProfe(base, an = null, sinMotor = "") {
    jugó Juan (un PGN pegado sin su usuario), los momentos críticos son de
    los dos lados y se avisa. Pura: el resultado y la apertura los pone quien
    llama (`desenlace`, `aperturaEs`), y `base` es la dirección de la app. */
+/* LOS SEGUNDOS DEL RELOJ, para el profe: vienen redondeados, así que 0 es
+   "menos de 1"; con decimales debajo de 10 (con coma) */
+function segProfe(t) {
+  return (t < 1 ? "menos de 1" : t < 10 ? String(t).replace(".", ",") : Math.round(t)) + " s";
+}
+/* un reloj o un tiempo largo: "4:10" desde el minuto, "45 s" antes; con
+   horas, "1:02:05" (una partida de 90 minutos) */
+function relojProfe(t) {
+  /* de 59,5 para arriba el redondeo ya da 60: "1:00", no "60 s" */
+  if (t < 59.5) return segProfe(t);
+  const s = Math.round(t), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
+}
+/* A QUÉ PROFUNDIDAD SE ANALIZÓ (v1.48, pregunta del profe: "si comparo
+   cifras de profundidades distintas, me equivoco"). De lo que devolvió el
+   análisis (`profBase`), no del menú: una partida de la caché puede venir de
+   otra. Con el barrido de la PC es 13, aunque las dudosas se revisen más
+   hondo: las cifras y las categorías del texto son las de 13 (`motorDeLaFila`
+   no lee `f.rev`), y nombrar la otra haría creer que son de ahí (revisor de
+   ajedrez, v1.48) */
+function textoProfundidad(an) {
+  return an && an.profBase ? "Análisis: Stockfish a profundidad " + an.profBase + ".\n" : "";
+}
 function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}) {
   const nom = c => c === "w" ? "blancas" : "negras";
   const cab = r.cab || {}, meta = r.meta || null;
@@ -1439,8 +1462,15 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
   /* el tiempo en primera persona solo si la jugada es seguro de Juan; sin
      color es de cualquiera de los dos (revisor de ajedrez, v1.47). Los
      relojes vienen redondeados: 0 es "menos de 1" */
-  const tiempo = t => t == null ? "" : (lado ? " Tardé " : " Pensó ") +
-    (t < 1 ? "menos de 1" : t < 10 ? String(t).replace(".", ",") : Math.round(t)) + " s.";
+  const tiempo = (t, q) => t == null ? "" : (lado ? " Tardé " : " Pensó ") + segProfe(t) +
+    (q == null ? "" : (lado ? ", me " : ", le ") + (q < 1 || segProfe(q) === "1 s" ? "quedaba " : "quedaban ") + relojProfe(q)) + ".";
+  /* DONDE MÁS PENSÓ (v1.48, propuesta del profe): con los momentos críticos
+     solos se ve el final de la historia y no dónde se fue el reloj. Las dos
+     jugadas de Juan que más pensó, de la que más a la que menos; sin color
+     no se sabe de quién es cada una y no va */
+  const pensadas = !lado || !r.tiempos ? [] : r.jugadas.map((m, i) => ({ i, t: r.tiempos[i] }))
+    .filter(x => x.t != null && x.t > 0 && deJuan(x.i)).sort((a, b) => b.t - a.t || a.i - b.i).slice(0, 2)
+    .map(x => sanConNumero(r.fens[x.i], r.jugadas[x.i].san) + " (" + relojProfe(x.t) + ")");
   const criticos = [], bien = [];
   const coment = r.jugadas.map((j, i) => {
     const f = r.filas[i];
@@ -1450,7 +1480,7 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
     if (lado && /^(brillante|genial)$/.test(f.cat)) bien.push(sanConNumero(r.fens[i], j.san) + " (" + CATEGORIAS[f.cat].nombre.toLowerCase() + ")");
     if (!/^(error|omision|grave)$/.test(f.cat)) return "";
     criticos.push({ san: sanConNumero(r.fens[i], j.san), fen: r.fens[i] });
-    return motorDeLaFila(f, r.evs[i], r.fens[i], true) + tiempo(r.tiempos && r.tiempos[i]);
+    return motorDeLaFila(f, r.evs[i], r.fens[i], true) + tiempo(r.tiempos && r.tiempos[i], r.quedan && r.quedan[i]);
   });
   /* la cabecera que sirve para leerla; las de chess.com de más (zona
      horaria, hora UTC, la posición final) no dicen nada. El arranque sale
@@ -1468,14 +1498,16 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
     return (n || nom(c)) + (e && e !== "?" ? " (" + e + ")" : ""); };
   const cad = r.cadencia ? ", " + r.cadencia.nombre : "";
   const link = (meta && meta.url) || (/^https?:\/\//.test(cab.Link || "") ? cab.Link : "");
-  const y = l => l.join(", ").replace(/, ([^,]+)$/, " y $1");
+  /* sin regex: "7,5 s" lleva coma y partía mal la lista (v1.48) */
+  const y = l => l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l.join("");
   const fin = r.fens[r.fens.length - 1];
   return (link ? "Partida: " + link + "\n" : "") +
     (lado ? "Jugué con " + nom(lado) + " contra " + nombre(lado === "w" ? "b" : "w") + cad + ".\n"
       : mezcla ? "Jugué contra el motor y cambié de color a mitad: los momentos críticos son de los dos colores.\n"
       : "Blancas: " + nombre("w") + ". Negras: " + nombre("b") + cad + ". No sé con qué color jugué: los momentos críticos son de los dos.\n") +
     (apertura ? "Apertura: " + apertura + ".\n" : "") +
-    (resultado ? "Resultado: " + resultado + ".\n" : "") +
+    (resultado ? "Resultado: " + resultado + ".\n" : "") + textoProfundidad(r) +
+    (pensadas.length ? "Donde más pensé: " + y(pensadas) + ".\n" : "") +
     "Momentos críticos: " + (criticos.length ? criticos.length + " (" + y(criticos.map(c => c.san)) + ")." : "ninguno (ni un error, omisión o error grave" + (lado ? " mío" : "") + ").") + "\n" +
     /* la posición de antes de cada uno, en un link: para mandarlo a
        jugarla de nuevo sin rearmarla rejugando el PGN (lo que un modelo de
