@@ -182,7 +182,9 @@ quiera cambiar.
   otro lector** (`PROFE.md`) sale de correr el motor del repo y se coteja
   con el resto del mismo ejemplo. Y una frase suya que resume un criterio
   del análisis (qué categoría sale, cuándo se mide el reloj) se prueba
-  contra cada rama de la función que lo decide, no de memoria (v1.47).
+  contra cada rama de la función que lo decide, no de memoria (v1.47); un
+  rótulo de procedencia (profundidad, motor, modo), contra de dónde salen
+  las cifras que rotula (v1.48).
 - Una regla nueva en `DISENO.md` se busca en toda la app; lo que aparezca,
   a Relleno. Lo aceptado a sabiendas se escribe en el traspaso con "se
   acepta" y su porqué.

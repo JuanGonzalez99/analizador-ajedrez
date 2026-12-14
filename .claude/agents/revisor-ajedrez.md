@@ -224,10 +224,15 @@ de memoria una posición de ajedrez").
 - **Toda frase para otro lector que resume un criterio del análisis**
   (`PROFE.md`, la ayuda: qué categoría sale, los cortes, Mate a la vista,
   cuándo mide el reloj) **se prueba contra cada rama** de la función que lo
-  decide (`categorizar`, `segundosPensados`…), con un caso por rama y
+  decide (`categorizar`, `relojesDe`…), con un caso por rama y
   también con el otro modo (v1.47, causa B: "un regalo chico no aparece"
   se escribió pensando en la rama de material y un mate soltado sale
   Omisión con pérdida chica). Atrapa toda paráfrasis de un criterio.
+- **Un rótulo de procedencia** (a qué profundidad, con qué motor, en qué
+  modo) **se coteja con de dónde salen las cifras que rotula**, en cada
+  rama donde difieren (v1.48, causa B: "las dudosas, a 18" del barrido,
+  con las cifras del mismo texto a 13). Atrapa cualquier rótulo escrito
+  aparte de lo que rotula.
 
 ## Qué decidís vos y qué no
 
