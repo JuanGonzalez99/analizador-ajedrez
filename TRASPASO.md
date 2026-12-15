@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.48**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.49**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -570,7 +570,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`; desde la v1.46 con las notas y lo que dijo el motor: `comentarioDePos`, `limpiarNota`, `motorDeLaFila`, `copiarTexto`, `PROFE_LISTO`, `PROFE_CORRE`, `rotuloProfe`; el de la Partida, v1.47: `textoProfePartida`; el reloj y la profundidad en los dos, v1.48: `segProfe`, `relojProfe`, `textoProfundidad`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`; desde la v1.46 con las notas y lo que dijo el motor: `comentarioDePos`, `limpiarNota`, `motorDeLaFila`, `copiarTexto`, `PROFE_LISTO`, `PROFE_CORRE`, `rotuloProfe`; el de la Partida, v1.47: `textoProfePartida`; el reloj y la profundidad en los dos, v1.48: `segProfe`, `relojProfe`, `textoProfundidad`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la partida en curso que sobrevive a salir (v1.49: `CLAVE_SIGUE`, `datosSigue`, `posDeDatos`, `guardarSigue` al final de `pintarPosicion`, `levantarSigue`, `abreLaGuardada`; en `localStorage.posEnCurso`); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
 | `revision.js` | la revisión de una partida (y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17; las pendientes a la vista, `filaVista`, `parcialDe`, `pensandoJugada`, `evaluadaAntesDe`, `textoPendiente`, v1.43), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), Copiar para el profe de la Partida (v1.47: `copiarProfePartida`, `pintarProfePartida`, `rotuloRevProfe`, `resultadoParaProfe`, `RES_PROFE`, `RES_CAB`, `REV_PROFE_T`) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5608,6 +5608,62 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.49, la partida en curso y sus notas sobreviven a salir** (15-dic,
+de día; primer ítem de la etapa en curso, del revisor de rumbo del 12-dic:
+con "Pensar en voz alta" Juan va a dictar partidas enteras, y que Android
+matara Chrome a mitad se llevaba todo). La partida de "Seguís jugando"
+se guarda en `localStorage.posEnCurso` (una sola; empezar otra la pisa,
+como en memoria) y se levanta al abrir la app. Qué se guarda
+(`datosSigue`): el arranque y las jugadas como `ucis` (no los FEN: se
+rejuegan), los dos colores (`yo`, `yo0`, `objYo`), nivel y variedad
+(los de ahora, los del arranque y `nivelMin`), objetivo, apertura y
+clave de Mis posiciones, si ya se anotó el final (para no contarlo dos
+veces), las marcas de Deshacer y Pista con sus pistas, los cambios a
+mitad, las notas, **la nota pendiente** y la entrada del historial
+(`POS.url`). Cuándo: al final de `pintarPosicion` (todo cambio de la
+partida termina pintándose: jugar, Deshacer, Otra vez, nivel, color,
+Pista, el final anotado), y al tapar la app (`visibilitychange` y
+`pagehide`), que es lo último que pasa antes de que Android la mate: el
+oyente que para el micrófono está antes y suma lo parcial a la
+pendiente, así que se guarda también lo que se estaba dictando. Al
+levantar (`posDeDatos`), las jugadas se rejuegan desde el arranque igual
+que `moverPos` (cada una desde el FEN de la anterior): una que no entra,
+un arranque que `problemaDelFen` no deja, o un color que no es `w`/`b`
+descartan la guardada entera; lo que no se entiende (un nivel fuera de
+rango) toma el de la app. Dónde aparece (`abreLaGuardada`, desde
+`mirarElLink(true)`): si la app arrancó en la entrada de la partida
+(recargar, o Chrome que vuelve después de matarla, que conserva el
+`history.state` aunque la partida de Posición inicial no tenga link) o
+con su mismo link (el del profe tocado de nuevo, que antes la empezaba de
+cero), abre la partida y el motor contesta si le tocaba
+(`mostrarVista`, como al volver por la fila). Si no, queda en "Seguís
+jugando". Un link distinto la reemplaza. `irAPos` baja los sonidos, que
+antes solo bajaba `abrirPosicion`. Prueba de unidad: con negras desde
+un link con objetivo y apertura, nota en la última jugada y otra
+salteada (por JSON quedan `null`), la pendiente con su caja abierta, la
+coronación a caballo, y cinco guardadas rotas. Probado en Chromium con
+el motor de verdad: recargar con y sin link, la nota a medio escribir al
+tapar, volver por la fila, abrir a secas, el mismo link en otra pestaña,
+otro link y lo guardado roto.
+
+- **Decisiones**: guardar en `pintarPosicion` y no en cada botón: es el
+  único lugar por el que pasan todos los cambios, y uno nuevo no se
+  olvida de guardar (contra la causa, no contra el caso). Guardar la
+  pendiente, aunque el ítem decía "las notas": es justo lo que se pierde
+  si Android la mata mientras dicta. Abrir la partida al volver solo si
+  la app arranca en su entrada o con su link: abrir la app a secas va al
+  inicio como siempre (la partida queda a un toque en Posiciones); con la
+  app instalada, volver desde el ícono después de que Android la mató es
+  "a secas", y queda en la hoja como duda para "La partida contra el
+  motor sobrevive a salir" (etapa 4). El mismo link del profe tocado otra
+  vez sigue la partida en vez de empezarla: si la quiere de cero está
+  Otra vez, y perder una partida dictada es peor que un toque. Un link
+  roto no borra la guardada (no empieza otra). Cada cuánto: cada partida
+  de Posiciones, que con Pensar en voz alta van a ser varias por semana.
+  Comportamiento, sin variantes (no suma lugar, como dice el ítem): no se
+  ve en una foto, y por eso sin revisor de UX; tampoco cambia lo que la
+  app dice de una partida, así que sin revisor de ajedrez.
 
 **v1.48, el reloj y la profundidad en el texto para el profe** (14-dic,
 de día; dudas del profe sobre la v1.47, traídas por Juan). Tres cosas:

@@ -12,10 +12,10 @@ este archivo.
 
 **Estado (12-dic-2026).** La etapa en curso es **El análisis después
 de jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "La partida en curso y sus notas sobreviven a salir (lo mínimo)". Ya están abrir desde el Compartir de
+sigue "A prueba: jugar la mejor con un toque, y seguir la línea del motor". Ya están abrir desde el Compartir de
 chess.com (v1.39), la barra en vivo (v1.41), toda la partida a la vista
 mientras se analiza (v1.43), la última partida sin pedirla (v1.44) y la
-nota de cada jugada (v1.45) y las notas para el profe (v1.46). Después vienen **Pensar en voz alta** (queda
+nota de cada jugada (v1.45), las notas para el profe (v1.46) y que la partida en curso sobreviva a salir (v1.49). Después vienen **Pensar en voz alta** (queda
 el momento crítico) y el **Explorador de aperturas**, que entraron el 9-dic
 (Juan: pensar en voz alta es *"justo lo que necesito"*), y recién ahí se
 retoma **Posiciones (etapa 4)**, en pausa con "Lo que ya estaba de
@@ -360,7 +360,10 @@ para el Mes ("La nube", en Esperan a Juan).
       un link a la posición de antes de cada uno y el tiempo que pensó. En
       el celu al pie del Resumen; en la compu en la cabecera. Es la mitad
       de "Llevársela" de `NORTE.md` (el PGN pelado y el FEN sueltos no).
-- [ ] **La partida en curso y sus notas sobreviven a salir (lo mínimo)**
+- [x] ~~**La partida en curso y sus notas sobreviven a salir (lo mínimo)**~~
+      (hecho en la v1.49, 15-dic: se guarda en cada cambio y al tapar la
+      app, con la nota a medio dictar; recargar o volver a Chrome la abre, y
+      abrir la app a secas la deja en "Seguís jugando")
       (revisor de rumbo, 12-dic: la v1.45 dejó la nota sin guardar porque
       "va con «La partida contra el motor sobrevive a salir»", que está en
       la etapa 4, en pausa detrás de dos etapas; con lo que sigue, Juan va
@@ -497,11 +500,10 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
       `PROFE.md`.
 - [ ] **La partida contra el motor sobrevive a salir** (Juan, 9-dic:
-      *"si salís no se guarda"*). "Seguís jugando" vive solo en memoria
-      (`POS`, `src/posicion.js`): `localStorage` guarda la posición de cada
-      link (`MIS_POS`, `guardarMis`), nunca las jugadas, así que cerrar la
-      pestaña, recargar o que Android mate Chrome borra la partida, y desde
-      la posición inicial ni queda el link. Guardar la partida en curso
+      *"si salís no se guarda"*). Hasta la v1.49 "Seguís jugando" vivía solo
+      en memoria (`POS`, `src/posicion.js`), y cerrar la pestaña, recargar
+      o que Android matara Chrome borraba la partida; desde ahí se guarda
+      una sola. Guardar la partida en curso
       (arranque, jugadas, color, nivel, objetivo, las marcas de Deshacer y
       Pista) en cada jugada y levantarla al abrir. Resuelve también lo que
       esperaba a Juan desde la v1.37 ("Posición inicial y Armar tiran la
@@ -517,8 +519,11 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       confirmación. Falta decidir, con variantes porque se ve, si quedan
       varias a medias (una entrada más de la lista) o una sola, y cómo se
       borra (deslizar la fila, un "⋯" en la fila, un modo editar). (Lo
-      mínimo, una sola guardada con sus notas, va antes en la etapa en
-      curso: "La partida en curso y sus notas sobreviven a salir".)
+      mínimo se hizo en la v1.49: una sola guardada con sus notas, en
+      `localStorage.posEnCurso`; esto parte de ahí. Con la app instalada,
+      abrirla desde el ícono después de que Android la mató va al inicio y
+      la partida queda en "Seguís jugando": si Juan prefiere que abra
+      derecho en la partida, va acá.)
 - [ ] **Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
       que Posiciones juega desde la posición inicial es una partida entera,
       y hoy solo termina por mate, ahogado o tablas (`finPos`). Abandonar

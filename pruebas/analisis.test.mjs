@@ -6072,3 +6072,57 @@ test("la nota de cada jugada: pegar, deshacer y la planilla", () => {
   N.sans.push("Nf3", "Nc6", "Bc4"); N.notas[2] = "desarrollo"; N.sans.length = 2; notas.devolverNota(2);
   assert.equal(N.notaPend, "desarrollo"); assert.equal(N.notas.length, 2);
 });
+/* LA PARTIDA EN CURSO SOBREVIVE A SALIR (15-dic): lo guardado vuelve a ser
+   la misma partida (rejugada desde el arranque, como `moverPos`), con
+   negras, la nota de la última jugada, la pendiente, el nivel y las marcas
+   de Deshacer y Pista; lo roto no levanta nada. */
+const sigue = (() => {
+  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+  return new Function("Chess", ["problemaDelFen", "datosSigue", "posDeDatos"].map(tomar).join("\n") +
+    "\nreturn { datosSigue, posDeDatos };")(Chess);
+})();
+test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
+  /* con negras, desde una posición del profe con objetivo y apertura */
+  const F = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+  const P = { inicial: F, fens: [F], sans: [], ucis: [], yo: "b", yo0: "w", objYo: "b", nivel0: 3, nivelMin: 2, variedad0: "mucha",
+    objetivo: "tablas", ap: { nombres: ["Sicilian Defense"], linea: null, link: "&apertura=Sicilian_Defense" }, clave: "k|tablas|b|x",
+    anotado: false, deshizo: true, conPista: true, pistas: [{ clave: "c", num: 2, paso: 1 }], cambios: ["en la jugada 2 pasé a negras"],
+    notas: [], notaPend: "  quiero el centro", url: "/analizador-ajedrez/#fen=x" };
+  const c = new Chess(F);
+  for (const san of ["c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"]) {
+    const m = c.move(san);
+    P.fens.push(c.fen()); P.sans.push(m.san); P.ucis.push(m.from + m.to + (m.promotion || ""));
+  }
+  P.notas[0] = "la siciliana"; P.notas[8] = "la Najdorf, que el profe pidió";
+  /* por JSON, como pasa por localStorage (las notas salteadas quedan null) */
+  const d = JSON.parse(JSON.stringify(sigue.datosSigue(P, 2, "poca")));
+  const r = sigue.posDeDatos(d);
+  assert.ok(r, "se levanta");
+  assert.equal(r.nivel, 2); assert.equal(r.variedad, "poca");
+  const L = r.pos;
+  assert.deepEqual(L.fens, P.fens); assert.deepEqual(L.sans, P.sans); assert.deepEqual(L.ucis, P.ucis);
+  assert.equal(L.inicial, F);
+  for (const k of ["yo", "yo0", "objYo", "nivel0", "nivelMin", "variedad0", "objetivo", "clave", "anotado", "deshizo", "conPista", "url", "notaPend"])
+    assert.deepEqual(L[k], P[k], k);
+  assert.deepEqual(L.ap, P.ap); assert.deepEqual(L.pistas, P.pistas); assert.deepEqual(L.cambios, P.cambios);
+  /* la nota de la última jugada de Juan y la que no tiene: como antes */
+  assert.equal(L.notas[8], "la Najdorf, que el profe pidió"); assert.equal(L.notas[0], "la siciliana");
+  assert.ok(!L.notas[1] && !L.notas[4]);
+  /* la pendiente vuelve con la caja abierta; lo de la pantalla, cerrado */
+  assert.equal(L.notaEditando, true); assert.equal(L.desde, null); assert.equal(L.pista, null); assert.equal(L.notaAbierta, null);
+  /* la coronación vuelve a la misma pieza (la que no es dama también) */
+  const G = "8/1P6/8/8/8/8/6k1/K7 w - - 0 1";
+  const pc = sigue.posDeDatos({ ...d, inicial: G, ucis: ["b7b8n"], yo: "w", notas: [], notaPend: "" });
+  assert.equal(pc.pos.sans[0], "b8=N"); assert.equal(pc.pos.notaEditando, false);
+  /* lo roto no levanta nada: ni una partida a medias */
+  assert.equal(sigue.posDeDatos({ ...d, ucis: [...d.ucis, "a1a8"] }), null, "una jugada que no entra");
+  assert.equal(sigue.posDeDatos({ ...d, inicial: "8/8/8/8/8/8/8/8 w - - 0 1" }), null, "sin reyes");
+  assert.equal(sigue.posDeDatos({ ...d, yo: "x" }), null);
+  assert.equal(sigue.posDeDatos({ ...d, v: 2 }), null);
+  assert.equal(sigue.posDeDatos(null), null);
+  /* un nivel fuera de rango no se usa: queda el de la app */
+  assert.equal(sigue.posDeDatos({ ...d, nivel: 9 }).nivel, null);
+  /* sin jugadas: se levanta (Seguís jugando no la muestra hasta la primera) */
+  assert.equal(sigue.posDeDatos({ ...d, ucis: [], notas: [] }).pos.fens.length, 1);
+});

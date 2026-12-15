@@ -767,6 +767,9 @@ function pintarPosicion() {
   /* si la posición llegó ya terminada, "Otra vez" volvería a lo mismo: un
      principal apagado se ve roto, así que no se muestra (revisor de UX) */
   ver("posOtraVez", hayJugadaMia());
+  /* todo cambio de la partida termina pintándose: guardarla acá la guarda
+     en cada uno (`guardarSigue`), sin una llamada en cada botón */
+  guardarSigue();
 }
 
 /* LA HOJA (v1.2): la misma mecánica que la de Ajustes —Listo, tocar afuera
@@ -1693,6 +1696,77 @@ try {
 function guardarMis() {
   try { localStorage.setItem("misPosiciones", JSON.stringify(MIS_POS)); } catch (e) { /* incógnito o lleno */ }
 }
+
+/* ============ LA PARTIDA EN CURSO SOBREVIVE A SALIR (15-dic) ============
+   Lo mínimo de "La partida contra el motor sobrevive a salir" (etapa 4):
+   con las notas dictadas, Android que mata Chrome a mitad se llevaba la
+   partida entera. Se guarda una sola, la de "Seguís jugando"
+   (`localStorage.posEnCurso`), en cada cambio y al tapar la app; empezar
+   otra la reemplaza, como en memoria. Al abrir se levanta ahí mismo, y si
+   la app se abrió en su entrada (recargar, Chrome que vuelve) o con su
+   mismo link, se abre la partida. Las jugadas se guardan como `ucis` y se
+   rejuegan desde el arranque igual que `moverPos`: una que no entra (algo
+   roto) descarta la guardada entera, nunca una partida a medias de otra. */
+const CLAVE_SIGUE = "posEnCurso";
+function datosSigue(P, nivel, variedad) {
+  return { v: 1, inicial: P.inicial, ucis: P.ucis.slice(), yo: P.yo, yo0: P.yo0, objYo: P.objYo,
+    nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, variedad, variedad0: P.variedad0,
+    objetivo: P.objetivo, ap: P.ap, clave: P.clave, anotado: !!P.anotado, deshizo: !!P.deshizo,
+    conPista: !!P.conPista, pistas: P.pistas || [], cambios: P.cambios || [],
+    notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "" };
+}
+/* lo guardado vuelto partida, o null si no se puede jugar tal cual */
+function posDeDatos(d) {
+  if (!d || d.v !== 1 || typeof d.inicial !== "string" || !Array.isArray(d.ucis)) return null;
+  const color = x => x === "w" || x === "b";
+  if (!color(d.yo)) return null;
+  const nivel = n => Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
+  const variedad = v => ["no", "poca", "mucha"].includes(v) ? v : null;
+  if (problemaDelFen(d.inicial)) return null;
+  const fens = [d.inicial], sans = [], ucis = [];
+  for (const u of d.ucis) {
+    const j = typeof u === "string" && new Chess(fens[fens.length - 1]);
+    const m = j && j.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" });
+    if (!m) return null;
+    fens.push(j.fen()); sans.push(m.san); ucis.push(m.from + m.to + (m.promotion || ""));
+  }
+  const lista = x => Array.isArray(x) ? x : [];
+  const notas = lista(d.notas).slice(0, ucis.length).map(t => typeof t === "string" && t ? t : undefined);
+  const notaPend = typeof d.notaPend === "string" ? d.notaPend : "";
+  return {
+    pos: { inicial: d.inicial, fens, sans, ucis, desde: null, error: null, pista: null, pidePista: false,
+      cambios: lista(d.cambios).filter(x => typeof x === "string"), conPista: !!d.conPista, pistas: lista(d.pistas),
+      notas, notaPend, notaEditando: !!notaPend.trim(), notaAbierta: null,
+      yo: d.yo, yo0: color(d.yo0) ? d.yo0 : d.yo, objYo: color(d.objYo) ? d.objYo : d.yo,
+      nivel0: nivel(d.nivel0) || nivel(d.nivel) || 4, nivelMin: nivel(d.nivelMin) || nivel(d.nivel) || 4,
+      variedad0: variedad(d.variedad0) || variedad(d.variedad) || "poca",
+      objetivo: d.objetivo === "ganar" || d.objetivo === "tablas" ? d.objetivo : null,
+      ap: d.ap && typeof d.ap === "object" && typeof d.ap.link === "string" ? d.ap : null,
+      clave: typeof d.clave === "string" ? d.clave : null, anotado: !!d.anotado, deshizo: !!d.deshizo,
+      url: typeof d.url === "string" ? d.url : "" },
+    nivel: nivel(d.nivel), variedad: variedad(d.variedad),
+  };
+}
+function guardarSigue() {
+  if (!POS || POS.error) return;
+  try { localStorage.setItem(CLAVE_SIGUE, JSON.stringify(datosSigue(POS, NIVEL_POS, VARIEDAD_POS))); } catch (e) { /* incógnito o lleno */ }
+}
+/* al tapar la app (lo último antes de que Android la mate): lo que se
+   estaba dictando o escribiendo entra en la nota pendiente y se guarda.
+   Va después del que para el micrófono, que suma lo parcial */
+document.addEventListener("visibilitychange", () => { if (document.hidden) guardarSigue(); });
+window.addEventListener("pagehide", () => guardarSigue());
+/* levantarla al abrir; true si había una */
+function levantarSigue() {
+  let r = null;
+  try { r = posDeDatos(JSON.parse(localStorage.getItem(CLAVE_SIGUE) || "null")); } catch (e) { r = null; }
+  if (!r) return false;
+  POS = r.pos;
+  if (r.nivel) NIVEL_POS = r.nivel;
+  if (r.variedad) VARIEDAD_POS = r.variedad;
+  HAY.posicion = true;
+  return true;
+}
 /* sin los dos contadores del FEN: el mismo ejercicio copiado de chess.com
    trae el número de jugada y tipeado, "0 1" (revisor de ajedrez, v1.36.1) */
 const claveMis = (fen, obj, yo, ap) => [fen.split(" ").slice(0, 4).join(" "), obj || "", yo, ap ? ap.link : ""].join("|");
@@ -1815,6 +1889,8 @@ function renglonSigue() {
 }
 /* volver a la partida: una entrada nueva con su link, como si se abriera */
 function irAPos() {
+  /* la levantada al abrir no pasó por `abrirPosicion`, que los baja */
+  cargarSonidos();
   try { history.pushState({ vista: "posicion", de: VISTA }, "", POS.url || location.href); } catch (e) { /* nada */ }
   quieto();
   mostrarVista("posicion");
@@ -1946,7 +2022,31 @@ $("navAnalisis").onclick = seguro("barra: análisis", () => {
 /* EL LINK. Al abrir la app y si cambia el `#` con la app abierta (el profe
    manda otro). */
 function mirarElLink(alAbrir) {
+  if (alAbrir && levantarSigue() && abreLaGuardada()) return true;
   return abrirDelLink(location.hash, alAbrir ? { alAbrir: true } : { hash: true });
+}
+/* LA GUARDADA AL ABRIR (15-dic): se abre si la app arrancó en su entrada
+   (recargar, o Chrome que vuelve después de matarla: el historial guarda
+   la entrada aunque la partida de "Posición inicial" no tenga link) o con
+   su mismo link (el del profe tocado de nuevo, que si no la empezaba de
+   cero). Sin link, solo su entrada: abrir la app a secas va al inicio y
+   la partida queda en "Seguís jugando" */
+function abreLaGuardada() {
+  const aca = location.pathname + location.search + location.hash;
+  const enSuEntrada = !!history.state && history.state.vista === "posicion";
+  if (POS.url !== aca || !(location.hash || enSuEntrada)) return false;
+  try {
+    if (!enSuEntrada) {
+      history.replaceState({ vista: "posiciones", de: "inicio" }, "", location.pathname + location.search);
+      history.pushState({ vista: "posicion", de: "posiciones" }, "", location.href);
+    }
+  } catch (e) { /* nada */ }
+  cargarSonidos();
+  quieto();
+  mostrarVista("posicion");
+  window.scrollTo(0, 0);
+  pintarPosicion();
+  return true;
 }
 /* un link (`#fen=…&objetivo=…`) a la partida; false si no trae posición */
 function abrirDelLink(h, extra) {
