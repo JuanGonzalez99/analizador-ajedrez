@@ -89,6 +89,7 @@ quedan en el registro.
 
 **Del revisor de UX, 16-dic, sobre las variantes de "jugar la mejor"** (causas A y D):
 - **Una maqueta de la tarjeta recorre las tarjetas difíciles**: que `tira.mjs` pueda fijar una tarjeta sacada de `frases-motor.json` (la mala con "Había X", la de dos frases que no entran, el título más largo) y que la maqueta las recorra solas. La variante D se dibujó en la única jugada donde salía "La mejor era" (5 de 24 en la partida falsa). Atrapa todo lo que se cuelgue de un texto que cambia.
+- **Un control que no hace nada no promete** (revisor de UX, v1.50, causa G: el cuadrito Mejor inerte respondía hasta la v1.49 y al cambiar de función conservó el puntero, el hover y el Tab): en `mirar`, OJO por cada `button` o `[role=button]` inerte (`.inerte`, `aria-disabled`, `disabled`) que conserve `cursor: pointer`, un hover que cambia algo o `tabindex="0"`. Atrapa todo control que en algún estado pasa a no hacer nada, en toda pantalla.
 - **El borde de acento es solo de lo elegido**: en `mirar`, OJO para todo `button` o `[role=button]` con borde del color de `--acento` sin `aria-pressed="true"`, `aria-selected` ni `aria-current`. Atrapa toda marca de "elegido" usada para otra cosa, en toda pantalla.
 
 **Del revisor de código, 9-dic** (causa C: ninguna partida de prueba tiene enroque con jaque ni coronación comiendo que se pierda):
@@ -306,6 +307,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Jugar la mejor con un toque, v1.50 (16-dic, noche).** Siete variantes en dos tandas (la primera, ninguna: ver arriba). En la revisión final, el cuadrito Mejor inerte seguía con puntero, hover y Tab, cuando desde ahora inerte quiere decir que no hace nada (causa G: cambió la función y no se repasaron sus estilos) → arreglado (`cursor: default`, el hover con `:not(.inerte)`, `aria-disabled`) y la medida general a pendientes. Lo vio `mirar` y no el revisor: el ▸ en el texto hacía que la partida a medias y la terminada dijeran distinto, y la flecha diagonal no es un ícono universal en la compu → el ▸ pasó a CSS y la compu dice "↗ Flecha".
 
 **Las variantes de "jugar la mejor", primera tanda (16-dic, noche).** El revisor de UX no eligió ninguna de cuatro. Dos (el cuadrito con un botoncito en la esquina, la pastilla en el valor) repetían la "chinche en la esquina" descartada en la v0.117 (causas E/F: lo descartado estaba en el traspaso y no se buscó) → paso en `CLAUDE.md` (Decidir la forma): grepear el traspaso por el id del componente antes de dibujar. La de la tarjeta se dibujó en la única jugada donde sale "La mejor era" (causa A) y la pastilla llevaba el borde de "elegido" (causa D) → dos medidas a pendientes.
 
