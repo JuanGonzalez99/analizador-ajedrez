@@ -79,8 +79,9 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   de una partida (explicación, categorías, cuadritos, tablas, análisis), y una
   pasada sobre partidas reales los domingos (Juan, 17-nov).
 - **Revisor de código:** los miércoles, desde la tarea nocturna (Juan,
-  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 5,
-  motor, caché y `analizarPartida`** (`src/motor.js`; la 1, el CSS, se miró
+  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 6,
+  tablas** (`src/tablas.js`, `src/mes-pintar.js`; la 5, `motor.js`, se miró
+  el 16-dic; la 1, el CSS, se miró
   el 18-nov, la 2, el script clásico, el 25-nov, la 3,
   `analisis-evaluacion.js`, el 2-dic, y la 4, `analisis-explicacion.js` y
   `analisis-posicion.js`, el 9-dic) (el orden está en `.claude/agents/revisor-codigo.md`).
@@ -165,7 +166,11 @@ alarga se ve, igual que una etapa.
       código; invisible, capturas iguales al byte): "Recortar el relato de los
       comentarios de la tarjeta", "`npm run mirar -- --celu`", "Partir
       `src/posicion.js`", "Un solo armado de \"la pieza que queda a tiro\"",
-      "Un tablero por posición en `observarJugada`" (Relleno).
+      "Un tablero por posición en `observarJugada`" (Relleno). Del 16-dic:
+      "La prueba «el barrido no toca el motor» no cuida el motor", "Un
+      solo armado de lo que devuelve `analizarPartida`", "Una prueba de
+      «cuánto me quedaba» leído de un PGN de verdad" y "Restos chicos en
+      `motor.js`" (Relleno).
 - [ ] **Animaciones, segunda mitad**: lo que queda de "Que se sienta bien"
       (el tablero que sigue al dedo, que se juzga en el celu de Juan, y las
       hojas de Posiciones que suben).
@@ -1036,9 +1041,16 @@ Del revisor de código, 9-dic (zona 4, la segunda mitad del bloque de análisis)
       pantalla no conviene: `mirar` es un guion donde cada sección arranca
       donde dejó la anterior. Verificación: entera y `--celu` sobre la misma
       versión dan las mismas capturas del celu, iguales al byte.
-- [ ] **Partir `src/posicion.js`** (88 KB, ~25.000 tokens): la sección MIS
-      POSICIONES (17 KB) a `mis-posiciones.js`, en `ORDEN` después de
-      `posicion.js`. Verificación: `npm run juntar` y `index.html` idéntico.
+- [ ] **Partir `src/posicion.js`** (revisor de código, 16-dic: en la
+      semana pasó de 89 KB a 118 KB, ~32.000 tokens; hacen falta dos
+      cortes). MIS POSICIONES, LA PARTIDA EN CURSO y ARMAR (~23 KB) a
+      `mis-posiciones.js`, y todo lo del profe (de "ANALIZAR LO JUGADO" a
+      "COPIAR, CON LO QUE DIJO EL MOTOR": `pgnDePos`, `textoProfe`,
+      `textoProfePartida`, `textoProfundidad`, el botón `posProfe`, ~25 KB)
+      a `profe.js`; `ORDEN`: `posicion.js`, `profe.js`,
+      `mis-posiciones.js`. Actualizar el mapa del §3 y los `tomar(...)` de
+      `analisis.test.mjs`. Verificación: `npm run juntar` y `index.html`
+      idéntico al byte, `npm test` verde.
 - [ ] **Un solo armado de "la pieza que queda a tiro"** en
       `partesDeLaExplicacion`: el árbol destapa / a tiro / sin defender (y
       "sigue comible") está tres veces, y la cuenta `valeMec` también, ya
@@ -1047,6 +1059,43 @@ Del revisor de código, 9-dic (zona 4, la segunda mitad del bloque de análisis)
 - [ ] **Un tablero por posición en `observarJugada`**: arma cuatro veces
       el de después y unas siete el de antes, y al rival lo llama de tres
       maneras. Verificación: `npm run frases` sin diferencias.
+
+Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la v1.49):
+- [ ] **La prueba "el barrido no toca el motor" no cuida el motor**
+      (`pruebas/analisis.test.mjs`, sobre `barrerCache` de `src/mes.js`): la
+      lista de nombres prohibidos tiene `"grupo"`, el nombre viejo del
+      conjunto de motores (hoy `pool`). Con `await pool.asegurar(1, 2, 16)`
+      metido en `barrerCache`, `npm test` sigue verde. Cambiar a `"pool."` y
+      `".analizar("`. Prevención contra la causa: un paso de
+      `estaticos.mjs` que, para toda lista de nombres que una prueba exige
+      que NO aparezcan, pida que cada nombre exista en algún lado de
+      `index.html` (una guardia que apunta a un nombre que no existe está
+      muerta). Verificación: con el arreglo, la misma mutación da rojo.
+- [ ] **Un solo armado de lo que devuelve `analizarPartida`** (`src/motor.js`,
+      las salidas de la caché, de `avisar` y la normal, y el `RP` de
+      `analizarElegida` en `src/inicio.js`): la lista `cab, jugadas, fens,
+      cadencia, tiempos, quedan, reloj` está copiada en cinco lugares (la
+      v1.48 sumó `quedan` en los cinco). Sacando `quedan` de la salida de la
+      caché, o la línea que repone `revs`, `npm test` sigue verde y el texto
+      para el profe de una partida abierta desde la caché perdería "me
+      quedaban 8,7 s". Guardar una vez lo de `prepararPartida` y repartirlo
+      (`{ ...prep, filas, … }`); `MODO()` en lugar de los dos
+      `$("modo").value`. Verificación: `npm test` y capturas del celu
+      iguales al byte, abriendo dos veces la partida con reloj.
+- [ ] **Una prueba de "cuánto me quedaba" leído de un PGN de verdad**
+      (`relojesDe` en `src/analisis-evaluacion.js`): las pruebas de la v1.48
+      pasan `quedan` escrito a mano; borrando `quedan[i] = restan`, `npm
+      test` sigue verde. Sobre `pruebas/partida-reloj.pgn`: la primera de
+      cada lado con el reloj entero, una del medio igual a su `%clk`, y una
+      sin `%clk` en null. Verificación: la misma mutación da rojo.
+- [ ] **Restos chicos en `motor.js`**: `sanDeLaMejor` repite a `sanDeUci`
+      con otras salidas al fallar (su único uso, en `pintarRevision`, pasa a
+      `sanDeUci(fenDeLaJugada(IDX), f.mejor) || f.mejor`); `const log` no lo
+      llama nadie; el comentario de `pintarExplicacion` sobre `tocable` habla
+      de una forma del dial que se fue en la v0.160; recortar el relato de
+      "EL AVISO DE UN TOQUE FLOTA ABAJO" y de la barra que se escondía. ~1.000
+      tokens por lectura. Verificación: `npm test` y `npm run frases` sin
+      diferencias.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
 
