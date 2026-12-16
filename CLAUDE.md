@@ -167,6 +167,10 @@ quiera cambiar.
   `-- --frase <texto>`, cada jugada contra todas las piezas que la
   sostienen; y una prueba de unidad en otra posición y con otro mecanismo
   (recaptura, pieza defendida, coronación, clavada).
+- **Si cambia qué elementos llevan un atributo o una clase** (`data-i`,
+  `.sel`, `.pend`), grepear `pruebas/` por ese nombre: el arnés lo puede
+  estar leyendo con el sentido viejo (16-dic: el mono contó como
+  analizadas las pendientes que la v1.43 hizo tocables).
 - **Un arreglo va contra lo que supone el código, no contra el caso**: qué
   suposición rompía y qué otros casos la rompen; un solo predicado, y si
   saca algo de una cuenta, todas las cuentas de lo mismo pasan por él.

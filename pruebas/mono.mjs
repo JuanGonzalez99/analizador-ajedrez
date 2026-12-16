@@ -176,7 +176,12 @@ const VIGIA = () => {
       if (!m || vista() !== "partida" || !vis("tiraSc")) return null;
       const jg = [...document.querySelectorAll("#tiraSc .jg")];
       if (!jg.length) return null;
-      return [`${m[1]} de ${m[2]}`, `${jg.filter(e => e.hasAttribute("data-i")).length} de ${jg.length}`, "el progreso de la partida y las jugadas prendidas"];
+      /* prendida es la que no es `.pend` (16-dic): desde la v1.43 las
+         pendientes también llevan `data-i` (se tocan), y la regla las
+         contaba como prendidas; saltó 11 de 30 recorridos sin error de la
+         app, cuando el análisis llegaba a una partida que ya estaba en la
+         caché por posición */
+      return [`${m[1]} de ${m[2]}`, `${jg.filter(e => e.hasAttribute("data-i") && !e.classList.contains("pend")).length} de ${jg.length}`, "el progreso de la partida y las jugadas prendidas"];
     },
     /* el botón "faltan N" y las filas "sin analizar" (v0.178.3) */
     () => {
