@@ -87,6 +87,10 @@ quedan en el registro.
 - **Todo atajo en la ayuda**: `npm test` junta cada `aria-keyshortcuts` de `cuerpo.html` y exige su tecla en la ayuda de `?`. Atrapa todo atajo nuevo.
 - **El aviso sobre el tablero**: el OJO "un aviso de prueba taparía algo" suma los rectángulos del tablero y sus coordenadas, no solo lo clickeable.
 
+**Del revisor de UX, 16-dic, sobre las variantes de "jugar la mejor"** (causas A y D):
+- **Una maqueta de la tarjeta recorre las tarjetas difíciles**: que `tira.mjs` pueda fijar una tarjeta sacada de `frases-motor.json` (la mala con "Había X", la de dos frases que no entran, el título más largo) y que la maqueta las recorra solas. La variante D se dibujó en la única jugada donde salía "La mejor era" (5 de 24 en la partida falsa). Atrapa todo lo que se cuelgue de un texto que cambia.
+- **El borde de acento es solo de lo elegido**: en `mirar`, OJO para todo `button` o `[role=button]` con borde del color de `--acento` sin `aria-pressed="true"`, `aria-selected` ni `aria-current`. Atrapa toda marca de "elegido" usada para otra cosa, en toda pantalla.
+
 **Del revisor de código, 9-dic** (causa C: ninguna partida de prueba tiene enroque con jaque ni coronación comiendo que se pierda):
 - **Toda pieza nombrada con su casilla está en esa casilla** (antes o después de la jugada), y **la pieza que da el "jaque descubierto" no se movió**: dos reglas en `contradicciones` de `frases-motor`; y `frases` suma una lista fija de jugadas especiales (enroques con y sin jaque, coronación comiendo y a caballo, al paso). Atrapa toda frase que nombre mal una pieza por enrocar, coronar o comer al paso. Va con el Arreglo "La tarjeta cree que la jugada movió una sola pieza".
 
@@ -302,6 +306,8 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Las variantes de "jugar la mejor", primera tanda (16-dic, noche).** El revisor de UX no eligió ninguna de cuatro. Dos (el cuadrito con un botoncito en la esquina, la pastilla en el valor) repetían la "chinche en la esquina" descartada en la v0.117 (causas E/F: lo descartado estaba en el traspaso y no se buscó) → paso en `CLAUDE.md` (Decidir la forma): grepear el traspaso por el id del componente antes de dibujar. La de la tarjeta se dibujó en la única jugada donde sale "La mejor era" (causa A) y la pastilla llevaba el borde de "elegido" (causa D) → dos medidas a pendientes.
 
 **El mono saltó 11 de 30 por una regla vieja (16-dic, noche).** "No cuadra: el progreso de la partida y las jugadas prendidas" decía "Analizando 26 de 36 contra 36 de 36". No era la app: desde la v1.43 las jugadas pendientes de la tira también llevan `data-i` (se tocan para ver su tablero), y la regla usaba `data-i` como marca de "prendida" (causa B: una marca que pasó a decir otra cosa y nadie buscó quién la leía; la v1.43 no corrió la tanda larga del mono). Se vio igual con la v1.43 y la v1.48, nunca con algo roto en la pantalla. Arreglado: la regla cuenta las que no son `.pend`. Prevención contra la causa: al cambiar qué lleva un atributo o una clase de la app, grepear `pruebas/` por ese atributo; va como paso en `CLAUDE.md` (Construir).
 

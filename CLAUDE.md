@@ -130,6 +130,11 @@ quiera cambiar.
   Decisiones; el "⋯" es para cómo se juega, adónde se va es una pantalla)
   y **grepear `DISENO.md` §2** por la zona y la pantalla: lo que Juan eligió
   no lo pisa ninguna variante sin decirlo.
+- **Antes de dibujar sobre un componente que ya existe, grepear el
+  traspaso por su id** (`tileMejor`, `btnAlts`) y releer las variantes que
+  se descartaron ahí, con su porqué: una variante que repite una
+  descartada dice qué cambió (16-dic: dos de cuatro repetían la "chinche
+  en la esquina" del cuadrito Mejor, descartada en la v0.117).
 - **Cuando algo nuevo cambia para qué sirve un módulo** (un ejercicio que
   pasa a ser una partida entera), antes de las variantes se lo repasa
   contra "Lo básico de cualquier app de ajedrez" de `NORTE.md`: lo que
