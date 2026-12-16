@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados } from "./tira.mjs";
+import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 import { revisarCompartido } from "./compartido.mjs";
 import { revisarUltima } from "./ultima.mjs";
@@ -1682,9 +1682,15 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await foto("ancho-inicio-varias");
   await pg.evaluate(() => document.getElementById("analizarMes").click());
   await pg.waitForSelector("#zonaMes:not(.oculto)", { timeout: 90000 });
+  /* mientras el mes se analiza solo, nada de lo que no cambió se corre
+     (`vigilarQuieto`, 16-dic): se prende con el Mes ya abierto */
+  await vigilarQuieto(pg);
   /* el mes analiza las que no están en la caché: se espera a que termine */
   await pg.waitForFunction(() => document.getElementById("barra").classList.contains("oculto"), null, { timeout: 120000 });
   await pg.waitForTimeout(500);
+  const quietoMes = await leerQuieto(pg);
+  console.log("quieto, mes:".padEnd(16), JSON.stringify({ tandas: quietoMes.tandas, ojos: quietoMes.ojos.length + quietoMes.mas }), "(ojos = 0)");
+  for (const o of quietoMes.ojos) console.log(`OJO: el mes, mientras se analiza solo: ${o}`);
   await pg.evaluate(() => document.querySelectorAll("#zonaMes details.seccion").forEach(d => d.open = true));
   await foto("ancho-mes-varias");
   const varias = await pg.evaluate(() => ({

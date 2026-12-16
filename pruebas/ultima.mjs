@@ -7,7 +7,7 @@
    Lo corre `mirar`. Atrapa cualquier cambio del arranque, de la caché o de
    `analizarElegida` que la deje sin analizar, la lleve a la Partida sin
    pedirla o la deje corriendo con la app escondida. */
-import { abrirApp } from "./tira.mjs";
+import { abrirApp, vigilarQuieto, leerQuieto } from "./tira.mjs";
 import { partidaFalsa } from "./falso.mjs";
 
 export async function revisarUltima({ puerto = 8093 } = {}) {
@@ -52,6 +52,10 @@ export async function revisarUltima({ puerto = 8093 } = {}) {
 
   /* 1. sola, sin salir del inicio, hasta la precisión */
   await deCero();
+  /* y todo lo demás quieto mientras corre sola (`vigilarQuieto`, 16-dic):
+     no solo la fila y el botón del mes, que es lo que se midió en la v1.44 */
+  await pg.waitForSelector("#partidas div[data-i]", { timeout: 15000 }).catch(() => {});
+  await vigilarQuieto(pg);
   /* la forma (v1.44, la C del revisor de UX): todo en la fila —"analizando…"
      y la barra al pie—, sin renglón del estado ni Parar, y nada de lo que
      estaba se mueve: ni el botón del mes ni la fila */
@@ -63,16 +67,23 @@ export async function revisarUltima({ puerto = 8093 } = {}) {
   if (antes.fila !== c.fila || antes.botonMes !== c.botonMes) ojos.push(`última: al arrancar se movió lo que estaba: ${JSON.stringify({ antes, c })}`);
   const sonando = await pg.evaluate(() => [...document.querySelectorAll("audio")].some(a => !a.paused));
   if (sonando) ojos.push("última: prendió el sonido mudo");
+  /* cambiar el ancho no es "solo": se pausa la vigilancia y se retoma */
+  const quieto1 = await leerQuieto(pg);
   for (const [w, h] of [[1366, 768], [412, 760]]) {
     await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(200);
     const m = await como();
     if (m.corre && Math.abs(m.pie) > 1) ojos.push(`última, a ${w}: la barra no está al pie de su fila (${m.pie} px)`);
   }
+  await vigilarQuieto(pg);
   c = await esperar(c => /prec/.test(c.prec) && !c.corre);
   /* medido con la pantalla quieta y no en el instante en que termina: lo
      que aparece un momento después (la tarjeta Estadísticas) también empuja */
   await pg.waitForTimeout(800);
   c = await como();
+  const quieto2 = await leerQuieto(pg);
+  const qOjos = [...new Set([...quieto1.ojos, ...quieto2.ojos])];
+  resumen.quieto = `${quieto1.tandas + quieto2.tandas} tandas de cambios, ${qOjos.length} OJO`;
+  for (const o of qOjos) ojos.push(`última, mientras corre sola: ${o}`);
   resumen.termina = `${c.vista} · ${c.prec}`;
   if (c.vista !== "inicio" || !/prec/.test(c.prec) || c.estado) ojos.push(`última, al terminar: ${JSON.stringify(c)}`);
   /* con otras sin analizar el botón del mes sigue, y la fila no salta */

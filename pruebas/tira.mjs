@@ -1827,6 +1827,85 @@ export async function quietoAlEncadenar(pg, zona, { cuantos = 4 } = {}) {
   return { grupos: grupos.map(g => `${g.nombre} (${g.n})`), mueven };
 }
 
+/* LO QUE CAMBIA SIN QUE NADIE TOQUE NADA, QUIETO (revisor de rumbo, 12-dic;
+   causa A tres veces en una semana: la barra en vivo en la v1.41, la barra
+   de una pendiente al encadenar en la v1.43, la última partida que empujaba
+   la fila en la v1.44, y cada prevención midió solo su zona). Mientras corre
+   algo solo (la última partida, el análisis del mes, lo que llegue de la
+   nube), un `MutationObserver` sobre el documento: después de cada tanda de
+   cambios, con dos cuadros quietos y sin animaciones, se mide la caja de
+   todo lo que está a la vista y se compara con la medida anterior. OJO si
+   algo que NO es lo que cambió (ni está adentro de lo que cambió) se corre
+   más de 4 px, o si un texto que cambió salta más de 24 px. De lo que se
+   corre junto se nombra solo el de más afuera. No sabe de ninguna pantalla:
+   atrapa todo lo que se actualice solo, también lo que nazca.
+   `vigilarQuieto(pg)` lo prende; `leerQuieto(pg)` lo apaga y devuelve
+   { tandas, ojos }. Se prende DESPUÉS del toque que arranca el trabajo:
+   lo que mueve el toque no es "solo". */
+export const vigilarQuieto = pg => pg.evaluate(() => {
+  if (window.__quieto) window.__quieto.obs.disconnect();
+  const ids = new WeakMap(); let n = 0;
+  const id = e => { if (!ids.has(e)) ids.set(e, ++n); return ids.get(e); };
+  const nombre = e => {
+    const c = [...e.classList].filter(x => x !== "sel").slice(0, 2).map(x => "." + x).join("");
+    const t = (e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 24);
+    return `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${c}${t ? ` «${t}»` : ""}`;
+  };
+  const medir = () => {
+    const m = new Map();
+    for (const e of document.querySelectorAll("body *")) {
+      if (e.closest("svg") && e.tagName.toLowerCase() !== "svg") continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      if (getComputedStyle(e).visibility === "hidden") continue;
+      m.set(e, { x: r.left, y: r.top });
+    }
+    return m;
+  };
+  const q = window.__quieto = { tandas: 0, ojos: [], antes: medir(), tocados: new Set(), timer: 0 };
+  const comparar = () => {
+    if (document.getAnimations().some(a => a.playState === "running")) { q.timer = requestAnimationFrame(() => requestAnimationFrame(comparar)); return; }
+    const ahora = medir(), tocados = [...q.tocados].filter(t => t.isConnected);
+    q.tocados = new Set(); q.tandas++;
+    const adentro = e => tocados.some(t => t === e || t.contains(e));
+    const corridos = [];
+    for (const [e, a] of ahora) {
+      const b = q.antes.get(e); if (!b) continue;
+      const dx = a.x - b.x, dy = a.y - b.y, d = Math.max(Math.abs(dx), Math.abs(dy));
+      if (adentro(e)) {
+        if (d > 24 && tocados.includes(e) && e.textContent.trim()) q.ojos.push(`un texto que cambió salta ${Math.round(d)} px: ${nombre(e)}`);
+        continue;
+      }
+      if (d > 4) corridos.push([e, dx, dy]);
+    }
+    /* de lo que se corre junto, el de más afuera */
+    const set = new Map(corridos.map(([e, dx, dy]) => [e, [dx, dy]]));
+    for (const [e, dx, dy] of corridos) {
+      const p = e.parentElement && set.get(e.parentElement);
+      if (p && Math.abs(p[0] - dx) < 1 && Math.abs(p[1] - dy) < 1) continue;
+      const txt = `se corre ${Math.round(dx)},${Math.round(dy)} px sin que nadie toque nada: ${nombre(e)}`;
+      if (!q.ojos.includes(txt)) q.ojos.push(txt);
+    }
+    q.antes = ahora;
+  };
+  q.obs = new MutationObserver(ms => {
+    for (const m of ms) {
+      const t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (t) q.tocados.add(t);
+      for (const a of m.addedNodes) if (a.nodeType === 1) q.tocados.add(a);
+    }
+    cancelAnimationFrame(q.timer);
+    q.timer = requestAnimationFrame(() => requestAnimationFrame(comparar));
+  });
+  q.obs.observe(document.body, { attributes: true, childList: true, subtree: true, characterData: true });
+});
+export const leerQuieto = pg => pg.evaluate(async () => {
+  const q = window.__quieto; if (!q) return { tandas: 0, ojos: [] };
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  q.obs.disconnect(); cancelAnimationFrame(q.timer);
+  return { tandas: q.tandas, ojos: q.ojos.slice(0, 12), mas: Math.max(0, q.ojos.length - 12) };
+});
+
 /* DOS FLECHAS DE LA APP QUE TERMINAN EN LA MISMA CASILLA (revisor de UX,
    v1.38; causa A: la pista que retoma ponía su punta verde sobre la azul
    de la jugada del motor y se miró solo que nada se moviera). En todo
