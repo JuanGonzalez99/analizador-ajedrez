@@ -1,40 +1,36 @@
-# Resumen de la noche (12-dic)
+# Resumen de la noche (16-dic)
 
-**Versión nueva: v1.46**
+**Versión nueva: v1.50**
 
 **Qué hice**
-1. Las notas para el profe (v1.46). Cuando tocás **Copiar para el profe** en una partida de Posiciones, la app primero la analiza, como Analizar. Mientras tanto, el botón dice "Analizando 12 de 40". Si ya la habías analizado, copia al toque, y si tocás Analizar después, también sale al toque.
-2. En el PGN que se copia, cada jugada con nota lleva lo que dijiste ("Pensé: me preocupa el alfil de c4…") y lo que dijo el motor: la categoría, cuál era la mejor y su cifra, y en qué quedó con la tuya. Si la acertaste dice "era la mejor", y en una jugada de libro solo dice en qué quedó.
-3. Tus errores, omisiones y errores graves van marcados como **"Momento crítico"**, tengan nota o no, con cuál era la mejor.
-4. Si mientras analiza tocás el botón otra vez (o Analizar), aparece "Analizando para el profe" con **Parar**. Parado, copia sin lo del motor y el botón dice **"Copiado sin el motor"**. Lo mismo si la app estaba analizando el mes. Si te vas de Posiciones, se para y no copia nada.
-5. Analizar lo jugado también lleva tus notas en el PGN, sin lo del motor.
-6. El archivo del profe (`PROFE.md`) ahora explica cómo leer las notas: que vienen dictadas y sin signos, qué son "Motor" y "Momento crítico", y que lo que se busca es el patrón de cómo pensás.
-7. (No se ve) La pasada de "lo más largo" del arnés ahora prueba también la apertura de nombre más largo del libro, la cadencia más larga, septiembre y 120 partidas, para que los contadores lleguen a tres cifras. No encontró nada nuevo.
+1. **Jugar la mejor con un toque** (v1.50, a prueba). En una jugada, tocás el cuadrito **Mejor** (el que dice "Bb5 ▸") y la app abre la variante con esa jugada en lugar de la tuya. Es lo mismo que tocar la primera de las tres mejores, pero sin abrirlas. El ▸ tenue aparece solo cuando hay algo para jugar. Si tu jugada ya era la mejor, o el motor todavía está pensando, el cuadrito queda quieto como antes.
+2. **"›" sigue la línea del motor.** En la variante, cuando llegás al final, "›" (o deslizar, o la flecha del teclado) juega la que esperaba el motor, de los dos lados. Mientras piensa la última, "›" queda apagado un momento hasta que llega.
+3. **La flecha verde tiene su propio botón.** Ya no se prende tocando el cuadrito Mejor. En el celu es un botoncito ↗ al costado del tablero, arriba a la derecha, a la altura de la fila 8. Girar sigue abajo, a la altura de la fila 1. Prendido se ve verde. En la compu va en la barra de abajo del tablero, como "↗ Flecha", con la tecla **m**. Captura `v150-antes-despues.png`: antes y ahora en tu celu.
+4. (No se ve) El arnés ahora vigila que nada se corra cuando algo cambia solo, sin que toques nada: la última partida que se analiza sola y el análisis del mes. Hoy no encontró nada.
+5. (No se ve) La hoja ahora dice cuánto gasta una noche normal: entre 120 y 170 pasos y entre 4 y 7 M. Esa línea del resumen va a salir solo cuando una noche se pase.
 
 **Qué elegí por vos**
-8. Analizar al tocar Copiar, y no en segundo plano mientras jugás. En segundo plano le competiría al motor que juega en tu celu. Y copiar solo lo ya analizado haría que el mismo botón diera textos distintos según algo que no se ve. El costo es la espera de Analizar la primera vez (~37 s una partida de 40 jugadas). Si no te copa, se da vuelta.
-9. "Momento crítico" son tus errores con las categorías que ya usa la app, sin una regla nueva. Buscar el punto donde la partida se dio vuelta es lo de "acá se te fue", que está más adelante en la etapa.
-10. Sin variantes: el progreso va en el mismo botón (en Posiciones no hay renglón de estado), y el ícono queda quieto mientras analiza (el número ya cuenta el avance).
-11. El segundo ítem de la noche (de compu) **no se aplicó**. Era que las tres mejores no bajen 18 px en la compu cuando pasás de una alternativa a otra. Lo arreglé haciendo que las dos tarjetas guarden el mismo alto. El revisor lo frenó porque la tarjeta del veredicto quedaba con un renglón vacío en todas las jugadas (captura `tres-mejores-frenada.png`: el hueco abajo de "La mejor era Bb5."). Lo volví atrás. El ítem pasa a ser un rediseño de esa tarjeta con variantes, para la próxima noche de compu. Mientras tanto sigue el salto de antes, que pasa una sola vez.
-
-**El rumbo**
-12. La semana sumó cosas nuevas: siete versiones de lo que se estaba armando, entre ellas compartir desde chess.com, la barra en vivo, la última partida sola y la nota dictada de cada jugada.
-13. Se agregó un paso chico antes de seguir: que una partida a medias, con sus notas, no se pierda si se cierra la app. Si no, dictar una partida entera es un riesgo. Es lo que sigue en la etapa.
-14. Los arreglos se están juntando (11). El segundo lugar de las noches se trabó tres noches con un ítem de compu demasiado grande, y quedó destrabado: un segundo que no se toma igual cuenta como su turno. Si un día tenés una sesión, "hacé la tanda La tarjeta, segunda vuelta" se lleva seis de una.
-15. Además, la hoja quedó sin los 31 ítems tachados (se mudaron al archivo de lo hecho), y el Estado está al día.
+6. Cómo se toca la mejor salió de **siete variantes en dos tandas** (tiras `mq-mejor-412-tira-device.png` y `mq2-412-device.png`). En la primera, el revisor no eligió ninguna. Dos repetían el botoncito en la esquina del cuadrito que ya se había descartado en noviembre. Otra escondía el toque en la punta de la flecha. Y la de "Jugarla" en el texto de la tarjeta servía en pocas jugadas, porque "La mejor era…" sale en 5 de cada 24. En la segunda ganó la **E**: el cuadrito juega y la flecha se va al costado del tablero. Así cada cosa queda a un toque, y ni la tarjeta ni el tablero se mueven entre jugadas. Si no te copa, se da vuelta.
+7. **Lo grande: la flecha ya no se prende desde el cuadrito**, como era desde noviembre. Ahora está al costado del tablero (captura `v150-antes-despues.png`). Si preferís cómo era antes, decilo.
+8. En la compu el botón dice "Flecha" además del ícono: una flecha en diagonal sola no se entiende.
+9. Al arrancar una partida, el costado derecho del tablero llega a tener tres cosas (la flecha arriba, el › en el medio y Girar abajo). Lo acepté, porque Girar se va después de la apertura.
+10. **El segundo ítem de la noche no lo tomé.** Tocaba uno de Arreglos (la partida diaria que dice "Pensó: sin reloj"), pero la noche ya estaba en el tope de lo que gasta una normal, y ese arreglo necesitaba también al revisor de ajedrez. Igual cuenta como su turno: la próxima noche toca uno de compu.
 
 **Lo que aprendimos**
-16. No se podía parar el análisis de Copiar, y "Copiado" decía lo mismo con el motor y sin él: se miró el rótulo y no qué pasa al tocar otra vez, ni cada final posible. Ahora hay una regla: un final que puede salir distinto lleva su propio rótulo.
-17. Un mate distinto del que eligió el motor salía como "la mejor era…", y una jugada de libro también. Era porque se comparaba contra la jugada del motor en vez de usar la categoría. Ahora hay una prueba que pasa la frase por todas las jugadas de verdad de las partidas de prueba.
-18. El ejemplo de `PROFE.md` tenía cifras inventadas. Ahora salen del motor, y hay una regla: un ejemplo para el profe se arma corriendo el motor.
-19. Reservar lugar para algo que nunca llega es un hueco, no un costo: lo de las tres mejores. Hay una regla para eso, y dos medidas para el arnés quedaron pendientes.
+11. Dos de las primeras variantes repetían una forma ya descartada, porque no busqué lo que se había decidido sobre ese cuadrito. Ahora, antes de dibujar sobre algo que ya existe, se busca en el traspaso lo que se descartó ahí.
+12. El mono avisó 11 veces de 30 que el progreso de una partida no cuadraba con las jugadas pintadas. No era la app: desde la v1.43 las jugadas que esperan al motor también se pueden tocar, y el arnés las contaba como analizadas. Ya cuenta bien, y hay un paso nuevo: si cambia qué lleva una marca de la app, se busca quién la lee en las pruebas.
+13. Cuando el cuadrito Mejor no tenía nada para jugar, en la compu seguía pareciendo tocable (con la manito y el borde al pasar el mouse). Quedó arreglado, y la medida general para todo botón que en algún estado no hace nada quedó pendiente.
 
-**Segundo ítem: esta noche fue de compu** (frenado, ver el 11). La próxima toca uno de Arreglos.
+**Lo que vio el revisor de código**
+14. Dos pruebas que no cuidaban lo que decían cuidar: una apuntaba a un nombre que ya no existe. Además, lo del reloj en el texto para el profe se podía perder sin que nadie se enterara, y el archivo de Posiciones creció un tercio en la semana: conviene partirlo en tres. Todo eso fue a Relleno, en la tanda de limpieza de código. No encontró errores de la app.
 
-Capturas: `profe-analizando.png` (el botón mientras analiza, en tu celu) y `tres-mejores-frenada.png` (el hueco que frenó el revisor, en la compu).
+**El mono**
+15. 30 recorridos. Lo único que saltó fue la regla vieja del 12: la app no rompió nada.
 
-**Lo que sigue** la próxima noche: de la etapa, "La partida en curso y sus notas sobreviven a salir". De segundo, el primero de Arreglos: "Una daily dice «Pensó: sin reloj»…".
+**Segundo ítem: esta noche era de Arreglos** (no se tomó, ver el 10). La próxima toca uno de compu.
 
-**Lo que gastó la noche**: 170 pasos, ~7,1 M (la noche 4,9 M y los revisores 2,1 M). Lo que más pesó fue releer el resumen de ayer (12 %), y después traer la rama y la tarea (10 % y 8 %).
+Capturas: `v150-antes-despues.png` (antes y ahora en tu celu), `v150-celu-412.png` (una jugada con error, la flecha prendida y después de tocar Mejor), `v150-flecha-1366.png` (la compu, con "Flecha" prendida) y las dos tiras de variantes.
+
+**Lo que sigue** la próxima noche: de la etapa, "A prueba: «acá se te fue»". De segundo, el primero de compu: "Las tres mejores todavía se corren con una explicación de dos renglones".
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
