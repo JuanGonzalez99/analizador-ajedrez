@@ -216,14 +216,13 @@ Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe
 leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
 ```
 
-La última línea va siempre, igual. **Lo que gastó la noche** va siempre
-hasta el 14-dic, para tener con qué comparar: los pasos, el total
-equivalente y lo que más se releyó, sin jerga ("210 pasos, ~9 M; lo que más
-pesó, releer el traspaso: 17 %"). La noche del 15-dic lee las de la semana
-con `git log -p RESUMEN-NOCHE.md`, escribe acá el rango normal y reemplaza
-este párrafo: desde ahí la línea va solo si la noche se pasa del rango en
-más de la mitad, si una sola cosa se lleva más de un tercio, o si hubo
-recargas después de una pausa. Si `uso.mjs` no encontró el registro, lo dice
+La última línea va siempre, igual. **Lo que gastó la noche** tiene un rango
+normal, sacado de las cinco noches del 8 al 12-dic (la del 15-dic no corrió;
+lo fijó la del 16-dic): **120 a 170 pasos y 4 a 7 M** equivalentes, con lo
+que más pesa entre el 12 y el 21 %. La línea va solo si la noche se pasa del
+rango en más de la mitad (más de ~255 pasos o ~10,5 M), si una sola cosa se
+lleva más de un tercio, o si hubo recargas después de una pausa.
+Si `uso.mjs` no encontró el registro, lo dice
 en esa línea, sin estimar a ojo.
 
 Si algo salió mal (un push que falló, una prueba que no pasa, algo que quedó
