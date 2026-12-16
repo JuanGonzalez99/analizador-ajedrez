@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.49**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.50**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -565,7 +565,7 @@ el orden en que se juntan:
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` (hasta `ultimaJugada`, que a medias es la última de la partida, v1.43) |
-| `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante |
+| `variante.js` | probar jugadas: `abrirPrueba`, `probarJugada`, la tira y la planilla de la variante; la línea del motor y jugar la mejor (v1.50: `laQueSigue`, `hayLineaDelMotor`, `seguirLaLinea`, `jugarLaMejor`) |
 | `inicio.js` | preferencias guardadas, lo que llega del Compartir de chess.com (`buscarCompartida`, `abrirCompartido`, v1.39) y ofrecer instalar (`ofrecerInstalar`, v1.39), cuántos motores, el usuario y "cambiar", `cargarMes`, el recuento, `filaDePartida` y `cabTabla` (la tabla de la compu, v1.15), `pintarFilas`, `buscarAperturas`, `pasarMes`/`pintarPasoMes`, `abrirPartida`, `ocupado` (y lo que evita que el celu corte el análisis: el sonido, `prenderSonido`/`apagarSonido`, v1.13, y la pantalla, `pedirPantalla`/`soltarPantalla`, v1.12), `analizarElegida` (con la partida a medias, `RP`, v1.17), la nube (`traerDeLaNube`, `URL_NUBE`, v1.18), la última partida sin pedirla al final (v1.44: `intentarSola`, `alVolver`, `soltarLaSola`, `callada`; las variables `SOLA`, `SOLA_PEDIDA`, `PROG_SOLA`, `SOLAS_PARADAS` viven arriba de todo) |
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
@@ -5608,6 +5608,67 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.50, jugar la mejor con un toque y seguir la línea del motor**
+(16-dic, noche; ítem "A prueba" de la etapa en curso, del pedido de Juan
+del 8-dic: *"la mejor sugerida la juego para ver qué pasaba después"*).
+Tres cosas. (1) **El cuadrito Mejor juega la mejor**: tocarlo (o Enter con
+el foco) abre la variante con la mejor en lugar de la jugada de la
+partida, lo mismo que tocar la primera de las tres mejores
+(`jugarLaMejor` en `variante.js`, que afuera de la variante llama a
+`jugarAlternativa(f.mejor)` y adentro juega `laQueSigue()`). El rótulo
+sigue diciendo "MEJOR" y el valor lleva un ▸ tenue cuando hay algo que
+jugar (en CSS, `#tileMejor:not(.inerte) .va::after`: el texto sigue
+siendo la jugada, y la partida a medias y la terminada dicen lo mismo); con la jugada que ya era la mejor, mientras el motor
+piensa o con el análisis corriendo queda inerte, sin ▸; inerte ya no
+hace nada, así que tampoco promete (`cursor: default`, sin hover,
+`aria-disabled`, y el `aria-label` dice la jugada). (2)
+**La flecha verde se prende con su propio botón**: en el celu, al
+costado del tablero a la altura de la fila 8 (`#btnFlecha`, ubicado por
+`ubicarGirar` con la misma regla que Girar: pestaña cuando el canal es
+angosto, y a la fila `.acciones` con `body.girarEnFila`, donde va
+`#btnFlechaFila` al lado de Girar); en la compu, en la barra de bajo el
+tablero antes de ↻ (`#ctlFlecha`, "↗ Flecha" con texto, porque la
+flecha diagonal no es un ícono universal, §1.12; atajo `m`, también en
+la ayuda de `?`). Está siempre (es una preferencia que Juan va cambiando), apagado
+con el ícono tenue y prendido con "lo activo" (fondo de acento al 14 %,
+ícono en `--f-mejor`, `aria-pressed`). El ↗ que acompañaba a "MEJOR" se
+mudó con la flecha. (3) **"›" al final de la variante sigue la línea del
+motor**, de los dos lados: juega `ev.mejor` de la última posición de la
+variante, que ya está (una evaluación por jugada, a la profundidad de la
+partida): no hace falta el `pv` entero ni tocar la caché, y la nube no
+cambia. Mientras el motor piensa la última, "›" se apaga (y los galones,
+la flecha del teclado y la rueda no hacen nada) hasta que llega. Con la
+variante vacía (la de las alternativas) no: ahí las flechas y la rueda
+pasan por la partida (`pasarConVariante`), y "›" diciendo otra cosa
+serían dos promesas (`hayLineaDelMotor`).
+
+- **Decisiones**: siete variantes del lugar en dos tandas (pruebas
+  locales, no commiteadas). En la primera (A el cuadrito juega con un
+  botoncito ↗ en su esquina, B una pastilla "▶ Bb5" en el valor, C tocar
+  la punta de la flecha, D una pastilla "Jugarla" en "La mejor era…" de
+  la tarjeta) el revisor de UX no eligió ninguna: A y B repetían la
+  "chinche en la esquina" descartada en la v0.117 (dos blancos en un
+  cuadrito de 84×52), C era un blanco escondido sobre un tablero que es
+  para mover piezas, y "La mejor era" sale en 5 de 24 tarjetas con
+  alternativa (se cae primero al encajar y la callan "Había X…" y el
+  mecanismo). En la segunda: E (el cuadrito juega, la flecha al costado
+  del tablero), F (la flecha a la hoja de Ajustes) y G (un botón "▶ Bb5"
+  en el renglón del título de la tarjeta). Ganó E: cada cosa en la zona de
+  su alcance (el cuadrito es la jugada, la flecha es cómo se ve el
+  tablero), las dos a un toque, y la tarjeta y el tablero quietos. F
+  dejaba la flecha a tres toques (lo que la v0.117 ya descartó: Juan "la
+  va cambiando"); G hacía crecer la tarjeta de 80 a ~94, y a ~122 con el
+  título largo a 386 (rompe el alto fijo de la v0.149). Cada cuánto: varias
+  veces por partida revisada, en las jugadas que le dolieron. **Lo grande,
+  contado y no preguntado**: la flecha deja de prenderse desde el
+  cuadrito, donde estaba desde la v0.117. Se acepta que el canal derecho
+  tenga hasta tres cosas al arrancar (la flecha en la fila 8, el chevrón
+  en el medio y Girar en la 1, que se va después de la apertura). Queda en
+  duda si Juan usa el ▸ o sigue yendo a las tres mejores: el ítem es "a
+  prueba". Y el ítem en espera "El cuadrito Mejor y la flecha verde en la
+  variante" queda medio contestado: adentro de la variante el cuadrito
+  habla de la posición vista y juega la siguiente del motor, como "›".
 
 **v1.49, la partida en curso y sus notas sobreviven a salir** (15-dic,
 de día; primer ítem de la etapa en curso, del revisor de rumbo del 12-dic:

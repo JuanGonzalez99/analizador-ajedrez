@@ -12,10 +12,10 @@ este archivo.
 
 **Estado (12-dic-2026).** La etapa en curso es **El análisis después
 de jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "A prueba: jugar la mejor con un toque, y seguir la línea del motor". Ya están abrir desde el Compartir de
+sigue "A prueba: «acá se te fue»". Ya están abrir desde el Compartir de
 chess.com (v1.39), la barra en vivo (v1.41), toda la partida a la vista
 mientras se analiza (v1.43), la última partida sin pedirla (v1.44) y la
-nota de cada jugada (v1.45), las notas para el profe (v1.46) y que la partida en curso sobreviva a salir (v1.49). Después vienen **Pensar en voz alta** (queda
+nota de cada jugada (v1.45), las notas para el profe (v1.46), que la partida en curso sobreviva a salir (v1.49) y jugar la mejor con un toque (v1.50, a prueba). Después vienen **Pensar en voz alta** (queda
 el momento crítico) y el **Explorador de aperturas**, que entraron el 9-dic
 (Juan: pensar en voz alta es *"justo lo que necesito"*), y recién ahí se
 retoma **Posiciones (etapa 4)**, en pausa con "Lo que ya estaba de
@@ -381,8 +381,11 @@ para el Mes ("La nube", en Esperan a Juan).
       siguen en "La partida contra el motor sobrevive a salir" (etapa 4),
       que parte de esto. Comportamiento, sin variantes (no suma lugar).
       Prueba de unidad con negras y con nota en la última jugada.
-- [ ] **A prueba: jugar la mejor con un toque, y seguir la línea del
-      motor**. Tocar la jugada mejor la juega en una variante, y "siguiente"
+- [x] ~~**A prueba: jugar la mejor con un toque, y seguir la línea del
+      motor**~~ (hecho en la v1.50, 16-dic, noche: el cuadrito Mejor juega
+      la mejor en una variante, la flecha se prende con su botón al costado
+      del tablero o en la barra de la compu, y "›" al final de la variante
+      sigue la línea del motor; a prueba, Juan dice si lo usa). Tocar la jugada mejor la juega en una variante, y "siguiente"
       sigue la línea que esperaba el motor, de los dos lados (el `pv` ya
       viene en la salida). Hoy el cuadrito "Mejor" solo prende la flecha
       (`alternarMejor`, `src/gestos.js`). Se dibuja sobre la variante como
@@ -678,6 +681,10 @@ a Arreglos o a Relleno según lo que sea.
       variante**: hoy la mejor de la posición que se ve (la respuesta
       del rival, decisión de la v0.94); el revisor de UX propone "la
       que había en vez de la probada", como afuera (gusto de la v0.139).
+      Medio contestado por la v1.50: el cuadrito ahora juega la mejor, y
+      adentro de la variante juega la siguiente del motor, lo mismo que
+      "›" al final de la línea; con "la que había en vez de la probada"
+      el cuadrito y "›" dirían dos cosas distintas.
 - [ ] ⏸ espera a Juan · **La variante como modo, y que no se pierda**
       (Juan, 18-nov, sobre guardarla: *"en principio no, pero depende de
       cómo quede puede ser. acepto propuestas, llegado el momento"*: no
@@ -690,6 +697,10 @@ a Arreglos o a Relleno según lo que sea.
       revisor recomienda quedarse con "la lista abajo" del dial.
       **El dial no se le vuelve a preguntar** (Juan, 18-nov: *"estoy
       probando todavía, no me apures"*): lo dice él cuando elija.
+      (Revisor de UX, 16-dic: con la v1.50 se entra a la variante a un
+      toque desde el cuadrito Mejor, y en la compu la lista y la tira
+      siguen marcando la jugada de la partida mientras se recorre la línea
+      del motor: lo de "dos «estás acá»" se ve más.)
 - [ ] ⏸ [PC] Lavado de cara (revisor, v0.171): con una variante abierta,
       el panel dice "estás en una variante" tres veces y de tres
       maneras (la tarjeta punteada, "En lugar de…" y el párrafo de la

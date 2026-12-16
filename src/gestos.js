@@ -419,11 +419,14 @@ document.addEventListener("keydown", seguro("teclas", ev => {
      con una línea probada no hacen nada, como el botón */
   const punta = sola && (tecla === "Home" || tecla === "End");
   const girar = sola && tecla === "f";
-  if (punta || girar) {
+  /* `m`, la flecha de la mejor (v1.50), como su botón */
+  const flecha = sola && tecla === "m";
+  if (punta || girar || flecha) {
     if (!R || $("zonaRevision").classList.contains("oculto")) return;
     if (ev.target.matches("input, select, textarea")) return;
     ev.preventDefault();
     if (girar) $("btnGirar").click();
+    else if (flecha) alternarMejor();
     else if (!(PRUEBA && PRUEBA.linea.length)) irA(tecla === "Home" ? -1 : ultimaJugada());
     return;
   }
@@ -489,7 +492,9 @@ try {
 }
 
 const atras = () => PRUEBA ? verDeLaVariante(PRUEBA.ver - 1) : irA(IDX - 1);
-const adelante = () => PRUEBA ? verDeLaVariante(PRUEBA.ver + 1) : irA(IDX + 1);
+/* al final de la variante, "siguiente" sigue la línea del motor (v1.50) */
+const adelante = () => !PRUEBA ? irA(IDX + 1)
+  : PRUEBA.ver === PRUEBA.linea.length ? seguirLaLinea() : verDeLaVariante(PRUEBA.ver + 1);
 $("ant").onclick = seguro("anterior", atras);
 $("sig").onclick = seguro("siguiente", adelante);
 $("ctlAnt").onclick = seguro("anterior", atras);
@@ -545,17 +550,23 @@ try { VER_MEJOR = localStorage.getItem("siempreMejor") === "si"; } catch (e) { /
   }, { passive: false });
 })();
 
-/* EL CUADRITO ES EL INTERRUPTOR (v0.117): prende y apaga la preferencia, la
-   misma que se guarda. Responde aunque esté grisado (una jugada que ya era la
-   mejor): si no, con la preferencia puesta no se la podía apagar ahí. */
+/* EL INTERRUPTOR DE LA FLECHA (v0.117 en el cuadrito; desde la v1.50, un
+   botón propio): prende y apaga la preferencia, la misma que se guarda.
+   Responde siempre, también en una jugada que ya era la mejor. */
 const alternarMejor = seguro("mejor", () => {
   VER_MEJOR = !VER_MEJOR;
   try { localStorage.setItem("siempreMejor", VER_MEJOR ? "si" : "no"); } catch (e) { /* incógnito */ }
   pintarRevision();
 });
-$("tileMejor").onclick = alternarMejor;
+/* desde la v1.50 la flecha se prende al costado del tablero (en la compu,
+   en la barra de abajo) y el cuadrito juega la mejor */
+for (const id of ["btnFlecha", "ctlFlecha", "btnFlechaFila"]) $(id).onclick = alternarMejor;
+const tocarMejor = seguro("jugar la mejor", () => {
+  if (!$("tileMejor").classList.contains("inerte")) jugarLaMejor();
+});
+$("tileMejor").onclick = tocarMejor;
 $("tileMejor").onkeydown = ev => {
-  if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alternarMejor(ev); }
+  if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tocarMejor(ev); }
 };
 /* La ÚNICA puerta de entrada a la variante es tocar una pieza (v0.74). El botón
    que abría una "en vez de esta jugada" se fue con la fila de botones grandes:

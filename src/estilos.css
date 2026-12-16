@@ -598,6 +598,8 @@
   /* el cuadrito de la mejor jugada se toca para verla en el tablero, y se nota
      que está encendido: si no, la flecha aparece sin que se sepa de dónde */
   .metricas .tocable { cursor: pointer; user-select: none; }
+  /* inerte no hace nada desde la v1.50 (antes prendía la flecha): no promete */
+  .metricas .tocable.inerte { cursor: default; }
   /* la leyenda del arranque (v0.131): sin caja, en tenue, desde la 2.ª columna */
   .metricas > .leyInicio { display: none; grid-column: span 3; background: none; border: 0;
                            border-radius: 0; padding: 0; color: var(--tenue); font-size: 12.5px;
@@ -619,10 +621,17 @@
   /* Los márgenes negativos dejan la flechita sin agrandar el renglón (con ella
      los cuadritos medían 51,5 y no 48): queda apoyada 1 px bajo la línea de
      base, que la centra en la mayúscula de 11 px. */
-  .metricas .tocable .flechaMejor { width: 10px; height: 10px; margin: -10px 0 -1px 4px;
-                                    vertical-align: baseline; fill: currentColor; stroke: currentColor; }
-  .metricas .tocable.activo .et { color: var(--acento); }
-  .metricas .tocable.activo .flechaMejor { color: var(--f-mejor); }
+  /* el ▸ dice que el valor se toca (v1.50); tenue, sin competir con la jugada */
+  /* en CSS y no en el texto: el dato sigue siendo la jugada (lo que leen
+     el arnés y el lector de pantalla), y el ▸ sale solo cuando se puede tocar */
+  .metricas #tileMejor:not(.inerte) .va::after { content: "\25b8"; color: var(--tenue);
+                                                 font-weight: 400; margin-left: 3px; }
+  /* LA FLECHA DE LA MEJOR, PRENDIDA (v1.50): "lo activo" de §1.10/§1.12, el
+     fondo de acento al 14 % y el ícono en el color de la flecha; apagada,
+     el ícono tenue */
+  .flechaMejorBtn { color: var(--tenue); }
+  .flechaMejorBtn[aria-pressed="true"] { color: var(--f-mejor);
+    background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
   /* LA FILA DE GIRAR, en la grilla de cuatro de los cuadritos (v0.106). Girar
      vive al costado del tablero: la fila se dibuja solo cuando el canal no le
      alcanza (`body.girarEnFila`). */
@@ -634,21 +643,22 @@
   /* Al costado de la fila 1, entre el borde de las casillas y el de la
      pantalla (~40 px en el celu, donde a media altura vive el chevrón ›). La
      posición la pone `ubicarGirar()`: depende de la escala del SVG. */
-  #btnGirarTab { position: absolute; width: 30px; height: 44px; min-height: 0; padding: 0;
+  #btnGirarTab, #btnFlecha { position: absolute; width: 30px; height: 44px; min-height: 0; padding: 0;
                  display: grid; place-items: center; border-radius: var(--r-control); }
-  #btnGirarTab.oculto { display: none; }
-  #btnGirarTab.pestana { border-radius: var(--r-control) 0 0 var(--r-control); }
-  #btnGirarTab > svg { width: 18px; height: 18px; }
+  #btnGirarTab.oculto, #btnFlecha.oculto { display: none; }
+  #btnGirarTab.pestana, #btnFlecha.pestana { border-radius: var(--r-control) 0 0 var(--r-control); }
+  #btnGirarTab > svg, #btnFlecha > svg { width: 18px; height: 18px; }
   /* El toque llega hasta el borde de la pantalla y a 48 de alto sin cambiar
      lo que se ve (DISENO §1.7): a lo ancho no hay más lugar sin pisar las
      casillas. */
-  #btnGirarTab::after { content: ""; position: absolute; top: -2px; bottom: -2px;
+  #btnGirarTab::after, #btnFlecha::after { content: ""; position: absolute; top: -2px; bottom: -2px;
                         left: 0; right: calc(-1 * var(--alBorde, 3px)); }
-  #btnGirarTab.pestana::after { right: 0; }
+  #btnGirarTab.pestana::after, #btnFlecha.pestana::after { right: 0; }
   /* Cuando el canal no alcanza ni para la pestaña (menos de 24),
      `ubicarGirar()` lo dice con esta clase y Girar vuelve a la fila. Medido
      en la v0.116, entra desde 360 de ancho. */
-  body.girarEnFila .acciones > #btnGirar { display: flex; }
+  .acciones > #btnFlechaFila { display: none; }
+  body.girarEnFila .acciones > #btnGirar, body.girarEnFila .acciones > #btnFlechaFila { display: flex; }
   body.girarEnFila .acciones { display: grid; }
   /* el corte de la compu, escrito así para que no se confunda con el bloque
      grande de 1110 (las pruebas buscan el primero) */

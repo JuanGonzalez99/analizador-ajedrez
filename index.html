@@ -608,6 +608,8 @@
   /* el cuadrito de la mejor jugada se toca para verla en el tablero, y se nota
      que está encendido: si no, la flecha aparece sin que se sepa de dónde */
   .metricas .tocable { cursor: pointer; user-select: none; }
+  /* inerte no hace nada desde la v1.50 (antes prendía la flecha): no promete */
+  .metricas .tocable.inerte { cursor: default; }
   /* la leyenda del arranque (v0.131): sin caja, en tenue, desde la 2.ª columna */
   .metricas > .leyInicio { display: none; grid-column: span 3; background: none; border: 0;
                            border-radius: 0; padding: 0; color: var(--tenue); font-size: 12.5px;
@@ -629,10 +631,17 @@
   /* Los márgenes negativos dejan la flechita sin agrandar el renglón (con ella
      los cuadritos medían 51,5 y no 48): queda apoyada 1 px bajo la línea de
      base, que la centra en la mayúscula de 11 px. */
-  .metricas .tocable .flechaMejor { width: 10px; height: 10px; margin: -10px 0 -1px 4px;
-                                    vertical-align: baseline; fill: currentColor; stroke: currentColor; }
-  .metricas .tocable.activo .et { color: var(--acento); }
-  .metricas .tocable.activo .flechaMejor { color: var(--f-mejor); }
+  /* el ▸ dice que el valor se toca (v1.50); tenue, sin competir con la jugada */
+  /* en CSS y no en el texto: el dato sigue siendo la jugada (lo que leen
+     el arnés y el lector de pantalla), y el ▸ sale solo cuando se puede tocar */
+  .metricas #tileMejor:not(.inerte) .va::after { content: "\25b8"; color: var(--tenue);
+                                                 font-weight: 400; margin-left: 3px; }
+  /* LA FLECHA DE LA MEJOR, PRENDIDA (v1.50): "lo activo" de §1.10/§1.12, el
+     fondo de acento al 14 % y el ícono en el color de la flecha; apagada,
+     el ícono tenue */
+  .flechaMejorBtn { color: var(--tenue); }
+  .flechaMejorBtn[aria-pressed="true"] { color: var(--f-mejor);
+    background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
   /* LA FILA DE GIRAR, en la grilla de cuatro de los cuadritos (v0.106). Girar
      vive al costado del tablero: la fila se dibuja solo cuando el canal no le
      alcanza (`body.girarEnFila`). */
@@ -644,21 +653,22 @@
   /* Al costado de la fila 1, entre el borde de las casillas y el de la
      pantalla (~40 px en el celu, donde a media altura vive el chevrón ›). La
      posición la pone `ubicarGirar()`: depende de la escala del SVG. */
-  #btnGirarTab { position: absolute; width: 30px; height: 44px; min-height: 0; padding: 0;
+  #btnGirarTab, #btnFlecha { position: absolute; width: 30px; height: 44px; min-height: 0; padding: 0;
                  display: grid; place-items: center; border-radius: var(--r-control); }
-  #btnGirarTab.oculto { display: none; }
-  #btnGirarTab.pestana { border-radius: var(--r-control) 0 0 var(--r-control); }
-  #btnGirarTab > svg { width: 18px; height: 18px; }
+  #btnGirarTab.oculto, #btnFlecha.oculto { display: none; }
+  #btnGirarTab.pestana, #btnFlecha.pestana { border-radius: var(--r-control) 0 0 var(--r-control); }
+  #btnGirarTab > svg, #btnFlecha > svg { width: 18px; height: 18px; }
   /* El toque llega hasta el borde de la pantalla y a 48 de alto sin cambiar
      lo que se ve (DISENO §1.7): a lo ancho no hay más lugar sin pisar las
      casillas. */
-  #btnGirarTab::after { content: ""; position: absolute; top: -2px; bottom: -2px;
+  #btnGirarTab::after, #btnFlecha::after { content: ""; position: absolute; top: -2px; bottom: -2px;
                         left: 0; right: calc(-1 * var(--alBorde, 3px)); }
-  #btnGirarTab.pestana::after { right: 0; }
+  #btnGirarTab.pestana::after, #btnFlecha.pestana::after { right: 0; }
   /* Cuando el canal no alcanza ni para la pestaña (menos de 24),
      `ubicarGirar()` lo dice con esta clase y Girar vuelve a la fila. Medido
      en la v0.116, entra desde 360 de ancho. */
-  body.girarEnFila .acciones > #btnGirar { display: flex; }
+  .acciones > #btnFlechaFila { display: none; }
+  body.girarEnFila .acciones > #btnGirar, body.girarEnFila .acciones > #btnFlechaFila { display: flex; }
   body.girarEnFila .acciones { display: grid; }
   /* el corte de la compu, escrito así para que no se confunda con el bloque
      grande de 1110 (las pruebas buscan el primero) */
@@ -1588,7 +1598,7 @@
     /* la que el análisis todavía no alcanzó no se toca, así que no responde (v1.17) */
     .tira .jg.pend:not(.inv):hover { box-shadow: none; }
     .alt:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-    .tocable:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+    .tocable:not(.inerte):hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
     .tira > button:hover { color: inherit; }
     .curva:hover, .evalh:hover { border-color: color-mix(in srgb, currentColor 40%, transparent); }
     /* EL HOVER DEL TÍTULO DE SECCIÓN ES LA FLECHA (v0.155): la banda del 5% de
@@ -1999,7 +2009,7 @@
     #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > div + div { border-left: 1px solid var(--linea); }
     /* sin borde, el hover del cuadrito que se toca (el borde, en el celu) es
        un tinte, como el de las tres mejores (§1.10) */
-    @media (hover: hover) { #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > .tocable:hover {
+    @media (hover: hover) { #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > .tocable:not(.inerte):hover {
       background: color-mix(in srgb, currentColor 8%, transparent); } }
     /* el mismo alto en toda la partida: en la inicial, las cuatro con raya */
     #zonaRevision > .pabajo > .metricas.enInicio > div:not(.leyInicio) { display: block; }
@@ -2046,11 +2056,19 @@
                          border-radius: var(--r-control); color: var(--texto); }
     .barraCtl > button > svg { width: 18px; height: 18px; }
     .barraCtl > button:disabled { color: var(--tenue); opacity: .5; cursor: default; }
+    /* la flecha de la mejor (v1.50): apagada tenue, prendida "lo activo" */
+    /* con texto: la flecha diagonal no es un ícono universal (§1.12) */
+    .barraCtl > .flechaMejorBtn { color: var(--texto); width: auto; display: flex; gap: 6px;
+                                  padding: 0 10px 0 8px; font-size: var(--t-secundario); }
+    .barraCtl > .flechaMejorBtn > svg { color: var(--tenue); }
+    .barraCtl > .flechaMejorBtn[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+    .barraCtl > .flechaMejorBtn[aria-pressed="true"] > svg { color: var(--f-mejor); }
     .barraCtl > .sep { width: 1px; height: 18px; background: var(--linea); margin: 0 4px; }
     /* reemplaza a los ‹ › de 44 al pie de la planilla y al Girar suelto;
        con la variante en la tira ("abajo") la tira vuelve, con sus jugadas */
     #zonaRevision:not(.conVariante) .lateral > .tira { display: none; }
-    #btnGirarTab { display: none; }
+    #btnGirarTab, #btnFlecha { display: none; }
     #hojaAjustes.colgado.conAtajos .ajAtajos { display: block; }
     #hojaAjustes.colgado .ajAtajos:focus { outline: none; }
     /* las teclas en la columna de las etiquetas y lo que hacen en la de las
@@ -2176,7 +2194,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.49 · 15-12";
+  window.VERSION = "v1.50 · 16-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2713,6 +2731,7 @@ try {
          casi nunca después; por eso está a mano mientras dura la apertura y
          después desaparece. Afuera de #tablero a propósito: ese se redibuja
          entero en cada jugada y escucha el arrastre y las marcas. -->
+    <button id="btnFlecha" class="oculto flechaMejorBtn" aria-label="La flecha de la mejor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
     <button id="btnGirarTab" class="oculto" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
     <!-- [PC] LOS CONTROLES DEL TABLERO, BAJO EL TABLERO (v1.11, "pasar jugadas
          con lo que tiene la compu"; la A del revisor entre tres): del tamaño
@@ -2725,6 +2744,7 @@ try {
       <button type="button" id="ctlSig" title="Siguiente (→)" aria-label="Jugada siguiente"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -2.5 -5 L 2.5 0 L -2.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" id="ctlFin" title="Final (Fin)" aria-label="Final"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -3 -5 L 2 0 L -3 5 M 5 -5 L 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="ctlFlecha" class="flechaMejorBtn" title="La flecha de la mejor (m)" aria-label="La flecha de la mejor" aria-pressed="false" aria-keyshortcuts="M"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Flecha</span></button>
       <button type="button" id="ctlGirar" title="Girar el tablero (f)" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
     </div>
   </div>
@@ -2780,8 +2800,12 @@ try {
        aria-label="Curva de quién va ganando a lo largo de la partida"></div>
   <div class="principal pabajo">
   <div class="metricas">
-    <div id="tileMejor" class="tocable" role="button" tabindex="0" aria-pressed="false"
-         aria-label="Mostrar la mejor en todas las jugadas"><div class="et">Mejor<svg class="flechaMejor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" stroke-width="2.4" stroke-linejoin="round"/></svg></div><div class="va" id="mMejor"></div></div>
+    <!-- EL CUADRITO JUEGA LA MEJOR (v1.50, la E del revisor entre siete): un
+         toque la prueba en la variante; la flecha verde se prende al costado
+         del tablero (#btnFlecha), en la barra de la compu (#ctlFlecha) o en la
+         fila de Girar cuando el canal no alcanza. -->
+    <div id="tileMejor" class="tocable" role="button" tabindex="0"
+         aria-label="Jugar la mejor en una variante"><div class="et">Mejor</div><div class="va" id="mMejor"></div></div>
     <div><div class="et">Pérdida</div><div class="va" id="mPerdida"></div></div>
     <div><div class="et">Caída</div><div class="va" id="mCaida"></div></div>
     <!-- CUÁNTO PENSÓ ESTA JUGADA (v0.93). Va acá y no en el tablero, y esa fue
@@ -2804,6 +2828,7 @@ try {
   </div>
   <div class="senales" id="senales"></div>
   <div class="acciones">
+    <button class="chico flechaMejorBtn" id="btnFlechaFila" aria-pressed="false" aria-label="La flecha de la mejor"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>Flecha</button>
     <button class="chico" id="btnGirar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg><span>Girar</span></button>
   </div>
   </div>
@@ -3042,6 +3067,7 @@ try {
     <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
     <dt><kbd>n</kbd></dt><dd>en Posiciones, la nota de la próxima jugada</dd>
     <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
+    <dt><kbd>m</kbd></dt><dd>la flecha de la mejor</dd>
     <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
     <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
   </dl>
@@ -8862,6 +8888,50 @@ function soltarPrueba() {
 function salirDePrueba() { if (PRUEBA) { soltarPrueba(); pintarRevision(); } }
 
 
+/* LA LÍNEA DEL MOTOR, CON "SIGUIENTE" (v1.50, "A prueba: jugar la mejor con
+   un toque, y seguir la línea del motor"; Juan, 8-dic: *"la mejor sugerida la
+   juego para ver qué pasaba después"*). Al final de la variante, "›" juega la
+   que esperaba el motor desde lo que se ve, de los dos lados. No hace falta
+   el `pv` entero ni tocar la caché: cada jugada de la variante ya trae su
+   evaluación (una por jugada, regla 3), y su `mejor` es la siguiente de la
+   línea, a la misma profundidad que la partida. Mientras el motor piensa la
+   última, no hay siguiente todavía ("›" apagado, el cuadrito en "…"). */
+function laQueSigue() {
+  if (!PRUEBA || TRABAJANDO) return null;
+  const v = posicionVista();
+  const u = v && v.ev && v.ev.mejor;
+  if (!u) return null;
+  return new Chess(v.fen).moves({ verbose: true })
+    .find(x => x.from + x.to + (x.promotion || "") === u) || null;
+}
+/* con la variante vacía (la de las alternativas, "Probá otra jugada") no:
+   ahí las flechas y la rueda pasan por la partida (`pasarConVariante`), y
+   "›" diciendo otra cosa serían dos promesas */
+const hayLineaDelMotor = () => !!(PRUEBA && PRUEBA.linea.length &&
+  PRUEBA.ver === PRUEBA.linea.length && laQueSigue());
+function seguirLaLinea() { if (hayLineaDelMotor()) probarJugada(laQueSigue()); }
+/* JUGAR LA MEJOR CON UN TOQUE (v1.50): la que nombra el cuadrito Mejor,
+   que es la misma que dibuja la flecha verde. Afuera de la variante es la
+   mejor EN LUGAR de la jugada (de la posición de antes: lo mismo que tocar
+   la primera de las tres mejores); adentro, la que sigue desde lo que se
+   ve, que al final de la línea es "›". Con la jugada que ya era la mejor,
+   o mientras el motor piensa, no hay nada que jugar. */
+function jugarLaMejor() {
+  if (TRABAJANDO || !R) return;
+  if (PRUEBA) { const m = laQueSigue(); if (m) probarJugada(m); return; }
+  /* en la posición inicial no hay jugada en lugar de la cual: se juega la
+     mejor desde ahí, como tocar una pieza */
+  if (IDX < 0) {
+    const u = R.evs && R.evs[0] && R.evs[0].mejor;
+    const m = u && new Chess(fenDeLaJugada(0) || new Chess().fen()).moves({ verbose: true })
+      .find(x => x.from + x.to + (x.promotion || "") === u);
+    if (m) { abrirPrueba(0); probarJugada(m); }
+    return;
+  }
+  const f = R.filas[IDX];
+  if (f && f.mejor && f.mejor !== f.uci) jugarAlternativa(f.mejor);
+}
+
 /* Moverse por la variante. No llama al motor: las evaluaciones ya están. */
 function verDeLaVariante(k) {
   if (!PRUEBA || k < 0 || k > PRUEBA.linea.length) return;
@@ -13977,7 +14047,7 @@ function ubicarGirar(f) {
   ubicarCurva();
   ordenDeTab(window.matchMedia(CORTE_ANCHO).matches);
   const b = $("btnGirarTab"), svg = $("tablero").querySelector("svg.tab");
-  if (!svg) return b.classList.add("oculto");
+  if (!svg) { $("btnFlecha").classList.add("oculto"); return b.classList.add("oculto"); }
   const s = svg.getBoundingClientRect(), r = b.parentElement.getBoundingClientRect();
   if (!s.width) return;
   /* EN LA COMPU (v0.125) va en la columna de las comidas, a media altura —las
@@ -14021,6 +14091,19 @@ function ubicarGirar(f) {
   const pestana = lugar < 30 + 3, ancho = pestana ? lugar : 30;
   const entra = ancho >= 24;
   document.body.classList.toggle("girarEnFila", !entra);
+  /* LA FLECHA DE LA MEJOR (v1.50), en el mismo canal y con la misma regla,
+     a la altura de la fila 8 (Girar, en la 1; el chevrón, en el medio). A
+     diferencia de Girar está siempre: es una preferencia que se va
+     cambiando. Sin canal, a la fila con Girar. */
+  const fl = $("btnFlecha");
+  fl.classList.toggle("oculto", !entra);
+  if (entra) {
+    fl.style.left = (s.left - r.left + borde + 2) + "px";
+    fl.style.width = ancho + "px";
+    fl.classList.toggle("pestana", pestana);
+    fl.style.setProperty("--alBorde", Math.max(0, lugar - ancho) + "px");
+    fl.style.top = (s.top - r.top + TAB_M * k) + "px";
+  }
   const ver = entra && !PRUEBA && (IDX < JUGADAS_GIRAR || (f && f.cat === "libro"));
   b.classList.toggle("oculto", !ver);
   if (!ver) return;
@@ -14553,7 +14636,7 @@ function pintarRevision() {
     resalta: RESALTA,
     /* los galones, con la misma regla que "‹" y "›" (abajo de todo) */
     sinAtras: PRUEBA ? PRUEBA.ver === 0 : IDX < 0,
-    sinAdelante: PRUEBA ? PRUEBA.ver === PRUEBA.linea.length : IDX === ultimaJugada()
+    sinAdelante: PRUEBA ? PRUEBA.ver === PRUEBA.linea.length && !hayLineaDelMotor() : IDX === ultimaJugada()
   };
   /* LAS MARCAS DEL USUARIO SE VAN ACÁ, y por eso no hay que acordarse de
      borrarlas en ningún otro lado: cada camino que cambia lo que muestra el
@@ -14596,9 +14679,13 @@ function pintarRevision() {
   /* prendido según la PREFERENCIA y no según si hay flecha: en una jugada que
      ya era la mejor no hay flecha que dibujar, pero el interruptor sigue
      puesto y tiene que verse. */
-  $("tileMejor").classList.toggle("activo", VER_MEJOR);
-  $("tileMejor").setAttribute("aria-pressed", VER_MEJOR ? "true" : "false");
-  $("tileMejor").classList.toggle("inerte", sinAlternativa);
+  for (const id of ["btnFlecha", "ctlFlecha", "btnFlechaFila"])
+    $(id).setAttribute("aria-pressed", VER_MEJOR ? "true" : "false");
+  /* v1.50: el cuadrito juega la mejor; sin nada que jugar (la jugada ya era
+     la mejor, el motor pensando, un mate) queda inerte y sin el ▸ */
+  const inerteMejor = sinAlternativa || pensando || TRABAJANDO;
+  $("tileMejor").classList.toggle("inerte", inerteMejor);
+  $("tileMejor").setAttribute("aria-disabled", inerteMejor ? "true" : "false");
   $("mMejor").textContent = pensando ? "\u2026"
     : !mejorVista ? "\u2014"
     : mejorVista === uciAzul ? "la jugada"
@@ -14609,6 +14696,8 @@ function pintarRevision() {
      mejores (v0.182.2) */
   if ($("mMejor").textContent === "la jugada" && $("mMejor").scrollWidth > $("mMejor").clientWidth)
     $("mMejor").textContent = "esta";
+  $("tileMejor").setAttribute("aria-label", inerteMejor ? "Mejor: " + $("mMejor").textContent
+    : "Jugar la mejor, " + $("mMejor").textContent + ", en una variante");
 
   /* por defecto solo se pintan las jugadas propias: las del rival distraen de
      lo que el usuario vino a mirar. Con "Rival" prendido se ven todas. */
@@ -14891,7 +14980,7 @@ function pintarRevision() {
      estés: lo que cambia es qué línea se está recorriendo. De la partida se
      sale por el botón, que es lo único que dice "volver". */
   $("ant").disabled = PRUEBA ? PRUEBA.ver === 0 : IDX < 0;
-  $("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length
+  $("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length && !hayLineaDelMotor()
                              : IDX === ultimaJugada();
   /* [PC] la barra de abajo del tablero (v1.11): ‹ › son los de siempre; el
      principio y el final saltan por la partida, así que con una línea
@@ -15434,11 +15523,14 @@ document.addEventListener("keydown", seguro("teclas", ev => {
      con una línea probada no hacen nada, como el botón */
   const punta = sola && (tecla === "Home" || tecla === "End");
   const girar = sola && tecla === "f";
-  if (punta || girar) {
+  /* `m`, la flecha de la mejor (v1.50), como su botón */
+  const flecha = sola && tecla === "m";
+  if (punta || girar || flecha) {
     if (!R || $("zonaRevision").classList.contains("oculto")) return;
     if (ev.target.matches("input, select, textarea")) return;
     ev.preventDefault();
     if (girar) $("btnGirar").click();
+    else if (flecha) alternarMejor();
     else if (!(PRUEBA && PRUEBA.linea.length)) irA(tecla === "Home" ? -1 : ultimaJugada());
     return;
   }
@@ -15504,7 +15596,9 @@ try {
 }
 
 const atras = () => PRUEBA ? verDeLaVariante(PRUEBA.ver - 1) : irA(IDX - 1);
-const adelante = () => PRUEBA ? verDeLaVariante(PRUEBA.ver + 1) : irA(IDX + 1);
+/* al final de la variante, "siguiente" sigue la línea del motor (v1.50) */
+const adelante = () => !PRUEBA ? irA(IDX + 1)
+  : PRUEBA.ver === PRUEBA.linea.length ? seguirLaLinea() : verDeLaVariante(PRUEBA.ver + 1);
 $("ant").onclick = seguro("anterior", atras);
 $("sig").onclick = seguro("siguiente", adelante);
 $("ctlAnt").onclick = seguro("anterior", atras);
@@ -15560,17 +15654,23 @@ try { VER_MEJOR = localStorage.getItem("siempreMejor") === "si"; } catch (e) { /
   }, { passive: false });
 })();
 
-/* EL CUADRITO ES EL INTERRUPTOR (v0.117): prende y apaga la preferencia, la
-   misma que se guarda. Responde aunque esté grisado (una jugada que ya era la
-   mejor): si no, con la preferencia puesta no se la podía apagar ahí. */
+/* EL INTERRUPTOR DE LA FLECHA (v0.117 en el cuadrito; desde la v1.50, un
+   botón propio): prende y apaga la preferencia, la misma que se guarda.
+   Responde siempre, también en una jugada que ya era la mejor. */
 const alternarMejor = seguro("mejor", () => {
   VER_MEJOR = !VER_MEJOR;
   try { localStorage.setItem("siempreMejor", VER_MEJOR ? "si" : "no"); } catch (e) { /* incógnito */ }
   pintarRevision();
 });
-$("tileMejor").onclick = alternarMejor;
+/* desde la v1.50 la flecha se prende al costado del tablero (en la compu,
+   en la barra de abajo) y el cuadrito juega la mejor */
+for (const id of ["btnFlecha", "ctlFlecha", "btnFlechaFila"]) $(id).onclick = alternarMejor;
+const tocarMejor = seguro("jugar la mejor", () => {
+  if (!$("tileMejor").classList.contains("inerte")) jugarLaMejor();
+});
+$("tileMejor").onclick = tocarMejor;
 $("tileMejor").onkeydown = ev => {
-  if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alternarMejor(ev); }
+  if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tocarMejor(ev); }
 };
 /* La ÚNICA puerta de entrada a la variante es tocar una pieza (v0.74). El botón
    que abría una "en vez de esta jugada" se fue con la fila de botones grandes:

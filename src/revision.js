@@ -149,7 +149,7 @@ function ubicarGirar(f) {
   ubicarCurva();
   ordenDeTab(window.matchMedia(CORTE_ANCHO).matches);
   const b = $("btnGirarTab"), svg = $("tablero").querySelector("svg.tab");
-  if (!svg) return b.classList.add("oculto");
+  if (!svg) { $("btnFlecha").classList.add("oculto"); return b.classList.add("oculto"); }
   const s = svg.getBoundingClientRect(), r = b.parentElement.getBoundingClientRect();
   if (!s.width) return;
   /* EN LA COMPU (v0.125) va en la columna de las comidas, a media altura —las
@@ -193,6 +193,19 @@ function ubicarGirar(f) {
   const pestana = lugar < 30 + 3, ancho = pestana ? lugar : 30;
   const entra = ancho >= 24;
   document.body.classList.toggle("girarEnFila", !entra);
+  /* LA FLECHA DE LA MEJOR (v1.50), en el mismo canal y con la misma regla,
+     a la altura de la fila 8 (Girar, en la 1; el chevrón, en el medio). A
+     diferencia de Girar está siempre: es una preferencia que se va
+     cambiando. Sin canal, a la fila con Girar. */
+  const fl = $("btnFlecha");
+  fl.classList.toggle("oculto", !entra);
+  if (entra) {
+    fl.style.left = (s.left - r.left + borde + 2) + "px";
+    fl.style.width = ancho + "px";
+    fl.classList.toggle("pestana", pestana);
+    fl.style.setProperty("--alBorde", Math.max(0, lugar - ancho) + "px");
+    fl.style.top = (s.top - r.top + TAB_M * k) + "px";
+  }
   const ver = entra && !PRUEBA && (IDX < JUGADAS_GIRAR || (f && f.cat === "libro"));
   b.classList.toggle("oculto", !ver);
   if (!ver) return;
@@ -725,7 +738,7 @@ function pintarRevision() {
     resalta: RESALTA,
     /* los galones, con la misma regla que "‹" y "›" (abajo de todo) */
     sinAtras: PRUEBA ? PRUEBA.ver === 0 : IDX < 0,
-    sinAdelante: PRUEBA ? PRUEBA.ver === PRUEBA.linea.length : IDX === ultimaJugada()
+    sinAdelante: PRUEBA ? PRUEBA.ver === PRUEBA.linea.length && !hayLineaDelMotor() : IDX === ultimaJugada()
   };
   /* LAS MARCAS DEL USUARIO SE VAN ACÁ, y por eso no hay que acordarse de
      borrarlas en ningún otro lado: cada camino que cambia lo que muestra el
@@ -768,9 +781,13 @@ function pintarRevision() {
   /* prendido según la PREFERENCIA y no según si hay flecha: en una jugada que
      ya era la mejor no hay flecha que dibujar, pero el interruptor sigue
      puesto y tiene que verse. */
-  $("tileMejor").classList.toggle("activo", VER_MEJOR);
-  $("tileMejor").setAttribute("aria-pressed", VER_MEJOR ? "true" : "false");
-  $("tileMejor").classList.toggle("inerte", sinAlternativa);
+  for (const id of ["btnFlecha", "ctlFlecha", "btnFlechaFila"])
+    $(id).setAttribute("aria-pressed", VER_MEJOR ? "true" : "false");
+  /* v1.50: el cuadrito juega la mejor; sin nada que jugar (la jugada ya era
+     la mejor, el motor pensando, un mate) queda inerte y sin el ▸ */
+  const inerteMejor = sinAlternativa || pensando || TRABAJANDO;
+  $("tileMejor").classList.toggle("inerte", inerteMejor);
+  $("tileMejor").setAttribute("aria-disabled", inerteMejor ? "true" : "false");
   $("mMejor").textContent = pensando ? "\u2026"
     : !mejorVista ? "\u2014"
     : mejorVista === uciAzul ? "la jugada"
@@ -781,6 +798,8 @@ function pintarRevision() {
      mejores (v0.182.2) */
   if ($("mMejor").textContent === "la jugada" && $("mMejor").scrollWidth > $("mMejor").clientWidth)
     $("mMejor").textContent = "esta";
+  $("tileMejor").setAttribute("aria-label", inerteMejor ? "Mejor: " + $("mMejor").textContent
+    : "Jugar la mejor, " + $("mMejor").textContent + ", en una variante");
 
   /* por defecto solo se pintan las jugadas propias: las del rival distraen de
      lo que el usuario vino a mirar. Con "Rival" prendido se ven todas. */
@@ -1063,7 +1082,7 @@ function pintarRevision() {
      estés: lo que cambia es qué línea se está recorriendo. De la partida se
      sale por el botón, que es lo único que dice "volver". */
   $("ant").disabled = PRUEBA ? PRUEBA.ver === 0 : IDX < 0;
-  $("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length
+  $("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length && !hayLineaDelMotor()
                              : IDX === ultimaJugada();
   /* [PC] la barra de abajo del tablero (v1.11): ‹ › son los de siempre; el
      principio y el final saltan por la partida, así que con una línea

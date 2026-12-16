@@ -283,6 +283,7 @@ try {
          casi nunca después; por eso está a mano mientras dura la apertura y
          después desaparece. Afuera de #tablero a propósito: ese se redibuja
          entero en cada jugada y escucha el arrastre y las marcas. -->
+    <button id="btnFlecha" class="oculto flechaMejorBtn" aria-label="La flecha de la mejor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
     <button id="btnGirarTab" class="oculto" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
     <!-- [PC] LOS CONTROLES DEL TABLERO, BAJO EL TABLERO (v1.11, "pasar jugadas
          con lo que tiene la compu"; la A del revisor entre tres): del tamaño
@@ -295,6 +296,7 @@ try {
       <button type="button" id="ctlSig" title="Siguiente (→)" aria-label="Jugada siguiente"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -2.5 -5 L 2.5 0 L -2.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" id="ctlFin" title="Final (Fin)" aria-label="Final"><svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M -3 -5 L 2 0 L -3 5 M 5 -5 L 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="ctlFlecha" class="flechaMejorBtn" title="La flecha de la mejor (m)" aria-label="La flecha de la mejor" aria-pressed="false" aria-keyshortcuts="M"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Flecha</span></button>
       <button type="button" id="ctlGirar" title="Girar el tablero (f)" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg></button>
     </div>
   </div>
@@ -350,8 +352,12 @@ try {
        aria-label="Curva de quién va ganando a lo largo de la partida"></div>
   <div class="principal pabajo">
   <div class="metricas">
-    <div id="tileMejor" class="tocable" role="button" tabindex="0" aria-pressed="false"
-         aria-label="Mostrar la mejor en todas las jugadas"><div class="et">Mejor<svg class="flechaMejor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" stroke-width="2.4" stroke-linejoin="round"/></svg></div><div class="va" id="mMejor"></div></div>
+    <!-- EL CUADRITO JUEGA LA MEJOR (v1.50, la E del revisor entre siete): un
+         toque la prueba en la variante; la flecha verde se prende al costado
+         del tablero (#btnFlecha), en la barra de la compu (#ctlFlecha) o en la
+         fila de Girar cuando el canal no alcanza. -->
+    <div id="tileMejor" class="tocable" role="button" tabindex="0"
+         aria-label="Jugar la mejor en una variante"><div class="et">Mejor</div><div class="va" id="mMejor"></div></div>
     <div><div class="et">Pérdida</div><div class="va" id="mPerdida"></div></div>
     <div><div class="et">Caída</div><div class="va" id="mCaida"></div></div>
     <!-- CUÁNTO PENSÓ ESTA JUGADA (v0.93). Va acá y no en el tablero, y esa fue
@@ -374,6 +380,7 @@ try {
   </div>
   <div class="senales" id="senales"></div>
   <div class="acciones">
+    <button class="chico flechaMejorBtn" id="btnFlechaFila" aria-pressed="false" aria-label="La flecha de la mejor"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>Flecha</button>
     <button class="chico" id="btnGirar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg><span>Girar</span></button>
   </div>
   </div>
@@ -612,6 +619,7 @@ try {
     <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
     <dt><kbd>n</kbd></dt><dd>en Posiciones, la nota de la próxima jugada</dd>
     <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
+    <dt><kbd>m</kbd></dt><dd>la flecha de la mejor</dd>
     <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
     <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
   </dl>

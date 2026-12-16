@@ -2390,14 +2390,28 @@ test("cambiar de jugada corta la prueba", () => {
   assert.ok(cuerpo.includes("PRUEBA = null;"), "irA la corta");
 });
 
-test("el cuadrito Mejor es el interruptor de la preferencia (v0.117)", () => {
-  /* Había dos controles para la misma pregunta; quedó uno. Si vuelve el botón
-     o el vistazo de una jugada, son dos otra vez. */
+test("la flecha de la mejor tiene un interruptor, y el cuadrito juega (v0.117, v1.50)", () => {
+  /* Había dos controles para la misma pregunta; quedó uno (v0.117). Desde la
+     v1.50 el interruptor es su botón (al costado del tablero, en la barra de
+     la compu o en la fila de Girar: el mismo manejador) y el cuadrito juega
+     la mejor. Si vuelve el botón viejo o el vistazo de una jugada, son dos. */
   assert.ok(!html.includes('id="btnMejor"'), "el botón Siempre la mejor se fue");
   assert.ok(!/let MEJOR_EN|MEJOR_EN =/.test(html), "y el vistazo de una sola jugada");
-  assert.ok(html.includes('$("tileMejor").onclick = alternarMejor;'), "el cuadrito alterna");
-  const f = html.slice(html.indexOf("const alternarMejor"), html.indexOf('$("tileMejor").onclick'));
+  assert.ok(html.includes('for (const id of ["btnFlecha", "ctlFlecha", "btnFlechaFila"]) $(id).onclick = alternarMejor;'), "los tres botones alternan");
+  assert.ok(html.includes('$("tileMejor").onclick = tocarMejor;'), "el cuadrito juega");
+  const f = html.slice(html.indexOf("const alternarMejor"), html.indexOf("const tocarMejor"));
   assert.ok(f.includes('localStorage.setItem("siempreMejor"'), "y la preferencia se guarda");
+});
+
+test("'›' al final de la variante sigue la línea del motor (v1.50)", () => {
+  /* la que sigue sale del `mejor` de la última posición de la variante, a la
+     misma profundidad (no pide nada nuevo al motor); con la variante vacía
+     (la de las alternativas) no, como las flechas y la rueda */
+  const v = html.slice(html.indexOf("function laQueSigue()"), html.indexOf("function jugarLaMejor()"));
+  assert.ok(v.includes("v.ev && v.ev.mejor"), "la siguiente es la mejor de lo que se ve");
+  assert.ok(/PRUEBA\.linea\.length &&\s*PRUEBA\.ver === PRUEBA\.linea\.length/.test(v), "solo al final de una línea con jugadas");
+  assert.ok(html.includes("PRUEBA.ver === PRUEBA.linea.length ? seguirLaLinea() : verDeLaVariante(PRUEBA.ver + 1)"), "› la usa");
+  assert.ok(html.includes('$("sig").disabled = PRUEBA ? PRUEBA.ver === PRUEBA.linea.length && !hayLineaDelMotor()'), "› no se apaga si hay siguiente");
 });
 
 test("las zonas de toque de los galones se fueron, y los galones se quedaron", () => {

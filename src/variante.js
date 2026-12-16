@@ -106,6 +106,50 @@ function soltarPrueba() {
 function salirDePrueba() { if (PRUEBA) { soltarPrueba(); pintarRevision(); } }
 
 
+/* LA LÍNEA DEL MOTOR, CON "SIGUIENTE" (v1.50, "A prueba: jugar la mejor con
+   un toque, y seguir la línea del motor"; Juan, 8-dic: *"la mejor sugerida la
+   juego para ver qué pasaba después"*). Al final de la variante, "›" juega la
+   que esperaba el motor desde lo que se ve, de los dos lados. No hace falta
+   el `pv` entero ni tocar la caché: cada jugada de la variante ya trae su
+   evaluación (una por jugada, regla 3), y su `mejor` es la siguiente de la
+   línea, a la misma profundidad que la partida. Mientras el motor piensa la
+   última, no hay siguiente todavía ("›" apagado, el cuadrito en "…"). */
+function laQueSigue() {
+  if (!PRUEBA || TRABAJANDO) return null;
+  const v = posicionVista();
+  const u = v && v.ev && v.ev.mejor;
+  if (!u) return null;
+  return new Chess(v.fen).moves({ verbose: true })
+    .find(x => x.from + x.to + (x.promotion || "") === u) || null;
+}
+/* con la variante vacía (la de las alternativas, "Probá otra jugada") no:
+   ahí las flechas y la rueda pasan por la partida (`pasarConVariante`), y
+   "›" diciendo otra cosa serían dos promesas */
+const hayLineaDelMotor = () => !!(PRUEBA && PRUEBA.linea.length &&
+  PRUEBA.ver === PRUEBA.linea.length && laQueSigue());
+function seguirLaLinea() { if (hayLineaDelMotor()) probarJugada(laQueSigue()); }
+/* JUGAR LA MEJOR CON UN TOQUE (v1.50): la que nombra el cuadrito Mejor,
+   que es la misma que dibuja la flecha verde. Afuera de la variante es la
+   mejor EN LUGAR de la jugada (de la posición de antes: lo mismo que tocar
+   la primera de las tres mejores); adentro, la que sigue desde lo que se
+   ve, que al final de la línea es "›". Con la jugada que ya era la mejor,
+   o mientras el motor piensa, no hay nada que jugar. */
+function jugarLaMejor() {
+  if (TRABAJANDO || !R) return;
+  if (PRUEBA) { const m = laQueSigue(); if (m) probarJugada(m); return; }
+  /* en la posición inicial no hay jugada en lugar de la cual: se juega la
+     mejor desde ahí, como tocar una pieza */
+  if (IDX < 0) {
+    const u = R.evs && R.evs[0] && R.evs[0].mejor;
+    const m = u && new Chess(fenDeLaJugada(0) || new Chess().fen()).moves({ verbose: true })
+      .find(x => x.from + x.to + (x.promotion || "") === u);
+    if (m) { abrirPrueba(0); probarJugada(m); }
+    return;
+  }
+  const f = R.filas[IDX];
+  if (f && f.mejor && f.mejor !== f.uci) jugarAlternativa(f.mejor);
+}
+
 /* Moverse por la variante. No llama al motor: las evaluaciones ya están. */
 function verDeLaVariante(k) {
   if (!PRUEBA || k < 0 || k > PRUEBA.linea.length) return;
