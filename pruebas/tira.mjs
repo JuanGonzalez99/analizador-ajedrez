@@ -1991,6 +1991,8 @@ export const MEDIDAS_APARTE = {
   tira: "herramienta: arma variantes",
   filasDeBotones: "una fila que ocupa dos renglones puede ser a propósito: se compara contra la línea base en `pantallas()`",
   pantallas: "herramienta: arma variantes",
+  vigilarQuieto: "mira una secuencia mientras algo corre solo, no una captura quieta: se prende antes y se lee después",
+  leerQuieto: "lee lo que juntó `vigilarQuieto`",
 };
 export async function medirCaptura(pg, n, acum) {
   const ancho = (pg.viewportSize() || {}).width || 0;
