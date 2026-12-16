@@ -494,7 +494,7 @@
     /* la que el análisis todavía no alcanzó no se toca, así que no responde (v1.17) */
     .tira .jg.pend:not(.inv):hover { box-shadow: none; }
     .alt:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-    .tocable:hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+    .tocable:not(.inerte):hover { border-color: color-mix(in srgb, currentColor 45%, transparent); }
     .tira > button:hover { color: inherit; }
     .curva:hover, .evalh:hover { border-color: color-mix(in srgb, currentColor 40%, transparent); }
     /* EL HOVER DEL TÍTULO DE SECCIÓN ES LA FLECHA (v0.155): la banda del 5% de
@@ -905,7 +905,7 @@
     #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > div + div { border-left: 1px solid var(--linea); }
     /* sin borde, el hover del cuadrito que se toca (el borde, en el celu) es
        un tinte, como el de las tres mejores (§1.10) */
-    @media (hover: hover) { #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > .tocable:hover {
+    @media (hover: hover) { #zonaRevision:has(#prueba.oculto) > .pabajo > .metricas > .tocable:not(.inerte):hover {
       background: color-mix(in srgb, currentColor 8%, transparent); } }
     /* el mismo alto en toda la partida: en la inicial, las cuatro con raya */
     #zonaRevision > .pabajo > .metricas.enInicio > div:not(.leyInicio) { display: block; }
@@ -952,11 +952,19 @@
                          border-radius: var(--r-control); color: var(--texto); }
     .barraCtl > button > svg { width: 18px; height: 18px; }
     .barraCtl > button:disabled { color: var(--tenue); opacity: .5; cursor: default; }
+    /* la flecha de la mejor (v1.50): apagada tenue, prendida "lo activo" */
+    /* con texto: la flecha diagonal no es un ícono universal (§1.12) */
+    .barraCtl > .flechaMejorBtn { color: var(--texto); width: auto; display: flex; gap: 6px;
+                                  padding: 0 10px 0 8px; font-size: var(--t-secundario); }
+    .barraCtl > .flechaMejorBtn > svg { color: var(--tenue); }
+    .barraCtl > .flechaMejorBtn[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+    .barraCtl > .flechaMejorBtn[aria-pressed="true"] > svg { color: var(--f-mejor); }
     .barraCtl > .sep { width: 1px; height: 18px; background: var(--linea); margin: 0 4px; }
     /* reemplaza a los ‹ › de 44 al pie de la planilla y al Girar suelto;
        con la variante en la tira ("abajo") la tira vuelve, con sus jugadas */
     #zonaRevision:not(.conVariante) .lateral > .tira { display: none; }
-    #btnGirarTab { display: none; }
+    #btnGirarTab, #btnFlecha { display: none; }
     #hojaAjustes.colgado.conAtajos .ajAtajos { display: block; }
     #hojaAjustes.colgado .ajAtajos:focus { outline: none; }
     /* las teclas en la columna de las etiquetas y lo que hacen en la de las
