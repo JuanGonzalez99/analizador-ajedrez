@@ -762,6 +762,28 @@
            background: var(--eval-negras); border: 1px solid var(--linea); cursor: pointer;
            position: relative; }
   .curva svg { display: block; width: 100%; height: 100%; }
+  /* "se te fue" (v1.51): el banderín cuelga del aire de arriba de la curva,
+     afuera de la caja; la curva deja de recortar y el dibujo se recorta solo */
+  .curva:has(.fueBand) { overflow: visible; }
+  .curva:has(.fueBand) svg { border-radius: calc(var(--r-control) - 1px); overflow: hidden; }
+  .curva .fueBand { position: absolute; bottom: calc(100% + var(--aireFue, 2px)); width: 0; height: 0;
+                    transform: translateX(-50%); pointer-events: none;
+                    border-left: 4px solid transparent; border-right: 4px solid transparent;
+                    border-top: 6px solid var(--texto); }
+  /* el renglón "Se te fue en …" del Resumen (v1.51) */
+  .seFue { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0 0 var(--e-2);
+           padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--r-control);
+           background: var(--superficie); color: var(--texto); font: inherit;
+           font-size: var(--t-secundario); text-align: left; cursor: pointer; }
+  .seFue[hidden] { display: none; }
+  .seFue b { font-weight: 700; }
+  .seFue .ir { margin-left: auto; color: var(--tenue); }
+  /* el "· acá se te fue" del título va en un renglón o no va: si no entra
+     (el título más largo entre 1000 y 1280), baja al segundo renglón, que
+     queda recortado, y la tarjeta no crece. Lo dicen igual el banderín y el
+     Resumen */
+  .fueTit { color: var(--tenue); font-weight: 400; margin-left: .3em; white-space: nowrap; }
+  .veredicto .tit:has(.fueTit) { display: flex; flex-wrap: wrap; max-height: 1lh; overflow: hidden; }
   /* Los puntos de las categorías van en HTML: el SVG se estira y un círculo
      sale óvalo. Ancho y color los pone el JS. */
   .curva .pt { position: absolute; border-radius: 50%; display: block;
@@ -2194,7 +2216,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.50 · 16-12";
+  window.VERSION = "v1.51 · 17-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2793,7 +2815,7 @@ try {
       <button role="tab" id="tabResumen" aria-selected="false" aria-controls="resAncho">Resumen</button>
     </div>
     <div class="jugadas" id="jugadas" tabindex="0" role="group" aria-label="Jugadas: ↑ ↓ para pasar, Inicio y Fin para ir a la punta"></div>
-    <div class="resAncho" id="resAncho" role="tabpanel" aria-labelledby="tabResumen"><div class="tw"><table id="resumenAncho" data-traspuesta="resumen"></table></div></div>
+    <div class="resAncho" id="resAncho" role="tabpanel" aria-labelledby="tabResumen"><button type="button" class="seFue" id="seFueAncho" hidden></button><div class="tw"><table id="resumenAncho" data-traspuesta="resumen"></table></div></div>
   </aside>
   </div>
   <div class="curva" id="curva" role="img" data-teclado="← →"
@@ -2836,6 +2858,10 @@ try {
 
 <div id="zonaResumen" class="oculto">
   <h2>Resumen</h2>
+  <!-- "SE TE FUE EN…" (v1.51, a prueba; la D del revisor de UX): la jugada
+       donde la partida perdida dejó de estar bien, primero en el Resumen.
+       En la compu, el mismo en la pestaña Resumen (#seFueAncho). -->
+  <button type="button" class="seFue" id="seFue" hidden></button>
   <p class="cap" id="capResumen"></p>
   <div class="marcador" id="marcador"></div>
   <div class="tw"><table id="resumen"></table></div>
@@ -3460,6 +3486,55 @@ function jugadaEnLaCurva(t, n) {
   /* desde la v0.124 el punto 0 también se puede elegir: es la posición inicial,
      que es IDX = -1 */
   return Math.max(-1, Math.min(n - 1, Math.round(t * n) - 1));
+}
+
+/* "ACÁ SE TE FUE" (v1.51, a prueba; el criterio lo eligió el revisor de
+   ajedrez sobre 12 partidas analizadas con el motor de la app, 17-dic). No
+   es la caída más grande de la partida: es la jugada donde dejó de estar
+   bien. En peones desde el lado de Juan:
+   - solo partidas que Juan perdió (`perdio`), con su lado conocido, la
+     curva completa y la última evaluación en -2 o menos (lo que se perdió
+     por tiempo o abandono estando bien no se perdió en el tablero);
+   - k = la última posición en -1 o más (si se recuperó y se volvió a ir,
+     cuenta la última vez; si nunca estuvo bien, no hay marca);
+   - m = la primera posición después de k en -3 o menos desde la que ya no
+     vuelve a pasar de -2 (el margen es para que un rebote del rival no
+     corte la ventana), o el final;
+   - de las jugadas de Juan entre k y m, la de mayor `caida` (puntos de
+     victoria, la misma de la precisión); si empatan, la primera;
+   - y solo si esa jugada es Error, Omisión o Error grave en el modo puesto:
+     una partida que se fue de a poco no tiene una jugada a quien culpar.
+   Con -1 y no con -2 (la banda "perdiendo"): con -2 marcaba la consecuencia
+   y no la causa (la jugada que regaló material dejaba -1,9). La A, "la
+   jugada que cruza el -1", se descartó: marcaba ruido entre -0,99 y -1,04 o
+   la mejor del motor. Devuelve el índice de la jugada o -1. */
+const SE_FUE = { bien: -100, perdida: -300, rebote: -200 };
+function seTeFue(filas, lado, perdio) {
+  if (!perdio || !lado || !filas || !filas.length) return -1;
+  if (filas.some(f => !f || typeof f.evalBlancas !== "number" || isNaN(f.evalBlancas))) return -1;
+  const s = lado === "w" ? 1 : -1;
+  const f0 = filas[0];
+  /* posición 0 = antes de la primera jugada (como `curvaVentaja`) */
+  const ev = [(f0.turno === "w" ? f0.franja : -f0.franja) * 100, ...filas.map(f => f.evalBlancas)]
+    .map(cp => s * cp);
+  const N = filas.length;
+  if (ev[N] > SE_FUE.rebote) return -1;
+  let k = -1;
+  for (let j = N; j >= 0; j--) if (ev[j] >= SE_FUE.bien) { k = j; break; }
+  if (k < 0) return -1;
+  let m = N;
+  for (let j = k + 1; j <= N; j++) {
+    if (ev[j] > SE_FUE.perdida) continue;
+    if (ev.slice(j).every(e => e <= SE_FUE.rebote)) { m = j; break; }
+  }
+  let mejor = -1;
+  for (let i = k; i < m; i++) {
+    const f = filas[i];
+    if (f.turno !== lado) continue;
+    if (mejor < 0 || f.caida > filas[mejor].caida) mejor = i;
+  }
+  if (mejor < 0 || !/^(error|omision|grave)$/.test(filas[mejor].cat)) return -1;
+  return mejor;
 }
 
 /*
@@ -10072,7 +10147,10 @@ async function analizarElegida({ sola = false } = {}) {
     /* venía a medias: la jugada que mirabas y el giro que elegiste se quedan */
     if (aMedias) IDX = Math.min(IDX, R.filas.length - 1);
     else {
-      IDX = -1;
+      /* la perdida abre donde se le fue (v1.51, a prueba): con el análisis
+         ya hecho (la caché, la nube); a medias no se salta solo, porque Juan
+         ya está mirando otra cosa */
+      IDX = jugadaSeFue(R);
       GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
     }
     pintarResumen(prof);
@@ -11816,7 +11894,8 @@ function pintarLista(cad) {
   $("mesLista").querySelectorAll("div[data-i]").forEach(d => {
     d.onclick = () => {
       R = MES.resultados[+d.dataset.i];
-      IDX = -1;
+      /* la perdida abre donde se le fue (v1.51, a prueba) */
+      IDX = jugadaSeFue(R);
       GIRADO = (R.cab.Black || "").toLowerCase() === USUARIO;
       pintarResumen(MES.prof);
       pintarRevision();
@@ -14240,6 +14319,30 @@ function filaVista(i) {
 /* "sin reloj" es de la partida: lo dice el PGN (`tieneReloj`, v1.23.1),
    que está desde el principio, también a medias. */
 const hayReloj = () => tieneReloj(R);
+/* "ACÁ SE TE FUE" (v1.51, a prueba): la jugada donde la partida perdida
+   dejó de estar bien (`seTeFue`, el criterio del revisor de ajedrez), o -1.
+   A medias no hay: depende de la partida entera y saltaría de lugar. */
+/* el renglón del Resumen, en el celu y en la pestaña de la compu: "Se te
+   fue en 21… Rh6 ›", sin cifras (la barra las dice desde las blancas y con
+   el signo de Juan se contradecían) y sin "acá" (vive lejos de la jugada) */
+function pintarSeFue(fue) {
+  const f = fue >= 0 ? R.filas[fue] : null;
+  for (const id of ["seFue", "seFueAncho"]) {
+    const b = $(id); if (!b) continue;
+    b.hidden = !f;
+    if (!f) continue;
+    /* la jugada escrita igual que en el título de la tarjeta ("21... Rh6") */
+    b.innerHTML = `Se te fue en <b>${f.n}${f.turno === "w" ? "." : "..."}\u00a0${f.san}</b><span class="ir" aria-hidden="true">\u203a</span>`;
+    /* en el celu el Resumen está debajo: el toque lleva también a la vista
+       de la tarjeta, que dice "acá se te fue" y por qué (revisor de UX) */
+    b.onclick = () => { irA(fue); if (!window.matchMedia(CORTE_ANCHO).matches) scrollTo(0, 0); };
+  }
+}
+function jugadaSeFue(r = R) {
+  if (!r || r.parcial || !r.filas) return -1;
+  const lado = ladoDelUsuario(r);
+  return seTeFue(r.filas, lado, !!lado && resultadoDeLado(lado, r.meta, r.cab) === "perdi");
+}
 /* El repintado de cuando llegan jugadas: lo pide el análisis, no vos, así
    que la tira y la planilla se quedan donde las dejaste. */
 function pintarParcial() {
@@ -14469,6 +14572,11 @@ function pintarRevision() {
   $("vTit").textContent = enInicio ? "Posición inicial"
     : pend ? `${f.n}${f.turno === "w" ? "." : "..."} ${f.san}`
     : `${f.n}${f.turno === "w" ? "." : "..."} ${f.san} \u2014 ${c.nombre}`;
+  /* "ACÁ SE TE FUE" (v1.51, la D del revisor de UX): parado en esa jugada,
+     el título lo dice, en tenue; la partida perdida abre acá, y sin esto
+     Juan caía en la jugada 21 sin saber por qué. "Acá" porque está en ella. */
+  if (!enInicio && !pend && IDX === jugadaSeFue())
+    $("vTit").insertAdjacentHTML("beforeend", `<span class="fueTit">\u00b7 acá se te fue</span>`);
   $("veredicto").classList.toggle("pend", pend);
   /* UN SOLO RENGLÓN ABAJO DEL TÍTULO, y qué dice depende de si hay algo que
      decir: la explicación de esta jugada, o la frase fija de la categoría
@@ -14702,6 +14810,8 @@ function pintarRevision() {
   /* por defecto solo se pintan las jugadas propias: las del rival distraen de
      lo que el usuario vino a mirar. Con "Rival" prendido se ven todas. */
   const lado = ladoDelUsuario(R);
+  const fue = jugadaSeFue();
+  pintarSeFue(fue);
   const celda = (x, i, sel) => {
     if (!x) return "";
     /* todavía sin sus dos evaluaciones (v1.17): se ve, en gris. Sin el "…"
@@ -14724,12 +14834,18 @@ function pintarRevision() {
   /* El número de jugada acompaña a la de las BLANCAS, como se escribe una
      partida. La primera de la tira lo lleva igual aunque sea de las negras, o
      no se sabría en qué jugada arranca lo que se está viendo. */
+  $("curva").dataset.fue = fue;
   $("curva").innerHTML = dibujarCurva(R.filas, pend ? -1 : IDX, lado, VER_AMBOS) +
     /* parado en una pendiente (v1.43) la raya del "estás acá" cae en la
        parte de la caja que la curva todavía no alcanzó, donde va esa jugada
        cuando llegue: las dos rayas del SVG, en HTML porque el dibujo no
        llega hasta ahí */
-    (pend ? `<i class="acaPend" style="left:${((IDX + 1) * 100 / R.total).toFixed(2)}%"></i>` : "");
+    (pend ? `<i class="acaPend" style="left:${((IDX + 1) * 100 / R.total).toFixed(2)}%"></i>` : "") +
+    /* "se te fue" (v1.51): un banderín en el aire de arriba de la curva, en
+       la tinta del texto y sin raya, así la única raya sigue siendo el
+       "estás acá" y parado ahí se lee "estás donde se te fue". No va en
+       rojo: la jugada puede ser Error (naranja) y rojo es Error grave */
+    (fue >= 0 ? `<i class="fueBand" style="left:${((fue + 1) * 100 / R.filas.length).toFixed(2)}%"></i>` : "");
   /* a medias, la curva ocupa lo analizado y crece hacia la derecha: estirada
      a todo el ancho, cada jugada nueva la achicaría entera (v1.17) */
   const svgC = $("curva").firstElementChild;

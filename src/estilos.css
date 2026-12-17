@@ -752,6 +752,28 @@
            background: var(--eval-negras); border: 1px solid var(--linea); cursor: pointer;
            position: relative; }
   .curva svg { display: block; width: 100%; height: 100%; }
+  /* "se te fue" (v1.51): el banderín cuelga del aire de arriba de la curva,
+     afuera de la caja; la curva deja de recortar y el dibujo se recorta solo */
+  .curva:has(.fueBand) { overflow: visible; }
+  .curva:has(.fueBand) svg { border-radius: calc(var(--r-control) - 1px); overflow: hidden; }
+  .curva .fueBand { position: absolute; bottom: calc(100% + var(--aireFue, 2px)); width: 0; height: 0;
+                    transform: translateX(-50%); pointer-events: none;
+                    border-left: 4px solid transparent; border-right: 4px solid transparent;
+                    border-top: 6px solid var(--texto); }
+  /* el renglón "Se te fue en …" del Resumen (v1.51) */
+  .seFue { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0 0 var(--e-2);
+           padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--r-control);
+           background: var(--superficie); color: var(--texto); font: inherit;
+           font-size: var(--t-secundario); text-align: left; cursor: pointer; }
+  .seFue[hidden] { display: none; }
+  .seFue b { font-weight: 700; }
+  .seFue .ir { margin-left: auto; color: var(--tenue); }
+  /* el "· acá se te fue" del título va en un renglón o no va: si no entra
+     (el título más largo entre 1000 y 1280), baja al segundo renglón, que
+     queda recortado, y la tarjeta no crece. Lo dicen igual el banderín y el
+     Resumen */
+  .fueTit { color: var(--tenue); font-weight: 400; margin-left: .3em; white-space: nowrap; }
+  .veredicto .tit:has(.fueTit) { display: flex; flex-wrap: wrap; max-height: 1lh; overflow: hidden; }
   /* Los puntos de las categorías van en HTML: el SVG se estira y un círculo
      sale óvalo. Ancho y color los pone el JS. */
   .curva .pt { position: absolute; border-radius: 50%; display: block;

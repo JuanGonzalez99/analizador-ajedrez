@@ -363,6 +363,55 @@ function jugadaEnLaCurva(t, n) {
   return Math.max(-1, Math.min(n - 1, Math.round(t * n) - 1));
 }
 
+/* "ACÁ SE TE FUE" (v1.51, a prueba; el criterio lo eligió el revisor de
+   ajedrez sobre 12 partidas analizadas con el motor de la app, 17-dic). No
+   es la caída más grande de la partida: es la jugada donde dejó de estar
+   bien. En peones desde el lado de Juan:
+   - solo partidas que Juan perdió (`perdio`), con su lado conocido, la
+     curva completa y la última evaluación en -2 o menos (lo que se perdió
+     por tiempo o abandono estando bien no se perdió en el tablero);
+   - k = la última posición en -1 o más (si se recuperó y se volvió a ir,
+     cuenta la última vez; si nunca estuvo bien, no hay marca);
+   - m = la primera posición después de k en -3 o menos desde la que ya no
+     vuelve a pasar de -2 (el margen es para que un rebote del rival no
+     corte la ventana), o el final;
+   - de las jugadas de Juan entre k y m, la de mayor `caida` (puntos de
+     victoria, la misma de la precisión); si empatan, la primera;
+   - y solo si esa jugada es Error, Omisión o Error grave en el modo puesto:
+     una partida que se fue de a poco no tiene una jugada a quien culpar.
+   Con -1 y no con -2 (la banda "perdiendo"): con -2 marcaba la consecuencia
+   y no la causa (la jugada que regaló material dejaba -1,9). La A, "la
+   jugada que cruza el -1", se descartó: marcaba ruido entre -0,99 y -1,04 o
+   la mejor del motor. Devuelve el índice de la jugada o -1. */
+const SE_FUE = { bien: -100, perdida: -300, rebote: -200 };
+function seTeFue(filas, lado, perdio) {
+  if (!perdio || !lado || !filas || !filas.length) return -1;
+  if (filas.some(f => !f || typeof f.evalBlancas !== "number" || isNaN(f.evalBlancas))) return -1;
+  const s = lado === "w" ? 1 : -1;
+  const f0 = filas[0];
+  /* posición 0 = antes de la primera jugada (como `curvaVentaja`) */
+  const ev = [(f0.turno === "w" ? f0.franja : -f0.franja) * 100, ...filas.map(f => f.evalBlancas)]
+    .map(cp => s * cp);
+  const N = filas.length;
+  if (ev[N] > SE_FUE.rebote) return -1;
+  let k = -1;
+  for (let j = N; j >= 0; j--) if (ev[j] >= SE_FUE.bien) { k = j; break; }
+  if (k < 0) return -1;
+  let m = N;
+  for (let j = k + 1; j <= N; j++) {
+    if (ev[j] > SE_FUE.perdida) continue;
+    if (ev.slice(j).every(e => e <= SE_FUE.rebote)) { m = j; break; }
+  }
+  let mejor = -1;
+  for (let i = k; i < m; i++) {
+    const f = filas[i];
+    if (f.turno !== lado) continue;
+    if (mejor < 0 || f.caida > filas[mejor].caida) mejor = i;
+  }
+  if (mejor < 0 || !/^(error|omision|grave)$/.test(filas[mejor].cat)) return -1;
+  return mejor;
+}
+
 /*
   DOS MODOS. Cambian SOLO las etiquetas: la pérdida en centipeones y la mediana
   son las mismas en los dos, para que la línea de base del apéndice siga

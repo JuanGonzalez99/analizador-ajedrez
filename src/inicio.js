@@ -859,7 +859,10 @@ async function analizarElegida({ sola = false } = {}) {
     /* venía a medias: la jugada que mirabas y el giro que elegiste se quedan */
     if (aMedias) IDX = Math.min(IDX, R.filas.length - 1);
     else {
-      IDX = -1;
+      /* la perdida abre donde se le fue (v1.51, a prueba): con el análisis
+         ya hecho (la caché, la nube); a medias no se salta solo, porque Juan
+         ya está mirando otra cosa */
+      IDX = jugadaSeFue(R);
       GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
     }
     pintarResumen(prof);

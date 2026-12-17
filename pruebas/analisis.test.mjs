@@ -6140,3 +6140,76 @@ test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   /* sin jugadas: se levanta (Seguís jugando no la muestra hasta la primera) */
   assert.equal(sigue.posDeDatos({ ...d, ucis: [], notas: [] }).pos.fens.length, 1);
 });
+
+/* --- "acá se te fue" (v1.51, criterio del revisor de ajedrez, 17-dic) ---
+   Curvas escritas a mano, en peones desde las blancas, una por patrón. Cada
+   fila: turno, evalBlancas (centipeones, después de la jugada), caida (puntos
+   de victoria del que movió) y cat. La caída se calcula con `caidaDe`. */
+function curva(evs, { arranca = "w", franja = 0.2, cats = {} } = {}) {
+  const filas = [];
+  let antes = (arranca === "w" ? franja : -franja) * 100, turno = arranca;
+  evs.forEach((p, i) => {
+    const despues = p * 100;
+    filas.push({ turno, evalBlancas: despues, caida: A.caidaDe(antes, despues, turno),
+                 cat: cats[i] || "mejor", franja: i === 0 ? franja : 0 });
+    antes = despues; turno = turno === "w" ? "b" : "w";
+  });
+  return filas;
+}
+test("seTeFue: la mayor caída entre la última vez bien y la perdida, no la que cruza el -1", () => {
+  /* Juan con blancas: ruido alrededor de -1 (como la partida 8) y después el error grave */
+  const f = curva([0.1, -0.99, -1.04, -1.0, -1.2, -1.1, -10, -10], { cats: { 6: "grave" } });
+  assert.equal(A.seTeFue(f, "w", true), 6);
+});
+test("seTeFue: la jugada de Juan que cruza el -1 siendo la mejor no es la marca", () => {
+  /* la 2 cruza el -1 (de -0,5 a -1,1) y es la mejor; el golpe es la 6 */
+  const f = curva([0.1, -0.5, -1.1, -1.1, -1.4, -1.4, -5.5, -5.5], { cats: { 2: "mejor", 6: "grave" } });
+  assert.equal(A.seTeFue(f, "w", true), 6);
+});
+/* Cada regla del criterio, donde su atajo da otra cosa (revisor de ajedrez,
+   v1.51: con el código mutado, estas cinco seguían en verde) */
+test("seTeFue: cada regla, probada donde su atajo difiere", () => {
+  assert.equal(A.seTeFue(curva([0.1, -0.5, -1.5, -1.5], { cats: { 2: "grave" } }), "w", true), -1,
+    "termina entre -2 y -1: no se perdió en el tablero");
+  const caida = curva([3, 3, -1.5, -1.5, -8, -8], { cats: { 2: "grave", 4: "grave" } });
+  caida[2].perdida = 4.5; caida[4].perdida = 6.5;
+  assert.equal(A.seTeFue(caida, "w", true), 2, "la mayor caída en puntos de victoria, no la mayor pérdida en peones");
+  assert.equal(A.seTeFue(curva([-0.9, -6, -6, -1.5, -4, -4], { cats: { 3: "grave", 4: "error" } }), "w", true), 4,
+    "solo las jugadas de Juan: el error del rival adentro de la ventana no cuenta");
+  assert.equal(A.seTeFue(curva([-0.5, -2.2, -2.9, -2.9, -9, -9], { cats: { 2: "error", 4: "grave" } }), "w", true), 4,
+    "entre -2 y -3 la ventana sigue: corta en -3");
+  const empate = curva([0.1, -0.5, -2, -2, -6, -6], { cats: { 2: "error", 4: "grave" } });
+  empate[2].caida = 20; empate[4].caida = 20;
+  assert.equal(A.seTeFue(empate, "w", true), 2, "si empatan, la primera");
+});
+test("seTeFue: si se recupera y se vuelve a ir, cuenta la última caída", () => {
+  /* Juan con negras (evalBlancas positivas = mal para Juan) */
+  const f = curva([0.2, 2.5, 0.3, 0.7, 0.7, 2.2, 1.9, 3.1, 3.1, 6], { cats: { 1: "grave", 5: "error", 7: "imprecision" } });
+  assert.equal(A.seTeFue(f, "b", true), 5, "la caída de la jugada 1 se recuperó");
+});
+test("seTeFue: un rebote del rival por encima de -2 no corta la ventana", () => {
+  /* -1 → -3,2 (error), el rival devuelve → -1,5, y Juan suelta un mate */
+  const f = curva([-0.2, -0.9, -3.2, -1.5, -10, -10], { cats: { 2: "error", 4: "grave" } });
+  assert.equal(A.seTeFue(f, "w", true), 4);
+});
+test("seTeFue: una partida desde FEN donde empiezan las negras", () => {
+  const f = curva([0.3, 0.3, 4, 4, 6], { arranca: "b", franja: 0.3, cats: { 2: "grave" } });
+  assert.equal(f[2].turno, "b");
+  assert.equal(A.seTeFue(f, "b", true), 2);
+});
+test("seTeFue: sin marca cuando no corresponde", () => {
+  const perdida = curva([0.1, -0.5, -6, -6], { cats: { 2: "grave" } });
+  assert.equal(A.seTeFue(perdida, "w", true), 2, "la base: se marca");
+  assert.equal(A.seTeFue(perdida, "w", false), -1, "si no la perdió");
+  assert.equal(A.seTeFue(perdida, null, true), -1, "sin lado");
+  assert.equal(A.seTeFue(perdida, "b", true), -1, "del otro lado la ganó");
+  const tiempo = curva([0.1, -0.5, -1, -1], { cats: { 2: "imprecision" } });
+  assert.equal(A.seTeFue(tiempo, "w", true), -1, "perdida por tiempo en -1: no se perdió en el tablero");
+  const poco = curva([-0.6, -0.6, -1.4, -1.4, -2.1, -2.1, -3.1, -3.1], { cats: { 0: "imprecision", 2: "imprecision", 4: "imprecision", 6: "imprecision" } });
+  assert.equal(A.seTeFue(poco, "w", true), -1, "se fue de a poco: sin una jugada a quien culpar");
+  const nunca = curva([-2, -2.5, -3, -6], { franja: -1.5, cats: { 2: "grave" } });
+  assert.equal(A.seTeFue(nunca, "w", true), -1, "nunca estuvo bien");
+  const falta = perdida.map((x, i) => i === 1 ? { ...x, evalBlancas: undefined } : x);
+  assert.equal(A.seTeFue(falta, "w", true), -1, "con una evaluación faltante, nada");
+  assert.equal(A.seTeFue([], "w", true), -1);
+});

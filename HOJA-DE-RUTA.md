@@ -10,19 +10,22 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (12-dic-2026).** La etapa en curso es **El análisis después
-de jugar** (Juan, 8-dic: pasa adelante de lo que quedaba de Posiciones), y
-sigue "A prueba: «acá se te fue»". Ya están abrir desde el Compartir de
-chess.com (v1.39), la barra en vivo (v1.41), toda la partida a la vista
-mientras se analiza (v1.43), la última partida sin pedirla (v1.44) y la
-nota de cada jugada (v1.45), las notas para el profe (v1.46), que la partida en curso sobreviva a salir (v1.49) y jugar la mejor con un toque (v1.50, a prueba). Después vienen **Pensar en voz alta** (queda
-el momento crítico) y el **Explorador de aperturas**, que entraron el 9-dic
-(Juan: pensar en voz alta es *"justo lo que necesito"*), y recién ahí se
-retoma **Posiciones (etapa 4)**, en pausa con "Lo que ya estaba de
-Posiciones y Armar", "Jugar con reloj", "La partida contra el motor
-sobrevive a salir", Abandonar y Navegar. Noche por medio, el segundo ítem
-es de compu ("Tandas"). Arreglos y Relleno se hacen también de día, por
-tandas. Lo ya hecho vive en `HOJA-DE-RUTA-HECHO.md` y no se lee cada noche.
+**Estado (17-dic-2026).** La etapa en curso es **Pensar en voz alta**, y
+sigue "El momento crítico". **El análisis después de jugar** se cerró el
+17-dic con "acá se te fue" (v1.51, a prueba; la etapa está en
+`HOJA-DE-RUTA-HECHO.md`): abrir desde el Compartir de chess.com (v1.39), la
+barra en vivo (v1.41), toda la partida a la vista mientras se analiza
+(v1.43), la última partida sin pedirla (v1.44), la nota de cada jugada
+(v1.45), las notas para el profe (v1.46), que la partida en curso
+sobreviva a salir (v1.49), jugar la mejor con un toque (v1.50, a prueba) y
+dónde se fue la partida (v1.51, a prueba). Después viene el **Explorador
+de aperturas** (entró el 9-dic con Pensar en voz alta; Juan: pensar en voz
+alta es *"justo lo que necesito"*), y recién ahí se retoma **Posiciones
+(etapa 4)**, en pausa con "Lo que ya estaba de Posiciones y Armar", "Jugar
+con reloj", "La partida contra el motor sobrevive a salir", Abandonar y
+Navegar. Noche por medio, el segundo ítem es de compu ("Tandas"). Arreglos
+y Relleno se hacen también de día, por tandas. Lo ya hecho vive en
+`HOJA-DE-RUTA-HECHO.md` y no se lee cada noche.
 
 ## Cómo entra lo nuevo (Juan, 20-nov-2026)
 
@@ -322,83 +325,26 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       con las dos posiciones y `npm run frases` sin otras diferencias. Va
       con su prevención en `frases-motor` (Prevenciones pendientes).
 
-## El análisis después de jugar (pedido de Juan, 8-dic) · etapa en curso
+- [ ] **"Queda sin defender" con el defensor clavado por la misma pieza que
+      come** (revisor de ajedrez, v1.51; ya estaba). `enPeligro` cuenta los
+      defensores con el tablero de antes de la captura: lo hace bien para el
+      rey (`reyRetoma`), no para un defensor clavado o tapado por el que
+      come. `3r1r2/p3R1kp/1p4p1/5q2/2b3Q1/2P4N/PP3PPP/3R2K1 b - - 2 27`
+      27...Bf7 dice "Tu dama de f5 queda sin defender" y gxf5 retoma (la
+      dama de g4 clava al peón, pero al comer sale de la columna). Mínimo:
+      `8/6k1/6p1/5q2/6Q1/8/8/6K1 w`. Otra del mismo mecanismo:
+      `Rn3r2/4k3/3p2p1/1p3Q2/1p1pBpp1/3P4/5N2/1N1K2R1 w` (Qxf4 destapa la
+      torre de f8). Contra chess.js en 119.309 posiciones al azar, 2,2 % de
+      las marcas de "sin defender" son falsas. Mirar los defensores después
+      de cada captura, como `reyRetoma`. Pesa más desde la v1.51: es la
+      tarjeta que Juan ve al abrir una perdida. Y de la misma familia: con
+      más atacantes que defensores no hay motivo ("Había Nxf3, que se
+      llevaba el peón" cuando se pierde el caballo de e5:
+      `2k1r3/pp2r2p/2p2n1B/4Nb2/8/1P3pP1/PKP2P1P/R3R3 w - - 3 26`,
+      26.Bd2; debería decir "Tu caballo de e5 sigue a tiro"). Va con su
+      prevención (Prevenciones pendientes).
 
-Juan, 8-dic: hace un tiempo que no usa la app. Al terminar una 10+5 en la
-app de chess.com tiene que cambiar de app y esperar el análisis, y termina
-usando el analizador de chess.com: *"lo que falta es analizar distinto, y
-menos fricción al cambiar de app"*. Cómo lo usa, en sus palabras: *"voy
-directo a una jugada que me dolió, o a entender en qué momento se me fue la
-partida, y por qué"*; si la perdió salta al error que se acuerda y prueba
-alternativas, si la ganó la recorre entera *"viendo cómo fue evolucionando
-la barra de evaluación jugada a jugada"*; la mejor sugerida *"la juego para
-ver qué pasaba después"*, y si una jugada era buena o mala *"lo veo en base
-a cómo se mueve la barra"*. La curva y el Coach de chess.com son premium: no
-los tiene. Sobre los cinco: los dos primeros *"son fundamentales"*, los
-dos "A prueba" *"no sé si son necesarias, podemos probar"*, y la última
-partida sin pedirla *"podría andar"*. Entró después de Posiciones y el mismo
-día pasó a etapa en curso, adelante de lo que quedaba de Posiciones (Juan:
-*"en principio diría que sí, o después de «lo que ya estaba»"*; *"el reloj
-seguro que puede esperar"*): sin esto no usa la app, y lo de Posiciones son
-retoques de un módulo que no lo trae de vuelta.
-
-Medido el 8-dic: con sus ~40 jugadas, unas 80 posiciones, el análisis tarda
-~37 s en su celu (49 posiciones en 22,0 s con 4 motores, v1.17.2) y se
-navega desde el primer momento (v1.17). chess.com publica la partida en el
-archivo del mes enseguida (`max-age=5`; una terminada hacía 8 minutos ya
-estaba). La nube no acerca a "terminé y ya está": su cron de cada hora
-corre una o dos veces por día (GitHub demora los `schedule`), así que queda
-para el Mes ("La nube", en Esperan a Juan).
-
-- [x] ~~**Las notas para el profe**~~ (hecho en la v1.46: Copiar analiza antes y lleva cada nota con lo que dijo el motor, y los errores como momentos críticos; Analizar lleva las notas). "Copiar para el profe" lleva cada nota
-      como comentario del PGN junto a lo que dijo el motor (la mejor y la
-      evaluación), y marca los momentos críticos. `PROFE.md` explica cómo
-      leerlas: vienen sin signos y con casillas mal oídas que la posición
-      aclara, y lo que se busca es el patrón de pensamiento (qué no mira, en
-      qué se apura), no la jugada suelta. Analizar lo jugado (`pgnDePos`)
-      lleva las mismas notas en el PGN (lo que la v1.45 dejó para acá).
-      Mostrarlas en la tarjeta de la Partida no es de este ítem: va al final
-      de Relleno.
-- [x] ~~**Copiar para el profe desde la Partida**~~ (hecho en la v1.47,
-      13-dic, de día; pedido de Juan con una pregunta del profe): una
-      partida de chess.com analizada se copia con sus momentos críticos,
-      un link a la posición de antes de cada uno y el tiempo que pensó. En
-      el celu al pie del Resumen; en la compu en la cabecera. Es la mitad
-      de "Llevársela" de `NORTE.md` (el PGN pelado y el FEN sueltos no).
-- [x] ~~**La partida en curso y sus notas sobreviven a salir (lo mínimo)**~~
-      (hecho en la v1.49, 15-dic: se guarda en cada cambio y al tapar la
-      app, con la nota a medio dictar; recargar o volver a Chrome la abre, y
-      abrir la app a secas la deja en "Seguís jugando")
-      (revisor de rumbo, 12-dic: la v1.45 dejó la nota sin guardar porque
-      "va con «La partida contra el motor sobrevive a salir»", que está en
-      la etapa 4, en pausa detrás de dos etapas; con lo que sigue, Juan va
-      a dictar partidas enteras, y que Android mate Chrome a mitad se lleva
-      todo). Guardar en `localStorage` la partida de "Seguís jugando" en
-      cada jugada (arranque, jugadas, color, nivel, objetivo, las marcas de
-      Deshacer y Pista, y `POS.notas`) y levantarla al abrir, en el
-      "Seguís jugando" de Mis posiciones que ya existe. Una sola guardada;
-      empezar otra la reemplaza, como hoy. Varias a medias y borrarlas
-      siguen en "La partida contra el motor sobrevive a salir" (etapa 4),
-      que parte de esto. Comportamiento, sin variantes (no suma lugar).
-      Prueba de unidad con negras y con nota en la última jugada.
-- [x] ~~**A prueba: jugar la mejor con un toque, y seguir la línea del
-      motor**~~ (hecho en la v1.50, 16-dic, noche: el cuadrito Mejor juega
-      la mejor en una variante, la flecha se prende con su botón al costado
-      del tablero o en la barra de la compu, y "›" al final de la variante
-      sigue la línea del motor; a prueba, Juan dice si lo usa). Tocar la jugada mejor la juega en una variante, y "siguiente"
-      sigue la línea que esperaba el motor, de los dos lados (el `pv` ya
-      viene en la salida). Hoy el cuadrito "Mejor" solo prende la flecha
-      (`alternarMejor`, `src/gestos.js`). Se dibuja sobre la variante como
-      está hoy, sin esperar a "La variante como modo" ni a "El cuadrito
-      Mejor y la flecha verde en la variante" (los dos ⏸): si Juan elige
-      ahí algo que lo cambia, se rehace con eso. A prueba: se cuenta con captura y Juan dice si lo usa.
-- [ ] **A prueba: "acá se te fue"**. Marcar en la curva y en la tira la
-      jugada donde la partida se dio vuelta y, si la perdió, abrirla ahí. El
-      criterio, con el revisor de ajedrez antes de dibujar (no es la caída
-      más grande si ya estaba perdida: es cuando dejó de estar bien). A
-      prueba, como el anterior.
-
-## Pensar en voz alta (pedido de Juan, 8-dic)
+## Pensar en voz alta (pedido de Juan, 8-dic) · etapa en curso
 
 Juan, 8-dic, después de mirar mychesscoach.app: *"algo que me ayudaría
 mucho, principalmente a aprender principios, identificar la raíz de mis
@@ -1032,6 +978,18 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       rumbo, 12-dic; lo que la v1.45 dejó para "Las notas para el profe" (v1.46), que no lo trajo):
       al analizar una partida dictada, la nota de cada jugada a la vista en
       la Partida. Forma nueva: variantes.
+
+- [ ] **"Se te escapó el triunfo"** (revisor de ajedrez, v1.51): el mismo
+      mecanismo de "acá se te fue" (`seTeFue`) para las tablas que venían
+      de ganadas: "ganada" en +3 o más y el final entre −1 y +1. No entró
+      en la v1.51 porque mezclar los dos casos le cambia el sentido a la
+      marca. Esperar a que Juan diga si usa la de las perdidas.
+
+- [ ] **El ataque doble que el rival tiene después de la jugada**
+      (revisor de ajedrez, v1.51): 8...Qxg5 en una partida de prueba dice
+      "Tu peón de c7 queda sin defender", y lo que pasa es Nxc7+, jaque y
+      torre de a8. Falta una frase para el doble que la jugada le deja al
+      rival.
 
 ### Limpieza de código
 

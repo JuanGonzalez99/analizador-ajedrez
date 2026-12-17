@@ -217,7 +217,7 @@ chequear("el resumen va en la pestaña del panel", [
   ...(/ubicarResumen\(\);\n/.test(html) ? [] : ["ubicarGirar no llama a ubicarResumen"]),
   /* y en la compu va la tabla traspuesta, una fila por jugador; en el celu
      sigue escondida (no entran diez columnas en 386) */
-  ...(/<div class="resAncho" id="resAncho" role="tabpanel"[^>]*><div class="tw"><table id="resumenAncho"/.test(html) ? [] : ["falta la tabla traspuesta"]),
+  ...(/<div class="resAncho" id="resAncho" role="tabpanel"[^>]*>(?:<button[^>]*id="seFueAncho"[^>]*><\/button>)?<div class="tw"><table id="resumenAncho"/.test(html) ? [] : ["falta la tabla traspuesta"]),
   ...(/\n  \.resAncho \{ display: none; \}/.test(html) ? [] : ["la tabla traspuesta no arranca escondida"]),
 ]);
 

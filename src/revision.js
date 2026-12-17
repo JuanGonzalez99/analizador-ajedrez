@@ -342,6 +342,30 @@ function filaVista(i) {
 /* "sin reloj" es de la partida: lo dice el PGN (`tieneReloj`, v1.23.1),
    que está desde el principio, también a medias. */
 const hayReloj = () => tieneReloj(R);
+/* "ACÁ SE TE FUE" (v1.51, a prueba): la jugada donde la partida perdida
+   dejó de estar bien (`seTeFue`, el criterio del revisor de ajedrez), o -1.
+   A medias no hay: depende de la partida entera y saltaría de lugar. */
+/* el renglón del Resumen, en el celu y en la pestaña de la compu: "Se te
+   fue en 21… Rh6 ›", sin cifras (la barra las dice desde las blancas y con
+   el signo de Juan se contradecían) y sin "acá" (vive lejos de la jugada) */
+function pintarSeFue(fue) {
+  const f = fue >= 0 ? R.filas[fue] : null;
+  for (const id of ["seFue", "seFueAncho"]) {
+    const b = $(id); if (!b) continue;
+    b.hidden = !f;
+    if (!f) continue;
+    /* la jugada escrita igual que en el título de la tarjeta ("21... Rh6") */
+    b.innerHTML = `Se te fue en <b>${f.n}${f.turno === "w" ? "." : "..."}\u00a0${f.san}</b><span class="ir" aria-hidden="true">\u203a</span>`;
+    /* en el celu el Resumen está debajo: el toque lleva también a la vista
+       de la tarjeta, que dice "acá se te fue" y por qué (revisor de UX) */
+    b.onclick = () => { irA(fue); if (!window.matchMedia(CORTE_ANCHO).matches) scrollTo(0, 0); };
+  }
+}
+function jugadaSeFue(r = R) {
+  if (!r || r.parcial || !r.filas) return -1;
+  const lado = ladoDelUsuario(r);
+  return seTeFue(r.filas, lado, !!lado && resultadoDeLado(lado, r.meta, r.cab) === "perdi");
+}
 /* El repintado de cuando llegan jugadas: lo pide el análisis, no vos, así
    que la tira y la planilla se quedan donde las dejaste. */
 function pintarParcial() {
@@ -571,6 +595,11 @@ function pintarRevision() {
   $("vTit").textContent = enInicio ? "Posición inicial"
     : pend ? `${f.n}${f.turno === "w" ? "." : "..."} ${f.san}`
     : `${f.n}${f.turno === "w" ? "." : "..."} ${f.san} \u2014 ${c.nombre}`;
+  /* "ACÁ SE TE FUE" (v1.51, la D del revisor de UX): parado en esa jugada,
+     el título lo dice, en tenue; la partida perdida abre acá, y sin esto
+     Juan caía en la jugada 21 sin saber por qué. "Acá" porque está en ella. */
+  if (!enInicio && !pend && IDX === jugadaSeFue())
+    $("vTit").insertAdjacentHTML("beforeend", `<span class="fueTit">\u00b7 acá se te fue</span>`);
   $("veredicto").classList.toggle("pend", pend);
   /* UN SOLO RENGLÓN ABAJO DEL TÍTULO, y qué dice depende de si hay algo que
      decir: la explicación de esta jugada, o la frase fija de la categoría
@@ -804,6 +833,8 @@ function pintarRevision() {
   /* por defecto solo se pintan las jugadas propias: las del rival distraen de
      lo que el usuario vino a mirar. Con "Rival" prendido se ven todas. */
   const lado = ladoDelUsuario(R);
+  const fue = jugadaSeFue();
+  pintarSeFue(fue);
   const celda = (x, i, sel) => {
     if (!x) return "";
     /* todavía sin sus dos evaluaciones (v1.17): se ve, en gris. Sin el "…"
@@ -826,12 +857,18 @@ function pintarRevision() {
   /* El número de jugada acompaña a la de las BLANCAS, como se escribe una
      partida. La primera de la tira lo lleva igual aunque sea de las negras, o
      no se sabría en qué jugada arranca lo que se está viendo. */
+  $("curva").dataset.fue = fue;
   $("curva").innerHTML = dibujarCurva(R.filas, pend ? -1 : IDX, lado, VER_AMBOS) +
     /* parado en una pendiente (v1.43) la raya del "estás acá" cae en la
        parte de la caja que la curva todavía no alcanzó, donde va esa jugada
        cuando llegue: las dos rayas del SVG, en HTML porque el dibujo no
        llega hasta ahí */
-    (pend ? `<i class="acaPend" style="left:${((IDX + 1) * 100 / R.total).toFixed(2)}%"></i>` : "");
+    (pend ? `<i class="acaPend" style="left:${((IDX + 1) * 100 / R.total).toFixed(2)}%"></i>` : "") +
+    /* "se te fue" (v1.51): un banderín en el aire de arriba de la curva, en
+       la tinta del texto y sin raya, así la única raya sigue siendo el
+       "estás acá" y parado ahí se lee "estás donde se te fue". No va en
+       rojo: la jugada puede ser Error (naranja) y rojo es Error grave */
+    (fue >= 0 ? `<i class="fueBand" style="left:${((fue + 1) * 100 / R.filas.length).toFixed(2)}%"></i>` : "");
   /* a medias, la curva ocupa lo analizado y crece hacia la derecha: estirada
      a todo el ancho, cada jugada nueva la achicaría entera (v1.17) */
   const svgC = $("curva").firstElementChild;

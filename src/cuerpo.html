@@ -345,7 +345,7 @@ try {
       <button role="tab" id="tabResumen" aria-selected="false" aria-controls="resAncho">Resumen</button>
     </div>
     <div class="jugadas" id="jugadas" tabindex="0" role="group" aria-label="Jugadas: ↑ ↓ para pasar, Inicio y Fin para ir a la punta"></div>
-    <div class="resAncho" id="resAncho" role="tabpanel" aria-labelledby="tabResumen"><div class="tw"><table id="resumenAncho" data-traspuesta="resumen"></table></div></div>
+    <div class="resAncho" id="resAncho" role="tabpanel" aria-labelledby="tabResumen"><button type="button" class="seFue" id="seFueAncho" hidden></button><div class="tw"><table id="resumenAncho" data-traspuesta="resumen"></table></div></div>
   </aside>
   </div>
   <div class="curva" id="curva" role="img" data-teclado="← →"
@@ -388,6 +388,10 @@ try {
 
 <div id="zonaResumen" class="oculto">
   <h2>Resumen</h2>
+  <!-- "SE TE FUE EN…" (v1.51, a prueba; la D del revisor de UX): la jugada
+       donde la partida perdida dejó de estar bien, primero en el Resumen.
+       En la compu, el mismo en la pestaña Resumen (#seFueAncho). -->
+  <button type="button" class="seFue" id="seFue" hidden></button>
   <p class="cap" id="capResumen"></p>
   <div class="marcador" id="marcador"></div>
   <div class="tw"><table id="resumen"></table></div>

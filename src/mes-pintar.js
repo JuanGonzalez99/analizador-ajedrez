@@ -347,7 +347,8 @@ function pintarLista(cad) {
   $("mesLista").querySelectorAll("div[data-i]").forEach(d => {
     d.onclick = () => {
       R = MES.resultados[+d.dataset.i];
-      IDX = -1;
+      /* la perdida abre donde se le fue (v1.51, a prueba) */
+      IDX = jugadaSeFue(R);
       GIRADO = (R.cab.Black || "").toLowerCase() === USUARIO;
       pintarResumen(MES.prof);
       pintarRevision();
