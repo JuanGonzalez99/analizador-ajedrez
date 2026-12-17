@@ -28,6 +28,14 @@ import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
 import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
+/* lo que juntó `vigilarQuieto`, impreso igual en cada lugar donde algo
+   corre solo (segunda parte, 17-dic: el mes, las encadenadas, la barra) */
+const ojosQuieto = (donde, q) => {
+  console.log(`quieto, ${donde}:`, JSON.stringify({ tandas: q.tandas, ojos: q.ojos.length + q.mas }), "(ojos = 0)");
+  for (const o of q.ojos) console.log(`OJO: ${donde}: ${o}`);
+  /* una medida que no vio ningún cambio no midió nada: se dice */
+  if (!q.tandas) console.log(`OJO: ${donde}: no vio ningún cambio mientras corría (la medida llegó tarde)`);
+};
 import { revisarCompartido } from "./compartido.mjs";
 import { revisarUltima } from "./ultima.mjs";
 import { revisarLargos } from "./largos.mjs";
@@ -550,9 +558,15 @@ else {
     const pendientes = await pg.evaluate(() =>
       [...document.querySelectorAll("#tiraSc .jg.inv .sm")].filter(x => x.textContent === "\u2026").length);
     await foto("encadenadas");
+    /* las pendientes que se completan solas, quietas (`vigilarQuieto`,
+       segunda parte, 17-dic): desde que los dos toques ya pasaron hasta que
+       la última tiene veredicto, nada que no cambió se corre */
+    await vigilarQuieto(pg);
     await pg.waitForFunction(
       () => !/^Probando/.test(document.getElementById("pTit").textContent || ""),
       null, { timeout: 30000 });
+    await pg.waitForTimeout(150);
+    ojosQuieto("las encadenadas, mientras se completan solas", await leerQuieto(pg));
     console.log("encadenar:", JSON.stringify({
       dibujoMs: dibujo, veredictoMs: Date.now() - t0, origenVacio,
       eslabonesAlToque: encadenadas, sinVeredictoTodavia: pendientes }));
@@ -582,11 +596,17 @@ else {
       });
       await pg.click(`#tablero [data-sq="${tres.from}"]`);
       await pg.click(`#tablero [data-sq="${tres.to}"]`);
+      /* y la barra que pasa de en vivo a firme, con la tarjeta que llega
+         (segunda parte de "todo lo que cambia solo, quieto", 17-dic): se
+         prende apenas vuelve el toque; esperar dos cuadros dejaba pasar el
+         análisis entero con el motor falso y no medía nada (0 tandas) */
+      await vigilarQuieto(pg);
       await pg.waitForFunction(
         () => !/^Probando/.test(document.getElementById("pTit").textContent || ""),
         null, { timeout: 30000 });
       await pg.waitForTimeout(100);
       const barra = await pg.evaluate(() => { window.__obsBarra.disconnect(); return window.__barra; });
+      ojosQuieto("la barra de vivo a firme", await leerQuieto(pg));
       const vivas = barra.filter(e => e.vivo);
       const ult = barra.at(-1) || {};
       console.log("barra en vivo:", JSON.stringify(barra));
@@ -1688,9 +1708,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   /* el mes analiza las que no están en la caché: se espera a que termine */
   await pg.waitForFunction(() => document.getElementById("barra").classList.contains("oculto"), null, { timeout: 120000 });
   await pg.waitForTimeout(500);
-  const quietoMes = await leerQuieto(pg);
-  console.log("quieto, mes:".padEnd(16), JSON.stringify({ tandas: quietoMes.tandas, ojos: quietoMes.ojos.length + quietoMes.mas }), "(ojos = 0)");
-  for (const o of quietoMes.ojos) console.log(`OJO: el mes, mientras se analiza solo: ${o}`);
+  ojosQuieto("el mes, mientras se analiza solo", await leerQuieto(pg));
   await pg.evaluate(() => document.querySelectorAll("#zonaMes details.seccion").forEach(d => d.open = true));
   await foto("ancho-mes-varias");
   const varias = await pg.evaluate(() => ({

@@ -42,7 +42,9 @@
    entra. */
 import * as fsSync from "node:fs";
 
-export async function abrirApp({ puerto = 8098, alto = 900, partida = null, ancho = 412 } = {}) {
+/* `usuario` (17-dic): con quién se entra; por defecto, el de las blancas.
+   Con el de las negras se mira la partida perdida ("acá se te fue"). */
+export async function abrirApp({ puerto = 8098, alto = 900, partida = null, ancho = 412, usuario = null } = {}) {
   const [{ chromium }, http, fs, path, { fileURLToPath }] = await Promise.all([
     import("playwright"), import("node:http"), import("node:fs"),
     import("node:path"), import("node:url"),
@@ -149,7 +151,7 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null, anch
   });
   await pg.goto(`http://localhost:${puerto}/index.html`);
   if (partida) {
-    await pg.fill("#usuario", partida.cabPgn("White", "Blancas"));
+    await pg.fill("#usuario", usuario || partida.cabPgn("White", "Blancas"));
     await pg.click("#buscar");
     await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });
     /* desde la v0.120 tocar la fila ya entra: analiza y pasa a la Partida */
@@ -1888,6 +1890,7 @@ export const vigilarQuieto = pg => pg.evaluate(() => {
     }
     q.antes = ahora;
   };
+  q.comparar = comparar;
   q.obs = new MutationObserver(ms => {
     for (const m of ms) {
       const t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
@@ -1903,6 +1906,15 @@ export const leerQuieto = pg => pg.evaluate(async () => {
   const q = window.__quieto; if (!q) return { tandas: 0, ojos: [] };
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   q.obs.disconnect(); cancelAnimationFrame(q.timer);
+  /* lo que quedó sin comparar porque una animación seguía corriendo (la
+     barra que se acomoda con cada cifra en vivo: 17-dic, la medida dio 0
+     tandas) se compara al final, con las animaciones ya quietas */
+  if (q.tocados.size) {
+    for (let t = 0; t < 30 && document.getAnimations().some(a => a.playState === "running"); t++)
+      await new Promise(r => setTimeout(r, 50));
+    const corre = () => document.getAnimations().some(a => a.playState === "running");
+    if (!corre()) q.comparar();
+  }
   return { tandas: q.tandas, ojos: q.ojos.slice(0, 12), mas: Math.max(0, q.ojos.length - 12) };
 });
 
