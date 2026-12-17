@@ -233,6 +233,13 @@ de memoria una posición de ajedrez").
   rama donde difieren (v1.48, causa B: "las dudosas, a 18" del barrido,
   con las cifras del mismo texto a 13). Atrapa cualquier rótulo escrito
   aparte de lo que rotula.
+- **Las pruebas de un criterio con varias reglas, contra un mutante por
+  regla** (v1.51, causa B: las de `seTeFue` seguían en verde sin el "final
+  en −2", con el empate a la última, con `perdida` en vez de `caida`, sin
+  filtrar el lado y cortando en −2): cambiá cada regla por su atajo y
+  corré las pruebas; cada mutante tiene que caer en alguna. Si no cae,
+  pedí el caso que lo separa. Atrapa todo criterio con umbrales
+  (`categorizar`, `relojesDe`, `seTeFue`).
 
 ## Qué decidís vos y qué no
 

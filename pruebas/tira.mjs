@@ -1278,7 +1278,26 @@ export async function pantallas(pg, opciones) {
 async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, salida,
                                       medir = null, espera = 250, navegador = null,
                                       scrollY = 0, anchos = COMPU, estado = null,
-                                      cortesOk = ".rival, .cabTit .l2, #yaUsuarioNombre, #partidas, #mesLista" }) {
+                                      cortesOk = ".rival, .cabTit .l2, #yaUsuarioNombre, #partidas, #mesLista",
+                                      nuevo = null }) {
+  /* LO NUEVO DE CADA VARIANTE, A LA VISTA EN CADA TAMAÑO (revisor de UX,
+     v1.51; causa A: en las variantes de "acá se te fue" el renglón de la B
+     no aparecía a 1366 y el de la D quedaba detrás de la pestaña Resumen
+     cerrada, y se eligió mirando capturas donde lo que se decidía no
+     estaba). Con `nuevo` (un selector, o `v => selector`), OJO si en un
+     tamaño o estado ninguno de esos elementos se ve adentro de la ventana
+     (sin caja, escondido o fuera). Atrapa toda variante no dibujada en un
+     ancho y todo lo nuevo escondido detrás de una pestaña o un menú. */
+  const verNuevo = async (v, donde) => {
+    if (!nuevo) return;
+    const sel = typeof nuevo === "function" ? nuevo(v) : nuevo;
+    const ve = await pg.evaluate(sel => [...document.querySelectorAll(sel)].some(e => {
+      const r = e.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || getComputedStyle(e).visibility === "hidden") return false;
+      return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+    }), sel);
+    if (!ve) console.log(`OJO: la variante ${v.clave}${estado ? " (" + estado.clave + ")" : ""} a ${donde}: lo nuevo (${sel}) no se ve`);
+  };
   /* al cambiar de tamaño se vuelve a llevar la app al estado, entre
      deshacer y aplicar la variante (lo que se abre se cierra al cambiar
      la ventana, igual que la variante) */
@@ -1349,6 +1368,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
     await pg.mouse.move(2, 2);
     const base = `${salida}/${nombre}-${v.clave}`;
     await pg.screenshot({ path: base + "-css.png", scale: "css" });
+    await verNuevo(v, "celu");
     await pg.screenshot({ path: base + ".png" });
     sueltas.push(base + "-css.png");
     cortes.celu = await recortados(pg, cortesOk);
@@ -1380,6 +1400,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
           await pg.waitForTimeout(espera);
         }
         await pg.screenshot({ path: `${base}-${w}-css.png`, scale: "css" });
+        await verNuevo(v, w);
         cortes[w] = await recortados(pg, cortesOk);
         await medirCaptura(pg, w, reg);
         reg.filas[w] = await filasDeBotones(pg);
