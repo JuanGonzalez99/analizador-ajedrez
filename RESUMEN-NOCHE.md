@@ -1,36 +1,38 @@
-# Resumen de la noche (16-dic)
+# Resumen de la noche (17-dic)
 
-**Versión nueva: v1.50**
+**Versión nueva: v1.51**
 
 **Qué hice**
-1. **Jugar la mejor con un toque** (v1.50, a prueba). En una jugada, tocás el cuadrito **Mejor** (el que dice "Bb5 ▸") y la app abre la variante con esa jugada en lugar de la tuya. Es lo mismo que tocar la primera de las tres mejores, pero sin abrirlas. El ▸ tenue aparece solo cuando hay algo para jugar. Si tu jugada ya era la mejor, o el motor todavía está pensando, el cuadrito queda quieto como antes.
-2. **"›" sigue la línea del motor.** En la variante, cuando llegás al final, "›" (o deslizar, o la flecha del teclado) juega la que esperaba el motor, de los dos lados. Mientras piensa la última, "›" queda apagado un momento hasta que llega.
-3. **La flecha verde tiene su propio botón.** Ya no se prende tocando el cuadrito Mejor. En el celu es un botoncito ↗ al costado del tablero, arriba a la derecha, a la altura de la fila 8. Girar sigue abajo, a la altura de la fila 1. Prendido se ve verde. En la compu va en la barra de abajo del tablero, como "↗ Flecha", con la tecla **m**. Captura `v150-antes-despues.png`: antes y ahora en tu celu.
-4. (No se ve) El arnés ahora vigila que nada se corra cuando algo cambia solo, sin que toques nada: la última partida que se analiza sola y el análisis del mes. Hoy no encontró nada.
-5. (No se ve) La hoja ahora dice cuánto gasta una noche normal: entre 120 y 170 pasos y entre 4 y 7 M. Esa línea del resumen va a salir solo cuando una noche se pase.
+1. **"Acá se te fue"** (v1.51, a prueba). Cuando abrís una partida que perdiste y ya estaba analizada, se abre directo en la jugada donde se te fue. El título de la tarjeta lo dice: "21... Rh6 — Error · acá se te fue". Sobre la curva aparece un banderín chiquito que marca esa jugada. Y el Resumen arranca con "Se te fue en 21... Rh6 ›", que te lleva ahí con un toque. Captura `v151-variantes-y-ganadora.png` (a la derecha, cómo quedó en tu celu) y `v151-compu-1366.png`.
+2. Cuál es esa jugada lo decidió primero el revisor de ajedrez, antes de dibujar nada. No es la caída más grande de la partida. Es la peor jugada tuya entre la última vez que estabas bien (−1 o mejor) y el momento en que quedó perdida (−3, sin volver). Además tiene que ser Error, Omisión o Error grave. Si la partida se fue de a poco, si la perdiste por tiempo estando bien o si nunca estuviste bien, no marca nada. Tampoco marca nada en las ganadas ni en las tablas.
+3. Con esto se cierra la etapa "El análisis después de jugar". La que sigue es **Pensar en voz alta**, y lo primero es "El momento crítico".
+4. (No se ve) El arnés ahora vigila que nada se corra mientras se completan solas las jugadas que encadenás en la variante, y mientras la barra pasa de "en vivo" a firme. No encontró nada. De paso apareció que una de esas medidas llegaba tarde y no medía nada sin avisarlo: ahora lo dice.
 
 **Qué elegí por vos**
-6. Cómo se toca la mejor salió de **siete variantes en dos tandas** (tiras `mq-mejor-412-tira-device.png` y `mq2-412-device.png`). En la primera, el revisor no eligió ninguna. Dos repetían el botoncito en la esquina del cuadrito que ya se había descartado en noviembre. Otra escondía el toque en la punta de la flecha. Y la de "Jugarla" en el texto de la tarjeta servía en pocas jugadas, porque "La mejor era…" sale en 5 de cada 24. En la segunda ganó la **E**: el cuadrito juega y la flecha se va al costado del tablero. Así cada cosa queda a un toque, y ni la tarjeta ni el tablero se mueven entre jugadas. Si no te copa, se da vuelta.
-7. **Lo grande: la flecha ya no se prende desde el cuadrito**, como era desde noviembre. Ahora está al costado del tablero (captura `v150-antes-despues.png`). Si preferís cómo era antes, decilo.
-8. En la compu el botón dice "Flecha" además del ícono: una flecha en diagonal sola no se entiende.
-9. Al arrancar una partida, el costado derecho del tablero llega a tener tres cosas (la flecha arriba, el › en el medio y Girar abajo). Lo acepté, porque Girar se va después de la apertura.
-10. **El segundo ítem de la noche no lo tomé.** Tocaba uno de Arreglos (la partida diaria que dice "Pensó: sin reloj"), pero la noche ya estaba en el tope de lo que gasta una normal, y ese arreglo necesitaba también al revisor de ajedrez. Igual cuenta como su turno: la próxima noche toca uno de compu.
+5. La forma salió de **cuatro variantes** (la tira, en la captura). Ganó la D con ajustes. A, una raya roja en la curva, no se entendía sin texto. B, un renglón fijo entre la curva y los cuadritos, ocupaba lugar en toda la partida para algo que se usa una vez. C, la curva pintada de rojo desde esa jugada, tapaba la evaluación. Si no te copa, se da vuelta.
+6. **Lo grande: la tira de jugadas no lleva marca**, aunque la hoja lo pedía. En el celu la tira muestra unas cinco jugadas, así que la marca casi nunca estaría a la vista. Además, una raya sobre la jugada elegida se confunde con el subrayado de "estás acá". Lo marcan la curva, la tarjeta y el Resumen.
+7. El banderín es blanco y no rojo. Esa jugada puede ser un Error (naranja), y el rojo es solo de Error grave.
+8. "Se te fue en…" no lleva cifras. Las cifras, contadas desde tu lado, contradecían el signo de la barra, que las cuenta desde las blancas.
+9. La primera vez que analizás una partida, la app no salta sola a la jugada cuando termina: a esa altura ya estás mirando otra cosa. Aparecen el banderín y el renglón del Resumen.
+10. En la compu, la curva quedó 8 px más abajo de la tarjeta (entre 1280 y 1366, y en tres columnas), para que el banderín tenga aire. Lo hice en todas las partidas, así la curva no cambia de lugar según la partida.
+11. En la compu, entre 1000 y 1280 de ancho, si el título de la jugada es muy largo "· acá se te fue" no entra y no se muestra. Preferí eso a que la tarjeta crezca. Lo siguen diciendo el banderín y el Resumen.
+12. Algo que vio el revisor de ajedrez y dejé así mientras esto está a prueba: la marca y la frase "pasa de parejo a perdiendo" a veces caen en jugadas distintas de la misma partida. Las dos son ciertas, pero cuentan dos historias. Si te choca, decilo.
+13. **El segundo ítem de la noche no lo tomé.** Tocaba uno de compu ("Las tres mejores todavía se corren…"), pero la noche ya iba por encima de lo que gasta una normal. Igual cuenta como su turno: la próxima noche toca uno de Arreglos.
 
 **Lo que aprendimos**
-11. Dos de las primeras variantes repetían una forma ya descartada, porque no busqué lo que se había decidido sobre ese cuadrito. Ahora, antes de dibujar sobre algo que ya existe, se busca en el traspaso lo que se descartó ahí.
-12. El mono avisó 11 veces de 30 que el progreso de una partida no cuadraba con las jugadas pintadas. No era la app: desde la v1.43 las jugadas que esperan al motor también se pueden tocar, y el arnés las contaba como analizadas. Ya cuenta bien, y hay un paso nuevo: si cambia qué lleva una marca de la app, se busca quién la lee en las pruebas.
-13. Cuando el cuadrito Mejor no tenía nada para jugar, en la compu seguía pareciendo tocable (con la manito y el borde al pasar el mouse). Quedó arreglado, y la medida general para todo botón que en algún estado no hace nada quedó pendiente.
+14. Elegí entre variantes de compu que no mostraban lo que se decidía: el renglón de la B no aparecía a 1366, y la D quedaba detrás de la pestaña Resumen cerrada. Ahora el arnés avisa cuando lo nuevo de una variante no se ve en algún tamaño. Lo probé con esas mismas variantes y marca justo esos casos.
+15. El revisor de UX vio dos cosas que se podían ver antes. En la compu, el banderín quedaba pegado a la tarjeta. En el celu, tocar "Se te fue en…" dejaba la pantalla en el Resumen, sin la tarjeta a la vista. Ya están arregladas. Quedaron pendientes dos prevenciones: una partida perdida en las capturas de todas las noches (hoy son todas ganadas, así que nada de esto pasa por el arnés) y una regla en el "mono" que use la app sola.
+16. Las pruebas del criterio pasaban igual con el código roto en cinco reglas. Sumé un caso por regla, y el revisor de ajedrez ahora prueba cada criterio rompiéndolo a propósito.
 
-**Lo que vio el revisor de código**
-14. Dos pruebas que no cuidaban lo que decían cuidar: una apuntaba a un nombre que ya no existe. Además, lo del reloj en el texto para el profe se podía perder sin que nadie se enterara, y el archivo de Posiciones creció un tercio en la semana: conviene partirlo en tres. Todo eso fue a Relleno, en la tanda de limpieza de código. No encontró errores de la app.
+**Lo que vio el revisor de ajedrez** (a Arreglos y Relleno)
+17. Error que ya estaba, más visible desde hoy porque es la tarjeta que ves al abrir una perdida: "Tu dama de f5 queda sin defender" cuando sí está defendida, por un peón clavado por la misma dama que come. Pasa en el 2 % de esas frases. Fue a Arreglos, con un caso parecido: "se llevaba el peón" cuando lo que se pierde es un caballo.
+18. Falta una frase para el ataque doble que tu jugada le deja al rival (Relleno).
 
-**El mono**
-15. 30 recorridos. Lo único que saltó fue la regla vieja del 12: la app no rompió nada.
+**Ojo**
+19. chess.com contestó "Archive crawl was too heavy" cuando pedí tus partidas de noviembre y diciembre. El modo automático frenó un segundo intento, un pedido de la terminal a chess.com hecho de otra forma, así que no lo hice. El criterio se fijó con 12 partidas armadas contra el motor y no con las tuyas. Esas partidas se pierden casi siempre de un golpe, y en el club se pierde más de a poco. Cuántas partidas tuyas quedan sin marca se mide cuando la API vuelva a responder. Si querés que la noche pueda reintentar, se cambia en la tarea.
 
-**Segundo ítem: esta noche era de Arreglos** (no se tomó, ver el 10). La próxima toca uno de compu.
+**Segundo ítem: esta noche era de compu** (no se tomó, ver el 13). La próxima toca uno de Arreglos.
 
-Capturas: `v150-antes-despues.png` (antes y ahora en tu celu), `v150-celu-412.png` (una jugada con error, la flecha prendida y después de tocar Mejor), `v150-flecha-1366.png` (la compu, con "Flecha" prendida) y las dos tiras de variantes.
-
-**Lo que sigue** la próxima noche: de la etapa, "A prueba: «acá se te fue»". De segundo, el primero de compu: "Las tres mejores todavía se corren con una explicación de dos renglones".
+**Lo que sigue** la próxima noche: de la etapa, "El momento crítico" (Pensar en voz alta). De segundo, el primero de Arreglos: la daily que dice "Pensó: sin reloj".
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
