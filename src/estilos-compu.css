@@ -91,6 +91,11 @@
     #zonaRevision > .tarjetas { grid-column: 2; grid-row: 2; margin-top: calc(10px + var(--mTab)); }
     #zonaRevision > .pabajo   { grid-column: 2; grid-row: 3; }
     #zonaRevision > .curva    { grid-column: 2; grid-row: 4; }
+    /* con la curva debajo de la tarjeta, 16 entre las dos (v1.51, revisor de
+       UX): el banderín de "se te fue" cuelga en ese aire y con 8 quedaba
+       pegado a la tarjeta. Siempre, no solo en las perdidas: la curva no
+       cambia de lugar según la partida */
+    #zonaRevision:not(.curvaAbajo):not(.tresCol) > .curva { margin-top: var(--e-4); --aireFue: 6px; }
     #zonaRevision > .colLista { grid-column: 2; grid-row: 5; align-self: stretch;
                                 height: 0; min-height: max(calc(100% - 10px - var(--mTab) - 36px), 174px); }
     /* LA CURVA BAJA DEBAJO DEL TABLERO CUANDO SOBRA ALTO (v0.135): en ventanas
@@ -1039,7 +1044,7 @@
     #zonaRevision.tresCol > :is(.tarjetas, .pabajo, .curva) { grid-column: 3; }
     /* LA CURVA TOMA EL ALTO QUE SOBRA (48 a 200, `--altCurva`): a 1080 quedaban
        248 vacíos. 16 entre tarjeta, curva y Resumen. */
-    #zonaRevision.tresCol > .curva { height: var(--altCurva, 46px); margin-top: var(--e-4); }
+    #zonaRevision.tresCol > .curva { height: var(--altCurva, 46px); margin-top: var(--e-4); --aireFue: 6px; }
     #zonaRevision.tresCol > .colLista, #zonaRevision.tresCol #lateral { display: contents; }
     #zonaRevision.tresCol #lateral > .pestanas { display: none; }
     /* la planilla, de las casillas de arriba a las de abajo: alto 0 y mínimo
