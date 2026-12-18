@@ -1969,7 +1969,32 @@ export const flechasEncimadas = pg => pg.evaluate(() => {
    Desde la segunda parte (8-dic) corren también en `largos.mjs` (cada
    pantalla con los nombres de 25 letras, a cada tamaño) y en `pantallas()`
    (cada variante y estado, contra su línea base). */
+/* UNA HOJA QUE CAMBIA EL TABLERO NO LO TAPA (revisor de UX, v1.54; causa
+   A: la de Posiciones nunca tuvo el tope de alto de la v1.27 y entraba de
+   casualidad con cuatro filas; con la quinta tapó 21 px a 760). Por cada
+   hoja abierta (`[role=dialog]` a la vista) que no lleva velo
+   (`data-velo`) ni cuelga de su botón (la compu, con `style.top`), con un
+   tablero a la vista detrás: tiene que arrancar 8 o más debajo del tablero
+   con sus letras, salvo en su mínimo de 180, donde vuelve el velo a
+   propósito. Atrapa toda hoja que crezca una fila, la de la Partida, la de
+   Posiciones y las que vengan, sin nombrar ninguna. */
+export const hojaTapaTablero = pg => pg.evaluate(() => {
+  const ve = e => { const r = e.getBoundingClientRect(); return r.height > 100 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== "hidden"; };
+  const tableros = [...document.querySelectorAll('#tablero, [id$="Tablero"]')].filter(ve);
+  const out = [];
+  for (const h of document.querySelectorAll("[role=dialog]")) {
+    if (!h.getClientRects().length || h.hasAttribute("data-velo") || h.style.top) continue;
+    const r = h.getBoundingClientRect();
+    if (r.height <= 181) continue;
+    for (const t of tableros) {
+      const b = t.getBoundingClientRect().bottom;
+      if (b < innerHeight && r.top < b + 8 - 0.5) out.push(`#${h.id} arranca en ${Math.round(r.top)} con #${t.id} hasta ${Math.round(b)}`);
+    }
+  }
+  return out;
+});
 export const MEDIDAS_POR_CAPTURA = [
+  { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
   { nombre: "reserva pasada", fn: reservaPasada, dice: "una reserva de renglones se pasa" },
   { nombre: "de costado", fn: costado, dice: "scrollea de costado" },
