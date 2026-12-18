@@ -2230,7 +2230,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.52 · 18-12";
+  window.VERSION = "v1.53 · 18-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3873,7 +3873,9 @@ function leerCadencia(cab) {
   return { tc, base, inc, clave, nombre };
 }
 
-const HMS = /\[%clk\s+([\d:.]+)\]/;
+/* con un dígito adelante: `[%clk ::]` no es un reloj (revisor de ajedrez,
+   v1.23.1; chess.com y lichess no lo generan, pero se leía como 0:00) */
+const HMS = /\[%clk\s+(\d[\d:.]*)\]/;
 
 /* Segundos que se pensó cada jugada, alineados con `jugadas`, con null donde no
    hay reloj. Se resta el reloj propio anterior menos el actual, más el
@@ -4012,8 +4014,8 @@ function prepararPartida(pgn, rules) {
   }
   const cadencia = leerCadencia(cab);
   const { tiempos, quedan } = relojesDe(base, jugadas, fens, cadencia);
-  return { cab, jugadas, fens, cadencia, tiempos, quedan,
-           reloj: !!cadencia && base.get_comments().some(c => HMS.test(c.comment)) };
+  const clk = base.get_comments().some(c => HMS.test(c.comment));
+  return { cab, jugadas, fens, cadencia, tiempos, quedan, clk, reloj: !!cadencia && clk };
 }
 
 /* ¿LA PARTIDA TRAE RELOJ? (v1.23.1, revisor de ajedrez, v1.11.1). Lo dice
@@ -4024,6 +4026,18 @@ function prepararPartida(pgn, rules) {
    planilla y el Mes. Lo que no trae `reloj` (un objeto armado antes de
    esto) cae a la cuenta vieja. */
 const tieneReloj = r => !!r && (r.reloj != null ? r.reloj : (r.tiempos || []).some(t => t != null));
+/* QUÉ DICE "PENSÓ" CUANDO NO HAY RELOJ PARA RESTAR (v1.53, revisor de
+   ajedrez, v1.23.1): sin `%clk` es "sin reloj"; con `%clk` y una cadencia
+   que no se puede leer, el PGN sí trae reloj y "sin reloj" sería falso. La
+   daily de chess.com ("1/259200": una jugada cada tantos segundos) es
+   "diaria"; lo demás (TimeControl "-", sin TimeControl, "40/7200:3600",
+   "0+1") es "sin medir". La planilla y el Mes siguen sin tiempos: eso lo
+   decide `tieneReloj`. */
+function sinRelojDice(r) {
+  if (!r || !r.clk) return "sin reloj";
+  const tc = ((r.cab && r.cab.TimeControl) || "").trim();
+  return /^1\/\d+$/.test(tc) ? "diaria" : "sin medir";
+}
 
 /* Arma las filas a partir de las evaluaciones. Todo lo de acá es derivable, y
    por eso la caché guarda `evs` y no las filas: si mañana cambia una regla de
@@ -7458,7 +7472,7 @@ async function analizarHibrido(jugadas, fens, prof, onProg, opc) {
 }
 
 async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
-  const { cab, jugadas, fens, cadencia, tiempos, quedan, reloj } = prepararPartida(pgn, opc.rules);
+  const { cab, jugadas, fens, cadencia, tiempos, quedan, reloj, clk } = prepararPartida(pgn, opc.rules);
   const libro = await cargarLibro();
   const vte = variante(opc);
   const prog = (h, t, fase) => { if (onProg) onProg(h, t, fase); };
@@ -7471,7 +7485,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
     const d = derivarFilas(jugadas, fens, guardado.evs, libro, 0, MODO(), tiempos, MATE_VISTA());
     (guardado.revs || []).forEach(r => { if (d.filas[r.i]) d.filas[r.i].rev = r.rev; });
     return { filas: d.filas, cab, apertura: d.apertura, id, deCache: true,
-             jugadas, fens, cadencia, tiempos, quedan, reloj, evs: guardado.evs, revs: guardado.revs || [],
+             jugadas, fens, cadencia, tiempos, quedan, reloj, clk, evs: guardado.evs, revs: guardado.revs || [],
              profBase: guardado.profBase || prof, revisadas: (guardado.revs || []).length };
   }
   if (guardado) window.LOG.add("!", "caché descartada por largo distinto en " + id);
@@ -7497,7 +7511,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
       const evsP = new Array(fens.length), filasP = [];
       let apP = "";
       const avisar = () => opc.alParcial({ filas: filasP, apertura: apP, evs: evsP,
-                                           cab, jugadas, fens, cadencia, tiempos, quedan, reloj });
+                                           cab, jugadas, fens, cadencia, tiempos, quedan, reloj, clk });
       alEvaluar = (i, ev) => {
         evsP[i] = ev;
         /* la posición ya tiene su cifra: la barra en vivo de una pendiente
@@ -7525,7 +7539,7 @@ async function analizarPartida(pgn, prof, id, onProg, opc = {}) {
       { evs: r.evs, n: r.evs.length, profBase: r.profBase, revs });
   }
   return { filas: r.filas, cab, apertura: r.apertura, id, deCache: false,
-           jugadas, fens, cadencia, tiempos, quedan, reloj, evs: r.evs,
+           jugadas, fens, cadencia, tiempos, quedan, reloj, clk, evs: r.evs,
            revs: r.filas.map((f, i) => f.rev ? { i, rev: f.rev } : null).filter(Boolean),
            profBase: r.profBase, revisadas: r.revisadas };
 }
@@ -10144,7 +10158,7 @@ async function analizarElegida({ sola = false } = {}) {
     if (!vivo) return;
     if (!RP) {
       RP = { filas: p.filas, cab: p.cab, apertura: p.apertura, id: ELEGIDA_ID,
-             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos, quedan: p.quedan, reloj: p.reloj,
+             jugadas: p.jugadas, fens: p.fens, cadencia: p.cadencia, tiempos: p.tiempos, quedan: p.quedan, reloj: p.reloj, clk: p.clk,
              evs: p.evs, revs: [], parcial: true, total: p.jugadas.length, meta: ELEGIDA_META };
       if (ELEGIDA_YO) RP.yo = ELEGIDA_YO;
       R = RP;
@@ -14801,7 +14815,7 @@ function pintarRevision() {
   /* y en el cuadrito, donde el "·" sería un glifo para descifrar (v0.131),
      se dice: "sin medir", tenue como "sin reloj" */
   const sinMedir = !enInicio && !PRUEBA && !sinReloj && f.seg == null;
-  $("mPenso").textContent = enInicio || PRUEBA ? "\u2014" : sinReloj ? "sin reloj" : sinMedir ? "sin medir" : tiempoCorto(f.seg);
+  $("mPenso").textContent = enInicio || PRUEBA ? "\u2014" : sinReloj ? sinRelojDice(R) : sinMedir ? "sin medir" : tiempoCorto(f.seg);
   $("mPenso").classList.toggle("sinDato", sinReloj || sinMedir);
   /* la raya de lo que todavía no hay, tenue en la compu (v1.8: un dato que
      falta no pesa como uno que está) */

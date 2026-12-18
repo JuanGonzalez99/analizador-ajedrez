@@ -142,7 +142,7 @@ alarga se ve, igual que una etapa.
       v1.21; con el revisor de ajedrez y `npm run frases`; «Saca» ya salió
       en la v1.32, y en la v1.34 la imprecisión con «Había» y «La mejor era
       X» cuando la jugada también comió): "Una daily dice «Pensó: sin
-      reloj» y el PGN trae reloj" (Arreglos); "Dos frases sobre la misma
+      reloj» y el PGN trae reloj" (v1.53, hecho); "Dos frases sobre la misma
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
       de pérdida nombra una pieza que al rival no le conviene comer",
@@ -215,7 +215,7 @@ son de la etapa 4 (en pausa) o de Sueltos.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
-- [ ] **Una daily dice "Pensó: sin reloj" y el PGN trae reloj** (revisor
+- [x] ~~**Una daily dice "Pensó: sin reloj" y el PGN trae reloj** (revisor
       de ajedrez, v1.23.1; ya estaba): las daily de chess.com vienen con
       `[TimeControl "1/259200"]` y `%clk` en cada jugada, pero
       `leerCadencia` da null a propósito, así que `tieneReloj` da false.
@@ -224,7 +224,9 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       "40/7200:3600" o "0+1", "sin medir". La planilla sigue sin columna de
       tiempo. Cambia el literal de la prueba "con reloj es que el PGN trae
       %clk" (`analisis.test.mjs`). Leve: `[%clk ::]` pasa `HMS` y se lee
-      como 0:00 (chess.com y lichess no lo generan).
+      como 0:00 (chess.com y lichess no lo generan).~~ Hecho en
+      la v1.53 (18-dic): "diaria" con TimeControl 1/N, "sin medir" con otra
+      cadencia que no se lee, y `[%clk ::]` ya no pasa.
 
 - [ ] **De qué lado jugás sale de dos fuentes** (revisor de ajedrez, v1.31;
       ya estaba). La fila usa `ladoEnJuego` sobre los nombres del JSON de

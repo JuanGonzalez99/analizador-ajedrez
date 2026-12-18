@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.52**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.53**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -559,7 +559,7 @@ el orden en que se juntan:
 | `cuerpo-arriba.html` | cierra `<style>`, arranca el `<body>`, abre el `<script>` clásico |
 | `registro.js` | `<script>` clásico: **`window.VERSION`** (primer renglón), registro, captura de errores, `mostrarError`, el aviso de un toque (`avisar`/`borrarAviso`, el cartel de abajo, v1.27), el temporizador de 6 s, panel de diagnóstico |
 | `cuerpo.html` | el HTML de las tres pantallas, Mis posiciones (`zonaMisPos`, la entrada del módulo desde la v1.37), Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas, el aviso de un toque (`aviso`, v1.27) y el pie; el script clásico que pliega la cabecera con usuario guardado (v1.27); abre `<script type="module">` |
-| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, "acá se te fue" (`seTeFue`, v1.51), el momento crítico (`momentoCritico`, `esRecapturaDe`, `CRITICO_TOPE`, `CRITICO_SEPARA`, v1.52), `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), la barra en vivo (`barraProvisional`, `ladoVivo`, v1.41), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), cuál se analiza sola (`ultimaParaAnalizar`, `PLAZO_SOLA`, v1.44), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `relojesDe`: lo que pensó cada jugada y, desde la v1.48, cuánto quedaba, `quedan`), la curva |
+| `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, "acá se te fue" (`seTeFue`, v1.51), el momento crítico (`momentoCritico`, `esRecapturaDe`, `CRITICO_TOPE`, `CRITICO_SEPARA`, v1.52), `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), la barra en vivo (`barraProvisional`, `ladoVivo`, v1.41), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), cuál se analiza sola (`ultimaParaAnalizar`, `PLAZO_SOLA`, v1.44), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `relojesDe`: lo que pensó cada jugada y, desde la v1.48, cuánto quedaba, `quedan`; qué dice Pensó sin reloj para restar, `sinRelojDice`, v1.53), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
 | `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
@@ -5608,6 +5608,36 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.53, la daily ya no dice "Pensó: sin reloj"** (18-dic, noche; primero
+de Arreglos, del revisor de ajedrez sobre la v1.23.1). Las daily de
+chess.com traen `[TimeControl "1/259200"]` y `%clk` en cada jugada, pero
+`leerCadencia` da null a propósito (una jugada cada tantos segundos no se
+resta como un reloj), así que `tieneReloj` daba false y el cuadrito decía
+"sin reloj", que era falso. Ahora `prepararPartida` devuelve también `clk`
+(hay algún `%clk`, viaja por `motor.js` y `inicio.js` igual que `reloj`) y
+`sinRelojDice(r)` (bloque puro) dice qué poner cuando no hay reloj para
+restar: sin `%clk`, "sin reloj"; con `%clk` y TimeControl `1/N`, "diaria";
+con `%clk` y una cadencia que no se lee ("-", sin TimeControl,
+"40/7200:3600", "0+1"), "sin medir". La planilla y el Mes no cambian
+(siguen con `tieneReloj`). De paso, `HMS` pide un dígito adelante: `[%clk
+::]` pasaba y se leía como 0:00. Pruebas: el literal de la daily cambia a
+"diaria", y una tabla (prevención del revisor de ajedrez de la v1.23.1)
+que, para cada PGN de `pruebas/` y nueve armados, compara el estado de
+Pensó con una cuenta independiente sobre el texto crudo. El chequeo
+estático de "la fila sin jugada dice qué pasa" mira ahora `sinRelojDice`,
+y uno nuevo (revisor de ajedrez) exige `clk` en todo objeto de partida
+que lleva `reloj` (si un camino nuevo arma `R` sin `clk`, la daily
+volvería a "sin reloj" sin que nada se ponga en rojo). El revisor lo
+probó con 66 daily reales de una cuenta pública (seis TimeControl, de
+1/86400 a 1/1209600): todas "diaria"; las 242 de reloj, "reloj".
+
+- **Decisiones**: "diaria" lo eligió el revisor de ajedrez en el ítem; se
+  muestra en tenue como "sin reloj" (no es el dato). No se sumó una
+  columna de tiempo para las daily: lo que se piensa en una daily son
+  horas repartidas en días, y ponerlo al lado de los segundos de una
+  blitz confunde. Cada cuánto: Juan casi no juega daily; es para que no
+  mienta cuando abre una. Sin variantes (texto).
 
 **v1.52, el momento crítico** (18-dic, noche; primer ítem de la etapa
 "Pensar en voz alta"). En Posiciones, cuando la jugada del motor le deja a

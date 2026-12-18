@@ -736,6 +736,8 @@ test("con reloj es que el PGN trae %clk, aunque no se haya medido nada", () => {
     "1. e4 {[%clk 23:59:00]} e5 {[%clk 23:00:00]}");
   assert.equal(daily.reloj, false);
   assert.equal(A.tieneReloj(daily), false);
+  /* desde la v1.53 el cuadrito dice "diaria", no "sin reloj" (literal) */
+  assert.equal(A.sinRelojDice(daily), "diaria");
   /* desde una posición, la primera del que mueve con su reloj intacto */
   const fen = A.prepararPartida('[White "a"]\n[Black "b"]\n[TimeControl "60"]\n[SetUp "1"]\n' +
     '[FEN "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1"]\n\n1... Kd7 {[%clk 0:01:00]}');
@@ -6269,4 +6271,35 @@ test("momentoCritico: el orden entre reglas, el signo del mate y cada corte con 
   assert.equal(A.momentoCritico({ cp: -299, segunda: { cp: -650 } }, ctxC()), true);
   assert.equal(A.momentoCritico({ cp: 600, segunda: { cp: 200 } }, ctxC()), false);
   assert.equal(A.momentoCritico({ cp: 600, segunda: { cp: 199 } }, ctxC()), true);
+});
+
+/* "TRAE X" CONTRA EL TEXTO DEL PGN, EN UNA TABLA (prevención del revisor de
+   ajedrez, v1.23.1; va con el arreglo de la daily, v1.53): el estado de
+   "Pensó" de cada PGN se compara con una cuenta independiente sobre el
+   texto crudo, no con el mismo código. */
+test("Pensó, sin reloj para restar: lo que dice sale del texto del PGN (v1.53)", () => {
+  const cuenta = pgn => {
+    const clk = /\[%clk\s+\d/.test(pgn);
+    const tc = (/\[TimeControl "([^"]*)"\]/.exec(pgn) || [])[1];
+    const legible = tc != null && tc !== "-" && !tc.includes("/") && /^\d+(\+\d+)?$/.test(tc) && +tc.split("+")[0] > 0;
+    if (clk && legible) return "reloj";
+    if (!clk) return "sin reloj";
+    return /^1\/\d+$/.test(tc || "") ? "diaria" : "sin medir";
+  };
+  const estado = p => A.tieneReloj(p) ? "reloj" : A.sinRelojDice(p);
+  const armar = (tc, clk) => '[White "a"]\n[Black "b"]\n' + (tc == null ? "" : `[TimeControl "${tc}"]\n`) + "\n1. e4 " +
+    (clk ? "{[%clk 0:02:59]} " : "") + "e5 " + (clk ? "{[%clk 0:02:58]} " : "") + "2. Nf3 " + (clk ? "{[%clk 0:02:50]}" : "");
+  const casos = [
+    [armar("1/259200", true), "diaria"], [armar("-", true), "sin medir"], [armar(null, true), "sin medir"],
+    [armar("40/7200:3600", true), "sin medir"], [armar("0+1", true), "sin medir"], [armar("180", true), "reloj"],
+    [armar("180+2", false), "sin reloj"], [armar("1/86400", false), "sin reloj"],
+    ['[White "a"]\n[Black "b"]\n[TimeControl "180"]\n\n1. e4 {[%clk ::]} e5 {[%clk ::]}', "sin reloj"],
+  ];
+  for (const f of fs.readdirSync(new URL(".", import.meta.url)).filter(f => f.endsWith(".pgn")))
+    casos.push([fs.readFileSync(new URL(f, import.meta.url), "utf8"), null]);
+  for (const [pgn, esperado] of casos) {
+    const e = estado(A.prepararPartida(pgn));
+    assert.equal(e, cuenta(pgn), pgn.slice(0, 80));
+    if (esperado) assert.equal(e, esperado, pgn.slice(0, 80));
+  }
 });

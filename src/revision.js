@@ -697,7 +697,7 @@ function pintarRevision() {
   /* y en el cuadrito, donde el "·" sería un glifo para descifrar (v0.131),
      se dice: "sin medir", tenue como "sin reloj" */
   const sinMedir = !enInicio && !PRUEBA && !sinReloj && f.seg == null;
-  $("mPenso").textContent = enInicio || PRUEBA ? "\u2014" : sinReloj ? "sin reloj" : sinMedir ? "sin medir" : tiempoCorto(f.seg);
+  $("mPenso").textContent = enInicio || PRUEBA ? "\u2014" : sinReloj ? sinRelojDice(R) : sinMedir ? "sin medir" : tiempoCorto(f.seg);
   $("mPenso").classList.toggle("sinDato", sinReloj || sinMedir);
   /* la raya de lo que todavía no hay, tenue en la compu (v1.8: un dato que
      falta no pesa como uno que está) */

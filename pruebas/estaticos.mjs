@@ -169,10 +169,20 @@ chequear("el traspaso está al día",
 
 /* 7ter. La fila sin jugada no pone glifos mudos (v0.131): en la inicial va la
    leyenda en vez de tres "—", y sin reloj Pensó dice "sin reloj" y no "·". */
+/* 7quater. Todo objeto de partida que lleva `reloj` lleva `clk` (revisor de
+   ajedrez, v1.53): sin `clk`, la daily vuelve a decir "sin reloj" sin que
+   nada se ponga en rojo. Mira cada `reloj` pasado como campo (`reloj,`,
+   `reloj }`, `reloj: p.reloj`) en el HTML armado. */
+const conReloj = [...html.matchAll(/[^\n]*(?:\bquedan, reloj\b|\breloj: \w+\.reloj\b)[^\n]*/g)].map(m => m[0]);
+chequear("todo objeto con reloj lleva clk", [
+  ...(conReloj.length >= 5 ? [] : [`solo ${conReloj.length} objetos con reloj: cambió la forma, revisar este chequeo`]),
+  ...conReloj.filter(l => !/\bclk\b/.test(l)).map(l => "sin clk: " + l.trim().slice(0, 80))]);
+
 chequear("la fila sin jugada dice qué pasa", [
   ...(/id="mLeyenda"/.test(html) ? [] : ["falta la leyenda del arranque (#mLeyenda)"]),
   ...(/toggle\("enInicio", (?:enInicio|leyenda)\)/.test(html) ? [] : ["la fila no se entera de la posición inicial"]),
-  ...(/sinReloj \? "sin reloj"/.test(html) ? [] : ["Pensó vuelve al \"·\" sin reloj"]),
+  /* desde la v1.53 lo dice `sinRelojDice` ("sin reloj", "diaria", "sin medir") */
+  ...(/sinReloj \? sinRelojDice\(R\)/.test(html) && /return "sin reloj"/.test(html) ? [] : ["Pensó vuelve al \"·\" sin reloj"]),
 ]);
 
 /* 7quater. [PC] Las comidas van arriba y abajo del tablero (v0.132), no en

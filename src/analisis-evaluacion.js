@@ -734,7 +734,9 @@ function leerCadencia(cab) {
   return { tc, base, inc, clave, nombre };
 }
 
-const HMS = /\[%clk\s+([\d:.]+)\]/;
+/* con un dígito adelante: `[%clk ::]` no es un reloj (revisor de ajedrez,
+   v1.23.1; chess.com y lichess no lo generan, pero se leía como 0:00) */
+const HMS = /\[%clk\s+(\d[\d:.]*)\]/;
 
 /* Segundos que se pensó cada jugada, alineados con `jugadas`, con null donde no
    hay reloj. Se resta el reloj propio anterior menos el actual, más el
@@ -873,8 +875,8 @@ function prepararPartida(pgn, rules) {
   }
   const cadencia = leerCadencia(cab);
   const { tiempos, quedan } = relojesDe(base, jugadas, fens, cadencia);
-  return { cab, jugadas, fens, cadencia, tiempos, quedan,
-           reloj: !!cadencia && base.get_comments().some(c => HMS.test(c.comment)) };
+  const clk = base.get_comments().some(c => HMS.test(c.comment));
+  return { cab, jugadas, fens, cadencia, tiempos, quedan, clk, reloj: !!cadencia && clk };
 }
 
 /* ¿LA PARTIDA TRAE RELOJ? (v1.23.1, revisor de ajedrez, v1.11.1). Lo dice
@@ -885,6 +887,18 @@ function prepararPartida(pgn, rules) {
    planilla y el Mes. Lo que no trae `reloj` (un objeto armado antes de
    esto) cae a la cuenta vieja. */
 const tieneReloj = r => !!r && (r.reloj != null ? r.reloj : (r.tiempos || []).some(t => t != null));
+/* QUÉ DICE "PENSÓ" CUANDO NO HAY RELOJ PARA RESTAR (v1.53, revisor de
+   ajedrez, v1.23.1): sin `%clk` es "sin reloj"; con `%clk` y una cadencia
+   que no se puede leer, el PGN sí trae reloj y "sin reloj" sería falso. La
+   daily de chess.com ("1/259200": una jugada cada tantos segundos) es
+   "diaria"; lo demás (TimeControl "-", sin TimeControl, "40/7200:3600",
+   "0+1") es "sin medir". La planilla y el Mes siguen sin tiempos: eso lo
+   decide `tieneReloj`. */
+function sinRelojDice(r) {
+  if (!r || !r.clk) return "sin reloj";
+  const tc = ((r.cab && r.cab.TimeControl) || "").trim();
+  return /^1\/\d+$/.test(tc) ? "diaria" : "sin medir";
+}
 
 /* Arma las filas a partir de las evaluaciones. Todo lo de acá es derivable, y
    por eso la caché guarda `evs` y no las filas: si mañana cambia una regla de
