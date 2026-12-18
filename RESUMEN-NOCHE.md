@@ -1,38 +1,38 @@
-# Resumen de la noche (17-dic)
+# Resumen de la noche (18-dic)
 
-**Versión nueva: v1.51**
+**Versiones nuevas: v1.52 y v1.53**
 
 **Qué hice**
-1. **"Acá se te fue"** (v1.51, a prueba). Cuando abrís una partida que perdiste y ya estaba analizada, se abre directo en la jugada donde se te fue. El título de la tarjeta lo dice: "21... Rh6 — Error · acá se te fue". Sobre la curva aparece un banderín chiquito que marca esa jugada. Y el Resumen arranca con "Se te fue en 21... Rh6 ›", que te lleva ahí con un toque. Captura `v151-variantes-y-ganadora.png` (a la derecha, cómo quedó en tu celu) y `v151-compu-1366.png`.
-2. Cuál es esa jugada lo decidió primero el revisor de ajedrez, antes de dibujar nada. No es la caída más grande de la partida. Es la peor jugada tuya entre la última vez que estabas bien (−1 o mejor) y el momento en que quedó perdida (−3, sin volver). Además tiene que ser Error, Omisión o Error grave. Si la partida se fue de a poco, si la perdiste por tiempo estando bien o si nunca estuviste bien, no marca nada. Tampoco marca nada en las ganadas ni en las tablas.
-3. Con esto se cierra la etapa "El análisis después de jugar". La que sigue es **Pensar en voz alta**, y lo primero es "El momento crítico".
-4. (No se ve) El arnés ahora vigila que nada se corra mientras se completan solas las jugadas que encadenás en la variante, y mientras la barra pasa de "en vivo" a firme. No encontró nada. De paso apareció que una de esas medidas llegaba tarde y no medía nada sin avisarlo: ahora lo dice.
+1. **El momento crítico** (v1.52, a prueba). En Posiciones, cuando el motor juega y te deja una posición donde hay una sola jugada que sirve, o un mate en 3 o menos, la caja de la Nota se abre sola. Arriba dice "Momento crítico: ¿qué ves?" en ámbar, y adentro, en gris, "Contalo antes de jugar la 12". No dice qué hay y no te traba el tablero. Si querés dictar, tocás Nota como siempre. Cuando movés, desaparece. Captura `v152-variantes-y-ganadora.png` (a la derecha, cómo quedó en el celu) y `v152-compu-1366.png`.
+2. Cuándo frena lo fijó primero el revisor de ajedrez, antes de dibujar nada. Es la misma cuenta del "Genial, era la única" de la tarjeta, pero hecha antes de que juegues. Si la encontrás, la tarjeta te lo va a decir así. No frena si la jugada es recapturar lo que te acaban de comer, ni con la partida ya decidida, ni en el libro, ni si pediste la Pista. Frena como mucho dos veces por partida, con tres jugadas de distancia entre una y otra. En partidas armadas de nivel club sale unas 0,6 veces por partida, y en 6 de cada 10 partidas no frena nunca.
+3. Con esto se cierra la etapa **Pensar en voz alta**. La que sigue es el **Explorador de aperturas**.
+4. **Una partida daily ya no dice "Pensó: sin reloj"** (v1.53). Era falso, porque el PGN sí trae reloj. Ahora dice "diaria". Si una partida trae reloj pero su ritmo no se puede leer, dice "sin medir". Captura `v153-diaria.png`.
+5. (No se ve) El arnés ahora vigila que nada se corra en Posiciones mientras el motor piensa y contesta. No encontró nada.
 
 **Qué elegí por vos**
-5. La forma salió de **cuatro variantes** (la tira, en la captura). Ganó la D con ajustes. A, una raya roja en la curva, no se entendía sin texto. B, un renglón fijo entre la curva y los cuadritos, ocupaba lugar en toda la partida para algo que se usa una vez. C, la curva pintada de rojo desde esa jugada, tapaba la evaluación. Si no te copa, se da vuelta.
-6. **Lo grande: la tira de jugadas no lleva marca**, aunque la hoja lo pedía. En el celu la tira muestra unas cinco jugadas, así que la marca casi nunca estaría a la vista. Además, una raya sobre la jugada elegida se confunde con el subrayado de "estás acá". Lo marcan la curva, la tarjeta y el Resumen.
-7. El banderín es blanco y no rojo. Esa jugada puede ser un Error (naranja), y el rojo es solo de Error grave.
-8. "Se te fue en…" no lleva cifras. Las cifras, contadas desde tu lado, contradecían el signo de la barra, que las cuenta desde las blancas.
-9. La primera vez que analizás una partida, la app no salta sola a la jugada cuando termina: a esa altura ya estás mirando otra cosa. Aparecen el banderín y el renglón del Resumen.
-10. En la compu, la curva quedó 8 px más abajo de la tarjeta (entre 1280 y 1366, y en tres columnas), para que el banderín tenga aire. Lo hice en todas las partidas, así la curva no cambia de lugar según la partida.
-11. En la compu, entre 1000 y 1280 de ancho, si el título de la jugada es muy largo "· acá se te fue" no entra y no se muestra. Preferí eso a que la tarjeta crezca. Lo siguen diciendo el banderín y el Resumen.
-12. Algo que vio el revisor de ajedrez y dejé así mientras esto está a prueba: la marca y la frase "pasa de parejo a perdiendo" a veces caen en jugadas distintas de la misma partida. Las dos son ciertas, pero cuentan dos historias. Si te choca, decilo.
-13. **El segundo ítem de la noche no lo tomé.** Tocaba uno de compu ("Las tres mejores todavía se corren…"), pero la noche ya iba por encima de lo que gasta una normal. Igual cuenta como su turno: la próxima noche toca uno de Arreglos.
+6. La forma salió de **cuatro variantes** (la tira, en la captura), y ganó la C con ajustes: que se abra la caja de la Nota con la pregunta. La A cambiaba el renglón de arriba, que dice tu color y el nivel, y además compartía lugar con la Pista. La B era una tarjeta nueva que empujaba los botones justo cuando los ibas a tocar. La D reemplazaba la tira de jugadas y le ponía un marco al tablero. Si no te copa, se da vuelta.
+7. **No traba el tablero.** Trabarlo se siente como un castigo, y la caja abierta ya te frena. Si movés sin escribir nada, no queda ninguna nota.
+8. No arranca el micrófono solo y no suena: el navegador pide igual que toques algo, y un segundo sonido encima del de la jugada lo elegirías vos.
+9. Si volvés con Deshacer a la misma posición, no frena de nuevo: ya la viste.
+
+**Esperan tu respuesta** (quedan anotadas en la hoja; mientras tanto sigue así)
+10. Hoy frena solo cuando hay **una única** jugada buena. Si una pieza se puede ganar de dos maneras distintas, no frena, y eso es lo que más se escapa en el club. Recomiendo verlo primero en uso.
+11. Para el mate usa "mate en 3 o menos" fijo, y no tu ajuste "Mate a la vista". Recomiendo que use tu ajuste.
 
 **Lo que aprendimos**
-14. Elegí entre variantes de compu que no mostraban lo que se decidía: el renglón de la B no aparecía a 1366, y la D quedaba detrás de la pestaña Resumen cerrada. Ahora el arnés avisa cuando lo nuevo de una variante no se ve en algún tamaño. Lo probé con esas mismas variantes y marca justo esos casos.
-15. El revisor de UX vio dos cosas que se podían ver antes. En la compu, el banderín quedaba pegado a la tarjeta. En el celu, tocar "Se te fue en…" dejaba la pantalla en el Resumen, sin la tarjeta a la vista. Ya están arregladas. Quedaron pendientes dos prevenciones: una partida perdida en las capturas de todas las noches (hoy son todas ganadas, así que nada de esto pasa por el arnés) y una regla en el "mono" que use la app sola.
-16. Las pruebas del criterio pasaban igual con el código roto en cinco reglas. Sumé un caso por regla, y el revisor de ajedrez ahora prueba cada criterio rompiéndolo a propósito.
+12. El revisor de ajedrez encontró que, si tocabas Pista mientras el motor pensaba, salían juntas la pista y la caja del momento crítico. Ya está arreglado. La regla nueva: lo que se decide en segundo plano se vuelve a revisar justo antes de mostrarlo.
+13. Las pruebas del criterio seguían pasando aunque rompiera tres de sus reglas: el orden entre ellas, el signo del mate y los cortes. Sumé esos casos, y desde ahora el revisor de ajedrez prueba siempre esas tres cosas.
+14. El revisor de UX vio que el texto gris de la caja salía en el gris del navegador, que casi no se lee. Ya está arreglado. Quedaron pendientes dos medidas para el arnés: el color de esos textos de ayuda, y si un aviso nuevo tapa el tablero.
 
-**Lo que vio el revisor de ajedrez** (a Arreglos y Relleno)
-17. Error que ya estaba, más visible desde hoy porque es la tarjeta que ves al abrir una perdida: "Tu dama de f5 queda sin defender" cuando sí está defendida, por un peón clavado por la misma dama que come. Pasa en el 2 % de esas frases. Fue a Arreglos, con un caso parecido: "se llevaba el peón" cuando lo que se pierde es un caballo.
-18. Falta una frase para el ataque doble que tu jugada le deja al rival (Relleno).
+**Lo que vieron los revisores** (a Arreglos y Relleno)
+15. Arreglos: en el celu, "Ver la jugada" se sale del botón Pista (ya estaba antes de hoy).
+16. Relleno: el texto para el profe todavía no dice en qué jugadas frenó la app, ni si dejaste nota ahí.
 
 **Ojo**
-19. chess.com contestó "Archive crawl was too heavy" cuando pedí tus partidas de noviembre y diciembre. El modo automático frenó un segundo intento, un pedido de la terminal a chess.com hecho de otra forma, así que no lo hice. El criterio se fijó con 12 partidas armadas contra el motor y no con las tuyas. Esas partidas se pierden casi siempre de un golpe, y en el club se pierde más de a poco. Cuántas partidas tuyas quedan sin marca se mide cuando la API vuelva a responder. Si querés que la noche pueda reintentar, se cambia en la tarea.
+17. Hoy chess.com sí contestó. El revisor bajó partidas de una cuenta pública para probar lo de la daily. Ayer no andaba, y por eso el criterio de "acá se te fue" se armó con partidas inventadas. Ahora se puede medir con las tuyas.
 
-**Segundo ítem: esta noche era de compu** (no se tomó, ver el 13). La próxima toca uno de Arreglos.
+**Segundo ítem: esta noche fue de Arreglos** (la daily). La próxima toca uno de compu.
 
-**Lo que sigue** la próxima noche: de la etapa, "El momento crítico" (Pensar en voz alta). De segundo, el primero de Arreglos: la daily que dice "Pensó: sin reloj".
+**Lo que sigue** la próxima noche: de la etapa, "De dónde salen los números" (Explorador de aperturas). De segundo, el primero de la compu: "Las tres mejores todavía se corren con una explicación de dos renglones".
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
