@@ -16,7 +16,7 @@ lichess.
 ## El link
 
 ```
-https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&apertura=<nombre>&linea=<jugadas>
+https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&critico=si&apertura=<nombre>&linea=<jugadas>
 ```
 
 Todo va después del `#`, separado por `&`. Solo `fen` es obligatorio, salvo
@@ -58,6 +58,14 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   motor y sin reloj, ganar es dar mate. El objetivo es del color con que
   arranca Juan; si a mitad se pasa al otro color, no cuenta. Sin `objetivo`
   (o con otra palabra) la posición se juega igual, sin objetivo.
+- **`critico`**: con `si`, la app frena a Juan en los momentos críticos:
+  cuando la jugada del motor le deja una posición con una sola jugada que
+  sirve, o un mate en 3 o menos, le abre la nota con "Momento crítico:
+  ¿qué ves?" para que cuente qué ve antes de jugar (sin decirle qué hay).
+  Como mucho dos veces por partida, separadas. Sin `critico`, apagado: es
+  para las posiciones en que querés que practique pensando en voz alta.
+  Juan lo puede prender o apagar desde la pantalla, y vale solo para esa
+  partida.
 - **`apertura`**: la apertura que intenta el motor, con el nombre en inglés
   como en el libro de la app (el de lichess) y `_` en vez de espacio. Agarra
   todo lo que empiece con ese nombre, por palabra entera:

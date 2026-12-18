@@ -50,6 +50,11 @@ function variedadDelLink(h) {
   const v = (paramDelLink(h, "variedad") || "").toLowerCase();
   return /^(no|ninguna|sin)$/.test(v) ? "no" : v === "poca" || v === "mucha" ? v : null;
 }
+/* LOS MOMENTOS CRÍTICOS DEL LINK (v1.54): `critico=si` los prende; sin
+   eso, apagados (son por partida y arrancan apagados, Juan, 18-dic). */
+function criticoDelLink(h) {
+  return /^(si|sí|s%c3%ad|1)$/i.test(paramDelLink(h, "critico") || "");
+}
 function objetivoDelLink(h) {
   const v = (paramDelLink(h, "objetivo") || "").toLowerCase();
   return /^(ganar|gana)$/.test(v) ? "ganar" : /^(tablas|empate)$/.test(v) ? "tablas" : null;
@@ -410,6 +415,9 @@ function abrirPosicion(fen, opc) {
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
   POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
+  /* EL MOMENTO CRÍTICO ES DE CADA PARTIDA (v1.54, Juan, 18-dic): arranca
+     apagado salvo que el link lo prenda; "Otra vez" lo conserva */
+  POS.conCritico = !!opc.critico;
   /* solo lo trae el link: Posición inicial y Armar arrancan sin objetivo,
      Otra vez lo conserva (es la misma posición) */
   POS.objetivo = opc.objetivo === "ganar" || opc.objetivo === "tablas" ? opc.objetivo : null;
@@ -745,6 +753,7 @@ function pintarPosicion() {
   $("posNivel").value = String(NIVEL_POS);
   $("posColor").value = POS.yo;
   $("posVariedad").value = VARIEDAD_POS;
+  $("posCritico").value = POS.conCritico ? "si" : "no";
   $("posVariedadNota").textContent = notaVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap);
   $("posSonido").value = SONIDO_POS;
   $("posDeshacer").disabled = !hayJugadaMia();
@@ -789,9 +798,8 @@ function verHojaPos(abrir, cual = "hojaPos") {
   /* SIN VELO SI ARRANCA DEBAJO DEL TABLERO (v1.27, revisor de UX; DISENO,
      "una hoja que cambia el tablero no lo tapa"): "Jugás con" lo cambia, y
      el velo lo apagaba. Nueva partida lo conserva (`data-velo`): reemplaza
-     la partida. */
-  $("fondoAjustes").classList.toggle("claro", abrir && !$(cual).hasAttribute("data-velo") &&
-    $(cual).getBoundingClientRect().top >= $("posTablero").getBoundingClientRect().bottom);
+     la partida. Desde la v1.54, con el tope de alto: abajo, después del
+     menú de la compu. */
   /* [PC] EN LA COMPU, UN MENÚ COLGADO DEL BOTÓN (v1.6.1, revisor de UX): la
      hoja que sube tapaba el tablero; acá cae debajo del redondo, alineada
      al borde derecho de la columna */
@@ -804,6 +812,22 @@ function verHojaPos(abrir, cual = "hojaPos") {
     /* si el menú pasa la ventana (una notebook baja), scrollea adentro */
     h.style.maxHeight = Math.max(160, Math.round(innerHeight - r.bottom - 8 - 16)) + "px";
   } else { h.style.top = ""; h.style.left = ""; h.style.maxHeight = ""; }
+  /* EN EL CELU, LA HOJA SE ACORTA A LO QUE QUEDA DEBAJO DEL TABLERO (v1.54,
+     revisor de UX; la regla de la hoja de la Partida, `verAjustes`): con la
+     fila de los momentos críticos, a 760 tapaba 21 px del tablero. 8 de
+     aire, lo demás se baja adentro con la cabecera fija; con menos de 180
+     libres no se achica más y vuelve el velo. Nueva partida no: reemplaza
+     la partida y lleva velo (`data-velo`). */
+  let claro = false;
+  if (abrir && !h.style.top && !h.hasAttribute("data-velo")) {
+    const t = $("posTablero").getBoundingClientRect();
+    if (t.height && t.bottom > 0 && t.bottom < innerHeight) {
+      const libre = Math.round(innerHeight - t.bottom - 8);
+      h.style.maxHeight = Math.max(180, libre) + "px";
+      claro = libre >= 180;
+    }
+  }
+  $("fondoAjustes").classList.toggle("claro", claro);
   /* [PC] colgado no hay "Listo" (v1.19): el foco va a lo primero que se
      elige (la pastilla marcada, o la primera fila prendida) */
   if (abrir && h.style.top) {
@@ -978,7 +1002,7 @@ async function turnoDelMotor() {
        de mostrar, porque `moverPos` la pide y la apaga (revisor de ajedrez) */
     const pidio = !!POS.pidePista;
     moverPos(jugada);
-    if (critico && !pidio && POS.ucis.join(" ") === critico.split(" moves ")[1]) frenarCritico(critico);
+    if (critico && !pidio && POS.conCritico && POS.ucis.join(" ") === critico.split(" moves ")[1]) frenarCritico(critico);
   } catch (e) {
     PEDIDO_POS = null;
     if (MPV_POS) { MPV_POS = false; if (MOTOR_POS) MOTOR_POS.multiPV(1); }
@@ -995,6 +1019,7 @@ async function turnoDelMotor() {
    jugada de un link no frena: esa posición la eligió Juan. */
 const PROF_CRITICO = 12;
 async function mirarCritico(yo, fen, jugada) {
+  if (!POS.conCritico) return null;
   try {
     const c = new Chess(fen);
     const hizo = c.move({ from: jugada.slice(0, 2), to: jugada.slice(2, 4), promotion: jugada[4] || "q" });
@@ -1042,7 +1067,7 @@ function frenarCritico(clave) {
   repintarTiraPos();
 }
 /* la caja es la del momento crítico mientras Juan no movió de ahí */
-const criticoAca = () => !!(POS && POS.critico && POS.critico === clavePista() && !finPos() &&
+const criticoAca = () => !!(POS && POS.conCritico && POS.critico && POS.critico === clavePista() && !finPos() &&
                            juegoPos().turn() === POS.yo);
 
 /* LA JUGADA DE LA APERTURA, o null si no hay apertura o ya no se sigue.
@@ -1461,7 +1486,7 @@ function textoProfe(base, an = null, sinMotor = "") {
   /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
   /* el objetivo va solo con su color: el del otro lado no es el ejercicio */
   const link = (f, nv, yo, va) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo + "&variedad=" + va +
-    (POS.objetivo && yo === POS.objYo ? "&objetivo=" + POS.objetivo : "");
+    (POS.objetivo && yo === POS.objYo ? "&objetivo=" + POS.objetivo : "") + (POS.conCritico ? "&critico=si" : "");
   /* EN PRIMERA PERSONA (revisor de ajedrez, v1.28): habla Juan y lo lee el
      profe; "Ganaste" de `finPos` es la tarjeta hablándole a Juan, y en el
      proyecto del profe se leería como dicho a él */
@@ -1721,6 +1746,20 @@ $("posVariedad").onchange = seguro("posición: variedad", () => {
   try { localStorage.setItem("variedadPos", VARIEDAD_POS); } catch (e) { /* incógnito */ }
   pintarPosicion();
 });
+/* PRENDER O APAGAR EL MOMENTO CRÍTICO (v1.54): de esta partida y nada
+   más (no se guarda). Apagado a mitad, la caja abierta se va: lo escrito
+   queda como nota pendiente, como cualquier nota. */
+$("posCritico").onchange = seguro("posición: momento crítico", () => {
+  if (!POS) return;
+  POS.conCritico = $("posCritico").value === "si";
+  /* la caja que abrió el momento crítico, vacía, se cierra con él */
+  if (!POS.conCritico && POS.critico) {
+    if (POS.critico === clavePista() && !DICT.rec && !POS.notaPend.trim()) POS.notaEditando = false;
+    POS.critico = null;
+  }
+  anotarCambio(POS.conCritico ? "prendí los momentos críticos" : "apagué los momentos críticos");
+  pintarPosicion();
+});
 $("sonidoPartida").onchange = seguro("partida: sonido", () => {
   SONIDO_PARTIDA = $("sonidoPartida").value;
   try { localStorage.setItem("sonidoPartida", SONIDO_PARTIDA); } catch (e) { /* incógnito */ }
@@ -1785,7 +1824,7 @@ function datosSigue(P, nivel, variedad) {
   return { v: 1, inicial: P.inicial, ucis: P.ucis.slice(), yo: P.yo, yo0: P.yo0, objYo: P.objYo,
     nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, variedad, variedad0: P.variedad0,
     objetivo: P.objetivo, ap: P.ap, clave: P.clave, anotado: !!P.anotado, deshizo: !!P.deshizo,
-    conPista: !!P.conPista, pistas: P.pistas || [], criticos: P.criticos || [], cambios: P.cambios || [],
+    conPista: !!P.conPista, pistas: P.pistas || [], criticos: P.criticos || [], conCritico: !!P.conCritico, cambios: P.cambios || [],
     notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "" };
 }
 /* lo guardado vuelto partida, o null si no se puede jugar tal cual */
@@ -1810,6 +1849,7 @@ function posDeDatos(d) {
     pos: { inicial: d.inicial, fens, sans, ucis, desde: null, error: null, pista: null, pidePista: false,
       cambios: lista(d.cambios).filter(x => typeof x === "string"), conPista: !!d.conPista, pistas: lista(d.pistas),
       criticos: lista(d.criticos).filter(x => x && typeof x.clave === "string" && Number.isInteger(x.k)),
+      conCritico: !!d.conCritico,
       notas, notaPend, notaEditando: !!notaPend.trim(), notaAbierta: null,
       yo: d.yo, yo0: color(d.yo0) ? d.yo0 : d.yo, objYo: color(d.objYo) ? d.objYo : d.yo,
       nivel0: nivel(d.nivel0) || nivel(d.nivel) || 4, nivelMin: nivel(d.nivelMin) || nivel(d.nivel) || 4,
@@ -2130,7 +2170,7 @@ function abrirDelLink(h, extra) {
   /* con apertura o línea y sin posición, desde la inicial */
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
-  abrirPosicion(fen, Object.assign({ nivel: nivelDelLink(h), variedad: variedadDelLink(h), color: paramDelLink(h, "color"),
+  abrirPosicion(fen, Object.assign({ nivel: nivelDelLink(h), variedad: variedadDelLink(h), critico: criticoDelLink(h), color: paramDelLink(h, "color"),
                       objetivo: objetivoDelLink(h), ap, guardar: h }, extra));
   return true;
 }

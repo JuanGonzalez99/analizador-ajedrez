@@ -4537,11 +4537,11 @@ const posicion = (() => {
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
-    ["fenDelLink", "nivelDelLink", "variedadDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
+    ["fenDelLink", "nivelDelLink", "variedadDelLink", "criticoDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
      "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -4873,6 +4873,10 @@ test("Posiciones: el objetivo del link y si se cumplió (v1.32)", () => {
   for (const [v, esp] of [["no", "no"], ["ninguna", "no"], ["Sin", "no"], ["poca", "poca"], ["MUCHA", "mucha"], ["", null], ["si", null], ["2", null], ["muchas", null]])
     assert.equal(posicion.variedadDelLink("#fen=x&variedad=" + v + "&nivel=3"), esp, "variedad=" + v);
   assert.equal(posicion.variedadDelLink("#fen=x"), null, "sin variedad");
+  /* los momentos críticos (v1.54): solo `critico=si` (o sí, 1) los prende; sin eso, apagados */
+  for (const [v, esp] of [["si", true], ["SI", true], ["sí", true], ["s%C3%AD", true], ["1", true], ["no", false], ["", false], ["siempre", false], ["0", false]])
+    assert.equal(posicion.criticoDelLink("#fen=x&critico=" + v + "&nivel=3"), esp, "critico=" + v);
+  assert.equal(posicion.criticoDelLink("#fen=x"), false, "sin critico");
   assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=GANAR"), "ganar");
   assert.equal(posicion.objetivoDelLink("#fen=x&objetivo=empate"), "tablas");
   assert.equal(posicion.fenDelLink("#fen=4k3/8/8/8/8/8/8/4K3&nivel=3"), "4k3/8/8/8/8/8/8/4K3 w - - 0 1", "campos de menos");
@@ -6103,7 +6107,7 @@ test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   const F = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
   const P = { inicial: F, fens: [F], sans: [], ucis: [], yo: "b", yo0: "w", objYo: "b", nivel0: 3, nivelMin: 2, variedad0: "mucha",
     objetivo: "tablas", ap: { nombres: ["Sicilian Defense"], linea: null, link: "&apertura=Sicilian_Defense" }, clave: "k|tablas|b|x",
-    anotado: false, deshizo: true, conPista: true, pistas: [{ clave: "c", num: 2, paso: 1 }], cambios: ["en la jugada 2 pasé a negras"],
+    anotado: false, deshizo: true, conPista: true, conCritico: true, pistas: [{ clave: "c", num: 2, paso: 1 }], cambios: ["en la jugada 2 pasé a negras"],
     notas: [], notaPend: "  quiero el centro", url: "/analizador-ajedrez/#fen=x" };
   const c = new Chess(F);
   for (const san of ["c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"]) {
@@ -6119,7 +6123,7 @@ test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   const L = r.pos;
   assert.deepEqual(L.fens, P.fens); assert.deepEqual(L.sans, P.sans); assert.deepEqual(L.ucis, P.ucis);
   assert.equal(L.inicial, F);
-  for (const k of ["yo", "yo0", "objYo", "nivel0", "nivelMin", "variedad0", "objetivo", "clave", "anotado", "deshizo", "conPista", "url", "notaPend"])
+  for (const k of ["yo", "yo0", "objYo", "nivel0", "nivelMin", "variedad0", "objetivo", "clave", "anotado", "deshizo", "conPista", "conCritico", "url", "notaPend"])
     assert.deepEqual(L[k], P[k], k);
   assert.deepEqual(L.ap, P.ap); assert.deepEqual(L.pistas, P.pistas); assert.deepEqual(L.cambios, P.cambios);
   /* la nota de la última jugada de Juan y la que no tiene: como antes */
@@ -6139,6 +6143,9 @@ test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   assert.equal(sigue.posDeDatos(null), null);
   /* un nivel fuera de rango no se usa: queda el de la app */
   assert.equal(sigue.posDeDatos({ ...d, nivel: 9 }).nivel, null);
+  /* el momento crítico apagado vuelve apagado (v1.54: es de cada partida) */
+  assert.equal(sigue.posDeDatos({ ...d, conCritico: false }).pos.conCritico, false);
+  assert.equal(sigue.posDeDatos({ ...d, conCritico: undefined }).pos.conCritico, false, "lo guardado antes de la v1.54");
   /* sin jugadas: se levanta (Seguís jugando no la muestra hasta la primera) */
   assert.equal(sigue.posDeDatos({ ...d, ucis: [], notas: [] }).pos.fens.length, 1);
 });

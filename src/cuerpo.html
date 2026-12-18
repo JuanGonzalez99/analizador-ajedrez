@@ -437,7 +437,7 @@ try {
          perillas ajustan la que está. -->
     <div class="posRedondos"><button id="btnPosNueva" class="redondo" aria-label="Nueva partida" title="Nueva partida" aria-expanded="false"
             aria-controls="hojaNueva"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="txtCompu">Nueva partida</span></button>
-    <button id="btnPosAjustes" class="redondo" aria-label="Motor, color y sonido" title="Motor, color y sonido" aria-expanded="false"
+    <button id="btnPosAjustes" class="redondo" aria-label="Cómo se juega" title="Cómo se juega" aria-expanded="false"
             aria-controls="hojaPos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="txtCompu" id="posNivelTxt"></span></button></div></div>
   <p id="posError" class="oculto"></p>
   <div id="posJuego">
@@ -515,7 +515,7 @@ try {
      que se elige una vez. -->
 <div id="hojaPos" class="hoja oculto" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tituloPos">
   <div class="ajArriba"><div class="ajTirador"></div>
-  <div class="ajCab"><h2 id="tituloPos">Motor, color y sonido</h2>
+  <div class="ajCab"><h2 id="tituloPos">Cómo se juega</h2>
     <button class="chico" id="cerrarPos">Listo</button></div></div>
   <!-- sin rótulos de grupo: dos para dos filas eran más armazón que
        contenido, y a 745 de alto la hoja quedaba pegada al tablero (revisor) -->
@@ -526,6 +526,12 @@ try {
     <select id="posVariedad" class="chico" aria-label="Variedad" aria-describedby="posVariedadNota"><option value="no">ninguna</option><option value="poca">poca</option><option value="mucha">mucha</option></select></label>
   <label class="ajFila"><span>Jugás con</span>
     <select id="posColor" class="chico"><option value="w">blancas</option><option value="b">negras</option></select></label>
+  <!-- v1.54 (Juan, 18-dic: prendido siempre "no tiene mucho sentido" en
+       una partida que solo se juega): el momento crítico, por partida y
+       apagado de entrada; lo de la partida antes que el sonido, que es de
+       todas (revisor de UX) -->
+  <label class="ajFila"><span>Momentos críticos<small class="ajNota" id="posCriticoNota">Solo en esta partida</small></span>
+    <select id="posCritico" class="chico" aria-label="Momentos críticos" aria-describedby="posCriticoNota"><option value="no">no</option><option value="si">sí</option></select></label>
   <!-- v1.25: cinco grabaciones de verdad para elegir, prendido de fábrica
        con la A (Juan, 3-dic) -->
   <label class="ajFila"><span>Sonido al mover</span>

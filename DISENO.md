@@ -392,8 +392,10 @@ Posiciones de la v1.2 llevada a Ajustes en la Partida del celu): arranca 8
 debajo del tablero con sus letras, lo que no entra se baja adentro con la
 cabecera (tirador, título y Listo) fija arriba, y va sin velo (el velo
 apagaba el tablero que se quiere ver; el fondo transparente sigue cerrando
-con un toque afuera). Vale también para "Motor, color y sonido" de
-Posiciones. Nueva partida conserva el velo: reemplaza la partida
+con un toque afuera). Vale también para "Cómo se juega" de Posiciones
+(que se llamó "Motor, color y sonido" hasta la v1.54, cuando sumó los
+momentos críticos; desde ahí con el mismo tope de alto que la de la
+Partida: hasta la v1.54 entraba de casualidad). Nueva partida conserva el velo: reemplaza la partida
 (`data-velo`). Por eso es la única que puede subir sobre el tablero
 (v1.36; desde la v1.37 ya sin Mis posiciones, que se mudó a la entrada del módulo): no hay nada del tablero que mirar
 mientras se elige otra, y `mirar` la informa sin contarla.
@@ -942,6 +944,19 @@ hay. Las primeras salen del historial del traspaso.
   revisor. Se arman de 3 a 4 opciones como archivos de audio, se le mandan
   a Juan para que las escuche en el celu, y elige él (es de las
   decisiones que esperan a Juan, como la dirección visual).
+- **El momento crítico prendido en toda partida** (v1.52; por partida y
+  apagado de entrada desde la v1.54). Los dos revisores aprobaron el
+  criterio y la caja, y nadie preguntó si tenía que estar siempre. Juan,
+  18-dic: *"en un simulador de partida… me parece que no tiene mucho
+  sentido. O al menos no algo que esté prendido todo el tiempo. Si yo para
+  una partida específica puedo decir 'acá sí marcamos los momentos
+  críticos', ahí podría ser"*. *Se le pasó*: el pedido era para practicar
+  pensando en voz alta, no para toda partida, y la frase "en el medio solo
+  se frena en los momentos críticos" venía de la propuesta, no de Juan.
+  *Regla*: lo que corta una partida para enseñar (frena, pregunta, avisa
+  algo que en una partida de verdad nadie avisa) arranca apagado y se
+  prende por partida, en "Cómo se juega"; prendido siempre, solo si Juan
+  lo pide.
 
 Lo que más enseña: no el gusto en sí (eso va en §2) sino **qué miró el revisor,
 qué se le pasó y la regla general que sale**. El revisor lo lee antes que nada.
