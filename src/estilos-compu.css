@@ -671,6 +671,7 @@
     #posNotaCaja { grid-column: 2; grid-row: 4; margin: 0 1px !important; min-width: 0; border-radius: 0;
                    border-width: 1px 0 0; padding: var(--e-2) var(--e-4); max-height: 30vh; overflow-y: auto; }
     #posNotaCaja.vivo { border-color: var(--acento); border-width: 1px 0 0; }
+    #posNotaCaja.critico { border-color: var(--senal); border-width: 1px 0 0; }
     #posFin:not(.oculto) ~ #posNotaCaja { display: none; }
     #posJugadas .j[data-nota] { cursor: default; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
