@@ -166,14 +166,6 @@ quedan en el registro.
   todo problema conocido de una zona que se vuelve a tocar, que por la
   regla del 4-dic se arregla en la tanda si es chico.
 
-**Del revisor de ajedrez sobre la v1.23.1** (causa B):
-- **"Trae X" contra el texto del PGN, en una tabla.** Una prueba de unidad
-  que, para cada PGN de `pruebas/*.pgn` más casos armados (daily con
-  `%clk`, `TimeControl "-"` con `%clk`, `%clk` sin TimeControl, cadencia
-  sin `%clk`), compare el estado de Pensó con una cuenta independiente
-  sobre el texto crudo (`/%clk/` y si `TimeControl` tiene "/" o "-").
-  Va con el arreglo de la daily, que cambia lo esperado.
-
 **Del revisor de UX sobre la v1.23** (causas F y C):
 - **Lo que se mueve no pasa por debajo de nada.** En `mirar`, en cada
   recorrido que dispare una animación con `transform`
@@ -321,6 +313,10 @@ Después de la cuarta, lo mantiene la revisión del domingo (`TAREA-NOCTURNA.md`
 paso 0).
 
 ## Registro
+
+**Un dato nuevo de la partida, en todos los caminos que arman `R` (18-dic, noche, v1.53; revisor de ajedrez).** `clk` tenía que llegar a cinco lugares (tres de `analizarPartida`, `alParcial` y `RP`) y nada lo exigía → chequeo estático "todo objeto con reloj lleva clk". Atrapa todo camino nuevo que arme la partida sin el dato.
+
+**"Trae X" contra el texto del PGN, en una tabla (18-dic, noche, con la v1.53).** La prevención pendiente del revisor de ajedrez de la v1.23.1 se hizo con el arreglo de la daily: una prueba que, para cada PGN de `pruebas/` y nueve armados (daily con y sin `%clk`, "-", sin TimeControl, "40/7200:3600", "0+1", `[%clk ::]`), compara el estado de Pensó con una cuenta sobre el texto crudo. Atrapa todo "trae reloj" o "no trae" que el código decida distinto de lo que dice el PGN.
 
 **El momento crítico, segunda vuelta del revisor de ajedrez (18-dic, noche).** Tres cosas que se podían ver (causa B las tres): la Pista tocada durante la espera salía junto con la caja (la guarda se leyó donde se calculó y no justo antes de mostrar) → paso en `CLAUDE.md` (Construir); tres reglas y dos cortes de `momentoCritico` sobrevivían como mutantes (orden entre reglas, signo del mate, cortes) → regla en `revisor-ajedrez.md` (el orden, el signo y cada corte con su vecino, siempre); y `POS.criticos` no viajaba con la partida que sobrevive a salir → arreglado, y la prueba general a Prevenciones pendientes.
 
