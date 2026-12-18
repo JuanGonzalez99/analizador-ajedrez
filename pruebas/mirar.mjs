@@ -1899,9 +1899,14 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     const fijoAp = await fijos();
     await foto("posicion-apertura");
     await pg.click('#posTablero [data-sq="e7"]'); await pg.click('#posTablero [data-sq="e5"]');
+    /* y mientras el motor piensa y contesta solo, nada que no cambió se
+       corre (`vigilarQuieto`, segunda parte, 18-dic): se prende apenas
+       vuelve el toque de Juan, así lo que mueve el toque no cuenta */
+    await vigilarQuieto(pg);
     await pg.waitForFunction(() => /dejó/.test(document.getElementById("posApertura").textContent), null, { timeout: 8000 }).catch(() => {});
     await pg.waitForFunction(() => document.querySelectorAll("#posJugadas .j").length >= 3, null, { timeout: 8000 }).catch(() => {});
     await pg.waitForTimeout(400);
+    ojosQuieto("Posiciones, mientras contesta el motor", await leerQuieto(pg));
     ap.salio = await leer();
     ap.movidos = seMovio(fijoAp, await fijos());
     if (ap.movidos.length) console.log("OJO: entre jugadas de Posiciones se movió " + ap.movidos.join(", "));
