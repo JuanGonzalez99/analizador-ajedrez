@@ -6213,3 +6213,60 @@ test("seTeFue: sin marca cuando no corresponde", () => {
   assert.equal(A.seTeFue(falta, "w", true), -1, "con una evaluación faltante, nada");
   assert.equal(A.seTeFue([], "w", true), -1);
 });
+
+/* --- el momento crítico de Posiciones (v1.52; criterio del revisor de ajedrez) --- */
+const ctxC = (o = {}) => ({ legales: 20, deLibro: false, esRecaptura: false, k: 10, momentos: [], yaVisto: false, pistaPedida: false, ...o });
+test("momentoCritico: frena con la única y con el mate a la vista", () => {
+  /* 38.Qd7+ mate en 3; la segunda, Qh3, +554 a profundidad 18: solo la regla del mate */
+  assert.equal(A.momentoCritico({ mate: 3, segunda: { cp: 554 } }, ctxC()), true);
+  /* 28...exf3+ la intermedia (+289) contra la recaptura fxe6 (-133) */
+  assert.equal(A.momentoCritico({ cp: 289, segunda: { cp: -133 } }, ctxC()), true);
+  /* 19.Nd2, la única que no pierde (+56 contra Bxf7+ -361) */
+  assert.equal(A.momentoCritico({ cp: 56, segunda: { cp: -361 } }, ctxC()), true);
+});
+test("momentoCritico: no frena en la recaptura, perdida, ganada de dos maneras, libro ni con una sola legal", () => {
+  assert.equal(A.momentoCritico({ cp: 50, segunda: { cp: -314 } }, ctxC({ esRecaptura: true })), false);
+  assert.equal(A.momentoCritico({ cp: -387, segunda: { cp: -893 } }, ctxC()), false);
+  assert.equal(A.momentoCritico({ cp: 279, segunda: { cp: -180 } }, ctxC({ deLibro: true })), false);
+  /* el hueco en probabilidad y no en centipeones: 170 cp son 12,99 puntos acá */
+  assert.equal(A.momentoCritico({ cp: -150, segunda: { cp: -320 } }, ctxC()), false);
+  /* mate en 5 no está a la vista, y la segunda ya gana */
+  assert.equal(A.momentoCritico({ mate: 5, segunda: { cp: 250 } }, ctxC()), false);
+  assert.equal(A.momentoCritico({ mate: 2, segunda: { mate: 4 } }, ctxC()), false);
+  assert.equal(A.momentoCritico({ mate: 2, segunda: { cp: 0 } }, ctxC({ legales: 1 })), false);
+  assert.equal(A.momentoCritico({ cp: 56 }, ctxC()), false);
+  assert.equal(A.momentoCritico({ cp: 56, segunda: { cp: -361 } }, ctxC({ yaVisto: true })), false);
+  assert.equal(A.momentoCritico({ cp: 56, segunda: { cp: -361 } }, ctxC({ pistaPedida: true })), false);
+});
+test("momentoCritico: como mucho dos por línea, separados por tres jugadas", () => {
+  const r = { cp: 56, segunda: { cp: -361 } };
+  assert.equal(A.momentoCritico(r, ctxC({ k: 10, momentos: [8] })), false);
+  assert.equal(A.momentoCritico(r, ctxC({ k: 10, momentos: [7] })), true);
+  assert.equal(A.momentoCritico(r, ctxC({ k: 10, momentos: [1, 5] })), false);
+  /* el mate en 3, 2, 1 frena una sola vez */
+  assert.equal(A.momentoCritico({ mate: 2, segunda: { cp: 300 } }, ctxC({ k: 11, momentos: [10] })), false);
+});
+test("esRecapturaDe: la misma de la tarjeta, mirada sobre la mejor del motor", () => {
+  /* 28.Qxe6 comió la dama: exf3+ no retoma, fxe6 sí */
+  const f = "2r1nrk1/1p1n1pp1/1bp1Q2p/p3p3/P2Pp2P/N1P1BBP1/1P3PK1/3R3R b - - 0 28";
+  const ant = { to: "e6", captured: "q" };
+  assert.equal(A.esRecapturaDe(ant, new Chess(f).move("exf3+")), false);
+  assert.equal(A.esRecapturaDe(ant, new Chess(f).move("fxe6")), true);
+  /* ...Nxd4 comió un caballo: Qxd4 retoma */
+  const g = "r1bqk1nr/ppp1bppp/3p4/8/P2nP3/2N5/1PP2PPP/R1BQKB1R w KQkq - 0 7";
+  assert.equal(A.esRecapturaDe({ to: "d4", captured: "n" }, new Chess(g).move("Qxd4")), true);
+  assert.equal(A.esRecapturaDe(null, new Chess(g).move("Qxd4")), false);
+});
+test("momentoCritico: el orden entre reglas, el signo del mate y cada corte con su vecino (revisor de ajedrez, v1.52)", () => {
+  /* a Juan le dan mate: no frena */
+  assert.equal(A.momentoCritico({ mate: -2, segunda: { cp: -50 } }, ctxC()), false);
+  /* Rxe8# retomando después de ...Qxe8 (4B2k/6pp/8/4q3/8/8/5PPP/4R1K1 b, e5e8): el mate va antes que la recaptura */
+  assert.equal(A.momentoCritico({ mate: 1, segunda: { cp: -80 } }, ctxC({ esRecaptura: true })), true);
+  /* la segunda es un mate EN CONTRA: la mejor sigue siendo la única */
+  assert.equal(A.momentoCritico({ mate: 2, segunda: { mate: -3 } }, ctxC()), true);
+  /* la partida decidida, en el corte exacto y al lado */
+  assert.equal(A.momentoCritico({ cp: -300, segunda: { cp: -650 } }, ctxC()), false);
+  assert.equal(A.momentoCritico({ cp: -299, segunda: { cp: -650 } }, ctxC()), true);
+  assert.equal(A.momentoCritico({ cp: 600, segunda: { cp: 200 } }, ctxC()), false);
+  assert.equal(A.momentoCritico({ cp: 600, segunda: { cp: 199 } }, ctxC()), true);
+});

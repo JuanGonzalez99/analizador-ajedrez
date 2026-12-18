@@ -10,6 +10,54 @@ hace falta saber cómo se llegó a algo. Lo mudó acá el reordenamiento del
 
 Lo que el revisor de rumbo mudó los sábados, tal cual estaba en la hoja.
 
+### Mudado el 18-dic (la noche, al cerrar la etapa)
+
+La etapa entera, tal cual estaba en la hoja, al tachar su último ítem
+(v1.52): la que sigue tiene que ser la primera después de Arreglos.
+
+#### Pensar en voz alta (pedido de Juan, 8-dic) · cerrada el 18-dic
+
+Juan, 8-dic, después de mirar mychesscoach.app: *"algo que me ayudaría
+mucho, principalmente a aprender principios, identificar la raíz de mis
+errores, y demás, es algo que me imagino deben hacer los profes en la vida
+real: jugar con el alumno, y que el alumno explique su proceso de
+pensamiento"*. Lo veía en un chat con Claude, pero la espera de cada
+respuesta lo hacía incómodo. La propuesta que le copó (*"creo que es justo
+lo que necesito, y metido adentro de la app"*): **la app junta y Claude
+corrige al final, una sola vez**. Juan juega contra el motor en Posiciones
+y antes de cada jugada dicta una línea; la nota queda pegada a la jugada.
+Lo de corregir en el momento o al final: se corrige al final, como hacen los
+profes (cortar en cada jugada rompe la partida y termina pensando el profe),
+y en el medio solo se frena en los momentos críticos. El plan de estudio
+del profe (objetivo, diagnóstico, ritmo) se afina con Juan aparte (*"me
+copa, lo vamos afinando"*): no es de la app.
+
+**El dictado, medido en su A54 el 8 y 9-dic** con una página de prueba
+suelta (ya borrada), las mismas frases de ajedrez en todas. El dictado de
+Chrome adentro de la página (Web Speech API) es el que mejor entiende: dos
+de cuatro frases sin un error en las casillas, al instante y sin trabar
+nada; erra cosas que la posición aclara ("de dos" por e2, "en roco").
+Chrome pone signos solo con `unspokenPunctuation` desde la 151, pero en
+Android (Chrome 158) no lo trae; en la compu sí. Whisper corriendo en el
+celu (transformers.js, modelo base) pone mejor los signos pero entiende peor
+(casillas en una de cuatro), tarda 13–15 s por cada 8–10 s de audio con el
+procesador, traba la pantalla 400–700 ms por nota, y con dos modelos
+cargados cuelga la pestaña. El teclado escribe de corrido igual que Chrome.
+Armar los signos con reglas (punto en cada pausa, pregunta si arranca con
+"qué") no alcanza: no sabe dónde termina una pregunta. **Juan eligió (9-dic)
+guardar las notas como salen, sin signos, y que Claude las ordene al
+leerlas**, con la posición al lado. Ponerles signos con un modelo de
+lenguaje adentro de la app, con una clave suya, quedó afuera por ahora
+(*"no sé si me cierra"*).
+
+- [x] ~~**El momento crítico**. La app frena antes de que Juan mueva cuando
+      hay algo que mirar: la mejor le saca mucho a la segunda. Pide que
+      piense (y dicte) sin decir qué hay. Primero el criterio con el revisor
+      de ajedrez: el umbral, cuántas veces por partida como mucho, y que no
+      salte en las de libro ni con la partida ya decidida.~~ Hecho en la
+      v1.52, a prueba (18-dic): la caja de la Nota se abre con "Momento
+      crítico: ¿qué ves?" cuando hay una sola jugada que sirve o mate en 3.
+
 ### Mudado el 17-dic (la noche, al cerrar la etapa)
 
 La etapa entera, tal cual estaba en la hoja, al tachar su último ítem

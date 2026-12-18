@@ -967,16 +967,84 @@ async function turnoDelMotor() {
       jugada = mpv > 1 ? elegirConVariedad([{ cp: r.cp, mate: r.mate, mov: r.mejor }, r.segunda, r.tercera], r.mejor, VARIEDAD_POS, Math.random()) : r.mejor;
     }
     if (yo !== PENSANDO || fenPos() !== fen || !jugada) return;
+    /* el momento crítico se mira mientras el motor "piensa": aparece con
+       su jugada, no después */
+    const critico = await mirarCritico(yo, fen, jugada);
+    if (yo !== PENSANDO || fenPos() !== fen) return;
     const falta = espera - (performance.now() - t0);
     if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
     if (yo !== PENSANDO || fenPos() !== fen) return;
+    /* la Pista tocada durante la espera también cuenta: se mira justo antes
+       de mostrar, porque `moverPos` la pide y la apaga (revisor de ajedrez) */
+    const pidio = !!POS.pidePista;
     moverPos(jugada);
+    if (critico && !pidio && POS.ucis.join(" ") === critico.split(" moves ")[1]) frenarCritico(critico);
   } catch (e) {
     PEDIDO_POS = null;
     if (MPV_POS) { MPV_POS = false; if (MOTOR_POS) MOTOR_POS.multiPV(1); }
     window.mostrarError("posición: el motor", e);
   }
 }
+/* EL MOMENTO CRÍTICO (v1.52, etapa "Pensar en voz alta"). Con la jugada
+   del motor ya elegida, se mira la posición que le queda a Juan: el motor a
+   fuerza plena, MultiPV 2, profundidad 12 (alcanza: contra 18 marca lo
+   mismo, y en el celu tarda lo que la espera), con la historia y solo entre
+   lo que Juan puede jugar, como la Pista. Si `momentoCritico` dice que sí,
+   devuelve la clave de esa posición (arranque y jugadas, como la Pista);
+   si algo falla, null: el momento crítico nunca traba la jugada. La primera
+   jugada de un link no frena: esa posición la eligió Juan. */
+const PROF_CRITICO = 12;
+async function mirarCritico(yo, fen, jugada) {
+  try {
+    const c = new Chess(fen);
+    const hizo = c.move({ from: jugada.slice(0, 2), to: jugada.slice(2, 4), promotion: jugada[4] || "q" });
+    if (!hizo || c.game_over()) return null;
+    const ucis = POS.ucis.concat(jugada), clave = POS.inicial + " moves " + ucis.join(" ");
+    const fen2 = c.fen(), legales = c.moves({ verbose: true });
+    const libro = await cargarLibro();
+    if (yo !== PENSANDO) return null;
+    const vistos = POS.criticos || [];
+    const ctx = { legales: legales.length, deLibro: libro.pos.has(claveLibro(fen2)), esRecaptura: false,
+                  k: Math.floor(ucis.length / 2), yaVisto: vistos.some(x => x.clave === clave),
+                  momentos: vistos.filter(x => (clave + " ").startsWith(x.clave + " ")).map(x => x.k),
+                  pistaPedida: !!POS.pidePista };
+    /* lo que se sabe sin el motor, antes de pedirle nada */
+    if (!momentoCritico({ mate: 1, segunda: { cp: 0 } }, ctx)) return null;
+    MOTOR_POS.enviar("setoption name Skill Level value 20");
+    MOTOR_POS.multiPV(2); MPV_POS = true;
+    PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_CRITICO, true, ucis, jugadasDeJuan(fen2) || undefined);
+    const r = await PEDIDO_POS;
+    PEDIDO_POS = null;
+    MOTOR_POS.multiPV(1); MPV_POS = false;
+    if (yo !== PENSANDO || !r || !r.mejor) return null;
+    const mejor = legales.find(m => m.from + m.to + (m.promotion || "") === r.mejor);
+    ctx.esRecaptura = esRecapturaDe(hizo, mejor);
+    ctx.pistaPedida = !!POS.pidePista;
+    /* `__criticoSiempre`: el arnés lo prende para ver la caja sin buscar una
+       posición (como `__esperaPos`); el tope y la separación siguen valiendo */
+    if (!window.__criticoSiempre && !momentoCritico(r, ctx)) return null;
+    return clave;
+  } catch (e) {
+    PEDIDO_POS = null;
+    if (MPV_POS) { MPV_POS = false; if (MOTOR_POS) MOTOR_POS.multiPV(1); }
+    if (!/cancelado/.test(e && e.message)) window.LOG && window.LOG.add("!", "momento crítico: " + (e.message || e));
+    return null;
+  }
+}
+/* frena: la caja de la Nota se abre con la pregunta (la C del revisor de
+   UX), sin foco (el teclado movería el tablero) y sin arrancar el dictado
+   (eso es tocar Nota, como siempre). No traba nada: si Juan mueve igual,
+   la caja vacía no deja nota. Una nota vieja abierta deja su lugar. */
+function frenarCritico(clave) {
+  (POS.criticos = POS.criticos || []).push({ clave, k: Math.floor(POS.ucis.length / 2) });
+  POS.critico = clave;
+  POS.notaAbierta = null; POS.notaEditando = true;
+  repintarTiraPos();
+}
+/* la caja es la del momento crítico mientras Juan no movió de ahí */
+const criticoAca = () => !!(POS && POS.critico && POS.critico === clavePista() && !finPos() &&
+                           juegoPos().turn() === POS.yo);
+
 /* LA JUGADA DE LA APERTURA, o null si no hay apertura o ya no se sigue.
    Con más de una candidata, el motor las mira todas con fuerza plena
    (`searchmoves`, MultiPV = cuántas) y se sortea entre las que quedan a
@@ -1190,6 +1258,8 @@ function empezarDictado() {
 }
 /* al jugar Juan: lo escrito y lo parcial se pegan a su jugada */
 function pegarNota(i) {
+  /* el momento crítico se va con la jugada: volver con Deshacer no lo repite */
+  POS.critico = null;
   const texto = juntarNota(POS.notaPend, DICT.parcial);
   pararDictado();
   if (texto) POS.notas[i] = texto;
@@ -1219,7 +1289,9 @@ function pintarNota(fin) {
   const abierta = ab != null && POS.notas[ab];
   const escribe = !fin && POS.notaEditando;
   ver("posNotaCaja", !!(abierta || escribe));
-  caja.classList.toggle("vivo", !abierta && escribe);
+  const critico = !abierta && escribe && criticoAca();
+  caja.classList.toggle("vivo", !abierta && escribe && !critico);
+  caja.classList.toggle("critico", critico);
   ver("posNotaVer", !!abierta);
   ver("posNotaVivo", !abierta && escribe && escucha);
   ver("posNotaEsc", !abierta && escribe && !escucha);
@@ -1227,7 +1299,8 @@ function pintarNota(fin) {
     $("posNotaTit").textContent = "Antes de jugar " + sanConNumero(POS.fens[ab], POS.sans[ab]);
     $("posNotaVer").textContent = POS.notas[ab];
   } else if (escribe) {
-    $("posNotaTit").textContent = "Antes de jugar la " + proximaDeJuan();
+    $("posNotaTit").textContent = critico ? "Momento crítico: ¿qué ves?" : "Antes de jugar la " + proximaDeJuan();
+    $("posNotaEsc").placeholder = critico ? "Contalo antes de jugar la " + proximaDeJuan() : "Lo que pensás antes de jugar";
     if (escucha) {
       $("posNotaVivo").innerHTML = sinHtml(POS.notaPend) + (DICT.parcial ? ` <span class="parcial">${sinHtml(DICT.parcial)}</span>` : "");
       /* lo último dicho, a la vista: la caja tiene tope y se corre sola */
@@ -1292,7 +1365,7 @@ function deNuevoPos() {
   cancelarMotorPos();
   pararDictado();
   POS.notas = []; POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.criticos = []; POS.critico = null; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -1712,7 +1785,7 @@ function datosSigue(P, nivel, variedad) {
   return { v: 1, inicial: P.inicial, ucis: P.ucis.slice(), yo: P.yo, yo0: P.yo0, objYo: P.objYo,
     nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, variedad, variedad0: P.variedad0,
     objetivo: P.objetivo, ap: P.ap, clave: P.clave, anotado: !!P.anotado, deshizo: !!P.deshizo,
-    conPista: !!P.conPista, pistas: P.pistas || [], cambios: P.cambios || [],
+    conPista: !!P.conPista, pistas: P.pistas || [], criticos: P.criticos || [], cambios: P.cambios || [],
     notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "" };
 }
 /* lo guardado vuelto partida, o null si no se puede jugar tal cual */
@@ -1736,6 +1809,7 @@ function posDeDatos(d) {
   return {
     pos: { inicial: d.inicial, fens, sans, ucis, desde: null, error: null, pista: null, pidePista: false,
       cambios: lista(d.cambios).filter(x => typeof x === "string"), conPista: !!d.conPista, pistas: lista(d.pistas),
+      criticos: lista(d.criticos).filter(x => x && typeof x.clave === "string" && Number.isInteger(x.k)),
       notas, notaPend, notaEditando: !!notaPend.trim(), notaAbierta: null,
       yo: d.yo, yo0: color(d.yo0) ? d.yo0 : d.yo, objYo: color(d.objYo) ? d.objYo : d.yo,
       nivel0: nivel(d.nivel0) || nivel(d.nivel) || 4, nivelMin: nivel(d.nivelMin) || nivel(d.nivel) || 4,

@@ -969,6 +969,14 @@
   #posNotaCaja { margin: 20px 0 0; padding: var(--e-3) var(--e-4); background: var(--superficie); max-height: 150px; overflow-y: auto;
                  border: 1px solid var(--linea); border-radius: 12px; }
   #posNotaCaja.vivo { border-color: var(--acento); }
+  /* EL MOMENTO CRÍTICO (v1.52): la misma caja, con borde ámbar (lo que se
+     señala) y no verde, también mientras se dicta; el título en ámbar y en
+     un renglón. Sin relleno ámbar: ese es la frase encendida */
+  #posNotaCaja.critico { border-color: var(--senal); }
+  /* el texto de ayuda en `--tenue` y no en el gris de Chrome (3,2:1): en el
+     momento crítico es la mitad del mensaje, dice qué jugada (revisor de UX, v1.52) */
+  #posNotaEsc::placeholder { color: var(--tenue); opacity: 1; }
+  #posNotaCaja.critico #posNotaTit { color: var(--senal); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #posFin + #posNotaCaja { margin-top: var(--e-3); }
   #posNotaTit { margin: 0 0 2px; font-size: var(--t-secundario); color: var(--tenue); }
   #posNotaVivo { min-height: 44px; cursor: text; }

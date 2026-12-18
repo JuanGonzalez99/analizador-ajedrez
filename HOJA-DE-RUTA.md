@@ -10,22 +10,18 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (17-dic-2026).** La etapa en curso es **Pensar en voz alta**, y
-sigue "El momento crítico". **El análisis después de jugar** se cerró el
-17-dic con "acá se te fue" (v1.51, a prueba; la etapa está en
-`HOJA-DE-RUTA-HECHO.md`): abrir desde el Compartir de chess.com (v1.39), la
-barra en vivo (v1.41), toda la partida a la vista mientras se analiza
-(v1.43), la última partida sin pedirla (v1.44), la nota de cada jugada
-(v1.45), las notas para el profe (v1.46), que la partida en curso
-sobreviva a salir (v1.49), jugar la mejor con un toque (v1.50, a prueba) y
-dónde se fue la partida (v1.51, a prueba). Después viene el **Explorador
-de aperturas** (entró el 9-dic con Pensar en voz alta; Juan: pensar en voz
-alta es *"justo lo que necesito"*), y recién ahí se retoma **Posiciones
-(etapa 4)**, en pausa con "Lo que ya estaba de Posiciones y Armar", "Jugar
-con reloj", "La partida contra el motor sobrevive a salir", Abandonar y
-Navegar. Noche por medio, el segundo ítem es de compu ("Tandas"). Arreglos
-y Relleno se hacen también de día, por tandas. Lo ya hecho vive en
-`HOJA-DE-RUTA-HECHO.md` y no se lee cada noche.
+**Estado (18-dic-2026).** La etapa en curso es el **Explorador de
+aperturas**, y sigue "De dónde salen los números". **Pensar en voz alta** se
+cerró el 18-dic con el momento crítico (v1.52, a prueba), después de la
+nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
+análisis después de jugar** se cerró el 17-dic con "acá se te fue" (v1.51,
+a prueba; la etapa está en `HOJA-DE-RUTA-HECHO.md`). Después del
+Explorador se retoma **Posiciones (etapa 4)**, en pausa con "Lo que ya
+estaba de Posiciones y Armar", "Jugar con reloj", "La partida contra el
+motor sobrevive a salir", Abandonar y Navegar. Noche por medio, el segundo
+ítem es de compu ("Tandas"). Arreglos y Relleno se hacen también de día,
+por tandas. Lo ya hecho vive en `HOJA-DE-RUTA-HECHO.md` y no se lee cada
+noche.
 
 ## Cómo entra lo nuevo (Juan, 20-nov-2026)
 
@@ -200,7 +196,8 @@ alarga se ve, igual que una etapa.
   del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Cuánto le quedaba
   en los momentos críticos" (v1.48) y "Los links «Antes de» también en el texto
-  de Posiciones".
+  de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
+  crítico".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -344,48 +341,14 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       26.Bd2; debería decir "Tu caballo de e5 sigue a tiro"). Va con su
       prevención (Prevenciones pendientes).
 
-## Pensar en voz alta (pedido de Juan, 8-dic) · etapa en curso
+- [ ] **"Ver la jugada" se sale del botón Pista en el celu** (revisor de
+      UX, v1.52; ya estaba): en el segundo escalón el texto pasa el borde
+      (`scrollWidth`/`clientWidth` 122/118 a 412, 118/109 a 386). Probar
+      `gap: var(--e-1)` o sacar el ícono en ese escalón cuando no entra;
+      el rótulo no cambia. Medido a 386. Va con su prevención (el rótulo
+      más largo, también desbordado; Prevenciones pendientes).
 
-Juan, 8-dic, después de mirar mychesscoach.app: *"algo que me ayudaría
-mucho, principalmente a aprender principios, identificar la raíz de mis
-errores, y demás, es algo que me imagino deben hacer los profes en la vida
-real: jugar con el alumno, y que el alumno explique su proceso de
-pensamiento"*. Lo veía en un chat con Claude, pero la espera de cada
-respuesta lo hacía incómodo. La propuesta que le copó (*"creo que es justo
-lo que necesito, y metido adentro de la app"*): **la app junta y Claude
-corrige al final, una sola vez**. Juan juega contra el motor en Posiciones
-y antes de cada jugada dicta una línea; la nota queda pegada a la jugada.
-Lo de corregir en el momento o al final: se corrige al final, como hacen los
-profes (cortar en cada jugada rompe la partida y termina pensando el profe),
-y en el medio solo se frena en los momentos críticos. El plan de estudio
-del profe (objetivo, diagnóstico, ritmo) se afina con Juan aparte (*"me
-copa, lo vamos afinando"*): no es de la app.
-
-**El dictado, medido en su A54 el 8 y 9-dic** con una página de prueba
-suelta (ya borrada), las mismas frases de ajedrez en todas. El dictado de
-Chrome adentro de la página (Web Speech API) es el que mejor entiende: dos
-de cuatro frases sin un error en las casillas, al instante y sin trabar
-nada; erra cosas que la posición aclara ("de dos" por e2, "en roco").
-Chrome pone signos solo con `unspokenPunctuation` desde la 151, pero en
-Android (Chrome 158) no lo trae; en la compu sí. Whisper corriendo en el
-celu (transformers.js, modelo base) pone mejor los signos pero entiende peor
-(casillas en una de cuatro), tarda 13–15 s por cada 8–10 s de audio con el
-procesador, traba la pantalla 400–700 ms por nota, y con dos modelos
-cargados cuelga la pestaña. El teclado escribe de corrido igual que Chrome.
-Armar los signos con reglas (punto en cada pausa, pregunta si arranca con
-"qué") no alcanza: no sabe dónde termina una pregunta. **Juan eligió (9-dic)
-guardar las notas como salen, sin signos, y que Claude las ordene al
-leerlas**, con la posición al lado. Ponerles signos con un modelo de
-lenguaje adentro de la app, con una clave suya, quedó afuera por ahora
-(*"no sé si me cierra"*).
-
-- [ ] **El momento crítico**. La app frena antes de que Juan mueva cuando
-      hay algo que mirar: la mejor le saca mucho a la segunda. Pide que
-      piense (y dicte) sin decir qué hay. Primero el criterio con el revisor
-      de ajedrez: el umbral, cuántas veces por partida como mucho, y que no
-      salte en las de libro ni con la partida ya decidida.
-
-## Explorador de aperturas (pedido de Juan, 8-dic)
+## Explorador de aperturas (pedido de Juan, 8-dic) · etapa en curso
 
 Juan, 8-dic, sobre la pestaña Explore de mychesscoach.app (el nombre y el
 ECO, el tablero con flechas a las respuestas más jugadas, y una fila por
@@ -668,6 +631,27 @@ a Arreglos o a Relleno según lo que sea.
   tarjeta de la variante con el modo "en la tarjeta"; la línea corta del
   motor; resumen de la variante contra la partida; aviso de confianza
   cuando la variante se alarga.
+
+### El momento crítico (v1.52, 18-dic)
+
+- [ ] ⏸ espera a Juan · **¿Ganar material que se gana de dos maneras
+      también frena?** (revisor de ajedrez, v1.52). Hoy frena solo cuando
+      hay una sola jugada que sirve: de 93 posiciones sintéticas donde la
+      mejor gana 2 o más, frenan 16, y 40 no porque la segunda también gana
+      (`8/1p3pkp/1qp2pn1/p2prP1P/P5Q1/1P1B2P1/2P5/3R1K2 w - - 1 36`: fxg6 y
+      hxg6 comen el caballo). Es lo que más se escapa en el club. La
+      recomendación es esperar a verlo en uso y, si hace falta, sumar "el
+      motor acaba de dejar algo" (que la evaluación cambie entre el turno de
+      Juan y el anterior). Con eso, medir también el umbral y el tope con
+      sus partidas y sus notas (hoy salen de partidas sintéticas: ~0,6 por
+      partida).
+
+- [ ] ⏸ espera a Juan · **¿El momento crítico sigue tu "Mate a la vista"?**
+      (revisor de ajedrez, v1.52). Hoy frena con mate en 3 o menos fijo
+      (`MATE_A_LA_VISTA`), no con el ajuste "Mate a la vista" (`MATE_VISTA()`):
+      con "solo en 1", frena en un mate en 3 que después el análisis no te
+      marca como omitido. Recomendación: que siga tu ajuste (pasarlo por
+      `ctx`).
 
 ### La nube (1-dic)
 
@@ -990,6 +974,12 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       "Tu peón de c7 queda sin defender", y lo que pasa es Nxc7+, jaque y
       torre de a8. Falta una frase para el doble que la jugada le deja al
       rival.
+
+- [ ] **El profe no sabe dónde frenó el momento crítico** (revisor de UX,
+      v1.52). El texto de Copiar para el profe no dice en qué jugadas frenó
+      la app (`POS.criticos`), ni si Juan dejó nota ahí o movió sin
+      escribir: es justo lo que el profe quiere mirar. Criterio con el
+      revisor de ajedrez (cómo se dice, una línea por momento).
 
 ### Limpieza de código
 

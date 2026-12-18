@@ -358,7 +358,7 @@ tocar y se leería como lo elegido (`npm test` lo controla en todo el CSS).
 | | valor | por qué |
 |---|---|---|
 | `--inventada` | `#b48ce0` | lo inventado (la prueba) como texto o borde: 6,1 sobre fondo. El violeta de la flecha, `#6a1b9a`, da 1,8 y queda solo en el tablero, donde sobre la casilla clara da 7,2 |
-| `--senal` | `#e8a33d` | lo que señala la frase: casilla, flecha y frase encendida (con texto `--fondo` encima). Mismo valor de antes, ahora con nombre |
+| `--senal` | `#e8a33d` | lo que señala la frase: casilla, flecha y frase encendida (con texto `--fondo` encima); y el momento crítico de Posiciones (título y borde de la Nota, v1.52), otro "mirá acá". Mismo valor de antes, ahora con nombre |
 | lo elegido | subrayado de 2 px de `--acento` | en la tira, la variante y el conmutador. En la tira se suma al fondo de la categoría: uno dice qué fue, el otro dónde estás. **En la planilla de la compu va solo** (v1.22): ahí cada jugada ya dice su categoría con el símbolo y el color, y el renglón tenue dice dónde estás; la caja era una segunda marca. Por eso ahí el mouse no subraya: enciende el texto (`--texto`) |
 | cuadrito encendido | borde `--acento`, fondo acento al 14% sobre superficie | |
 

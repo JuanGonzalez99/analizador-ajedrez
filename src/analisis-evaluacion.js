@@ -449,6 +449,47 @@ const MATE_A_LA_VISTA = 3;
    la posición pareja (ver `derivarFilas`, H3) */
 const UNICA_PCT = winPct(150) - winPct(0);
 
+/* ¿`j` retoma lo que acaba de comer `anterior`? (la regla está explicada en
+   `derivarFilas`: la misma casilla, o una pieza del mismo valor). Sale a una
+   función para que el momento crítico de Posiciones (v1.52) cuente la misma
+   recaptura que la tarjeta: en la rama del hueco, si frena y Juan la
+   encuentra, la tarjeta dice "Genial, era la única" con la misma cuenta (la
+   rama del mate frena también donde Genial no sale: es otra pregunta). */
+function esRecapturaDe(anterior, j) {
+  const vComido = anterior && anterior.captured ? VALOR[anterior.captured] || 0 : 0;
+  return !!(j && j.captured && vComido &&
+            (anterior.to === j.to || (vComido >= 3 && vComido === (VALOR[j.captured] || 0))));
+}
+
+/* EL MOMENTO CRÍTICO (v1.52, etapa "Pensar en voz alta"; criterio del
+   revisor de ajedrez, medido en 42 partidas sintéticas de club contra los
+   ocho niveles): antes de que Juan mueva, ¿hay algo que mirar? Es la misma
+   cuenta de "Genial, era la única", hecha antes de jugar: la mejor le saca a
+   la segunda 13,5 puntos de probabilidad (`UNICA_PCT`), o hay mate en
+   `MATE_A_LA_VISTA` o menos que la segunda no da. `r` es lo del motor
+   (MultiPV 2, desde el lado que mueve); `ctx`: `legales`, `deLibro`,
+   `esRecaptura` (la mejor retoma lo que el motor acaba de comer), `k` (la
+   jugada de Juan en esta línea), `momentos` (los k de los que ya frenaron en
+   esta línea), `yaVisto` (esta misma posición ya frenó: se volvió con
+   Deshacer) y `pistaPedida`. Con tope y separación salió ~0,6 por partida,
+   y cerca del 60 % de las partidas no frena nunca. */
+const CRITICO_TOPE = 2, CRITICO_SEPARA = 3;
+function momentoCritico(r, ctx) {
+  if (!r || !ctx || ctx.legales < 2 || ctx.deLibro || ctx.yaVisto || ctx.pistaPedida) return false;
+  if (!r.segunda) return false;
+  const m = ctx.momentos || [];
+  if (m.length >= CRITICO_TOPE) return false;
+  if (m.length && ctx.k - Math.max(...m) < CRITICO_SEPARA) return false;
+  /* desde el lado que mueve: `aBlancas` con turno "w" deja el signo y pone los topes */
+  const a1 = aBlancas(r, "w"), a2 = aBlancas({ cp: r.segunda.cp, mate: r.segunda.mate }, "w");
+  /* el orden importa: una recaptura que da mate frena (invita a ver el mate) */
+  if (r.mate != null && r.mate >= 1 && r.mate <= MATE_A_LA_VISTA) return !(r.segunda.mate > 0);
+  if (ctx.esRecaptura) return false;
+  /* la partida ya decidida: la mejor pierde por 3, o la segunda ya gana por 2 */
+  if (a1 <= -300 || a2 >= 200) return false;
+  return Math.abs(winPct(a1) - winPct(a2)) >= UNICA_PCT;
+}
+
 /* bandas de la posición, en peones y desde el lado del que mueve */
 const banda = x => x <= -2 ? "perdiendo" : x >= 2 ? "ganando" : "parejo";
 
@@ -955,9 +996,7 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
        salía "Genial, era la única". Solo con piezas: un peón por otro en la
        otra punta del tablero no es recuperar nada (frases con motor). */
     const vComido = anterior && anterior.captured ? VALOR[anterior.captured] || 0 : 0;
-    const esRecaptura = !!(j.captured && vComido &&
-                           (anterior.to === j.to ||
-                            (vComido >= 3 && vComido === (VALOR[j.captured] || 0))));
+    const esRecaptura = esRecapturaDe(anterior, j);
     /* y si lo que retomás no vale más que lo que te comieron, es un cambio
        parejo: "el rival erró y lo cobraste" no lo dice (22.Nxa5 Bxd3) */
     const cambioParejo = esRecaptura && (VALOR[j.captured] || 0) <= vComido;
