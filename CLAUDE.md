@@ -176,6 +176,12 @@ quiera cambiar.
   `.sel`, `.pend`), grepear `pruebas/` por ese nombre: el arnés lo puede
   estar leyendo con el sentido viejo (16-dic: el mono contó como
   analizadas las pendientes que la v1.43 hizo tocables).
+- **Lo que se decide en segundo plano y se muestra después, con sus
+  guardas leídas justo antes de mostrar** (v1.52: la Pista tocada durante
+  la espera del motor no frenaba el momento crítico porque se miró donde se
+  calculó). Atrapa todo lo que corre async y se pinta después: la Pista, la
+  Nota, cambiar color o nivel a mitad de una espera. Y todo campo nuevo de
+  `POS` que decide algo se cruza con `datosSigue` y su carga.
 - **Un arreglo va contra lo que supone el código, no contra el caso**: qué
   suposición rompía y qué otros casos la rompen; un solo predicado, y si
   saca algo de una cuenta, todas las cuentas de lo mismo pasan por él.

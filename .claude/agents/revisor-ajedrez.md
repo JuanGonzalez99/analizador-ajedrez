@@ -239,7 +239,11 @@ de memoria una posición de ajedrez").
   filtrar el lado y cortando en −2): cambiá cada regla por su atajo y
   corré las pruebas; cada mutante tiene que caer en alguna. Si no cae,
   pedí el caso que lo separa. Atrapa todo criterio con umbrales
-  (`categorizar`, `relojesDe`, `seTeFue`).
+  (`categorizar`, `relojesDe`, `seTeFue`). Y entre los mutantes, siempre tres que
+  se olvidan (v1.52, causa B: en `momentoCritico` sobrevivían el orden
+  entre reglas, el signo del mate y los cortes): **el orden** (un caso que
+  active dos reglas a la vez), **el signo** (el mismo número del otro lado)
+  y **cada corte con su valor exacto y el de al lado**.
 
 ## Qué decidís vos y qué no
 
