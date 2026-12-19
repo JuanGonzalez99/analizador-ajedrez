@@ -1924,6 +1924,31 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     if (!/El motor la sigue/.test(ap.sigue.texto)) console.log("OJO: con la apertura recién abierta el renglón no dice que la sigue: " + ap.sigue.texto);
     if (!/dejó la apertura con 1…e5/.test(ap.salio.texto)) console.log("OJO: después de 1…e5 el renglón no dice que salió: " + ap.salio.texto);
   }
+  /* EL MOMENTO CRÍTICO, QUE SE ABRE SOLO (`vigilarQuieto`, segunda parte,
+     19-dic): con `critico=si` y `__criticoSiempre`, Juan juega las blancas
+     de la partida falsa (el falso solo contesta prefijos de ella) hasta que
+     el motor sale del libro y la caja de la Nota se abre con la pregunta
+     sin que nadie la toque. Mientras pasa, nada se corre; y la caja pasa por
+     las medidas de cada noche con su captura, `posicion-critico`. */
+  {
+    await pg.evaluate(() => { window.__criticoSiempre = true;
+      location.hash = "fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR_w_KQkq_-_0_1&color=w&critico=si"; });
+    await pg.waitForFunction(() => document.querySelector('#posTablero [data-sq="e2"]'), null, { timeout: 8000 }).catch(() => {});
+    await pg.waitForTimeout(400);
+    let abrio = false, q = null, k = 0;
+    for (; k + 1 < FALSA.ucis.length && k < 40 && !abrio; k += 2) {
+      const u = FALSA.ucis[k];
+      await pg.click(`#posTablero [data-sq="${u.slice(0, 2)}"]`); await pg.click(`#posTablero [data-sq="${u.slice(2, 4)}"]`);
+      await vigilarQuieto(pg);
+      await pg.waitForFunction(n => document.querySelectorAll("#posJugadas .j").length >= n, k + 2, { timeout: 8000 }).catch(() => {});
+      await pg.waitForTimeout(300);
+      abrio = await pg.evaluate(() => !!document.querySelector("#posNotaCaja.critico"));
+      q = await leerQuieto(pg);
+    }
+    if (!abrio) console.log("OJO: con critico=si y __criticoSiempre la caja del momento crítico no se abrió en " + k / 2 + " jugadas");
+    else { ojosQuieto("el momento crítico, al abrirse solo (jugada " + k / 2 + ")", q); await foto("posicion-critico"); }
+    await pg.evaluate(() => { window.__criticoSiempre = false; });
+  }
   /* LA POSICIÓN QUE LLEGA YA TERMINADA (revisor, v1.2): sin jugadas de
      Juan, "Otra vez" no tiene a qué volver y no tiene que verse */
   await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; },
