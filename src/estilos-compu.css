@@ -975,7 +975,10 @@
        (v1.27, `disposicion` de `mirar`): "47s Bc5" se leía como una frase.
        El ancho total no cambia: los 8 salen de la columna de los segundos,
        que con 48 entra "1:05" igual */
-    .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 48px 120px 56px; gap: 0; }
+    /* (v1.55) las de las jugadas ceden hasta 72 y 96 cuando el panel no
+       llega (a 1000 la planilla con reloj medía 359 en 338 y scrolleaba
+       de costado); donde entra, igual que antes */
+    .jugadas.planilla > div:not(.var) { grid-template-columns: 32px minmax(72px, 96px) 48px minmax(96px, 120px) 56px; gap: 0; }
     .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 24px; }
     .lateral.sinReloj .jugadas.planilla > div:not(.var) { grid-template-columns: 32px 96px 112px; }
     .lateral.sinReloj .jugadas.planilla > div:not(.var) > :nth-child(4) { margin-left: 16px; }
@@ -1110,4 +1113,11 @@
        32 de barra quedaba pegado a los bordes. Ahora es la de fábrica de la
        compu y se ve en toda Partida; los 4 px salen del tablero. */
     .evalbar.ancha { width: 36px; }
+  }
+  /* [PC] (v1.55.1) de 1000 a 1099 la columna de las categorías cede a 100 (lo que entra "?? Error grave") y
+     los nombres se reparten lo que deja (el 34 % de la v1.7 no la dejaba
+     ceder): un nombre de 25 letras dejaba ver 96 px, menos de la vara de 110 */
+  @media (min-width: 1000px) and (max-width: 1099px) {
+    #resumenAncho th:first-child { width: 100px; }
+    #resumenAncho th:not(:first-child) { width: auto; }
   }
