@@ -1170,9 +1170,12 @@ function pintarResumen(prof) {
     `<div class="gr">${prec(fs)}</div>` +
     `<div class="pe">${pie(fs)}</div></div>`;
   $("marcador").innerHTML = lado(cab.White || "Blancas", B) + lado(cab.Black || "Negras", N);
+  /* el nombre en un renglón que corta con "…" si no entra (v1.22), y entero
+     en el globito; desde la v1.55 también en la tabla del celu */
+  const nomCab = n => `<th title="${n}"><span class="nom">${n}</span></th>`;
 
   $("resumen").innerHTML = `
-    <thead><tr><th></th><th>${cab.White || "Blancas"}</th><th>${cab.Black || "Negras"}</th></tr></thead>
+    <thead><tr><th></th>${nomCab(cab.White || "Blancas")}${nomCab(cab.Black || "Negras")}</tr></thead>
     <tbody>${ORDEN.map(filaCat).join("")}</tbody>`;
 
   /* la de la compu, en la pestaña Resumen del panel (v1.7): la misma tabla
@@ -1183,9 +1186,6 @@ function pintarResumen(prof) {
   /* con las diez categorías, también las que dan 0 para los dos (Juan, sobre
      la v1.7: "no me gusta que se oculten los 0"); lo que no entra lo dice el
      fundido */
-  /* el nombre en un renglón que corta con "…" si no entra (v1.22), y entero
-     en el globito */
-  const nomCab = n => `<th title="${n}"><span class="nom">${n}</span></th>`;
   $("resumenAncho").innerHTML = `
     <thead><tr><th></th>${nomCab(cab.White || "Blancas")}${nomCab(cab.Black || "Negras")}</tr></thead>
     <tbody><tr class="prec"><td>Precisi\u00f3n</td>${celdaPrec(B)}${celdaPrec(N)}</tr>` +

@@ -268,6 +268,12 @@
      v0.98 fueron en tarjeta (superficie, borde, radio 12) y a Juan le
      "quedaron raras" (DISENO §2); se sacó en la v0.99. */
   .tw { overflow-x: auto; }
+  /* EL NOMBRE LARGO DEL RESUMEN NO EMPUJA LA TABLA (v1.55): a 386, con dos
+     nombres de 25 letras, medía 483 en 358 y scrolleaba de costado. Corta
+     con "…" a 112 (deja ver más de la vara de 110); con un nombre que entra
+     no cambia nada */
+  #resumen th > .nom { display: inline-block; max-width: 112px; overflow: hidden; text-overflow: ellipsis;
+                       white-space: nowrap; vertical-align: bottom; }
   /* LAS PUNTAS AL RAS (v0.102): la primera y la última columna sin relleno
      afuera, así el texto de la tabla arranca donde arrancan el título y la
      leyenda de su sección. Con los 6 de antes la tabla se veía corrida. */

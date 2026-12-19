@@ -278,6 +278,12 @@
      v0.98 fueron en tarjeta (superficie, borde, radio 12) y a Juan le
      "quedaron raras" (DISENO §2); se sacó en la v0.99. */
   .tw { overflow-x: auto; }
+  /* EL NOMBRE LARGO DEL RESUMEN NO EMPUJA LA TABLA (v1.55): a 386, con dos
+     nombres de 25 letras, medía 483 en 358 y scrolleaba de costado. Corta
+     con "…" a 112 (deja ver más de la vara de 110); con un nombre que entra
+     no cambia nada */
+  #resumen th > .nom { display: inline-block; max-width: 112px; overflow: hidden; text-overflow: ellipsis;
+                       white-space: nowrap; vertical-align: bottom; }
   /* LAS PUNTAS AL RAS (v0.102): la primera y la última columna sin relleno
      afuera, así el texto de la tabla arranca donde arrancan el título y la
      leyenda de su sección. Con los 6 de antes la tabla se veía corrida. */
@@ -2308,7 +2314,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.55 · 19-12";
+  window.VERSION = "v1.55.1 · 19-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -15733,9 +15739,12 @@ function pintarResumen(prof) {
     `<div class="gr">${prec(fs)}</div>` +
     `<div class="pe">${pie(fs)}</div></div>`;
   $("marcador").innerHTML = lado(cab.White || "Blancas", B) + lado(cab.Black || "Negras", N);
+  /* el nombre en un renglón que corta con "…" si no entra (v1.22), y entero
+     en el globito; desde la v1.55 también en la tabla del celu */
+  const nomCab = n => `<th title="${n}"><span class="nom">${n}</span></th>`;
 
   $("resumen").innerHTML = `
-    <thead><tr><th></th><th>${cab.White || "Blancas"}</th><th>${cab.Black || "Negras"}</th></tr></thead>
+    <thead><tr><th></th>${nomCab(cab.White || "Blancas")}${nomCab(cab.Black || "Negras")}</tr></thead>
     <tbody>${ORDEN.map(filaCat).join("")}</tbody>`;
 
   /* la de la compu, en la pestaña Resumen del panel (v1.7): la misma tabla
@@ -15746,9 +15755,6 @@ function pintarResumen(prof) {
   /* con las diez categorías, también las que dan 0 para los dos (Juan, sobre
      la v1.7: "no me gusta que se oculten los 0"); lo que no entra lo dice el
      fundido */
-  /* el nombre en un renglón que corta con "…" si no entra (v1.22), y entero
-     en el globito */
-  const nomCab = n => `<th title="${n}"><span class="nom">${n}</span></th>`;
   $("resumenAncho").innerHTML = `
     <thead><tr><th></th>${nomCab(cab.White || "Blancas")}${nomCab(cab.Black || "Negras")}</tr></thead>
     <tbody><tr class="prec"><td>Precisi\u00f3n</td>${celdaPrec(B)}${celdaPrec(N)}</tr>` +

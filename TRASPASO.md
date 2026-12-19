@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.55**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.55.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5609,6 +5609,27 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.55.1, lo que scrollea de costado con nombres largos** (19-dic, noche;
+segundo ítem, de "La compu, lo que quedó": los tres de la misma causa,
+juntos). Lo marcaban `largos.mjs` y `mirar` con la partida de nombres de
+25 letras. (1) **El Resumen del celu** (`#resumen`): el nombre va en la
+misma `.nom` que la tabla de la compu (`nomCab`, que sube arriba en
+`pintarResumen` para servir a las dos) y corta con "…" a 112 px; con un
+nombre que entra no cambia nada (capturas del celu iguales al byte). A 386
+medía 483 en 358. (2) **[PC] La planilla con reloj a 1000**: las columnas
+de las jugadas ceden de 96 a 72 y de 120 a 96 (`minmax`) cuando el panel
+no llega; medía 359 en 338. (3) **[PC] El Resumen a 1000**: la columna de
+las categorías pasa de 132 a 100 entre 1000 y 1099 (lo justo para "?? Error grave" en un renglón), y los nombres se
+reparten el resto (el 34 % de la v1.7 no la dejaba ceder), para que cada
+nombre deje ver 110.
+
+- **Decisiones**: sin variantes (ajuste de valores sobre lo que ya
+  estaba): cortar con "…" es lo que el Resumen de la compu hace desde la
+  v1.22, y ceder ancho solo cuando no entra deja todo igual donde entra.
+  Se descartó partir el nombre en dos renglones (un nombre de chess.com no
+  tiene espacios y quedaría cortado al medio). Cada cuánto: el Resumen, al
+  terminar cada partida; la planilla, siempre en la compu.
 
 **v1.55, Aprender: el explorador de aperturas con tus partidas** (19-dic,
 noche; primer ítem de la etapa del Explorador, "La pantalla, con tus

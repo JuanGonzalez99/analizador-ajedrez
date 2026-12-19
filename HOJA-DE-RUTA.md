@@ -158,12 +158,10 @@ alarga se ve, igual que una etapa.
       la v1.24; es también la lista de compu de las noches, abajo; la planilla
       que se pasaba en pestañas se hizo en la v1.33.2): "[PC] La planilla de las pestañas no es la misma pieza que a
       1920", "[PC] Las tres mejores todavía se corren con una explicación de
-      dos renglones", "[PC] La planilla con reloj scrollea de costado a
-      1000", "[PC] El Resumen deja ver 92 px de un nombre largo a 1000", "El
-      Resumen del celu scrollea de costado con nombres largos", "El blanco de
+      dos renglones", "El blanco de
       la evaluación en el celu", "Los chevrones de la tira, a veces sin medir
       al abrir la Partida" (Relleno). Los tres que scrollean de costado
-      con nombres largos son la misma causa: juntos.
+      con nombres largos se hicieron juntos en la v1.55.1.
 - [ ] **Limpieza de código, segunda vuelta** (9-dic, del revisor de
       código; invisible, capturas iguales al byte): "Recortar el relato de los
       comentarios de la tarjeta", "`npm run mirar -- --celu`", "Partir
@@ -208,7 +206,7 @@ noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: los que scrollean de costado con nombres largos (juntos), "[PC] Dónde aparece el aviso de un toque en la compu" "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] Dónde aparece el aviso de un toque en la compu" "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en pausa) o de Sueltos.
 
@@ -853,17 +851,17 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       tres mejores son las que había en lugar de la jugada que se mira".
       3 o 4 variantes, en la próxima noche de compu; hasta entonces queda el
       salto de 18 (pasa una vez; el hueco se vería siempre).
-- [ ] **[PC] El Resumen deja ver 92 px de un nombre largo a 1000** (lo
+- [x] ~~**[PC] El Resumen deja ver 92 px de un nombre largo a 1000** (lo
       marcó la pasada de nombres de 25 letras, 3-dic): por debajo de la
-      vara de 110 del rival. Con el Resumen repartido de la v1.24 deja 96.
-- [ ] **[PC] La planilla con reloj scrollea de costado a 1000** (lo
+      vara de 110 del rival. Con el Resumen repartido de la v1.24 deja 96.~~ Hecho en la v1.55.1 (19-dic): la columna de las categorías cede a 100 entre 1000 y 1099; cada nombre deja ver 112.
+- [x] ~~**[PC] La planilla con reloj scrollea de costado a 1000** (lo
       marcó la medida nueva de `largos.mjs`, v1.24, "scrollea de costado";
       ya estaba): sus columnas fijas miden 368 y el panel, 340, así que
       quedan 21 px escondidos con una barra de costado. Causa C: ninguna
-      medida miraba las cajas con `overflow` que esconden algo.
-- [ ] **El Resumen del celu scrollea de costado con nombres largos** (lo
+      medida miraba las cajas con `overflow` que esconden algo.~~ Hecho en la v1.55.1 (19-dic): las columnas de las jugadas ceden (`minmax`) cuando el panel no llega.
+- [x] ~~**El Resumen del celu scrollea de costado con nombres largos** (lo
       marcó la misma medida, v1.24; ya estaba): a 386 la tabla mide 483 en
-      358.
+      358.~~ Hecho en la v1.55.1 (19-dic): el nombre corta con "…" a 112, como en la compu.
 - [ ] **[PC] Posiciones y Armar dejan 54 a 75 px del tablero al panel**
       (lo marcó `huecoTablero`, v1.24; ya estaba): su grilla tiene
       `column-gap: 32px` y el SVG suma su margen de coordenadas, así que
