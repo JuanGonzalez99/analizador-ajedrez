@@ -1313,6 +1313,12 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
      96 "pegados" que ya estaban antes de la variante y tapaban lo único que
      importaba. Lo que se reporta es lo que la variante AGREGA. Y el alto de
      acá es contra el que se compara cuánto empuja cada una. */
+  /* LA CAPTURA SIN SUFIJO ES LA DEL CELU (revisor de UX, v1.55; causa C:
+     una maqueta abrió la app a 1366 y las capturas "de celu" salieron de
+     compu, y el revisor eligió mirándolas). Atrapa toda maqueta que pierda
+     el viewport del celu, con cualquier pantalla. */
+  { const vp = pg.viewportSize();
+    if (!vp || vp.width > 430) console.log(`OJO: ${nombre}: la captura de celu sale a ${vp && vp.width}×${vp && vp.height}, no a 412×760 (abrí la app con el ancho del celu)`); }
   const foto0 = await medirPantalla(pg, medir);
   /* EL REGISTRO DE MEDIDAS POR CAPTURA (`MEDIDAS_POR_CAPTURA`, abajo), contra
      la línea base y en cada tamaño (prevención del 6-dic, segunda parte:
