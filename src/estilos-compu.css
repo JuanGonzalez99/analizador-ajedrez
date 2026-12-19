@@ -859,6 +859,42 @@
        derecha del riel */
     body:is(.conBarra, .conRiel) #aviso { bottom: var(--e-6); left: calc(80px + var(--e-6)); }
   }
+  /* [PC] APRENDER: EL EXPLORADOR (v1.55). El tablero tan alto como la
+     ventana, como Posiciones, y a la derecha el panel: el título, el
+     color, el nombre, el camino y la tabla, con lugar para la columna de
+     la gente. La fila entera se ilumina y su jugada se dibuja en el
+     tablero (`flechaExpl`). */
+  @media (min-width: 1000px) {
+    body.enAprender.conBarra { max-width: none; padding-right: var(--e-6); }
+    #zonaExpl { --ladoTab: clamp(360px, min(100vh - 88px, 100vw - 104px - 24px - 32px - 400px), 1000px); }
+    #zonaExpl:not(.oculto) { display: grid; grid-template-columns: var(--ladoTab) minmax(360px, 480px);
+      grid-template-rows: auto auto 1fr; align-items: start; padding-top: var(--e-2);
+      /* 32 desde la casilla (§1.5): el svg trae el margen de las letras
+         también a la derecha; el aire que sobra, repartido a los dos lados
+         del conjunto (revisor de UX: a 1920 quedaba todo a la derecha) */
+      column-gap: max(var(--e-2), calc(var(--e-8) - var(--ladoTab) * 15 / 366)); justify-content: center; }
+    #zonaExpl .explGrid { display: contents; }
+    #zonaExpl .explIzq { grid-column: 1; grid-row: 1 / -1; }
+    #zonaExpl svg.tab { max-width: var(--ladoTab); }
+    #zonaExpl > .cabvista, #zonaExpl > .explSeg, #zonaExpl .explDer { grid-column: 2; min-width: 0; }
+    body.enVista #zonaExpl > .cabvista { margin-top: calc(var(--ladoTab) * 15 / 366); }
+    #zonaExpl .explSeg button { min-height: 36px; height: 36px; padding-top: 0; padding-bottom: 0; line-height: 1; }
+    .explCam button::before { display: none; }
+    .explNom { margin-top: var(--e-1); }
+    .explT td { height: 40px; }
+    .explT td:first-child button { min-height: 40px; }
+    .explCam button { min-height: 32px; }
+  }
+  @media (hover: hover) and (min-width: 1000px) {
+    .explT tbody tr:is(:hover, :has(button:focus-visible)) td { background: var(--superficie); }
+    .explT tbody tr:is(:hover, :has(button:focus-visible)) td:first-child { box-shadow: -8px 0 0 var(--superficie); }
+    .explT tbody tr:is(:hover, :has(button:focus-visible)) td:last-child { box-shadow: 8px 0 0 var(--superficie); }
+    .explCam button:hover { color: var(--texto); }
+    .explAtajos:not(:empty) { display: block; color: var(--tenue); font-size: var(--t-leyenda); margin: calc(-1 * var(--e-4)) 0 var(--e-6); }
+  }
+  @media (pointer: fine) and (min-width: 1000px) {
+    body.enAprender.conBarra { padding-left: 104px; }
+  }
   /* [PC] NAVEGAR COMO EN UNA APP DE ESCRITORIO (v1.10): el riel también en la
      Partida, Estadísticas y Armar, marcando de dónde se vino, y el "‹" pasa a
      ser el camino ("Análisis › Estadísticas › MewoneX"): el padre hace lo del
