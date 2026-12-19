@@ -10,9 +10,11 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (18-dic-2026).** La etapa en curso es el **Explorador de
-aperturas**, y sigue "De dónde salen los números". **Pensar en voz alta** se
-cerró el 18-dic con el momento crítico (v1.52, a prueba), después de la
+**Estado (19-dic-2026).** La etapa en curso es el **Explorador de
+aperturas**, y sigue "La pantalla, con tus partidas primero" (los números de
+la gente esperan que Juan sume los sitios de lichess al entorno). **Pensar en
+voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
+la v1.54, apagado de entrada y prendido por partida, Juan), después de la
 nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
 análisis después de jugar** se cerró el 17-dic con "acá se te fue" (v1.51,
 a prueba; la etapa está en `HOJA-DE-RUTA-HECHO.md`). Después del
@@ -141,8 +143,7 @@ alarga se ve, igual que una etapa.
 - [ ] **La tarjeta, segunda vuelta** (5-dic: lo que nació después de la
       v1.21; con el revisor de ajedrez y `npm run frases`; «Saca» ya salió
       en la v1.32, y en la v1.34 la imprecisión con «Había» y «La mejor era
-      X» cuando la jugada también comió): "Una daily dice «Pensó: sin
-      reloj» y el PGN trae reloj" (v1.53, hecho); "Dos frases sobre la misma
+      X» cuando la jugada también comió): "Dos frases sobre la misma
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
       de pérdida nombra una pieza que al rival no le conviene comer",
@@ -194,8 +195,7 @@ alarga se ve, igual que una etapa.
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
   (Arreglos); y de la v1.44: "[PC] La fila marcada se corre 3 px en la tabla
   del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
-  celu centrada"; y de la v1.47 (revisor de ajedrez): "Cuánto le quedaba
-  en los momentos críticos" (v1.48) y "Los links «Antes de» también en el texto
+  celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
   de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
   crítico".
 
@@ -204,7 +204,7 @@ noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] Las tres mejores todavía se corren con una explicación de dos renglones", los que scrollean de costado con nombres largos (juntos), "[PC] Dónde aparece el aviso de un toque en la compu" y "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: los que scrollean de costado con nombres largos (juntos), "[PC] Dónde aparece el aviso de un toque en la compu" y "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en pausa) o de Sueltos.
 
@@ -214,19 +214,6 @@ son de la etapa 4 (en pausa) o de Sueltos.
 
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
-
-- [x] ~~**Una daily dice "Pensó: sin reloj" y el PGN trae reloj** (revisor
-      de ajedrez, v1.23.1; ya estaba): las daily de chess.com vienen con
-      `[TimeControl "1/259200"]` y `%clk` en cada jugada, pero
-      `leerCadencia` da null a propósito, así que `tieneReloj` da false.
-      Un estado propio cuando hay `%clk` y la cadencia no se lee: "Pensó:
-      diaria" (lo eligió el revisor); `"-"`, sin TimeControl con `%clk`,
-      "40/7200:3600" o "0+1", "sin medir". La planilla sigue sin columna de
-      tiempo. Cambia el literal de la prueba "con reloj es que el PGN trae
-      %clk" (`analisis.test.mjs`). Leve: `[%clk ::]` pasa `HMS` y se lee
-      como 0:00 (chess.com y lichess no lo generan).~~ Hecho en
-      la v1.53 (18-dic): "diaria" con TimeControl 1/N, "sin medir" con otra
-      cadencia que no se lee, y `[%clk ::]` ya no pasa.
 
 - [ ] **De qué lado jugás sale de dos fuentes** (revisor de ajedrez, v1.31;
       ya estaba). La fila usa `ladoEnJuego` sobre los nombres del JSON de
@@ -361,27 +348,31 @@ el motor juegue una apertura predeterminada, apuntaba un poco a esto"*. La
 apertura del motor desde el link (v1.34) sigue el libro; lo que faltaba es
 qué juega la gente de su nivel.
 
-- [ ] **De dónde salen los números**. Dos caminos, a decidir con números
+- [ ] **La pantalla, con tus partidas primero**. Tocar una jugada baja un
+      nivel; arriba el nombre de la apertura (de `aperturas.json`). Mientras
+      los números de la gente esperan la red (el ítem de abajo), cada fila
+      sale de las partidas de Juan que la app ya baja de chess.com: cuántas
+      veces se jugó y los puntos (las tablas como ½, nunca mezclados con el
+      porcentaje de victorias). La columna de la gente se suma después sin
+      rehacer la forma. Forma nueva: variantes, celu y compu, y una que la
+      haga entrada de Lecciones. Con esto Juan ya lo usa: se cuenta con
+      captura (revisor de rumbo, 19-dic: el primer ítem quedó trabado por la
+      red).
+- [ ] ⏸ espera a Juan (sumar `explorer.lichess.ovh`, `database.lichess.org`
+      y `lichess.org` a los sitios del entorno "Analizador ajedrez"; el
+      19-dic los tres dieron 403 del proxy) · **De dónde salen los números**. Dos caminos, a decidir con números
       antes de dibujar: el explorador de lichess en vivo (lo más completo;
       confirmar si contesta sin cuenta y desde el navegador) o un archivo
       propio armado de la base pública de lichess, las primeras 10 a 12
       jugadas para una franja de rating, partido como `aperturas.json`
       (anda sin internet y no depende de nadie; medir cuánto pesa).
-- [ ] **La pantalla**. Tocar una jugada baja un nivel; arriba el nombre de
-      la apertura (de `aperturas.json`). Forma nueva: variantes, celu y
-      compu, y una que la haga entrada de Lecciones.
-- [ ] **Tus partidas al lado**. En cada posición, además de lo que juega la
-      gente, lo que le jugaron a Juan y cómo le fue (puntos, con las tablas
-      como ½, nunca mezclados con el porcentaje de victorias), y en qué
-      jugada se le suele ir la evaluación en esa apertura.
+- [ ] **Tus partidas al lado de la gente**: con los números de la gente, lo
+      de Juan y lo de la gente en la misma fila, y en qué jugada se le suele
+      ir la evaluación en esa apertura.
 - [ ] **El motor juega lo que juega la gente**. En Posiciones, la apertura
       del link puede seguir las frecuencias en vez del libro, para practicar
       contra las respuestas que se va a cruzar. Criterio con el revisor de
       ajedrez (cuánto azar, hasta qué jugada); va también en `PROFE.md`.
-- [ ] **A prueba: adiviná la jugada**. Desde una apertura, Juan adivina la
-      respuesta más jugada en cada paso. Se cuenta con captura y Juan dice si
-      lo usa.
-
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic
 
 **El primer módulo nuevo, después de partir `index.html`** (reordenamiento
@@ -392,11 +383,8 @@ Práctica y Lecciones, que también son "jugar desde una posición".
 
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
-      por la pantalla que tocan, o al final si no: "Armar dice «Lista para
-      jugar» con el que mueve en mate o ahogado" (v1.45.1, hecho; era de Arreglos); "[celu] El menú Nueva
-      partida en el orden Otra vez, Desde la inicial, Armar…",
-      "Posiciones: elegir la pieza al coronar", "Posiciones: avisar que hay
-      jugadas atrás", "[PC] Posiciones con teclado", "Arrastrar piezas en
+      por la pantalla que tocan, o al final si no: "[celu] «Mueven» de Armar con pastillas",
+      "Posiciones: elegir la pieza al coronar", "[PC] Posiciones con teclado", "Arrastrar piezas en
       Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
       después de las sumas", "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
@@ -456,7 +444,8 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       partida sigue desde la última; la Partida ya navega así. Mientras se
       mira atrás, el tablero no deja mover (o mover arma una variante, a
       decidir con el revisor de ajedrez). Forma nueva, con variantes;
-      resuelve de yapa "Posiciones: avisar que hay jugadas atrás".
+      resuelve de yapa el aviso de que hay jugadas atrás (un difuminado de 24 a
+      la izquierda cuando `scrollLeft > 0`; revisor de UX, v1.1.2).
 
 ## La tarjeta cuenta ideas (pedido de Juan, 15-nov)
 
@@ -516,8 +505,9 @@ Todo va con revisor de ajedrez, y `npm run frases` después de cada cambio.
 - [ ] **El apuro: cuánto te quedaba en el reloj** (Juan, 20-nov; idea vieja
       de `TRASPASO.md` §7.8 y §4nonies, nunca pasada acá). Lo que piensa cada
       jugada ya está (Pensó y la columna Seg.); falta la otra pregunta: ¿cómo
-      salen las jugadas cuando queda poco reloj? `segundosPensados` ya calcula
-      `restan` y no lo emite. Dos trampas medidas: una sola cadencia (como
+      salen las jugadas cuando queda poco reloj? `relojesDe`
+      (`src/analisis-evaluacion.js`) ya calcula `restan`, y desde la v1.48 lo
+      usa el texto para el profe. Dos trampas medidas: una sola cadencia (como
       toda la vista Mes) y el confundidor de siempre —con poco reloj suelen
       ser posiciones más complicadas—, que se separa estratificando (§8). Una
       tabla más en el Mes, con los mismos cortes de §5. Ojo: en la v0.93 se
@@ -742,10 +732,6 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 - [ ] **Posiciones: elegir la pieza al coronar** (v1.1). Hoy va siempre a
       dama. Una fila de cuatro piezas sobre la casilla, como lichess.
-- [ ] **Posiciones: avisar que hay jugadas atrás** (revisor de UX,
-      v1.1.2; celu). El renglón de jugadas, corrido al final, arranca justo
-      en el borde y puede cortar una jugada a la mitad. Un difuminado de 24
-      a la izquierda cuando `scrollLeft > 0`.
 - [ ] **[PC] Posiciones con teclado** (revisor de UX, v1.1): Tab se saltea
       el tablero; el resto de la app se juega con teclado desde la v0.153.
       Y (revisor de UX, v1.38): Posiciones no tiene ningún atajo, ni
@@ -791,8 +777,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       el panel mide 301 a 1366 y a 1920, con ~100 px libres a la derecha a
       1366 y un hueco grande entre la planilla y los botones: ¿el panel toma
       el ancho que sobra (§1.12) y qué llena su alto además de la planilla?
-- [ ] **[celu] El menú Nueva partida en el orden Otra vez, Desde la
-      inicial, Armar, y "Mueven" de Armar con pastillas** (revisor de UX,
+- [ ] **[celu] «Mueven» de Armar con pastillas** (revisor de UX,
       v1.19): en la compu ya va así lo segundo; lo primero espera porque
       cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
       **El orden, hecho en la v1.36** (con Mis posiciones, que tocaba la
@@ -833,7 +818,10 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       cuerpo del panel: se decide junto, que es la misma columna.
 
 - [ ] **[PC] Las tres mejores todavía se corren con una explicación de dos
-      renglones** (lo marcó `quietoAlEncadenar` al estrenarse, 3-dic; el
+      renglones** (revisor de rumbo, 19-dic: su tercera dirección, la
+      variante como el mismo veredicto en otro estado, es la pregunta de
+      «[PC] Lavado de cara (revisor, v0.171)», que espera a Juan: las
+      variantes no la deciden de costado) (lo marcó `quietoAlEncadenar` al estrenarse, 3-dic; el
       revisor de UX ya lo había visto en la v1.22): a 1366 la lista baja
       18 px entre el segundo y el tercer toque. Que la tarjeta de la
       variante reserve lo que pida el texto más largo, o que lo que crece
@@ -969,7 +957,8 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       mecanismo de "acá se te fue" (`seTeFue`) para las tablas que venían
       de ganadas: "ganada" en +3 o más y el final entre −1 y +1. No entró
       en la v1.51 porque mezclar los dos casos le cambia el sentido a la
-      marca. Esperar a que Juan diga si usa la de las perdidas.
+      marca. Se toma como cualquier Relleno; si Juan dice que no usa la de las
+      perdidas, se archiva.
 
 - [ ] **El ataque doble que el rival tiene después de la jugada**
       (revisor de ajedrez, v1.51): 8...Qxg5 en una partida de prueba dice
@@ -982,6 +971,10 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       la app (`POS.criticos`), ni si Juan dejó nota ahí o movió sin
       escribir: es justo lo que el profe quiere mirar. Criterio con el
       revisor de ajedrez (cómo se dice, una línea por momento).
+- [ ] **A prueba: adiviná la jugada** (del Explorador de aperturas; revisor de
+      rumbo, 19-dic: es una idea, no un pedido de Juan). Desde una apertura, Juan adivina la
+      respuesta más jugada en cada paso. Se cuenta con captura y Juan dice si
+      lo usa.
 
 ### Limpieza de código
 
@@ -1154,12 +1147,6 @@ Pendientes que estaban anotados solo en el traspaso.
       las jugadas estén en notación algebraica", que es falso. Con un FEN
       que no es la inicial, si falla un O-O o el campo de enroque es X-FEN
       ("GEge"), decir "parece de Chess960". Raro: lichess manda la cabecera.
-- [x] ~~**Cuánto le quedaba en los momentos críticos**~~ (hecho en la
-      v1.48: "Tardé 57 s, me quedaba 1 s.", con "Donde más pensé" arriba,
-      propuesta del profe, y la profundidad del análisis en los dos textos)
-      (revisor de ajedrez, v1.47): sumar "me quedaban N s" al "Tardé N s" del texto para el
-      profe de la Partida. El `restan` ya estaba en `segundosPensados`
-      (hoy `relojesDe`).
 - [ ] **Los links «Antes de» también en el texto de Posiciones** (revisor
       de ajedrez, v1.47): el de la Partida trae un link a la posición de
       antes de cada momento crítico; el de Posiciones (`textoProfe`), no.

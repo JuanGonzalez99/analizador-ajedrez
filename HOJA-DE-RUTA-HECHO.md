@@ -10,6 +10,32 @@ hace falta saber cómo se llegó a algo. Lo mudó acá el reordenamiento del
 
 Lo que el revisor de rumbo mudó los sábados, tal cual estaba en la hoja.
 
+### Mudado el 19-dic (revisor de rumbo)
+
+De Arreglos:
+
+- [x] ~~**Una daily dice "Pensó: sin reloj" y el PGN trae reloj** (revisor
+      de ajedrez, v1.23.1; ya estaba): las daily de chess.com vienen con
+      `[TimeControl "1/259200"]` y `%clk` en cada jugada, pero
+      `leerCadencia` da null a propósito, así que `tieneReloj` da false.
+      Un estado propio cuando hay `%clk` y la cadencia no se lee: "Pensó:
+      diaria" (lo eligió el revisor); `"-"`, sin TimeControl con `%clk`,
+      "40/7200:3600" o "0+1", "sin medir". La planilla sigue sin columna de
+      tiempo. Cambia el literal de la prueba "con reloj es que el PGN trae
+      %clk" (`analisis.test.mjs`). Leve: `[%clk ::]` pasa `HMS` y se lee
+      como 0:00 (chess.com y lichess no lo generan).~~ Hecho en
+      la v1.53 (18-dic): "diaria" con TimeControl 1/N, "sin medir" con otra
+      cadencia que no se lee, y `[%clk ::]` ya no pasa.
+
+De "Sueltos de los revisores":
+
+- [x] ~~**Cuánto le quedaba en los momentos críticos**~~ (hecho en la
+      v1.48: "Tardé 57 s, me quedaba 1 s.", con "Donde más pensé" arriba,
+      propuesta del profe, y la profundidad del análisis en los dos textos)
+      (revisor de ajedrez, v1.47): sumar "me quedaban N s" al "Tardé N s" del texto para el
+      profe de la Partida. El `restan` ya estaba en `relojesDe`
+      (`src/analisis-evaluacion.js`).
+
 ### Mudado el 18-dic (la noche, al cerrar la etapa)
 
 La etapa entera, tal cual estaba en la hoja, al tachar su último ítem

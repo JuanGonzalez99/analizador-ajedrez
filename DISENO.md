@@ -955,7 +955,8 @@ hay. Las primeras salen del historial del traspaso.
   se frena en los momentos críticos" venía de la propuesta, no de Juan.
   *Regla*: lo que corta una partida para enseñar (frena, pregunta, avisa
   algo que en una partida de verdad nadie avisa) arranca apagado y se
-  prende por partida, en "Cómo se juega"; prendido siempre, solo si Juan
+  prende por partida, desde la hoja de cómo se juega de esa pantalla
+  (hoy "Cómo se juega" de Posiciones); prendido siempre, solo si Juan
   lo pide.
 
 Lo que más enseña: no el gusto en sí (eso va en §2) sino **qué miró el revisor,
