@@ -19,5 +19,5 @@ const nombres = [...bloque.matchAll(/^(?:function|const|let|class)\s+([A-Za-z_$]
   .map(m => m[1]);
 
 const $ = () => { throw new Error("el bloque de tablas no debería tocar el DOM acá"); };
-export default new Function("$", "mediana", "fueraDelLibro",
-  bloque + `\nreturn { ${nombres.join(", ")} };`)($, A.mediana, A.fueraDelLibro);
+export default new Function("$", "mediana", "fueraDelLibro", "sansDelPgn", "PLIES_EXPLORADOR",
+  bloque + `\nreturn { ${nombres.join(", ")} };`)($, A.mediana, A.fueraDelLibro, A.sansDelPgn, A.PLIES_EXPLORADOR);

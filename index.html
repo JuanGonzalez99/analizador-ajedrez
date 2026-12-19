@@ -934,7 +934,11 @@
   body.enMisPos { padding-top: 16px; }
   body.enVista #zonaMisPos .cabvista { margin-top: 0; }
   #zonaMisPos .cabTit { margin-left: 0; }
-  body.enPosicion #zonaEstado, body.enMisPos #zonaEstado { display: none; }
+  /* Aprender es de primer nivel, como Mis posiciones (v1.55) */
+  body.enAprender { padding-top: 16px; }
+  body.enVista #zonaExpl .cabvista { margin-top: 0; }
+  #zonaExpl .cabTit { margin-left: 0; }
+  body.enPosicion #zonaEstado, body.enMisPos #zonaEstado, body.enAprender #zonaEstado { display: none; }
   #posTablero { user-select: none; -webkit-user-select: none; margin: var(--e-2) 0 0; }
   #posTablero svg.tab { margin: 0 auto; }
   /* LAVADO DE CARA (v1.2): bajo el tablero solo lo que se toca jugando (la
@@ -1061,6 +1065,44 @@
      botones: sin relleno, 56 de alto (toque de 48 de sobra). Desde la v1.37
      es la entrada del módulo (#zonaMisPos): arriba, las dos maneras de
      arrancar, del mismo peso y lado a lado (ninguna es la principal) */
+  /* APRENDER: EL EXPLORADOR CON TUS PARTIDAS (v1.55; la D del revisor de
+     UX con la forma de la A). Arriba el color, que cambia el árbol entero;
+     el tablero grande; el nombre, el camino y la tabla de números (sin
+     barras: la barra repetía el dato con lo más luminoso de la pantalla) */
+  .explSeg { display: flex; gap: var(--e-3); margin: var(--e-2) 0 var(--e-3); }
+  .explSeg button { flex: 1; min-height: 44px; color: var(--tenue); }
+  .explSeg button[aria-pressed="true"] { color: var(--texto); font-weight: 600; border-color: var(--acento);
+    background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+  #explTablero { user-select: none; -webkit-user-select: none; }
+  #explTablero svg.tab { margin: 0 auto; }
+  .explNom { font-size: var(--t-cuerpo); font-weight: 600; margin: var(--e-3) 0 0; }
+  .explEco { color: var(--tenue); font-size: var(--t-leyenda); font-weight: 400; margin-left: var(--e-2); }
+  .explCam { display: flex; flex-wrap: wrap; column-gap: var(--e-1); margin: 0 0 var(--e-2) calc(-1 * var(--e-2)); }
+  /* 32 de alto y 44 de toque (el ::before): con 44 de alto, el camino en
+     dos renglones quedaba más separado que del nombre (revisor de UX) */
+  .explCam button { background: none; border: 0; min-height: 32px; padding: 0 var(--e-2);
+    color: var(--tenue); font-size: var(--t-secundario); font-weight: 400; position: relative; }
+  .explCam button::before { content: ""; position: absolute; inset: -6px 0; }
+  .explCam button[aria-current] { color: var(--texto); font-weight: 600; }
+  .explT td { padding-top: 0; padding-bottom: 0; height: 48px; vertical-align: middle; }
+  .explT td:first-child button { background: none; border: 0; padding: 0; min-height: 48px; width: 100%;
+    text-align: left; color: var(--texto); font-size: var(--t-cuerpo); font-weight: 600; }
+  .explT tbody tr { cursor: pointer; }
+  /* el foco marca la fila entera, no solo el botón de la jugada (revisor de UX) */
+  .explT td:first-child button:focus-visible { outline: none; }
+  .explT tbody tr:has(button:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+  /* tres columnas cortas: no hace falta el scroll de costado, y recortaba el anillo */
+  #explTabla.tw { overflow: visible; }
+  .explT.esqueleto i { display: inline-block; width: 32px; height: 10px; border-radius: 5px; background: var(--linea); }
+  .explT.esqueleto td:first-child i { width: 40px; }
+  .explRiel { height: 4px; border-radius: 2px; background: var(--linea); margin: var(--e-2) 0; overflow: hidden; }
+  .explRiel i { display: block; height: 100%; width: 0; background: var(--acento); }
+  .explNota { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-2) 0; }
+  .explNota:empty { display: none; }
+  #explVacia button { min-height: 44px; margin-top: var(--e-1); }
+  .explPie { color: var(--tenue); font-size: var(--t-leyenda); margin: var(--e-3) 0 var(--e-6); }
+  .explPie:empty { display: none; }
+  .explAtajos { display: none; }
   .misAcciones { display: flex; gap: var(--e-3); margin: var(--e-2) 0 0; }
   .misAcciones > button { flex: 1; min-height: 44px; padding-left: var(--e-2); padding-right: var(--e-2); position: relative; }
   /* toque de 48 (§1.7), como los de la hoja de Nueva partida */
@@ -2230,7 +2272,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.54 · 18-12";
+  window.VERSION = "v1.55 · 19-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -2902,6 +2944,30 @@ try {
   <p id="misVacia" class="oculto">Cada link del profe que abras queda acá, con su objetivo y si lo lograste.</p>
 </div>
 
+<!-- APRENDER (v1.55, etapa del Explorador de aperturas): el tercer módulo
+     de la barra; hoy su entrada es el explorador con tus partidas. Cuando
+     lleguen Lecciones, la entrada pasa a ser una lista y esto una hija (como
+     Mis posiciones, v1.37). La D del revisor de UX con la forma de la A. -->
+<div id="zonaExpl" class="oculto">
+  <div class="cabvista"><div class="cabTit"><div class="l1"><span class="rival">Aperturas</span></div>
+    <div class="l2"><span id="explSub" aria-live="polite"></span></div></div></div>
+  <div class="explSeg" role="group" aria-label="Jugaste con"><button type="button" id="explBlancas" aria-pressed="true">Blancas</button><button type="button" id="explNegras" aria-pressed="false">Negras</button></div>
+  <div class="explGrid">
+    <div class="explIzq"><div id="explTablero"></div></div>
+    <div class="explDer">
+      <p class="explNom" id="explNom"></p>
+      <nav class="explCam" id="explCam" aria-label="Las jugadas hasta acá"></nav>
+      <div id="explCarga" class="oculto"><div class="explRiel"><i id="explProg"></i></div><p class="explNota" id="explCargaTxt"></p></div>
+      <div class="tw" id="explTabla"></div>
+      <p class="explNota" id="explFin"></p>
+      <div id="explVacia" class="oculto"><p class="explNota">Para ver qué jugás y cómo te va en cada apertura, hace falta tu usuario de chess.com.</p>
+        <button type="button" id="explIrAnalisis">Ir a Análisis</button></div>
+      <p class="explPie" id="explPie"></p>
+      <p class="explAtajos">← vuelve una jugada · ↑ ↓ y Enter recorren la tabla</p>
+    </div>
+  </div>
+</div>
+
 <!-- POSICIONES (v1.1, etapa 4): jugar contra el motor desde una posición que
      llega en un link (`#fen=…`). Es una pantalla aparte y no la Partida: acá
      no hay nada que analizar, solo el tablero, cómo va, y los controles. -->
@@ -2993,6 +3059,7 @@ try {
 <nav id="navMod" aria-label="Módulos">
   <button type="button" id="navAnalisis"><i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Análisis</button>
   <button type="button" id="navPosiciones"><i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4h8v8H4zM12 12h8v8h-8z" fill="currentColor"/></svg></i>Posiciones</button>
+  <button type="button" id="navAprender"><i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Aprender</button>
 </nav>
 <div id="fondoAjustes" class="oculto"></div>
 <!-- LA HOJA DE POSICIONES (v1.2): la misma forma que la de Ajustes, con lo
@@ -6603,6 +6670,58 @@ function fraseDeApertura(ap, modo) {
   return ap.cambia ? `${ap.primera ? "Es" : "Ahora es"} ${conArticulo(ap.nuevo)}.` : null;
 }
 
+/* EL EXPLORADOR CON TUS PARTIDAS (v1.55, etapa del Explorador de
+   aperturas). Lo de la gente espera la red (lichess da 403 desde la
+   nube); esto es lo de Juan, con las partidas que la app ya baja de
+   chess.com. Por SECUENCIA de jugadas y no por posición: dos órdenes que
+   llegan a lo mismo son dos filas (se acepta: con tus partidas casi no
+   pasa en las primeras jugadas, y es lo que se ve en la planilla). */
+const PLIES_EXPLORADOR = 24;
+/* las jugadas de un PGN en SAN, hasta `tope`: sin cabecera, comentarios
+   (`{[%clk …]}`), variantes, números ni resultado. No valida: chess.com
+   manda SAN limpio, y una partida rota solo se corta antes. */
+function sansDelPgn(pgn, tope = PLIES_EXPLORADOR) {
+  let cuerpo = String(pgn || "").replace(/^\[.*\]\s*$/gm, " ").replace(/\{[^}]*\}/g, " ").replace(/\$\d+/g, " ");
+  /* las variantes, de adentro para afuera (anidadas, revisor de ajedrez) */
+  for (let antes = ""; antes !== cuerpo;) { antes = cuerpo; cuerpo = cuerpo.replace(/\([^()]*\)/g, " "); }
+  const sans = [];
+  for (const t of cuerpo.split(/\s+/)) {
+    if (sans.length >= tope) break;
+    const s = t.replace(/^\d+\.+/, "").replace(/[!?]+$/, "");
+    if (!s || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(s)) continue;
+    if (!/^([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(s)) break;
+    sans.push(s);
+  }
+  return sans;
+}
+/* lo que se jugó después de `camino` en `partidas` ([{ sans, puntos }],
+   puntos 1, ½ o 0 desde el lado de Juan): una fila por jugada, la más
+   jugada arriba. `total` y `puntos` son de todas las que pasaron por ahí,
+   también las que terminaron justo ahí (`terminaron`, sin fila) y las que
+   seguían pero se miran hasta el tope (`cortadas`, con `sigue`; revisor de
+   ajedrez: contarlas como terminadas decía "ninguna siguió", y era falso). */
+function arbolMio(partidas, camino) {
+  const k = camino.length, filas = new Map();
+  let total = 0, puntos = 0, terminaron = 0, cortadas = 0;
+  for (const p of partidas) {
+    if (p.sans.length < k || camino.some((s, i) => p.sans[i] !== s)) continue;
+    total++; puntos += p.puntos;
+    const s = p.sans[k];
+    if (!s) { if (p.sigue) cortadas++; else terminaron++; continue; }
+    const f = filas.get(s) || { san: s, n: 0, puntos: 0, gane: 0, empate: 0, perdi: 0 };
+    f.n++; f.puntos += p.puntos;
+    if (p.puntos === 1) f.gane++; else if (p.puntos === 0) f.perdi++; else f.empate++;
+    filas.set(s, f);
+  }
+  const orden = [...filas.values()].sort((a, b) => b.n - a.n || b.puntos - a.puntos || (a.san < b.san ? -1 : 1));
+  return { total, puntos, terminaron, cortadas, filas: orden };
+}
+/* los puntos como se dicen en ajedrez: 7½, ½, 0 (nunca 7.5) */
+const textoPuntos = x => {
+  const e = Math.floor(x + 1e-9), m = x - e > 0.25;
+  return e === 0 && m ? "½" : e + (m ? "½" : "");
+};
+
 /* ===================== fin del bloque de análisis ====================== */
 
 try {
@@ -6732,7 +6851,7 @@ function escribirExplicacion(el, lista, tocable) {
    análisis las prendía y apagaba por su cuenta, y eso se desincroniza al
    primer descuido. `VISTA` es la pantalla pedida; si no tiene contenido (y no
    hay nada corriendo que la vaya a llenar) se ve el inicio. */
-const HAY = { partida: false, mes: false, posicion: false, armar: false, posiciones: true };
+const HAY = { partida: false, mes: false, posicion: false, armar: false, posiciones: true, aprender: true };
 let VISTA = "inicio", OCUPADO = false;
 const SCROLL = { inicio: 0, mes: 0 };
 /* LO ANALIZADO DEL MES QUE SE VE (v0.120): id de partida → tu precisión (o
@@ -6785,12 +6904,16 @@ function mostrarVista(v, opc) {
   ver("zonaMisPos", actual === "posiciones");
   document.body.classList.toggle("enMisPos", actual === "posiciones");
   if (actual === "posiciones") pintarMis();
+  /* Aprender (v1.55): su entrada es el explorador con tus partidas */
+  ver("zonaExpl", actual === "aprender");
+  document.body.classList.toggle("enAprender", actual === "aprender");
+  if (actual === "aprender") entrarExpl();
   /* armar una posición (v1.4): hija de Posiciones, con "‹" y sin la barra */
   document.body.classList.toggle("enArmar", actual === "armar");
   ver("zonaArmar", actual === "armar");
   /* la barra de los módulos, solo en las de primer nivel; llega entera.
      Desde la v1.37 la de Posiciones es Mis posiciones, y la partida es hija */
-  const conBarra = actual === "inicio" || actual === "posiciones";
+  const conBarra = actual === "inicio" || actual === "posiciones" || actual === "aprender";
   document.body.classList.toggle("conBarra", conBarra);
   barraA(0);
   /* [PC] el riel también en las de segundo nivel (v1.10), marcando el módulo
@@ -6799,9 +6922,11 @@ function mostrarVista(v, opc) {
   const conRiel = actual === "partida" || actual === "mes" || actual === "armar" || actual === "posicion";
   document.body.classList.toggle("conRiel", conRiel);
   const enPos = actual === "posiciones" || actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
-  $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos);
+  const enApr = actual === "aprender";
+  $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos && !enApr);
   $("navPosiciones").toggleAttribute("aria-current", (conBarra || conRiel) && enPos);
-  if (conBarra || conRiel) $(enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
+  $("navAprender").toggleAttribute("aria-current", enApr);
+  if (conBarra || conRiel) $(enApr ? "navAprender" : enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
   pintarCamino(actual, deDonde);
   /* la partida que tocaste y todavía se analiza: su pantalla, solo con la
      cabecera (el volver y el progreso) */
@@ -11365,6 +11490,26 @@ const contarResultados = rs => ({
    pero el listado del mes todavía no parseó nada: tiene el JSON y nada más.
    El usuario entra por parámetro y no por la global, para que la función sea
    pura y se pueda probar. */
+/* QUÉ PARTIDA ENTRA AL EXPLORADOR DE APRENDER (v1.55, revisor de
+   ajedrez), una sola vez y pura: de ajedrez normal (sin 960) y desde la
+   posición inicial (una "desde posición" o con ventaja trae `rules:
+   "chess"` y su `initial_setup`, o `[SetUp "1"]` en el PGN), de Juan, con
+   resultado y con jugadas. Devuelve { lado, sans, puntos, sigue } o null:
+   `sigue` dice que la partida pasaba del tope (`sansDelPgn` corta), para
+   no confundir el corte con el final de la partida. */
+const INICIAL_EXPL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -";
+function partidaExpl(g, yo) {
+  if (!g || (g.rules && g.rules !== "chess")) return null;
+  if (g.initial_setup && g.initial_setup.split(" ").slice(0, 4).join(" ") !== INICIAL_EXPL) return null;
+  if (/^\[SetUp "1"\]/m.test(g.pgn || "")) return null;
+  const lado = ladoEnJuego(g, yo), res = resultadoDeLado(lado, g, null);
+  if (!lado || !res) return null;
+  const largas = sansDelPgn(g.pgn, PLIES_EXPLORADOR + 1);
+  if (!largas.length) return null;
+  return { lado, sans: largas.slice(0, PLIES_EXPLORADOR), sigue: largas.length > PLIES_EXPLORADOR,
+           puntos: res === "gane" ? 1 : res === "perdi" ? 0 : 0.5 };
+}
+
 function ladoEnJuego(g, usuario) {
   if (!usuario) return null;
   const u = usuario.toLowerCase();
@@ -14162,6 +14307,224 @@ window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)
 
 /* al abrir la app con un link */
 mirarElLink(true);
+/* ============ APRENDER: EL EXPLORADOR CON TUS PARTIDAS (v1.55) ============
+   La etapa del Explorador de aperturas (pedido de Juan, 8-dic). Lo de la
+   gente (lichess) espera la red; esto es lo de Juan: cada jugada que se
+   jugó desde la posición, en cuántas de sus partidas y cuántos puntos
+   sacó (las tablas, ½; nunca el % de victorias). Las partidas son las de
+   chess.com que la app ya baja (`MESES`), todas las cadencias, sin las
+   variantes (960). Se leen una vez por sesión y por usuario: no se
+   guardan, porque el mes en curso cambia y leerlas son segundos.
+   Las cuentas, puras, viven en el bloque de análisis (`sansDelPgn`,
+   `arbolMio`, `textoPuntos`). */
+const EXPL = { usuario: "", partidas: null, cargando: null, hechos: 0, meses: 0, lado: "w", camino: [], error: "" };
+
+const escExpl = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/* al entrar a la pantalla: si cambió el usuario, se vuelve a leer */
+function entrarExpl() {
+  if (EXPL.usuario !== USUARIO) {
+    EXPL.usuario = USUARIO; EXPL.partidas = null; EXPL.cargando = null; EXPL.camino = []; EXPL.error = "";
+  }
+  if (USUARIO && MESES.length && !EXPL.partidas && !EXPL.cargando) EXPL.cargando = leerPartidasExpl();
+  pintarExpl();
+}
+
+/* las partidas de todos los meses, de a tres pedidos a la vez; cada mes
+   que llega avanza la barra. Un mes que no baja no frena a los otros: se
+   cuenta y se dice al pie. */
+async function leerPartidasExpl() {
+  const yo = EXPL.usuario, meses = MESES.slice(), lista = [];
+  EXPL.hechos = 0; EXPL.meses = meses.length;
+  let fallaron = 0, k = 0;
+  const uno = async () => {
+    while (k < meses.length) {
+      const url = meses[k++];
+      try {
+        const j = await (await fetch(url)).json();
+        for (const g of j.games || []) { const p = partidaExpl(g, yo); if (p) lista.push(p); }
+      } catch (e) {
+        fallaron++;
+        window.LOG.add("!", `aperturas: no se pudo leer ${url.slice(-7)}: ${e.message || e}`);
+      }
+      EXPL.hechos++;
+      if (EXPL.usuario === yo && VISTA === "aprender") pintarExpl();
+    }
+  };
+  await Promise.all([uno(), uno(), uno()]);
+  if (EXPL.usuario !== yo) return;
+  EXPL.partidas = lista; EXPL.cargando = null;
+  EXPL.error = fallaron ? `No pude leer ${cuantas(fallaron, "mes", "meses")}.` : "";
+  window.LOG.add("·", `aperturas: ${lista.length} partidas de ${meses.length} meses`);
+  if (VISTA === "aprender") pintarExpl();
+}
+
+/* la posición del camino y la última jugada en UCI, para el tablero */
+/* el nombre, con el criterio de la tarjeta (`aperturaHastaAca`: "Variante
+   normal" sola no es un nombre; revisor de ajedrez) y el ECO del elegido */
+function posicionExpl(camino) {
+  const c = new Chess(), claves = [];
+  let ult = null;
+  for (const s of camino) {
+    const m = c.move(s);
+    if (!m) break;
+    ult = m.from + m.to + (m.promotion || "");
+    claves.push(claveLibro(c.fen()));
+  }
+  const nombres = (LIBRO && LIBRO.nombres) || {};
+  const ap = aperturaHastaAca(claves, nombres);
+  const k = ap ? claves.slice().reverse().find(x => nombres[x] && aperturaEs(nombres[x]).largo === ap.nombre) : null;
+  return { fen: c.fen(), ult, nombre: ap ? ap.nombre : "", eco: k ? (nombres[k].match(/^([A-E]\d\d)\s/) || [])[1] : "" };
+}
+
+function pintarExpl() {
+  const sinUsuario = !USUARIO || !MESES.length;
+  ver("explVacia", sinUsuario);
+  ver("explCarga", !sinUsuario && !EXPL.partidas);
+  /* el tablero está desde el principio (revisor de UX): al llegar las
+     partidas no salta nada */
+  const { fen, ult, nombre: ap, eco } = posicionExpl(EXPL.camino);
+  const g = GIRADO;
+  GIRADO = EXPL.lado === "b";
+  $("explTablero").innerHTML = dibujar(fen, ult, null, { sinMarcas: true, sinAtras: true, sinAdelante: true });
+  GIRADO = g;
+  $("explBlancas").setAttribute("aria-pressed", EXPL.lado === "w" ? "true" : "false");
+  $("explNegras").setAttribute("aria-pressed", EXPL.lado === "b" ? "true" : "false");
+  $("explNom").innerHTML = ap ? `${escExpl(ap)}${eco ? `<span class="explEco">${eco}</span>` : ""}`
+    : EXPL.camino.length ? "Fuera del libro" : "Posición inicial";
+  pintarCaminoExpl();
+  const lado = EXPL.lado === "w" ? "blancas" : "negras";
+  if (sinUsuario) {
+    $("explSub").textContent = ""; $("explTabla").innerHTML = ""; $("explFin").textContent = ""; $("explPie").textContent = "";
+    return;
+  }
+  if (!EXPL.partidas) {
+    $("explSub").textContent = "";
+    /* la barra de lo leído, como la del análisis (`progreso`): no es una tasa */
+    $("explProg").style.width = Math.round((EXPL.meses ? EXPL.hechos / EXPL.meses : 0) * 100) + "%";
+    $("explCargaTxt").textContent = `Leyendo tus partidas de chess.com: ${EXPL.hechos} de ${cuantas(EXPL.meses, "mes", "meses")}.`;
+    /* el esqueleto de la tabla: las filas llegan donde van a estar */
+    const vacias = "<tr><td><i></i></td><td><i></i></td><td><i></i></td></tr>".repeat(4);
+    $("explTabla").innerHTML = `<table class="explT esqueleto" aria-hidden="true"><thead><tr><th>Jugada</th><th>Partidas</th><th>Puntos</th></tr></thead><tbody>${vacias}</tbody></table>`;
+    $("explFin").textContent = ""; $("explPie").textContent = "";
+    return;
+  }
+  const mias = EXPL.partidas.filter(p => p.lado === EXPL.lado);
+  const a = arbolMio(mias, EXPL.camino);
+  $("explSub").textContent = !EXPL.camino.length
+    ? cuantas(a.total, `partida tuya con ${lado}`, `partidas tuyas con ${lado}`)
+    : cuantas(a.total, "partida tuya pasó por acá", "partidas tuyas pasaron por acá");
+  $("explTabla").innerHTML = a.filas.length
+    ? `<table class="explT"><thead><tr><th>Jugada</th><th>Partidas</th><th>Puntos</th></tr></thead><tbody>` +
+      a.filas.map(f => `<tr data-san="${escExpl(f.san)}"><td><button type="button" title="${escExpl(textoFilaExpl(f))}">${escExpl(f.san)}</button></td>` +
+        `<td>${f.n}</td><td>${textoPuntos(f.puntos)}</td></tr>`).join("") + "</tbody></table>"
+    : "";
+  /* el final de la rama (revisor de UX): ninguna siguió, o no hay ninguna */
+  $("explFin").textContent = !mias.length ? `Todavía no hay partidas tuyas con ${lado}.`
+    : a.filas.length ? "" : a.cortadas ? `Tus partidas se miran hasta la jugada ${PLIES_EXPLORADOR / 2}.`
+    : "Ninguna partida tuya siguió desde acá.";
+  /* "Las tablas cuentan ½" en su renglón y solo con tabla: partida al final
+     dejaba "½." huérfano (revisor de UX) */
+  const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.filas.length ? "<br>Las tablas cuentan ½." : "");
+  $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias.${extra}`;
+  /* los atajos hablan de la tabla solo si hay tabla */
+  document.querySelector(".explAtajos").textContent = a.filas.length
+    ? "← vuelve una jugada · ↑ ↓ y Enter recorren la tabla" : EXPL.camino.length ? "← vuelve una jugada" : "";
+}
+const textoFilaExpl = f => `${cuantas(f.n, "partida", "partidas")}: ${textoPuntos(f.puntos)} ${f.puntos === 1 || f.puntos === 0.5 ? "punto" : "puntos"} (` +
+  `${cuantas(f.gane, "ganada", "ganadas")}, ${f.empate} tablas, ${cuantas(f.perdi, "perdida", "perdidas")})`;
+
+/* el camino: Inicio y cada jugada, tocables para volver (48 de toque) */
+function pintarCaminoExpl() {
+  const c = $("explCam");
+  c.textContent = "";
+  /* en el inicio no va: repetiría "Posición inicial" (revisor de UX) */
+  ver("explCam", EXPL.camino.length > 0);
+  const boton = (txt, k, actual) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = txt; b.dataset.k = k;
+    if (actual) b.setAttribute("aria-current", "step");
+    c.append(b);
+  };
+  boton("Inicio", 0, !EXPL.camino.length);
+  EXPL.camino.forEach((s, i) => boton((i % 2 ? "" : (i / 2 + 1) + ".") + s, i + 1, i === EXPL.camino.length - 1));
+}
+
+function irExpl(camino) {
+  /* con el teclado, el foco sigue en la tabla nueva */
+  const enTabla = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#explTabla"));
+  EXPL.camino = camino; FLECHA_EXPL = null;
+  pintarExpl();
+  const b = enTabla && document.querySelector("#explTabla tbody button");
+  if (b) b.focus();
+}
+$("explCam").addEventListener("click", seguro("aperturas: camino", ev => {
+  const b = ev.target.closest("button");
+  if (b) irExpl(EXPL.camino.slice(0, +b.dataset.k));
+}));
+$("explTabla").addEventListener("click", seguro("aperturas: jugada", ev => {
+  const tr = ev.target.closest("tr[data-san]");
+  if (tr) irExpl(EXPL.camino.concat(tr.dataset.san));
+}));
+/* [PC] la jugada de la fila bajo el mouse, como flecha en el tablero
+   (revisor de UX: aprovecha el mouse, y es lo de la referencia) */
+function flechaExpl(san) {
+  const { fen, ult } = posicionExpl(EXPL.camino);
+  let uci = null;
+  if (san) { const m = new Chess(fen).move(san); if (m) uci = m.from + m.to + (m.promotion || ""); }
+  const g = GIRADO;
+  GIRADO = EXPL.lado === "b";
+  /* una sola flecha a la vez (revisor de UX, "una marca, un significado"):
+     la de la fila, azul porque es una jugada tuya; la última se esconde */
+  $("explTablero").innerHTML = dibujar(fen, uci || ult, null, { sinMarcas: true, sinAtras: true, sinAdelante: true });
+  GIRADO = g;
+}
+let FLECHA_EXPL = null;
+$("explTabla").addEventListener("mouseover", ev => {
+  const tr = ev.target.closest && ev.target.closest("tr[data-san]");
+  const san = tr ? tr.dataset.san : null;
+  if (san !== FLECHA_EXPL) { FLECHA_EXPL = san; flechaExpl(san); }
+});
+$("explTabla").addEventListener("mouseleave", () => { if (FLECHA_EXPL) { FLECHA_EXPL = null; flechaExpl(null); } });
+/* el foco hace lo mismo que el mouse (revisor de UX): la fila con foco
+   dibuja su jugada, y al salir de la tabla vuelve la última */
+$("explTabla").addEventListener("focusin", ev => {
+  const tr = ev.target.closest && ev.target.closest("tr[data-san]");
+  if (tr && tr.dataset.san !== FLECHA_EXPL) { FLECHA_EXPL = tr.dataset.san; flechaExpl(FLECHA_EXPL); }
+});
+$("explTabla").addEventListener("focusout", ev => {
+  if (!(ev.relatedTarget && $("explTabla").contains(ev.relatedTarget)) && FLECHA_EXPL) { FLECHA_EXPL = null; flechaExpl(null); }
+});
+/* el teclado: ← vuelve un paso del camino; ↑ ↓ recorren las filas y Enter
+   baja (es un botón). Solo en esta pantalla y fuera de un campo. */
+document.addEventListener("keydown", seguro("aperturas: teclas", ev => {
+  if (VISTA !== "aprender" || ev.altKey || ev.ctrlKey || ev.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+  if (ev.key === "ArrowLeft" && EXPL.camino.length) { ev.preventDefault(); irExpl(EXPL.camino.slice(0, -1)); return; }
+  if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+  const bs = [...document.querySelectorAll("#explTabla tbody button")];
+  if (!bs.length) return;
+  ev.preventDefault();
+  const i = bs.indexOf(document.activeElement);
+  bs[i < 0 ? 0 : Math.max(0, Math.min(bs.length - 1, i + (ev.key === "ArrowDown" ? 1 : -1)))].focus();
+}));
+/* cambiar de color cambia el árbol entero: se vuelve al inicio */
+const colorExpl = lado => seguro("aperturas: color", () => {
+  if (EXPL.lado === lado) return;
+  EXPL.lado = lado; EXPL.camino = [];
+  pintarExpl();
+});
+$("explBlancas").onclick = colorExpl("w");
+$("explNegras").onclick = colorExpl("b");
+$("explIrAnalisis").onclick = seguro("aperturas: ir a análisis", () => $("navAnalisis").click());
+$("navAprender").onclick = seguro("barra: aprender", () => {
+  if (VISTA === "aprender") return void window.scrollTo(0, 0);
+  /* el libro da los nombres: se pide sin esperarlo y se repinta al llegar */
+  cargarLibro().then(() => { if (VISTA === "aprender") pintarExpl(); });
+  irAPantalla("aprender");
+});
+/* para el arnés (`mirar`, las maquetas): cargar partidas de mentira con
+   números creíbles y moverse sin tocar, como `__criticoSiempre` */
+window.__expl = { datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };
 /* ============ revisión de una partida ============ */
 /* Girar al costado del tablero (v0.114): a la vista mientras dura la apertura
    —las jugadas de libro, y como mínimo las dos primeras de cada lado, por si la

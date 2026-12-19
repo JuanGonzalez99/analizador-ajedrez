@@ -1949,6 +1949,35 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     else { ojosQuieto("el momento crítico, al abrirse solo (jugada " + k / 2 + ")", q); await foto("posicion-critico"); }
     await pg.evaluate(() => { window.__criticoSiempre = false; });
   }
+  /* APRENDER, EL EXPLORADOR CON TUS PARTIDAS (v1.55): con partidas de
+     mentira de números creíbles (`__expl.datos`), a mitad de una línea, en
+     el celu (`aprender`) y a 1366 (`ancho-1366-aprender`), para que pase
+     por las medidas de cada noche; y el final de la rama, sin tabla */
+  {
+    await pg.evaluate(() => document.getElementById("navAprender").click());
+    await pg.waitForTimeout(600);
+    const ex = await pg.evaluate(() => {
+      const P = [], add = (s, n, pts, lado = "w") => { for (let i = 0; i < n; i++)
+        P.push({ lado, sans: s.split(" "), puntos: i < Math.floor(pts) ? 1 : (i === Math.floor(pts) && pts % 1 ? 0.5 : 0) }); };
+      add("e4 c5 Nf3 d6 d4", 14, 8.5); add("e4 c5 Nf3 Nc6 d4", 11, 5); add("e4 c5 Nf3 e6 d4", 7, 4.5); add("e4 c5 Nf3 a6 c3", 2, 2);
+      add("e4 e5 Nf3", 60, 31); add("d4 d5 c4", 31, 14.5); add("d4 d5 c4 e6", 12, 5.5, "b");
+      window.__expl.datos(P); window.__expl.ir(["e4", "c5", "Nf3"]);
+      return { filas: document.querySelectorAll("#explTabla tbody tr").length, nom: document.getElementById("explNom").textContent,
+               sub: document.getElementById("explSub").textContent };
+    });
+    await foto("aprender");
+    await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(400);
+    await pg.mouse.move(2, 2);
+    await pg.screenshot({ path: path.join(SALIDA, "ancho-1366-aprender.png"), scale: "css" });
+    await medirCaptura(pg, "ancho-1366-aprender", MEDIDAS);
+    ex.sobra1366 = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(300);
+    ex.fin = await pg.evaluate(() => { window.__expl.ir(["e4", "c5", "Nf3", "a6", "c3"]);
+      return { filas: document.querySelectorAll("#explTabla tbody tr").length, fin: document.getElementById("explFin").textContent,
+               pie: document.getElementById("explPie").textContent }; });
+    console.log("aprender:      ", JSON.stringify(ex), "(filas 4, Defensa siciliana, 34 partidas; sobra1366 0; en el fin 0 filas, el renglón del fin y el pie sin ½)");
+    if (ex.filas !== 4 || ex.sobra1366 > 0 || ex.fin.filas || !/Ninguna/.test(ex.fin.fin) || /½/.test(ex.fin.pie)) console.log("OJO: el explorador de Aprender no dice lo que debe: " + JSON.stringify(ex));
+  }
   /* LA POSICIÓN QUE LLEGA YA TERMINADA (revisor, v1.2): sin jugadas de
      Juan, "Otra vez" no tiene a qué volver y no tiene que verse */
   await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; },

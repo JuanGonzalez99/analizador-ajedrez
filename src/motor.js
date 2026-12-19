@@ -126,7 +126,7 @@ function escribirExplicacion(el, lista, tocable) {
    análisis las prendía y apagaba por su cuenta, y eso se desincroniza al
    primer descuido. `VISTA` es la pantalla pedida; si no tiene contenido (y no
    hay nada corriendo que la vaya a llenar) se ve el inicio. */
-const HAY = { partida: false, mes: false, posicion: false, armar: false, posiciones: true };
+const HAY = { partida: false, mes: false, posicion: false, armar: false, posiciones: true, aprender: true };
 let VISTA = "inicio", OCUPADO = false;
 const SCROLL = { inicio: 0, mes: 0 };
 /* LO ANALIZADO DEL MES QUE SE VE (v0.120): id de partida → tu precisión (o
@@ -179,12 +179,16 @@ function mostrarVista(v, opc) {
   ver("zonaMisPos", actual === "posiciones");
   document.body.classList.toggle("enMisPos", actual === "posiciones");
   if (actual === "posiciones") pintarMis();
+  /* Aprender (v1.55): su entrada es el explorador con tus partidas */
+  ver("zonaExpl", actual === "aprender");
+  document.body.classList.toggle("enAprender", actual === "aprender");
+  if (actual === "aprender") entrarExpl();
   /* armar una posición (v1.4): hija de Posiciones, con "‹" y sin la barra */
   document.body.classList.toggle("enArmar", actual === "armar");
   ver("zonaArmar", actual === "armar");
   /* la barra de los módulos, solo en las de primer nivel; llega entera.
      Desde la v1.37 la de Posiciones es Mis posiciones, y la partida es hija */
-  const conBarra = actual === "inicio" || actual === "posiciones";
+  const conBarra = actual === "inicio" || actual === "posiciones" || actual === "aprender";
   document.body.classList.toggle("conBarra", conBarra);
   barraA(0);
   /* [PC] el riel también en las de segundo nivel (v1.10), marcando el módulo
@@ -193,9 +197,11 @@ function mostrarVista(v, opc) {
   const conRiel = actual === "partida" || actual === "mes" || actual === "armar" || actual === "posicion";
   document.body.classList.toggle("conRiel", conRiel);
   const enPos = actual === "posiciones" || actual === "posicion" || actual === "armar" || (actual === "partida" && deDonde === "posicion");
-  $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos);
+  const enApr = actual === "aprender";
+  $("navAnalisis").toggleAttribute("aria-current", (conBarra || conRiel) && !enPos && !enApr);
   $("navPosiciones").toggleAttribute("aria-current", (conBarra || conRiel) && enPos);
-  if (conBarra || conRiel) $(enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
+  $("navAprender").toggleAttribute("aria-current", enApr);
+  if (conBarra || conRiel) $(enApr ? "navAprender" : enPos ? "navPosiciones" : "navAnalisis").setAttribute("aria-current", "page");
   pintarCamino(actual, deDonde);
   /* la partida que tocaste y todavía se analiza: su pantalla, solo con la
      cabecera (el volver y el progreso) */

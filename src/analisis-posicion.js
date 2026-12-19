@@ -1132,4 +1132,56 @@ function fraseDeApertura(ap, modo) {
   return ap.cambia ? `${ap.primera ? "Es" : "Ahora es"} ${conArticulo(ap.nuevo)}.` : null;
 }
 
+/* EL EXPLORADOR CON TUS PARTIDAS (v1.55, etapa del Explorador de
+   aperturas). Lo de la gente espera la red (lichess da 403 desde la
+   nube); esto es lo de Juan, con las partidas que la app ya baja de
+   chess.com. Por SECUENCIA de jugadas y no por posición: dos órdenes que
+   llegan a lo mismo son dos filas (se acepta: con tus partidas casi no
+   pasa en las primeras jugadas, y es lo que se ve en la planilla). */
+const PLIES_EXPLORADOR = 24;
+/* las jugadas de un PGN en SAN, hasta `tope`: sin cabecera, comentarios
+   (`{[%clk …]}`), variantes, números ni resultado. No valida: chess.com
+   manda SAN limpio, y una partida rota solo se corta antes. */
+function sansDelPgn(pgn, tope = PLIES_EXPLORADOR) {
+  let cuerpo = String(pgn || "").replace(/^\[.*\]\s*$/gm, " ").replace(/\{[^}]*\}/g, " ").replace(/\$\d+/g, " ");
+  /* las variantes, de adentro para afuera (anidadas, revisor de ajedrez) */
+  for (let antes = ""; antes !== cuerpo;) { antes = cuerpo; cuerpo = cuerpo.replace(/\([^()]*\)/g, " "); }
+  const sans = [];
+  for (const t of cuerpo.split(/\s+/)) {
+    if (sans.length >= tope) break;
+    const s = t.replace(/^\d+\.+/, "").replace(/[!?]+$/, "");
+    if (!s || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(s)) continue;
+    if (!/^([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8](=[QRBN])?|O-O(-O)?)[+#]?$/.test(s)) break;
+    sans.push(s);
+  }
+  return sans;
+}
+/* lo que se jugó después de `camino` en `partidas` ([{ sans, puntos }],
+   puntos 1, ½ o 0 desde el lado de Juan): una fila por jugada, la más
+   jugada arriba. `total` y `puntos` son de todas las que pasaron por ahí,
+   también las que terminaron justo ahí (`terminaron`, sin fila) y las que
+   seguían pero se miran hasta el tope (`cortadas`, con `sigue`; revisor de
+   ajedrez: contarlas como terminadas decía "ninguna siguió", y era falso). */
+function arbolMio(partidas, camino) {
+  const k = camino.length, filas = new Map();
+  let total = 0, puntos = 0, terminaron = 0, cortadas = 0;
+  for (const p of partidas) {
+    if (p.sans.length < k || camino.some((s, i) => p.sans[i] !== s)) continue;
+    total++; puntos += p.puntos;
+    const s = p.sans[k];
+    if (!s) { if (p.sigue) cortadas++; else terminaron++; continue; }
+    const f = filas.get(s) || { san: s, n: 0, puntos: 0, gane: 0, empate: 0, perdi: 0 };
+    f.n++; f.puntos += p.puntos;
+    if (p.puntos === 1) f.gane++; else if (p.puntos === 0) f.perdi++; else f.empate++;
+    filas.set(s, f);
+  }
+  const orden = [...filas.values()].sort((a, b) => b.n - a.n || b.puntos - a.puntos || (a.san < b.san ? -1 : 1));
+  return { total, puntos, terminaron, cortadas, filas: orden };
+}
+/* los puntos como se dicen en ajedrez: 7½, ½, 0 (nunca 7.5) */
+const textoPuntos = x => {
+  const e = Math.floor(x + 1e-9), m = x - e > 0.25;
+  return e === 0 && m ? "½" : e + (m ? "½" : "");
+};
+
 /* ===================== fin del bloque de análisis ====================== */

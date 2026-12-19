@@ -924,7 +924,11 @@
   body.enMisPos { padding-top: 16px; }
   body.enVista #zonaMisPos .cabvista { margin-top: 0; }
   #zonaMisPos .cabTit { margin-left: 0; }
-  body.enPosicion #zonaEstado, body.enMisPos #zonaEstado { display: none; }
+  /* Aprender es de primer nivel, como Mis posiciones (v1.55) */
+  body.enAprender { padding-top: 16px; }
+  body.enVista #zonaExpl .cabvista { margin-top: 0; }
+  #zonaExpl .cabTit { margin-left: 0; }
+  body.enPosicion #zonaEstado, body.enMisPos #zonaEstado, body.enAprender #zonaEstado { display: none; }
   #posTablero { user-select: none; -webkit-user-select: none; margin: var(--e-2) 0 0; }
   #posTablero svg.tab { margin: 0 auto; }
   /* LAVADO DE CARA (v1.2): bajo el tablero solo lo que se toca jugando (la
@@ -1051,6 +1055,44 @@
      botones: sin relleno, 56 de alto (toque de 48 de sobra). Desde la v1.37
      es la entrada del módulo (#zonaMisPos): arriba, las dos maneras de
      arrancar, del mismo peso y lado a lado (ninguna es la principal) */
+  /* APRENDER: EL EXPLORADOR CON TUS PARTIDAS (v1.55; la D del revisor de
+     UX con la forma de la A). Arriba el color, que cambia el árbol entero;
+     el tablero grande; el nombre, el camino y la tabla de números (sin
+     barras: la barra repetía el dato con lo más luminoso de la pantalla) */
+  .explSeg { display: flex; gap: var(--e-3); margin: var(--e-2) 0 var(--e-3); }
+  .explSeg button { flex: 1; min-height: 44px; color: var(--tenue); }
+  .explSeg button[aria-pressed="true"] { color: var(--texto); font-weight: 600; border-color: var(--acento);
+    background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+  #explTablero { user-select: none; -webkit-user-select: none; }
+  #explTablero svg.tab { margin: 0 auto; }
+  .explNom { font-size: var(--t-cuerpo); font-weight: 600; margin: var(--e-3) 0 0; }
+  .explEco { color: var(--tenue); font-size: var(--t-leyenda); font-weight: 400; margin-left: var(--e-2); }
+  .explCam { display: flex; flex-wrap: wrap; column-gap: var(--e-1); margin: 0 0 var(--e-2) calc(-1 * var(--e-2)); }
+  /* 32 de alto y 44 de toque (el ::before): con 44 de alto, el camino en
+     dos renglones quedaba más separado que del nombre (revisor de UX) */
+  .explCam button { background: none; border: 0; min-height: 32px; padding: 0 var(--e-2);
+    color: var(--tenue); font-size: var(--t-secundario); font-weight: 400; position: relative; }
+  .explCam button::before { content: ""; position: absolute; inset: -6px 0; }
+  .explCam button[aria-current] { color: var(--texto); font-weight: 600; }
+  .explT td { padding-top: 0; padding-bottom: 0; height: 48px; vertical-align: middle; }
+  .explT td:first-child button { background: none; border: 0; padding: 0; min-height: 48px; width: 100%;
+    text-align: left; color: var(--texto); font-size: var(--t-cuerpo); font-weight: 600; }
+  .explT tbody tr { cursor: pointer; }
+  /* el foco marca la fila entera, no solo el botón de la jugada (revisor de UX) */
+  .explT td:first-child button:focus-visible { outline: none; }
+  .explT tbody tr:has(button:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+  /* tres columnas cortas: no hace falta el scroll de costado, y recortaba el anillo */
+  #explTabla.tw { overflow: visible; }
+  .explT.esqueleto i { display: inline-block; width: 32px; height: 10px; border-radius: 5px; background: var(--linea); }
+  .explT.esqueleto td:first-child i { width: 40px; }
+  .explRiel { height: 4px; border-radius: 2px; background: var(--linea); margin: var(--e-2) 0; overflow: hidden; }
+  .explRiel i { display: block; height: 100%; width: 0; background: var(--acento); }
+  .explNota { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-2) 0; }
+  .explNota:empty { display: none; }
+  #explVacia button { min-height: 44px; margin-top: var(--e-1); }
+  .explPie { color: var(--tenue); font-size: var(--t-leyenda); margin: var(--e-3) 0 var(--e-6); }
+  .explPie:empty { display: none; }
+  .explAtajos { display: none; }
   .misAcciones { display: flex; gap: var(--e-3); margin: var(--e-2) 0 0; }
   .misAcciones > button { flex: 1; min-height: 44px; padding-left: var(--e-2); padding-right: var(--e-2); position: relative; }
   /* toque de 48 (§1.7), como los de la hoja de Nueva partida */

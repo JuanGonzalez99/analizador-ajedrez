@@ -42,6 +42,7 @@ export const ORDEN = [
   "tablas.js",                /* bloque de tablas */
   "mes-pintar.js",            /* pintar el Mes y la lista */
   "posicion.js",              /* Posiciones: jugar contra el motor desde un link */
+  "explorador.js",            /* Aprender: el explorador de aperturas con tus partidas (v1.55) */
   "revision.js",              /* la revisión de una partida: pintarla, el Resumen */
   "gestos.js",                /* los gestos, el teclado y los botones de la Partida (cierra el try del arranque) */
   "pie.html",                 /* </script></html> */

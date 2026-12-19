@@ -10,9 +10,11 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (19-dic-2026).** La etapa en curso es el **Explorador de
-aperturas**, y sigue "La pantalla, con tus partidas primero" (los números de
-la gente esperan que Juan sume los sitios de lichess al entorno). **Pensar en
+**Estado (19-dic-2026, noche).** La etapa en curso es el **Explorador de
+aperturas**, y sigue "De dónde salen los números", que espera que Juan sume
+los sitios de lichess al entorno; la pantalla con tus partidas salió en la
+v1.55 (el módulo Aprender). Mientras tanto, lo que queda de la etapa
+depende de esos números: las noches toman Relleno. **Pensar en
 voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
 la v1.54, apagado de entrada y prendido por partida, Juan), después de la
 nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
@@ -197,14 +199,16 @@ alarga se ve, igual que una etapa.
   del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
   de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
-  crítico".
+  crítico"; y de la v1.55: "Aprender: lo básico que falta", "¿Las partidas con
+  ventaja cuentan en el Mes y en el inicio?" y "[PC] Aprender: la mitad de
+  abajo del panel, vacía con pocas filas".
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: los que scrollean de costado con nombres largos (juntos), "[PC] Dónde aparece el aviso de un toque en la compu" y "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: los que scrollean de costado con nombres largos (juntos), "[PC] Dónde aparece el aviso de un toque en la compu" "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en pausa) o de Sueltos.
 
@@ -348,7 +352,7 @@ el motor juegue una apertura predeterminada, apuntaba un poco a esto"*. La
 apertura del motor desde el link (v1.34) sigue el libro; lo que faltaba es
 qué juega la gente de su nivel.
 
-- [ ] **La pantalla, con tus partidas primero**. Tocar una jugada baja un
+- [x] ~~**La pantalla, con tus partidas primero**. Tocar una jugada baja un
       nivel; arriba el nombre de la apertura (de `aperturas.json`). Mientras
       los números de la gente esperan la red (el ítem de abajo), cada fila
       sale de las partidas de Juan que la app ya baja de chess.com: cuántas
@@ -357,7 +361,8 @@ qué juega la gente de su nivel.
       rehacer la forma. Forma nueva: variantes, celu y compu, y una que la
       haga entrada de Lecciones. Con esto Juan ya lo usa: se cuenta con
       captura (revisor de rumbo, 19-dic: el primer ítem quedó trabado por la
-      red).
+      red).~~ Hecho en la v1.55 (19-dic): el módulo
+      Aprender, con el explorador de tus partidas (traspaso, v1.55).
 - [ ] ⏸ espera a Juan (sumar `explorer.lichess.ovh`, `database.lichess.org`
       y `lichess.org` a los sitios del entorno "Analizador ajedrez"; el
       19-dic los tres dieron 403 del proxy) · **De dónde salen los números**. Dos caminos, a decidir con números
@@ -975,6 +980,23 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       rumbo, 19-dic: es una idea, no un pedido de Juan). Desde una apertura, Juan adivina la
       respuesta más jugada en cada paso. Se cuenta con captura y Juan dice si
       lo usa.
+- [ ] **Aprender: lo básico que falta** (v1.55, repaso contra "Lo básico
+      de cualquier app de ajedrez"): copiar la posición (FEN) o abrirla en
+      Posiciones para jugarla, y que recargar deje la línea en la que
+      estabas (va con "Actualizar lleva siempre al inicio", Arreglos).
+- [ ] **¿Las partidas con ventaja cuentan en el Mes y en el inicio?**
+      (revisor de ajedrez, v1.55). El explorador saca las partidas que no
+      arrancan de la inicial (`initial_setup` distinto o `[SetUp "1"]`,
+      `partidaExpl`); el Mes y la precisión del inicio las cuentan, por
+      decisión de `varianteRara` ("odds chess es ajedrez normal desde una
+      posición"). Juan tiene una (2021, sin torre ni caballo). Verificar
+      corriendo las tablas con ella y decidir si van aparte, como en el
+      explorador.
+- [ ] **[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas**
+      (revisor de UX, v1.55): a 1366 quedan ~130 px y más en el final de
+      una rama. No llenarla con cualquier cosa: la va a ocupar la columna
+      de la gente; si ese ítem tarda, qué tiene que estar a la vista en el
+      panel de una pantalla de estudio.
 
 ### Limpieza de código
 

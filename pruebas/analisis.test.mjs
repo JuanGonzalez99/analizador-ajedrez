@@ -6310,3 +6310,83 @@ test("Pensó, sin reloj para restar: lo que dice sale del texto del PGN (v1.53)"
     if (esperado) assert.equal(e, esperado, pgn.slice(0, 80));
   }
 });
+
+/* EL EXPLORADOR CON TUS PARTIDAS (v1.55): las jugadas que lee de un PGN
+   son las mismas que las de chess.js, en cada PGN de prueba (comentarios,
+   reloj, coronación, enroque); y el árbol suma bien las tablas como ½ */
+test("sansDelPgn lee las mismas jugadas que chess.js, cortadas en el tope", () => {
+  for (const f of fs.readdirSync(new URL(".", import.meta.url)).filter(f => f.endsWith(".pgn"))) {
+    const pgn = fs.readFileSync(new URL(f, import.meta.url), "utf8");
+    const c = new Chess(); c.load_pgn(pgn, { sloppy: true });
+    const todas = c.history();
+    assert.deepEqual(A.sansDelPgn(pgn, 999), todas, f);
+    assert.deepEqual(A.sansDelPgn(pgn), todas.slice(0, A.PLIES_EXPLORADOR), f);
+  }
+  assert.deepEqual(A.sansDelPgn('[Event "x"]\n\n1. e4 {[%clk 0:03:00]} 1... e5 2. Nf3?! (2. f4 exf4) 2... Nc6 $1 3. O-O-O+ 1-0'),
+    ["e4", "e5", "Nf3", "Nc6", "O-O-O+"]);
+  assert.deepEqual(A.sansDelPgn("1. e4 e5 2. Qh5 cualquiera 3. Bc4"), ["e4", "e5", "Qh5"]);
+  assert.deepEqual(A.sansDelPgn("1. e8=Q+ exd8=N#"), ["e8=Q+", "exd8=N#"]);
+});
+test("arbolMio: una fila por jugada, la más jugada arriba, tablas como ½", () => {
+  const p = (s, puntos) => ({ sans: s.split(" "), puntos });
+  const ps = [p("e4 c5 Nf3", 1), p("e4 c5 Nc3", 0.5), p("e4 e5 Nf3", 0), p("e4 c5", 1), p("d4 d5", 1)];
+  const r0 = A.arbolMio(ps, []);
+  assert.deepEqual(r0.filas.map(f => [f.san, f.n, f.puntos]), [["e4", 4, 2.5], ["d4", 1, 1]]);
+  assert.equal(r0.total, 5);
+  const r = A.arbolMio(ps, ["e4", "c5"]);
+  assert.deepEqual({ total: r.total, puntos: r.puntos, terminaron: r.terminaron }, { total: 3, puntos: 2.5, terminaron: 1 });
+  assert.deepEqual(r.filas.map(f => [f.san, f.n, f.gane, f.empate, f.perdi]), [["Nf3", 1, 1, 0, 0], ["Nc3", 1, 0, 1, 0]]);
+  assert.equal(A.arbolMio(ps, ["c4"]).total, 0);
+  assert.deepEqual([0, 0.5, 1, 7.5, 12].map(A.textoPuntos), ["0", "½", "1", "7½", "12"]);
+});
+
+/* LO QUE VIO EL REVISOR DE AJEDREZ EN LA v1.55, con las partidas reales
+   de MewoneX: qué partida entra y con cuántos puntos (una sola función,
+   valores escritos a mano), el tope que no es un final, y el título que
+   nunca es "Variante normal" solo */
+test("partidaExpl: qué partida entra al explorador y con cuántos puntos", () => {
+  const pgn = '[Event "x"]\n\n1. e4 e5 2. Nf3 Nc6 1-0';
+  const g = (w, b, extra = {}) => Object.assign({ rules: "chess", pgn,
+    white: { username: "MewoneX", result: w }, black: { username: "otro", result: b } }, extra);
+  const casos = [
+    [g("win", "checkmated"), 1], [g("win", "timeout"), 1], [g("win", "resigned"), 1], [g("win", "abandoned"), 1],
+    [g("checkmated", "win"), 0], [g("timeout", "win"), 0], [g("resigned", "win"), 0], [g("abandoned", "win"), 0],
+    [g("timevsinsufficient", "timevsinsufficient"), 0.5], [g("stalemate", "stalemate"), 0.5],
+    [g("repetition", "repetition"), 0.5], [g("insufficient", "insufficient"), 0.5], [g("agreed", "agreed"), 0.5],
+  ];
+  for (const [p, puntos] of casos) assert.equal(T.partidaExpl(p, "mewonex").puntos, puntos, p.white.result);
+  assert.equal(T.partidaExpl(g("win", "resigned"), "MEWONEX").lado, "w");
+  assert.equal(T.partidaExpl(g("win", "resigned"), "nadie"), null, "ajena");
+  assert.equal(T.partidaExpl(g("win", "resigned", { rules: "chess960" }), "mewonex"), null, "960");
+  assert.equal(T.partidaExpl(g("win", "resigned", { initial_setup: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/2BQKBNR w Kkq -" }), "mewonex"), null, "con ventaja");
+  assert.ok(T.partidaExpl(g("win", "resigned", { initial_setup: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -" }), "mewonex"), "desde la inicial");
+  assert.equal(T.partidaExpl(g("win", "resigned", { pgn: '[SetUp "1"]\n[FEN "8/8/8/8/8/8/8/K6k w - - 0 1"]\n\n1. Kb1 1-0' }), "mewonex"), null, "SetUp");
+  assert.equal(T.partidaExpl(g("win", "resigned", { pgn: '[Event "x"]\n\n1-0' }), "mewonex"), null, "sin jugadas");
+  assert.deepEqual(A.sansDelPgn("1. e4 e5 2. Nf3 (2. f4 (2. d4 exd4) exf4) 2... Nc6"), ["e4", "e5", "Nf3", "Nc6"]);
+});
+test("el explorador: el tope no es un final, y en ningún nodo total ≠ filas + terminaron + cortadas", () => {
+  const lote = [];
+  for (const f of fs.readdirSync(new URL(".", import.meta.url)).filter(f => f.endsWith(".pgn"))) {
+    const pgn = fs.readFileSync(new URL(f, import.meta.url), "utf8");
+    const p = T.partidaExpl({ rules: "chess", pgn, white: { username: "yo", result: "win" }, black: { username: "el", result: "resigned" } }, "yo");
+    if (p) lote.push(Object.assign(p, { largo: A.sansDelPgn(pgn, 999).length }));
+  }
+  assert.ok(lote.some(p => p.sigue), "ninguna partida de prueba pasa del tope");
+  const recorrer = camino => {
+    const a = A.arbolMio(lote, camino);
+    assert.equal(a.total, a.filas.reduce((x, f) => x + f.n, 0) + a.terminaron + a.cortadas, camino.join(" "));
+    const ahi = lote.filter(p => p.sans.length === camino.length && camino.every((s, i) => p.sans[i] === s));
+    assert.equal(a.terminaron, ahi.filter(p => p.largo === camino.length).length, "terminaron de verdad en " + camino.join(" "));
+    for (const f of a.filas) recorrer(camino.concat(f.san));
+  };
+  recorrer([]);
+});
+test("el título del explorador nunca es «Variante normal» ni «Línea principal» solo", () => {
+  const d = JSON.parse(fs.readFileSync(new URL("../aperturas.json", import.meta.url), "utf8"));
+  let malos = 0;
+  for (const k of Object.keys(d.nombres)) {
+    const ap = A.aperturaHastaAca([k], d.nombres);
+    if (ap && /^(variante normal|línea principal)$/i.test(ap.nombre)) malos++;
+  }
+  assert.equal(malos, 0);
+});

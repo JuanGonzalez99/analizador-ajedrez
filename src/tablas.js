@@ -405,6 +405,26 @@ const contarResultados = rs => ({
    pero el listado del mes todavía no parseó nada: tiene el JSON y nada más.
    El usuario entra por parámetro y no por la global, para que la función sea
    pura y se pueda probar. */
+/* QUÉ PARTIDA ENTRA AL EXPLORADOR DE APRENDER (v1.55, revisor de
+   ajedrez), una sola vez y pura: de ajedrez normal (sin 960) y desde la
+   posición inicial (una "desde posición" o con ventaja trae `rules:
+   "chess"` y su `initial_setup`, o `[SetUp "1"]` en el PGN), de Juan, con
+   resultado y con jugadas. Devuelve { lado, sans, puntos, sigue } o null:
+   `sigue` dice que la partida pasaba del tope (`sansDelPgn` corta), para
+   no confundir el corte con el final de la partida. */
+const INICIAL_EXPL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -";
+function partidaExpl(g, yo) {
+  if (!g || (g.rules && g.rules !== "chess")) return null;
+  if (g.initial_setup && g.initial_setup.split(" ").slice(0, 4).join(" ") !== INICIAL_EXPL) return null;
+  if (/^\[SetUp "1"\]/m.test(g.pgn || "")) return null;
+  const lado = ladoEnJuego(g, yo), res = resultadoDeLado(lado, g, null);
+  if (!lado || !res) return null;
+  const largas = sansDelPgn(g.pgn, PLIES_EXPLORADOR + 1);
+  if (!largas.length) return null;
+  return { lado, sans: largas.slice(0, PLIES_EXPLORADOR), sigue: largas.length > PLIES_EXPLORADOR,
+           puntos: res === "gane" ? 1 : res === "perdi" ? 0 : 0.5 };
+}
+
 function ladoEnJuego(g, usuario) {
   if (!usuario) return null;
   const u = usuario.toLowerCase();
