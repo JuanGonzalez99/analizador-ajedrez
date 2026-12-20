@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.55.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.56.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5609,6 +5609,80 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.56.1, de qué lado jugás sale de una sola fuente** (20-dic, noche;
+segundo ítem, de Arreglos, "De qué lado jugás sale de dos fuentes"). La
+fila del inicio sacaba el lado del JSON de chess.com (`ladoEnJuego` sobre
+`r.meta`) y los números del PGN (`ladoDelUsuario` sobre `r.cab`): con un
+cambio de nombre (JSON "juan", PGN "juanviejo") la fila decía "jugaste con
+blancas", Precisión decía "analizada" y la partida no entraba en los
+números. Ahora `ladoDelUsuario` (pedazo `mes.js`) usa `ladoEnJuego(r.meta)`
+siempre que la partida tenga JSON, y el PGN solo en una partida pegada; el
+barrido del Mes (`barrerCache`) le pasa el JSON a la partida que arma
+(`meta: g`). **Y el giro del tablero**, una tercera fuente que encontró el
+revisor de ajedrez: `GIRADO` leía `cab.Black` del PGN al abrir una partida
+de la lista (`inicio.js`, la parcial y al terminar) y al tocar una fila del
+Mes (`mes-pintar.js`); ahora es `ladoDelUsuario(R) === "b"` en los tres.
+Pruebas nuevas en `analisis.test.mjs`: JSON y PGN con nombres distintos,
+en los dos sentidos, y la pegada sin JSON; y una estática, ninguna
+comparación de `cab.White`/`cab.Black` contra `USUARIO` fuera de
+`ladoDelUsuario` (atrapa toda copia futura). Que difieran de
+verdad en chess.com sigue sin verificarse (haría falta un usuario que se
+cambió el nombre).
+
+- **Decisiones**: sin variantes (comportamiento, no se ve con nombres
+  iguales). Manda el JSON porque la lista sale del archivo del usuario en
+  chess.com, que siempre lo nombra con el nombre de hoy; el PGN guarda el
+  que tenía al jugar. `esAsistida` sigue leyendo el nombre del rival del
+  PGN, del lado que dice el JSON: el entrenador no se cambia el nombre. Se
+  usa en cada partida del Mes y en cada partida abierta desde la lista.
+
+**v1.56, las jugadas escritas llegan a 4,5** (20-dic, noche; primer ítem
+de Relleno, "El texto de las jugadas por debajo de 4,5", porque lo que
+queda del Explorador espera los sitios de lichess). La tira y la planilla
+pintan la jugada misma con su color, y es texto de 12,5 a 14 px. (1) **La
+jugada del rival** se apagaba con `opacity:.55` sobre `--tenue`: 2,9 en la
+tira y 2,7 en la planilla, debajo hasta de un ícono. Ahora lleva la clase
+`.rival` (en `celda`, `segundos` y la pérdida de `pintarTira`, pedazo
+`revision.js`) y su color es `--rival`: `--tenue` mezclado con lo que
+tiene atrás hasta 4,6 (80 % sobre `--fondo` en `.tira`, 88 % sobre
+`--superficie` en `.jugadas`; en el renglón de la jugada elegida, `.aca`,
+que es un poco más claro, `--tenue` con 10 % de `--texto`). Mismo
+apagado, medido. (2) **Cuatro
+categorías como texto**: `--ct-genial`, `--ct-mejor`, `--ct-grave` y
+`--ct-forzada` en `:root` (`estilos.css`): más luz con el mismo tono y la
+misma saturación, hasta 4,6 o más sobre `--superficie` (genial con 3 % de
+`--texto`, mejor `#42a642`, grave `#ff5555`, forzada con 45 % de `--texto`).
+La primera vuelta sumaba `--texto` a las cuatro (97, 92, 82 y 87 %) y el
+revisor de UX la frenó: lavaba los colores, y el grave quedaba del salmón
+de la omisión (ΔE 7,3) y la forzada del gris del rival (1,15 de luz). La
+prueba "las jugadas escritas pasan 4,5 y no se juntan con sus vecinas"
+(`analisis.test.mjs`) lee los tokens y exige 4,5 contra cada fondo y una
+distancia ΔE entre vecinos. La
+jugada usa `var(--ct-X, var(--c-X))`: las otras siete pasan y quedan
+iguales. El símbolo suelto, el borde de la tarjeta y la insignia siguen con
+`--c-` (DISENO §1.2). (3) **[PC]** La primera de las tres mejores
+(`.alt.primera .as`, `estilos-compu.css`) pasa a `--ct-mejor`: daba 4,26.
+(4) **La medida** (prevención, causa B): `textoSinContraste` en
+`MEDIDAS_POR_CAPTURA` de `tira.mjs` compone en cada captura el color con su
+alfa y la opacidad de los antepasados contra lo pintado atrás
+(`elementsFromPoint`, también con `pointer-events: none`) y pide 4,5, o 3
+a un símbolo sin letras ni números y al texto grande.
+
+- **Decisiones**: sin variantes (ajuste de valores; ningún lugar nuevo).
+  De las tres salidas del ítem se eligió **subir la luz solo donde pintan
+  texto y apagar al rival con un color**: dejar la excepción escrita
+  dejaba la jugada del rival ilegible al sol, que es para lo que se mira la
+  tira, y subir los tokens `--c-` cambiaba el borde y la insignia que Juan
+  ya lee. El rival queda en 4,6, por debajo de casi toda jugada propia
+  (4,6 a 7,3), así sigue diciendo de quién es. Se usa cada vez que se mira
+  una partida. **Queda afuera, a Relleno**: la jugada elegida (`.sel`), que
+  se pinta sobre un fondo del 20 % de su propio color y da 3,5 a 3,9 (la
+  nueva medida la marca); arreglarla cambia cómo se marca "estás acá" y se
+  cruza con el hover de la planilla, así que va con su propio ítem. Y las
+  pendientes (`.pend`, `opacity:.4`), que van en el mismo ítem. La medida
+  saltea el texto tapado por otra caja y el que tiene atrás una transición
+  en curso (la barra de evaluación creciendo): los dos daban falsos.
 
 **v1.55.1, lo que scrollea de costado con nombres largos** (19-dic, noche;
 segundo ítem, de "La compu, lo que quedó": los tres de la misma causa,

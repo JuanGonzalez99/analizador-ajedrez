@@ -95,6 +95,13 @@ superficie: alcanzan para el símbolo y para
 texto en negrita de 14 px, no para texto corrido. **Regla:** el color de
 categoría se usa en el símbolo, el borde de la tarjeta y la palabra de la
 categoría en negrita; **el texto que explica va en `--texto`**, nunca teñido.
+**La jugada escrita es la excepción, medida** (v1.56): la tira y la
+planilla pintan la jugada con el color de su categoría, porque así se lee
+la partida de un vistazo. Ahí genial, mejor, grave y forzada usan una
+versión para texto (`--ct-`: más luz con el mismo tono y la misma
+saturación, hasta 4,6 o más sobre la superficie; sumarles `--texto` las
+lavaba y juntaba el grave con la omisión y la forzada con el rival), y la jugada del rival se apaga con un color medido
+(`--rival`, 4,6), no con opacidad. Los tokens `--c-` no cambian.
 
 **Sobre el tablero, la categoría va en la insignia, con aro.** Contra la
 casilla oscura de A todas dan entre 1,0 y 1,6: ninguna se ve como relleno. La

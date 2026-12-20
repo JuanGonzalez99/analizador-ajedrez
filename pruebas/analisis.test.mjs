@@ -571,6 +571,37 @@ test("si el usuario no juega la partida, no hay lado", () => {
   assert.equal(T.resultadoDeLado(T.ladoEnJuego(g, "tercero"), g, null), null);
 });
 
+test("la fila y los números sacan el lado de la misma fuente", () => {
+  /* revisor de ajedrez, v1.31 (arreglo de la v1.56): "un dato que sale dos
+     veces se prueba donde los dos difieren". JSON "juan" y PGN "juanviejo"
+     (un cambio de nombre): la fila (`ladoEnJuego` sobre el JSON) y los
+     números (`ladoDelUsuario` sobre la partida armada) dicen lo mismo. */
+  const ini = html.indexOf("function ladoDelUsuario(r)");
+  const fin = html.indexOf("\n}\n", ini) + 3;
+  const lado = new Function("USUARIO", "ladoEnJuego", html.slice(ini, fin) + "\nreturn ladoDelUsuario;")("juan", T.ladoEnJuego);
+  const meta = { white: { username: "Juan" }, black: { username: "otro" } };
+  const r = { meta, cab: { White: "juanviejo", Black: "otro" } };
+  assert.equal(lado(r), T.ladoEnJuego(meta, "juan"));
+  assert.equal(lado(r), "w");
+  /* y al revés: el PGN dice que es él y el JSON no, manda el JSON */
+  assert.equal(lado({ meta: { white: { username: "x" }, black: { username: "y" } }, cab: { White: "juan" } }), null);
+  /* una partida pegada, sin JSON, sigue con el PGN */
+  assert.equal(lado({ cab: { White: "otro", Black: "Juan".toLowerCase() } }), "b");
+});
+
+test("ningún lugar decide el lado comparando el PGN con el usuario por su cuenta", () => {
+  /* revisor de ajedrez, v1.56.1 (causa B): el arreglo de las dos fuentes
+     dejó una tercera, el giro del tablero (`GIRADO`), que leía `cab.Black`
+     del PGN en tres lugares. Fuera de `ladoDelUsuario`, ninguna comparación
+     de `cab.White`/`cab.Black` contra `USUARIO`. Atrapa el giro, una
+     cabecera y toda copia futura. */
+  const ini = html.indexOf("function ladoDelUsuario(r)");
+  const fin = html.indexOf("\n}\n", ini) + 3;
+  const resto = html.slice(0, ini) + html.slice(fin);
+  const malas = resto.split("\n").filter(l => /cab\.(White|Black)/.test(l) && /USUARIO/.test(l)).map(l => l.trim());
+  assert.deepEqual(malas, []);
+});
+
 test("el marcador se escribe en palabras, en singular y en plural", () => {
   assert.equal(T.textoMarcador({ gane: 7, empate: 3, perdi: 5, sinDato: 0 }),
     "7 ganadas · 3 tablas · 5 perdidas");
@@ -6389,4 +6420,64 @@ test("el título del explorador nunca es «Variante normal» ni «Línea princip
     if (ap && /^(variante normal|línea principal)$/i.test(ap.nombre)) malos++;
   }
   assert.equal(malos, 0);
+});
+
+/* --- los colores de la jugada escrita, contra sus vecinos (v1.56) --- */
+test("las jugadas escritas pasan 4,5 y no se juntan con sus vecinas", () => {
+  /* Revisor de UX, v1.56 (causa B): el arreglo de contraste aclaró cada
+     color midiéndolo contra su fondo y no contra sus vecinos, y el grave
+     quedó del salmón de la omisión y la forzada del gris del rival. Lee los
+     tokens de `estilos.css` (con `color-mix` en srgb) y exige, para la
+     tira (`--fondo`) y la planilla (`--superficie`): cada color de jugada
+     (`--ct-X`, o `--c-X` si no tiene) a 4,5 o más de su fondo, y entre dos
+     categorías, o una contra el rival, una distancia ΔE76 de al menos la
+     menor entre 12 y la que tenían los `--c-` con el rival viejo
+     (`--tenue` a .55). Atrapa todo aclarado futuro, el tema claro y un
+     `--rival` que suba. */
+  const css = fs.readFileSync(new URL("../src/estilos.css", import.meta.url), "utf8");
+  const raiz = css.slice(css.indexOf(":root {"), css.indexOf("\n  }", css.indexOf(":root {")));
+  const tok = {};
+  for (const m of raiz.matchAll(/(--[\w-]+):\s*([^;]+);/g)) tok[m[1]] = m[2].trim();
+  const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+  const val = s => {
+    s = s.trim();
+    if (s.startsWith("#")) return hex(s);
+    let m = s.match(/^var\((--[\w-]+)\)$/); if (m) return val(tok[m[1]]);
+    m = s.match(/^color-mix\(in srgb, (.+) (\d+)%, (.+)\)$/);
+    if (m) { const a = val(m[1]), b = val(m[3]), p = +m[2] / 100; return a.map((v, i) => v * p + b[i] * (1 - p)); }
+    throw new Error("no sé leer " + s);
+  };
+  const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+  const lum = c => { const [r, g, b] = c.map(lin); return .2126 * r + .7152 * g + .0722 * b; };
+  const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const lab = c => {
+    const [r, g, b] = c.map(lin);
+    const f = t => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116;
+    const X = f((.4124 * r + .3576 * g + .1805 * b) / .95047), Y = f(.2126 * r + .7152 * g + .0722 * b), Z = f((.0193 * r + .1192 * g + .9505 * b) / 1.08883);
+    return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  };
+  const dE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+  const cats = Object.keys(tok).filter(k => k.startsWith("--c-")).map(k => k.slice(4));
+  assert.ok(cats.length >= 11, "encontré las categorías");
+  const fondos = { tira: [val("var(--fondo)"), 80], planilla: [val("var(--superficie)"), 88] };
+  const reglas = css.match(/\.tira \{ --rival: color-mix\(in srgb, var\(--tenue\) (\d+)%, var\(--fondo\)\); \}/);
+  const reglasP = css.match(/\.jugadas \{ --rival: color-mix\(in srgb, var\(--tenue\) (\d+)%, var\(--superficie\)\); \}/);
+  assert.ok(reglas && reglasP, "encontré el --rival de la tira y de la planilla");
+  fondos.tira[1] = +reglas[1]; fondos.planilla[1] = +reglasP[1];
+  const malas = [];
+  for (const [donde, [bg, pr]] of Object.entries(fondos)) {
+    const mix = (c, p) => c.map((v, i) => v * p + bg[i] * (1 - p));
+    const tenue = val("var(--tenue)");
+    const color = { rival: mix(tenue, pr / 100) }, viejo = { rival: mix(tenue, .55) };
+    for (const k of cats) { color[k] = val(tok["--ct-" + k] || tok["--c-" + k]); viejo[k] = val(tok["--c-" + k]); }
+    for (const k of [...cats, "rival"]) if (cr(color[k], bg) < 4.5) malas.push(`${donde}: ${k} ${cr(color[k], bg).toFixed(2)} contra su fondo`);
+    const todos = [...cats, "rival"];
+    for (let i = 0; i < todos.length; i++) for (let j = i + 1; j < todos.length; j++) {
+      const a = todos[i], b = todos[j];
+      const pide = Math.min(12, dE(viejo[a], viejo[b])) - .5;
+      const d = dE(color[a], color[b]);
+      if (d < pide) malas.push(`${donde}: ${a} y ${b} a ΔE ${d.toFixed(1)} (pide ${pide.toFixed(1)})`);
+    }
+  }
+  assert.deepEqual(malas, []);
 });

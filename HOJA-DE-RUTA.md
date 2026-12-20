@@ -10,7 +10,7 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (19-dic-2026, noche).** La etapa en curso es el **Explorador de
+**Estado (20-dic-2026, noche).** La etapa en curso es el **Explorador de
 aperturas**, y sigue "De dónde salen los números", que espera que Juan sume
 los sitios de lichess al entorno; la pantalla con tus partidas salió en la
 v1.55 (el módulo Aprender). Mientras tanto, lo que queda de la etapa
@@ -153,7 +153,11 @@ alarga se ve, igual que una etapa.
       pasado» sobre un peón que se pierde enseguida", "Ataque doble y
       «Atrapa» sobre la misma torre" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
       tarjeta" (Relleno). Y del revisor de código del 9-dic: "La tarjeta
-      cree que la jugada movió una sola pieza" (Arreglos).
+      cree que la jugada movió una sola pieza" (Arreglos). Y de la pasada
+      del 20-dic: "Ataque doble con una pieza que se pierde en el cambio",
+      "«Es una recaptura» disculpa una mala", "Una jugada que deja mate en
+      una no lo nombra" (Arreglos) y "En una mala sin «Había», lo que tiene
+      el rival antes que el rumbo" (Relleno).
 - [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
       la v1.24; es también la lista de compu de las noches, abajo; la planilla
       que se pasaba en pestañas se hizo en la v1.33.2): "[PC] La planilla de las pestañas no es la misma pieza que a
@@ -161,7 +165,8 @@ alarga se ve, igual que una etapa.
       dos renglones", "El blanco de
       la evaluación en el celu", "Los chevrones de la tira, a veces sin medir
       al abrir la Partida" (Relleno). Los tres que scrollean de costado
-      con nombres largos se hicieron juntos en la v1.55.1.
+      con nombres largos se hicieron juntos en la v1.55.1. Del 20-dic: "La
+      jugada elegida y las pendientes, por debajo de 4,5" (Relleno).
 - [ ] **Limpieza de código, segunda vuelta** (9-dic, del revisor de
       código; invisible, capturas iguales al byte): "Recortar el relato de los
       comentarios de la tarjeta", "`npm run mirar -- --celu`", "Partir
@@ -178,7 +183,7 @@ alarga se ve, igual que una etapa.
   estaba de Posiciones y Armar" (etapa 4, en pausa desde el 8-dic); lo
   nacido después del 2-dic va a Sueltos.
 - **Sueltos**, cuando sobre una sesión (sumados el 5-dic, de la tanda del
-  Mes: "De qué lado jugás sale de dos fuentes", "«de N meses» cuenta meses sin
+  Mes: "De qué lado jugás sale de dos fuentes" (v1.56.1, hecho), "«de N meses» cuenta meses sin
   partidas de la cadencia elegida" y "«Ninguna de estas partidas es de ese
   usuario.» cuando todas son asistidas"; y antes, "[celu] El primer
   cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
@@ -217,7 +222,7 @@ son de la etapa 4 (en pausa) o de Sueltos.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
-- [ ] **De qué lado jugás sale de dos fuentes** (revisor de ajedrez, v1.31;
+- [x] ~~**De qué lado jugás sale de dos fuentes** (revisor de ajedrez, v1.31;
       ya estaba). La fila usa `ladoEnJuego` sobre los nombres del JSON de
       chess.com (`r.meta`) y los números `ladoDelUsuario` sobre White/Black
       del PGN (`r.cab`). Con JSON "juan" y PGN "juanviejo" la fila dice
@@ -226,7 +231,8 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       de nombre) no se pudo verificar sin la API. Una sola fuente, y la
       prueba que pide la regla de `revisor-ajedrez.md` ("un dato que sale dos
       veces se prueba donde los dos difieren"): JSON y PGN con nombres
-      distintos, y la fila y los números diciendo lo mismo.
+      distintos, y la fila y los números diciendo lo mismo.~~ Hecho en la v1.56.1 (20-dic): manda el JSON (traspaso, v1.56.1).
+
 - [ ] **"de N meses" cuenta meses sin partidas de la cadencia elegida**
       (revisor de ajedrez, v1.31; leve, ya estaba): en "Todo lo analizado",
       `mesesConDatos` de `barrerCache` se cuenta antes del filtro de
@@ -265,7 +271,13 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       ataque a tu dama". `estaAtrapada`/`seComeAlQueAtrapa`
       (`src/analisis-posicion.js`) solo prueban mover la pieza o comer al
       atacante: atrapada solo si ninguna respuesta legal del dueño la deja
-      fuera de peligro.
+      fuera de peligro. **Y otro escape** (revisor de ajedrez, 20-dic):
+      `N4b1r/pp3kpp/3p4/3npp2/4n3/BP5P/P1P2PP1/R3R1K1 b - - 1 18`
+      18...Be7 "Atrapa el caballo de a8: no tiene salida", y c4 contraataca
+      al caballo de d5 que cuida c7: Be7 c4 Rxa8 cxd5 queda parejo (el motor,
+      −1,04, no una pieza). Probar respuestas del dueño no alcanza: decirlo
+      solo si el motor gana al menos el valor de la pieza (regla en
+      `frases-motor`: "Atrapa X" con una ganancia menor que X da OJO).
 - [ ] **"Tu peón queda pasado" sobre un peón que se pierde enseguida**
       (revisor de ajedrez, 6-dic; ya estaba). `2r2rk1/5ppp/p3pb2/5b2/1NpP4/1PN5/P1P2PPP/R4RK1 w - - 1 17`
       17.bxc4 (Rxc4 lo come) y `8/4Q3/7p/2p4k/6p1/3P4/PPP2P2/2K4b w - - 0 36`
@@ -338,6 +350,36 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `gap: var(--e-1)` o sacar el ícono en ese escalón cuando no entra;
       el rótulo no cambia. Medido a 386. Va con su prevención (el rótulo
       más largo, también desbordado; Prevenciones pendientes).
+
+- [ ] **Ataque doble con una pieza que se pierde en el cambio** (revisor
+      de ajedrez, pasada del 20-dic sobre MewoneX; ya estaba).
+      `r2qr1k1/pbpp1ppp/1p1b1n2/8/4P3/P1NQ1N2/1PPP1PPP/R1B2RK1 w - - 2 12`
+      12.e5 dice "Es un ataque doble: el alfil de d6 y el caballo de f6", y
+      la mejor del rival es Bxe5: e5 tiene dos atacantes y un defensor, y
+      después de Bxe5 Nxe5 Rxe5 las blancas quedan con un peón menos (la app
+      misma lo sabe: `cambio.neto` = 1). En `partesDeLaExplicacion`
+      (`src/analisis-explicacion.js`) `laComen` compara el valor de la
+      primera pieza que come y no lo que el rival se lleva en el cambio: con
+      `cambio.neto` > 0 en la casilla de llegada, el ataque no se dice. La
+      regla de `frases-motor` usa el mismo atajo: las dos con `cambio.neto`,
+      y una prueba de una horquilla que se come con dos atacantes. Va con su
+      prevención (Prevenciones pendientes).
+- [ ] **"Es una recaptura" disculpa una mala** (revisor de ajedrez, 20-dic;
+      ya estaba). `8/5k2/1p4R1/1Pp5/p3K3/8/7p/7R b - - 0 58` 58...Kxg6, Error
+      (1,80): "La mejor era a3. En cambio, es una recaptura: el material ya
+      estaba perdido". Retomar era el error, y fue un cambio parejo de
+      torres. 4 de 89 malas del mes (también 24.Qxh5, 18...Kxd3 y 23.exd4).
+      Nace en el `merito` de `esRecaptura` (`partesDeLaExplicacion`): en
+      una mala no se dice; en una buena, "Es una recaptura: recuperás lo que
+      te comieron". Sumar "Es una recaptura" a `ELOGIO` de `frases-motor`.
+- [ ] **Una jugada que deja mate en una no lo nombra** (revisor de
+      ajedrez, 20-dic; ya estaba). `Q7/3r4/7b/6pP/5p2/1NBP2k1/1PK3P1/R6R b - - 0 47`
+      47...Rc7 dice "Clava el alfil de c3 contra el rey. La mejor era Kg4.",
+      y viene Qf3# (4 de las 18 legales lo evitan). Mate en 5 contra mate en
+      1 da pérdida 0 y la clavada le gana el lugar a "El rival tiene Qf3#".
+      En `partesDeLaExplicacion`: si el rival tiene mate en una, eso va
+      primero. La categoría (sale Excelente) espera a Juan ("Mate contra
+      mate", en Esperan a Juan). Va con su prevención.
 
 ## Explorador de aperturas (pedido de Juan, 8-dic) · etapa en curso
 
@@ -578,6 +620,15 @@ dejarían de compararse con lo ya analizado.
 Nada de esto se toma de noche. Cuando Juan conteste, pasa a la etapa en curso,
 a Arreglos o a Relleno según lo que sea.
 
+### Lo que propuso el revisor de ajedrez (20-dic)
+
+- [ ] ⏸ espera a Juan · **Mate contra mate**: 47...Rc7 sale Excelente
+      porque mate en 5 contra mate en 1 da pérdida 0. Recomendado: una
+      jugada que deja mate en una, si había cómo evitarlo, es Grave.
+- [ ] ⏸ espera a Juan · **Genial por comerse una torre colgada**: 19...Nxa1
+      sale "Genial, era la única". Recomendado: no Genial si la jugada solo
+      cobra un error del rival (queda Mejor).
+
 ### La variante (de "probar jugadas", 18-nov)
 
 - [ ] ⏸ a prueba con Juan (18-nov: *"eso no sé, lo voy probando y
@@ -699,7 +750,19 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Retoques y lavados de cara
 
-- [ ] **El texto de las jugadas por debajo de 4,5** (pasada de
+- [ ] **La jugada elegida y las pendientes, por debajo de 4,5** (v1.56,
+      la medida `textoSinContraste`). La elegida (`.jg.sel`) va sobre un
+      fondo del 20 % de su propio color y queda en 3,5 a 3,9 (Kxh7 3,49,
+      Qh5+ 3,84 en la partida falsa), en negrita de 12,5-14 px. Las
+      pendientes (`.jg.pend`) van con `opacity: .4` sobre `--tenue`.
+      Arreglarlo cambia cómo se marca "estás acá" y se cruza con el hover
+      de la planilla (que enciende el texto): que el revisor de UX elija
+      entre bajar el fondo, pasar la jugada elegida a `--texto` con el
+      símbolo en su color, o escribir la excepción con su porqué.
+      Primera de Relleno (revisor de UX, v1.56): en el celu es la jugada
+      que más se lee. Se mide con los `--ct-` de la v1.56.
+
+- [x] ~~**El texto de las jugadas por debajo de 4,5** (pasada de
       accesibilidad, 4-dic; medido sobre lo pintado, con la opacidad y el
       fondo de verdad). `DISENO.md` §1 pide 4,5 para texto, y el arreglo de
       grave se conformó con el mínimo de un ícono (3:1), pero en la tira y en la
@@ -717,7 +780,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       dejarlo con la excepción escrita en `DISENO.md` y su porqué. Lo demás de
       la pasada dio bien: todo lo que se toca tiene nombre, los campos tienen
       etiqueta, el zoom no está bloqueado, a 320 de ancho no hay barra
-      horizontal y la animación se apaga con "reducir movimiento".
+      horizontal y la animación se apaga con "reducir movimiento".~~ Hecho en la v1.56 (20-dic): el rival con `--rival` y las cuatro con `--ct-` (traspaso, v1.56). Lo que quedó, en "La jugada elegida y las pendientes, por debajo de 4,5".
 
 - [ ] **[celu] El primer cuadro con usuario guardado no dice que algo viene**
       (revisor de UX, v1.27): desde la v1.27 se ve "juancito · cambiar" y
@@ -996,6 +1059,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       de la gente; si ese ítem tarda, qué tiene que estar a la vista en el
       panel de una pantalla de estudio.
 
+
 ### Limpieza de código
 
 Del revisor de código, 9-dic (zona 4, la segunda mitad del bloque de análisis):
@@ -1107,6 +1171,12 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       regla `yaSeGanaba` de `frases-motor` es estática y marcó un OJO falso
       (8...a6 "Ataca el caballo de b5", `rn1qkbnr/p2pp1pp/1pp5/1N3P2/3P4/8/PPP2P1P/R1BQK1NB b Qkq - 1 8`):
       que use la cuenta de la app (`loQueDeja` de `cambioEn`).
+- [ ] **En una mala sin "Había", lo que tiene el rival antes que el rumbo**
+      (revisor de ajedrez, pasada del 20-dic sobre MewoneX): en 17 de 89
+      malas la tarjeta solo dice "La posición pasa de A a B. La mejor era
+      X", que repite la categoría. Así salió "acá se te fue" en 35...b6 sin
+      nombrar Rd7, que es lo que pasa. Si no hay pérdida armada ni "Había",
+      "El rival tiene X" va antes que el rumbo (`partesDeLaExplicacion`).
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 

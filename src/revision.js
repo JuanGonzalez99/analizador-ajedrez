@@ -844,14 +844,15 @@ function pintarRevision() {
     if (x.pend) return `<span class="jg pend${i === sel ? " sel" : ""}" data-i="${i}"><span class="sm"></span><span class="sa">${x.san}</span></span>`;
     const mia = !lado || VER_AMBOS || x.turno === lado;
     const p = presentar(x);
-    const col = mia ? `var(--c-${p.clave})` : "var(--tenue)";
+    /* la versión para texto de la categoría si la tiene (v1.56, `--ct-`) */
+    const col = `var(--ct-${p.clave}, var(--c-${p.clave}))`;
     /* El símbolo de la categoría en vez de un punto de color. El punto obligaba
        a distinguir tonos a 7 px, y tres de las diez categorías comparten un
        verde que solo cambia de luminosidad: eran indistinguibles. El símbolo se
        lee a cualquier tamaño y no depende del color, así que también sirve para
        quien no distingue verde de rojo. El color se queda como refuerzo. */
-    return `<span class="jg ${i === sel ? "sel" : ""}" data-i="${i}" style="color:${col}` +
-      `${mia ? "" : ";opacity:.55"}"><span class="sm">${p.icono}</span>` +
+    return `<span class="jg${i === sel ? " sel" : ""}${mia ? "" : " rival"}" data-i="${i}"` +
+      `${mia ? ` style="color:${col}"` : ""}><span class="sm">${p.icono}</span>` +
       `<span class="sa">${x.san}</span></span>`;
   };
   /* El número de jugada acompaña a la de las BLANCAS, como se escribe una
@@ -939,7 +940,7 @@ function pintarRevision() {
      jugada, o la grilla se corre de columna en la última fila de una partida
      que termina con blancas. */
   const segundos = x => !x ? `<span class="se"></span>`
-    : `<span class="se"${(!lado || VER_AMBOS || x.turno === lado) ? "" : ` style="opacity:.55"`}` +
+    : `<span class="se${(!lado || VER_AMBOS || x.turno === lado) ? "" : " rival"}"` +
       ` title="segundos pensados">${tiempoCorto(x.seg)}</span>`;
   const fj = formaJugadas();
   $("zonaRevision").classList.toggle("solaTira", !fj.clase);
@@ -982,7 +983,7 @@ function pintarRevision() {
         `<div class="${i === selTira ? "aca" : ""}">` +
         `<span class="np">${x.turno === "w" ? x.n + "." : i === 0 ? x.n + "\u2026" : ""}</span>` +
         celda(x, i, selTira) +
-        `<span class="pe"${(!lado || VER_AMBOS || x.turno === lado) ? "" : ` style="opacity:.55"`}>` +
+        `<span class="pe${(!lado || VER_AMBOS || x.turno === lado) ? "" : " rival"}">` +
         `${typeof x.perdida === "number" ? x.perdida.toFixed(2) : ""}</span>` +
         segundos(x) +
         `</div>`).join("") + cierre;

@@ -19,6 +19,22 @@
     --c-imprecision: #d4a017; --c-error: #e08030;
     --c-omision: #ef6a5e; --c-grave: #e5534b;
     --c-forzada: #8a8578;
+    /* LA CATEGORÍA EN UNA JUGADA ESCRITA (v1.56): la tira y la planilla
+       pintan la jugada misma, que es texto de 12,5-14 px, y cuatro no
+       llegaban a 4,5 (grave 3,9, forzada 3,9, mejor 4,3 y genial 4,5 sobre
+       `--superficie`). Más luz con el mismo tono y la misma saturación,
+       hasta 4,6 o más sobre la superficie, que es lo más claro donde caen.
+       Sumarles `--texto` las lavaba hacia el gris y el pastel: el grave
+       quedaba del salmón de la omisión y la forzada del gris del rival
+       (revisor de UX, v1.56). Forzada sí lleva `--texto`, pero de más, para
+       quedar bien arriba del rival (55 %). Una prueba exige la distancia
+       entre vecinos (`npm test`). Las otras siete ya pasan y quedan
+       iguales; el símbolo suelto, el borde y la insignia siguen con el
+       color de siempre (DISENO §1.2). */
+    --ct-genial: color-mix(in srgb, var(--c-genial) 97%, var(--texto));
+    --ct-mejor: #42a642;
+    --ct-grave: #ff5555;
+    --ct-forzada: color-mix(in srgb, var(--c-forzada) 55%, var(--texto));
     /* lo que dibuja el usuario con el botón derecho (v0.85). Un color solo y
        acá, así se cambia en un lugar y vale para los cinco tableros. */
     --marca: #3f5163;
@@ -845,6 +861,16 @@
               padding: var(--jgArriba, 4px) 7px var(--jgAbajo, 4px); }
   /* ancho fijo porque los símbolos van de uno a dos caracteres ("★" contra "??") */
   .tira .jg .sm { font-weight: 700; margin-right: 3px; }
+  /* LA JUGADA DEL RIVAL (v1.56): apagada con un color y no con opacidad. Con
+     `opacity:.55` sobre `--tenue` daba 2,9 en la tira y 2,7 en la planilla,
+     por debajo hasta de un ícono. Es el mismo apagado, medido: `--tenue`
+     mezclado con lo que tiene atrás hasta 4,6, así sigue más quieta que
+     cualquier jugada tuya y se lee al sol. Cada caja dice su fondo. */
+  .tira { --rival: color-mix(in srgb, var(--tenue) 80%, var(--fondo)); }
+  .jugadas { --rival: color-mix(in srgb, var(--tenue) 88%, var(--superficie)); }
+  /* en el renglón de la jugada elegida, que es un poco más claro */
+  .jugadas > div.aca { --rival: color-mix(in srgb, var(--tenue) 90%, var(--texto)); }
+  .jg.rival, .jugadas .rival { color: var(--rival); }
   /* un contorno redondeado se leía como un campo de texto editable. Un fondo
      del propio color de la categoría marca igual y no promete nada falso. */
   /* y el subrayado de 2 px de acento (DISENO §1.6, v0.97): el fondo dice la
@@ -2324,7 +2350,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.55.1 · 19-12";
+  window.VERSION = "v1.56 · 20-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -15423,14 +15449,15 @@ function pintarRevision() {
     if (x.pend) return `<span class="jg pend${i === sel ? " sel" : ""}" data-i="${i}"><span class="sm"></span><span class="sa">${x.san}</span></span>`;
     const mia = !lado || VER_AMBOS || x.turno === lado;
     const p = presentar(x);
-    const col = mia ? `var(--c-${p.clave})` : "var(--tenue)";
+    /* la versión para texto de la categoría si la tiene (v1.56, `--ct-`) */
+    const col = `var(--ct-${p.clave}, var(--c-${p.clave}))`;
     /* El símbolo de la categoría en vez de un punto de color. El punto obligaba
        a distinguir tonos a 7 px, y tres de las diez categorías comparten un
        verde que solo cambia de luminosidad: eran indistinguibles. El símbolo se
        lee a cualquier tamaño y no depende del color, así que también sirve para
        quien no distingue verde de rojo. El color se queda como refuerzo. */
-    return `<span class="jg ${i === sel ? "sel" : ""}" data-i="${i}" style="color:${col}` +
-      `${mia ? "" : ";opacity:.55"}"><span class="sm">${p.icono}</span>` +
+    return `<span class="jg${i === sel ? " sel" : ""}${mia ? "" : " rival"}" data-i="${i}"` +
+      `${mia ? ` style="color:${col}"` : ""}><span class="sm">${p.icono}</span>` +
       `<span class="sa">${x.san}</span></span>`;
   };
   /* El número de jugada acompaña a la de las BLANCAS, como se escribe una
@@ -15518,7 +15545,7 @@ function pintarRevision() {
      jugada, o la grilla se corre de columna en la última fila de una partida
      que termina con blancas. */
   const segundos = x => !x ? `<span class="se"></span>`
-    : `<span class="se"${(!lado || VER_AMBOS || x.turno === lado) ? "" : ` style="opacity:.55"`}` +
+    : `<span class="se${(!lado || VER_AMBOS || x.turno === lado) ? "" : " rival"}"` +
       ` title="segundos pensados">${tiempoCorto(x.seg)}</span>`;
   const fj = formaJugadas();
   $("zonaRevision").classList.toggle("solaTira", !fj.clase);
@@ -15561,7 +15588,7 @@ function pintarRevision() {
         `<div class="${i === selTira ? "aca" : ""}">` +
         `<span class="np">${x.turno === "w" ? x.n + "." : i === 0 ? x.n + "\u2026" : ""}</span>` +
         celda(x, i, selTira) +
-        `<span class="pe"${(!lado || VER_AMBOS || x.turno === lado) ? "" : ` style="opacity:.55"`}>` +
+        `<span class="pe${(!lado || VER_AMBOS || x.turno === lado) ? "" : " rival"}">` +
         `${typeof x.perdida === "number" ? x.perdida.toFixed(2) : ""}</span>` +
         segundos(x) +
         `</div>`).join("") + cierre;

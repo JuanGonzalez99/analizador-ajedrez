@@ -9,6 +9,22 @@
     --c-imprecision: #d4a017; --c-error: #e08030;
     --c-omision: #ef6a5e; --c-grave: #e5534b;
     --c-forzada: #8a8578;
+    /* LA CATEGORÍA EN UNA JUGADA ESCRITA (v1.56): la tira y la planilla
+       pintan la jugada misma, que es texto de 12,5-14 px, y cuatro no
+       llegaban a 4,5 (grave 3,9, forzada 3,9, mejor 4,3 y genial 4,5 sobre
+       `--superficie`). Más luz con el mismo tono y la misma saturación,
+       hasta 4,6 o más sobre la superficie, que es lo más claro donde caen.
+       Sumarles `--texto` las lavaba hacia el gris y el pastel: el grave
+       quedaba del salmón de la omisión y la forzada del gris del rival
+       (revisor de UX, v1.56). Forzada sí lleva `--texto`, pero de más, para
+       quedar bien arriba del rival (55 %). Una prueba exige la distancia
+       entre vecinos (`npm test`). Las otras siete ya pasan y quedan
+       iguales; el símbolo suelto, el borde y la insignia siguen con el
+       color de siempre (DISENO §1.2). */
+    --ct-genial: color-mix(in srgb, var(--c-genial) 97%, var(--texto));
+    --ct-mejor: #42a642;
+    --ct-grave: #ff5555;
+    --ct-forzada: color-mix(in srgb, var(--c-forzada) 55%, var(--texto));
     /* lo que dibuja el usuario con el botón derecho (v0.85). Un color solo y
        acá, así se cambia en un lugar y vale para los cinco tableros. */
     --marca: #3f5163;
@@ -835,6 +851,16 @@
               padding: var(--jgArriba, 4px) 7px var(--jgAbajo, 4px); }
   /* ancho fijo porque los símbolos van de uno a dos caracteres ("★" contra "??") */
   .tira .jg .sm { font-weight: 700; margin-right: 3px; }
+  /* LA JUGADA DEL RIVAL (v1.56): apagada con un color y no con opacidad. Con
+     `opacity:.55` sobre `--tenue` daba 2,9 en la tira y 2,7 en la planilla,
+     por debajo hasta de un ícono. Es el mismo apagado, medido: `--tenue`
+     mezclado con lo que tiene atrás hasta 4,6, así sigue más quieta que
+     cualquier jugada tuya y se lee al sol. Cada caja dice su fondo. */
+  .tira { --rival: color-mix(in srgb, var(--tenue) 80%, var(--fondo)); }
+  .jugadas { --rival: color-mix(in srgb, var(--tenue) 88%, var(--superficie)); }
+  /* en el renglón de la jugada elegida, que es un poco más claro */
+  .jugadas > div.aca { --rival: color-mix(in srgb, var(--tenue) 90%, var(--texto)); }
+  .jg.rival, .jugadas .rival { color: var(--rival); }
   /* un contorno redondeado se leía como un campo de texto editable. Un fondo
      del propio color de la categoría marca igual y no promete nada falso. */
   /* y el subrayado de 2 px de acento (DISENO §1.6, v0.97): el fondo dice la
