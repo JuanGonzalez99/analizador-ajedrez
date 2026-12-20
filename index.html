@@ -2350,7 +2350,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.56 · 20-12";
+  window.VERSION = "v1.56.1 · 20-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -10372,7 +10372,7 @@ async function analizarElegida({ sola = false } = {}) {
       if (ELEGIDA_YO) RP.yo = ELEGIDA_YO;
       R = RP;
       IDX = -1;
-      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+      GIRADO = ladoDelUsuario(R) === "b";
       HAY.partida = true;
       pintarRevision();
       mostrarVista();
@@ -10427,7 +10427,7 @@ async function analizarElegida({ sola = false } = {}) {
          ya hecho (la caché, la nube); a medias no se salta solo, porque Juan
          ya está mirando otra cosa */
       IDX = jugadaSeFue(R);
-      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+      GIRADO = ladoDelUsuario(R) === "b";
     }
     pintarResumen(prof);
     pintarRevision();
@@ -10906,7 +10906,7 @@ async function barrerCache(prof, opc, onProg) {
         d.cab = prep.cab;
       } catch (e) { continue; }
 
-      const falso = { cab: d.cab, filas: d.filas };
+      const falso = { cab: d.cab, filas: d.filas, meta: g };
       if (esAsistida(falso)) { asistidas++; continue; }
       const mias = filasDelUsuario(falso);
       /* tu usuario no figura, o no llegaste a mover: no entra, pero se cuenta
@@ -11129,9 +11129,16 @@ function esAsistida(r) {
   return ENTRENADORES.has(rival.toLowerCase());
 }
 
+/* UNA SOLA FUENTE (v1.56; revisor de ajedrez, v1.31): si la partida vino
+   de chess.com, el lado sale del JSON (`r.meta`) con `ladoEnJuego`, lo
+   mismo que la fila del inicio. Antes los números leían White/Black del
+   PGN y la fila el JSON: con un cambio de nombre la fila decía "jugaste
+   con blancas" y la partida no entraba en los números. El PGN solo manda
+   en una partida pegada, que no tiene JSON. */
 function ladoDelUsuario(r) {
   if (r.yo) return r.yo;
   if (!USUARIO) return null;
+  if (r.meta && (r.meta.white || r.meta.black)) return ladoEnJuego(r.meta, USUARIO);
   const b = (r.cab.White || "").toLowerCase(), n = (r.cab.Black || "").toLowerCase();
   return b === USUARIO ? "w" : n === USUARIO ? "b" : null;
 }
@@ -12192,7 +12199,7 @@ function pintarLista(cad) {
       R = MES.resultados[+d.dataset.i];
       /* la perdida abre donde se le fue (v1.51, a prueba) */
       IDX = jugadaSeFue(R);
-      GIRADO = (R.cab.Black || "").toLowerCase() === USUARIO;
+      GIRADO = ladoDelUsuario(R) === "b";
       pintarResumen(MES.prof);
       pintarRevision();
       HAY.partida = true;

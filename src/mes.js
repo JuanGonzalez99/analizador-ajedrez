@@ -343,7 +343,7 @@ async function barrerCache(prof, opc, onProg) {
         d.cab = prep.cab;
       } catch (e) { continue; }
 
-      const falso = { cab: d.cab, filas: d.filas };
+      const falso = { cab: d.cab, filas: d.filas, meta: g };
       if (esAsistida(falso)) { asistidas++; continue; }
       const mias = filasDelUsuario(falso);
       /* tu usuario no figura, o no llegaste a mover: no entra, pero se cuenta
@@ -566,9 +566,16 @@ function esAsistida(r) {
   return ENTRENADORES.has(rival.toLowerCase());
 }
 
+/* UNA SOLA FUENTE (v1.56; revisor de ajedrez, v1.31): si la partida vino
+   de chess.com, el lado sale del JSON (`r.meta`) con `ladoEnJuego`, lo
+   mismo que la fila del inicio. Antes los números leían White/Black del
+   PGN y la fila el JSON: con un cambio de nombre la fila decía "jugaste
+   con blancas" y la partida no entraba en los números. El PGN solo manda
+   en una partida pegada, que no tiene JSON. */
 function ladoDelUsuario(r) {
   if (r.yo) return r.yo;
   if (!USUARIO) return null;
+  if (r.meta && (r.meta.white || r.meta.black)) return ladoEnJuego(r.meta, USUARIO);
   const b = (r.cab.White || "").toLowerCase(), n = (r.cab.Black || "").toLowerCase();
   return b === USUARIO ? "w" : n === USUARIO ? "b" : null;
 }

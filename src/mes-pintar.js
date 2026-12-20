@@ -349,7 +349,7 @@ function pintarLista(cad) {
       R = MES.resultados[+d.dataset.i];
       /* la perdida abre donde se le fue (v1.51, a prueba) */
       IDX = jugadaSeFue(R);
-      GIRADO = (R.cab.Black || "").toLowerCase() === USUARIO;
+      GIRADO = ladoDelUsuario(R) === "b";
       pintarResumen(MES.prof);
       pintarRevision();
       HAY.partida = true;

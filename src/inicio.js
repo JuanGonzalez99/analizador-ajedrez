@@ -808,7 +808,7 @@ async function analizarElegida({ sola = false } = {}) {
       if (ELEGIDA_YO) RP.yo = ELEGIDA_YO;
       R = RP;
       IDX = -1;
-      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+      GIRADO = ladoDelUsuario(R) === "b";
       HAY.partida = true;
       pintarRevision();
       mostrarVista();
@@ -863,7 +863,7 @@ async function analizarElegida({ sola = false } = {}) {
          ya hecho (la caché, la nube); a medias no se salta solo, porque Juan
          ya está mirando otra cosa */
       IDX = jugadaSeFue(R);
-      GIRADO = R.yo ? R.yo === "b" : !!USUARIO && (R.cab.Black || "").toLowerCase() === USUARIO;
+      GIRADO = ladoDelUsuario(R) === "b";
     }
     pintarResumen(prof);
     pintarRevision();
