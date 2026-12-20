@@ -1891,7 +1891,7 @@ export const vigilarQuieto = pg => pg.evaluate(() => {
     }
     return m;
   };
-  const q = window.__quieto = { tandas: 0, ojos: [], antes: medir(), tocados: new Set(), timer: 0 };
+  const q = window.__quieto = { tandas: 0, ojos: [], antes: medir(), tocados: new Set(), timer: 0, anchos: new WeakMap() };
   const comparar = () => {
     if (document.getAnimations().some(a => a.playState === "running")) { q.timer = requestAnimationFrame(() => requestAnimationFrame(comparar)); return; }
     const ahora = medir(), tocados = [...q.tocados].filter(t => t.isConnected);
@@ -1914,6 +1914,22 @@ export const vigilarQuieto = pg => pg.evaluate(() => {
       if (p && Math.abs(p[0] - dx) < 1 && Math.abs(p[1] - dy) < 1) continue;
       const txt = `se corre ${Math.round(dx)},${Math.round(dy)} px sin que nadie toque nada: ${nombre(e)}`;
       if (!q.ojos.includes(txt)) q.ojos.push(txt);
+    }
+    /* UN CONTADOR QUE NO TIEMBLA (20-dic, de la prevención de la v1.46: el
+       "Analizando N de M" cambiaba de ancho con cada cifra). Todo texto con
+       números que cambió solo: si su ancho cambia en dos tandas seguidas,
+       tiembla. Pasar de 9 a 10 una vez está bien; con cifras de ancho
+       variable cambia casi siempre. Atrapa todo contador que corra solo,
+       en cualquier pantalla donde esto esté prendido. */
+    for (const t of tocados) {
+      if (!/\d/.test(t.textContent || "") || !t.getClientRects().length) continue;
+      const w = Math.round(t.getBoundingClientRect().width * 2) / 2;
+      const h = q.anchos.get(t);
+      if (h && h.w !== w) {
+        h.cambios++;
+        if (h.cambios >= 2 && !h.dicho) { h.dicho = true; q.ojos.push(`un contador tiembla (cambia de ancho en dos cuentas seguidas): ${nombre(t)}`); }
+      } else if (h) h.cambios = 0;
+      q.anchos.set(t, { w, cambios: h ? h.cambios : 0, dicho: h && h.dicho });
     }
     q.antes = ahora;
   };
@@ -1999,6 +2015,78 @@ export const hojaTapaTablero = pg => pg.evaluate(() => {
   }
   return out;
 });
+/* TEXTO POR DEBAJO DE 4,5, MEDIDO SOBRE LO PINTADO (v1.56; pasada de
+   accesibilidad del 4-dic, causa B: `DISENO.md` §1 pide 4,5 para texto y
+   3 para íconos, y la jugada del rival —texto, apagado con `opacity`— daba
+   2,9 sin que ninguna medida lo dijera: el contraste se medía en la paleta,
+   token contra token, y la opacidad y el fondo de verdad no entraban). Todo
+   elemento a la vista con texto propio: su color con su alfa y la opacidad
+   de cada antepasado, contra el primer fondo opaco de atrás (los fondos con
+   alfa se mezclan encima). 3:1 desde 24 px, o 18,66 px en negrita; 4,5 si
+   no. Afuera lo que WCAG exime: lo desactivado (`disabled`, `aria-disabled`,
+   `.inerte`) y los `placeholder` (tienen su medida, pendiente). Atrapa todo
+   texto apagado con opacidad, todo color de categoría usado como texto y
+   todo texto sobre una superficie más clara, en toda pantalla y ancho. */
+export const textoSinContraste = pg => pg.evaluate(() => {
+  const rgb = s => window.__aRgb(s);
+  const alfa = s => { const m = String(s).match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/); return m ? +(m[1] || m[2]) : 1; };
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const sobre = (c, a, f) => c.map((v, i) => v * a + f[i] * (1 - a));
+  /* lo que está pintado atrás, en el centro del texto: la pila de
+     `elementsFromPoint` desde el texto hacia abajo, no solo sus antepasados
+     (el número de la barra de evaluación cae sobre una hermana) */
+  const fondoDe = e => {
+    const r = e.getBoundingClientRect(), capas = [];
+    /* medio afuera de la ventana: `elementsFromPoint` no ve nada ahí */
+    const cy = r.top + r.height / 2, cx = r.left + r.width / 2;
+    if (cy < 0 || cy >= innerHeight || cx < 0 || cx >= innerWidth) return null;
+    const pila = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const desde = pila.indexOf(e);
+    /* con `pointer-events: none` el texto no está en la pila: lo de atrás
+       es la pila entera, sin lo que tenga adentro */
+    /* si no está y sí recibe el puntero, lo tapa otra caja (un velo, una
+       cabecera fija): eso no es contraste, lo mide "tablero tapado" */
+    if (desde < 0 && getComputedStyle(e).pointerEvents !== "none") return null;
+    const abajo = desde >= 0 ? pila.slice(desde) : pila.filter(n => !e.contains(n));
+    /* lo de atrás todavía en una transición (la barra que crece): la foto
+       quieta lo mide en la próxima */
+    if (anims.some(t => abajo.includes(t))) return null;
+    if (!abajo.length) for (let n = e; n && n.nodeType === 1; n = n.parentElement) abajo.push(n);
+    for (const n of abajo) {
+      if (n.closest("svg") && n.tagName.toLowerCase() !== "svg") continue;
+      const bg = getComputedStyle(n).backgroundColor, a = alfa(bg);
+      if (a > 0) { capas.push([rgb(bg), a]); if (a >= 1) break; }
+    }
+    let f = rgb(getComputedStyle(document.body).backgroundColor);
+    for (const [c, a] of capas.reverse()) f = sobre(c, a, f);
+    return f;
+  };
+  const anims = document.getAnimations().filter(a => a.playState === "running").map(a => a.effect && a.effect.target);
+  const out = [];
+  for (const e of document.querySelectorAll("body *")) {
+    if (!e.getClientRects().length || e.closest("svg, .oculto, [disabled], [aria-disabled=true], .inerte")) continue;
+    const propio = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!propio) continue;
+    const cs = getComputedStyle(e);
+    if (cs.visibility === "hidden") continue;
+    const r = e.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+    let op = alfa(cs.color);
+    for (let n = e; n && n.nodeType === 1; n = n.parentElement) op *= +getComputedStyle(n).opacity;
+    if (op < .05) continue;
+    const f = fondoDe(e);
+    if (!f) continue;
+    const c = sobre(rgb(cs.color), op, f);
+    const px = parseFloat(cs.fontSize), negrita = +cs.fontWeight >= 700;
+    /* un símbolo sin letras ni números (★, ›, ??) es un ícono: 3:1 */
+    const icono = !/[\p{L}\p{N}]/u.test(e.textContent);
+    const pide = icono || px >= 24 || (px >= 18.66 && negrita) ? 3 : 4.5;
+    const v = cr(c, f);
+    if (v < pide - .05) out.push(`${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.classList.length ? "." + [...e.classList].join(".") : ""} «${e.textContent.trim().slice(0, 14)}» ${v.toFixed(2)}`);
+  }
+  return out;
+});
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
@@ -2013,6 +2101,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "flechas encima", fn: flechasEncimadas, dice: "dos flechas terminan en la misma casilla" },
   { nombre: "tablerito", fn: tableritos, dice: "un tablero dibujado con casillas de menos de 6 px" },
   { nombre: "pegado a cero", fn: pegadosACero, dice: "dos bloques hermanos quedan a 0 px, uno encima del otro" },
+  { nombre: "texto tenue", fn: textoSinContraste, dice: "un texto pintado queda debajo de 4,5 (3 si es grande)" },
   { nombre: "rótulo doble", fn: rotulosDobles, dice: "la misma palabra acompaña números de distinta clase" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
