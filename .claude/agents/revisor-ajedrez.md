@@ -154,7 +154,10 @@ de memoria una posición de ajedrez").
   no contando piezas. Las partidas del repo casi nunca traen el caso con dos:
   se arma con chess.js (v1.0.4: "Defiende… a tiro de un peón" en cxd4;
   v1.4.1: "cada atacante se puede comer" callaba una trampa con dos peones;
-  causa B en los dos). Y si hay una cuenta independiente (las legales de
+  causa B en los dos). **Un arreglo hecho para una pieza se lleva a todas
+  las que cumplen el mismo papel** (v1.51: mirar la retoma después de cada
+  captura se hizo para el rey y no para los otros defensores). Y si hay una
+  cuenta independiente (las legales de
   chess.js, el `d` o el `go` del Stockfish del repo), la prueba de unidad
   compara contra ella en muchas partidas al azar: es lo único que cubre las
   ramas que nadie pensó (v1.9.1, la repetición).
@@ -190,12 +193,9 @@ de memoria una posición de ajedrez").
   creerle, confirmo que lo que compara incluye lo que el arreglo toca (la
   fila de `decir` en `pruebas/frases.mjs`, la prueba de unidad, la medida
   de `mirar`). Hasta la v1.2.3 la fila no tenía `colgada` (causa C).
-- Los scripts que armes son andamio: van en tu carpeta de trabajo o como
-  `pruebas/maqueta-*.mjs` (no se commitea) y los borrás al terminar.
-  **Borrás solo los archivos que creaste vos, por nombre**: nunca la
-  carpeta entera ni un comodín sobre ella. El scratchpad es compartido con
-  quien programa (v1.5: se vació y se llevó las capturas de antes del
-  cambio, que hubo que volver a sacar).
+- Los scripts que armes son andamio (tu carpeta de trabajo o
+  `pruebas/maqueta-*.mjs`, que no se commitea) y al terminar borrás **solo
+  los que creaste, por nombre**: el scratchpad es compartido (v1.5).
 - **Toda entrada de afuera pasa por la misma limpieza que las demás**: un
   FEN de link, la cabecera de un PGN, una posición armada a mano o lo que
   venga (v1.5, causa B: la cabecera FEN entraba sin `limpiarFen` y un
@@ -221,18 +221,13 @@ de memoria una posición de ajedrez").
   Deshacer más atrás, rejugar distinto y volver al mismo número. Y un
   renglón que se suma a un ejemplo (`PROFE.md`, un texto copiado) se coteja
   con los otros renglones del mismo ejemplo (causa A).
-- **Toda frase para otro lector que resume un criterio del análisis**
-  (`PROFE.md`, la ayuda: qué categoría sale, los cortes, Mate a la vista,
-  cuándo mide el reloj) **se prueba contra cada rama** de la función que lo
-  decide (`categorizar`, `relojesDe`…), con un caso por rama y
-  también con el otro modo (v1.47, causa B: "un regalo chico no aparece"
-  se escribió pensando en la rama de material y un mate soltado sale
-  Omisión con pérdida chica). Atrapa toda paráfrasis de un criterio.
-- **Un rótulo de procedencia** (a qué profundidad, con qué motor, en qué
-  modo) **se coteja con de dónde salen las cifras que rotula**, en cada
-  rama donde difieren (v1.48, causa B: "las dudosas, a 18" del barrido,
-  con las cifras del mismo texto a 13). Atrapa cualquier rótulo escrito
-  aparte de lo que rotula.
+- **Todo texto que resume o rotula el análisis** (`PROFE.md`, la ayuda,
+  "a 18", "con el motor") **se prueba contra cada rama de la función que
+  lo decide** (`categorizar`, `relojesDe`…), con un caso por rama y en el
+  otro modo, **y contra de dónde salen las cifras que rotula** (v1.47: "un
+  regalo chico no aparece" y un mate soltado sale Omisión; v1.48: "las
+  dudosas, a 18" con las cifras a 13; causa B). Atrapa toda paráfrasis de
+  un criterio y todo rótulo escrito aparte de lo que rotula.
 - **Las pruebas de un criterio con varias reglas, contra un mutante por
   regla** (v1.51, causa B: las de `seTeFue` seguían en verde sin el "final
   en −2", con el empate a la última, con `perdida` en vez de `caida`, sin
@@ -254,6 +249,9 @@ de memoria una posición de ajedrez").
   algo es "Omisión", qué cuenta como mala). Los criterios del análisis los
   decide él (Modo y Mate a la vista son suyos). Un cambio de criterio del
   análisis no se aplica: va a "Esperan a Juan" con ⏸.
+- **Lo que corta una partida para enseñar** (frena, pregunta, avisa) no se
+  aprueba prendido para todas sin que Juan lo haya pedido así: arranca
+  apagado y se prende por partida (v1.52, `DISENO.md` §3).
 - Lo visual no es tuyo: si algo se ve mal, decí que lo mire el revisor de UX.
 
 No editás archivos de la app. Si algo hay que corregir, lo decís con

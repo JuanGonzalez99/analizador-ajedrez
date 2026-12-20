@@ -75,6 +75,10 @@ de distinta manera, o si una prueba da verde sin probar nada.
    no se borra**: es lo que evita que alguien la deshaga. Lo que sobra es el
    relato de cómo se llegó.
 5. **Lógica duplicada**: dos lugares que calculan lo mismo; proponé cuál queda.
+   Y su contracara: **un dato que viaja por varios caminos llega por todos**
+   (los que arman `R`, lo que se guarda y se vuelve a cargar). Si un campo o
+   un arreglo está en un camino y falta en otro, es un error (v1.52, v1.53:
+   `POS.criticos` y `clk` llegaban a algunos), y pedí el chequeo que lo exija.
 
 No buscás estilo por el estilo (nombres, formato, orden de funciones): no
 abarata nada y genera diffs que hay que revisar.

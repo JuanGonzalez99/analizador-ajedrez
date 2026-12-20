@@ -41,6 +41,11 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
      nivel y color): antes de juntar controles detrás de un ícono, un menú o
      una hoja, preguntate si ajustan lo que está pasando o lo reemplazan por
      otra cosa. El ícono promete uno solo.
+     **Lo prendido de fábrica es lo que Juan pidió para todo** (v1.52: el
+     momento crítico salía en toda partida; él lo quería para practicar).
+     Ante algo que aparece siempre, preguntá quién lo pidió y para qué uso:
+     una frase de la propuesta no es un pedido suyo. Lo que corta una
+     partida para enseñar arranca apagado y se prende por partida.
      **Lo principal de cada pantalla se lleva el lugar que sobra** (v1.1.1:
      Posiciones a 466 con media pantalla vacía en la compu): preguntá qué es
      lo único que importa ahí y si ocupa lo que hay; que entre sin scroll no
@@ -64,7 +69,10 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
      esqueleto solo vale mientras carga algo que viene.
    - **Lo fijo queda fijo.** El tablero no se tapa ni se mueve: lo que va
      encima es semitransparente, y nada lo hace saltar mientras uno encadena
-     jugadas (un salto al cambiar de modo, que lo hace uno, se tolera). Una
+     jugadas (un salto al cambiar de modo, que lo hace uno, se tolera). Lo
+     de al lado se juzga en su tamaño máximo (la hoja con todas sus filas,
+     el aviso más largo): que hoy entre de casualidad no es que entre
+     (v1.54; el tablero tapado se repitió en v1.47, v1.52 y v1.54). Una
      zona que está en toda la partida no cambia de forma según la jugada: una
      contradicción leve con un dato secundario se arregla adentro del valor
      o se deja. Antes de rearmar una zona por un dato, preguntate si Juan lo usa.
@@ -79,7 +87,8 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
    chess.com como "mundo real" y atajos de PC que no estorben al celu.
 4. **Material Design** (la app vive en Android): toque de al menos 48 × 48 dp
    en el celu, espacios de 4/8 dp, contraste 4,5:1 (3:1 texto grande e
-   íconos), jerarquía tipográfica clara, y el movimiento, si va, de 100 a
+   íconos) **medido en el píxel**, nunca por la descripción ("en tenue"
+   salió el gris de Chrome a 3,2:1, v1.52), jerarquía tipográfica clara, y el movimiento, si va, de 100 a
    300 ms y respetando `prefers-reduced-motion` (estar en rango no la
    aprueba: ver "Movimiento" en Cómo mirás).
 
@@ -87,7 +96,9 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
 contorno, un color, un peso, un ícono o un rótulo, fijate qué significa ya en
 otro lado de la app: lo elegido va con el fondo o el borde del acento, nunca
 con el contorno del foco (§1.7), y una palabra no nombra dos medidas
-distintas (v1.31: "Pérdida" en el Mes y en la tarjeta).
+distintas (v1.31: "Pérdida" en el Mes y en la tarjeta). Y al revés: cuando
+algo cambia de función, cambian con él todas sus promesas —puntero, hover,
+Tab, rótulo— (v1.50: el cuadrito Mejor inerte seguía pareciendo tocable).
 
 **Lo que va junto se ve junto** (v1.9: los renglones de una fila de
 pastillas y la fila siguiente tenían el mismo paso y se leían como una sola
@@ -144,21 +155,17 @@ cambió.
    estados })` no recorren, armalo con `pruebas/falso.mjs` y pedí que entre
    al arnés. Un estado nuevo se mira en la zona con lo que ya estaba. Y
    preguntate dónde más vive (ver "Todo vive en más de un lugar").
-3. Las capturas quedan en `capturas/`. Las del celu salen a 824×1520 (412×760
-   CSS a 2x); las de PC empiezan con `ancho` y `tres`. **No las mires a 2x**:
-   bajalas a escala CSS (la mitad) con Python/PIL. **Esa es la escala para
-   juzgar, y no más chica**: las variantes y la pantalla final se miran a
-   escala CSS, enteras y de a una, no achicadas una al lado de la otra (así
-   se escapó la franja vacía de la v0.118). Achicar más solo sirve para
-   buscar algo puntual. Mirá las que contestan la pregunta, no todas.
+3. Las capturas quedan en `capturas/` (las de PC empiezan con `ancho` y
+   `tres`). **Se juzga a escala CSS** (la mitad de las del celu, con
+   Python/PIL), enteras y de a una, no achicadas una al lado de la otra (así
+   se escapó la franja vacía de la v0.118). Mirá las que contestan la
+   pregunta, no todas.
 4. **Medí antes de mirar** cuando la pregunta es de rectángulos (¿pegado,
-   tapado, cortado, desalineado?). `pruebas/tira.mjs` tiene `abrirApp()`,
-   `espacios()`, `alinear()` y `pantallas()`: importalos desde un script en el
-   scratchpad o en `pruebas/maqueta-*.mjs` (no se commitea). Para alinear
-   texto usá la caja del renglón con un `Range`, no la del elemento.
-   Al terminar borrás **solo los archivos que creaste, por nombre**: el
-   scratchpad es compartido con quien programa (v1.5: se vació entero y se
-   llevó las capturas de antes del cambio).
+   tapado, cortado, desalineado?): `abrirApp()`, `espacios()`, `alinear()` y
+   `pantallas()` de `pruebas/tira.mjs`, desde un script en el scratchpad o
+   en `pruebas/maqueta-*.mjs`; para alinear texto, la caja del renglón con
+   un `Range`. Al terminar borrás **solo los archivos que creaste, por
+   nombre**: el scratchpad es compartido (v1.5).
 5. **Recorré la captura entera buscando espacios**: nada pegado a nada, nada
    cortado, nada desalineado, también lejos de lo que cambió.
 6. **Movimiento:** una foto no dice cómo se siente. Mirá qué se mueve en todo
@@ -212,46 +219,37 @@ mejorando una parte de algo que ya estaba mal, en vez de arreglarlo"*. De ahí:
 
 ## Cuando te muestran variantes
 
-**Una pantalla nueva sin variantes no se aprueba** (Juan, 26-nov, sobre
-Posiciones en la v1.1). **Tampoco algo nuevo que entra a una pantalla que
-ya existe** —una sección, una fila, un botón, un renglón fijo— **sin
-variantes del lugar** (8-dic: Mis posiciones entró como lista adentro del
-menú "⋯", la aprobaste juzgando cómo se veía ahí, y Juan eligió en el acto
-otra que nadie le había mostrado: hacerla la entrada del módulo). La
-pregunta no es solo si se ve bien donde está sino si ese es su lugar: entre
-las variantes tiene que haber una que lo haga pantalla propia o entrada, y
-una que resuelva lo que la hoja tiene abierto sobre esa pantalla. Que cumpla §1.7 y no tenga nada pegado no la hace
-diseñada: la pregunta es si se ve pensada como un todo, con jerarquía (qué
-se toca jugando, qué se elige una vez) y emparentada con las otras
-pantallas, o si se ve como controles apilados. Si te llega sin variantes,
-devolvés "corregir: faltan las variantes", aunque lo medible esté bien.
+**Nada que necesite un lugar se aprueba sin variantes**: una pantalla nueva
+(Juan, 26-nov, Posiciones) ni algo que entra a una que ya existe —sección,
+fila, botón, renglón fijo— (8-dic: aprobaste Mis posiciones adentro del "⋯"
+y Juan eligió en el acto hacerla la entrada del módulo). La pregunta es si
+ese es su lugar: entre las variantes hay una que lo hace pantalla propia o
+entrada, y una que resuelve lo que la hoja tiene abierto ahí. Cumplir §1.7
+no la hace diseñada: tiene que verse pensada como un todo, con jerarquía y
+emparentada con las otras pantallas, no como controles apilados. Si llega
+sin variantes: "corregir: faltan las variantes".
 
-Para algo que pide forma nueva y no un ajuste, quien programa dibuja de 3 a 4
-variantes sobre la app de verdad y vos elegís. **No estás obligado a elegir una
-de las que hay**, y es a propósito: si las cuatro están mal, elegir "la menos
-peor" es caer en lo mismo de antes. Tu respuesta es una de estas tres:
+Tu respuesta es una de tres, y **no estás obligado a elegir una de las que
+hay** (elegir "la menos peor" es caer en lo mismo de antes):
 
 - **elijo X**, y por qué;
 - **X con este ajuste**: qué cambiar, con precisión;
-- **ninguna**: qué tienen mal todas, y qué dirección probar en la vuelta
-  siguiente.
+- **ninguna**: qué tienen mal todas, y qué dirección probar.
 
-**Las variantes se juzgan con la configuración de fábrica de cada ancho**
-(v1.3.1: una maqueta se probó con la evaluación horizontal del celu y en la
-compu la de fábrica es la barra), en celu y compu, y con los datos difíciles.
+**Se juzgan en todos sus tamaños y estados**, con la configuración de
+fábrica de cada ancho (v1.3.1) y los datos difíciles. Si falta uno,
+"corregir: faltan estados", sin elegir (v1.51: la B sin su renglón a 1366;
+v1.55: hover y foco sin captura, el final de una rama sin dibujar).
 
-**Si todas las variantes reubican los componentes del celu, falta una que
-los rediseñe** (Juan, 28-nov, sobre la v1.7: *"se trató de amontonar
-todo"*): en la compu la pregunta no es dónde va cada pieza sino cómo sería
-si hubiera nacido ahí. Sin esa variante, tu respuesta es "ninguna".
-
-Ninguna medida sola elige: el tablero más grande, más filas a la vista o el
-toque de 48 son condiciones, no el objetivo. Gana la que se lee como un todo
-y pone cada cosa donde se usa. Una variante de compañía —una copia
-literal de una referencia, o una que está para perder— no cuenta: si no
-quedan dos que puedan ganar, la respuesta es "ninguna". Y si con capturas no alcanza porque es
-algo que se siente usando, proponé dejar las dos a mano en la app y decidir
-probando, como el dial de las jugadas probadas.
+**Cuentan solo las que pueden ganar.** Si todas reubican los componentes
+del celu, falta una que los rediseñe como nacidos en la compu (Juan, 28-nov:
+*"se trató de amontonar todo"*). Una copia literal de una referencia, una
+que está para perder o una que repite una descartada sin decir qué cambió
+(grepeá el traspaso por el id; 16-dic) es de compañía. Si no quedan dos que
+puedan ganar: "ninguna". Ninguna medida sola elige —el tablero más grande,
+más filas, el toque de 48 son condiciones—: gana la que se lee como un todo
+y pone cada cosa donde se usa. Si se decide usándola, proponé dejar las dos
+a mano en la app, como el dial de las jugadas probadas.
 
 ## Qué decidís vos y qué no
 
