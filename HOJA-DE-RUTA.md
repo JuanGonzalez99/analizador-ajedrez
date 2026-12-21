@@ -968,6 +968,18 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       dos anchos. `mirar` lo mide desde la v1.28 (línea `aviso encima:`): en
       la Partida de la compu taparía la barra de controles bajo el tablero
       (1366 y 1920), y en Posiciones del celu, el final y "Otra vez".
+      **Variantes del 21-dic (noche), solo compu, no aplicadas**: A hoy; B
+      abajo a la derecha; C arriba; D colgada del botón. Medidas en partida,
+      posición, aprender, inicio y mes a 1000, 1280, 1366 y 1920: C tapa el
+      tablero de Posición y Aprender, D se sale de la columna y en el Mes
+      tapa la tabla (y "Esperá…" lo dispara una fila, no un botón). El
+      revisor eligió B con ancho al texto (344 a 480), pero con el aviso más
+      largo ("La app todavía está arrancando…", 465 px) B cae sobre las
+      últimas filas de la planilla de 1000 a 1366: en la Partida, abajo a la
+      derecha es la planilla. Falta una variante que no tape ni los
+      controles ni la planilla (¿arriba de la tarjeta, dentro de la columna
+      de la derecha? ¿el renglón de estado de la cabecera?), medida con el
+      texto más largo y con acción. La mitad del celu sigue sin variantes.
 - [ ] **Los chevrones de la tira, a veces sin medir al abrir la Partida**
       (v1.33, comparando capturas; ya estaba): `medirTira` (`interfaz.js`)
       mide una sola vez y se saltea mientras la zona está oculta; si después

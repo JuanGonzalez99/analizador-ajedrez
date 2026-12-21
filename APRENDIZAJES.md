@@ -112,7 +112,7 @@ corra solo en la pasada donde nació):
   nada) o si lo último queda fuera de la ventana. Y al revés, **una reserva
   que nunca se puede llenar**: todo `min-height` en `lh` que supere el
   máximo de renglones que el código deja escribir ahí es OJO. (v1.38, v1.45,
-  v1.46.1, v1.52, 16-dic; causas A, D y E.)
+  v1.46.1, v1.52, 16-dic; causas A, D y E.) **Y lo que flota** (revisor de UX, 21-dic, variantes del aviso; causa A): la B del aviso salió "no tapa nada" medida con un texto de un renglón y con el más largo tapaba la planilla; `avisoTapa` y la línea `aviso encima:` de `mirar` miden con el texto más largo de los `avisar("…")` de `src/` (grep al correr, no a mano) y con acción, y OJO si en la compu pasa de un renglón.
 - **Todo estado que existe, en las capturas.** `mirar` suma una partida
   perdida (la sintética con negras) a los mismos anchos que las otras, para
   que pase todo lo que solo aparece al perder (v1.51: el banderín pegado a
@@ -272,6 +272,8 @@ código; causas B, C y D; en `npm test` y `frases-motor`):
   la aplica una sesión de día con Juan, no la noche.**
 
 ## Registro
+
+**El aviso de la compu, variantes sin ganadora (21-dic, noche; revisor de UX).** El revisor eligió B (abajo a la derecha) sobre medidas hechas con un solo texto corto, y al medir el más largo B tapaba las últimas filas de la planilla de 1000 a 1366 (causa A: el valor más largo de un texto que cambia; la prevención se sumó al principio "Todo texto que cambia, con su valor más largo"). Y el ítem tiene una mitad de celu que las variantes no cubrían (causa G): `CLAUDE.md` (Construir) pide releer el ítem entero antes de tacharlo. No se aplicó nada.
 
 **La elegida en cada categoría (21-dic, noche, v1.57; revisor de UX).** Las variantes de la jugada elegida se midieron con tres categorías de once (grave, mejor y rival), y la B se dio por "todo ≥ 4,5" cuando el símbolo de varias bajaba de 4,5 con el fondo al 20 % (causa A: se midió con un ejemplo). Prevención aplicada: `elegidaEnCadaCategoria` en `tira.mjs`, que `mirar` corre a 412, 386, 850 y 1366 pintando una jugada de la tira y una de la planilla con cada categoría, el rival y la pendiente; y la prueba de tokens de `analisis.test.mjs` suma la elegida sobre su tinte. Encontró en su primera corrida la elegida de la planilla de la compu (3,8 a 4,1, ya estaba). Atrapa todo lo que se pinte según la categoría en la jugada escrita cuando cambie un token o una regla.
 

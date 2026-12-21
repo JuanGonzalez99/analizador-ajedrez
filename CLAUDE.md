@@ -185,7 +185,8 @@ quiera cambiar.
 - **Un arreglo va contra lo que supone el código, no contra el caso**: qué
   suposición rompía y qué otros casos la rompen; un solo predicado, y si
   saca algo de una cuenta, todas las cuentas de lo mismo pasan por él.
-- **Antes de tachar un ítem, grepear la hoja por su nombre**: todo ítem
+- **Antes de tachar un ítem, grepear la hoja por su nombre** (y releerlo
+  entero: un ítem con dos mitades, celu y compu, no se tacha por una): todo ítem
   que diga que "va con" él o que él lo resuelve se mide en esa misma
   versión, y si no quedó resuelto se escribe en ese ítem (causa G, v1.11).
 - **Reservar lugar para algo que en ese estado nunca llega es un hueco**,
