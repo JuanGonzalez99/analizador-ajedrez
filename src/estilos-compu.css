@@ -1046,6 +1046,8 @@
     /* LA JUGADA ELEGIDA, UNA SOLA MARCA: el subrayado del acento, "lo elegido"
        en toda la app. La jugada ya dice su categoría con el símbolo y el color. */
     .jugadas .jg.sel { background: none; }
+    /* (la jugada sigue en `--texto`, v1.57: sobre el renglón tenue de "estás
+       acá" su color daba 3,8 a 4,1; la categoría la dice el símbolo) */
     /* EL RESUMEN REPARTE EL ANCHO Y CENTRA LOS NÚMEROS BAJO SU NOMBRE (v1.24):
        las columnas fijas dejaban ~150 vacíos y el "…" 9 px corrido de sus
        números; en espejo, el nombre largo pisaba al otro. Entero, en `title`. */
