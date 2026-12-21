@@ -61,7 +61,7 @@
 <p id="estado" role="status"></p>
 <progress id="barra" max="1" hidden></progress>
 <div class="fila">
-  <button id="bajar" class="principal">Bajar y jugar</button>
+  <button id="bajar" class="principal" disabled>Bajar y jugar</button>
   <button id="deshacer" disabled>Deshacer</button>
   <button id="nueva" disabled>Partida nueva</button>
 </div>
@@ -76,7 +76,7 @@
   <dl id="medidas"></dl>
   <div class="fila" style="margin-bottom:0"><button id="copiaMed">Copiar las medidas</button></div>
 </section>
-<p class="chico" style="margin-top:16px">Maia-3 es de CSSLab, Universidad de Toronto (<a style="color:inherit" href="https://github.com/CSSLab/maia3">AGPL-3.0</a>). El rating es el de lichess, que no es el mismo número que el de chess.com. Página v1.</p>
+<p class="chico" style="margin-top:16px">Maia-3 es de CSSLab, Universidad de Toronto (<a style="color:inherit" href="https://github.com/CSSLab/maia3">AGPL-3.0</a>). El rating es el de lichess, que no es el mismo número que el de chess.com. Página v2.</p>
 
 <script type="module">
 import { Chess } from "./chess.js";
@@ -247,6 +247,7 @@ $("copiaPgn").onclick = e => {
 };
 $("copiaMed").onclick = e => copiar(e.target, [...filasMedidas().map(f => f.join(": ")), "Navegador: " + navigator.userAgent, "Memoria: " + (navigator.deviceMemory || "?") + " GB"].join("\n"));
 
+$("bajar").disabled = false;   /* recién acá: un toque antes de que esté todo se perdía */
 pintarMedidas();
 seguir();
 /* si ya se bajó alguna vez, arranca sola */
