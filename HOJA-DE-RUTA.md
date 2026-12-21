@@ -10,11 +10,12 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (20-dic-2026, noche).** La etapa en curso es el **Explorador de
-aperturas**, y sigue "De dónde salen los números", que espera que Juan sume
-los sitios de lichess al entorno; la pantalla con tus partidas salió en la
-v1.55 (el módulo Aprender). Mientras tanto, lo que queda de la etapa
-depende de esos números: las noches toman Relleno. **Pensar en
+**Estado (21-dic-2026, noche).** La etapa en curso es **Un rival que juegue
+como una persona** (Juan, 21-dic), y sigue "La prueba en el celu", que espera
+que Juan la juegue en el A54; mientras tanto, las noches toman Relleno.
+Después va el **Explorador de aperturas**, que espera que Juan sume los
+sitios de lichess al entorno ("De dónde salen los números"; la pantalla con
+tus partidas salió en la v1.55, el módulo Aprender). **Pensar en
 voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
 la v1.54, apagado de entrada y prendido por partida, Juan), después de la
 nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
@@ -396,7 +397,39 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `--texto`, negrita y subrayada (§1.10, v1.22). Va con su prevención
       (Prevenciones pendientes: "Todo fondo con tinte donde cae una jugada").
 
-## Explorador de aperturas (pedido de Juan, 8-dic) · etapa en curso
+## Un rival que juegue como una persona (pedido de Juan, 21-dic) · etapa en curso
+
+Juan, 21-dic: *"me gustaría usarla para decir lo que pienso mientras juego,
+pero me choca mucho que no juegue como humano. los errores que comete no son
+realistas"*. Hoy le manda al profe audios de cómo pensó la partida y después
+el análisis de la app, y no la usa para nada más: es lo que lo traería de
+vuelta, y por eso va antes que el Explorador (que además espera la red).
+Stockfish con el nivel bajado juega perfecto y cada tanto regala algo que
+nadie regalaría. **Maia-3** (CSSLab, Toronto; AGPL-3.0) predice qué jugaría
+una persona de cada rating de lichess, de 600 a 2600, y corre en el
+navegador. Juan la jugó a 600 en maiachess.com: *"me pareció bastante
+razonable"*.
+
+- [ ] ⏸ espera a Juan (jugar en el A54 y pasar las medidas) · **La prueba en
+      el celu**: `prueba-maia.html`, con dos versiones, la chica (5M, 11 MB)
+      y la oficial de maiachess.com (46 MB). Medido en la compu, un hilo, 59
+      posiciones: 33 ms por jugada contra 106; misma primera jugada en 51 de
+      59 a 600 y 50 de 59 a 1500, y el reparto entero coincide en un 86 a
+      88 %. Falta: cuánto tarda en el A54, si traba la pantalla y si la chica
+      también le parece una persona. Al cerrar se borran la página y la
+      versión que no quede.
+- [ ] ⏸ espera a Juan (lo que diga la prueba) · **Maia como rival en
+      Posiciones**. Se elige un rating en vez del nivel 1 a 8, con la nota de
+      cada jugada y el texto para el profe como están. Stockfish se queda
+      para los links con objetivo (ganar o tablas): ahí hace falta un rival
+      que se defienda bien. A decidir: cómo conviven los dos en la hoja de
+      Posiciones y en el link (`nivel=`; va en `PROFE.md`), con variantes;
+      la demora (que no conteste al instante) y el sorteo de la jugada, con
+      el revisor de ajedrez (la prueba sortea según el reparto y corta la
+      cola del 5 %); la bajada, una vez y con aviso; y la licencia a la
+      vista.
+
+## Explorador de aperturas (pedido de Juan, 8-dic)
 
 Juan, 8-dic, sobre la pestaña Explore de mychesscoach.app (el nombre y el
 ECO, el tablero con flechas a las respuestas más jugadas, y una fila por
@@ -433,6 +466,7 @@ qué juega la gente de su nivel.
       del link puede seguir las frecuencias en vez del libro, para practicar
       contra las respuestas que se va a cruzar. Criterio con el revisor de
       ajedrez (cuánto azar, hasta qué jugada); va también en `PROFE.md`.
+
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic
 
 **El primer módulo nuevo, después de partir `index.html`** (reordenamiento

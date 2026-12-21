@@ -589,6 +589,18 @@ cargada, la ficha mueve ítems y etapas (`moverEnHoja`, `listaDe`,
 `tablero.html`; pruebas en `pruebas/hoja.test.mjs`). §7, "La prioridad
 desde el tablero".
 
+**`prueba-maia.html` y `maia/`** (21-dic, a prueba): una página aparte
+donde Juan juega contra Maia-3, el rival que juega como una persona, para
+medirla en el A54 antes de meterla en Posiciones (hoja, "Un rival que juegue
+como una persona"). `maia/maia.js` pasa la posición y lee el reparto
+(`fichas`, `indiceMaia`, `reparto`, `sortear`; los índices, cotejados con la
+tabla oficial: 4352 de 4352), `maia/worker.js` baja, guarda (`caches`,
+"maia-1") y calcula en segundo plano, y `maia/LEEME.md` dice de dónde sale
+cada archivo y su licencia. **Un solo hilo**: GitHub Pages no manda las
+cabeceras que hacen falta para varios. **Optimización "basic"**: con la de
+siempre, los autores vieron cifras distintas. No pasa por `juntar` ni por la
+versión; se borra lo que no quede.
+
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
 vista": la hoja vive al final del `<body>`, justo antes del pie, porque es
 `position: fixed`. Ahí adentro están los seis `<select>` de preferencias, que

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de Maia</title>
+<style>
+  :root { color-scheme: dark; --fondo: #1d1f22; --superficie: #272a2e; --elevada: #2f3337; --borde: #7a7e84; --texto: #e9e7e3; --tenue: #b3b1ac; --acento: #7cbf5a; --clara: #e6e1d3; --oscura: #7f9466; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { font: 16px/1.45 system-ui, sans-serif; background: var(--fondo); color: var(--texto); margin: 0 auto; padding: 12px 14px 40px; max-width: 560px; }
+  h1 { font-size: 20px; margin: 0; }
+  p { margin: 0; }
+  .chico { font-size: 14px; color: var(--tenue); }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin: 12px 0; }
+  label.campo { display: grid; gap: 4px; font-size: 14px; color: var(--tenue); flex: 1 1 0; min-width: 0; }
+  label.campo:first-child { flex-grow: 1.5; }
+  button, select { font: inherit; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; background: var(--elevada); color: var(--texto); }
+  select { width: 100%; border-color: var(--borde); padding: 8px 6px; }
+  button { flex: 1 1 0; white-space: nowrap; }
+  button.principal { background: var(--acento); color: #13210c; font-weight: 600; }
+  button:disabled { opacity: .45; }
+  #tablero { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 6px; overflow: hidden; touch-action: manipulation; user-select: none; }
+  #tablero button { all: unset; position: relative; display: block; aspect-ratio: 1; background: var(--clara); cursor: pointer; }
+  #tablero button.osc { background: var(--oscura); }
+  #tablero button.ult::before { content: ""; position: absolute; inset: 0; background: rgb(232 163 61 / .45); }
+  #tablero button.sel::before { content: ""; position: absolute; inset: 0; background: rgb(21 101 192 / .5); }
+  #tablero button.va::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: rgb(20 30 40 / .45); }
+  #tablero button.come::after { inset: 4%; background: none; border: 4px solid rgb(20 30 40 / .45); }
+  #tablero button:focus-visible { outline: 3px solid #1565c0; outline-offset: -3px; }
+  #tablero svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #estado { margin: 12px 0; min-height: 24px; font-weight: 600; }
+  #estado.mal { color: #ff7b7b; }
+  progress { width: 100%; height: 8px; accent-color: var(--acento); display: block; }
+  #corona { display: none; } #corona.si { display: flex; }
+  section { background: var(--superficie); border-radius: 12px; padding: 14px; margin-top: 16px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  #jugadas { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 14px; }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; } dt { color: var(--tenue); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="dibujos"></defs></svg>
+<h1>Prueba de Maia</h1>
+<p class="chico">Jugá contra las dos versiones y fijate si la chica también te parece una persona. Se bajan una vez y quedan guardadas.</p>
+
+<div class="fila">
+  <label class="campo">Versión
+    <select id="modelo">
+      <option value="maia3-5m.fp16.onnx">Chica (11 MB)</option>
+      <option value="maia3-oficial.onnx">Oficial (46 MB)</option>
+    </select></label>
+  <label class="campo">Rating<select id="rating"></select></label>
+  <label class="campo">Jugás con
+    <select id="color"><option value="w">Blancas</option><option value="b">Negras</option></select></label>
+</div>
+
+<div id="tablero"></div>
+<div id="corona" class="fila"></div>
+<p id="estado" role="status"></p>
+<progress id="barra" max="1" hidden></progress>
+<div class="fila">
+  <button id="bajar" class="principal">Bajar y jugar</button>
+  <button id="deshacer" disabled>Deshacer</button>
+  <button id="nueva" disabled>Partida nueva</button>
+</div>
+
+<section>
+  <h2>Jugadas</h2>
+  <p id="jugadas" class="chico">Todavía ninguna.</p>
+  <div class="fila" style="margin-bottom:0"><button id="copiaPgn" disabled>Copiar la partida</button></div>
+</section>
+<section>
+  <h2>Medidas en este celu</h2>
+  <dl id="medidas"></dl>
+  <div class="fila" style="margin-bottom:0"><button id="copiaMed">Copiar las medidas</button></div>
+</section>
+<p class="chico" style="margin-top:16px">Maia-3 es de CSSLab, Universidad de Toronto (<a style="color:inherit" href="https://github.com/CSSLab/maia3">AGPL-3.0</a>). El rating es el de lichess, que no es el mismo número que el de chess.com. Página v1.</p>
+
+<script type="module">
+import { Chess } from "./chess.js";
+import { reparto, sortear } from "./maia/maia.js";
+const $ = id => document.getElementById(id);
+const PESA = { "maia3-5m.fp16.onnx": 10755531, "maia3-oficial.onnx": 45683801 };
+const NOMBRE = { "maia3-5m.fp16.onnx": "chica", "maia3-oficial.onnx": "oficial" };
+const GUARDA = "pruebaMaia";
+for (let r = 600; r <= 2000; r += 100) $("rating").add(new Option(r, r));
+
+/* las piezas son las de la app; se leen de donde están para no copiarlas */
+$("dibujos").innerHTML = (/const PIEZAS = `([^`]*)`/.exec(await (await fetch("src/tablero.js")).text()) || [])[1] || "";
+
+let juego = new Chess(), elegida = null, corona = null, turno = 0, pensando = false, cargado = null, cargando = null;
+const med = {};              /* por versión: { bajar, arrancar, ms: [], traba } */
+const de = m => (med[m] ||= { ms: [], traba: 0 });
+
+/* ---------- lo guardado: recargar deja la partida como estaba ---------- */
+function guardar() {
+  try { localStorage.setItem(GUARDA, JSON.stringify({ sans: juego.history(), modelo: $("modelo").value, rating: $("rating").value, color: $("color").value })); } catch (e) { /* sin lugar */ }
+}
+try {
+  const g = JSON.parse(localStorage.getItem(GUARDA) || "null");
+  if (g) { $("modelo").value = g.modelo; $("rating").value = g.rating; $("color").value = g.color; for (const s of g.sans) if (!juego.move(s)) break; }
+} catch (e) { juego = new Chess(); }
+
+/* ---------- pintar ---------- */
+const mia = () => juego.turn() === $("color").value;
+function estado(t, mal) { $("estado").textContent = t; $("estado").classList.toggle("mal", !!mal); }
+function final() {
+  if (juego.in_checkmate()) return mia() ? "Jaque mate: ganó Maia." : "Jaque mate: ¡ganaste!";
+  if (juego.in_stalemate()) return "Tablas por ahogado.";
+  if (juego.in_threefold_repetition()) return "Tablas por repetición.";
+  if (juego.insufficient_material()) return "Tablas: no alcanza el material.";
+  return juego.game_over() ? "Tablas." : "";
+}
+function pintar() {
+  const negras = $("color").value === "b", h = juego.history({ verbose: true }), u = h[h.length - 1];
+  const van = elegida ? juego.moves({ square: elegida, verbose: true }) : [];
+  const foco = document.activeElement?.dataset?.c, t = $("tablero");
+  t.textContent = "";
+  for (let i = 0; i < 64; i++) {
+    const n = negras ? 63 - i : i, col = n % 8, hor = 8 - (n >> 3), c = "abcdefgh"[col] + hor, p = juego.get(c);
+    const b = document.createElement("button"), va = van.find(m => m.to === c);
+    b.dataset.c = c;
+    b.className = [(col + hor) % 2 ? "osc" : "", u && (u.from === c || u.to === c) ? "ult" : "", c === elegida ? "sel" : "", va ? "va" : "", va && va.captured ? "come" : ""].join(" ");
+    b.setAttribute("aria-label", c + (p ? " " + { p: "peón", n: "caballo", b: "alfil", r: "torre", q: "dama", k: "rey" }[p.type] + (p.color === "w" ? " blanco" : " negro") : ""));
+    if (p) b.innerHTML = `<svg viewBox="0 0 45 45"><use href="#cb-${p.color}${p.type}"/></svg>`;
+    t.append(b);
+  }
+  if (foco) t.querySelector(`[data-c="${foco}"]`)?.focus();
+  $("jugadas").textContent = h.map((m, i) => (i % 2 ? "" : i / 2 + 1 + ". ") + m.san).join(" ") || "Todavía ninguna.";
+  $("copiaPgn").disabled = $("nueva").disabled = !h.length;
+  $("deshacer").disabled = !h.some(m => m.color === $("color").value);
+  $("corona").classList.toggle("si", !!corona);
+}
+const seg = ms => (ms / 1000).toFixed(ms < 9950 ? 1 : 0).replace(".", ",") + " s";
+function filasMedidas() {
+  const f = [];
+  for (const m in med) {
+    const d = med[m], o = [...d.ms].sort((a, b) => a - b), n = "Maia " + NOMBRE[m];
+    if (d.bajar != null) f.push([n + (d.guardado ? ", leerla (ya guardada)" : ", bajarla"), seg(d.bajar)], [n + ", arrancar", seg(d.arrancar)]);
+    if (o.length) f.push([`${n}, por jugada (${o.length})`, Math.round(o[o.length >> 1]) + " ms"], [n + ", la más lenta", Math.round(o[o.length - 1]) + " ms"], [n + ", peor traba de la pantalla", Math.round(d.traba) + " ms"]);
+  }
+  return f;
+}
+function pintarMedidas() {
+  $("medidas").innerHTML = filasMedidas().map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") || "<dt>Salen cuando juegues.</dt><dd></dd>";
+}
+
+/* ---------- Maia ---------- */
+let obrero = null;
+const esperan = new Map();
+function arrancarObrero() {
+  obrero = new Worker("maia/worker.js", { type: "module" });
+  obrero.onmessage = ({ data: m }) => {
+    if (m.tipo === "baja") {
+      $("barra").hidden = false; $("barra").value = m.van / m.pesa;
+      estado(`Bajando ${m.nombre.endsWith("wasm") ? "el programa" : "Maia " + NOMBRE[m.nombre]}: ${Math.round(m.van / 1e6)} de ${Math.round(m.pesa / 1e6)} MB`);
+    } else if (m.tipo === "arranca") { $("barra").hidden = true; estado("Arrancando Maia…"); }
+    else if (m.tipo === "listo") {
+      cargado = m.modelo; cargando = null;
+      Object.assign(de(m.modelo), { bajar: m.bajar, arrancar: m.arrancar, guardado: m.guardado });
+      $("bajar").hidden = true; pintarMedidas();
+      if ($("modelo").value !== cargado) cargar(); else seguir();
+    } else if (m.tipo === "jugada") { esperan.get(m.id)?.(m); esperan.delete(m.id); }
+    else if (m.tipo === "error") falla(m.texto);
+  };
+  obrero.onerror = e => falla(e.message || "no arrancó");
+}
+function falla(texto) {
+  obrero?.terminate(); obrero = null; cargado = cargando = null; pensando = false; turno++; esperan.clear();
+  $("barra").hidden = true; $("bajar").hidden = false; $("bajar").disabled = false; $("bajar").textContent = "Probar de nuevo";
+  estado("Maia falló: " + texto, true);
+}
+function cargar() {
+  const modelo = $("modelo").value;
+  if (cargando) return;
+  if (!obrero) arrancarObrero();
+  cargando = modelo; $("bajar").disabled = true;
+  estado("Preparando Maia…");
+  obrero.postMessage({ tipo: "cargar", modelo, pesa: PESA[modelo] });
+}
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+async function seguir() {
+  pintar();
+  const f = final();
+  if (f) return estado(f);
+  if (cargado !== $("modelo").value) { if (!cargando && !cargado) estado("Tocá «Bajar y jugar» para empezar."); return; }
+  if (mia()) return estado(juego.in_check() ? "Jaque. Te toca." : "Te toca.");
+  if (pensando) return;
+  pensando = true;
+  const yo = ++turno, fen = juego.fen(), modelo = cargado, r = +$("rating").value, d = de(modelo);
+  estado(`Maia ${r} piensa…`);
+  /* cuánto se traba la pantalla mientras calcula: el cuadro más largo */
+  let mide = true, antes = performance.now();
+  requestAnimationFrame(function cuadro(t) { if (!mide) return; if (!document.hidden) d.traba = Math.max(d.traba, t - antes); antes = t; requestAnimationFrame(cuadro); });
+  const res = await new Promise(ok => { esperan.set(yo, ok); obrero.postMessage({ tipo: "pensar", id: yo, fen, yo: r, rival: r }); });
+  mide = false; d.ms.push(res.ms); pintarMedidas();
+  if (yo !== turno) return;
+  const legales = juego.moves({ verbose: true }).map(m => m.from + m.to + (m.promotion || ""));
+  const rep = reparto(res.logits, legales, juego.turn() === "b"), j = sortear(rep);
+  /* la demora: poco si la jugada es obvia, más si la posición da para dudar */
+  const duda = -rep.reduce((s, x) => s + (x.p > 0 ? x.p * Math.log(x.p) : 0), 0);
+  await dormir((500 + 900 * Math.min(duda, 2.5)) * (0.6 + Math.random() * 0.8));
+  if (yo !== turno) return;
+  juego.move({ from: j.uci.slice(0, 2), to: j.uci.slice(2, 4), promotion: j.uci[4] });
+  pensando = false; elegida = null; guardar(); seguir();
+}
+
+/* ---------- jugar ---------- */
+function mover(from, to, promotion) {
+  if (!juego.move({ from, to, promotion })) return;
+  elegida = corona = null; guardar(); seguir();
+}
+$("tablero").onclick = e => {
+  const c = e.target.closest("button")?.dataset.c;
+  if (!c || !mia() || pensando || !cargado || juego.game_over()) return;
+  corona = null;
+  const m = elegida && juego.moves({ square: elegida, verbose: true }).filter(x => x.to === c);
+  if (m && m.length) {
+    if (!m[0].promotion) return mover(elegida, c);
+    corona = [elegida, c];
+    $("corona").innerHTML = [["q", "Dama"], ["r", "Torre"], ["b", "Alfil"], ["n", "Caballo"]].map(([p, n]) => `<button data-p="${p}">${n}</button>`).join("");
+    pintar();
+    return estado("¿En qué coronás?");
+  }
+  const p = juego.get(c);
+  elegida = p && p.color === juego.turn() && c !== elegida ? c : null;
+  seguir();
+};
+$("corona").onclick = e => { const p = e.target.dataset.p; if (p && corona) mover(corona[0], corona[1], p); };
+function cortar() { turno++; pensando = false; elegida = corona = null; }
+$("bajar").onclick = cargar;
+$("deshacer").onclick = () => { cortar(); do juego.undo(); while (juego.history().length && !mia()); guardar(); seguir(); };
+$("nueva").onclick = () => { cortar(); juego = new Chess(); guardar(); seguir(); };
+$("color").onchange = () => { cortar(); guardar(); seguir(); };
+$("rating").onchange = guardar;
+$("modelo").onchange = () => { cortar(); guardar(); pintar(); if (obrero) cargar(); };
+async function copiar(b, texto) {
+  const antes = b.textContent;
+  try { await navigator.clipboard.writeText(texto); b.textContent = "Copiado"; } catch (e) { b.textContent = "No se pudo copiar"; }
+  setTimeout(() => { b.textContent = antes; }, 1500);
+}
+$("copiaPgn").onclick = e => {
+  const m = `Maia ${$("rating").value} (${NOMBRE[$("modelo").value]})`, b = $("color").value === "w", r = juego.in_checkmate() ? (juego.turn() === "w" ? "0-1" : "1-0") : juego.game_over() ? "1/2-1/2" : "*";
+  copiar(e.target, `[White "${b ? "Yo" : m}"]\n[Black "${b ? m : "Yo"}"]\n[Result "${r}"]\n\n${$("jugadas").textContent} ${r}`);
+};
+$("copiaMed").onclick = e => copiar(e.target, [...filasMedidas().map(f => f.join(": ")), "Navegador: " + navigator.userAgent, "Memoria: " + (navigator.deviceMemory || "?") + " GB"].join("\n"));
+
+pintarMedidas();
+seguir();
+/* si ya se bajó alguna vez, arranca sola */
+try { if (await (await caches.open("maia-1")).match(new URL("maia/" + $("modelo").value, location.href).href)) cargar(); } catch (e) { /* se baja con el botón */ }
+</script>
+</body>
+</html>
