@@ -865,8 +865,14 @@
      del propio color de la categoría marca igual y no promete nada falso. */
   /* y el subrayado de 2 px de acento (DISENO §1.6, v0.97): el fondo dice la
      categoría, el subrayado dice "estás acá" igual para todas */
-  .tira .jg.sel { background: color-mix(in srgb, currentColor 20%, transparent);
+  .tira .jg.sel { background: color-mix(in srgb, currentColor 10%, transparent);
                   box-shadow: inset 0 -2px 0 var(--acento); font-weight: 700; }
+  /* LA ELEGIDA SE LEE (v1.57, revisor de UX entre cuatro): con el fondo del
+     20 % de su color, la jugada en ese mismo color daba 3,5 a 4,0. La jugada
+     va en `--texto` (como todo texto, §1.2) y la categoría la dicen el
+     símbolo y el fondo, que baja al 10 %: es el tinte más alto con el que el
+     símbolo de las once pasa 4,5 sobre `--fondo`. */
+  .tira .jg.sel .sa, .jugadas .jg.sel .sa { color: var(--texto); }
   /* Cómo terminó la partida, cerrando la tira: es donde lo escribe una planilla. */
   .tira .cierre { white-space: nowrap; font-size: var(--t-leyenda); color: var(--tenue);
                   padding: 4px 7px; }
@@ -879,12 +885,13 @@
   .tira .jg.inv.pend { color: var(--tenue); }
   /* y las de la partida que el análisis todavía no alcanzó (v1.17): lo mismo.
      Desde la v1.43 se tocan (llevan a su tablero, sin veredicto) */
-  .tira .jg.pend:not(.inv), .jugadas .jg.pend:not(.inv) { color: var(--tenue); opacity: .4; }
-  /* la elegida, entera: el subrayado de "estás acá" no se apaga */
-  .tira .jg.pend.sel:not(.inv), .jugadas .jg.pend.sel:not(.inv) { opacity: 1; }
+  /* Desde la v1.57, en el gris del rival y sin opacidad: con `--tenue` al
+     40 % daban 2,1 y se tocan desde la v1.43. Un gris que pase 4,5 y no sea
+     `--rival` tendría que ser más claro, y una pendiente no puede decir más
+     que una jugada ya vista; de la del rival la separa que no lleva símbolo,
+     y dura lo que tarda el análisis (se acepta). */
+  .tira .jg.pend:not(.inv), .jugadas .jg.pend:not(.inv) { color: var(--rival); }
   .tira .jg.pend:not(.inv) .sm { display: none; }
-  /* y su número, que si no queda más claro que la jugada */
-  .tira .np:has(+ .jg.pend:not(.inv)), .jugadas > div:has(> .jg.pend:not(.inv)):not(:has(> .jg[data-i]:not(.pend))) > .np { opacity: .4; }
   /* la última de la variante —la recién probada— sale del desvanecido de 24
      del borde derecho: sin esto quedaba pegada a "›" (v0.182; en la compu
      desde la v0.171, con la misma medida). */
@@ -915,7 +922,7 @@
   .jugadas .jg .sm { font-size: 11px; font-weight: 700; min-width: 16px;
                      text-align: center; flex-shrink: 0; }
   .jugadas .jg .sa { overflow: hidden; text-overflow: ellipsis; }
-  .jugadas .jg.sel { background: color-mix(in srgb, currentColor 20%, transparent);
+  .jugadas .jg.sel { background: color-mix(in srgb, currentColor 10%, transparent);
                      box-shadow: inset 0 -2px 0 var(--acento); font-weight: 700; }
   .jugadas .pe, .jugadas .se { font-variant-numeric: tabular-nums; font-size: var(--t-minimo);
                  color: var(--tenue); padding-right: 3px; }

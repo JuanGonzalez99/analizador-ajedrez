@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto } from "./tira.mjs";
+import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto, elegidaEnCadaCategoria } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 /* lo que juntó `vigilarQuieto`, impreso igual en cada lugar donde algo
    corre solo (segunda parte, 17-dic: el mes, las encadenadas, la barra) */
@@ -334,6 +334,22 @@ console.log("títulos, partida:".padEnd(16), JSON.stringify(await pesos()), "(22
 await pg.click(await pasar("sig"));
 await pg.waitForTimeout(200);
 await foto("revision-1");
+/* LA ELEGIDA EN CADA CATEGORÍA (v1.57, revisor de UX): la tira y la
+   planilla, con cada color de categoría, el rival y la pendiente, en los
+   anchos donde cambia la marca (la planilla de menos de 1000 lleva fondo;
+   la de 1000 o más, no) */
+{
+  const malas = [];
+  for (const w of [412, 386, 850, 1366]) {
+    await pg.setViewportSize({ width: w, height: w > 700 ? 800 : 760 });
+    await pg.waitForTimeout(250);
+    for (const m of await elegidaEnCadaCategoria(pg)) malas.push(`a ${w}: ${m}`);
+  }
+  await pg.setViewportSize({ width: 412, height: 760 });
+  await pg.waitForTimeout(250);
+  console.log("la elegida, cada categoría:", malas.length, "(0)");
+  for (const m of malas) console.log("OJO: la elegida en cada categoría " + m);
+}
 /* la vista desde su primer renglón: es donde se ve si la barra y la tarjeta
    quedaron pegadas, que es lo que pasó al reordenar en la v0.74 */
 await pg.evaluate(() => {

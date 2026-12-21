@@ -2087,6 +2087,58 @@ export const textoSinContraste = pg => pg.evaluate(() => {
   }
   return out;
 });
+/* LA ELEGIDA EN CADA CATEGORÍA (v1.57, revisor de UX; causa A: las
+   variantes de la jugada elegida se midieron con tres categorías de once, y
+   una captura muestra solo las que tenga la partida de prueba). En cada
+   tira y planilla a la vista, toma una jugada, le pone por turno el color de
+   cada categoría (`--ct-X`, o `--c-X`), el del rival y el de pendiente, la
+   marca elegida y corre `textoSinContraste` sobre ella. Devuelve lo que no
+   pasa. Deja todo como estaba. Atrapa todo lo que se pinte según la
+   categoría en la jugada escrita, cuando cambie un token o una regla. */
+export async function elegidaEnCadaCategoria(pg) {
+  const cajas = await pg.evaluate(() => {
+    const raiz = [...document.styleSheets].flatMap(h => { try { return [...h.cssRules]; } catch (e) { return []; } })
+      .find(r => r.selectorText === ":root");
+    const cats = raiz ? [...raiz.style].filter(p => p.startsWith("--c-")).map(p => p.slice(4)) : [];
+    const out = [];
+    for (const sel of ["#tiraSc", "#jugadas"]) {
+      const c = document.querySelector(sel);
+      if (!c || !c.getClientRects().length) continue;
+      const j = [...c.querySelectorAll(".jg[data-i]")].find(e => { const r = e.getBoundingClientRect(), k = c.getBoundingClientRect();
+        return r.width && r.left >= k.left && r.right <= k.right && r.top >= 0 && r.bottom <= innerHeight; });
+      if (j) out.push({ sel, i: j.dataset.i, cats });
+    }
+    return out;
+  });
+  const malas = [];
+  for (const { sel, i, cats } of cajas) {
+    for (const k of [...cats, "rival", "pend"]) {
+      const r = await pg.evaluate(async ({ sel, i, k }) => {
+        const j = document.querySelector(`${sel} .jg[data-i="${i}"]`);
+        if (!j) return null;
+        if (!j.dataset.antes) j.dataset.antes = JSON.stringify([j.className, j.getAttribute("style"), j.querySelector(".sm").textContent]);
+        j.className = "jg sel" + (k === "rival" ? " rival" : k === "pend" ? " pend" : "");
+        j.setAttribute("style", k === "rival" || k === "pend" ? "" : `color:var(--ct-${k}, var(--c-${k}))`);
+        j.querySelector(".sm").textContent = k === "pend" ? "" : "★";
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return true;
+      }, { sel, i, k });
+      if (!r) break;
+      for (const t of await textoSinContraste(pg)) if (/^span\.(sa|sm)\b/.test(t) && await pg.evaluate(({ sel, i, t }) => {
+        const j = document.querySelector(`${sel} .jg[data-i="${i}"]`);
+        return j && [...j.children].some(e => t.includes("«" + e.textContent.trim().slice(0, 14) + "»"));
+      }, { sel, i, t })) malas.push(`${sel} elegida ${k}: ${t}`);
+    }
+    await pg.evaluate(({ sel, i }) => {
+      const j = document.querySelector(`${sel} .jg[data-i="${i}"]`);
+      if (!j || !j.dataset.antes) return;
+      const [c, st, sm] = JSON.parse(j.dataset.antes);
+      j.className = c; if (st == null) j.removeAttribute("style"); else j.setAttribute("style", st);
+      j.querySelector(".sm").textContent = sm; delete j.dataset.antes;
+    }, { sel, i });
+  }
+  return malas;
+}
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
@@ -2144,6 +2196,7 @@ export const MEDIDAS_APARTE = {
   tira: "herramienta: arma variantes",
   filasDeBotones: "una fila que ocupa dos renglones puede ser a propósito: se compara contra la línea base en `pantallas()`",
   pantallas: "herramienta: arma variantes",
+  elegidaEnCadaCategoria: "cambia la clase y el color de una jugada por turno (13 vueltas): una vez por ancho, desde `mirar`",
   vigilarQuieto: "mira una secuencia mientras algo corre solo, no una captura quieta: se prende antes y se lee después",
   leerQuieto: "lee lo que juntó `vigilarQuieto`",
 };

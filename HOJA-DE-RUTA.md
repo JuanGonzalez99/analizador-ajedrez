@@ -164,9 +164,9 @@ alarga se ve, igual que una etapa.
       1920", "[PC] Las tres mejores todavía se corren con una explicación de
       dos renglones", "El blanco de
       la evaluación en el celu", "Los chevrones de la tira, a veces sin medir
-      al abrir la Partida" (Relleno). Los tres que scrollean de costado
-      con nombres largos se hicieron juntos en la v1.55.1. Del 20-dic: "La
-      jugada elegida y las pendientes, por debajo de 4,5" (Relleno).
+      al abrir la Partida" (Relleno), "[PC] El renglón de "estás acá" de la
+      planilla baja las jugadas de 4,5" (Arreglos). Los tres que scrollean de costado
+      con nombres largos se hicieron juntos en la v1.55.1.
 - [ ] **Limpieza de código, segunda vuelta** (9-dic, del revisor de
       código; invisible, capturas iguales al byte): "Recortar el relato de los
       comentarios de la tarjeta", "`npm run mirar -- --celu`", "Partir
@@ -211,7 +211,7 @@ noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] Dónde aparece el aviso de un toque en la compu" "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] Dónde aparece el aviso de un toque en la compu" "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55) y "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en pausa) o de Sueltos.
 
@@ -380,6 +380,21 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       En `partesDeLaExplicacion`: si el rival tiene mate en una, eso va
       primero. La categoría (sale Excelente) espera a Juan ("Mate contra
       mate", en Esperan a Juan). Va con su prevención.
+- [ ] **[PC] El renglón de "estás acá" de la planilla baja las jugadas de
+      4,5** (revisor de UX, v1.57; ya estaba). En la planilla de la compu el
+      renglón de la elegida (`.jugadas > div.aca`, `src/estilos.css`) lleva
+      un tinte del 7 % de `--texto` sobre `--superficie`, y la otra jugada
+      de ese renglón, en el color de su categoría, queda debajo de 4,5 en
+      siete de once: brillante 3,97, genial 3,80, mejor 3,84, libro 3,88
+      («Bc4» en `ancho-eval-barra` y `ancho-alternativas`), error 4,14,
+      omisión 3,91, grave 3,79. Los `--ct-` de la v1.56 se calibraron "sobre
+      la superficie, que es lo más claro donde caen", y `.aca` es más claro;
+      al rival se lo compensó ahí (`--rival` al 90 %), a las categorías no.
+      Con grave a 4,59 sobre la superficie no entra ningún tinte: se decide
+      con variantes cómo marca la planilla el renglón donde estás sin
+      aclarar el fondo, o si hace falta ahora que la elegida va en
+      `--texto`, negrita y subrayada (§1.10, v1.22). Va con su prevención
+      (Prevenciones pendientes: "Todo fondo con tinte donde cae una jugada").
 
 ## Explorador de aperturas (pedido de Juan, 8-dic) · etapa en curso
 
@@ -750,7 +765,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 ### Retoques y lavados de cara
 
-- [ ] **La jugada elegida y las pendientes, por debajo de 4,5** (v1.56,
+- [x] ~~**La jugada elegida y las pendientes, por debajo de 4,5** (v1.56,
       la medida `textoSinContraste`). La elegida (`.jg.sel`) va sobre un
       fondo del 20 % de su propio color y queda en 3,5 a 3,9 (Kxh7 3,49,
       Qh5+ 3,84 en la partida falsa), en negrita de 12,5-14 px. Las
@@ -760,7 +775,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       entre bajar el fondo, pasar la jugada elegida a `--texto` con el
       símbolo en su color, o escribir la excepción con su porqué.
       Primera de Relleno (revisor de UX, v1.56): en el celu es la jugada
-      que más se lee. Se mide con los `--ct-` de la v1.56.
+      que más se lee. Se mide con los `--ct-` de la v1.56.~~ Hecho en la v1.57 (21-dic): la jugada en `--texto`, el fondo al 10 % y las pendientes en `--rival` (traspaso, v1.57).
 
 - [x] ~~**El texto de las jugadas por debajo de 4,5** (pasada de
       accesibilidad, 4-dic; medido sobre lo pintado, con la opacidad y el
@@ -780,7 +795,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       dejarlo con la excepción escrita en `DISENO.md` y su porqué. Lo demás de
       la pasada dio bien: todo lo que se toca tiene nombre, los campos tienen
       etiqueta, el zoom no está bloqueado, a 320 de ancho no hay barra
-      horizontal y la animación se apaga con "reducir movimiento".~~ Hecho en la v1.56 (20-dic): el rival con `--rival` y las cuatro con `--ct-` (traspaso, v1.56). Lo que quedó, en "La jugada elegida y las pendientes, por debajo de 4,5".
+      horizontal y la animación se apaga con "reducir movimiento".~~ Hecho en la v1.56 (20-dic): el rival con `--rival` y las cuatro con `--ct-` (traspaso, v1.56). Lo que quedó, en "La jugada elegida y las pendientes, por debajo de 4,5" (hecho en la v1.57).
 
 - [ ] **[celu] El primer cuadro con usuario guardado no dice que algo viene**
       (revisor de UX, v1.27): desde la v1.27 se ve "juancito · cambiar" y

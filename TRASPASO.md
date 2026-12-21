@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.56.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.57**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5609,6 +5609,49 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**v1.57, la jugada elegida y las pendientes se leen** (21-dic, noche;
+primer ítem, de Relleno, "La jugada elegida y las pendientes, por debajo de
+4,5"; lo de lichess sigue esperando a Juan). La elegida (`.jg.sel`) iba en
+el color de su categoría sobre un fondo del 20 % de ese mismo color: 3,5 a
+4,0. Ahora la jugada va en `--texto` (`.jg.sel .sa`, tira y planilla), y el
+fondo baja al 10 % de su color: el símbolo y el fondo dicen la categoría, el
+subrayado de acento sigue diciendo "estás acá". En la planilla de 1000 o
+más, que no lleva fondo, la jugada también va en `--texto`: sobre el renglón
+tenue de `.aca` su color daba 3,8 a 4,1 (ya estaba; lo encontró la medida
+nueva). Las pendientes (`.jg.pend`) pasan de `--tenue` al 40 % (~2,1) al
+gris del rival (`--rival`, 4,6) sin opacidad, y su número deja de
+apagarse. Todo en `estilos.css` y `estilos-compu.css`; `revision.js` no
+cambia.
+**Dos medidas nuevas**: la prueba "las jugadas escritas pasan 4,5…" de
+`analisis.test.mjs` suma la elegida (la jugada en `--texto` a 4,5 y el
+símbolo a 3 sobre el tinte, en las once y el rival, en la tira y la
+planilla, leyendo el porcentaje del CSS); y `elegidaEnCadaCategoria`
+(`tira.mjs`, aparte), que `mirar` corre a 412, 386, 850 y 1366: pinta una
+jugada de la tira y una de la planilla con cada categoría, el rival y la
+pendiente, la marca elegida y corre `textoSinContraste` sobre ella.
+
+- **Decisiones**: cuatro variantes de la elegida (A fondo al 10 %, B la
+  jugada en `--texto`, C sin fondo, D fondo neutro) y tres de las
+  pendientes (P1 como estaban, P2 el gris del rival, P3 el gris y un
+  punteado); eligió el revisor de UX la **B con el fondo al 10 %** y la
+  **P2**. A fallaba en el rival (4,04), D en las tres; C pasaba pero en la
+  tira el subrayado solo sería también la marca del mouse, y cambiaba
+  §1.10. El 10 % es el tinte más alto con el que el símbolo de las once
+  pasa 4,5 sobre `--fondo` (genial, 4,60); el del rival da 4,0 y se mide
+  como ícono (3). P3, descartada: el punteado ya es "lo que señala la
+  frase". **Se acepta** que una pendiente propia sea del mismo gris que una
+  jugada del rival: un gris que pase 4,5 y sea otro tendría que ser más
+  claro, la pendiente no lleva símbolo y dura lo que tarda el análisis. La
+  elegida se ve en cada jugada que se mira, o sea siempre. Quedó en duda:
+  en la planilla de la compu, la elegida en `--texto` se parece a la jugada
+  con el mouse encima (que enciende el texto); la separan el subrayado de
+  acento y la negrita (el revisor lo cerró: el hover no tiene negrita, ni
+  subrayado, ni renglón). **Se acepta** que la elegida inventada en la cola
+  («… Rb7», sin `.sa`) quede en `--tenue` (5,3 medido): el gris dice
+  "todavía sin veredicto", como las pendientes. Lo que levantó el revisor, el
+  renglón `.aca` de la planilla que baja siete categorías de 4,5, va a
+  Arreglos con variantes.
 
 **v1.56.1, de qué lado jugás sale de una sola fuente** (20-dic, noche;
 segundo ítem, de Arreglos, "De qué lado jugás sale de dos fuentes"). La

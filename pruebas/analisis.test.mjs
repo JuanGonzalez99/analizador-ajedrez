@@ -6478,6 +6478,20 @@ test("las jugadas escritas pasan 4,5 y no se juntan con sus vecinas", () => {
       const d = dE(color[a], color[b]);
       if (d < pide) malas.push(`${donde}: ${a} y ${b} a ΔE ${d.toFixed(1)} (pide ${pide.toFixed(1)})`);
     }
+    /* LA ELEGIDA (v1.57, revisor de UX; causa A: las variantes se midieron
+       con tres categorías de once). Su fondo es su color al N % sobre el de
+       la caja: la jugada, en `--texto`, a 4,5; el símbolo, en su color, a 3,
+       porque es un ícono, como en `textoSinContraste` (con el 10 % las once
+       categorías dan 4,6 o más en la tira; el rival, 4,0). Atrapa un tinte que suba y un token que cambie,
+       en las once y el rival. */
+    const t = css.match(new RegExp((donde === "tira" ? "\\.tira" : "\\.jugadas") + " \\.jg\\.sel \\{ background: color-mix\\(in srgb, currentColor (\\d+)%"));
+    assert.ok(t, "encontré el fondo de la elegida en " + donde);
+    for (const k of [...cats, "rival"]) {
+      const tinte = mix(color[k], +t[1] / 100);
+      if (cr(val("var(--texto)"), tinte) < 4.5) malas.push(`${donde}: la elegida ${k}, la jugada a ${cr(val("var(--texto)"), tinte).toFixed(2)}`);
+      const pide = 3;
+      if (cr(color[k], tinte) < pide) malas.push(`${donde}: la elegida ${k}, el símbolo a ${cr(color[k], tinte).toFixed(2)} (pide ${pide})`);
+    }
   }
   assert.deepEqual(malas, []);
 });

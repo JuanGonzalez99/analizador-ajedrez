@@ -101,7 +101,7 @@ la partida de un vistazo. Ahí genial, mejor, grave y forzada usan una
 versión para texto (`--ct-`: más luz con el mismo tono y la misma
 saturación, hasta 4,6 o más sobre la superficie; sumarles `--texto` las
 lavaba y juntaba el grave con la omisión y la forzada con el rival), y la jugada del rival se apaga con un color medido
-(`--rival`, 4,6), no con opacidad. Los tokens `--c-` no cambian.
+(`--rival`, 4,6), no con opacidad. Los tokens `--c-` no cambian. **Salvo la elegida**, que va en `--texto`: su fondo y su símbolo dicen la categoría (v1.57). Y la que el análisis todavía no alcanzó, en el gris del rival, sin símbolo.
 
 **Sobre el tablero, la categoría va en la insignia, con aro.** Contra la
 casilla oscura de A todas dan entre 1,0 y 1,6: ninguna se ve como relleno. La
@@ -331,7 +331,7 @@ tocar y se leería como lo elegido (`npm test` lo controla en todo el CSS).
 | enlace de texto ("cambiar", "o pegar un PGN", los eslabones del camino) | subrayado, separado 3 px | lo de la web; un bloque gris sobre texto se lee como campo |
 | lo que señala la frase | la raya de puntos se vuelve llena | ya tiene una raya; cambiarla alcanza |
 | fila de lista o tabla | la fila entera en `--elevada` | §1.12 |
-| jugada de la planilla o la tira | se subraya, no se rellena | el relleno es "estás acá" (v0.82) |
+| jugada de la planilla o la tira | se subraya, no se rellena | el subrayado de acento es "estás acá" y el fondo, qué fue (v0.82; §1.10, "lo elegido") |
 | campo y select con borde | el borde se aclara al 45 % | el campo se distingue del botón por el borde (§1.7) |
 | select sin borde (el mes como título) | aparece `--elevada` detrás | no hay borde que aclarar |
 | cuadrito o tarjeta que se toca | con borde, el borde se aclara; sin borde (la cabecera de la compu), un tinte del 8 % | como las tres mejores |
@@ -366,7 +366,7 @@ tocar y se leería como lo elegido (`npm test` lo controla en todo el CSS).
 |---|---|---|
 | `--inventada` | `#b48ce0` | lo inventado (la prueba) como texto o borde: 6,1 sobre fondo. El violeta de la flecha, `#6a1b9a`, da 1,8 y queda solo en el tablero, donde sobre la casilla clara da 7,2 |
 | `--senal` | `#e8a33d` | lo que señala la frase: casilla, flecha y frase encendida (con texto `--fondo` encima); y el momento crítico de Posiciones (título y borde de la Nota, v1.52), otro "mirá acá". Mismo valor de antes, ahora con nombre |
-| lo elegido | subrayado de 2 px de `--acento` | en la tira, la variante y el conmutador. En la tira se suma al fondo de la categoría: uno dice qué fue, el otro dónde estás. **En la planilla de la compu va solo** (v1.22): ahí cada jugada ya dice su categoría con el símbolo y el color, y el renglón tenue dice dónde estás; la caja era una segunda marca. Por eso ahí el mouse no subraya: enciende el texto (`--texto`) |
+| lo elegido | subrayado de 2 px de `--acento` | en la tira, la variante y el conmutador. En la tira se suma al fondo de la categoría: uno dice qué fue, el otro dónde estás. **La jugada elegida va en `--texto`** (v1.57): su color sobre su propio fondo daba 3,5 a 4,0; el fondo, al 10 % de su color, y el símbolo dicen la categoría. **En la planilla de la compu va solo** (v1.22): ahí cada jugada ya dice su categoría con el símbolo y el color, y el renglón tenue dice dónde estás; la caja era una segunda marca. Por eso ahí el mouse no subraya: enciende el texto (`--texto`) |
 | cuadrito encendido | borde `--acento`, fondo acento al 14% sobre superficie | |
 
 **Flechas, medidas sobre las casillas de A y todavía sin tocar:** la azul de
