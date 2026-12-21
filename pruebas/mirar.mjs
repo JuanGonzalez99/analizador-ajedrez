@@ -774,6 +774,25 @@ console.log("cierre:  ", await cierreEl.count() ? JSON.stringify((await cierreEl
   }
   await pg.evaluate(() => document.getElementById("ajApp").classList.add("oculto"));
   await pg.setViewportSize({ width: 412, height: 760 });
+  /* EL AVISO DE INSTALAR, QUE LLEGA SOLO (`vigilarQuieto`, segunda parte,
+     21-dic): Chrome manda `beforeinstallprompt` cuando quiere, con Ajustes
+     abierto o no, y el grupo "La app" aparece sin que Juan toque nada. Se
+     dispara el evento de verdad (el camino de la app: el escuchador y
+     `ofrecerInstalar`), con un dedo de mentira en `matchMedia` porque el
+     arnés arranca sin dedo, arriba y al fondo de la hoja. */
+  for (const donde of ["arriba", "al fondo"]) {
+    await pg.evaluate(alFondo => {
+      const h = document.getElementById("hojaAjustes"); h.scrollTop = alFondo ? h.scrollHeight : 0;
+      window.__mmViejo = window.matchMedia;
+      window.matchMedia = q => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : window.__mmViejo.call(window, q);
+    }, donde === "al fondo");
+    await pg.waitForTimeout(100);
+    await vigilarQuieto(pg);
+    await pg.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt", { cancelable: true })));
+    await pg.waitForTimeout(200);
+    ojosQuieto(`Ajustes ${donde}, cuando llega el aviso de instalar`, await leerQuieto(pg));
+    await pg.evaluate(() => { window.matchMedia = window.__mmViejo; document.getElementById("ajApp").classList.add("oculto"); });
+  }
   await pg.evaluate(() => { document.getElementById("hojaAjustes").scrollTop = 0; });
   await pg.click("#cerrarAjustes");
   await pg.evaluate(y => window.scrollTo(0, y), y);
