@@ -242,6 +242,11 @@ quiera cambiar.
 - **Contra la causa, no contra el caso**: decir qué otros casos atrapa;
   una medida que nombra un id, o una regla que nombra una pantalla, casi
   siempre está escrita contra el caso.
+- **Una medida nueva del arnés se prueba dos veces**: con el error metido a
+  propósito (que lo atrape) y con lo legal de su propia regla, una parte en
+  cero o algo acotado a propósito (que no grite). Lo legal se escribe al
+  lado de lo ilegal, en el comentario de la medida (v1.59: `leyendaFuera`
+  se probó solo contra el error y daba dos OJO falsos).
 
 ### Dejar escrito lo que se pensó
 

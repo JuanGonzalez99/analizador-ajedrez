@@ -1116,6 +1116,21 @@ test("ninguna tabla calcula el porcentaje por su cuenta", () => {
   }
 });
 
+test("ningún nombre suelto se declara en dos pedazos de src/", () => {
+  /* v1.59: un \`const textoPct\` nuevo en el explorador chocó con la
+     \`function textoPct\` de las tablas, y el explorador escribió "—" con la
+     de las tablas sin que ninguna prueba se quejara (cada bloque se prueba
+     por separado, así que adentro de cada uno el nombre era único). Atrapa
+     cualquier función, constante o clase de primer nivel repetida entre
+     pedazos, con cualquier nombre. */
+  const dir = new URL("../src/", import.meta.url), donde = new Map();
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js")))
+    for (const m of fs.readFileSync(new URL(f, dir), "utf8").matchAll(/^(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm))
+      donde.set(m[1], [...(donde.get(m[1]) || []), f]);
+  const repetidos = [...donde].filter(([, l]) => l.length > 1).map(([n, l]) => `${n} (${l.join(", ")})`);
+  assert.deepEqual(repetidos, [], "nombres declarados dos veces: " + repetidos.join("; "));
+});
+
 /* --- buena captura decidida por el motor, v22 --- */
 
 test("capturaBuena pide las dos cosas: mejor del motor Y ganar material", () => {

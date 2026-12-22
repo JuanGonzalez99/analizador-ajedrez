@@ -2139,6 +2139,78 @@ export async function elegidaEnCadaCategoria(pg) {
   }
   return malas;
 }
+/* EL RÓTULO DE UNA PARTE, SOBRE ESA PARTE (revisor de UX, v1.59; causa D:
+   en el resumen del explorador "2 tablas" iba centrado al medio y caía
+   entero bajo el tramo de ganadas). Convención: cada rótulo de una leyenda
+   lleva `data-de="<clase de su parte>"`, y la parte se busca subiendo
+   desde el rótulo hasta el primer antepasado que la tenga. OJO si la parte
+   mide más de 0 y el centro del rótulo no cae sobre ella. Lo legal, al
+   lado (revisor de UX, segunda vuelta: la medida se había probado solo
+   contra el error): una parte tan chica que entra entera bajo el rótulo,
+   una que no está porque su dato es 0, y un rótulo acotado contra su
+   vecino. Atrapa
+   toda leyenda bajo una barra o una curva que use la convención, en
+   cualquier pantalla. */
+export const leyendaFuera = pg => pg.evaluate(() => {
+  const out = [];
+  for (const e of document.querySelectorAll("[data-de]")) {
+    if (!e.getClientRects().length || e.closest(".oculto")) continue;
+    let a = e.parentElement, parte = null;
+    while (a && !(parte = [...a.querySelectorAll("." + e.dataset.de)].find(x => x !== e && !x.contains(e)))) a = a.parentElement;
+    /* legal: la parte no está porque su dato es 0 ("0 ganadas") */
+    if (!parte) { if (!/^0(\D|$)/.test(e.textContent.trim())) out.push(`«${e.textContent.trim()}»: no hay .${e.dataset.de}`); continue; }
+    const r = e.getBoundingClientRect(), p = parte.getBoundingClientRect();
+    const centro = (r.left + r.right) / 2;
+    /* legal: acotado contra el rótulo vecino del lado de su parte (a 9 px o
+       menos), que no lo deja acercarse más */
+    const haciaDer = (p.left + p.right) / 2 > centro;
+    const vecinos = [...e.parentElement.querySelectorAll("[data-de]")].filter(x => x !== e).map(x => x.getBoundingClientRect());
+    const acotado = vecinos.some(v => haciaDer ? v.left >= r.right - 1 && v.left - r.right <= 9 : v.right <= r.left + 1 && r.left - v.right <= 9);
+    if (p.width > 0 && !acotado && !(centro >= p.left && centro <= p.right) && !(p.left >= r.left && p.right <= r.right))
+      out.push(`«${e.textContent.trim()}» ${Math.round(r.left)}-${Math.round(r.right)} fuera de .${e.dataset.de} ${Math.round(p.left)}-${Math.round(p.right)}`);
+  }
+  return out;
+});
+/* LA MISMA CIFRA DOS VECES, PEGADA (revisor de UX, v1.59; causa B: la
+   regla de la v1.32, "no repite lo del de al lado", se aplicó a frases y no
+   a cifras, y la barra del explorador decía "19" con "19 ganadas" 4 px
+   abajo). OJO cuando un elemento cuyo texto es solo un número tiene, a 24 px
+   o menos, otro que empieza con ese número y una palabra de tres letras o
+   más ("1" y "1 a 10" en el paginador del Mes no son lo mismo). Solo HTML (las
+   coordenadas del tablero son SVG). Atrapa cuadritos, tarjetas y cabeceras
+   que repitan una cuenta, en cualquier pantalla. */
+export const cifrasDobles = pg => pg.evaluate(() => {
+  const hojas = [...document.querySelectorAll("body *")].filter(e => e instanceof HTMLElement && !e.children.length &&
+    e.getClientRects().length && !e.closest(".oculto") && getComputedStyle(e).visibility !== "hidden" && e.textContent.trim());
+  const solos = hojas.filter(e => /^\d+$/.test(e.textContent.trim()));
+  const out = [];
+  for (const n of solos) {
+    const c = n.textContent.trim(), rn = n.getBoundingClientRect();
+    const re = new RegExp(`^${c}\\s+\\p{L}{3}`, "u");
+    for (const o of hojas) {
+      if (o === n || !re.test(o.textContent.trim())) continue;
+      const ro = o.getBoundingClientRect();
+      const dx = Math.max(0, ro.left - rn.right, rn.left - ro.right), dy = Math.max(0, ro.top - rn.bottom, rn.top - ro.bottom);
+      if (Math.max(dx, dy) <= 24) out.push(`«${c}» y «${o.textContent.trim().slice(0, 20)}» a ${Math.round(Math.max(dx, dy))} px`);
+    }
+  }
+  return [...new Set(out)];
+});
+/* EL ESQUELETO, DEL ALTO DE LO QUE LLEGA (revisor de UX, v1.59; causa C:
+   `mirar` fotografiaba el esqueleto pero no lo medía contra lo que lo
+   reemplaza, y el de la tabla del explorador era 4 px más bajo desde la
+   v1.55). Guarda el alto del contenedor de cada `.esqueleto` a la vista,
+   corre `llegar(pg)` (lo que trae los datos) y devuelve los que cambiaron
+   más de 1 px. Atrapa todo esqueleto, de esta pantalla o de las que vengan. */
+export async function esqueletosQueSaltan(pg, llegar) {
+  const antes = await pg.evaluate(() => [...document.querySelectorAll(".esqueleto")].filter(e => e.getClientRects().length)
+    .map(e => { const c = e.parentElement; c.dataset.esqMedido = c.id || c.className || "?"; return [c.dataset.esqMedido, c.getBoundingClientRect().height]; }));
+  await llegar(pg);
+  const despues = await pg.evaluate(() => [...document.querySelectorAll("[data-esq-medido]")].map(c => {
+    const r = [c.dataset.esqMedido, c.getBoundingClientRect().height]; delete c.dataset.esqMedido; return r; }));
+  const d = new Map(despues);
+  return antes.filter(([k, h]) => Math.abs((d.get(k) ?? 0) - h) > 1).map(([k, h]) => `${k}: ${Math.round(h)} → ${Math.round(d.get(k) ?? 0)}`);
+}
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
@@ -2155,6 +2227,8 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "pegado a cero", fn: pegadosACero, dice: "dos bloques hermanos quedan a 0 px, uno encima del otro" },
   { nombre: "texto tenue", fn: textoSinContraste, dice: "un texto pintado queda debajo de 4,5 (3 si es grande)" },
   { nombre: "rótulo doble", fn: rotulosDobles, dice: "la misma palabra acompaña números de distinta clase" },
+  { nombre: "leyenda fuera", fn: leyendaFuera, dice: "el rótulo de una parte no cae sobre su parte" },
+  { nombre: "cifra doble", fn: cifrasDobles, dice: "la misma cifra sola y con su palabra, a 24 px o menos" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
    de UX, v1.38; causa C: la B de la Pista salió con dos "Pista" y una fila
@@ -2199,6 +2273,7 @@ export const MEDIDAS_APARTE = {
   elegidaEnCadaCategoria: "cambia la clase y el color de una jugada por turno (13 vueltas): una vez por ancho, desde `mirar`",
   vigilarQuieto: "mira una secuencia mientras algo corre solo, no una captura quieta: se prende antes y se lee después",
   leerQuieto: "lee lo que juntó `vigilarQuieto`",
+  esqueletosQueSaltan: "necesita lo que trae los datos: mide antes y después de que lleguen",
 };
 export async function medirCaptura(pg, n, acum) {
   const ancho = (pg.viewportSize() || {}).width || 0;
