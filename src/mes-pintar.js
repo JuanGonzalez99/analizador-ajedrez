@@ -83,10 +83,7 @@ function datosDeTablas() {
      mismo subconjunto. Filtrar cada cosa por su lado fue el error de la v0.43:
      quedaban dos universos en la misma tabla. */
   const bruto = FUENTE === "todo" && TODO ? deTodoBruto(modo) : delMesBruto();
-  const censo = censoCadencias(bruto.cadencias, bruto.porPartida);
-  const cad = elegirCadencia(censo, CADENCIA);
-  const dentro = i => !!cad && !!bruto.cadencias[i] && bruto.cadencias[i].clave === cad.clave;
-  const idx = bruto.porPartida.map((_, i) => i).filter(dentro);
+  const { censo, cad, idx } = elegidasDeCadencia(bruto.cadencias, bruto.porPartida, CADENCIA);
 
   const porPartida = idx.map(i => bruto.porPartida[i]);
   const todas = [];
@@ -94,7 +91,10 @@ function datosDeTablas() {
   const tiempo = { cadencia: cad, censo, total: bruto.porPartida.length,
                    /* de ESTA cadencia, cuántas no traen reloj */
                    sinReloj: idx.filter(i => !bruto.relojes[i]).length };
-  return { todas, porPartida, tiempo, deTodo: bruto.deTodo,
+  /* de cuántos meses son las que quedaron, no las de antes del filtro */
+  const meses = bruto.mesesDe ? mesesDeLasElegidas(bruto.mesesDe, idx)
+    : { meses: TODO ? TODO.meses : 0, desde: TODO && TODO.desde, hasta: TODO && TODO.hasta };
+  return { todas, porPartida, tiempo, deTodo: bruto.deTodo, ...meses,
            asistidas: bruto.asistidas, sinMias: bruto.sinMias || 0,
            /* lo que queda afuera por cadencia: partidas del conjunto que no son
               de la elegida, incluidas las que no tienen cadencia (daily) */
@@ -114,6 +114,7 @@ function deTodoBruto(modo) {
     relojes: TODO.relojes || TODO.porPartida.map(fs => fs.some(f => f.seg != null)),
     desenlaces: TODO.desenlaces || TODO.porPartida.map(() => ({ res: null, motivo: null })),
     asistidas: TODO.asistidas, sinMias: TODO.sinMias || 0, deTodo: true,
+    mesesDe: TODO.mesesDe || null,
   };
 }
 
@@ -166,7 +167,7 @@ function origenCorto(d) {
   const partes = [];
   /* La cadencia NO va acá desde la v0.108: la dice el selector de al lado
      ("10 min (12)"), y repetirla era el mismo eco que se sacó en la v0.45. */
-  if (d.deTodo) partes.push(`de ${cuantas(TODO.meses, "mes", "meses")}`);
+  if (d.deTodo) partes.push(`de ${cuantas(d.meses, "mes", "meses")}`);
   const afuera = (d.asistidas || 0) + (d.otraCadencia || 0) + (d.sinMias || 0) +
                  (d.deTodo && TODO.otraProf ? TODO.otraProf : 0);
   if (afuera) partes.push(`${cuantas(afuera, "partida", "partidas")} afuera`);
@@ -193,9 +194,9 @@ function origenLargo(d) {
       (trozos.length ? `Quedaron afuera ${trozos.join(", ")}. ` : "")
     : "";
   if (d.deTodo) {
-    const rango = TODO.desde === TODO.hasta ? TODO.desde : `${TODO.desde} a ${TODO.hasta}`;
+    const rango = d.desde === d.hasta ? d.desde : `${d.desde} a ${d.hasta}`;
     return porCadencia +
-      `Son partidas de ${USUARIO} que analizaste, de ${TODO.meses} mes(es) (${rango}). ` +
+      `Son partidas de ${USUARIO} que analizaste, de ${d.meses} mes(es) (${rango}). ` +
       (TODO.otraProf
         ? `${TODO.otraProf} partida(s) están analizadas a otra profundidad o con otra ` +
           "configuración y no entran, porque esos números no se comparan. "

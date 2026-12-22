@@ -2430,7 +2430,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.60 · 22-12";
+  window.VERSION = "v1.60.1 · 22-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -11070,7 +11070,10 @@ async function barrerCache(prof, opc, onProg) {
      por partida y el dato es uno solo. Va en paralelo a porPartida. */
   /* La cadencia, igual que el resultado, es UN dato por partida y no por fila:
      va en un arreglo paralelo a porPartida y no dentro de cada fila flaca. */
-  const porPartida = [], desenlaces = [], cadencias = [], relojes = [], hito = [];
+  /* el mes de cada partida, también en paralelo (Arreglos, "de N meses":
+     contarlos antes del filtro de cadencia nombraba meses sin ninguna de
+     la elegida; se cuentan en `datosDeTablas`, después de filtrar) */
+  const porPartida = [], desenlaces = [], cadencias = [], relojes = [], hito = [], mesesDe = [];
   let partidas = 0, mesesConDatos = 0, otraProf = 0, asistidas = 0, sinMias = 0;
 
   for (let m = 0; m < MESES.length; m++) {
@@ -11110,6 +11113,7 @@ async function barrerCache(prof, opc, onProg) {
       desenlaces.push(desenlace(ladoDelUsuario(falso), g, d.cab));
       cadencias.push(prep.cadencia);
       relojes.push(prep.reloj);
+      mesesDe.push(MESES[m].slice(-7).replace("/", "-"));
       partidas++; enEste++;
     }
     if (enEste) { mesesConDatos++; hito.push(MESES[m].slice(-7).replace("/", "-")); }
@@ -11117,7 +11121,7 @@ async function barrerCache(prof, opc, onProg) {
 
   const filas = [];
   porPartida.forEach(fs => filas.push(...fs));
-  return { filas, porPartida, cadencias, relojes, desenlaces, partidas,
+  return { filas, porPartida, cadencias, relojes, desenlaces, partidas, mesesDe,
            meses: mesesConDatos, otraProf, asistidas, sinMias,
            marcador: contarResultados(desenlaces.map(d => d.res)),
            prof, vte, desde: hito[0] || null, hasta: hito[hito.length - 1] || null };
@@ -11884,6 +11888,25 @@ function censoCadencias(cadencias, porPartida) {
     b.partidas - a.partidas || b.jugadas - a.jugadas || a.nombre.localeCompare(b.nombre));
 }
 
+/* Qué partidas entran con la cadencia pedida: el censo, la cadencia que
+   vale (la pedida o la dominante) y los índices de las que son de ella.
+   Pura, para que la prueba de "de N meses" mire el filtro de verdad
+   (revisor de ajedrez: buscar el texto dejaba pasar un mutante sin filtro). */
+function elegidasDeCadencia(cadencias, porPartida, pedida) {
+  const censo = censoCadencias(cadencias, porPartida);
+  const cad = elegirCadencia(censo, pedida);
+  const idx = porPartida.map((_, i) => i).filter(i => !!cad && !!cadencias[i] && cadencias[i].clave === cad.clave);
+  return { censo, cad, idx };
+}
+/* De cuántos meses son las partidas que quedaron (`idx`), y el primero y
+   el último, con el mes de cada partida en paralelo (`mesesDe`, "2026-11").
+   Antes salía del barrido, antes del filtro de cadencia: con 10 min elegido
+   nombraba meses sin ninguna de 10 min (revisor de ajedrez, v1.31). */
+function mesesDeLasElegidas(mesesDe, idx) {
+  const ms = [...new Set(idx.map(i => mesesDe[i]))].sort();
+  return { meses: ms.length, desde: ms[0] || null, hasta: ms[ms.length - 1] || null };
+}
+
 /* La pedida si sigue estando, y si no la que más partidas tiene. Cambiar de mes
    puede dejar sin partidas a la cadencia elegida: ahí se cae a la dominante en
    vez de mostrar una vista vacía. */
@@ -12131,10 +12154,7 @@ function datosDeTablas() {
      mismo subconjunto. Filtrar cada cosa por su lado fue el error de la v0.43:
      quedaban dos universos en la misma tabla. */
   const bruto = FUENTE === "todo" && TODO ? deTodoBruto(modo) : delMesBruto();
-  const censo = censoCadencias(bruto.cadencias, bruto.porPartida);
-  const cad = elegirCadencia(censo, CADENCIA);
-  const dentro = i => !!cad && !!bruto.cadencias[i] && bruto.cadencias[i].clave === cad.clave;
-  const idx = bruto.porPartida.map((_, i) => i).filter(dentro);
+  const { censo, cad, idx } = elegidasDeCadencia(bruto.cadencias, bruto.porPartida, CADENCIA);
 
   const porPartida = idx.map(i => bruto.porPartida[i]);
   const todas = [];
@@ -12142,7 +12162,10 @@ function datosDeTablas() {
   const tiempo = { cadencia: cad, censo, total: bruto.porPartida.length,
                    /* de ESTA cadencia, cuántas no traen reloj */
                    sinReloj: idx.filter(i => !bruto.relojes[i]).length };
-  return { todas, porPartida, tiempo, deTodo: bruto.deTodo,
+  /* de cuántos meses son las que quedaron, no las de antes del filtro */
+  const meses = bruto.mesesDe ? mesesDeLasElegidas(bruto.mesesDe, idx)
+    : { meses: TODO ? TODO.meses : 0, desde: TODO && TODO.desde, hasta: TODO && TODO.hasta };
+  return { todas, porPartida, tiempo, deTodo: bruto.deTodo, ...meses,
            asistidas: bruto.asistidas, sinMias: bruto.sinMias || 0,
            /* lo que queda afuera por cadencia: partidas del conjunto que no son
               de la elegida, incluidas las que no tienen cadencia (daily) */
@@ -12162,6 +12185,7 @@ function deTodoBruto(modo) {
     relojes: TODO.relojes || TODO.porPartida.map(fs => fs.some(f => f.seg != null)),
     desenlaces: TODO.desenlaces || TODO.porPartida.map(() => ({ res: null, motivo: null })),
     asistidas: TODO.asistidas, sinMias: TODO.sinMias || 0, deTodo: true,
+    mesesDe: TODO.mesesDe || null,
   };
 }
 
@@ -12214,7 +12238,7 @@ function origenCorto(d) {
   const partes = [];
   /* La cadencia NO va acá desde la v0.108: la dice el selector de al lado
      ("10 min (12)"), y repetirla era el mismo eco que se sacó en la v0.45. */
-  if (d.deTodo) partes.push(`de ${cuantas(TODO.meses, "mes", "meses")}`);
+  if (d.deTodo) partes.push(`de ${cuantas(d.meses, "mes", "meses")}`);
   const afuera = (d.asistidas || 0) + (d.otraCadencia || 0) + (d.sinMias || 0) +
                  (d.deTodo && TODO.otraProf ? TODO.otraProf : 0);
   if (afuera) partes.push(`${cuantas(afuera, "partida", "partidas")} afuera`);
@@ -12241,9 +12265,9 @@ function origenLargo(d) {
       (trozos.length ? `Quedaron afuera ${trozos.join(", ")}. ` : "")
     : "";
   if (d.deTodo) {
-    const rango = TODO.desde === TODO.hasta ? TODO.desde : `${TODO.desde} a ${TODO.hasta}`;
+    const rango = d.desde === d.hasta ? d.desde : `${d.desde} a ${d.hasta}`;
     return porCadencia +
-      `Son partidas de ${USUARIO} que analizaste, de ${TODO.meses} mes(es) (${rango}). ` +
+      `Son partidas de ${USUARIO} que analizaste, de ${d.meses} mes(es) (${rango}). ` +
       (TODO.otraProf
         ? `${TODO.otraProf} partida(s) están analizadas a otra profundidad o con otra ` +
           "configuración y no entran, porque esos números no se comparan. "

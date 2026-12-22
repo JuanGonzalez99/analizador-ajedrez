@@ -187,7 +187,7 @@ alarga se ve, igual que una etapa.
   nacido después del 2-dic va a Sueltos.
 - **Sueltos**, cuando sobre una sesión (sumados el 5-dic, de la tanda del
   Mes: "De qué lado jugás sale de dos fuentes" (v1.56.1, hecho), "«de N meses» cuenta meses sin
-  partidas de la cadencia elegida" y "«Ninguna de estas partidas es de ese
+  partidas de la cadencia elegida" (v1.60.1, hecho) y "«Ninguna de estas partidas es de ese
   usuario.» cuando todas son asistidas"; y antes, "[celu] El primer
   cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
   el aviso de un toque en la compu"): "El cierre de la tira", "La lista
@@ -236,13 +236,13 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       veces se prueba donde los dos difieren"): JSON y PGN con nombres
       distintos, y la fila y los números diciendo lo mismo.~~ Hecho en la v1.56.1 (20-dic): manda el JSON (traspaso, v1.56.1).
 
-- [ ] **"de N meses" cuenta meses sin partidas de la cadencia elegida**
+- [x] ~~**"de N meses" cuenta meses sin partidas de la cadencia elegida**
       (revisor de ajedrez, v1.31; leve, ya estaba): en "Todo lo analizado",
       `mesesConDatos` de `barrerCache` se cuenta antes del filtro de
       cadencia, así que con 10 min elegido puede nombrar meses donde no hay
       ninguna de 10 min. Desde la v1.31 es lo único técnico a la vista arriba
       de los cuadros: contarlo después de filtrar (un mes por partida, en
-      paralelo a `cadencias`).
+      paralelo a `cadencias`).~~ Hecho en la v1.60.1 (22-dic): los meses salen de las partidas elegidas (traspaso, v1.60.1).
 - [ ] **"Ninguna de estas partidas es de ese usuario." cuando todas son
       asistidas** (revisor de ajedrez, v1.31; leve, ya estaba): el aviso del
       Mes vacío lo dice también si lo que hay son partidas con asistencia

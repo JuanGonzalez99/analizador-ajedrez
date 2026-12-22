@@ -313,7 +313,10 @@ async function barrerCache(prof, opc, onProg) {
      por partida y el dato es uno solo. Va en paralelo a porPartida. */
   /* La cadencia, igual que el resultado, es UN dato por partida y no por fila:
      va en un arreglo paralelo a porPartida y no dentro de cada fila flaca. */
-  const porPartida = [], desenlaces = [], cadencias = [], relojes = [], hito = [];
+  /* el mes de cada partida, también en paralelo (Arreglos, "de N meses":
+     contarlos antes del filtro de cadencia nombraba meses sin ninguna de
+     la elegida; se cuentan en `datosDeTablas`, después de filtrar) */
+  const porPartida = [], desenlaces = [], cadencias = [], relojes = [], hito = [], mesesDe = [];
   let partidas = 0, mesesConDatos = 0, otraProf = 0, asistidas = 0, sinMias = 0;
 
   for (let m = 0; m < MESES.length; m++) {
@@ -353,6 +356,7 @@ async function barrerCache(prof, opc, onProg) {
       desenlaces.push(desenlace(ladoDelUsuario(falso), g, d.cab));
       cadencias.push(prep.cadencia);
       relojes.push(prep.reloj);
+      mesesDe.push(MESES[m].slice(-7).replace("/", "-"));
       partidas++; enEste++;
     }
     if (enEste) { mesesConDatos++; hito.push(MESES[m].slice(-7).replace("/", "-")); }
@@ -360,7 +364,7 @@ async function barrerCache(prof, opc, onProg) {
 
   const filas = [];
   porPartida.forEach(fs => filas.push(...fs));
-  return { filas, porPartida, cadencias, relojes, desenlaces, partidas,
+  return { filas, porPartida, cadencias, relojes, desenlaces, partidas, mesesDe,
            meses: mesesConDatos, otraProf, asistidas, sinMias,
            marcador: contarResultados(desenlaces.map(d => d.res)),
            prof, vte, desde: hito[0] || null, hasta: hito[hito.length - 1] || null };

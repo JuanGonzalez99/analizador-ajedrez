@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.60**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.60.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,25 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.60.1, "de N meses" cuenta solo los meses de la cadencia elegida**
+(22-dic, noche; Arreglos, revisor de ajedrez de la v1.31). En "Todo lo
+analizado", el renglón de arriba de los cuadros decía "de N meses" con
+los meses del barrido entero, antes del filtro de cadencia: con 10 min
+elegido podía nombrar meses sin ninguna de 10 min, y el plegable daba ese
+rango. Ahora `barrerCache` guarda el mes de cada partida en paralelo
+(`mesesDe`, como `cadencias` y `desenlaces`), y `datosDeTablas` cuenta
+meses, desde y hasta con `mesesDeLasElegidas` sobre los mismos índices que
+las cifras; los índices salen de `elegidasDeCadencia` (en `tablas.js`,
+pura), que es lo que la prueba mira con datos. `origenCorto` y
+`origenLargo` leen `d.meses`, `d.desde` y `d.hasta`.
+- **Decisiones**: un solo predicado para qué partidas entran (el filtro de
+  cadencia) y de ahí todo, también los meses; `TODO.meses` queda solo para
+  el renglón del registro. El revisor de ajedrez pidió sacar el filtro a
+  una función pura: la primera prueba buscaba el texto y dejaba pasar un
+  mutante sin filtro (la trampa de la v1.36.1). Se ve cada vez que se mira
+  "Todo lo analizado" con más de una cadencia; en las partidas de prueba no
+  cambia nada a la vista (una sola cadencia por mes).
 
 **[PC] El explorador en la compu, con la gente** (22-dic, noche; sin
 versión propia, va con la v1.60). En `estilos-compu.css`: "Blancas sacan"

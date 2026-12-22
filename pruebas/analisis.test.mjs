@@ -892,6 +892,23 @@ test("el censo cuenta partidas por cadencia, de mayor a menor", () => {
   ]);
 });
 
+test("de N meses cuenta solo los meses con partidas de la cadencia elegida", () => {
+  /* Arreglos, revisor de ajedrez (v1.31): tres meses barridos, la de 10 min
+     solo en dos; con 10 min elegido, "de 2 meses" y el rango de esos dos */
+  const mesesDe = ["2026-09", "2026-10", "2026-10", "2026-11"];
+  const cads = [cad("600+0", "10 min"), cad("300+0", "5 min"), cad("300+0", "5 min"), cad("600+0", "10 min")];
+  const { idx } = T.elegidasDeCadencia(cads, [P(1), P(1), P(1), P(1)], "600+0");
+  assert.deepEqual(idx, [0, 3]);
+  assert.deepEqual(T.mesesDeLasElegidas(mesesDe, idx), { meses: 2, desde: "2026-09", hasta: "2026-11" });
+  assert.deepEqual(T.mesesDeLasElegidas(mesesDe, T.elegidasDeCadencia(cads, [P(1), P(1), P(1), P(1)], "300+0").idx),
+    { meses: 1, desde: "2026-10", hasta: "2026-10" });
+  assert.deepEqual(T.mesesDeLasElegidas(mesesDe, [1, 2]), { meses: 1, desde: "2026-10", hasta: "2026-10" });
+  assert.deepEqual(T.mesesDeLasElegidas(mesesDe, []), { meses: 0, desde: null, hasta: null });
+  /* y la pantalla lo lee de ahí, no del barrido entero */
+  const corto = html.slice(html.indexOf("function origenCorto"), html.indexOf("function origenLargo"));
+  assert.ok(!corto.includes("TODO.meses") && corto.includes("d.meses"));
+});
+
 test("empatadas en partidas gana la que tiene mas jugadas", () => {
   /* Si no, el orden depende de en que orden vinieron las partidas, y la vista
      cambiaria de alcance sola al reanalizar. */
@@ -923,7 +940,9 @@ test("la vista se filtra UNA vez y todo sale del mismo subconjunto", () => {
      no, asi que "Malas" y "Seg." hablaban de universos distintos. Ahora se
      eligen los indices y de ahi salen filas, historial y denominadores. */
   const d = html.slice(html.indexOf("function datosDeTablas"), html.indexOf("function deTodoBruto"));
-  assert.ok(d.includes("const idx = bruto.porPartida.map((_, i) => i).filter(dentro)"));
+  /* desde la v1.60.1 los índices salen de una función pura, probada con datos */
+  assert.ok(d.includes("const { censo, cad, idx } = elegidasDeCadencia(bruto.cadencias, bruto.porPartida, CADENCIA)"));
+  assert.ok(d.includes("mesesDeLasElegidas(bruto.mesesDe, idx)"), "y los meses, de los mismos índices");
   assert.ok(d.includes("idx.map(i => bruto.porPartida[i])"));
   assert.ok(d.includes("contarResultados(idx.map(i => bruto.desenlaces[i].res))"),
     "el historial tiene que salir de los MISMOS indices que las filas");

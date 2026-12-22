@@ -520,6 +520,25 @@ function censoCadencias(cadencias, porPartida) {
     b.partidas - a.partidas || b.jugadas - a.jugadas || a.nombre.localeCompare(b.nombre));
 }
 
+/* Qué partidas entran con la cadencia pedida: el censo, la cadencia que
+   vale (la pedida o la dominante) y los índices de las que son de ella.
+   Pura, para que la prueba de "de N meses" mire el filtro de verdad
+   (revisor de ajedrez: buscar el texto dejaba pasar un mutante sin filtro). */
+function elegidasDeCadencia(cadencias, porPartida, pedida) {
+  const censo = censoCadencias(cadencias, porPartida);
+  const cad = elegirCadencia(censo, pedida);
+  const idx = porPartida.map((_, i) => i).filter(i => !!cad && !!cadencias[i] && cadencias[i].clave === cad.clave);
+  return { censo, cad, idx };
+}
+/* De cuántos meses son las partidas que quedaron (`idx`), y el primero y
+   el último, con el mes de cada partida en paralelo (`mesesDe`, "2026-11").
+   Antes salía del barrido, antes del filtro de cadencia: con 10 min elegido
+   nombraba meses sin ninguna de 10 min (revisor de ajedrez, v1.31). */
+function mesesDeLasElegidas(mesesDe, idx) {
+  const ms = [...new Set(idx.map(i => mesesDe[i]))].sort();
+  return { meses: ms.length, desde: ms[0] || null, hasta: ms[ms.length - 1] || null };
+}
+
 /* La pedida si sigue estando, y si no la que más partidas tiene. Cambiar de mes
    puede dejar sin partidas a la cadencia elegida: ahí se cae a la dominante en
    vez de mostrar una vista vacía. */
