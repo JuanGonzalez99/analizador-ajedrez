@@ -490,6 +490,15 @@ try {
          dictado o escrito, debajo de todo (el lugar libre: nada se corre al
          dictar) y debajo del final, que no pierde su lugar. Muestra la que
          se está escribiendo o la de una jugada tocada en la tira. -->
+    <!-- MAIA SIN BAJAR (v1.58): la primera vez, cuánto falta; si no se pudo,
+         las dos salidas. En el lugar libre, así nada se corre; arriba de la
+         nota, que se puede dictar mientras baja. -->
+    <div id="posMaia" class="oculto" aria-live="polite">
+      <p id="posMaiaTxt"></p>
+      <div id="posMaiaRiel" role="progressbar" aria-label="Bajando a Maia" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <small id="posMaiaVan" aria-live="off"></small>
+      <div class="fila" id="posMaiaBot"><button type="button" class="chico" id="posMaiaOtra">Reintentar</button><button type="button" class="chico" id="posMaiaMotor">Jugar contra el motor</button></div>
+    </div>
     <div id="posNotaCaja" class="oculto" aria-live="polite">
       <p id="posNotaTit"></p>
       <p id="posNotaVivo" class="oculto"></p>
@@ -544,10 +553,18 @@ try {
     <button class="chico" id="cerrarPos">Listo</button></div></div>
   <!-- sin rótulos de grupo: dos para dos filas eran más armazón que
        contenido, y a 745 de alto la hoja quedaba pegada al tablero (revisor) -->
-  <label class="ajFila"><span>Nivel del motor</span>
+  <!-- CONTRA QUIÉN (v1.58; el revisor eligió la B entre cuatro): quién es se
+       elige casi una vez y el rating cada varias partidas, así que son dos
+       filas; la de abajo cambia con la de arriba (`pintarPosicion`). La nota
+       dice qué es Maia también con el motor puesto: se lee antes de elegir -->
+  <label class="ajFila"><span>Rival<small class="ajNota" id="posRivalNota"></small></span>
+    <select id="posRival" class="chico" aria-label="Rival" aria-describedby="posRivalNota"><option value="maia">Maia</option><option value="motor">Motor</option></select></label>
+  <label class="ajFila" id="filaRating"><span>Rating<small class="ajNota" id="posRatingNota">De lichess, no de chess.com</small></span>
+    <select id="posRating" class="chico" aria-label="Rating" aria-describedby="posRatingNota"><option value="600">600</option><option value="700">700</option><option value="800">800</option><option value="900">900</option><option value="1000">1000</option><option value="1100">1100</option><option value="1200">1200</option><option value="1300">1300</option><option value="1400">1400</option><option value="1500">1500</option><option value="1600">1600</option><option value="1800">1800</option><option value="2000">2000</option><option value="2200">2200</option><option value="2400">2400</option><option value="2600">2600</option></select></label>
+  <label class="ajFila" id="filaNivel"><span>Nivel</span>
     <select id="posNivel" class="chico"><option value="1" data-corto="1">1, el más fácil</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" data-corto="8">8, el más fuerte</option></select></label>
   <!-- etapa 4, 7-dic: que repetir una posición no sea repetir una línea -->
-  <label class="ajFila"><span>Variedad<small class="ajNota" id="posVariedadNota"></small></span>
+  <label class="ajFila" id="filaVariedad"><span>Variedad<small class="ajNota" id="posVariedadNota"></small></span>
     <select id="posVariedad" class="chico" aria-label="Variedad" aria-describedby="posVariedadNota"><option value="no">ninguna</option><option value="poca">poca</option><option value="mucha">mucha</option></select></label>
   <label class="ajFila"><span>Jugás con</span>
     <select id="posColor" class="chico"><option value="w">blancas</option><option value="b">negras</option></select></label>
@@ -666,6 +683,10 @@ try {
   <p class="ajCredito">Piezas <a href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces"
     rel="noopener">Cburnett</a> de Colin M.L. Burnett,
     <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" style="white-space:nowrap">CC BY-SA 3.0</a>.</p>
+  <!-- Maia-3 (v1.58): la AGPL pide decirlo y dar el código; el detalle, en
+       maia/LEEME.md -->
+  <p class="ajCredito">Rival <a href="https://github.com/CSSLab/maia3" rel="noopener">Maia</a> de CSSLab,
+    <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="noopener" style="white-space:nowrap">AGPL-3.0</a>.</p>
 </div>
 
 <!-- EL PIE ES SOLO LA VERSIÓN (v0.143, Juan: la versión "se pierde con todo el

@@ -41,6 +41,7 @@ export const ORDEN = [
   "mes.js",                   /* el mes, banco de pruebas, todo lo analizado */
   "tablas.js",                /* bloque de tablas */
   "mes-pintar.js",            /* pintar el Mes y la lista */
+  "rival.js",                 /* contra quién se juega en Posiciones: el motor o Maia (v1.58) */
   "posicion.js",              /* Posiciones: jugar contra el motor desde un link */
   "explorador.js",            /* Aprender: el explorador de aperturas con tus partidas (v1.55) */
   "revision.js",              /* la revisión de una partida: pintarla, el Resumen */

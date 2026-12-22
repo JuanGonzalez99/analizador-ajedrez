@@ -285,15 +285,15 @@ function sanConNumero(fen, san) {
    y por qué (revisor de ajedrez, 7-dic). "La partida dejó la apertura":
    impersonal, cierto aunque Juan haya cambiado de color. `nombrar` pasa el
    nombre del libro a como lo dice la app (`aperturaEs`). */
-function textoApertura(ap, mapa, plan, fens, sans, nombrar) {
+function textoApertura(ap, mapa, plan, fens, sans, nombrar, quien = "el motor") {
   if (!ap) return "";
-  const suCuenta = "el motor juega por su cuenta";
+  const suCuenta = quien + " juega por su cuenta";
   if (plan.estado === "lineaMal") return `La línea del link no se puede jugar desde acá (${plan.jugada}): ${suCuenta}.`;
   if (plan.estado === "sinLibro") return `No pude bajar el libro de aperturas: ${suCuenta}.`;
   if (plan.estado === "sinNombre") return `No encontré la apertura «${ap.nombres.join(" | ")}»: ${suCuenta}.`;
   const nom = !ap.nombres ? "La línea del link" : mapa && mapa.corto ? (nombrar ? nombrar(mapa.corto) : mapa.corto) : ap.nombres[0];
   if (plan.estado === "noLlega") return `${nom}. No se llega desde esta posición; ${suCuenta}.`;
-  if (plan.estado === "sigue") return `${nom}. El motor la sigue.`;
+  if (plan.estado === "sigue") return `${nom}. ${quien[0].toUpperCase() + quien.slice(1)} la sigue.`;
   const j = plan.k >= 0 && sans[plan.k] ? sanConNumero(fens[plan.k], sans[plan.k]) : null;
   if (plan.estado === "salio") return `${nom}. La partida dejó ${ap.nombres ? "la apertura" : "la línea"} con ${j}; ${suCuenta}.`;
   return `${nom}. Se terminó ${plan.fuente === "linea" ? "la línea" : "el libro"}${j ? " en " + j : ""}; ${suCuenta}.`;
@@ -378,8 +378,17 @@ function problemaArmado(cas, turno) {
   return null;
 }
 
-let NIVEL_POS = 4;
-try { NIVEL_POS = Math.min(8, Math.max(1, +localStorage.getItem("nivelPos") || 4)); } catch (e) { /* incógnito */ }
+/* NIVEL_POS es CONTRA QUIÉN se juega ahora: 1 a 8, el motor; 600 a 2600,
+   Maia (rival.js). RIVAL_ELEGIDO es lo último que eligió Juan a mano, y
+   ULTIMO_NIVEL y ULTIMO_RATING lo último de cada uno, para volver. El rival
+   que trae un link vale para esa partida y no pisa lo elegido (v1.58: con
+   Maia elegida, un ejercicio del profe con `nivel=6` dejaba al motor de
+   rival en la próxima desde la inicial). */
+const guardadoPos = (k, sirve, si) => { try { const n = +localStorage.getItem(k); return sirve(n) ? n : si; } catch (e) { return si; /* incógnito */ } };
+let RIVAL_ELEGIDO = guardadoPos("nivelPos", rivalValido, 4);
+let ULTIMO_NIVEL = guardadoPos("nivelMotorPos", n => rivalValido(n) && !esMaia(n), esMaia(RIVAL_ELEGIDO) ? 4 : RIVAL_ELEGIDO);
+let ULTIMO_RATING = guardadoPos("ratingMaiaPos", n => RATINGS_MAIA.includes(n), esMaia(RIVAL_ELEGIDO) ? RIVAL_ELEGIDO : MAIA_DE_FABRICA);
+let NIVEL_POS = RIVAL_ELEGIDO;
 /* EL SONIDO AL MOVER (v1.25): grabaciones de verdad, cinco familias para
    elegir (A a E, las letras de la página donde Juan las escuchó, 3-dic: "no
    me decido, podés dejar todos como configurables?") o ninguna. Prendido
@@ -406,7 +415,9 @@ function abrirPosicion(fen, opc) {
   pararDictado();
   const error = problemaDelFen(fen);
   if (!error) fen = limpiarFen(fen);
-  if (opc.nivel) NIVEL_POS = opc.nivel;
+  /* un ejercicio con objetivo es contra el motor salvo que el link diga
+     `maia=`: ganarle a uno que se equivoca no prueba que era ganada */
+  NIVEL_POS = opc.nivel || (opc.objetivo && esMaia(RIVAL_ELEGIDO) ? ULTIMO_NIVEL : RIVAL_ELEGIDO);
   if (opc.variedad) VARIEDAD_POS = opc.variedad;
   const turno = fen.split(" ")[1];
   POS = { inicial: fen, fens: [fen], sans: [], ucis: [], desde: null, error, cambios: [], pista: null, conPista: false, pistas: [],
@@ -430,7 +441,7 @@ function abrirPosicion(fen, opc) {
   POS.ap = opc.ap || null;
   /* MIS POSICIONES (etapa 4, 7-dic): solo lo que llega por un link, y solo
      si se puede jugar. Otra vez conserva la clave: un final después cuenta */
-  POS.clave = null; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false;
+  POS.clave = null; POS.anotado = false; POS.nivelMin = null; POS.maiaMin = null; POS.alFin = null; POS.deshizo = false;
   /* una que llega terminada no es un ejercicio: no se guarda (revisor de ajedrez) */
   if (opc.guardar && !error && !finPos()) {
     POS.clave = claveMis(fen, POS.objetivo, POS.yo, POS.ap);
@@ -467,6 +478,7 @@ function abrirPosicion(fen, opc) {
   quieto();
   mostrarVista("posicion");
   window.scrollTo(0, 0);
+  prepararMaia();
   pintarPosicion();
   if (!error) turnoDelMotor();
 }
@@ -518,12 +530,12 @@ function estadoPos() {
   if (POS.error) return "";
   const c = juegoPos();
   const yo = POS.yo, toca = c.turn();
-  if (c.in_checkmate()) return toca === yo ? "Jaque mate: ganó el motor" : "Jaque mate: ganaste";
+  if (c.in_checkmate()) return toca === yo ? "Jaque mate: ganó " + quienRival(rivalJugado()) : "Jaque mate: ganaste";
   if (c.in_stalemate()) return "Tablas: ahogado";
   if (c.insufficient_material()) return "Tablas: no queda con qué dar mate";
   if (c.in_threefold_repetition()) return "Tablas: tres veces la misma posición";
   if (c.in_draw()) return "Tablas: 50 jugadas sin captura ni peón";
-  if (toca !== yo) return "Piensa el motor…";
+  if (toca !== yo) return esMaia(NIVEL_POS) && esperaMaiaTxt() || "Piensa " + (esMaia(NIVEL_POS) ? nombreRival(NIVEL_POS) : "el motor") + "…";
   return (c.in_check() ? "Jaque. " : "") + "Te toca con " + (yo === "w" ? "blancas" : "negras");
 }
 
@@ -664,7 +676,7 @@ function pintarPosicion() {
   const fin = finPos();
   /* el subtítulo: cómo va y el nivel; al terminar, solo cómo se juega
      (el resultado lo dice la tarjeta) */
-  const como = "nivel " + NIVEL_POS + " · con " + (POS.yo === "w" ? "blancas" : "negras");
+  const como = nombreRival(rivalJugado()) + " · con " + (POS.yo === "w" ? "blancas" : "negras");
   /* [PC] en la compu el botón ya dice "Nivel 4 · blancas" (v1.19): el
      subtítulo dice solo cómo va, y lo del nivel queda para el celu, donde
      el botón es un ícono (#posEstado en el celu, #posEstadoCompu en la
@@ -678,13 +690,13 @@ function pintarPosicion() {
   $("posTit").textContent = POS.error || !POS.objetivo || objetivoAjeno() ? "Posición"
     : POS.objetivo === "ganar" ? (conCamino ? "Para ganar" : "Posición para ganar")
     : (conCamino ? "Para sacar tablas" : "Posición para sacar tablas");
-  const nivelTxt = "Nivel " + NIVEL_POS + " · " + (POS.yo === "w" ? "blancas" : "negras");
+  const nivelTxt = nombreRival(NIVEL_POS, true) + " · " + (POS.yo === "w" ? "blancas" : "negras");
   $("posNivelTxt").textContent = nivelTxt;
   /* la pista de esta posición, si se pidió (se borra al jugar o deshacer) */
   const pista = POS.pista && !fin && POS.pista.clave === clavePista() ? POS.pista : null;
   const pistaTxt = pista ? (pista.calculando ? "Buscando una pista…" : textoPista(pista.p, pista.paso)) : "";
   $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
-    : pistaTxt || estadoPos() + " · nivel " + NIVEL_POS;
+    : pistaTxt || estadoPos() + (esMaia(NIVEL_POS) && fenPos().split(" ")[1] !== POS.yo ? "" : " · " + nombreRival(NIVEL_POS));
   $("posEstadoCompu").textContent = POS.error ? "" : fin ? "Terminó" : pistaTxt || estadoPos();
   ver("posError", !!POS.error);
   ver("posJuego", !POS.error);
@@ -730,7 +742,7 @@ function pintarPosicion() {
     /* a Mis posiciones, una vez por final (Deshacer y Otra vez lo rearman),
        con una jugada de Juan y con el color de la posición (`anotacionMis`) */
     const an = anotacionMis({ clave: POS.clave, anotado: POS.anotado, fin, mia: hayJugadaMia(), ajeno: colorAjeno(),
-                              obj: POS.objetivo, nivel: POS.nivelMin || NIVEL_POS, deshizo: POS.deshizo, pista: POS.conPista });
+                              obj: POS.objetivo, nivel: rivalQueCuenta(POS.nivelMin, POS.maiaMin, (MIS_POS.find(x => x.clave === POS.clave) || {}).nivel, NIVEL_POS), deshizo: POS.deshizo, pista: POS.conPista });
     if (an) {
       POS.anotado = true;
       MIS_POS = anotarTerminada(MIS_POS, POS.clave, an.res, an.logro, Date.now(), an.nivel, an.conDeshacer, an.conPista);
@@ -750,7 +762,13 @@ function pintarPosicion() {
   ver("posFinObj", !!ver_);
   $("posFinObj").textContent = ver_ || "";
   if (ver_ && arr === undefined && /^Midiendo/.test(ver_)) medirArranque();
-  $("posNivel").value = String(NIVEL_POS);
+  /* la fila de abajo de Rival es la de ese rival (v1.58) */
+  const conMaia = esMaia(NIVEL_POS);
+  $("posRival").value = conMaia ? "maia" : "motor";
+  $("posNivel").value = String(conMaia ? ULTIMO_NIVEL : NIVEL_POS);
+  $("posRating").value = String(conMaia ? NIVEL_POS : ULTIMO_RATING);
+  ver("filaRating", conMaia); ver("filaNivel", !conMaia); ver("filaVariedad", !conMaia);
+  pintarMaia();
   $("posColor").value = POS.yo;
   $("posVariedad").value = VARIEDAD_POS;
   $("posCritico").value = POS.conCritico ? "si" : "no";
@@ -967,13 +985,28 @@ async function turnoDelMotor() {
   const c = juegoPos();
   if (c.game_over() || c.turn() === POS.yo) return;
   const yo = ++PENSANDO;
-  const t0 = performance.now(), espera = ESPERA_POS[0] + Math.random() * (ESPERA_POS[1] - ESPERA_POS[0]);
+  const t0 = performance.now();
+  let espera = ESPERA_POS[0] + Math.random() * (ESPERA_POS[1] - ESPERA_POS[0]);
+  const maia = esMaia(NIVEL_POS) ? NIVEL_POS : 0;
   try {
+    /* CONTRA MAIA (v1.58): el motor queda solo para los momentos críticos.
+       Con apertura en el link, la jugada sale del libro y la elige ella */
+    if (maia) {
+      const libro = POS.ap ? await candidatasDeApertura(yo, fen) : null;
+      if (yo !== PENSANDO || fenPos() !== fen) return;
+      const legales = c.moves({ verbose: true }).map(m => m.from + m.to + (m.promotion || ""));
+      let r;
+      try { r = await jugadaDeMaia(fen, maia, libro || legales); }
+      catch (e) { if (yo === PENSANDO) pintarPosicion(); return; /* la caja de Maia dice qué pasó */ }
+      if (yo !== PENSANDO || fenPos() !== fen) return;
+      if (!window.__esperaPos) espera = esperaDeMaia(r.duda, Math.random());
+      return await mostrarJugadaRival(yo, fen, r.uci, espera, t0, maia);
+    }
     if (!MOTOR_POS) { MOTOR_POS = new Motor("posición"); }
     await MOTOR_POS.arrancar(16);
     if (PEDIDO_POS) { MOTOR_POS.w.postMessage("stop"); await PEDIDO_POS.catch(() => {}); }
     if (yo !== PENSANDO) return;
-    const n = NIVELES[NIVEL_POS - 1];
+    const nivel = NIVEL_POS, n = NIVELES[nivel - 1];
     let jugada = await jugadaDeApertura(yo, fen);
     if (yo !== PENSANDO || fenPos() !== fen) return;
     if (!jugada) {
@@ -981,7 +1014,7 @@ async function turnoDelMotor() {
       /* LA MEMORIA LIMPIA EN CADA BÚSQUEDA (7-dic): sin `ucinewgame` el
          nivel 8 cambiaba de jugada por lo que quedaba de la anterior (tras
          1.e4: e5, e6 o c5); limpia, la única variedad es la que se elige */
-      const mpv = mpvDelTurno(NIVEL_POS, VARIEDAD_POS);
+      const mpv = mpvDelTurno(nivel, VARIEDAD_POS);
       if (mpv > 1) { MOTOR_POS.multiPV(mpv); MPV_POS = true; }
       /* con las jugadas, para que vea las repeticiones */
       PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, true, POS.ucis.slice());
@@ -991,23 +1024,30 @@ async function turnoDelMotor() {
       jugada = mpv > 1 ? elegirConVariedad([{ cp: r.cp, mate: r.mate, mov: r.mejor }, r.segunda, r.tercera], r.mejor, VARIEDAD_POS, Math.random()) : r.mejor;
     }
     if (yo !== PENSANDO || fenPos() !== fen || !jugada) return;
-    /* el momento crítico se mira mientras el motor "piensa": aparece con
-       su jugada, no después */
-    const critico = await mirarCritico(yo, fen, jugada);
-    if (yo !== PENSANDO || fenPos() !== fen) return;
-    const falta = espera - (performance.now() - t0);
-    if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
-    if (yo !== PENSANDO || fenPos() !== fen) return;
-    /* la Pista tocada durante la espera también cuenta: se mira justo antes
-       de mostrar, porque `moverPos` la pide y la apaga (revisor de ajedrez) */
-    const pidio = !!POS.pidePista;
-    moverPos(jugada);
-    if (critico && !pidio && POS.conCritico && POS.ucis.join(" ") === critico.split(" moves ")[1]) frenarCritico(critico);
+    await mostrarJugadaRival(yo, fen, jugada, espera, t0, nivel);
   } catch (e) {
     PEDIDO_POS = null;
     if (MPV_POS) { MPV_POS = false; if (MOTOR_POS) MOTOR_POS.multiPV(1); }
     window.mostrarError("posición: el motor", e);
   }
+}
+/* la jugada ya elegida, del motor o de Maia, hasta que se ve en el tablero */
+async function mostrarJugadaRival(yo, fen, jugada, espera, t0, rival) {
+  /* el momento crítico se mira mientras el rival "piensa": aparece con
+     su jugada, no después */
+  const critico = await mirarCritico(yo, fen, jugada);
+  if (yo !== PENSANDO || fenPos() !== fen) return;
+  const falta = espera - (performance.now() - t0);
+  if (falta > 0) await new Promise(ok => setTimeout(ok, falta));
+  if (yo !== PENSANDO || fenPos() !== fen) return;
+  /* la Pista tocada durante la espera también cuenta: se mira justo antes
+     de mostrar, porque `moverPos` la pide y la apaga (revisor de ajedrez) */
+  const pidio = !!POS.pidePista;
+  /* quién movió, para lo logrado: antes de `moverPos`, que puede terminarla */
+  const k = esMaia(rival) ? "maiaMin" : "nivelMin";
+  POS[k] = Math.min(POS[k] || rival, rival);
+  moverPos(jugada);
+  if (critico && !pidio && POS.conCritico && POS.ucis.join(" ") === critico.split(" moves ")[1]) frenarCritico(critico);
 }
 /* EL MOMENTO CRÍTICO (v1.52, etapa "Pensar en voz alta"). Con la jugada
    del motor ya elegida, se mira la posición que le queda a Juan: el motor a
@@ -1035,6 +1075,11 @@ async function mirarCritico(yo, fen, jugada) {
                   pistaPedida: !!POS.pidePista };
     /* lo que se sabe sin el motor, antes de pedirle nada */
     if (!momentoCritico({ mate: 1, segunda: { cp: 0 } }, ctx)) return null;
+    /* contra Maia el motor puede no haber arrancado todavía (v1.58) */
+    if (!MOTOR_POS) { MOTOR_POS = new Motor("posición"); }
+    await MOTOR_POS.arrancar(16);
+    if (PEDIDO_POS) { MOTOR_POS.w.postMessage("stop"); await PEDIDO_POS.catch(() => {}); }
+    if (yo !== PENSANDO) return null;
     MOTOR_POS.enviar("setoption name Skill Level value 20");
     MOTOR_POS.multiPV(2); MPV_POS = true;
     PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_CRITICO, true, ucis, jugadasDeJuan(fen2) || undefined);
@@ -1076,20 +1121,24 @@ const criticoAca = () => !!(POS && POS.conCritico && POS.critico && POS.critico 
    30 de la mejor (`elegirDeLibro`); el MultiPV vuelve a 1 para el resto. */
 const PROF_APERTURA = 12;
 let MPV_POS = false;
-async function jugadaDeApertura(yo, fen) {
+async function candidatasDeApertura(yo, fen) {
   if (!POS.ap) return null;
   const mapa = await mapaDelLink(POS.ap);
   if (yo !== PENSANDO || fenPos() !== fen) return null;
   const plan = planApertura(POS.ap, mapa, POS.inicial, POS.ucis);
-  if (plan.estado !== "sigue") return null;
-  if (plan.candidatas.length === 1) return plan.candidatas[0];
+  return plan.estado === "sigue" && plan.candidatas.length ? plan.candidatas : null;
+}
+async function jugadaDeApertura(yo, fen) {
+  const candidatas = await candidatasDeApertura(yo, fen);
+  if (!candidatas) return null;
+  if (candidatas.length === 1) return candidatas[0];
   MOTOR_POS.enviar("setoption name Skill Level value 20");
-  MOTOR_POS.multiPV(plan.candidatas.length); MPV_POS = true;
-  PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_APERTURA, true, POS.ucis.slice(), plan.candidatas);
+  MOTOR_POS.multiPV(candidatas.length); MPV_POS = true;
+  PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_APERTURA, true, POS.ucis.slice(), candidatas);
   const r = await PEDIDO_POS;
   PEDIDO_POS = null;
   MOTOR_POS.multiPV(1); MPV_POS = false;
-  return elegirDeLibro(r.lineas, plan.candidatas, Math.random(), VARIEDAD_POS);
+  return elegirDeLibro(r.lineas, candidatas, Math.random(), VARIEDAD_POS);
 }
 /* el árbol del libro (aperturas-arbol.json, lo arma arbol-aperturas.mjs):
    se baja solo si un link trae apertura, y una vez */
@@ -1121,7 +1170,7 @@ function renglonApertura() {
     return "";
   }
   const mapa = POS.ap.nombres ? MAPAS_AP.get(POS.ap.nombres.join("|")) : null;
-  POS.apTxt = textoApertura(POS.ap, mapa, planApertura(POS.ap, mapa, POS.inicial, POS.ucis), POS.fens, POS.sans, nombreCortoAp);
+  POS.apTxt = textoApertura(POS.ap, mapa, planApertura(POS.ap, mapa, POS.inicial, POS.ucis), POS.fens, POS.sans, nombreCortoAp, quienRival(rivalJugado()));
   return POS.apTxt;
 }
 function cancelarMotorPos() {
@@ -1376,12 +1425,21 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   cancelarMotorPos();
   /* lo logrado después de esto va "con Deshacer" (Juan, 7-dic) */
   POS.anotado = false; POS.deshizo = true;
+  const al = POS.alFin;
+  POS.alFin = null;
   do { POS.fens.pop(); POS.sans.pop(); POS.ucis.pop(); }
   while (POS.sans.length && new Chess(fenPos()).turn() !== POS.yo);
   POS.desde = null; POS.pista = null; POS.pidePista = false;
   /* la nota de la jugada deshecha vuelve a escribirse (sobrevive a
      Deshacer, como la jugada que se vuelve a pensar) */
   devolverNota(POS.sans.length);
+  /* lo cambiado con la partida terminada vale desde acá */
+  if (al && al.rival !== NIVEL_POS) anotarCambio(cambioDeRival(NIVEL_POS));
+  if (al && al.variedad !== VARIEDAD_POS) anotarCambio(cambioDeVariedad(VARIEDAD_POS));
+  if (!POS.ucis.length) {
+    POS.nivelMin = POS.maiaMin = null;
+    if (al) { POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS; }
+  }
   pintarPosicion();
   turnoDelMotor();
 });
@@ -1390,7 +1448,7 @@ function deNuevoPos() {
   cancelarMotorPos();
   pararDictado();
   POS.notas = []; POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
-  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = NIVEL_POS; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.criticos = []; POS.critico = null; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
+  POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = null; POS.maiaMin = null; POS.alFin = null; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.criticos = []; POS.critico = null; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
 }
@@ -1440,12 +1498,13 @@ function motorDeLaFila(f, evAntes, fenAntes, critico) {
 function pgnDePos(yo = "Vos", an = null) {
   const c = juegoPos();
   const res = c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
-  const motor = "Motor, nivel " + ((POS.cambios || []).some(c => /nivel/.test(c)) ? (POS.nivel0 || NIVEL_POS) + " y otros" : NIVEL_POS);
+  const nv = rivalJugado(), n0 = POS.nivel0 || nv, varios = (POS.cambios || []).some(c => /nivel|Maia/.test(c));
+  const motor = (esMaia(varios ? n0 : nv) ? "Maia " : "Motor, nivel ") + (varios ? n0 + " y otros" : nv);
   /* con el color cambiado a mitad, las jugadas de cada lado no son de uno
      solo (revisor de ajedrez, v1.28): se dice así y no a nombre del de ahora */
   const mezcla = (POS.cambios || []).some(c => / a (blancas|negras)$/.test(c));
-  const cab = [["Event", "Posición"], ["White", mezcla ? yo + " y el motor" : POS.yo === "w" ? yo : motor],
-    ["Black", mezcla ? yo + " y el motor" : POS.yo === "b" ? yo : motor], ["Result", res]];
+  const cab = [["Event", "Posición"], ["White", mezcla ? yo + " y " + quienRival(nv) : POS.yo === "w" ? yo : motor],
+    ["Black", mezcla ? yo + " y " + quienRival(nv) : POS.yo === "b" ? yo : motor], ["Result", res]];
   if (POS.inicial !== FEN_INICIAL) cab.push(["SetUp", "1"], ["FEN", POS.inicial]);
   /* el marcador de cierre al final de las jugadas, como pide el PGN (revisor de ajedrez, v1.28) */
   /* la jugada que Juan hizo después de pedir la pista, si quedó en la
@@ -1483,9 +1542,10 @@ $("posAnalizar").onclick = seguro("posición: analizar", async () => {
 let PROFE_T = null;
 function textoProfe(base, an = null, sinMotor = "") {
   const nom = c => c === "w" ? "blancas" : "negras";
+  const nv = rivalJugado(), va1 = variedadJugada();
   /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
   /* el objetivo va solo con su color: el del otro lado no es el ejercicio */
-  const link = (f, nv, yo, va) => base + "#fen=" + f.replace(/ /g, "_") + "&nivel=" + nv + "&color=" + yo + "&variedad=" + va +
+  const link = (f, nv, yo, va) => base + "#fen=" + f.replace(/ /g, "_") + rivalEnLink(nv) + "&color=" + yo + "&variedad=" + va +
     (POS.objetivo && yo === POS.objYo ? "&objetivo=" + POS.objetivo : "") + (POS.conCritico ? "&critico=si" : "");
   /* EN PRIMERA PERSONA (revisor de ajedrez, v1.28): habla Juan y lo lee el
      profe; "Ganaste" de `finPos` es la tarjeta hablándole a Juan, y en el
@@ -1496,13 +1556,13 @@ function textoProfe(base, an = null, sinMotor = "") {
   if (fin) res += " (" + fin.sub[0].toLowerCase() + fin.sub.slice(1) + ")";
   else {
     const toca = fenPos().split(" ")[1];
-    res = toca === POS.yo ? "Sin terminar, me toca a mí (" + nom(toca) + ")" : "Sin terminar, le toca al motor (" + nom(toca) + ")";
+    res = toca === POS.yo ? "Sin terminar, me toca a mí (" + nom(toca) + ")" : "Sin terminar, le toca " + (esMaia(nv) ? "a Maia" : "al motor") + " (" + nom(toca) + ")";
   }
   /* el color y el nivel se pueden cambiar a mitad y la partida sigue: se
      dice, para no afirmar uno solo de toda la partida */
   const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
-  return "Posición: " + link(POS.inicial, POS.nivel0 || NIVEL_POS, POS.yo0 || POS.yo, POS.variedad0 || VARIEDAD_POS) + (POS.ap ? POS.ap.link : "") + "\n" +
-    "Juego con " + nom(POS.yo) + " contra el motor, nivel " + NIVEL_POS + textoVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap) + "." + cambios + "\n" +
+  return "Posición: " + link(POS.inicial, POS.nivel0 || nv, POS.yo0 || POS.yo, POS.variedad0 || va1) + (POS.ap ? POS.ap.link : "") + "\n" +
+    "Juego con " + nom(POS.yo) + " contra " + (esMaia(nv) ? "Maia " + nv + " (juega como una persona de ese rating de lichess)" : "el motor, nivel " + nv + textoVariedad(nv, va1, !!POS.ap)) + "." + cambios + "\n" +
     (POS.ap && POS.apTxt ? "Apertura: " + POS.apTxt + "\n" : "") + textoPistasProfe(POS.pistas) +
     "Resultado: " + res + "." + (POS.objetivo ? " Objetivo: " + (POS.objetivo === "ganar" ? "ganar" : "tablas") + " con " + (POS.objYo === "w" ? "blancas" : "negras") + "." +
       (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
@@ -1511,7 +1571,7 @@ function textoProfe(base, an = null, sinMotor = "") {
        : "").trimEnd() : "") + "\n" + textoProfundidad(an) +
     /* dónde quedó, en un link: rearmarla jugando el PGN de memoria es lo
        que un modelo de lenguaje hace mal (revisor de ajedrez) */
-    "Cómo quedó: " + link(fenPos(), NIVEL_POS, POS.yo, VARIEDAD_POS) + "\n" + (sinMotor ? "(Sin lo del motor: " + sinMotor + ".)\n" : "") +
+    "Cómo quedó: " + link(fenPos(), nv, POS.yo, va1) + "\n" + (sinMotor ? "(Sin lo del motor: " + sinMotor + ".)\n" : "") +
     "\n" + pgnDePos("Yo", an) + "\n";
 }
 /* COPIAR PARA EL PROFE DESDE LA PARTIDA (13-dic, pregunta del profe: "¿se
@@ -1554,7 +1614,7 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
   /* UNA PARTIDA DE POSICIONES CON EL COLOR CAMBIADO A MITAD (revisor de
      ajedrez, v1.47): `pgnDePos` pone "… y el motor" en los dos lados; ahí
      no se sabe de quién es cada jugada y se trata como sin color */
-  const mezcla = /y el motor$/.test(cab.White || "") && /y el motor$/.test(cab.Black || "");
+  const mezcla = / y (el motor|Maia)$/.test(cab.White || "") && / y (el motor|Maia)$/.test(cab.Black || "");
   if (mezcla) lado = null;
   /* un PGN que salió de la app y se pegó suelto: el color de "Yo" o "Vos"
      es el de Juan (revisor de ajedrez, v1.47) */
@@ -1604,7 +1664,7 @@ function textoProfePartida(r, lado, base, { resultado = "", apertura = "" } = {}
   const fin = r.fens[r.fens.length - 1];
   return (link ? "Partida: " + link + "\n" : "") +
     (lado ? "Jugué con " + nom(lado) + " contra " + nombre(lado === "w" ? "b" : "w") + cad + ".\n"
-      : mezcla ? "Jugué contra el motor y cambié de color a mitad: los momentos críticos son de los dos colores.\n"
+      : mezcla ? "Jugué contra " + (/Maia$/.test(cab.White) ? "Maia" : "el motor") + " y cambié de color a mitad: los momentos críticos son de los dos colores.\n"
       : "Blancas: " + nombre("w") + ". Negras: " + nombre("b") + cad + ". No sé con qué color jugué: los momentos críticos son de los dos.\n") +
     (apertura ? "Apertura: " + apertura + ".\n" : "") +
     (resultado ? "Resultado: " + resultado + ".\n" : "") + textoProfundidad(r) +
@@ -1635,6 +1695,23 @@ function textoVariedad(nivel, v, hayAp) {
   const t = v === "no" ? "sin variedad" : "con " + v + " variedad";
   return nivel === 8 ? ", " + t : hayAp ? "; en la apertura, " + t : "";
 }
+/* CON QUIÉN SE JUGÓ LA QUE ESTÁ EN EL TABLERO (revisor de ajedrez, v1.58):
+   terminada, el rival y la variedad se cambian para la próxima, y lo que se
+   dice de esta (el subtítulo, el PGN, el texto del profe) sigue con los de
+   entonces. `alFin` los guarda en el primer cambio; Otra vez y Deshacer lo
+   borran. Devuelve si la partida ya terminó. */
+function guardarAlFin() {
+  if (POS && !POS.error && !POS.alFin && finPos()) POS.alFin = { rival: NIVEL_POS, variedad: VARIEDAD_POS };
+  return !!(POS && POS.alFin);
+}
+function rivalJugado() {
+  return POS && POS.alFin ? POS.alFin.rival : NIVEL_POS;
+}
+function variedadJugada() {
+  return POS && POS.alFin ? POS.alFin.variedad : VARIEDAD_POS;
+}
+const cambioDeRival = n => esMaia(n) ? "puse a Maia " + n + " de rival" : "puse al motor en el nivel " + n;
+const cambioDeVariedad = v => v === "no" ? "le saqué la variedad al motor" : "le puse " + v + " variedad al motor";
 /* un cambio de color o de nivel con la partida empezada, con la jugada en que pasó */
 function anotarCambio(que) {
   if (!POS || POS.fens.length < 2) return;
@@ -1731,18 +1808,89 @@ $("posProfe").onclick = seguro("posición: copiar para el profe", async () => {
 /* desde la hoja se cierra, así se ve la posición de vuelta */
 $("posReiniciar").onclick = seguro("posición: de nuevo", () => { verHojaPos(false); deNuevoPos(); });
 $("posOtraVez").onclick = seguro("posición: otra vez", deNuevoPos);
-$("posNivel").onchange = seguro("posición: nivel", () => {
-  NIVEL_POS = +$("posNivel").value;
-  /* lo logrado dice a qué nivel: el más bajo con que se jugó esa partida
-     (antes de la primera jugada, el nuevo) */
-  if (POS) POS.nivelMin = POS.fens.length < 2 ? NIVEL_POS : Math.min(POS.nivelMin || NIVEL_POS, NIVEL_POS);
-  anotarCambio("puse al motor en el nivel " + NIVEL_POS);
-  try { localStorage.setItem("nivelPos", String(NIVEL_POS)); } catch (e) { /* incógnito */ }
+/* CAMBIAR DE RIVAL A MANO, el motor o Maia (v1.58): vale para esta partida y
+   queda elegido para las que siguen. Si justo le tocaba, contesta el nuevo. */
+function elegirRival(n, soloEsta) {
+  if (!rivalValido(n) || n === NIVEL_POS) return;
+  const era = NIVEL_POS, termino = guardarAlFin();
+  NIVEL_POS = n;
+  /* antes de la primera jugada, el arranque es con el nuevo: el link del
+     arranque para el profe decía el nivel de antes */
+  if (POS && POS.fens.length < 2) POS.nivel0 = n;
+  if (!termino) anotarCambio(cambioDeRival(n));
+  if (!soloEsta) {
+    RIVAL_ELEGIDO = n;
+    if (esMaia(n)) ULTIMO_RATING = n; else ULTIMO_NIVEL = n;
+    try {
+      localStorage.setItem("nivelPos", String(n));
+      localStorage.setItem(esMaia(n) ? "ratingMaiaPos" : "nivelMotorPos", String(n));
+    } catch (e) { /* incógnito */ }
+  }
+  prepararMaia();
   pintarPosicion();
+  /* entre niveles sigue pensando el que estaba, como siempre; si cambia
+     quién es, lo que venía pensando se tira */
+  if (POS && !POS.error && (esMaia(era) || esMaia(n)) && juegoPos().turn() !== POS.yo) { cancelarMotorPos(); turnoDelMotor(); }
+}
+/* se baja apenas se la elige o se abre una partida contra ella, no recién
+   cuando le toca mover */
+function prepararMaia() {
+  if (POS && !POS.error && esMaia(NIVEL_POS) && !MAIA.listo) traerMaia().catch(() => {});
+}
+/* LO QUE SE VE DE MAIA MIENTRAS NO ESTÁ (v1.58): la nota de Rival, que es
+   donde se la elige y la hoja tapa lo demás; la caja debajo de los botones,
+   y el subtítulo, solo si le toca a ella: mientras baja, Juan juega igual.
+   Aparte de `pintarPosicion`: el progreso llega seis veces por segundo y
+   no redibuja el tablero. */
+const MB = b => Math.round(b * 15 / (PESA_ORT + PESA_MAIA));
+function esperaMaiaTxt() {
+  return MAIA.estado === "bajando" ? "Juega cuando termine de bajar" : MAIA.estado === "fallo" ? (MAIA_GUARDADA ? "Maia no abrió" : "Falta bajar a Maia") : null;
+}
+let MAIA_ANTES = null;
+function pintarMaia() {
+  const e = MAIA.estado, con = !!POS && !POS.error && esMaia(NIVEL_POS), va = `${MB(MAIA.van)} de 15 MB`;
+  $("posRivalNota").textContent = con && e === "bajando" ? "Bajando: " + va
+    : con && e === "fallo" ? (MAIA_GUARDADA ? "No se pudo abrir" : "No se pudo bajar")
+    : "Maia imita a una persona" + (e === "lista" || MAIA_GUARDADA ? "" : ". Se baja una vez, 15 MB");
+  const caja = con && (e === "bajando" || e === "fallo") ? e : null;
+  ver("posMaia", !!caja);
+  if (caja === "bajando") {
+    const p = Math.round(100 * MAIA.van / (PESA_ORT + PESA_MAIA));
+    $("posMaiaVan").textContent = va;
+    $("posMaiaRiel").firstElementChild.style.width = p + "%";
+    $("posMaiaRiel").setAttribute("aria-valuenow", p);
+  }
+  if (caja) {
+    const t = caja === "bajando" ? "Bajando a Maia, una sola vez" 
+      : MAIA_GUARDADA ? "No se pudo abrir a Maia." : "No se pudo bajar a Maia. Revisá la conexión.";
+    if ($("posMaiaTxt").textContent !== t) $("posMaiaTxt").textContent = t;
+    ver("posMaiaRiel", caja === "bajando"); ver("posMaiaVan", caja === "bajando"); ver("posMaiaBot", caja === "fallo");
+  }
+}
+MAIA.alCambiar = () => {
+  if (MAIA.estado === "lista" && !MAIA_GUARDADA) { MAIA_GUARDADA = true; try { localStorage.setItem("maiaBajada", "1"); } catch (e) { /* incógnito */ } }
+  if (VISTA !== "posicion" || !POS) return;
+  /* el subtítulo cambia con el estado, no con cada pedazo que baja */
+  if (MAIA.estado !== MAIA_ANTES) { MAIA_ANTES = MAIA.estado; pintarPosicion(); } else pintarMaia();
+};
+let MAIA_GUARDADA = false;
+try { MAIA_GUARDADA = localStorage.getItem("maiaBajada") === "1"; } catch (e) { /* incógnito */ }
+$("posRival").onchange = seguro("posición: rival", () => elegirRival($("posRival").value === "maia" ? ULTIMO_RATING : ULTIMO_NIVEL));
+$("posRating").onchange = seguro("posición: rating", () => elegirRival(+$("posRating").value));
+$("posNivel").onchange = seguro("posición: nivel", () => elegirRival(+$("posNivel").value));
+$("posMaiaOtra").onclick = seguro("posición: bajar a Maia", () => {
+  traerMaia().catch(() => {});
+  /* si le toca a Juan no hay turno que retomar, y cancelar cortaría la
+     Pista que se está calculando (revisor de ajedrez) */
+  if (POS && !POS.error && juegoPos().turn() !== POS.yo) { cancelarMotorPos(); turnoDelMotor(); }
 });
+/* solo esta partida: no borra que eligió Maia (revisor de UX) */
+$("posMaiaMotor").onclick = seguro("posición: contra el motor", () => elegirRival(ULTIMO_NIVEL, true));
 $("posVariedad").onchange = seguro("posición: variedad", () => {
+  const termino = guardarAlFin();
   VARIEDAD_POS = $("posVariedad").value;
-  anotarCambio(VARIEDAD_POS === "no" ? "le saqué la variedad al motor" : "le puse " + VARIEDAD_POS + " variedad al motor");
+  if (POS && POS.fens.length < 2) POS.variedad0 = VARIEDAD_POS;
+  if (!termino) anotarCambio(cambioDeVariedad(VARIEDAD_POS));
   try { localStorage.setItem("variedadPos", VARIEDAD_POS); } catch (e) { /* incógnito */ }
   pintarPosicion();
 });
@@ -1822,7 +1970,7 @@ function guardarMis() {
 const CLAVE_SIGUE = "posEnCurso";
 function datosSigue(P, nivel, variedad) {
   return { v: 1, inicial: P.inicial, ucis: P.ucis.slice(), yo: P.yo, yo0: P.yo0, objYo: P.objYo,
-    nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, variedad, variedad0: P.variedad0,
+    nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, maiaMin: P.maiaMin, alFin: P.alFin || null, variedad, variedad0: P.variedad0,
     objetivo: P.objetivo, ap: P.ap, clave: P.clave, anotado: !!P.anotado, deshizo: !!P.deshizo,
     conPista: !!P.conPista, pistas: P.pistas || [], criticos: P.criticos || [], conCritico: !!P.conCritico, cambios: P.cambios || [],
     notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "" };
@@ -1832,7 +1980,7 @@ function posDeDatos(d) {
   if (!d || d.v !== 1 || typeof d.inicial !== "string" || !Array.isArray(d.ucis)) return null;
   const color = x => x === "w" || x === "b";
   if (!color(d.yo)) return null;
-  const nivel = n => Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
+  const nivel = n => rivalValido(n) ? n : null;
   const variedad = v => ["no", "poca", "mucha"].includes(v) ? v : null;
   if (problemaDelFen(d.inicial)) return null;
   const fens = [d.inicial], sans = [], ucis = [];
@@ -1852,7 +2000,8 @@ function posDeDatos(d) {
       conCritico: !!d.conCritico,
       notas, notaPend, notaEditando: !!notaPend.trim(), notaAbierta: null,
       yo: d.yo, yo0: color(d.yo0) ? d.yo0 : d.yo, objYo: color(d.objYo) ? d.objYo : d.yo,
-      nivel0: nivel(d.nivel0) || nivel(d.nivel) || 4, nivelMin: nivel(d.nivelMin) || nivel(d.nivel) || 4,
+      nivel0: nivel(d.nivel0) || nivel(d.nivel) || 4, nivelMin: nivel(d.nivelMin), maiaMin: nivel(d.maiaMin),
+      alFin: d.alFin && nivel(d.alFin.rival) && variedad(d.alFin.variedad) ? { rival: d.alFin.rival, variedad: d.alFin.variedad } : null,
       variedad0: variedad(d.variedad0) || variedad(d.variedad) || "poca",
       objetivo: d.objetivo === "ganar" || d.objetivo === "tablas" ? d.objetivo : null,
       ap: d.ap && typeof d.ap === "object" && typeof d.ap.link === "string" ? d.ap : null,
@@ -1908,11 +2057,17 @@ function anotarTerminada(lista, clave, res, logro, ahora, nivel, conDeshacer, co
   return lista.map(x => {
     if (x.clave !== clave) return x;
     const y = Object.assign({}, x, { intentos: (x.intentos || 0) + 1, res, ultima: ahora });
-    const n = nivel || 0, n0 = x.nivelLogro || 0;
-    const ayudas = !!conDeshacer + !!conPista, ayudas0 = !!x.conDeshacer + !!x.conPista;
-    const mejor = !x.lograda || n > n0 || (n === n0 && ayudas < ayudas0);
-    if (logro && mejor) Object.assign(y, { lograda: ahora, nivelLogro: nivel || null, conDeshacer: !!conDeshacer, conPista: !!conPista });
-    else y.lograda = x.lograda || null;
+    /* un nivel y un rating de Maia no se comparan (v1.58): cada uno guarda
+       su mejor logro, el de Maia aparte en `maia`, y ninguno pisa al otro */
+    const con = esMaia(nivel || 0), v = (con ? x.maia : x) || {};
+    const n = nivel || 0, n0 = v.nivelLogro || 0;
+    const ayudas = !!conDeshacer + !!conPista, ayudas0 = !!v.conDeshacer + !!v.conPista;
+    const mejor = !v.lograda || n > n0 || (n === n0 && ayudas < ayudas0);
+    y.lograda = x.lograda || null;
+    if (logro && mejor) {
+      const l = { lograda: ahora, nivelLogro: nivel || null, conDeshacer: !!conDeshacer, conPista: !!conPista };
+      if (con) y.maia = l; else Object.assign(y, l);
+    }
     return y;
   });
 }
@@ -1943,11 +2098,16 @@ function renglonesMis(e, ahora) {
     (e.ap ? " · " + e.ap : "");
   /* LO LOGRADO DICE A QUÉ NIVEL (revisor de ajedrez): si el link de ahora
      pide más, todavía no */
-  if (e.obj && e.lograda && e.nivel && e.nivelLogro && e.nivel > e.nivelLogro)
-    return { tit, est: "Sin lograr en nivel " + e.nivel + " · " + fechaMis(e.ultima, ahora), ok: false };
-  if (e.obj && e.lograda)
-    return { tit, est: "Lograda" + (e.nivelLogro ? " en nivel " + e.nivelLogro : "") + (e.conDeshacer && e.conPista ? " con Deshacer y Pista" : e.conDeshacer ? " con Deshacer" : e.conPista ? " con Pista" : "") +
-      " · " + fechaMis(e.lograda, ahora), ok: true };
+  const como = n => esMaia(n) ? " contra Maia " + n : " en nivel " + n;
+  /* el logro que vale es el del rival que pide el link; sin pedirlo, el del
+     motor antes que el de Maia */
+  const motor = e.lograda ? e : null, maia = e.maia && e.maia.lograda ? e.maia : null;
+  const l = !e.nivel ? motor || maia : esMaia(e.nivel) ? maia : motor;
+  if (e.obj && e.nivel && (motor || maia) && (!l || (l.nivelLogro && e.nivel > l.nivelLogro)))
+    return { tit, est: "Sin lograr" + como(e.nivel) + " · " + fechaMis(e.ultima, ahora), ok: false };
+  if (e.obj && l)
+    return { tit, est: "Lograda" + (l.nivelLogro ? como(l.nivelLogro) : "") + (l.conDeshacer && l.conPista ? " con Deshacer y Pista" : l.conDeshacer ? " con Deshacer" : l.conPista ? " con Pista" : "") +
+      " · " + fechaMis(l.lograda, ahora), ok: true };
   const est = !e.intentos ? "Sin terminar" : e.obj ? "Sin lograr" : e.res || "Terminada";
   return { tit, est: est + " · " + fechaMis(e.ultima, ahora), ok: false };
 }
@@ -1976,7 +2136,7 @@ const filaMis = (fen, girado, r, attr) => `<button type="button" class="posGuard
 function pintarMis() {
   const hay = MIS_POS.length > 0, ahora = Date.now();
   const logradas = MIS_POS.filter(e => renglonesMis(e, ahora).ok).length;
-  $("misPosSub").textContent = !hay ? "Jugá contra el motor desde cualquier posición"
+  $("misPosSub").textContent = !hay ? "Jugá contra el motor o Maia desde cualquier posición"
     : cuantas(MIS_POS.length, "posición", "posiciones") + (logradas ? ", " + cuantas(logradas, "lograda", "logradas") : "");
   /* la que estaba en el tablero, con algo jugado; si vino de un link
      guardado, su fila no se repite abajo (revisor de UX, v1.37: con un solo
@@ -1999,7 +2159,7 @@ function renglonSigue() {
   const fin = finPos();
   if (fin) return { tit, est: "Terminó: " + fin.titulo, ok: false };
   const toca = fenPos().split(" ")[1];
-  return { tit, est: "Jugada " + fenPos().split(" ")[5] + " · " + (toca === POS.yo ? "te toca" : "le toca al motor"), ok: false };
+  return { tit, est: "Jugada " + fenPos().split(" ")[5] + " · " + (toca === POS.yo ? "te toca" : esMaia(NIVEL_POS) ? "le toca a Maia" : "le toca al motor"), ok: false };
 }
 /* volver a la partida: una entrada nueva con su link, como si se abriera */
 function irAPos() {
@@ -2170,7 +2330,7 @@ function abrirDelLink(h, extra) {
   /* con apertura o línea y sin posición, desde la inicial */
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
-  abrirPosicion(fen, Object.assign({ nivel: nivelDelLink(h), variedad: variedadDelLink(h), critico: criticoDelLink(h), color: paramDelLink(h, "color"),
+  abrirPosicion(fen, Object.assign({ nivel: maiaDelLink(h) || nivelDelLink(h), variedad: variedadDelLink(h), critico: criticoDelLink(h), color: paramDelLink(h, "color"),
                       objetivo: objetivoDelLink(h), ap, guardar: h }, extra));
   return true;
 }

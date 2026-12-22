@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.57**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.58**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -113,7 +113,7 @@ anotado como **candidato a la v1.0** (§10), que la decide el usuario.
 
 ### Partido en `src/`, juntado en un solo `index.html` (25-nov, etapa 2)
 
-**Las fuentes viven en `src/`, en 22 pedazos (`explorador.js`, el último, nació con Aprender en la v1.55); `index.html` se arma con
+**Las fuentes viven en `src/`, en 23 pedazos (`rival.js`, el último, nació con Maia en la v1.58); `index.html` se arma con
 `npm run juntar` (`juntar.mjs`) y se sigue commiteando**, que es lo que sirve
 GitHub Pages. Así las sesiones leen archivos chicos (desde el 5-dic el más grande es
 `estilos-compu.css`) y el teléfono sigue recibiendo un solo
@@ -573,6 +573,7 @@ el orden en que se juntan:
 | `mes.js` | `correrMes` (con dos partidas a la vez desde la v1.16: `lanzar`, `proxima`), banco de pruebas (y `barridoDeMotores`, cuántos motores rinden, v1.17.1), todo lo analizado (`barrerCache`, `reDerivar`, `filasDelUsuario`) |
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
+| `rival.js` | contra quién se juega en Posiciones (v1.58): el motor o Maia en un solo número (`esMaia`, `rivalValido`, `RATINGS_MAIA`), cómo se nombra (`nombreRival`, `quienRival`), contra quién cuenta lo logrado (`rivalQueCuenta`), el link (`maiaDelLink`, `rivalEnLink`), y Maia en el celu: `MAIA`, `traerMaia`, `soltarMaia`, `jugadaDeMaia`, `esperaDeMaia`. Lo que se ve y elegirlo está en el pedazo de Posiciones |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`; desde la v1.46 con las notas y lo que dijo el motor: `comentarioDePos`, `limpiarNota`, `motorDeLaFila`, `copiarTexto`, `PROFE_LISTO`, `PROFE_CORRE`, `rotuloProfe`; el de la Partida, v1.47: `textoProfePartida`; el reloj y la profundidad en los dos, v1.48: `segProfe`, `relojProfe`, `textoProfundidad`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la partida en curso que sobrevive a salir (v1.49: `CLAVE_SIGUE`, `datosSigue`, `posDeDatos`, `guardarSigue` al final de `pintarPosicion`, `levantarSigue`, `abreLaGuardada`; en `localStorage.posEnCurso`); el momento crítico (v1.52: `PROF_CRITICO`, `mirarCritico`, `frenarCritico`, `criticoAca`; `POS.critico`, `POS.criticos`; por partida y apagado de entrada desde la v1.54: `criticoDelLink`, `POS.conCritico`, el select `posCritico` de "Cómo se juega"); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
 | `explorador.js` | Aprender, el tercer módulo de la barra (v1.55): el explorador de aperturas con tus partidas (`EXPL`, `entrarExpl`, `leerPartidasExpl` —todos los `MESES`, de a tres pedidos, sin 960—, `posicionExpl`, `pintarExpl`, `pintarCaminoExpl`, `irExpl`, `flechaExpl` y las teclas ← ↑ ↓ de la compu; `window.__expl` para el arnés). Las cuentas puras están en el bloque de análisis |
 | `revision.js` | la revisión de una partida ("acá se te fue": `jugadaSeFue`, `pintarSeFue`, v1.51; y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17; las pendientes a la vista, `filaVista`, `parcialDe`, `pensandoJugada`, `evaluadaAntesDe`, `textoPendiente`, v1.43), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), Copiar para el profe de la Partida (v1.47: `copiarProfePartida`, `pintarProfePartida`, `rotuloRevProfe`, `resultadoParaProfe`, `RES_PROFE`, `RES_CAB`, `REV_PROFE_T`) |
@@ -592,17 +593,17 @@ cargada, la ficha mueve ítems y etapas (`moverEnHoja`, `listaDe`,
 `tablero.html`; pruebas en `pruebas/hoja.test.mjs`). §7, "La prioridad
 desde el tablero".
 
-**`prueba-maia.html` y `maia/`** (21-dic, a prueba): una página aparte
-donde Juan juega contra Maia-3, el rival que juega como una persona, para
-medirla en el A54 antes de meterla en Posiciones (hoja, "Un rival que juegue
-como una persona"). `maia/maia.js` pasa la posición y lee el reparto
-(`fichas`, `indiceMaia`, `reparto`, `sortear`; los índices, cotejados con la
-tabla oficial: 4352 de 4352), `maia/worker.js` baja, guarda (`caches`,
-"maia-1") y calcula en segundo plano, y `maia/LEEME.md` dice de dónde sale
-cada archivo y su licencia. **Un solo hilo**: GitHub Pages no manda las
-cabeceras que hacen falta para varios. **Optimización "basic"**: con la de
-siempre, los autores vieron cifras distintas. No pasa por `juntar` ni por la
-versión; se borra lo que no quede.
+**`maia/`** (21-dic; en la app desde la v1.58): Maia-3, el rival que juega
+como una persona. La app la usa desde `src/rival.js`. `maia/maia.js` pasa la
+posición y lee el reparto (`fichas`, `indiceMaia`, `reparto`, `sortear`; los
+índices, cotejados con la tabla oficial: 4352 de 4352), `maia/worker.js`
+baja, guarda (`caches`, "maia-1") y calcula en segundo plano, y
+`maia/LEEME.md` dice de dónde sale cada archivo y su licencia. **Un solo
+hilo**: GitHub Pages no manda las cabeceras que hacen falta para varios.
+**Optimización "basic"**: con la de siempre, los autores vieron cifras
+distintas. No pasa por `juntar`. La página de prueba (`prueba-maia.html`)
+y la versión oficial de 46 MB se borraron con la v1.58; están en git, en
+`158a68f`.
 
 **`gente.json` y `gente/`** (22-dic): qué juega la gente de 800 a 1400 en
 cada posición de la apertura, para el Explorador. Lo arma un programa en
@@ -5705,6 +5706,72 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.58, Maia: un rival que juega como una persona** (21-dic, de día; pedido
+de Juan: *"me choca mucho que no juegue como humano… los errores que comete
+no son realistas"*; probó la página aparte en su A54 y dijo *"dale,
+metela"*). En "Cómo se juega" de Posiciones, **Rival** es Maia o Motor, y la
+fila de abajo cambia: **Rating** (600 a 2600, de lichess) o **Nivel** y
+**Variedad**. La chica de Maia-3 (5M): en el A54 arranca en 2,2 s y
+tarda 83 ms por jugada, sin trabar la pantalla.
+**Cómo está hecho** (`src/rival.js`, pedazo nuevo, y `posicion.js`):
+- **Un solo número dice contra quién**, `NIVEL_POS`: 1 a 8, el motor; 600 a
+  2600, Maia (`esMaia`, `rivalValido`). Así la partida a medias, el
+  arranque y lo logrado guardan el rival sin campos nuevos. Los nombres
+  salen de `nombreRival` y `quienRival`: ningún texto dice "el motor" sin
+  preguntar.
+- **Lo que eligió Juan aparte de lo que se juega**: `RIVAL_ELEGIDO` (con
+  `ULTIMO_NIVEL` y `ULTIMO_RATING`, en `localStorage`). El rival de un link
+  vale para esa partida; Posición inicial y Armar vuelven al elegido. Antes
+  un link con `nivel=6` dejaba el 6 para la próxima. "Jugar contra el
+  motor" (la salida de la falla) tampoco lo pisa.
+- **El link**: `maia=1000` (`maiaDelLink`, redondea a la lista), que le gana
+  a `nivel`. Con `objetivo` y sin ninguno de los dos, va contra el motor
+  aunque Juan tenga elegida a Maia: ganarle a uno que se equivoca no prueba
+  que era ganada.
+- **Bajar**: solo si alguien la elige, una vez (`traerMaia`, `MAIA.estado`).
+  Empieza al elegirla, no cuando le toca. El progreso va en la nota de Rival
+  (la hoja tapa lo demás) y en la caja `posMaia`; si falla, Reintentar o
+  Jugar contra el motor. Mientras baja, Juan juega y dicta igual. Ya
+  bajada, anda sin conexión.
+- **La jugada** (`jugadaDeMaia`): se sortea según el reparto entre las
+  legales y se corta la cola que pasa del 95 %; con apertura en el link,
+  entre las de libro. La demora es inventada (`esperaDeMaia`): de medio
+  segundo a unos cuatro, según cuánto dé para dudar (la entropía).
+- **Stockfish sigue** para la Pista, los momentos críticos, medir el
+  arranque y el análisis. Contra Maia arranca recién cuando uno de esos lo
+  pide.
+- **Lo logrado** (`anotarTerminada`, `renglonesMis`): un nivel y un rating
+  no se comparan. Cada uno guarda su mejor logro (el de Maia, en `maia`) y
+  se muestra el del rival que pide el link; "Sin lograr en nivel 6" si solo
+  se logró contra Maia. Cuenta quién **movió** (`nivelMin`, `maiaMin`), no a
+  quién se eligió; si movieron los dos, el que no es como lo pide el link
+  (`rivalQueCuenta`).
+- **Terminada la partida, cambiar de rival o de variedad es para la próxima**
+  (`alFin`, `rivalJugado`): el subtítulo, el PGN y el texto del profe siguen
+  con los de esa partida. Con los niveles ya pasaba.
+- **Si Maia falla**, sea al bajar, al pensar o porque se cae, queda en
+  "fallo", con Reintentar y Jugar contra el motor.
+**Medido por el revisor de ajedrez** (modelo de la app, ~570 partidas): a 1000
+le gana a 600 (+16 =3 −5) y pierde con 1600 (+3 −21); con mate en una lo
+juega 34 % a 600, 53 % a 1000 y 69 % a 2600 (99 posiciones); con dama contra
+rey ahoga 6 de 10 a 1000, y pierde los finales de tablas: por eso `PROFE.md`
+dice `nivel` para finales. De libro, a 600 y a 1000 elige algo a más de 0,3 de la mejor
+el 14 % de las veces, y no se filtra: son los errores de una persona.
+- **Decisiones**: cuatro variantes en celu y compu, en cinco estados: A una
+  sola lista con los dos, B Rival y debajo su fila, C una tira arriba del
+  tablero que abre "Contra quién", D en Nueva partida. Eligió el revisor de
+  UX la **B, con los selects y las pastillas de la app** en lugar del
+  segmentado y el − / + que traía la maqueta. A mezcla dos escalas; C baja
+  el tablero 48 px por algo que se elige casi una vez; D reemplaza la
+  partida y no se pasa por ahí desde un link. Cada cuánto se usa: quién es,
+  casi una vez; el rating, cada varias partidas. **De fábrica sigue el motor
+  en 4**: 15 MB no se bajan sin que nadie los pida. Contra Maia la fila
+  Variedad no está: ella ya varía sola. **Se acepta** que la hoja se baje
+  adentro a 760. En duda: qué rating le queda bien a Juan (a 600 le ganó
+  cómodo las dos; se le sugirió 900 a 1000), si la demora se siente bien, y
+  si de 1800 para arriba tiene que jugar siempre el mate en una (lo propuso
+  el revisor de ajedrez; no se hizo porque Juan juega más abajo).
 
 **v1.57, la jugada elegida y las pendientes se leen** (21-dic, noche;
 primer ítem, de Relleno, "La jugada elegida y las pendientes, por debajo de

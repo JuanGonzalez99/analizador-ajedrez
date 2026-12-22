@@ -9,14 +9,15 @@
 
 Juan tiene una app propia para analizar sus partidas y practicar. Tiene una
 pantalla, **Posiciones**, que abre una posición desde un link y le deja
-jugarla contra el motor (Stockfish), con el nivel y el color que vos digas.
+jugarla contra el motor (Stockfish) o contra Maia, un rival que juega como
+una persona, con el nivel y el color que vos digas.
 Cuando le propongas jugar una posición, mandale este link en vez de uno de
 lichess.
 
 ## El link
 
 ```
-https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&critico=si&apertura=<nombre>&linea=<jugadas>
+https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&maia=<600-2600>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&critico=si&apertura=<nombre>&linea=<jugadas>
 ```
 
 Todo va después del `#`, separado por `&`. Solo `fen` es obligatorio, salvo
@@ -32,14 +33,31 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   paso que el tablero no sostiene (el rey o la torre fuera de su casilla,
   un al paso que no se puede comer) se borran solos.
 - **`nivel`**: la fuerza del motor, un número entero de 1 (muy flojo) a 8 (lo más fuerte).
-  Sin `nivel`, o fuera de 1–8, juega con el último nivel que usó Juan (de
-  fábrica, 4). Son los ocho escalones de Stockfish con "Skill Level" y una
+  Sin `nivel` ni `maia`, juega contra el último rival que eligió Juan en la
+  app (de fábrica, el motor en 4). Son los ocho escalones de Stockfish con "Skill Level" y una
   profundidad tope que crecen juntos, como en lichess: el 8 juega con
   toda su habilidad (hasta profundidad 16); para que Juan tenga que demostrar una ventaja, el 6 o más.
+- **`maia`**: en lugar del motor, juega Maia, una red de la Universidad de
+  Toronto que predice qué jugaría una persona de ese rating, con sus errores.
+  Un número de 600 a 2600 (se redondea a los que ofrece la app: de 100 en
+  100 hasta 1600, y de 200 en 200 desde ahí). **Es rating de lichess**, que no
+  es el mismo número que en chess.com. Va `maia` o `nivel`, no los dos (si
+  van los dos, vale `maia`).
+  - Usala para que Juan juegue partidas o posiciones de medio juego como las
+    de verdad, pensando en voz alta, y para ver si convierte una ventaja
+    contra alguien que se defiende como se defienden sus rivales.
+  - **Para un ejercicio con `objetivo` conviene `nivel`**: Maia se equivoca
+    como una persona, así que ganarle no prueba que la posición esté bien
+    jugada. Un link con `objetivo` y sin `nivel` ni `maia` va contra el motor.
+  - No calcula ni recuerda las posiciones repetidas: con dama o torre contra
+    rey solo muchas veces ahoga o repite, y los finales de tablas los suele
+    perder. Para finales, `nivel`.
+  - La primera vez que la usa, la app baja unos 15 MB.
 - **`variedad`**: si el motor elige distinto cada vez entre jugadas casi
   igual de buenas, para que repetir la posición no sea repetir la misma
   línea: `no`, `poca` o `mucha`. Sin `variedad` (o con otra palabra),
-  la última que usó Juan (de fábrica, `poca`). Cuenta en dos lugares:
+  la última que usó Juan (de fábrica, `poca`). Contra Maia no cuenta: ya
+  varía sola. Contra el motor cuenta en dos lugares:
   - **En el nivel 8.** `no`: ante la misma posición juega siempre lo
     mismo (sirve para que Juan repita una defensa hasta sacarla). `poca`:
     sortea entre las jugadas a 0,15 o menos de la mejor; `mucha`, a 0,3.
@@ -52,28 +70,28 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   distinto cada vez, porque se equivoca a propósito y al azar (así es más
   débil), y `no` ahí no lo puede dejar fijo.
 - **`color`**: con qué juega Juan, `w` (blancas) o `b` (negras). Sin
-  `color`, juega con el que mueve en el FEN. Si le das el otro, el motor
+  `color`, juega con el que mueve en el FEN. Si le das el otro, el rival
   mueve primero.
-- **`objetivo`**: qué tiene que lograr Juan, `ganar` o `tablas`. Contra el
-  motor y sin reloj, ganar es dar mate. El objetivo es del color con que
+- **`objetivo`**: qué tiene que lograr Juan, `ganar` o `tablas`. Sin
+  reloj, ganar es dar mate. El objetivo es del color con que
   arranca Juan; si a mitad se pasa al otro color, no cuenta. Sin `objetivo`
   (o con otra palabra) la posición se juega igual, sin objetivo.
 - **`critico`**: con `si`, la app frena a Juan en los momentos críticos:
-  cuando la jugada del motor le deja una posición con una sola jugada que
+  cuando la jugada del rival le deja una posición con una sola jugada que
   sirve, o un mate en 3 o menos, le abre la nota con "Momento crítico:
   ¿qué ves?" para que cuente qué ve antes de jugar (sin decirle qué hay).
   Como mucho dos veces por partida, separadas. Sin `critico`, apagado: es
   para las posiciones en que querés que practique pensando en voz alta.
   Juan lo puede prender o apagar desde la pantalla, y vale solo para esa
   partida.
-- **`apertura`**: la apertura que intenta el motor, con el nombre en inglés
+- **`apertura`**: la apertura que intenta el rival, con el nombre en inglés
   como en el libro de la app (el de lichess) y `_` en vez de espacio. Agarra
   todo lo que empiece con ese nombre, por palabra entera:
   `Sicilian_Defense` agarra todas las sicilianas;
   `Sicilian_Defense:_Najdorf_Variation`, solo la Najdorf; `Queen's_Gambit`, el
   aceptado y el rehusado, pero no la Eslava (`Slav_Defense`), que es otra.
   Varios nombres se suman con `|`; la Londres está repartida en cinco (con
-  las tres, el motor nunca juega 2.Bf4 después de 1.d4 d5):
+  las tres, el rival nunca juega 2.Bf4 después de 1.d4 d5):
   `London_System|Queen's_Pawn_Game:_London_System|Queen's_Pawn_Game:_Accelerated_London_System|Indian_Defense:_London_System|Indian_Defense:_Accelerated_London_System`.
   Los nombres comunes: Siciliana = Sicilian Defense, Italiana = Italian Game,
   Caro-Kann = Caro-Kann Defense, Francesa = French Defense, Española = Ruy
@@ -82,19 +100,21 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   El motor juega jugadas de libro de esa apertura, buenas y variadas (entre
   las que quedan a 0,3 de la mejor, al azar; con `variedad` se cambia), **con toda su fuerza aunque el
   nivel sea bajo**: lo que se practica es la línea. Funciona también si la
-  apertura es del lado de Juan (el motor juega su parte y espera). Si Juan
+  apertura es del lado de Juan (el rival juega su parte y espera). Con
+  `maia`, entre las jugadas de libro de esa apertura elige la que jugaría
+  una persona de ese rating. Si Juan
   se va de la apertura, o se termina el libro, juega por su cuenta con el
-  nivel del link, y no vuelve a intentarla en esa partida. La posición de
+  nivel o el rating del link, y no vuelve a intentarla en esa partida. La posición de
   `fen` tiene que estar en el libro y poder llegar a esa apertura.
 - **`linea`**: las jugadas exactas, en notación algebraica y separadas por
   `_` (`e4_c5_Nf3_d6`; los números de jugada se pueden poner o no, como
-  `1.e4` o `1...c5`, y el enroque va `O-O`). El motor juega las suyas
+  `1.e4` o `1...c5`, y el enroque va `O-O`). El rival juega las suyas
   mientras Juan siga la línea, aunque estén fuera del libro; cuando la línea
   termina o Juan se aparta, sigue con `apertura` desde ahí si la pusiste
   (una línea que llega a la apertura por otro orden vale), o por su cuenta. Si una jugada
-  no se puede hacer, el motor juega por su cuenta desde el principio.
+  no se puede hacer, el rival juega por su cuenta desde el principio.
 
-Juan puede cambiar el nivel, la variedad y el color desde la pantalla, deshacer jugadas
+Juan puede cambiar el rival, la variedad y el color desde la pantalla, deshacer jugadas
 y volver a empezar: el link es el punto de partida, no una regla.
 
 ## Qué ve Juan
@@ -108,11 +128,12 @@ distingue "no era ganable" de "se escapó la victoria". Es lo que veía el
 motor, no una verdad teórica.
 
 Con `apertura` o `linea`, mientras juega ve un renglón con el nombre y si el
-motor la sigue, con el nombre en castellano como en el resto de la app
+rival la sigue, con el nombre en castellano como en el resto de la app
 ("Defensa siciliana: Najdorf. El motor la sigue."), o dónde se terminó
 ("…: la partida dejó la apertura con 2.Nc3; el motor juega por su cuenta.",
 "…: se terminó el libro en 11…Nbc6; …"). Si el nombre no coincide con nada del libro, o la
-línea no se puede jugar, lo dice y el motor juega por su cuenta.
+línea no se puede jugar, lo dice y el rival juega por su cuenta. Contra
+Maia, esos renglones dicen "Maia" donde acá dice "el motor".
 
 ## Lo que Juan te manda de vuelta
 
@@ -137,7 +158,11 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
 - El segundo renglón nombra la variedad solo donde cuenta: en el nivel 8
   ("nivel 8, con poca variedad.") o con apertura ("nivel 4; en la
   apertura, con poca variedad.").
-- Si a mitad cambió el color, el nivel o la variedad, el segundo renglón suma "En el
+- Contra Maia, el link trae `maia=1000` en lugar de `nivel`, el segundo
+  renglón dice "contra Maia 1000 (juega como una persona de ese rating de
+  lichess)" y en el PGN figura como "Maia 1000". Lo que dice cada
+  "Motor: …" es siempre de Stockfish, no de Maia.
+- Si a mitad cambió el color, el rival o la variedad, el segundo renglón suma "En el
   medio: en la jugada N …".
 - **Análisis** dice a qué profundidad analizó el motor lo que dice cada
   "Motor: …" o "Momento crítico: …" (sin ese renglón, el texto salió sin el motor). Hoy es siempre
@@ -254,7 +279,7 @@ Cómo quedó: https://…/#fen=r1bq1rk1/ppp1n1p1/3p1p2/3P3Q/2B4R/8/PP3PPP/R5K1_w
   color jugué": los momentos críticos son entonces los de los dos lados, y
   no hay "Lo que salió bien". Lo mismo con una partida de Posiciones en la
   que cambió de color a mitad ("Jugué contra el motor y cambié de color a
-  mitad"); esas conviene que te las mande desde Posiciones, que trae sus
+  mitad", o "contra Maia"); esas conviene que te las mande desde Posiciones, que trae sus
   notas y pistas.
 - **Antes de …** es un link a la posición de justo antes de cada momento
   crítico, con el color del que mueve ahí (el de Juan, si se sabe). Para que la vuelva a jugar desde ahí,
@@ -276,7 +301,7 @@ La app rechaza la posición (con un aviso, sin tablero para jugar) si:
 
 Y cosas que no rompen nada pero confunden: que el turno del FEN sea el que
 querés (si le pedís a Juan "jugá con blancas" en una posición donde mueven
-negras, el motor mueve primero), y que el objetivo sea razonable para la
+negras, el rival mueve primero), y que el objetivo sea razonable para la
 posición (pedir `ganar` en una posición pareja va a terminar casi siempre
 en "no lo logré").
 

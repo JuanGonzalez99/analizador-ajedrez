@@ -511,7 +511,7 @@ chequear("los cuadritos y la explicación siguen a la variante", [
    que existe. Atrapa cualquier parámetro nuevo (apertura, variedad…). */
 {
   const profe = fs.readFileSync(new URL("../PROFE.md", import.meta.url), "utf8");
-  const pos = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const pos = ["posicion.js", "rival.js"].map(f => fs.readFileSync(new URL("../src/" + f, import.meta.url), "utf8")).join("\n");
   const params = new Set(["fen", ...[...pos.matchAll(/paramDelLink\([^,()]+,\s*"(\w+)"\)/g)].map(m => m[1])]);
   chequear("el texto para el profe explica cada parámetro del link",
     [...params].filter(p => !profe.includes("**`" + p + "`**")).map(p => p + " no está en PROFE.md"));

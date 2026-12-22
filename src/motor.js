@@ -166,7 +166,7 @@ function mostrarVista(v, opc) {
        cambió y no se pide dos veces */
     if (v === "posicion" && deDonde !== "posicion" && POS) {
       const marca = PENSANDO;
-      setTimeout(() => { if (PENSANDO === marca) turnoDelMotor(); }, 0);
+      setTimeout(() => { prepararMaia(); if (PENSANDO === marca) turnoDelMotor(); }, 0);
     }
   }
   let actual = VISTA;

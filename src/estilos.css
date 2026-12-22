@@ -1007,6 +1007,15 @@
      mueve solo); la caja, debajo de todo, con borde de acento mientras se
      escribe o se dicta, y lo que el dictado todavía no confirmó en tenue */
   #posNota[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento, #111); }
+  /* Maia sin bajar (v1.58): la forma de la nota, que es la caja de al lado */
+  #posMaia { margin: var(--e-3) 0 0; padding: var(--e-3) var(--e-4); background: var(--superficie);
+             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+  #posMaia p { margin: 0; font-size: var(--t-secundario); }
+  #posMaia small { font-size: var(--t-leyenda); color: var(--tenue); font-variant-numeric: tabular-nums; }
+  #posMaiaRiel { height: 4px; border-radius: 2px; background: var(--linea); margin: var(--e-2) 0 var(--e-1); overflow: hidden; }
+  #posMaiaRiel i { display: block; height: 100%; width: 0; background: var(--acento); }
+  #posMaiaBot { margin-top: var(--e-3); gap: var(--e-3); justify-content: flex-start; }
+  #posMaiaBot button { flex: none; }
   /* con tope (unos cuatro renglones): una nota larga no se va bajo el
      pliegue mientras se dicta, se corre adentro (revisor de UX, v1.45) */
   #posNotaCaja { margin: 20px 0 0; padding: var(--e-3) var(--e-4); background: var(--superficie); max-height: 150px; overflow-y: auto;
@@ -1020,7 +1029,7 @@
      momento crítico es la mitad del mensaje, dice qué jugada (revisor de UX, v1.52) */
   #posNotaEsc::placeholder { color: var(--tenue); opacity: 1; }
   #posNotaCaja.critico #posNotaTit { color: var(--senal); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #posFin + #posNotaCaja { margin-top: var(--e-3); }
+  #posMaia + #posNotaCaja { margin-top: var(--e-3); }
   #posNotaTit { margin: 0 0 2px; font-size: var(--t-secundario); color: var(--tenue); }
   #posNotaVivo { min-height: 44px; cursor: text; }
   /* escuchando sin nada dicho: que se vea que también se escribe (revisor

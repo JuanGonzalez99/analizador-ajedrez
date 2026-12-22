@@ -10,6 +10,45 @@ hace falta saber cómo se llegó a algo. Lo mudó acá el reordenamiento del
 
 Lo que el revisor de rumbo mudó los sábados, tal cual estaba en la hoja.
 
+### Mudado el 21-dic (de día, al cerrar la etapa)
+
+#### Un rival que juegue como una persona (pedido de Juan, 21-dic) · cerrada el 21-dic
+
+Juan, 21-dic: *"me gustaría usarla para decir lo que pienso mientras juego,
+pero me choca mucho que no juegue como humano. los errores que comete no son
+realistas"*. Hoy le manda al profe audios de cómo pensó la partida y después
+el análisis de la app, y no la usa para nada más: es lo que lo traería de
+vuelta, y por eso va antes que el Explorador (que ese día además esperaba la red).
+Stockfish con el nivel bajado juega perfecto y cada tanto regala algo que
+nadie regalaría. **Maia-3** (CSSLab, Toronto; AGPL-3.0) predice qué jugaría
+una persona de cada rating de lichess, de 600 a 2600, y corre en el
+navegador. Juan la jugó a 600 en maiachess.com: *"me pareció bastante
+razonable"*.
+
+- [x] ~~**La prueba en
+      el celu**: `prueba-maia.html`, con dos versiones, la chica (5M, 11 MB)
+      y la oficial de maiachess.com (46 MB). Medido en la compu, un hilo, 59
+      posiciones: 33 ms por jugada contra 106; misma primera jugada en 51 de
+      59 a 600 y 50 de 59 a 1500, y el reparto entero coincide en un 86 a
+      88 %. **En el A54** (21-dic, una partida con cada una a 600, ganó las
+      dos): la chica arranca en 2,2 s y tarda 83 ms por jugada (222 la peor);
+      la oficial, 1,8 s y 259 ms (315). Ninguna traba la pantalla (23 ms).
+      **Recomendada: la chica.** Con las dos partidas pasadas por Stockfish y
+      por las dos versiones, los errores tienen casi la misma probabilidad en
+      una que en la otra, y casi todos eran de las jugadas más probables a
+      ese rating. Al cerrar se borran la página y la versión que no quede.~~ Hecha
+      el 21-dic (Juan: *"dale, metela"*): quedó la chica.
+- [x] ~~**Maia como rival en
+      Posiciones**. Se elige un rating en vez del nivel 1 a 8, con la nota de
+      cada jugada y el texto para el profe como están. Stockfish se queda
+      para los links con objetivo (ganar o tablas): ahí hace falta un rival
+      que se defienda bien. A decidir: cómo conviven los dos en la hoja de
+      Posiciones y en el link (`nivel=`; va en `PROFE.md`), con variantes;
+      la demora (que no conteste al instante) y el sorteo de la jugada, con
+      el revisor de ajedrez (la prueba sortea según el reparto y corta la
+      cola del 5 %); la bajada, una vez y con aviso; y la licencia a la
+      vista.~~ Hecho en la v1.58 (21-dic; traspaso, v1.58).
+
 ### Mudado el 19-dic (revisor de rumbo)
 
 De Arreglos:

@@ -10,13 +10,12 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (21-dic-2026, noche).** La etapa en curso es **Un rival que juegue
-como una persona** (Juan, 21-dic), y sigue "La prueba en el celu", que espera
-que Juan la juegue en el A54; mientras tanto, las noches toman Relleno.
-Después va el **Explorador de aperturas**, que ya no espera a Juan: los
-sitios de lichess están en el entorno desde el 21-dic, y los números de la
-gente ya están en un archivo propio, `gente.json` (22-dic); sigue "Tus
-partidas al lado de la gente" (la pantalla con tus partidas salió en la v1.55, el módulo Aprender). **Pensar en
+**Estado (22-dic-2026).** La etapa en curso es el **Explorador de
+aperturas**, y sigue "Tus partidas al lado de la gente": los números de la
+gente ya están en un archivo propio, `gente.json` (la pantalla con tus
+partidas salió en la v1.55, el módulo Aprender). **Un rival que juegue como
+una persona** se cerró el 21-dic con Maia de rival en Posiciones (v1.58, a
+prueba). **Pensar en
 voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
 la v1.54, apagado de entrada y prendido por partida, Juan), después de la
 nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
@@ -400,43 +399,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `--texto`, negrita y subrayada (§1.10, v1.22). Va con su prevención
       (Prevenciones pendientes: "Todo fondo con tinte donde cae una jugada").
 
-## Un rival que juegue como una persona (pedido de Juan, 21-dic) · etapa en curso
-
-Juan, 21-dic: *"me gustaría usarla para decir lo que pienso mientras juego,
-pero me choca mucho que no juegue como humano. los errores que comete no son
-realistas"*. Hoy le manda al profe audios de cómo pensó la partida y después
-el análisis de la app, y no la usa para nada más: es lo que lo traería de
-vuelta, y por eso va antes que el Explorador (que ese día además esperaba la red).
-Stockfish con el nivel bajado juega perfecto y cada tanto regala algo que
-nadie regalaría. **Maia-3** (CSSLab, Toronto; AGPL-3.0) predice qué jugaría
-una persona de cada rating de lichess, de 600 a 2600, y corre en el
-navegador. Juan la jugó a 600 en maiachess.com: *"me pareció bastante
-razonable"*.
-
-- [ ] ⏸ espera a Juan (el visto bueno para entrar con la chica) · **La prueba en
-      el celu**: `prueba-maia.html`, con dos versiones, la chica (5M, 11 MB)
-      y la oficial de maiachess.com (46 MB). Medido en la compu, un hilo, 59
-      posiciones: 33 ms por jugada contra 106; misma primera jugada en 51 de
-      59 a 600 y 50 de 59 a 1500, y el reparto entero coincide en un 86 a
-      88 %. **En el A54** (21-dic, una partida con cada una a 600, ganó las
-      dos): la chica arranca en 2,2 s y tarda 83 ms por jugada (222 la peor);
-      la oficial, 1,8 s y 259 ms (315). Ninguna traba la pantalla (23 ms).
-      **Recomendada: la chica.** Con las dos partidas pasadas por Stockfish y
-      por las dos versiones, los errores tienen casi la misma probabilidad en
-      una que en la otra, y casi todos eran de las jugadas más probables a
-      ese rating. Al cerrar se borran la página y la versión que no quede.
-- [ ] ⏸ espera a Juan (lo que diga la prueba) · **Maia como rival en
-      Posiciones**. Se elige un rating en vez del nivel 1 a 8, con la nota de
-      cada jugada y el texto para el profe como están. Stockfish se queda
-      para los links con objetivo (ganar o tablas): ahí hace falta un rival
-      que se defienda bien. A decidir: cómo conviven los dos en la hoja de
-      Posiciones y en el link (`nivel=`; va en `PROFE.md`), con variantes;
-      la demora (que no conteste al instante) y el sorteo de la jugada, con
-      el revisor de ajedrez (la prueba sortea según el reparto y corta la
-      cola del 5 %); la bajada, una vez y con aviso; y la licencia a la
-      vista.
-
-## Explorador de aperturas (pedido de Juan, 8-dic)
+## Explorador de aperturas (pedido de Juan, 8-dic) · etapa en curso
 
 Juan, 8-dic, sobre la pestaña Explore de mychesscoach.app (el nombre y el
 ECO, el tablero con flechas a las respuestas más jugadas, y una fila por
@@ -887,6 +850,8 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       tarjeta del final (v1.32, noche), lo de la apertura (v1.34, noche), la
       fila Variedad en la hoja, que pasó a "Motor, color y sonido" (v1.35), y
       Copiar para el profe (v1.28, con variantes pero solo de sí mismo).
+      Y en la v1.58, Rival y Rating y la caja de Maia (con variantes, pero
+      sobre la pantalla como estaba).
       Pantalla entera con `pantallas()`, en todos sus estados (vacía, a
       mitad, terminada con y sin objetivo, con la hoja abierta) y en la
       compu. Las variantes resuelven o dicen por qué no: "[celu] La tarjeta

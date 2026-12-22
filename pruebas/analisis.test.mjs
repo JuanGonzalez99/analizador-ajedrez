@@ -4560,19 +4560,23 @@ test("a los 6 s sin módulo no hay cartel rojo si los archivos responden bien (v
    pedazo con un POS de mentira. Las pidió el revisor de ajedrez: los FEN
    imposibles de contenido (que cuelgan a Stockfish), la triple repetición
    (que necesita la historia) y Deshacer con Juan del color que no mueve. */
+/* quién es el rival (v1.58): `rival.js` hasta la conexión con Maia, que
+   necesita el navegador */
+const RIVAL = (() => { const s = fs.readFileSync(new URL("../src/rival.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  return s.slice(0, s.indexOf("/* MAIA EN EL CELU.")) + "\n"; })();
 const posicion = (() => {
   /* limpiarFen se mudó al bloque de análisis en la v1.5 */
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8") +
     fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8") +
     fs.readFileSync(new URL("../src/motor.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
-  return new Function("Chess", "let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
+  return new Function("Chess", RIVAL + "const esperaMaiaTxt = () => null; let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "criticoDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "guardarAlFin", "rivalJugado", "variedadJugada", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -4769,7 +4773,7 @@ test("Copiar para el profe desde la Partida: los momentos críticos de una parti
 const mis = (() => {
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
-  return new Function("const TOPE_MIS = 60;\nconst MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];\n" +
+  return new Function(RIVAL + "const TOPE_MIS = 60;\nconst MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];\n" +
     src.match(/^const claveMis = .*$/m)[0] + "\n" + src.match(/^const cumplioObjetivo = .*$/m)[0] + "\n" +
     ["anotarAbierta", "anotarTerminada", "anotacionMis", "fechaMis", "renglonesMis"].map(tomar).join("\n") +
     "\nreturn { claveMis, anotarAbierta, anotarTerminada, anotacionMis, fechaMis, renglonesMis };")();
@@ -4886,6 +4890,141 @@ test("Mis posiciones: qué se anota de un final (v1.36.1)", () => {
   assert.equal(q[0].conPista, false, "la de Pista no pisa a la limpia");
   /* lo de antes de la v1.36.2 no tiene el dato: se lee como limpia */
   assert.equal(mis.renglonesMis({ ...d[0], conDeshacer: undefined }, hoy).est, "Lograda en nivel 6 · hoy");
+});
+
+/* CONTRA MAIA (v1.58): el rival es un número solo (1 a 8, el motor; 600 a
+   2600, Maia), y todo lo que lo nombra tiene que decir cuál de los dos es:
+   el link, el texto del profe, el PGN, cómo va, la apertura y lo logrado. */
+test("Posiciones: el rival puede ser Maia, y se dice en todos lados (v1.58)", () => {
+  const P = posicion, INI = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  for (const [v, esp] of [["1000", 1000], ["600", 600], ["2600", 2600], ["1049", 1000], ["1701", 1800], ["599", null], ["2601", null], ["mil", null], ["", null], ["1000.5", null]])
+    assert.equal(P.maiaDelLink("#fen=x&maia=" + v), esp, "maia=" + v);
+  assert.equal(P.maiaDelLink("#fen=x&nivel=4"), null);
+  assert.equal(P.nivelDelLink("#fen=x&nivel=1000"), null, "un rating no es un nivel");
+  assert.deepEqual([4, 8, 600, 1000].map(P.rivalValido), [true, true, true, true]);
+  assert.deepEqual([0, 9, 599, 2601, 4.5, "4", null].map(P.rivalValido), [false, false, false, false, false, false, false]);
+  const c = new Chess(); c.move("e4");
+  const poner = (yo, extra) => P.poner({ inicial: INI, fens: [INI, c.fen()], sans: ["e4"], ucis: ["e2e4"], yo, yo0: yo, nivel0: 1000, variedad0: "poca",
+    desde: null, error: null, cambios: [], ap: null, ...extra });
+  P.nivel(1000); poner("w");
+  assert.equal(P.estadoPos(), "Piensa Maia 1000…");
+  let t = P.textoProfe("u").split("\n");
+  assert.match(t[0], /&maia=1000&color=w&variedad=poca$/); assert.ok(!/nivel=/.test(t[0]));
+  assert.equal(t[1], "Juego con blancas contra Maia 1000 (juega como una persona de ese rating de lichess).");
+  assert.match(t.join("\n"), /Sin terminar, le toca a Maia \(negras\)/);
+  assert.match(P.pgnDePos(), /\[White "Vos"\]\n\[Black "Maia 1000"\]/);
+  /* cambiado a mitad: el que arrancó, "y otros", y el link del arranque con el suyo */
+  P.nivel(4); P.anotarCambio("puse al motor en el nivel 4");
+  t = P.textoProfe("u").split("\n");
+  assert.match(t[0], /&maia=1000&/); assert.match(t[3], /&nivel=4&/);
+  assert.match(t[1], /contra el motor, nivel 4\. En el medio: en la jugada 1 puse al motor en el nivel 4\.$/);
+  assert.match(P.pgnDePos(), /\[Black "Maia 1000 y otros"\]/);
+  /* con el color cambiado, los dos lados son de los dos, y la Partida lo reconoce */
+  P.nivel(1000); poner("w", { cambios: ["en la jugada 3 pasé a blancas"] });
+  assert.match(P.pgnDePos("Yo"), /\[White "Yo y Maia"\]\n\[Black "Yo y Maia"\]/);
+  /* mate de Maia */
+  const m = new Chess(); const mates = ["f3", "e5", "g4", "Qh4"].map(s => { const x = m.move(s); return x.from + x.to; });
+  P.poner({ inicial: INI, fens: [INI, m.fen()], sans: ["f3", "e5", "g4", "Qh4#"], ucis: mates, yo: "w", error: null, cambios: [] });
+  assert.equal(P.estadoPos(), "Jaque mate: ganó Maia");
+  assert.equal(P.textoApertura({ nombres: ["Sicilian Defense"] }, null, { estado: "sigue" }, [], [], null, "Maia"), "Sicilian Defense. Maia la sigue.");
+  P.nivel(4);
+  /* LO LOGRADO: un nivel y un rating no se comparan */
+  const hoy = new Date(2026, 11, 21, 12).getTime(), e = (nivel, k = "k") => ({ clave: k, link: "#a", fen: "x", yo: "w", obj: "ganar", ap: null, nivel });
+  const est = l => mis.renglonesMis(l[0], hoy);
+  let l = mis.anotarTerminada(mis.anotarAbierta([], e(6), hoy), "k", "Ganaste", true, hoy, 1000);
+  assert.deepEqual(est(l), { tit: "Ganar con blancas", est: "Sin lograr en nivel 6 · hoy", ok: false }, "contra Maia no prueba el nivel 6");
+  l = mis.anotarTerminada(l, "k", "Ganaste", true, hoy, 6); assert.equal(est(l).est, "Lograda en nivel 6 · hoy");
+  l = mis.anotarTerminada(l, "k", "Ganaste", true, hoy, 2600); assert.equal(est(l).est, "Lograda en nivel 6 · hoy", "Maia no la pisa");
+  l = mis.anotarTerminada(mis.anotarAbierta([], e(1200), hoy), "k", "Ganaste", true, hoy, 8);
+  assert.equal(est(l).est, "Sin lograr contra Maia 1200 · hoy");
+  l = mis.anotarTerminada(l, "k", "Ganaste", true, hoy, 1000); assert.equal(est(l).est, "Sin lograr contra Maia 1200 · hoy");
+  l = mis.anotarTerminada(l, "k", "Ganaste", true, hoy, 1200); assert.equal(est(l).est, "Lograda contra Maia 1200 · hoy");
+  l = mis.anotarTerminada(mis.anotarAbierta([], e(null), hoy), "k", "Ganaste", true, hoy, 900); assert.equal(est(l).est, "Lograda contra Maia 900 · hoy");
+  /* TERMINADA, el rival se cambia para la próxima: de esta se dice con
+     quién se jugó, y no se anota (revisor de ajedrez) */
+  P.nivel(1000); P.variedad("poca");
+  P.poner({ inicial: INI, fens: [INI, m.fen()], sans: ["f3", "e5", "g4", "Qh4#"], ucis: mates, yo: "w", yo0: "w", nivel0: 1000, variedad0: "poca", error: null, cambios: [], ap: null });
+  assert.equal(P.guardarAlFin(), true);
+  P.nivel(4);
+  t = P.textoProfe("u");
+  assert.match(t, /Juego con blancas contra Maia 1000 \(/); assert.match(t, /Cómo quedó: .*&maia=1000&/); assert.ok(!/nivel/.test(t));
+  assert.match(P.pgnDePos(), /\[Black "Maia 1000"\]/);
+  assert.equal(P.estadoPos(), "Jaque mate: ganó Maia");
+  /* a mitad no: ahí el cambio sí cuenta */
+  poner("w"); assert.equal(P.guardarAlFin(), false);
+});
+/* CONTRA QUIÉN SE LOGRÓ, el producto entero (revisor de ajedrez, v1.58): lo
+   que pide el link × quién movió × lo ya logrado de cada uno. Se había
+   pensado el link que pide motor y se juega con Maia, y no el cruce. */
+test("lo logrado: lo que pide el link, quién movió y lo que ya había (v1.58)", () => {
+  const hoy = new Date(2026, 11, 21, 12).getTime(), Q = posicion.rivalQueCuenta;
+  /* quién cuenta: [movió el motor, movió Maia, el de ahora] */
+  const movio = { motor: [2, null, 2], maia: [null, 900, 900], "los dos": [2, 900, 900], "Maia no abrió": [1, null, 1], "nadie (mate a la primera)": [null, null, 4] };
+  const cuenta = { nada: { motor: 2, maia: 900, "los dos": 900, "Maia no abrió": 1, "nadie (mate a la primera)": 4 },
+    2: { motor: 2, maia: 900, "los dos": 900, "Maia no abrió": 1, "nadie (mate a la primera)": 4 },
+    900: { motor: 2, maia: 900, "los dos": 2, "Maia no abrió": 1, "nadie (mate a la primera)": 4 } };
+  for (const pide of [null, 2, 900]) for (const [k, v] of Object.entries(movio))
+    assert.equal(Q(v[0], v[1], pide, v[2]), cuenta[pide || "nada"][k], `pide ${pide}, movió ${k}`);
+  /* cómo queda, con lo que ya había de cada uno: ninguno pisa al otro */
+  const est = (pide, logros) => {
+    let l = mis.anotarAbierta([], { clave: "k", link: "#a", fen: "x", yo: "w", obj: "ganar", ap: null, nivel: null }, hoy);
+    for (const n of logros) l = mis.anotarTerminada(l, "k", "Ganaste", true, hoy, n);
+    l = mis.anotarAbierta(l, { clave: "k", link: "#b", fen: "x", yo: "w", obj: "ganar", ap: null, nivel: pide }, hoy);
+    return mis.renglonesMis(l[0], hoy).est.replace(" · hoy", "");
+  };
+  for (const [pide, logros, esp] of [
+    [null, [], "Sin lograr"], [null, [8], "Lograda en nivel 8"], [null, [1000], "Lograda contra Maia 1000"], [null, [1000, 3], "Lograda en nivel 3"],
+    [6, [8], "Lograda en nivel 8"], [6, [8, 1000], "Lograda en nivel 8"], [6, [1000, 8], "Lograda en nivel 8"], [6, [4], "Sin lograr en nivel 6"], [6, [2600], "Sin lograr en nivel 6"],
+    [1000, [8], "Sin lograr contra Maia 1000"], [1000, [1000], "Lograda contra Maia 1000"], [1000, [8, 1200], "Lograda contra Maia 1200"], [1000, [1200, 8], "Lograda contra Maia 1200"], [1000, [900], "Sin lograr contra Maia 1000"],
+  ]) assert.equal(est(pide, logros).replace("Sin terminar", "Sin lograr"), esp, `pide ${pide}, logró ${logros}`);
+});
+/* MAIA QUE FALLA, en cada paso (revisor de ajedrez, v1.58): al bajar, al
+   pensar o caída, el estado termina en "fallo", que es lo que pinta los
+   botones, y quien esperaba se entera. Con un Worker de mentira. */
+test("Maia: falle donde falle, queda en \"fallo\" y la próxima arranca de cero (v1.58)", async () => {
+  const src = fs.readFileSync(new URL("../src/rival.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.ok(src.includes('import("./maia/maia.js")'));
+  const armar = falla => {
+    class Worker {
+      postMessage(m) {
+        const dar = d => queueMicrotask(() => this.onmessage && this.onmessage({ data: d }));
+        if (m.tipo === falla.en) return falla.como === "cae" ? queueMicrotask(() => this.onerror({ message: "se cayó" })) : dar({ tipo: "error", id: m.id, de: m.tipo, texto: "sin memoria" });
+        if (m.tipo === "cargar") return dar({ tipo: "listo", guardado: true, bajar: 1, arrancar: 1 });
+        dar({ tipo: "jugada", id: m.id, logits: [] });
+      }
+      terminate() {}
+    }
+    const util = { reparto: (l, legales) => { if (falla.en === "leer") throw new Error("roto"); return [{ uci: legales[0], p: 1 }]; }, sortear: r => r[0] };
+    return new Function("Worker", "window", "UTIL", "paramDelLink", src.replace('import("./maia/maia.js")', "Promise.resolve(UTIL)") + "\nreturn { MAIA, jugadaDeMaia };")(Worker, { LOG: { add() {} } }, util, null);
+  };
+  for (const falla of [{ en: "cargar" }, { en: "cargar", como: "cae" }, { en: "pensar" }, { en: "pensar", como: "cae" }, { en: "leer" }]) {
+    const R = armar(falla), que = JSON.stringify(falla);
+    await assert.rejects(R.jugadaDeMaia("8/8/8/8/8/8/8/8 w - - 0 1", 1000, ["e2e4"]), que);
+    assert.equal(R.MAIA.estado, "fallo", que); assert.equal(R.MAIA.listo, null, que); assert.equal(R.MAIA.pedidos.size, 0, que);
+    falla.en = null;
+    assert.equal((await R.jugadaDeMaia("8/8/8/8/8/8/8/8 w - - 0 1", 1000, ["e2e4"])).uci, "e2e4", "reintentar: " + que);
+    assert.equal(R.MAIA.estado, "lista", que);
+  }
+});
+/* CÓMO SE LEE A MAIA (v1.58): la posición girada con negras, el índice de
+   cada jugada (contra la tabla del modelo, medido el 21-dic: 4352 bien) y el
+   sorteo, que nunca sale de las legales ni juega la cola rara. */
+test("Maia: el índice de las jugadas, el reparto y el sorteo", async () => {
+  const M = await import("../maia/maia.js");
+  assert.equal(M.indiceMaia("e2e4", false), 12 * 64 + 28);
+  assert.equal(M.indiceMaia("e7e5", true), 12 * 64 + 28, "con negras, girada");
+  assert.equal(M.indiceMaia("a7a8q", false), 4096); assert.equal(M.indiceMaia("a2a1q", true), 4096);
+  assert.equal(M.indiceMaia("b7a8n", false), 4096 + 8 * 4 + 3);
+  const a = M.fichas("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"), b = M.fichas("4k3/4p3/8/8/8/8/8/4K3 b - - 0 1");
+  assert.deepEqual([...a], [...b], "la misma posición vista por el que mueve");
+  const logits = new Float32Array(M.JUGADAS_MAIA).fill(-20);
+  logits[M.indiceMaia("e2e4", false)] = 2; logits[M.indiceMaia("d2d4", false)] = 1; logits[M.indiceMaia("a2a3", false)] = -3;
+  const r = M.reparto(logits, ["a2a3", "d2d4", "e2e4"], false);
+  assert.deepEqual(r.map(x => x.uci), ["e2e4", "d2d4", "a2a3"]);
+  assert.ok(Math.abs(r.reduce((s, x) => s + x.p, 0) - 1) < 1e-6);
+  const salen = new Set(); for (let i = 0; i <= 100; i++) salen.add(M.sortear(r, i / 100).uci);
+  assert.deepEqual([...salen].sort(), ["d2d4", "e2e4"], "la cola no sale");
+  assert.equal(M.sortear([{ uci: "e1e2", p: 1 }], 1).uci, "e1e2", "una sola");
 });
 
 /* EL OBJETIVO EN EL LINK (v1.32, etapa 4): ganar o tablas; lo cumplido lo
@@ -6130,13 +6269,13 @@ test("la nota de cada jugada: pegar, deshacer y la planilla", () => {
 const sigue = (() => {
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
-  return new Function("Chess", ["problemaDelFen", "datosSigue", "posDeDatos"].map(tomar).join("\n") +
+  return new Function("Chess", RIVAL + ["problemaDelFen", "datosSigue", "posDeDatos"].map(tomar).join("\n") +
     "\nreturn { datosSigue, posDeDatos };")(Chess);
 })();
 test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   /* con negras, desde una posición del profe con objetivo y apertura */
   const F = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
-  const P = { inicial: F, fens: [F], sans: [], ucis: [], yo: "b", yo0: "w", objYo: "b", nivel0: 3, nivelMin: 2, variedad0: "mucha",
+  const P = { inicial: F, fens: [F], sans: [], ucis: [], yo: "b", yo0: "w", objYo: "b", nivel0: 3, nivelMin: 2, maiaMin: 900, alFin: { rival: 900, variedad: "no" }, variedad0: "mucha",
     objetivo: "tablas", ap: { nombres: ["Sicilian Defense"], linea: null, link: "&apertura=Sicilian_Defense" }, clave: "k|tablas|b|x",
     anotado: false, deshizo: true, conPista: true, conCritico: true, pistas: [{ clave: "c", num: 2, paso: 1 }], cambios: ["en la jugada 2 pasé a negras"],
     notas: [], notaPend: "  quiero el centro", url: "/analizador-ajedrez/#fen=x" };
@@ -6154,7 +6293,7 @@ test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   const L = r.pos;
   assert.deepEqual(L.fens, P.fens); assert.deepEqual(L.sans, P.sans); assert.deepEqual(L.ucis, P.ucis);
   assert.equal(L.inicial, F);
-  for (const k of ["yo", "yo0", "objYo", "nivel0", "nivelMin", "variedad0", "objetivo", "clave", "anotado", "deshizo", "conPista", "conCritico", "url", "notaPend"])
+  for (const k of ["yo", "yo0", "objYo", "nivel0", "nivelMin", "maiaMin", "alFin", "variedad0", "objetivo", "clave", "anotado", "deshizo", "conPista", "conCritico", "url", "notaPend"])
     assert.deepEqual(L[k], P[k], k);
   assert.deepEqual(L.ap, P.ap); assert.deepEqual(L.pistas, P.pistas); assert.deepEqual(L.cambios, P.cambios);
   /* la nota de la última jugada de Juan y la que no tiene: como antes */
@@ -6174,6 +6313,10 @@ test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   assert.equal(sigue.posDeDatos(null), null);
   /* un nivel fuera de rango no se usa: queda el de la app */
   assert.equal(sigue.posDeDatos({ ...d, nivel: 9 }).nivel, null);
+  /* contra Maia (v1.58): el rival vuelve entero, y uno que no existe no */
+  const pm = sigue.posDeDatos({ ...d, nivel: 1000, nivel0: 800, nivelMin: null, maiaMin: 800, alFin: { rival: 9, variedad: "no" } });
+  assert.deepEqual([pm.nivel, pm.pos.nivel0, pm.pos.nivelMin, pm.pos.maiaMin, pm.pos.alFin], [1000, 800, null, 800, null]);
+  assert.equal(sigue.posDeDatos({ ...d, nivel: 300 }).nivel, null);
   /* el momento crítico apagado vuelve apagado (v1.54: es de cada partida) */
   assert.equal(sigue.posDeDatos({ ...d, conCritico: false }).pos.conCritico, false);
   assert.equal(sigue.posDeDatos({ ...d, conCritico: undefined }).pos.conCritico, false, "lo guardado antes de la v1.54");

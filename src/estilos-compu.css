@@ -628,7 +628,7 @@
     #zonaPosicion .txtCompu { display: inline; }
     #posJuego { display: contents; }
     .posRedondos { display: flex; gap: var(--e-2); }
-    #btnPosAjustes, #btnPosNueva { width: auto; height: 32px; min-height: 0; border-radius: 16px; padding: 0 12px 0 8px;
+    #btnPosAjustes, #btnPosNueva { width: auto; height: 32px; min-height: 0; border-radius: 16px; padding: 0 9px 0 8px;
                    display: inline-flex; gap: 6px; align-items: center; font-size: var(--t-secundario);
                    white-space: nowrap; transform: none; }
     #btnPosAjustes::before, #btnPosNueva::before { inset: -2px 0; }
@@ -673,6 +673,11 @@
     #posNotaCaja.vivo { border-color: var(--acento); border-width: 1px 0 0; }
     #posNotaCaja.critico { border-color: var(--senal); border-width: 1px 0 0; }
     #posFin:not(.oculto) ~ #posNotaCaja { display: none; }
+    /* [PC] Maia sin bajar (v1.58): debajo de la cabecera, donde se la eligió;
+       abajo están la nota y el final. Comparte fila con la apertura, que
+       vuelve cuando la caja se va */
+    #posMaia { grid-column: 2; grid-row: 2; margin: 0 1px !important; min-width: 0; border-radius: 0; border-width: 0 0 1px; }
+    #posJuego:has(#posMaia:not(.oculto)) #posApertura { display: none; }
     #posJugadas .j[data-nota] { cursor: default; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
     /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo ni
@@ -728,7 +733,9 @@
                        padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
     #hojaPos .ajFila > span { font-size: var(--t-secundario); color: var(--tenue); }
     #hojaPos .ajFila select { display: none; }
-    #hojaPos .ajSeg { display: flex; gap: 4px; }
+    /* pasa de renglón: los 16 ratings de Maia son tres (v1.58) */
+    #hojaPos .ajSeg { display: flex; flex-wrap: wrap; gap: 4px; }
+    #hojaPos .ajFila.oculto { display: none; }
     #hojaPos .ajSeg button { min-width: 32px; }
     body.enPosicion #fondoAjustes { background: transparent; }
   }
