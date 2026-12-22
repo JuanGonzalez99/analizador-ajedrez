@@ -20,7 +20,14 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
 
 ## Qué hacer cada noche
 
-0. **Los domingos, antes que nada: la revisión del criterio del revisor**
+0. **Las pasadas semanales: primero, `SEMANALES.md`** (revisor de rumbo,
+   19-dic; Juan, 22-dic). Dice la última vez de cada una. **La que tenga más
+   de 7 días se hace esta noche, aunque no sea su día**: si la noche de su
+   día no corrió o la cortaron, se hace la primera que corra, no a la semana
+   siguiente. Cada pasada, al terminar, pone la fecha de hoy en su renglón,
+   en el mismo commit que deja (y si no deja nada, en uno propio). Lo que
+   sigue dice qué hace cada una; "los domingos" quiere decir "en su turno".
+   **Los domingos, antes que nada: la revisión del criterio del revisor**
    (decisión de Juan, 7-nov-2026). Lanzá un agente aparte (no el revisor, que
    no se revisa a sí mismo) que lea `DISENO.md` §2 y §3, lo que se agregó en la
    semana (`git log --since="8 days ago" -- DISENO.md HOJA-DE-RUTA.md`) y
@@ -53,13 +60,10 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    primero en esa sección, con la salida de
    `curl -s -o /dev/null -w "%{http_code}" https://api.chess.com/pub/player/mewonex/games/archives`,
    y se usan las partidas de `pruebas/`.
-   **Un 403 del proxy (`CONNECT tunnel failed`, o los renglones
-   `[agent-proxy]` al final de la salida) quiere decir que la lista de
-   sitios del entorno no lo deja pasar**: se copia ese renglón tal cual y se
-   pide que una sesión de día revise la lista con `get_environment`. **No se
-   adivina la causa**: la tarea no ve la configuración del entorno, y el
-   30-nov supuso "corre en el entorno viejo" cuando corría en el correcto
-   con el sitio mal escrito. Vale para cualquier sitio, no solo chess.com.
+   **Un 403 del proxy**: la regla vale a cualquier hora y está en
+   `CLAUDE.md` ("Lo básico"). De noche, como la tarea no ve la
+   configuración del entorno, se copia el renglón tal cual en el resumen y
+   se pide que una sesión de día revise la lista con `get_environment`.
    **Los miércoles: la revisión de código** (decisión de Juan, 18-nov-2026).
    Lanzá el agente `revisor-codigo` (`.claude/agents/revisor-codigo.md`) con
    la zona que dice la perilla "Revisor de código" de `HOJA-DE-RUTA.md`. Lo
@@ -112,7 +116,11 @@ Repo: `JuanGonzalez99/analizador-ajedrez`. Una vez por noche, por ejemplo a las
    **Cuántos:** hasta dos ítems por noche, con la regla de la perilla "Por
    noche" de `HOJA-DE-RUTA.md`: el segundo solo si el primero quedó aprobado
    por el revisor. No hay otra regla de cuándo parar; si algo en otro archivo
-   parece decir otra cosa, vale esta.
+   parece decir otra cosa, vale esta. **Lo que lleva gastado la noche no es
+   motivo para saltear el segundo** (revisor de rumbo, 19-dic; Juan,
+   22-dic): se salteó varias noches por eso y Arreglos se juntó en 12. Si
+   el gasto preocupa, se cuenta en "Lo que gastó la noche" y se propone
+   mover una perilla; la decide Juan, no la noche.
 3. **Decisiones.** Las que serían de Juan: elegí tu recomendación, seguí, y
    anotala para el resumen. Las visuales chicas las toma el revisor contra
    `DISENO.md`. Las que el ítem marca `⏸` no se toman nunca de noche.

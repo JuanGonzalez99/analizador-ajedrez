@@ -112,6 +112,8 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   al 10-dic, por tamaño, y Arreglos no avanzó esas noches): la noche
   siguiente va el de la otra lista. Y **un ítem de compu salteado dos
   noches sale de la lista de las noches** y queda solo en su tanda de día.
+  **Lo gastado no es motivo para saltear el segundo** (Juan, 22-dic, a
+  propuesta del rumbo): si preocupa, se propone mover una perilla.
 
 ## Tandas (Juan, 2-dic) · para sesiones de día, y la lista de compu de las noches
 

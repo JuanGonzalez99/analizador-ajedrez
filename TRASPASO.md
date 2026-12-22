@@ -12486,6 +12486,25 @@ Lo que no se escribe, se pierde. Por eso (Juan, 8-dic):
   se ve es la alarma. `npm test` lo exige en los commits sin pushear que
   tocan la versión (`estaticos`, "el renglón Diseño").
 
+#### Tres reglas del rumbo del 19-dic (Juan las aprobó el 22-dic)
+
+El revisor de rumbo las propuso y la noche no las aplicó, porque cambiaban
+las reglas con las que trabaja ella misma; Juan dijo que sí:
+
+- **Lo gastado no es motivo para saltear el segundo ítem de la noche**
+  (`TAREA-NOCTURNA.md`, paso 2, y la perilla "Por noche"). Se salteó
+  varias noches por eso y Arreglos llegó a 12. El gasto tiene su propia
+  salida: se cuenta y se propone una perilla, que decide Juan.
+- **Una pasada semanal que no corrió en su día se hace la primera noche
+  que corra** (`SEMANALES.md`, paso 0). El rumbo la propuso para la
+  revisión del criterio, por las 56 prevenciones pendientes juntadas;
+  Juan la extendió a todas las semanales (criterio, ajedrez, código, mono,
+  rumbo). Se lleva la fecha en un archivo y no se deduce del log porque
+  hay pasadas que, si no encuentran nada, no dejan commit.
+- **El 403 del proxy es regla de cualquier hora** (`CLAUDE.md`, "Lo
+  básico"): estaba solo en el archivo de la noche, y de día pasa igual
+  (lichess, 19-dic).
+
 En `CLAUDE.md` quedaron cortas (8-dic): esta es la versión entera, con
 el caso y la fecha de cada una. Se cambian las dos juntas.
 

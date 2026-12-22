@@ -311,6 +311,15 @@ traspaso, §10, "Mirar barato".
   la red. Desde "Default" no prueba nada. Pasó el 29-nov: quedó cargado
   `api.chees.com` y la tarea nocturna se chocó con un 403 dos noches
   seguidas (`APRENDIZAJES.md`).
+- **Un 403 del proxy** (`CONNECT tunnel failed`, `Host not in allowlist`
+  o los renglones `[agent-proxy]` al final de la salida) **quiere decir que
+  la lista de sitios del entorno no lo deja pasar**, a cualquier hora y con
+  cualquier sitio (Juan, 22-dic; antes era regla solo de la noche). Se copia
+  ese renglón tal cual, se mira la lista con `get_environment` y **no se
+  adivina la causa**: el 30-nov la noche supuso "corre en el entorno viejo"
+  y era el sitio mal escrito. Si falta un sitio, se le pide a Juan con el
+  renglón copiado y, cuando lo suma, se prueba con el pedido real (la regla
+  de arriba).
 - `npm run mirar` abre la app en un Chromium headless y saca capturas. Hay
   varias partidas de prueba: `npm run mirar mate`, `npm run mirar ahogado`.
   **Desde la v0.92 el arranque vive en dos módulos** y `mirar.mjs` lo usa en
