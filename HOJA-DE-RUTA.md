@@ -411,14 +411,18 @@ una persona de cada rating de lichess, de 600 a 2600, y corre en el
 navegador. Juan la jugó a 600 en maiachess.com: *"me pareció bastante
 razonable"*.
 
-- [ ] ⏸ espera a Juan (jugar en el A54 y pasar las medidas) · **La prueba en
+- [ ] ⏸ espera a Juan (el visto bueno para entrar con la chica) · **La prueba en
       el celu**: `prueba-maia.html`, con dos versiones, la chica (5M, 11 MB)
       y la oficial de maiachess.com (46 MB). Medido en la compu, un hilo, 59
       posiciones: 33 ms por jugada contra 106; misma primera jugada en 51 de
       59 a 600 y 50 de 59 a 1500, y el reparto entero coincide en un 86 a
-      88 %. Falta: cuánto tarda en el A54, si traba la pantalla y si la chica
-      también le parece una persona. Al cerrar se borran la página y la
-      versión que no quede.
+      88 %. **En el A54** (21-dic, una partida con cada una a 600, ganó las
+      dos): la chica arranca en 2,2 s y tarda 83 ms por jugada (222 la peor);
+      la oficial, 1,8 s y 259 ms (315). Ninguna traba la pantalla (23 ms).
+      **Recomendada: la chica.** Con las dos partidas pasadas por Stockfish y
+      por las dos versiones, los errores tienen casi la misma probabilidad en
+      una que en la otra, y casi todos eran de las jugadas más probables a
+      ese rating. Al cerrar se borran la página y la versión que no quede.
 - [ ] ⏸ espera a Juan (lo que diga la prueba) · **Maia como rival en
       Posiciones**. Se elige un rating en vez del nivel 1 a 8, con la nota de
       cada jugada y el texto para el profe como están. Stockfish se queda
