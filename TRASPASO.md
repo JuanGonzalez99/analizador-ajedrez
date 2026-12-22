@@ -5622,6 +5622,52 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
 
+**El archivo de la gente, medido** (21-dic, de día; sin versión: no toca
+la app). Para "De dónde salen los números" (hoja, Explorador de aperturas).
+**Los sitios**, con pedidos reales desde el entorno "Analizador ajedrez":
+`database.lichess.org` y `lichess.org` contestan; `explorer.lichess.ovh`
+también, pero `/lichess` y `/player` dan **401 sin cuenta** y solo
+`/masters` contesta. Por eso, archivo propio.
+
+**Cómo se midió**: los primeros 173 MB de noviembre de 2026 (540.861
+partidas, todas del 1-nov), sin ultrabala, bala, correspondencia, bots,
+abandonadas ni desde posición: 341.771. Contadas **por posición**, así que
+las transposiciones se juntan; el rating es el promedio de los dos. Quedan
+las posiciones con 20 partidas o más, y de cada una las jugadas con 3 o más
+y con el 1 % o más. La prueba son las **273 partidas de Juan**: en cuántas la
+posición sigue en el archivo al llegar a la jugada N. Se contó con un
+programa aparte en Rust (`shakmaty` y `pgn-reader`, 3 s la muestra entera),
+que no quedó en el repo.
+
+| 800 a 1400, mínimo 20 | Posiciones | Comprimido | Jugada 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|
+| 100.000 partidas (medido) | 3.825 | 64 KB | 59 % | 28 % | 10 % | 1 % | 0 % |
+| 500.000 (estimado) | ~20.000 | ~340 KB | 73 % | 47 % | 26 % | 7 % | 1 % |
+| **1 millón** (estimado) | ~39.000 | ~700 KB | 78 % | 53 % | 31 % | 12 % | 4 % |
+| 3 millones (estimado) | ~150.000 | ~2,6 MB | 80 % | 60 % | 37 % | 16 % | 5 % |
+
+Lo estimado sale de achicar el mínimo en la misma proporción (mínimo 2 con
+100.000 equivale a 20 con un millón). La cobertura no se mueve al hacerlo
+(probado de 28.000 a 222.000 partidas); las posiciones sí se inflan (1,84
+veces con mínimo 2, 1,25 con 4) y están corregidas. La fila de 3 millones
+sale de todos los ratings juntos, así que es la más floja. Para comparar,
+`aperturas.json` comprimido son 115 KB e `index.html` 320.
+
+- **El tope de 10 a 12 jugadas no pesa**: cortar en 8, 10 o 12 da casi el
+  mismo archivo, porque ahí ya no queda ninguna posición con 20 partidas.
+- **Una sola franja alcanza**: 800-1200 y 1000-1400 reparten las jugadas
+  casi igual (6 % distinto; dos mitades de la misma franja dan 5 %). Contra
+  1400-1800 es 13 % y cambia la más jugada en el 15 % de los casos. Que
+  800-1400 sea la de Juan (682 en rápidas y 544 en blitz de chess.com) es
+  por la equivalencia aproximada entre los dos sitios, no está medido.
+- **Mínimo 20** deja el porcentaje de victorias con ±11 puntos en la
+  posición más floja; con 50 son ±7, a cambio de cobertura (un millón: 20 %
+  en la jugada 6 en vez de 31).
+- **Con clave por posición** (6 letras, para buscar una posición suelta sin
+  venir desde el inicio) pesa entre 36 y 45 % más.
+- **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
+  la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
 **v1.57, la jugada elegida y las pendientes se leen** (21-dic, noche;
 primer ítem, de Relleno, "La jugada elegida y las pendientes, por debajo de
 4,5"; lo de lichess sigue esperando a Juan). La elegida (`.jg.sel`) iba en

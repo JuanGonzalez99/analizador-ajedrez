@@ -13,9 +13,10 @@ este archivo.
 **Estado (21-dic-2026, noche).** La etapa en curso es **Un rival que juegue
 como una persona** (Juan, 21-dic), y sigue "La prueba en el celu", que espera
 que Juan la juegue en el A54; mientras tanto, las noches toman Relleno.
-Después va el **Explorador de aperturas**, que espera que Juan sume los
-sitios de lichess al entorno ("De dónde salen los números"; la pantalla con
-tus partidas salió en la v1.55, el módulo Aprender). **Pensar en
+Después va el **Explorador de aperturas**, que ya no espera a Juan: los
+sitios de lichess están en el entorno desde el 21-dic, y los números de la
+gente salen de un archivo propio, ya medido ("De dónde salen los números";
+la pantalla con tus partidas salió en la v1.55, el módulo Aprender). **Pensar en
 voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
 la v1.54, apagado de entrada y prendido por partida, Juan), después de la
 nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
@@ -403,7 +404,7 @@ Juan, 21-dic: *"me gustaría usarla para decir lo que pienso mientras juego,
 pero me choca mucho que no juegue como humano. los errores que comete no son
 realistas"*. Hoy le manda al profe audios de cómo pensó la partida y después
 el análisis de la app, y no la usa para nada más: es lo que lo traería de
-vuelta, y por eso va antes que el Explorador (que además espera la red).
+vuelta, y por eso va antes que el Explorador (que ese día además esperaba la red).
 Stockfish con el nivel bajado juega perfecto y cada tanto regala algo que
 nadie regalaría. **Maia-3** (CSSLab, Toronto; AGPL-3.0) predice qué jugaría
 una persona de cada rating de lichess, de 600 a 2600, y corre en el
@@ -451,14 +452,18 @@ qué juega la gente de su nivel.
       captura (revisor de rumbo, 19-dic: el primer ítem quedó trabado por la
       red).~~ Hecho en la v1.55 (19-dic): el módulo
       Aprender, con el explorador de tus partidas (traspaso, v1.55).
-- [ ] ⏸ espera a Juan (sumar `explorer.lichess.ovh`, `database.lichess.org`
-      y `lichess.org` a los sitios del entorno "Analizador ajedrez"; el
-      19-dic los tres dieron 403 del proxy) · **De dónde salen los números**. Dos caminos, a decidir con números
-      antes de dibujar: el explorador de lichess en vivo (lo más completo;
-      confirmar si contesta sin cuenta y desde el navegador) o un archivo
-      propio armado de la base pública de lichess, las primeras 10 a 12
-      jugadas para una franja de rating, partido como `aperturas.json`
-      (anda sin internet y no depende de nadie; medir cuánto pesa).
+- [ ] **De dónde salen los números**: un archivo propio, armado de la base
+      pública de lichess (licencia CC0). El explorador en vivo queda
+      descartado: probado el 21-dic, el de la gente contesta 401 sin cuenta
+      (el de maestros sí contesta, pero no es la gente de su nivel). Medido
+      ese día (traspaso, "El archivo de la gente, medido"): pesa poco, y lo
+      que decide hasta qué jugada sirve es **cuántas partidas** hay detrás,
+      no el tope de 10 a 12 jugadas. **Falta armarlo.** Recomendado: rating
+      800 a 1400 de lichess, blitz para arriba, 1 millón de partidas y solo
+      posiciones con 20 o más: ~700 KB comprimido (estimado), un solo
+      archivo sin partir, ~50 min de bajada, una vez. A decidir al armarlo:
+      si lleva una clave por posición (~45 % más, para entrar desde una
+      posición suelta) y qué dice la pantalla cuando se termina.
 - [ ] **Tus partidas al lado de la gente**: con los números de la gente, lo
       de Juan y lo de la gente en la misma fila, y en qué jugada se le suele
       ir la evaluación en esa apertura.
