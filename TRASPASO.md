@@ -5707,6 +5707,18 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
 
+**[PC] El explorador en la compu, con la gente** (22-dic, noche; sin
+versión propia, va con la v1.60). En `estilos-compu.css`: "Blancas sacan"
+en un renglón y el renglón de grupos sin aire arriba (con eso, a 1366 la
+tabla de 1.e4 c5 2.Nf3 entra sin scroll); y el anillo de foco de las filas
+sobre el borde del fondo estirado 8 px (revisor de UX; ya estaba desde la
+v1.55: el fondo sobresalía 6 px del anillo). Va con sombras: arriba y abajo
+por dentro de cada celda y, en las puntas, una copia de acento 8 px afuera
+con la del fondo encima, 2 px más chica. Se probó una pseudo con `position`
+en la fila (borra los `box-shadow` del fondo) y el outline por dentro
+(quedaba pegado al texto). Capturas del celu iguales al byte (salvo las de
+Aprender, que cambian con la v1.60).
+
 **v1.60, tus partidas al lado de la gente** (22-dic, noche; primera mitad
 del ítem "Tus partidas al lado de la gente" de la etapa del Explorador). La
 tabla de Aprender pasa a dos grupos: **Vos** (Partidas, Sacaste) y **La

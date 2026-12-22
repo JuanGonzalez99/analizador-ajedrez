@@ -892,11 +892,27 @@
     .explT td:first-child button { min-height: 40px; }
     .explT.esqueleto td:first-child::before { height: 40px; }
     .explCam button { min-height: 32px; }
+    /* en la compu sobra ancho: "Blancas sacan" en un renglón (v1.60) */
+    .explT5 th.sacan { white-space: nowrap; width: auto; }
+    .explT5 .grupos th { padding-top: 0; }
   }
   @media (hover: hover) and (min-width: 1000px) {
     .explT tbody tr:is(:hover, :has(button:focus-visible)) td { background: var(--superficie); }
     .explT tbody tr:is(:hover, :has(button:focus-visible)) td:first-child { box-shadow: -8px 0 0 var(--superficie); }
     .explT tbody tr:is(:hover, :has(button:focus-visible)) td:last-child { box-shadow: 8px 0 0 var(--superficie); }
+    /* el anillo de foco y el fondo, la misma caja (revisor de UX, v1.60;
+       ya estaba desde la v1.55): el fondo estirado 8 px sobresalía del
+       anillo. El anillo va sobre los bordes del fondo estirado, con sombras: arriba y abajo por dentro
+       de cada celda (no pisa las vecinas) y en las puntas, una copia de
+       acento 8 px afuera con la del fondo encima, 2 px más chica. Una
+       pseudo con position en la fila no sirve: borra los box-shadow; y el
+       outline por dentro quedaba pegado al texto */
+    .explT tbody tr:has(button:focus-visible) { outline: none; }
+    .explT tbody tr:has(button:focus-visible) td { box-shadow: inset 0 2px var(--acento), inset 0 -2px var(--acento); }
+    .explT tbody tr:has(button:focus-visible) td:first-child { box-shadow: inset 0 2px var(--acento), inset 0 -2px var(--acento),
+      -8px 0 0 -2px var(--superficie), -8px 0 0 0 var(--acento); }
+    .explT tbody tr:has(button:focus-visible) td:last-child { box-shadow: inset 0 2px var(--acento), inset 0 -2px var(--acento),
+      8px 0 0 -2px var(--superficie), 8px 0 0 0 var(--acento); }
     .explCam button:hover { color: var(--texto); }
     .explAtajos:not(:empty) { display: block; color: var(--tenue); font-size: var(--t-leyenda); margin: calc(-1 * var(--e-4)) 0 var(--e-6); }
   }
