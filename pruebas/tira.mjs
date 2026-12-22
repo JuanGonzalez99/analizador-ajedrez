@@ -41,6 +41,46 @@
    —con la barra de direcciones a la vista—, porque es el que decide si algo
    entra. */
 import * as fsSync from "node:fs";
+import { createHash } from "node:crypto";
+
+/* DOS ESTADOS DISTINTOS, DOS CAPTURAS DISTINTAS (v1.58, causa C: la captura
+   "pensando" de Maia salió idéntica a "jugando" porque el arnés pone la
+   espera del motor en 0, y quien programó creyó que tenía la foto del estado).
+   Toda captura PNG escrita en `capturas/` desde que se importó este módulo
+   se compara byte a byte con las demás de la misma corrida: dos nombres
+   distintos con el mismo contenido son OJO. Atrapa todo estado que se cree
+   fotografiado y no lo está: una espera que el arnés no deja ver, un toque
+   que no abrió nada, un hover que no llegó.
+   LO LEGAL, al lado: la misma pantalla a 2x y a escala CSS (`x.png` y
+   `x-css.png`) no son iguales al byte, así que no grita; las capturas de una
+   corrida anterior que esta no reescribió quedan afuera por la hora; y dos
+   nombres que tienen que dar lo mismo a propósito se pasan en `iguales`
+   (pares "a.png=b.png") y no gritan. Corre solo al salir (`process.on
+   ("exit")`, se prende en `abrirApp`), así que cubre `mirar` y toda maqueta;
+   `mirar` lo llama antes, para que sus OJO entren a la cuenta de nuevos. */
+const T_IMPORTADO = Date.now();
+let repetidasDichas = false;
+export function capturasRepetidas(dir, { desde = T_IMPORTADO, iguales = [] } = {}) {
+  repetidasDichas = true;
+  if (!fsSync.existsSync(dir)) return [];
+  const porHuella = new Map();
+  for (const n of fsSync.readdirSync(dir)) {
+    if (!n.endsWith(".png")) continue;
+    const f = dir + "/" + n;
+    if (fsSync.statSync(f).mtimeMs < desde) continue;
+    const h = createHash("sha1").update(fsSync.readFileSync(f)).digest("hex");
+    (porHuella.get(h) || porHuella.set(h, []).get(h)).push(n);
+  }
+  const permitido = new Set(iguales.map(p => p.split("=").sort().join("=")));
+  const ojos = [];
+  for (const ns of porHuella.values()) {
+    if (ns.length < 2) continue;
+    ns.sort();
+    const resto = ns.filter((n, i) => !ns.some((m, j) => j !== i && permitido.has([n, m].sort().join("="))));
+    if (resto.length > 1) ojos.push(`OJO: capturas idénticas byte a byte con otro nombre (¿el estado no llegó?): ${resto.join(" = ")}`);
+  }
+  return ojos;
+}
 
 /* `usuario` (17-dic): con quién se entra; por defecto, el de las blancas.
    Con el de las negras se mira la partida perdida ("acá se te fue"). */
@@ -168,6 +208,7 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null, anch
     }
     await pg.waitForTimeout(800);
   }
+  process.once("exit", () => { if (!repetidasDichas) for (const o of capturasRepetidas(SALIDA)) console.log(o); });
   return { pg, salida: SALIDA, cerrar, navegador: b };
 }
 

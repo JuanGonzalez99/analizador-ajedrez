@@ -62,10 +62,6 @@ qué otros casos cubre.
 
 ## Prevenciones pendientes
 
-- **Dos estados distintos, dos capturas distintas** (v1.58, causa C):
-  `mirar` y las maquetas de `tira.mjs` avisan si dos capturas de estados
-  con otro nombre salen idénticas byte a byte. Atrapa todo estado que se
-  cree fotografiado y no lo está.
 - **La Pista no queda colgada** (v1.58, causa A): el mono toca Reintentar
   con una pista en curso, y una regla: "Buscando una pista…" no dura más
   que el motor. Atrapa todo botón que cancela al motor sin mirar quién lo
@@ -281,6 +277,8 @@ código; causas B, C y D; en `npm test` y `frases-motor`):
   la aplica una sesión de día con Juan, no la noche.**
 
 ## Registro
+
+**Prevención aplicada: dos estados, dos capturas (22-dic, noche; la de la v1.58, causa C).** `capturasRepetidas` en `tira.mjs`: toda PNG escrita en `capturas/` en la corrida se compara byte a byte con las demás, y dos nombres con el mismo contenido son OJO. Corre al salir de toda maqueta (lo prende `abrirApp`) y `mirar` la llama antes de contar los OJO nuevos. Probada con el error metido (dos copias de la misma captura: grita) y con lo legal (la misma pantalla a 2x y a escala CSS no es igual al byte; los pares en `iguales` no gritan). En la primera corrida de `mirar` dio siete: cinco son la misma pantalla a propósito y quedaron en `iguales` con su porqué, `prueba-2-elegida` era una foto de más desde la v0.152 y se fue, y una es de verdad: a 1920, prender Nota en Posiciones da la misma captura que sin prender (a Relleno). Atrapa todo estado que se cree fotografiado y no lo está, en `mirar` y en toda maqueta.
 
 **El explorador en porcentaje, v1.59 (22-dic, de día; revisores de UX y de ajedrez).** El rótulo "2 tablas" iba centrado al medio y caía entero bajo el tramo de ganadas (causa D: no había regla de que el rótulo de una parte cae sobre esa parte). La barra decía "19" con "19 ganadas" 4 px abajo (causa B: la regla de la v1.32 se aplicó a frases y no a cifras). El esqueleto de la tabla era 4 px más bajo que lo que llega desde la v1.55, porque `mirar` lo fotografiaba sin medirlo (causa C). Una partida terminada en un nodo con filas se contaba en el resumen y no en la tabla, sin que nada lo dijera (causa B: "terminaron" se miró solo al final de la rama). Un mutante que contaba las perdidas como tablas pasaba, porque el lote no tenía perdidas donde se miraba (causa B). Y un `const textoPct` nuevo chocó con la `function textoPct` de las tablas, y ninguna prueba lo vio porque cada bloque se prueba por separado (causa C). Prevenciones aplicadas: `leyendaFuera` y `cifrasDobles` en `MEDIDAS_POR_CAPTURA` (con la convención `data-de`) y `esqueletosQueSaltan` en `tira.mjs`, que `mirar` corre al cargar el explorador; en `npm test`, que ningún nombre suelto se declare en dos pedazos de `src/`, el lote del árbol con resultados mezclados y sus cuentas en cada nodo, y `finExpl` para lo que terminó ahí. Atrapan toda leyenda bajo un gráfico, toda cifra repetida al lado, todo esqueleto, todo choque de nombres entre pedazos y toda cuenta del resumen que no salga de la tabla, sin nombrar pantallas. Las tres del arnés se probaron con el error metido a propósito. En la segunda vuelta, el revisor de UX vio que `leyendaFuera` daba dos OJO falsos (una parte en cero, un rótulo acotado contra su vecino): causa A, la medida se probó contra el error y no contra lo legal de su regla. Se arregló, y quedó la regla en `CLAUDE.md`, "Aprender": toda medida nueva, también contra lo legal.
 

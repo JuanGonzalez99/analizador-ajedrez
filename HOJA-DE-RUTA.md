@@ -1282,3 +1282,9 @@ Pendientes que estaban anotados solo en el traspaso.
       tasa, y §5.2 pide margen siempre. Forma nueva, con variantes: el rango
       de Wilson tenue como en el Mes ("61 % (36–82)"), solo en el título y
       el resumen, o las filas de una partida aparte.
+- [ ] **A 1920, prender Nota en Posiciones no cambia la captura**
+      (`capturasRepetidas`, 22-dic; ya estaba): en la pasada de botones
+      prendibles de `mirar`, `ancho-1920-posicion-posNota` sale idéntica
+      al byte a `ancho-1920-posicion` (a 1366 no). O la caja de la nota
+      cae fuera de la ventana a 1080 de alto, o el toque no llega. Mirar
+      cuál: si es la app, a Arreglos; si es el arnés, que espere la caja.

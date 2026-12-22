@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { esqueletosQueSaltan, aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto, elegidaEnCadaCategoria } from "./tira.mjs";
+import { esqueletosQueSaltan, aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto, elegidaEnCadaCategoria, capturasRepetidas } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 /* lo que juntó `vigilarQuieto`, impreso igual en cada lugar donde algo
    corre solo (segunda parte, 17-dic: el mes, las encadenadas, la barra) */
@@ -438,8 +438,9 @@ else {
      v0.152 el primer toque solo marca la pieza —la tarjeta sigue siendo la de
      la jugada— y la variante se abre con el segundo, al jugar. */
   await pg.click(`#tablero [data-sq="${alterna.from}"]`);
+  /* "prueba-2-elegida" se fue (22-dic, `capturasRepetidas`): desde la
+     v0.152 el primer toque solo marca la pieza, y salía igual a esta */
   await foto("prueba-1-eligiendo");
-  await foto("prueba-2-elegida");
   await pg.click(`#tablero [data-sq="${alterna.to}"]`);
   await pg.waitForFunction(
     () => !/^Probando/.test(document.getElementById("pTit").textContent || ""),
@@ -3439,6 +3440,22 @@ await cerrar();
   for (const o of ojos) console.log("OJO: " + o);
 }
 informarMedidas(MEDIDAS);
+/* Dos estados, dos capturas (v1.58): el porqué y lo legal, en `capturasRepetidas` de tira.mjs. */
+{
+  /* las que dan lo mismo a propósito, cada una con su porqué: la vista ya
+     estaba arriba al llegar ("arriba" mide que el scroll la deja ahí); la
+     tarjeta y el tablero con la curva son el mismo scroll, uno para la
+     tarjeta y otro para la pantalla entera; "ancho" y "ancho-planilla",
+     la planilla es la única forma de la lista desde la v0.160; y el dial de
+     largo en esta jugada: corta y media dicen lo mismo (lo cuenta el
+     renglón "largo …" con las frases), y "tarjeta" es la de media */
+  const r = capturasRepetidas(SALIDA, { iguales: ["revision-1.png=revision-arriba.png",
+    "revision-tablero-y-curva.png=revision-tarjeta.png", "ancho-planilla.png=ancho.png",
+    "largo-corta.png=largo-media.png", "tarjeta-corta.png=tarjeta-media.png", "tarjeta-media.png=tarjeta.png",
+    "tarjeta-corta.png=tarjeta.png"] });
+  console.log("capturas repetidas:", r.length || "ninguna", "(dos nombres con el mismo contenido = el estado no llegó)");
+  for (const o of r) console.log(o);
+}
 {
   const sinNum = t => t.replace(/-?\d+([.,]\d+)?/g, "#");
   const f = path.join(SALIDA, `ojos-${process.argv[2] || "de-prueba"}.txt`);
