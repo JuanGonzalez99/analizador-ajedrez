@@ -186,6 +186,10 @@ function enteroPct(p, k, n) {
   if (k < n && r === 100) return ">99\u00a0%";
   return `${r}\u00a0%`;
 }
+/* los puntos del explorador como porcentaje de los posibles (v1.59, Juan
+   eligió la B de cuatro): "61 %" se compara de un vistazo entre filas,
+   "8½ de 14" no. Por `enteroPct`, como todo porcentaje de la app */
+const pctPuntos = (puntos, n) => n ? enteroPct(100 * puntos / n, puntos, n) : "";
 
 /* El texto crudo, sin marcas, para las pruebas y para cualquier lugar que
    necesite el número y no la celda. */

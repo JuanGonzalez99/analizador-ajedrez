@@ -1164,10 +1164,11 @@ function sansDelPgn(pgn, tope = PLIES_EXPLORADOR) {
    ajedrez: contarlas como terminadas decía "ninguna siguió", y era falso). */
 function arbolMio(partidas, camino) {
   const k = camino.length, filas = new Map();
-  let total = 0, puntos = 0, terminaron = 0, cortadas = 0;
+  let total = 0, puntos = 0, terminaron = 0, cortadas = 0, gane = 0, empate = 0, perdi = 0;
   for (const p of partidas) {
     if (p.sans.length < k || camino.some((s, i) => p.sans[i] !== s)) continue;
     total++; puntos += p.puntos;
+    if (p.puntos === 1) gane++; else if (p.puntos === 0) perdi++; else empate++;
     const s = p.sans[k];
     if (!s) { if (p.sigue) cortadas++; else terminaron++; continue; }
     const f = filas.get(s) || { san: s, n: 0, puntos: 0, gane: 0, empate: 0, perdi: 0 };
@@ -1176,12 +1177,17 @@ function arbolMio(partidas, camino) {
     filas.set(s, f);
   }
   const orden = [...filas.values()].sort((a, b) => b.n - a.n || b.puntos - a.puntos || (a.san < b.san ? -1 : 1));
-  return { total, puntos, terminaron, cortadas, filas: orden };
+  return { total, puntos, terminaron, cortadas, gane, empate, perdi, filas: orden };
 }
-/* los puntos como se dicen en ajedrez: 7½, ½, 0 (nunca 7.5) */
-const textoPuntos = x => {
-  const e = Math.floor(x + 1e-9), m = x - e > 0.25;
-  return e === 0 && m ? "½" : e + (m ? "½" : "");
-};
+/* el renglón bajo la tabla del explorador (revisor de UX, v1.55): sin
+   partidas de ese color, el final de la rama o el tope. Y con filas, las
+   que terminaron justo ahí (revisor de ajedrez, v1.59: el resumen de
+   arriba las cuenta y la tabla no; 3.Qxe5+ y el rival abandonó) */
+function finExpl(a, hayMias, lado) {
+  if (!hayMias) return `Todavía no hay partidas tuyas con ${lado}.`;
+  if (!a.filas.length) return a.cortadas ? `Tus partidas se miran hasta la jugada ${PLIES_EXPLORADOR / 2}.`
+    : "Ninguna partida tuya siguió desde acá.";
+  return !a.terminaron ? "" : a.terminaron === 1 ? "1 partida terminó acá." : `${a.terminaron} partidas terminaron acá.`;
+}
 
 /* ===================== fin del bloque de análisis ====================== */

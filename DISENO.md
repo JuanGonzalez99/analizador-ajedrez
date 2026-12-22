@@ -44,6 +44,7 @@ se dice con la luz, no con sombras**: lo que está más arriba es más claro.
 | `--marca` | `#3f5163` | lo que se dibuja con el botón derecho | (ya existe) |
 | el progreso | `--acento` sobre riel `--linea` | la barra de análisis, en el inicio y arriba de la Partida (v0.127) | 4,9 contra el riel |
 | la evaluación en la compu | blancas en `--tenue`, negras `#33373c` | la barra y la curva de la Partida desde 1000 (v1.22). En el crema `#d9d5cc` del celu eran lo más luminoso de la pantalla, como la barra de progreso blanca de antes | 4,7 entre los dos lados |
+| `--res-gane` / `--res-tablas` / `--res-perdi` | `#d9d5cc` / `#55585d` / `#121416` | los tres tramos de cómo te fue, en el resumen del explorador (v1.59): de claro a oscuro, siempre desde tu lado, también con negras. Propios y no los de la evaluación, que dicen "blancas" y "negras"; las perdidas con borde `--linea` | tablas contra perdidas 2,6, debajo del 3:1 de un gráfico: **se acepta** porque la leyenda dice lo mismo con texto |
 
 **El borde de campo no es el que pidió el revisor.** Pidió `#6b6f75` "a 3:1",
 y lo da sobre el fondo (3,3) pero **no sobre la superficie (2,85)**, que es
@@ -505,6 +506,15 @@ Cada entrada: qué, si le copa o no, y el porqué con sus palabras cuando las
 hay. Las primeras salen del historial del traspaso.
 
 ### Le copa
+- **En el explorador, el porcentaje y el detalle de dónde estás** (22-dic-2026,
+  v1.59). "Puntos 8½" no lo entendía: *"no entiendo qué significa la columna
+  puntos"*. De cuatro formas eligió el porcentaje ("Sacaste 61 %") y pidió
+  *"que al tocarla aparezca el detalle"* de ganadas, tablas y perdidas; de
+  tres, eligió el resumen arriba de la tabla, que aparece al bajar a la
+  jugada. *Lectura mía:* un número que se compara entre filas le sirve más
+  que uno exacto que hay que dividir, y el detalle lo quiere a mano pero
+  no en cada fila. La barra acá sí: la pidió él, es una sola, y lo que
+  dice está escrito en la leyenda.
 - **Que la tarjeta de un mate diga por qué funciona** (4-dic-2026, criterio
   de "La tarjeta cuenta ideas"): *"me copa"*. Después de "Jaque mate.",
   quién cuida a la pieza que da mate o qué le tapa la salida al rey. Y

@@ -45,6 +45,10 @@
     --acento: #7cbf5a; --sobre-acento: #13210c;
     --casilla-clara: #e6e1d3; --casilla-oscura: #7f9466;
     --eval-blancas: #d9d5cc; --eval-negras: #33373c;
+    /* los tramos de cómo te fue (v1.59, el resumen del explorador): de
+       claro a oscuro, siempre desde tu lado; propios y no los de la
+       evaluación, que dicen "blancas" y "negras" */
+    --res-gane: #d9d5cc; --res-tablas: #55585d; --res-perdi: #121416;
     /* letra: seis tamaños (§1.4) */
     --t-titulo: 22px; --t-subtitulo: 18px; --t-cuerpo: 16px;
     --t-secundario: 14px; --t-leyenda: 12.5px; --t-minimo: 11px;
@@ -1133,6 +1137,29 @@
   #explTabla.tw { overflow: visible; }
   .explT.esqueleto i { display: inline-block; width: 32px; height: 10px; border-radius: 5px; background: var(--linea); }
   .explT.esqueleto td:first-child i { width: 40px; }
+  /* la fila del esqueleto, del alto de la que llega (revisor de UX, v1.59:
+     el botón de la jugada la estira al alto del botón más el borde) */
+  .explT.esqueleto td:first-child::before { content: ""; display: inline-block; height: 48px; vertical-align: middle; }
+  /* el resumen de arriba (v1.59): la única barra de la pantalla, pedida por
+     Juan para ver ganadas, tablas y perdidas. Neutros de claro a oscuro, como
+     la barra de evaluación: lo claro es lo bueno para vos */
+  .explRes { margin: var(--e-1) 0 var(--e-4); }
+  .explRes:empty { display: none; }
+  .explRes p { margin: 0 0 var(--e-2); color: var(--tenue); font-size: var(--t-secundario); }
+  .explRes p b { color: var(--texto); font-weight: 600; }
+  /* sin números adentro (revisor de UX: repetían la leyenda, 4 px más
+     abajo), así que 12 de alto alcanza y pesa menos el crema */
+  .explBarra { display: flex; height: 12px; border-radius: var(--r-chico); overflow: hidden; background: var(--linea); }
+  .explBarra .g { background: var(--res-gane); }
+  .explBarra .t { background: var(--res-tablas); }
+  .explBarra .p { background: var(--res-perdi); box-shadow: inset 0 0 0 1px var(--linea); }
+  /* "N tablas" bajo su tramo y no al medio (revisor de UX): lo ubica
+     `ubicarLeyendaExpl`, a 8 o más de los de las puntas */
+  .explLey { display: flex; justify-content: space-between; position: relative; margin-top: var(--e-1);
+    color: var(--tenue); font-size: var(--t-leyenda); }
+  .explLey .lt { position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .explRes .esqueleto i { display: inline-block; width: 120px; height: 10px; border-radius: 5px; background: var(--linea); vertical-align: middle; }
+  .explRes .esqueleto .explLey i { width: 56px; }
   .explRiel { height: 4px; border-radius: 2px; background: var(--linea); margin: var(--e-2) 0; overflow: hidden; }
   .explRiel i { display: block; height: 100%; width: 0; background: var(--acento); }
   .explNota { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-2) 0; }

@@ -1098,6 +1098,7 @@ test("ninguna tabla calcula el porcentaje por su cuenta", () => {
   const permitido = {
     "100 * f.malas / f.total": "const pct = f =>",    // la tasa, una sola vez
     "100 * f.total / total": "function tablaReparto",  // el reparto, adentro suyo
+    "100 * puntos / n": "const pctPuntos =",          // los puntos del explorador (v1.59)
   };
   const sueltos = [...html.matchAll(/100 \* \w[\w.]* \/ \w[\w.]*/g)].map(m => m[0]);
   assert.ok(sueltos.length, "no quedó ningún cálculo de porcentaje");
@@ -6522,11 +6523,22 @@ test("arbolMio: una fila por jugada, la más jugada arriba, tablas como ½", () 
   const r0 = A.arbolMio(ps, []);
   assert.deepEqual(r0.filas.map(f => [f.san, f.n, f.puntos]), [["e4", 4, 2.5], ["d4", 1, 1]]);
   assert.equal(r0.total, 5);
+  /* a mano y con una de cada (revisor de ajedrez, v1.59: el mutante que
+     contaba la perdida como tablas pasaba, porque en ["e4","c5"] no hay
+     ninguna perdida) */
+  assert.deepEqual({ gane: r0.gane, empate: r0.empate, perdi: r0.perdi }, { gane: 3, empate: 1, perdi: 1 });
   const r = A.arbolMio(ps, ["e4", "c5"]);
   assert.deepEqual({ total: r.total, puntos: r.puntos, terminaron: r.terminaron }, { total: 3, puntos: 2.5, terminaron: 1 });
   assert.deepEqual(r.filas.map(f => [f.san, f.n, f.gane, f.empate, f.perdi]), [["Nf3", 1, 1, 0, 0], ["Nc3", 1, 0, 1, 0]]);
   assert.equal(A.arbolMio(ps, ["c4"]).total, 0);
-  assert.deepEqual([0, 0.5, 1, 7.5, 12].map(A.textoPuntos), ["0", "½", "1", "7½", "12"]);
+  assert.equal(A.finExpl(r, true, "blancas"), "1 partida terminó acá.", "con filas, la que terminó ahí se nombra");
+  assert.equal(A.finExpl(A.arbolMio(ps, ["e4", "c5", "Nf3"]), true, "blancas"), "Ninguna partida tuya siguió desde acá.");
+  assert.equal(A.finExpl(r0, false, "negras"), "Todavía no hay partidas tuyas con negras.");
+  assert.equal(A.finExpl(r0, true, "blancas"), "");
+  assert.deepEqual({ gane: r.gane, empate: r.empate, perdi: r.perdi }, { gane: 2, empate: 1, perdi: 0 }, "los totales cuentan también la que terminó ahí");
+  assert.deepEqual([[0, 1], [8.5, 14], [1, 1], [0.5, 1], [2, 3], [0, 0]].map(([p, n]) => T.pctPuntos(p, n)),
+    ["0\u00a0%", "61\u00a0%", "100\u00a0%", "50\u00a0%", "67\u00a0%", ""]);
+  assert.equal(T.pctPuntos(199.5, 200), ">99\u00a0%", "como todo porcentaje: no dice 100 si no las ganó todas");
 });
 
 /* LO QUE VIO EL REVISOR DE AJEDREZ EN LA v1.55, con las partidas reales
@@ -6557,15 +6569,25 @@ test("el explorador: el tope no es un final, y en ningún nodo total ≠ filas +
   const lote = [];
   for (const f of fs.readdirSync(new URL(".", import.meta.url)).filter(f => f.endsWith(".pgn"))) {
     const pgn = fs.readFileSync(new URL(f, import.meta.url), "utf8");
-    const p = T.partidaExpl({ rules: "chess", pgn, white: { username: "yo", result: "win" }, black: { username: "el", result: "resigned" } }, "yo");
+    /* resultados mezclados (revisor de ajedrez, v1.59): con todas ganadas,
+       un mutante que cambia perdidas por tablas no se ve en ningún nodo */
+    const k = lote.length % 3, res = [["win", "resigned"], ["agreed", "agreed"], ["resigned", "win"]][k];
+    const p = T.partidaExpl({ rules: "chess", pgn, white: { username: "yo", result: res[0] }, black: { username: "el", result: res[1] } }, "yo");
     if (p) lote.push(Object.assign(p, { largo: A.sansDelPgn(pgn, 999).length }));
   }
   assert.ok(lote.some(p => p.sigue), "ninguna partida de prueba pasa del tope");
+  assert.ok(new Set(lote.map(p => p.puntos)).size === 3, "el lote no mezcla ganadas, tablas y perdidas");
   const recorrer = camino => {
     const a = A.arbolMio(lote, camino);
     assert.equal(a.total, a.filas.reduce((x, f) => x + f.n, 0) + a.terminaron + a.cortadas, camino.join(" "));
     const ahi = lote.filter(p => p.sans.length === camino.length && camino.every((s, i) => p.sans[i] === s));
     assert.equal(a.terminaron, ahi.filter(p => p.largo === camino.length).length, "terminaron de verdad en " + camino.join(" "));
+    /* el resumen de arriba (v1.59) sale de las mismas cuentas */
+    assert.equal(a.gane + a.empate + a.perdi, a.total, "ganadas + tablas + perdidas en " + camino.join(" "));
+    assert.equal(a.puntos, a.gane + a.empate / 2, "puntos en " + camino.join(" "));
+    /* lo que el resumen cuenta y la tabla no, lo dice el renglón de abajo
+       (revisor de ajedrez, v1.59: 3.Qxe5+ y el rival abandonó) */
+    if (a.terminaron && a.filas.length) assert.match(A.finExpl(a, true, "blancas"), new RegExp(`^${a.terminaron} partidas? termin(ó|aron) acá`), camino.join(" "));
     for (const f of a.filas) recorrer(camino.concat(f.san));
   };
   recorrer([]);

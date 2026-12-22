@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "../chess.js";
 import { partidaFalsa } from "./falso.mjs";
-import { aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto, elegidaEnCadaCategoria } from "./tira.mjs";
+import { esqueletosQueSaltan, aplastados, hojaDeMas, trabados, abiertoTapado, costado, medirCaptura, informarMedidas, abrirApp, tramosDeAncho, alinear, espacios, COMPU, huecoTablero, layoutViejo, recortados, anillosConMouse, vacioALosCostados, apagadosATeclado, disposicion, recorte, asomaEnEsquinas, sinEstados, hoverComoElegido, estirados, vigilarQuieto, leerQuieto, elegidaEnCadaCategoria } from "./tira.mjs";
 import { revisarAMedias } from "./amedias.mjs";
 /* lo que juntó `vigilarQuieto`, impreso igual en cada lugar donde algo
    corre solo (segunda parte, 17-dic: el mes, las encadenadas, la barra) */
@@ -1991,15 +1991,21 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   {
     await pg.evaluate(() => document.getElementById("navAprender").click());
     await pg.waitForTimeout(600);
-    const ex = await pg.evaluate(() => {
+    /* el esqueleto, del alto de lo que llega (v1.59): se arranca leyendo y
+       los datos llegan adentro de \`esqueletosQueSaltan\` */
+    await pg.evaluate(() => window.__expl.datos(null));
+    let ex;
+    const saltan = await esqueletosQueSaltan(pg, async pg => { ex = await pg.evaluate(() => {
       const P = [], add = (s, n, pts, lado = "w") => { for (let i = 0; i < n; i++)
         P.push({ lado, sans: s.split(" "), puntos: i < Math.floor(pts) ? 1 : (i === Math.floor(pts) && pts % 1 ? 0.5 : 0) }); };
       add("e4 c5 Nf3 d6 d4", 14, 8.5); add("e4 c5 Nf3 Nc6 d4", 11, 5); add("e4 c5 Nf3 e6 d4", 7, 4.5); add("e4 c5 Nf3 a6 c3", 2, 2);
       add("e4 e5 Nf3", 60, 31); add("d4 d5 c4", 31, 14.5); add("d4 d5 c4 e6", 12, 5.5, "b");
       window.__expl.datos(P); window.__expl.ir(["e4", "c5", "Nf3"]);
       return { filas: document.querySelectorAll("#explTabla tbody tr").length, nom: document.getElementById("explNom").textContent,
-               sub: document.getElementById("explSub").textContent };
-    });
+               sub: document.getElementById("explSub").textContent, res: document.getElementById("explRes").textContent,
+               ley: (document.querySelector("#explRes .explLey") || {}).textContent || "" };
+    }); });
+    if (saltan.length) console.log("OJO: un esqueleto no tiene el alto de lo que llega: " + saltan.join(", "));
     await foto("aprender");
     await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(400);
     await pg.mouse.move(2, 2);
@@ -2009,9 +2015,14 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(300);
     ex.fin = await pg.evaluate(() => { window.__expl.ir(["e4", "c5", "Nf3", "a6", "c3"]);
       return { filas: document.querySelectorAll("#explTabla tbody tr").length, fin: document.getElementById("explFin").textContent,
-               pie: document.getElementById("explPie").textContent }; });
-    console.log("aprender:      ", JSON.stringify(ex), "(filas 4, Defensa siciliana, 34 partidas; sobra1366 0; en el fin 0 filas, el renglón del fin y el pie sin ½)");
-    if (ex.filas !== 4 || ex.sobra1366 > 0 || ex.fin.filas || !/Ninguna/.test(ex.fin.fin) || /½/.test(ex.fin.pie)) console.log("OJO: el explorador de Aprender no dice lo que debe: " + JSON.stringify(ex));
+               pie: document.getElementById("explPie").textContent, res: document.getElementById("explRes").textContent }; });
+    /* el resumen de arriba (v1.59) suma lo mismo que dice la cabecera, y el
+       pie explica el porcentaje solo si hay alguno a la vista */
+    const suma = s => (s.match(/^(\d+) ganadas?(\d+) tablas(\d+) perdidas?$/) || []).slice(1).reduce((x, y) => x + +y, 0);
+    ex.sumaRes = suma(ex.ley); ex.totalSub = +(ex.sub.match(/\d+/) || [0])[0];
+    console.log("aprender:      ", JSON.stringify(ex), "(filas 4, Defensa siciliana, 34 partidas, sumaRes = totalSub; sobra1366 0; en el fin 0 filas, el renglón del fin, y el pie con ½ porque hay resumen)");
+    if (ex.filas !== 4 || ex.sobra1366 > 0 || ex.sumaRes !== ex.totalSub || !/%/.test(ex.res) || ex.fin.filas || !/Ninguna/.test(ex.fin.fin) ||
+        /½/.test(ex.fin.pie) !== /%/.test(ex.fin.res)) console.log("OJO: el explorador de Aprender no dice lo que debe: " + JSON.stringify(ex));
   }
   /* LA POSICIÓN QUE LLEGA YA TERMINADA (revisor, v1.2): sin jugadas de
      Juan, "Otra vez" no tiene a qué volver y no tiene que verse */

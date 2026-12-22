@@ -7,7 +7,7 @@
    variantes (960). Se leen una vez por sesión y por usuario: no se
    guardan, porque el mes en curso cambia y leerlas son segundos.
    Las cuentas, puras, viven en el bloque de análisis (`sansDelPgn`,
-   `arbolMio`, `textoPuntos`). */
+   `arbolMio`, `pctPuntos`). */
 const EXPL = { usuario: "", partidas: null, cargando: null, hechos: 0, meses: 0, lado: "w", camino: [], error: "" };
 
 const escExpl = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -86,7 +86,7 @@ function pintarExpl() {
   pintarCaminoExpl();
   const lado = EXPL.lado === "w" ? "blancas" : "negras";
   if (sinUsuario) {
-    $("explSub").textContent = ""; $("explTabla").innerHTML = ""; $("explFin").textContent = ""; $("explPie").textContent = "";
+    $("explSub").textContent = ""; $("explRes").innerHTML = ""; $("explTabla").innerHTML = ""; $("explFin").textContent = ""; $("explPie").textContent = "";
     return;
   }
   if (!EXPL.partidas) {
@@ -96,7 +96,9 @@ function pintarExpl() {
     $("explCargaTxt").textContent = `Leyendo tus partidas de chess.com: ${EXPL.hechos} de ${cuantas(EXPL.meses, "mes", "meses")}.`;
     /* el esqueleto de la tabla: las filas llegan donde van a estar */
     const vacias = "<tr><td><i></i></td><td><i></i></td><td><i></i></td></tr>".repeat(4);
-    $("explTabla").innerHTML = `<table class="explT esqueleto" aria-hidden="true"><thead><tr><th>Jugada</th><th>Partidas</th><th>Puntos</th></tr></thead><tbody>${vacias}</tbody></table>`;
+    /* el resumen de arriba también en esqueleto: llega donde va a estar */
+    $("explRes").innerHTML = '<div class="esqueleto" aria-hidden="true"><p><i></i>\u200b</p><div class="explBarra"></div><div class="explLey"><span><i></i>\u200b</span><span><i></i>\u200b</span><span><i></i>\u200b</span></div></div>';
+    $("explTabla").innerHTML = `<table class="explT esqueleto" aria-hidden="true"><thead><tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th></tr></thead><tbody>${vacias}</tbody></table>`;
     $("explFin").textContent = ""; $("explPie").textContent = "";
     return;
   }
@@ -105,25 +107,53 @@ function pintarExpl() {
   $("explSub").textContent = !EXPL.camino.length
     ? cuantas(a.total, `partida tuya con ${lado}`, `partidas tuyas con ${lado}`)
     : cuantas(a.total, "partida tuya pasó por acá", "partidas tuyas pasaron por acá");
+  /* cómo te fue desde acá (v1.59, la 3 de tres, Juan): el detalle de la
+     jugada que tocaste sale al bajar a ella, sin otro lugar para tocar en la
+     fila; en el inicio, el total del color. Va aunque la rama termine acá */
+  $("explRes").innerHTML = a.total ? resumenExpl(a, EXPL.camino.length ? "Desde acá" : `Con ${lado}`) : "";
+  ubicarLeyendaExpl();
   $("explTabla").innerHTML = a.filas.length
-    ? `<table class="explT"><thead><tr><th>Jugada</th><th>Partidas</th><th>Puntos</th></tr></thead><tbody>` +
+    ? `<table class="explT"><thead><tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th></tr></thead><tbody>` +
       a.filas.map(f => `<tr data-san="${escExpl(f.san)}"><td><button type="button" title="${escExpl(textoFilaExpl(f))}">${escExpl(f.san)}</button></td>` +
-        `<td>${f.n}</td><td>${textoPuntos(f.puntos)}</td></tr>`).join("") + "</tbody></table>"
+        `<td>${f.n}</td><td>${pctPuntos(f.puntos, f.n)}</td></tr>`).join("") + "</tbody></table>"
     : "";
   /* el final de la rama (revisor de UX): ninguna siguió, o no hay ninguna */
-  $("explFin").textContent = !mias.length ? `Todavía no hay partidas tuyas con ${lado}.`
-    : a.filas.length ? "" : a.cortadas ? `Tus partidas se miran hasta la jugada ${PLIES_EXPLORADOR / 2}.`
-    : "Ninguna partida tuya siguió desde acá.";
-  /* "Las tablas cuentan ½" en su renglón y solo con tabla: partida al final
-     dejaba "½." huérfano (revisor de UX) */
-  const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.filas.length ? "<br>Las tablas cuentan ½." : "");
+  $("explFin").textContent = finExpl(a, mias.length > 0, lado);
+  /* cómo se cuenta el porcentaje, en su renglón y solo si hay alguno a la
+     vista (revisor de UX: al final de la partida dejaba "½." huérfano) */
+  const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.total ? "<br>Ganar suma 1 y tablas ½: 100\u00a0% es ganarlas todas." : "");
   $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias.${extra}`;
   /* los atajos hablan de la tabla solo si hay tabla */
   document.querySelector(".explAtajos").textContent = a.filas.length
     ? "← vuelve una jugada · ↑ ↓ y Enter recorren la tabla" : EXPL.camino.length ? "← vuelve una jugada" : "";
 }
-const textoFilaExpl = f => `${cuantas(f.n, "partida", "partidas")}: ${textoPuntos(f.puntos)} ${f.puntos === 1 || f.puntos === 0.5 ? "punto" : "puntos"} (` +
+const textoFilaExpl = f => `${cuantas(f.n, "partida", "partidas")}: sacaste ${pctPuntos(f.puntos, f.n)} de los puntos (` +
   `${cuantas(f.gane, "ganada", "ganadas")}, ${f.empate} tablas, ${cuantas(f.perdi, "perdida", "perdidas")})`;
+/* el renglón del porcentaje, la barra y su leyenda. La barra es de
+   adorno (aria-hidden): lo que dice está en la leyenda. "de los puntos"
+   (revisor de ajedrez): sin tablas casi, "59 %" a secas se lee como
+   ganadas, y la barra lo confirmaba. `data-de` dice qué tramo nombra cada
+   rótulo (lo mide `leyendaFuera` del arnés); el de tablas, en el centro
+   de su tramo (`data-centro`, 0 a 1) */
+function resumenExpl(a, quien) {
+  const tramo = (k, c) => a[k] ? `<span class="${c}" style="flex:${a[k]}"></span>` : "";
+  const centro = a.empate ? (a.gane + a.empate / 2) / a.total : 0.5;
+  return `<p>${quien} sacaste <b>${pctPuntos(a.puntos, a.total)}</b> de los puntos</p>` +
+    `<div class="explBarra" aria-hidden="true">${tramo("gane", "g")}${tramo("empate", "t")}${tramo("perdi", "p")}</div>` +
+    `<div class="explLey" data-centro="${centro}"><span data-de="g">${cuantas(a.gane, "ganada", "ganadas")}</span>` +
+    `<span class="lt" data-de="t">${a.empate} tablas</span><span data-de="p">${cuantas(a.perdi, "perdida", "perdidas")}</span></div>`;
+}
+/* el rótulo de tablas bajo su tramo, a 8 o más de los de las puntas; se
+   vuelve a ubicar si cambia el ancho (la compu, o al mostrarse la zona) */
+function ubicarLeyendaExpl() {
+  const ley = document.querySelector("#explRes .explLey[data-centro]");
+  if (!ley) return;
+  const [g, t, p] = ley.children, W = ley.clientWidth, mt = t.offsetWidth / 2;
+  const min = g.offsetWidth + 8 + mt, max = W - p.offsetWidth - 8 - mt;
+  const x = +ley.dataset.centro * W;
+  t.style.left = (min > max ? W / 2 : Math.max(min, Math.min(max, x))) + "px";
+}
+if (window.ResizeObserver) new ResizeObserver(ubicarLeyendaExpl).observe($("explRes"));
 
 /* el camino: Inicio y cada jugada, tocables para volver (48 de toque) */
 function pintarCaminoExpl() {

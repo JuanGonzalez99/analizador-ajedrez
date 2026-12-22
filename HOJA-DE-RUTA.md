@@ -1275,3 +1275,10 @@ Pendientes que estaban anotados solo en el traspaso.
       de ajedrez, v1.47): el de la Partida trae un link a la posición de
       antes de cada momento crítico; el de Posiciones (`textoProfe`), no.
       Que los dos digan lo mismo, y `PROFE.md` en un solo lugar.
+- [ ] **El porcentaje del explorador con pocas partidas** (revisor de
+      ajedrez, v1.59): el 96 % de las filas de Juan (4976 de 5185) son de
+      una partida y dicen "100 %" o "0 %" al lado de filas de 14 con
+      "61 %". Juan eligió el porcentaje para comparar filas, o sea como una
+      tasa, y §5.2 pide margen siempre. Forma nueva, con variantes: el rango
+      de Wilson tenue como en el Mes ("61 % (36–82)"), solo en el título y
+      el resumen, o las filas de una partida aparte.
