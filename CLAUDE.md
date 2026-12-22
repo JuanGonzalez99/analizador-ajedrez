@@ -130,6 +130,12 @@ quiera cambiar.
   Decisiones; el "⋯" es para cómo se juega, adónde se va es una pantalla)
   y **grepear `DISENO.md` §2** por la zona y la pantalla: lo que Juan eligió
   no lo pisa ninguna variante sin decirlo.
+- **Un control nuevo en una maqueta dice por qué no sirve el que la app ya
+  usa en esa zona**, y "no entra" va con la medida (v1.58: un segmentado y
+  un − / + donde todo eran selects).
+- **El estado que dispara un control se dibuja con el control todavía
+  abierto, en todos sus finales** (a mitad, listo y falló): la hoja o el
+  menú tapan lo que avisa abajo (v1.58).
 - **Antes de dibujar sobre un componente que ya existe, grepear el
   traspaso por su id** (`tileMejor`, `btnAlts`) y releer las variantes que
   se descartaron ahí, con su porqué: una variante que repite una
@@ -182,6 +188,9 @@ quiera cambiar.
   calculó). Atrapa todo lo que corre async y se pinta después: la Pista, la
   Nota, cambiar color o nivel a mitad de una espera. Y todo campo nuevo de
   `POS` que decide algo se cruza con `datosSigue` y su carga.
+- **Al sumar un rival o un modo, recorrer cada frase que nombra al de
+  antes** ("el motor", en `PROFE.md` y en `src/`) preguntando si vale para
+  los dos (v1.58).
 - **Un arreglo va contra lo que supone el código, no contra el caso**: qué
   suposición rompía y qué otros casos la rompen; un solo predicado, y si
   saca algo de una cuenta, todas las cuentas de lo mismo pasan por él.

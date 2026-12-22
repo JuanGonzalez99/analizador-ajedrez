@@ -62,6 +62,15 @@ qué otros casos cubre.
 
 ## Prevenciones pendientes
 
+- **Dos estados distintos, dos capturas distintas** (v1.58, causa C):
+  `mirar` y las maquetas de `tira.mjs` avisan si dos capturas de estados
+  con otro nombre salen idénticas byte a byte. Atrapa todo estado que se
+  cree fotografiado y no lo está.
+- **La Pista no queda colgada** (v1.58, causa A): el mono toca Reintentar
+  con una pista en curso, y una regla: "Buscando una pista…" no dura más
+  que el motor. Atrapa todo botón que cancela al motor sin mirar quién lo
+  estaba usando.
+
 Las que todavía no se aplicaron. **La tarea de la noche las hace primero**,
 antes de los ítems, y no cuentan como ítem. Al hacerlas se borran de acá y
 quedan en el registro. **Tope: 20.** Si pasan, la revisión del domingo las
@@ -272,6 +281,10 @@ código; causas B, C y D; en `npm test` y `frases-motor`):
   la aplica una sesión de día con Juan, no la noche.**
 
 ## Registro
+
+**Maia de rival, v1.58 (21-dic, de día; revisor de UX).** La maqueta traía un segmentado y un − / + donde la app usa selects (causa D), y con la hoja abierta no se veía que la bajada había fallado, aunque la captura estaba (causa A; el pedido había nombrado solo "bajando"). La captura "pensando" era idéntica a "jugando" porque el arnés pone la espera en 0 (causa C). Prevención aplicada: dos reglas en `CLAUDE.md`, "Decidir la forma". Atrapan todo control nuevo dibujado de memoria y toda carga que nace en una hoja o un menú.
+
+**Maia de rival, v1.58 (21-dic, de día; revisor de ajedrez).** Lo logrado se pensó con el link que pide motor y se juega con Maia, y no al revés: decía "Lograda contra Maia 1000" sin que Maia moviera, y un logro pisaba al otro (causa B). Una falla al pensar, y no al bajar, dejaba la partida muda; y cambiar de rival con la partida terminada le mentía al profe, desde los niveles (causa A). `PROFE.md` decía "el motor" en lo que ya valía para los dos (causa F). Prevención aplicada: tres pruebas en `npm test` (qué pide el link × quién movió × lo ya logrado; un Worker de mentira que falla en cada paso; el cambio después del final) y la regla de recorrer cada frase que nombra al de antes.
 
 **El aviso de la compu, variantes sin ganadora (21-dic, noche; revisor de UX).** El revisor eligió B (abajo a la derecha) sobre medidas hechas con un solo texto corto, y al medir el más largo B tapaba las últimas filas de la planilla de 1000 a 1366 (causa A: el valor más largo de un texto que cambia; la prevención se sumó al principio "Todo texto que cambia, con su valor más largo"). Y el ítem tiene una mitad de celu que las variantes no cubrían (causa G): `CLAUDE.md` (Construir) pide releer el ítem entero antes de tacharlo. No se aplicó nada.
 
