@@ -10,6 +10,24 @@
    `arbolMio`, `pctPuntos`). */
 const EXPL = { usuario: "", partidas: null, cargando: null, hechos: 0, meses: 0, lado: "w", camino: [], error: "" };
 
+/* LO QUE JUEGA LA GENTE (etapa del Explorador): `gente.json`, casi 1 MB
+   comprimido, se baja la primera vez que se entra a Aprender y no al abrir
+   la app; queda en memoria la sesión. Si falla, la tabla sigue con lo tuyo
+   y lo dice el renglón de la gente; se vuelve a probar al volver a entrar. */
+const GENTE = { mapa: null, pedido: null, error: false };
+function cargarGente() {
+  return GENTE.pedido = GENTE.pedido || (async () => {
+    try {
+      GENTE.mapa = leerGente(await (await fetch("./gente.json")).json());
+      window.LOG.add("·", `aperturas: la gente, ${GENTE.mapa.size} posiciones`);
+    } catch (e) {
+      GENTE.error = true;
+      window.LOG.add("!", "aperturas: no se pudo bajar lo de la gente: " + (e.message || e));
+    }
+    if (VISTA === "aprender") pintarExpl();
+  })();
+}
+
 const escExpl = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* al entrar a la pantalla: si cambió el usuario, se vuelve a leer */
@@ -86,7 +104,7 @@ function pintarExpl() {
   pintarCaminoExpl();
   const lado = EXPL.lado === "w" ? "blancas" : "negras";
   if (sinUsuario) {
-    $("explSub").textContent = ""; $("explRes").innerHTML = ""; $("explTabla").innerHTML = ""; $("explFin").textContent = ""; $("explPie").textContent = "";
+    $("explSub").textContent = ""; $("explRes").innerHTML = ""; $("explTabla").innerHTML = ""; $("explFin").textContent = ""; $("explPie").textContent = ""; $("explGente").textContent = "";
     return;
   }
   if (!EXPL.partidas) {
@@ -95,38 +113,86 @@ function pintarExpl() {
     $("explProg").style.width = Math.round((EXPL.meses ? EXPL.hechos / EXPL.meses : 0) * 100) + "%";
     $("explCargaTxt").textContent = `Leyendo tus partidas de chess.com: ${EXPL.hechos} de ${cuantas(EXPL.meses, "mes", "meses")}.`;
     /* el esqueleto de la tabla: las filas llegan donde van a estar */
-    const vacias = "<tr><td><i></i></td><td><i></i></td><td><i></i></td></tr>".repeat(4);
+    /* cuántas: las de la gente desde acá, si ya bajó (es lo que la tabla
+       va a tener como mínimo); si no, cuatro */
+    const deGente = GENTE.mapa ? filasJuntas({ filas: [] }, gentePara(GENTE.mapa, fen, EXPL.lado)).length : 0;
+    const vacias = "<tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr>".repeat(deGente || 4);
     /* el resumen de arriba también en esqueleto: llega donde va a estar */
     $("explRes").innerHTML = '<div class="esqueleto" aria-hidden="true"><p><i></i>\u200b</p><div class="explBarra"></div><div class="explLey"><span><i></i>\u200b</span><span><i></i>\u200b</span><span><i></i>\u200b</span></div></div>';
-    $("explTabla").innerHTML = `<table class="explT esqueleto" aria-hidden="true"><thead><tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th></tr></thead><tbody>${vacias}</tbody></table>`;
-    $("explFin").textContent = ""; $("explPie").textContent = "";
+    $("explTabla").innerHTML = `<table class="explT explT5 esqueleto" aria-hidden="true"><thead><tr class="grupos"><th></th><th colspan="2"><span>Vos</span></th><th colspan="2" class="eg"><span>La gente</span></th></tr>` +
+      `<tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th><th class="eg">La juega</th><th class="eg sacan">${EXPL.lado === "w" ? "Blancas sacan" : "Negras sacan"}</th></tr></thead><tbody>${vacias}</tbody></table>`;
+    $("explFin").textContent = ""; $("explPie").textContent = ""; $("explGente").textContent = "";
     return;
   }
   const mias = EXPL.partidas.filter(p => p.lado === EXPL.lado);
   const a = arbolMio(mias, EXPL.camino);
   $("explSub").textContent = !EXPL.camino.length
     ? cuantas(a.total, `partida tuya con ${lado}`, `partidas tuyas con ${lado}`)
-    : cuantas(a.total, "partida tuya pasó por acá", "partidas tuyas pasaron por acá");
+    : a.total ? cuantas(a.total, "partida tuya pasó por acá", "partidas tuyas pasaron por acá") : "Ninguna partida tuya pasó por acá";
   /* cómo te fue desde acá (v1.59, la 3 de tres, Juan): el detalle de la
      jugada que tocaste sale al bajar a ella, sin otro lugar para tocar en la
      fila; en el inicio, el total del color. Va aunque la rama termine acá */
   $("explRes").innerHTML = a.total ? resumenExpl(a, EXPL.camino.length ? "Desde acá" : `Con ${lado}`) : "";
   ubicarLeyendaExpl();
-  $("explTabla").innerHTML = a.filas.length
-    ? `<table class="explT"><thead><tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th></tr></thead><tbody>` +
-      a.filas.map(f => `<tr data-san="${escExpl(f.san)}"><td><button type="button" title="${escExpl(textoFilaExpl(f))}">${escExpl(f.san)}</button></td>` +
-        `<td>${f.n}</td><td>${pctPuntos(f.puntos, f.n)}</td></tr>`).join("") + "</tbody></table>"
-    : "";
+  const gen = GENTE.mapa ? gentePara(GENTE.mapa, fen, EXPL.lado) : null;
+  const filas = filasJuntas(a, gen);
+  $("explTabla").innerHTML = tablaExpl(filas, fen.split(" ")[1] === EXPL.lado, !!gen);
+  $("explGente").textContent = finGente(gen, filas.length > 0);
   /* el final de la rama (revisor de UX): ninguna siguió, o no hay ninguna */
   $("explFin").textContent = finExpl(a, mias.length > 0, lado);
   /* cómo se cuenta el porcentaje, en su renglón y solo si hay alguno a la
      vista (revisor de UX: al final de la partida dejaba "½." huérfano) */
-  const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.total ? "<br>Ganar suma 1 y tablas ½: 100\u00a0% es ganarlas todas." : "");
-  $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias.${extra}`;
+  const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.total || gen ? "<br>Ganar suma 1 y tablas ½: 100\u00a0% es ganarlas todas." : "");
+  const deGente = GENTE.error ? "" : " La gente: un millón de partidas de lichess, de 800 a 1400.";
+  $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias.${deGente}${extra}`;
   /* los atajos hablan de la tabla solo si hay tabla */
-  document.querySelector(".explAtajos").textContent = a.filas.length
+  document.querySelector(".explAtajos").textContent = filas.length
     ? "← vuelve una jugada · ↑ ↓ y Enter recorren la tabla" : EXPL.camino.length ? "← vuelve una jugada" : "";
 }
+/* LA TABLA CON LAS DOS FUENTES (v1.60; de cuatro formas dibujadas, el
+   revisor de UX eligió la B: dos grupos, Vos y La gente, con todos los
+   números en columnas que se comparan entre filas). Lo tuyo y lo de la
+   gente en la misma fila; una jugada que solo jugó la gente también se
+   baja ("0" partidas, "—" sacaste: no hay de qué sacar el porcentaje).
+   Las columnas de la gente están siempre, para que nada salte al bajar
+   jugada tras jugada: en esqueleto mientras baja, con "—" si la posición
+   no está en el archivo o si no se pudo bajar (lo dice `finGente`). */
+/* el porcentaje de la gente por `enteroPct` con lo que pasó de verdad: 0
+   de 3 es "0 %" y no "<1 %". "Sacan" con menos de `POCAS_GENTE` partidas
+   de esa jugada va "—" (revisor de ajedrez: la mitad de las filas de lo
+   hondo salen de menos de 10, y un 86 % de 7 se leía igual que un 51 % de
+   11.476); el título de la fila dice cuántas son. */
+const POCAS_GENTE = 10;
+const celGente = (f, k) => !GENTE.mapa && !GENTE.error ? "<i></i>" : !f ? "—"
+  : k === "saca" && f.n < POCAS_GENTE ? "—" : enteroPct(f[k], f[k], 100);
+function tablaExpl(filas, tuTurno, hayGente) {
+  if (!filas.length) return "";
+  /* el color en el rótulo (revisor de ajedrez): en la jugada del rival,
+     "Sacan" se leía como lo que saca el que la juega */
+  const sacan = EXPL.lado === "w" ? "Blancas sacan" : "Negras sacan";
+  return `<table class="explT explT5"><thead><tr class="grupos"><th></th><th colspan="2"><span>Vos</span></th><th colspan="2" class="eg"><span>La gente</span></th></tr>` +
+    `<tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th><th class="eg">La juega</th><th class="eg sacan">${sacan}</th></tr></thead><tbody>` +
+    filas.map(f => `<tr data-san="${escExpl(f.san)}"><td><button type="button" title="${escExpl(textoFilaJunta(f, tuTurno, hayGente))}">${escExpl(f.san)}</button></td>` +
+      `<td>${f.mia ? f.mia.n : 0}</td><td>${f.mia ? pctPuntos(f.mia.puntos, f.mia.n) : "—"}</td>` +
+      `<td class="eg">${celGente(f.gente, "juega")}</td><td class="eg">${celGente(f.gente, "saca")}</td></tr>`).join("") + "</tbody></table>";
+}
+/* el renglón de la gente bajo la tabla: no se pudo bajar, o el archivo no
+   llega hasta esta posición (menos de 20 partidas en el millón) */
+function finGente(g, hayFilas) {
+  if (GENTE.error) return "No se pudo bajar lo de la gente; se prueba de nuevo al volver a Aprender.";
+  if (!GENTE.mapa || !hayFilas) return "";
+  /* de cuántas sale todo (revisor de ajedrez, §5.1: el denominador a la vista) */
+  if (g) return `La gente: ${g.n.toLocaleString("es-AR")} ${g.n === 1 ? "partida pasó" : "partidas pasaron"} por acá.`;
+  return "La gente no llega hasta acá: menos de 20 partidas de 800 a 1400 pasaron por esta posición.";
+}
+/* el título de la fila; a la jugada del rival, "te la jugaron" */
+/* sin la posición en el archivo no se dice nada de la gente: lo dice el
+   renglón de abajo (revisor de ajedrez); con la posición y sin la jugada,
+   lo que el archivo deja afuera (menos de 3 partidas o del 1 %) */
+const textoFilaJunta = (f, tuTurno, hayGente) => (f.mia ? textoFilaExpl(f.mia) : tuTurno ? "Nunca la jugaste" : "Nunca te la jugaron") +
+  (!f.gente ? (hayGente ? ". La gente la jugó en menos de 3 partidas o en menos del 1\u00a0%" : "")
+    : `. La gente la juega en ${f.gente.n.toLocaleString("es-AR")} de ${f.gente.de.toLocaleString("es-AR")} partidas` +
+      (f.gente.n < POCAS_GENTE ? ": muy pocas para un porcentaje" : `, y ${EXPL.lado === "w" ? "blancas sacan" : "negras sacan"} ${enteroPct(f.gente.saca, f.gente.saca, 100)} de los puntos`));
 const textoFilaExpl = f => `${cuantas(f.n, "partida", "partidas")}: sacaste ${pctPuntos(f.puntos, f.n)} de los puntos (` +
   `${cuantas(f.gane, "ganada", "ganadas")}, ${f.empate} tablas, ${cuantas(f.perdi, "perdida", "perdidas")})`;
 /* el renglón del porcentaje, la barra y su leyenda. La barra es de
@@ -241,8 +307,11 @@ $("navAprender").onclick = seguro("barra: aprender", () => {
   if (VISTA === "aprender") return void window.scrollTo(0, 0);
   /* el libro da los nombres: se pide sin esperarlo y se repinta al llegar */
   cargarLibro().then(() => { if (VISTA === "aprender") pintarExpl(); });
+  if (GENTE.error) { GENTE.error = false; GENTE.pedido = null; }
+  cargarGente();
   irAPantalla("aprender");
 });
 /* para el arnés (`mirar`, las maquetas): cargar partidas de mentira con
    números creíbles y moverse sin tocar, como `__criticoSiempre` */
-window.__expl = { datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };
+window.__expl = { sinGente(error) { GENTE.mapa = null; GENTE.error = !!error; pintarExpl(); },
+  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };

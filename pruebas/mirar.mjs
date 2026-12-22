@@ -1994,7 +1994,9 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.waitForTimeout(600);
     /* el esqueleto, del alto de lo que llega (v1.59): se arranca leyendo y
        los datos llegan adentro de \`esqueletosQueSaltan\` */
-    await pg.evaluate(() => window.__expl.datos(null));
+    /* en la misma posición que lo que llega, con la gente ya bajada (v1.60:
+       el esqueleto cuenta las filas de la gente) */
+    await pg.evaluate(async () => { await window.__expl.conGente(); window.__expl.ir(["e4", "c5", "Nf3"]); window.__expl.datos(null); });
     let ex;
     const saltan = await esqueletosQueSaltan(pg, async pg => { ex = await pg.evaluate(() => {
       const P = [], add = (s, n, pts, lado = "w") => { for (let i = 0; i < n; i++)
@@ -2002,7 +2004,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       add("e4 c5 Nf3 d6 d4", 14, 8.5); add("e4 c5 Nf3 Nc6 d4", 11, 5); add("e4 c5 Nf3 e6 d4", 7, 4.5); add("e4 c5 Nf3 a6 c3", 2, 2);
       add("e4 e5 Nf3", 60, 31); add("d4 d5 c4", 31, 14.5); add("d4 d5 c4 e6", 12, 5.5, "b");
       window.__expl.datos(P); window.__expl.ir(["e4", "c5", "Nf3"]);
-      return { filas: document.querySelectorAll("#explTabla tbody tr").length, nom: document.getElementById("explNom").textContent,
+      /* las filas tuyas: desde la v1.60 se suman las de la gente ("0") */
+      return { filas: [...document.querySelectorAll("#explTabla tbody tr")].filter(t => t.children[1].textContent !== "0").length, nom: document.getElementById("explNom").textContent,
                sub: document.getElementById("explSub").textContent, res: document.getElementById("explRes").textContent,
                ley: (document.querySelector("#explRes .explLey") || {}).textContent || "" };
     }); });
@@ -2014,14 +2017,42 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await medirCaptura(pg, "ancho-1366-aprender", MEDIDAS);
     ex.sobra1366 = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(300);
+    /* en el fin, ninguna fila tuya: desde la v1.60 quedan las de la gente ("0") */
     ex.fin = await pg.evaluate(() => { window.__expl.ir(["e4", "c5", "Nf3", "a6", "c3"]);
-      return { filas: document.querySelectorAll("#explTabla tbody tr").length, fin: document.getElementById("explFin").textContent,
+      return { filas: [...document.querySelectorAll("#explTabla tbody tr")].filter(t => t.children[1].textContent !== "0").length, fin: document.getElementById("explFin").textContent,
                pie: document.getElementById("explPie").textContent, res: document.getElementById("explRes").textContent }; });
     /* el resumen de arriba (v1.59) suma lo mismo que dice la cabecera, y el
        pie explica el porcentaje solo si hay alguno a la vista */
     const suma = s => (s.match(/^(\d+) ganadas?(\d+) tablas(\d+) perdidas?$/) || []).slice(1).reduce((x, y) => x + +y, 0);
     ex.sumaRes = suma(ex.ley); ex.totalSub = +(ex.sub.match(/\d+/) || [0])[0];
     console.log("aprender:      ", JSON.stringify(ex), "(filas 4, Defensa siciliana, 34 partidas, sumaRes = totalSub; sobra1366 0; en el fin 0 filas, el renglón del fin, y el pie con ½ porque hay resumen)");
+    /* LA GENTE AL LADO (v1.60): con el archivo de verdad, en 1.e4 le toca
+       al rival y entran filas que solo jugó la gente ("0" y "—"); la bajada
+       que falla dice que se reintenta y no deja el esqueleto; y a 386, la
+       jugada más larga con conteos de tres cifras no desborda la tabla */
+    {
+      await pg.evaluate(() => window.__expl.conGente());
+      const g = await pg.evaluate(() => { window.__expl.ir(["e4"]);
+        const tr = [...document.querySelectorAll("#explTabla tbody tr")];
+        return { filas: tr.length, soloGente: tr.filter(t => t.children[1].textContent === "0" && t.children[2].textContent === "—").length,
+                 conGente: tr.filter(t => /%/.test(t.children[3].textContent)).length, cols: tr[0] ? tr[0].children.length : 0 }; });
+      await pg.evaluate(() => { document.getElementById("explNom").scrollIntoView({ block: "start" }); window.scrollBy(0, -8); }); await foto("aprender-gente");
+      await pg.evaluate(() => window.__expl.sinGente(true));
+      g.fallo = await pg.evaluate(() => ({ txt: document.getElementById("explGente").textContent,
+        esq: document.querySelectorAll("#explTabla td i").length }));
+      await pg.evaluate(() => { document.getElementById("explNom").scrollIntoView({ block: "start" }); window.scrollBy(0, -8); }); await foto("aprender-gente-fallo");
+      await pg.evaluate(() => window.__expl.conGente());
+      await pg.setViewportSize({ width: 386, height: 760 }); await pg.waitForTimeout(300);
+      g.ancho386 = await pg.evaluate(() => { const t = document.querySelector("#explTabla tbody tr button"); if (t) t.textContent = "exd8=Q+";
+        for (const td of document.querySelectorAll("#explTabla tbody td:nth-child(2)")) td.textContent = "140";
+        const w = document.getElementById("explTabla"); return w.scrollWidth - w.clientWidth; });
+      await pg.evaluate(() => { document.getElementById("explNom").scrollIntoView({ block: "start" }); window.scrollBy(0, -8); }); await foto("aprender-gente-386");
+      await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(300);
+      console.log("aprender, la gente:", JSON.stringify(g), "(cols 5, conGente ≥ 3, soloGente ≥ 1; en el fallo el renglón dice que se reintenta y 0 esqueletos; ancho386 ≤ 0)");
+      if (g.cols !== 5 || g.conGente < 3 || g.soloGente < 1 || !/se prueba de nuevo/.test(g.fallo.txt) || g.fallo.esq || g.ancho386 > 0)
+        console.log("OJO: la gente en el explorador no dice lo que debe: " + JSON.stringify(g));
+      await pg.evaluate(() => window.__expl.ir(["e4", "c5", "Nf3", "a6", "c3"]));
+    }
     if (ex.filas !== 4 || ex.sobra1366 > 0 || ex.sumaRes !== ex.totalSub || !/%/.test(ex.res) || ex.fin.filas || !/Ninguna/.test(ex.fin.fin) ||
         /½/.test(ex.fin.pie) !== /%/.test(ex.fin.res)) console.log("OJO: el explorador de Aprender no dice lo que debe: " + JSON.stringify(ex));
   }

@@ -1174,6 +1174,17 @@
   .explRiel i { display: block; height: 100%; width: 0; background: var(--acento); }
   .explNota { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-2) 0; }
   .explNota:empty { display: none; }
+  /* la gente al lado de lo tuyo (etapa del Explorador): su columna en el
+     tenue, porque lo primero es lo tuyo; el esqueleto mientras baja */
+  .explT .eg { color: var(--tenue); }
+  .explT td i { display: inline-block; width: 32px; height: 10px; border-radius: 5px; background: var(--linea); }
+  /* los dos grupos (revisor de UX): cada rótulo centrado sobre sus dos
+     columnas, con su raya solo debajo de ellas y un hueco entre grupos; la
+     raya entera es una sola, la de siempre bajo el encabezado */
+  .explT5 .grupos th { padding-bottom: 0; border-bottom: 0; text-align: center; }
+  .explT5 .grupos th span { display: block; padding-bottom: var(--e-1); border-bottom: 1px solid var(--linea); margin: 0 var(--e-1); }
+  /* "Blancas sacan" en dos renglones: en uno ensanchaba la tabla 30 px a 386 */
+  .explT5 th.sacan { white-space: normal; width: 1%; }
   #explVacia button { min-height: 44px; margin-top: var(--e-1); }
   .explPie { color: var(--tenue); font-size: var(--t-leyenda); margin: var(--e-3) 0 var(--e-6); }
   .explPie:empty { display: none; }
@@ -2403,7 +2414,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.59 · 22-12";
+  window.VERSION = "v1.60 · 22-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3092,6 +3103,7 @@ try {
       <div id="explCarga" class="oculto"><div class="explRiel"><i id="explProg"></i></div><p class="explNota" id="explCargaTxt"></p></div>
       <div class="tw" id="explTabla"></div>
       <p class="explNota" id="explFin"></p>
+      <p class="explNota" id="explGente"></p>
       <div id="explVacia" class="oculto"><p class="explNota">Para ver qué jugás y cómo te va en cada apertura, hace falta tu usuario de chess.com.</p>
         <button type="button" id="explIrAnalisis">Ir a Análisis</button></div>
       <p class="explPie" id="explPie"></p>
@@ -6826,9 +6838,7 @@ function fraseDeApertura(ap, modo) {
 /* EL EXPLORADOR CON TUS PARTIDAS (v1.55, etapa del Explorador de
    aperturas). Lo de la gente espera la red (lichess da 403 desde la
    nube); esto es lo de Juan, con las partidas que la app ya baja de
-   chess.com. Por SECUENCIA de jugadas y no por posición: dos órdenes que
-   llegan a lo mismo son dos filas (se acepta: con tus partidas casi no
-   pasa en las primeras jugadas, y es lo que se ve en la planilla). */
+   chess.com. Desde la v1.60, por posición, como la gente (`arbolMio`). */
 const PLIES_EXPLORADOR = 24;
 /* las jugadas de un PGN en SAN, hasta `tope`: sin cabecera, comentarios
    (`{[%clk …]}`), variantes, números ni resultado. No valida: chess.com
@@ -6852,12 +6862,28 @@ function sansDelPgn(pgn, tope = PLIES_EXPLORADOR) {
    jugada arriba. `total` y `puntos` son de todas las que pasaron por ahí,
    también las que terminaron justo ahí (`terminaron`, sin fila) y las que
    seguían pero se miran hasta el tope (`cortadas`, con `sigue`; revisor de
-   ajedrez: contarlas como terminadas decía "ninguna siguió", y era falso). */
+   ajedrez: contarlas como terminadas decía "ninguna siguió", y era falso).
+   POR POSICIÓN y no por secuencia desde la v1.60 (revisor de ajedrez: con
+   la gente al lado, que se cuenta por posición, 1.d4 Nf6 2.c4 e6 decía
+   "Nunca la jugaste" de 3.Nf3 a quien la jugó por 1.c4 e6 2.d4 Nf6): una
+   partida pasa por acá si en algún momento llega a la posición de
+   `camino`, con el mismo turno, por el orden que sea; cuenta la primera
+   vez. Las claves de cada partida se calculan una vez (`clavesExpl`). */
+function clavesExpl(p) {
+  if (p.claves) return p.claves;
+  const c = new Chess(), claves = [claveGente(c.fen())];
+  for (const s of p.sans) { if (!c.move(s)) break; claves.push(claveGente(c.fen())); }
+  return p.claves = claves;
+}
 function arbolMio(partidas, camino) {
-  const k = camino.length, filas = new Map();
+  const filas = new Map();
   let total = 0, puntos = 0, terminaron = 0, cortadas = 0, gane = 0, empate = 0, perdi = 0;
+  const c = new Chess();
+  for (const s of camino) if (!c.move(s)) break;
+  const destino = claveGente(c.fen());
   for (const p of partidas) {
-    if (p.sans.length < k || camino.some((s, i) => p.sans[i] !== s)) continue;
+    const k = clavesExpl(p).indexOf(destino);
+    if (k < 0) continue;
     total++; puntos += p.puntos;
     if (p.puntos === 1) gane++; else if (p.puntos === 0) perdi++; else empate++;
     const s = p.sans[k];
@@ -6876,9 +6902,80 @@ function arbolMio(partidas, camino) {
    arriba las cuenta y la tabla no; 3.Qxe5+ y el rival abandonó) */
 function finExpl(a, hayMias, lado) {
   if (!hayMias) return `Todavía no hay partidas tuyas con ${lado}.`;
+  /* bajando por una jugada que solo jugó la gente (v1.60): lo dice el
+     subtítulo ("Ninguna partida tuya pasó por acá"), no se repite abajo */
+  if (!a.total) return "";
   if (!a.filas.length) return a.cortadas ? `Tus partidas se miran hasta la jugada ${PLIES_EXPLORADOR / 2}.`
     : "Ninguna partida tuya siguió desde acá.";
   return !a.terminaron ? "" : a.terminaron === 1 ? "1 partida terminó acá." : `${a.terminaron} partidas terminaron acá.`;
+}
+
+/* LO QUE JUEGA LA GENTE (etapa del Explorador, "Tus partidas al lado de la
+   gente"). `gente.json` lo arma `gente/` de la base de lichess (800 a
+   1400, un millón de partidas; formato en `gente/LEEME.md`). Se busca por
+   POSICIÓN, no por camino (traspaso, "El archivo de la gente, armado"):
+   la clave de 7 letras sale del FEN, y la misma cuenta la hace `clave` en
+   gente/src/main.rs. chess.js pone la casilla al paso después de todo
+   avance doble; acá va solo si hay un peón que podría comer (si no, la
+   misma posición tendría dos claves). `gente/clave.mjs` las saca de acá. */
+const LETRAS_GENTE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function claveGente(fen) {
+  let [tablero, turno, enroques, paso] = fen.split(" ");
+  if (paso !== "-") {
+    const fila = tablero.split("/")[turno === "w" ? 3 : 4].replace(/\d/g, d => " ".repeat(+d));
+    const col = paso.charCodeAt(0) - 97, peon = turno === "w" ? "P" : "p";
+    if (fila[col - 1] !== peon && fila[col + 1] !== peon) paso = "-";
+  }
+  let a = 2166136261, b = 2538058380;
+  for (const c of `${tablero} ${turno} ${enroques} ${paso}`) {
+    a = Math.imul(a ^ c.charCodeAt(0), 16777619);
+    b = Math.imul(b ^ c.charCodeAt(0), 1540483477);
+    b ^= b >>> 13;
+  }
+  a ^= a >>> 15; b ^= b >>> 15;
+  let s = "";
+  for (let i = 0; i < 7; i++) s += LETRAS_GENTE[(i < 4 ? a >>> (6 * i) : b >>> (6 * (i - 4))) & 63];
+  return s;
+}
+/* el archivo como Map: clave → { n, filas: [{ san, n, blancas, tablas,
+   negras }] }, con los tres en porcentaje. Las filas no suman `n`: faltan
+   las jugadas raras, y las partidas que terminaron ahí no están en `n`. */
+function leerGente(d) {
+  const m = new Map();
+  for (const r of d.posiciones.split("\n")) {
+    const [clave, n, ...x] = r.split(" ");
+    const filas = [];
+    for (let i = 0; i < x.length; i += 4) {
+      const blancas = +x[i + 2], negras = +x[i + 3];
+      filas.push({ san: x[i], n: +x[i + 1], blancas, tablas: 100 - blancas - negras, negras });
+    }
+    m.set(clave, { n: +n, filas });
+  }
+  return m;
+}
+/* la gente en la posición `fen`, desde el lado de Juan (`lado`, "w" o
+   "b"), como las filas de `arbolMio`: `juega` es qué parte de las
+   partidas de ahí la jugó (0 a 100) y `saca` los puntos de ese lado
+   (ganar 1, tablas ½; 0 a 100), lo mismo que "Sacaste" de las tuyas.
+   null si la posición no está (menos de 20 partidas en el millón). */
+function gentePara(mapa, fen, lado) {
+  const g = mapa && mapa.get(claveGente(fen));
+  if (!g) return null;
+  return { n: g.n, filas: g.filas.map(f => ({ san: f.san, n: f.n, de: g.n, juega: 100 * f.n / g.n,
+    saca: (lado === "w" ? f.blancas : f.negras) + f.tablas / 2 })) };
+}
+/* las filas del explorador con las dos fuentes: las tuyas primero, en su
+   orden (`arbolMio`), y después las de la gente que vos no jugaste, de la
+   más jugada a la menos, si las juega al menos el `minimo` % (las más
+   raras alargan la tabla sin decir nada; con 5 % quedaba afuera 2.Qh5,
+   lo que más enfrenta este nivel con negras: revisor de ajedrez). Cada fila: { san, mia, gente },
+   cualquiera de las dos puede faltar. */
+function filasJuntas(a, g, minimo = 3) {
+  const porSan = new Map(g ? g.filas.map(f => [f.san, f]) : []);
+  const filas = a.filas.map(f => ({ san: f.san, mia: f, gente: porSan.get(f.san) || null }));
+  const mias = new Set(a.filas.map(f => f.san));
+  if (g) for (const f of g.filas) if (!mias.has(f.san) && f.juega >= minimo) filas.push({ san: f.san, mia: null, gente: f });
+  return filas;
 }
 
 /* ===================== fin del bloque de análisis ====================== */
@@ -14762,6 +14859,24 @@ mirarElLink(true);
    `arbolMio`, `pctPuntos`). */
 const EXPL = { usuario: "", partidas: null, cargando: null, hechos: 0, meses: 0, lado: "w", camino: [], error: "" };
 
+/* LO QUE JUEGA LA GENTE (etapa del Explorador): `gente.json`, casi 1 MB
+   comprimido, se baja la primera vez que se entra a Aprender y no al abrir
+   la app; queda en memoria la sesión. Si falla, la tabla sigue con lo tuyo
+   y lo dice el renglón de la gente; se vuelve a probar al volver a entrar. */
+const GENTE = { mapa: null, pedido: null, error: false };
+function cargarGente() {
+  return GENTE.pedido = GENTE.pedido || (async () => {
+    try {
+      GENTE.mapa = leerGente(await (await fetch("./gente.json")).json());
+      window.LOG.add("·", `aperturas: la gente, ${GENTE.mapa.size} posiciones`);
+    } catch (e) {
+      GENTE.error = true;
+      window.LOG.add("!", "aperturas: no se pudo bajar lo de la gente: " + (e.message || e));
+    }
+    if (VISTA === "aprender") pintarExpl();
+  })();
+}
+
 const escExpl = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* al entrar a la pantalla: si cambió el usuario, se vuelve a leer */
@@ -14838,7 +14953,7 @@ function pintarExpl() {
   pintarCaminoExpl();
   const lado = EXPL.lado === "w" ? "blancas" : "negras";
   if (sinUsuario) {
-    $("explSub").textContent = ""; $("explRes").innerHTML = ""; $("explTabla").innerHTML = ""; $("explFin").textContent = ""; $("explPie").textContent = "";
+    $("explSub").textContent = ""; $("explRes").innerHTML = ""; $("explTabla").innerHTML = ""; $("explFin").textContent = ""; $("explPie").textContent = ""; $("explGente").textContent = "";
     return;
   }
   if (!EXPL.partidas) {
@@ -14847,38 +14962,86 @@ function pintarExpl() {
     $("explProg").style.width = Math.round((EXPL.meses ? EXPL.hechos / EXPL.meses : 0) * 100) + "%";
     $("explCargaTxt").textContent = `Leyendo tus partidas de chess.com: ${EXPL.hechos} de ${cuantas(EXPL.meses, "mes", "meses")}.`;
     /* el esqueleto de la tabla: las filas llegan donde van a estar */
-    const vacias = "<tr><td><i></i></td><td><i></i></td><td><i></i></td></tr>".repeat(4);
+    /* cuántas: las de la gente desde acá, si ya bajó (es lo que la tabla
+       va a tener como mínimo); si no, cuatro */
+    const deGente = GENTE.mapa ? filasJuntas({ filas: [] }, gentePara(GENTE.mapa, fen, EXPL.lado)).length : 0;
+    const vacias = "<tr><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td><td><i></i></td></tr>".repeat(deGente || 4);
     /* el resumen de arriba también en esqueleto: llega donde va a estar */
     $("explRes").innerHTML = '<div class="esqueleto" aria-hidden="true"><p><i></i>\u200b</p><div class="explBarra"></div><div class="explLey"><span><i></i>\u200b</span><span><i></i>\u200b</span><span><i></i>\u200b</span></div></div>';
-    $("explTabla").innerHTML = `<table class="explT esqueleto" aria-hidden="true"><thead><tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th></tr></thead><tbody>${vacias}</tbody></table>`;
-    $("explFin").textContent = ""; $("explPie").textContent = "";
+    $("explTabla").innerHTML = `<table class="explT explT5 esqueleto" aria-hidden="true"><thead><tr class="grupos"><th></th><th colspan="2"><span>Vos</span></th><th colspan="2" class="eg"><span>La gente</span></th></tr>` +
+      `<tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th><th class="eg">La juega</th><th class="eg sacan">${EXPL.lado === "w" ? "Blancas sacan" : "Negras sacan"}</th></tr></thead><tbody>${vacias}</tbody></table>`;
+    $("explFin").textContent = ""; $("explPie").textContent = ""; $("explGente").textContent = "";
     return;
   }
   const mias = EXPL.partidas.filter(p => p.lado === EXPL.lado);
   const a = arbolMio(mias, EXPL.camino);
   $("explSub").textContent = !EXPL.camino.length
     ? cuantas(a.total, `partida tuya con ${lado}`, `partidas tuyas con ${lado}`)
-    : cuantas(a.total, "partida tuya pasó por acá", "partidas tuyas pasaron por acá");
+    : a.total ? cuantas(a.total, "partida tuya pasó por acá", "partidas tuyas pasaron por acá") : "Ninguna partida tuya pasó por acá";
   /* cómo te fue desde acá (v1.59, la 3 de tres, Juan): el detalle de la
      jugada que tocaste sale al bajar a ella, sin otro lugar para tocar en la
      fila; en el inicio, el total del color. Va aunque la rama termine acá */
   $("explRes").innerHTML = a.total ? resumenExpl(a, EXPL.camino.length ? "Desde acá" : `Con ${lado}`) : "";
   ubicarLeyendaExpl();
-  $("explTabla").innerHTML = a.filas.length
-    ? `<table class="explT"><thead><tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th></tr></thead><tbody>` +
-      a.filas.map(f => `<tr data-san="${escExpl(f.san)}"><td><button type="button" title="${escExpl(textoFilaExpl(f))}">${escExpl(f.san)}</button></td>` +
-        `<td>${f.n}</td><td>${pctPuntos(f.puntos, f.n)}</td></tr>`).join("") + "</tbody></table>"
-    : "";
+  const gen = GENTE.mapa ? gentePara(GENTE.mapa, fen, EXPL.lado) : null;
+  const filas = filasJuntas(a, gen);
+  $("explTabla").innerHTML = tablaExpl(filas, fen.split(" ")[1] === EXPL.lado, !!gen);
+  $("explGente").textContent = finGente(gen, filas.length > 0);
   /* el final de la rama (revisor de UX): ninguna siguió, o no hay ninguna */
   $("explFin").textContent = finExpl(a, mias.length > 0, lado);
   /* cómo se cuenta el porcentaje, en su renglón y solo si hay alguno a la
      vista (revisor de UX: al final de la partida dejaba "½." huérfano) */
-  const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.total ? "<br>Ganar suma 1 y tablas ½: 100\u00a0% es ganarlas todas." : "");
-  $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias.${extra}`;
+  const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.total || gen ? "<br>Ganar suma 1 y tablas ½: 100\u00a0% es ganarlas todas." : "");
+  const deGente = GENTE.error ? "" : " La gente: un millón de partidas de lichess, de 800 a 1400.";
+  $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias.${deGente}${extra}`;
   /* los atajos hablan de la tabla solo si hay tabla */
-  document.querySelector(".explAtajos").textContent = a.filas.length
+  document.querySelector(".explAtajos").textContent = filas.length
     ? "← vuelve una jugada · ↑ ↓ y Enter recorren la tabla" : EXPL.camino.length ? "← vuelve una jugada" : "";
 }
+/* LA TABLA CON LAS DOS FUENTES (v1.60; de cuatro formas dibujadas, el
+   revisor de UX eligió la B: dos grupos, Vos y La gente, con todos los
+   números en columnas que se comparan entre filas). Lo tuyo y lo de la
+   gente en la misma fila; una jugada que solo jugó la gente también se
+   baja ("0" partidas, "—" sacaste: no hay de qué sacar el porcentaje).
+   Las columnas de la gente están siempre, para que nada salte al bajar
+   jugada tras jugada: en esqueleto mientras baja, con "—" si la posición
+   no está en el archivo o si no se pudo bajar (lo dice `finGente`). */
+/* el porcentaje de la gente por `enteroPct` con lo que pasó de verdad: 0
+   de 3 es "0 %" y no "<1 %". "Sacan" con menos de `POCAS_GENTE` partidas
+   de esa jugada va "—" (revisor de ajedrez: la mitad de las filas de lo
+   hondo salen de menos de 10, y un 86 % de 7 se leía igual que un 51 % de
+   11.476); el título de la fila dice cuántas son. */
+const POCAS_GENTE = 10;
+const celGente = (f, k) => !GENTE.mapa && !GENTE.error ? "<i></i>" : !f ? "—"
+  : k === "saca" && f.n < POCAS_GENTE ? "—" : enteroPct(f[k], f[k], 100);
+function tablaExpl(filas, tuTurno, hayGente) {
+  if (!filas.length) return "";
+  /* el color en el rótulo (revisor de ajedrez): en la jugada del rival,
+     "Sacan" se leía como lo que saca el que la juega */
+  const sacan = EXPL.lado === "w" ? "Blancas sacan" : "Negras sacan";
+  return `<table class="explT explT5"><thead><tr class="grupos"><th></th><th colspan="2"><span>Vos</span></th><th colspan="2" class="eg"><span>La gente</span></th></tr>` +
+    `<tr><th>Jugada</th><th>Partidas</th><th>Sacaste</th><th class="eg">La juega</th><th class="eg sacan">${sacan}</th></tr></thead><tbody>` +
+    filas.map(f => `<tr data-san="${escExpl(f.san)}"><td><button type="button" title="${escExpl(textoFilaJunta(f, tuTurno, hayGente))}">${escExpl(f.san)}</button></td>` +
+      `<td>${f.mia ? f.mia.n : 0}</td><td>${f.mia ? pctPuntos(f.mia.puntos, f.mia.n) : "—"}</td>` +
+      `<td class="eg">${celGente(f.gente, "juega")}</td><td class="eg">${celGente(f.gente, "saca")}</td></tr>`).join("") + "</tbody></table>";
+}
+/* el renglón de la gente bajo la tabla: no se pudo bajar, o el archivo no
+   llega hasta esta posición (menos de 20 partidas en el millón) */
+function finGente(g, hayFilas) {
+  if (GENTE.error) return "No se pudo bajar lo de la gente; se prueba de nuevo al volver a Aprender.";
+  if (!GENTE.mapa || !hayFilas) return "";
+  /* de cuántas sale todo (revisor de ajedrez, §5.1: el denominador a la vista) */
+  if (g) return `La gente: ${g.n.toLocaleString("es-AR")} ${g.n === 1 ? "partida pasó" : "partidas pasaron"} por acá.`;
+  return "La gente no llega hasta acá: menos de 20 partidas de 800 a 1400 pasaron por esta posición.";
+}
+/* el título de la fila; a la jugada del rival, "te la jugaron" */
+/* sin la posición en el archivo no se dice nada de la gente: lo dice el
+   renglón de abajo (revisor de ajedrez); con la posición y sin la jugada,
+   lo que el archivo deja afuera (menos de 3 partidas o del 1 %) */
+const textoFilaJunta = (f, tuTurno, hayGente) => (f.mia ? textoFilaExpl(f.mia) : tuTurno ? "Nunca la jugaste" : "Nunca te la jugaron") +
+  (!f.gente ? (hayGente ? ". La gente la jugó en menos de 3 partidas o en menos del 1\u00a0%" : "")
+    : `. La gente la juega en ${f.gente.n.toLocaleString("es-AR")} de ${f.gente.de.toLocaleString("es-AR")} partidas` +
+      (f.gente.n < POCAS_GENTE ? ": muy pocas para un porcentaje" : `, y ${EXPL.lado === "w" ? "blancas sacan" : "negras sacan"} ${enteroPct(f.gente.saca, f.gente.saca, 100)} de los puntos`));
 const textoFilaExpl = f => `${cuantas(f.n, "partida", "partidas")}: sacaste ${pctPuntos(f.puntos, f.n)} de los puntos (` +
   `${cuantas(f.gane, "ganada", "ganadas")}, ${f.empate} tablas, ${cuantas(f.perdi, "perdida", "perdidas")})`;
 /* el renglón del porcentaje, la barra y su leyenda. La barra es de
@@ -14993,11 +15156,14 @@ $("navAprender").onclick = seguro("barra: aprender", () => {
   if (VISTA === "aprender") return void window.scrollTo(0, 0);
   /* el libro da los nombres: se pide sin esperarlo y se repinta al llegar */
   cargarLibro().then(() => { if (VISTA === "aprender") pintarExpl(); });
+  if (GENTE.error) { GENTE.error = false; GENTE.pedido = null; }
+  cargarGente();
   irAPantalla("aprender");
 });
 /* para el arnés (`mirar`, las maquetas): cargar partidas de mentira con
    números creíbles y moverse sin tocar, como `__criticoSiempre` */
-window.__expl = { datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };
+window.__expl = { sinGente(error) { GENTE.mapa = null; GENTE.error = !!error; pintarExpl(); },
+  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };
 /* ============ revisión de una partida ============ */
 /* Girar al costado del tablero (v0.114): a la vista mientras dura la apertura
    —las jugadas de libro, y como mínimo las dos primeras de cada lado, por si la

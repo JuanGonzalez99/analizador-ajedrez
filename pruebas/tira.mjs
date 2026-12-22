@@ -1303,6 +1303,18 @@ export const disposicion = pg => pg.evaluate(() => {
 export async function pantallas(pg, opciones) {
   const { estados = null, nombre } = opciones;
   if (!estados || !estados.length) return pantallasEnUnEstado(pg, opciones);
+  /* LO QUE SE BAJA, TAMBIÉN CUANDO FALLA (revisor de UX, v1.60; causa A: la
+     gente al lado se dibujó "bajando" y no "falló", y un esqueleto quedaba
+     para siempre). Si algún estado es de carga (su clave o nombre dice
+     baja, carga, lee o esqueleto) y ninguno es de falla (falla, falló,
+     error, sin red), OJO. Lo legal, al lado: una pantalla sin nada que se
+     baje no nombra ninguno y no grita; una con los dos, tampoco. Atrapa
+     toda zona con carga en segundo plano: el Mes, la nube, la gente, Maia. */
+  {
+    const dice = e => `${e.clave} ${e.nombre || ""}`.toLowerCase();
+    if (estados.some(e => /baj|carg|le[ey]end|esquelet/.test(dice(e))) && !estados.some(e => /fall|error|sin red/.test(dice(e))))
+      console.log(`OJO: ${nombre}: hay un estado de carga y ninguno de falla (dibujá "falló" con lo que dice y hace)`);
+  }
   const porEstado = {};
   for (const e of estados) {
     await e.antes(pg);

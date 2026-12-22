@@ -1135,9 +1135,7 @@ function fraseDeApertura(ap, modo) {
 /* EL EXPLORADOR CON TUS PARTIDAS (v1.55, etapa del Explorador de
    aperturas). Lo de la gente espera la red (lichess da 403 desde la
    nube); esto es lo de Juan, con las partidas que la app ya baja de
-   chess.com. Por SECUENCIA de jugadas y no por posición: dos órdenes que
-   llegan a lo mismo son dos filas (se acepta: con tus partidas casi no
-   pasa en las primeras jugadas, y es lo que se ve en la planilla). */
+   chess.com. Desde la v1.60, por posición, como la gente (`arbolMio`). */
 const PLIES_EXPLORADOR = 24;
 /* las jugadas de un PGN en SAN, hasta `tope`: sin cabecera, comentarios
    (`{[%clk …]}`), variantes, números ni resultado. No valida: chess.com
@@ -1161,12 +1159,28 @@ function sansDelPgn(pgn, tope = PLIES_EXPLORADOR) {
    jugada arriba. `total` y `puntos` son de todas las que pasaron por ahí,
    también las que terminaron justo ahí (`terminaron`, sin fila) y las que
    seguían pero se miran hasta el tope (`cortadas`, con `sigue`; revisor de
-   ajedrez: contarlas como terminadas decía "ninguna siguió", y era falso). */
+   ajedrez: contarlas como terminadas decía "ninguna siguió", y era falso).
+   POR POSICIÓN y no por secuencia desde la v1.60 (revisor de ajedrez: con
+   la gente al lado, que se cuenta por posición, 1.d4 Nf6 2.c4 e6 decía
+   "Nunca la jugaste" de 3.Nf3 a quien la jugó por 1.c4 e6 2.d4 Nf6): una
+   partida pasa por acá si en algún momento llega a la posición de
+   `camino`, con el mismo turno, por el orden que sea; cuenta la primera
+   vez. Las claves de cada partida se calculan una vez (`clavesExpl`). */
+function clavesExpl(p) {
+  if (p.claves) return p.claves;
+  const c = new Chess(), claves = [claveGente(c.fen())];
+  for (const s of p.sans) { if (!c.move(s)) break; claves.push(claveGente(c.fen())); }
+  return p.claves = claves;
+}
 function arbolMio(partidas, camino) {
-  const k = camino.length, filas = new Map();
+  const filas = new Map();
   let total = 0, puntos = 0, terminaron = 0, cortadas = 0, gane = 0, empate = 0, perdi = 0;
+  const c = new Chess();
+  for (const s of camino) if (!c.move(s)) break;
+  const destino = claveGente(c.fen());
   for (const p of partidas) {
-    if (p.sans.length < k || camino.some((s, i) => p.sans[i] !== s)) continue;
+    const k = clavesExpl(p).indexOf(destino);
+    if (k < 0) continue;
     total++; puntos += p.puntos;
     if (p.puntos === 1) gane++; else if (p.puntos === 0) perdi++; else empate++;
     const s = p.sans[k];
@@ -1185,9 +1199,80 @@ function arbolMio(partidas, camino) {
    arriba las cuenta y la tabla no; 3.Qxe5+ y el rival abandonó) */
 function finExpl(a, hayMias, lado) {
   if (!hayMias) return `Todavía no hay partidas tuyas con ${lado}.`;
+  /* bajando por una jugada que solo jugó la gente (v1.60): lo dice el
+     subtítulo ("Ninguna partida tuya pasó por acá"), no se repite abajo */
+  if (!a.total) return "";
   if (!a.filas.length) return a.cortadas ? `Tus partidas se miran hasta la jugada ${PLIES_EXPLORADOR / 2}.`
     : "Ninguna partida tuya siguió desde acá.";
   return !a.terminaron ? "" : a.terminaron === 1 ? "1 partida terminó acá." : `${a.terminaron} partidas terminaron acá.`;
+}
+
+/* LO QUE JUEGA LA GENTE (etapa del Explorador, "Tus partidas al lado de la
+   gente"). `gente.json` lo arma `gente/` de la base de lichess (800 a
+   1400, un millón de partidas; formato en `gente/LEEME.md`). Se busca por
+   POSICIÓN, no por camino (traspaso, "El archivo de la gente, armado"):
+   la clave de 7 letras sale del FEN, y la misma cuenta la hace `clave` en
+   gente/src/main.rs. chess.js pone la casilla al paso después de todo
+   avance doble; acá va solo si hay un peón que podría comer (si no, la
+   misma posición tendría dos claves). `gente/clave.mjs` las saca de acá. */
+const LETRAS_GENTE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function claveGente(fen) {
+  let [tablero, turno, enroques, paso] = fen.split(" ");
+  if (paso !== "-") {
+    const fila = tablero.split("/")[turno === "w" ? 3 : 4].replace(/\d/g, d => " ".repeat(+d));
+    const col = paso.charCodeAt(0) - 97, peon = turno === "w" ? "P" : "p";
+    if (fila[col - 1] !== peon && fila[col + 1] !== peon) paso = "-";
+  }
+  let a = 2166136261, b = 2538058380;
+  for (const c of `${tablero} ${turno} ${enroques} ${paso}`) {
+    a = Math.imul(a ^ c.charCodeAt(0), 16777619);
+    b = Math.imul(b ^ c.charCodeAt(0), 1540483477);
+    b ^= b >>> 13;
+  }
+  a ^= a >>> 15; b ^= b >>> 15;
+  let s = "";
+  for (let i = 0; i < 7; i++) s += LETRAS_GENTE[(i < 4 ? a >>> (6 * i) : b >>> (6 * (i - 4))) & 63];
+  return s;
+}
+/* el archivo como Map: clave → { n, filas: [{ san, n, blancas, tablas,
+   negras }] }, con los tres en porcentaje. Las filas no suman `n`: faltan
+   las jugadas raras, y las partidas que terminaron ahí no están en `n`. */
+function leerGente(d) {
+  const m = new Map();
+  for (const r of d.posiciones.split("\n")) {
+    const [clave, n, ...x] = r.split(" ");
+    const filas = [];
+    for (let i = 0; i < x.length; i += 4) {
+      const blancas = +x[i + 2], negras = +x[i + 3];
+      filas.push({ san: x[i], n: +x[i + 1], blancas, tablas: 100 - blancas - negras, negras });
+    }
+    m.set(clave, { n: +n, filas });
+  }
+  return m;
+}
+/* la gente en la posición `fen`, desde el lado de Juan (`lado`, "w" o
+   "b"), como las filas de `arbolMio`: `juega` es qué parte de las
+   partidas de ahí la jugó (0 a 100) y `saca` los puntos de ese lado
+   (ganar 1, tablas ½; 0 a 100), lo mismo que "Sacaste" de las tuyas.
+   null si la posición no está (menos de 20 partidas en el millón). */
+function gentePara(mapa, fen, lado) {
+  const g = mapa && mapa.get(claveGente(fen));
+  if (!g) return null;
+  return { n: g.n, filas: g.filas.map(f => ({ san: f.san, n: f.n, de: g.n, juega: 100 * f.n / g.n,
+    saca: (lado === "w" ? f.blancas : f.negras) + f.tablas / 2 })) };
+}
+/* las filas del explorador con las dos fuentes: las tuyas primero, en su
+   orden (`arbolMio`), y después las de la gente que vos no jugaste, de la
+   más jugada a la menos, si las juega al menos el `minimo` % (las más
+   raras alargan la tabla sin decir nada; con 5 % quedaba afuera 2.Qh5,
+   lo que más enfrenta este nivel con negras: revisor de ajedrez). Cada fila: { san, mia, gente },
+   cualquiera de las dos puede faltar. */
+function filasJuntas(a, g, minimo = 3) {
+  const porSan = new Map(g ? g.filas.map(f => [f.san, f]) : []);
+  const filas = a.filas.map(f => ({ san: f.san, mia: f, gente: porSan.get(f.san) || null }));
+  const mias = new Set(a.filas.map(f => f.san));
+  if (g) for (const f of g.filas) if (!mias.has(f.san) && f.juega >= minimo) filas.push({ san: f.san, mia: null, gente: f });
+  return filas;
 }
 
 /* ===================== fin del bloque de análisis ====================== */

@@ -21,7 +21,7 @@ una sola vez. Entran las posiciones con 20 partidas o más, y
 las jugadas con 3 o más y con el 1 % o más: por eso las filas no suman el
 `n` de la posición. Se cuenta por posición, así que da igual por qué camino
 se llegó. Llega hasta la jugada 12. La clave (7 letras) sale del FEN:
-`claveGente` y `leerGente`, en `clave.mjs`.
+`claveGente` y `leerGente`, en el bloque de análisis de la app (`src/analisis-posicion.js`); `clave.mjs` las saca de ahí.
 
 **Cómo se rehace** (hace falta Rust; baja ~1,6 GB, a 0,5 a 1 MB/s):
 

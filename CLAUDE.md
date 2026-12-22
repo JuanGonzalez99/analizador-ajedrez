@@ -212,7 +212,9 @@ quiera cambiar.
   las cifras que rotula (v1.48).
 - Una regla nueva en `DISENO.md` se busca en toda la app; lo que aparezca,
   a Relleno. Lo aceptado a sabiendas se escribe en el traspaso con "se
-  acepta" y su porqué.
+  acepta" y su porqué, **y se relee cuando entra al lado algo que cuenta
+  lo mismo con otro criterio** (v1.60: por secuencia al lado de por
+  posición): grepear "se acepta" en la zona antes de construir.
 
 ### Revisar
 

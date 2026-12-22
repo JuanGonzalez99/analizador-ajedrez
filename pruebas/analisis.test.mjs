@@ -1099,6 +1099,7 @@ test("ninguna tabla calcula el porcentaje por su cuenta", () => {
     "100 * f.malas / f.total": "const pct = f =>",    // la tasa, una sola vez
     "100 * f.total / total": "function tablaReparto",  // el reparto, adentro suyo
     "100 * puntos / n": "const pctPuntos =",          // los puntos del explorador (v1.59)
+    "100 * f.n / g.n": "function gentePara",          // cuánto juega la gente cada jugada (v1.60)
   };
   const sueltos = [...html.matchAll(/100 \* \w[\w.]* \/ \w[\w.]*/g)].map(m => m[0]);
   assert.ok(sueltos.length, "no quedó ningún cálculo de porcentaje");
@@ -6535,6 +6536,7 @@ test("arbolMio: una fila por jugada, la más jugada arriba, tablas como ½", () 
   assert.equal(A.finExpl(A.arbolMio(ps, ["e4", "c5", "Nf3"]), true, "blancas"), "Ninguna partida tuya siguió desde acá.");
   assert.equal(A.finExpl(r0, false, "negras"), "Todavía no hay partidas tuyas con negras.");
   assert.equal(A.finExpl(r0, true, "blancas"), "");
+  assert.equal(A.finExpl(A.arbolMio(ps, ["c4"]), true, "blancas"), "", "por una de la gente: lo dice el subtítulo, no se repite");
   assert.deepEqual({ gane: r.gane, empate: r.empate, perdi: r.perdi }, { gane: 2, empate: 1, perdi: 0 }, "los totales cuentan también la que terminó ahí");
   assert.deepEqual([[0, 1], [8.5, 14], [1, 1], [0.5, 1], [2, 3], [0, 0]].map(([p, n]) => T.pctPuntos(p, n)),
     ["0\u00a0%", "61\u00a0%", "100\u00a0%", "50\u00a0%", "67\u00a0%", ""]);
@@ -6700,4 +6702,50 @@ test("claveGente: la casilla al paso cuenta solo si hay un peón que come", asyn
   assert.equal(cuenta(tras("a4", "Nf6", "a5", "h5")), false, "la columna a no toca la h");
   /* misma posición por dos caminos, una clave */
   assert.equal(claveGente(tras("d4", "Nf6", "c4", "e6")), claveGente(tras("c4", "e6", "d4", "Nf6")));
+});
+/* TUS PARTIDAS AL LADO DE LA GENTE (v1.60): la gente desde tu lado, y las
+   filas juntas sin perder ninguna tuya. Con el archivo de verdad: 1.e4 c5
+   2.Nf3 está, y la Qb6 de la Siciliana con 9.Nb3 no (menos de 20). */
+test("gentePara: lo de la gente desde tu lado, y null donde el archivo no llega", () => {
+  const m = A.leerGente(JSON.parse(fs.readFileSync(new URL("../gente.json", import.meta.url), "utf8")));
+  const tras = (...sans) => { const c = new Chess(); for (const s of sans) assert.ok(c.move(s), s); return c.fen(); };
+  const b = A.gentePara(m, tras("e4", "c5", "Nf3"), "w"), n = A.gentePara(m, tras("e4", "c5", "Nf3"), "b");
+  assert.ok(b && b.n > 1000);
+  const crudo = m.get(A.claveGente(tras("e4", "c5", "Nf3"))).filas[0];
+  assert.equal(b.filas[0].san, crudo.san);
+  assert.equal(b.filas[0].saca, crudo.blancas + crudo.tablas / 2, "con blancas, lo de blancas más medio de tablas");
+  assert.equal(n.filas[0].saca, crudo.negras + crudo.tablas / 2, "con negras, lo de negras");
+  assert.ok(Math.abs(b.filas[0].juega - 100 * crudo.n / b.n) < 1e-9);
+  assert.ok(b.filas.reduce((x, f) => x + f.juega, 0) <= 100 + 1e-9, "las filas no pasan del total");
+  assert.equal(A.gentePara(m, tras("e4", "c5", "Nf3", "Nc6", "d4", "cxd4", "Nxd4", "Qb6", "Nb3"), "w"), null);
+  assert.equal(A.gentePara(null, tras("e4"), "w"), null, "mientras baja");
+});
+test("filasJuntas: las tuyas primero y enteras, después las de la gente que no jugaste", () => {
+  const a = { filas: [{ san: "d6", n: 3 }, { san: "Nc6", n: 1 }, { san: "h5", n: 1 }] };
+  const g = { n: 100, filas: [{ san: "Nc6", juega: 40 }, { san: "d6", juega: 30 }, { san: "e6", juega: 20 }, { san: "a6", juega: 2 }] };
+  const f = A.filasJuntas(a, g);
+  assert.deepEqual(f.map(x => x.san), ["d6", "Nc6", "h5", "e6"], "a6 (2 %) no entra, h5 (tuya, rara) sí");
+  assert.equal(f[2].gente, null);
+  assert.equal(f[3].mia, null);
+  assert.equal(f[1].gente.juega, 40);
+  assert.deepEqual(A.filasJuntas(a, null).map(x => x.san), ["d6", "Nc6", "h5"], "sin la gente, solo las tuyas");
+  assert.deepEqual(A.filasJuntas({ filas: [] }, g).map(x => x.san), ["Nc6", "d6", "e6"], "sin tuyas, las de la gente");
+});
+/* LA TRANSPOSICIÓN (revisor de ajedrez, v1.60): lo tuyo se cuenta por
+   posición, como la gente. Por los dos órdenes del gambito de dama y del
+   London, la misma fila y el mismo final. */
+test("arbolMio: dos órdenes que llegan a la misma posición son la misma fila", () => {
+  const p = (s, puntos) => ({ sans: s.split(" "), puntos });
+  const ps = [p("d4 Nf6 c4 e6 Nc3", 1), p("c4 e6 d4 Nf6 Nf3", 0), p("c4 e6 d4 Nf6 Nf3", 0.5),
+              p("d4 d5 Bf4 Nf6 e3", 1), p("d4 Nf6 Bf4 d5 e3", 0), p("d4 Nf6 Bf4 d5", 1)];
+  const a = A.arbolMio(ps, ["d4", "Nf6", "c4", "e6"]), b = A.arbolMio(ps, ["c4", "e6", "d4", "Nf6"]);
+  assert.deepEqual(a, b);
+  assert.deepEqual(a.filas.map(f => [f.san, f.n, f.puntos]), [["Nf3", 2, 0.5], ["Nc3", 1, 1]]);
+  const l1 = A.arbolMio(ps, ["d4", "d5", "Bf4", "Nf6"]), l2 = A.arbolMio(ps, ["d4", "Nf6", "Bf4", "d5"]);
+  assert.deepEqual(l1, l2);
+  assert.equal(l1.total, 3); assert.equal(l1.terminaron, 1);
+  assert.equal(A.finExpl(l1, true, "blancas"), A.finExpl(l2, true, "blancas"));
+  /* y con la gente al lado, Nf3 no sale como "nunca la jugaste" */
+  const g = { n: 100, filas: [{ san: "Nf3", juega: 40 }, { san: "Nc3", juega: 30 }] };
+  assert.ok(A.filasJuntas(a, g).every(f => f.mia), "las dos son tuyas");
 });

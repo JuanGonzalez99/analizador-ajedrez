@@ -1164,6 +1164,17 @@
   .explRiel i { display: block; height: 100%; width: 0; background: var(--acento); }
   .explNota { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-2) 0; }
   .explNota:empty { display: none; }
+  /* la gente al lado de lo tuyo (etapa del Explorador): su columna en el
+     tenue, porque lo primero es lo tuyo; el esqueleto mientras baja */
+  .explT .eg { color: var(--tenue); }
+  .explT td i { display: inline-block; width: 32px; height: 10px; border-radius: 5px; background: var(--linea); }
+  /* los dos grupos (revisor de UX): cada rótulo centrado sobre sus dos
+     columnas, con su raya solo debajo de ellas y un hueco entre grupos; la
+     raya entera es una sola, la de siempre bajo el encabezado */
+  .explT5 .grupos th { padding-bottom: 0; border-bottom: 0; text-align: center; }
+  .explT5 .grupos th span { display: block; padding-bottom: var(--e-1); border-bottom: 1px solid var(--linea); margin: 0 var(--e-1); }
+  /* "Blancas sacan" en dos renglones: en uno ensanchaba la tabla 30 px a 386 */
+  .explT5 th.sacan { white-space: normal; width: 1%; }
   #explVacia button { min-height: 44px; margin-top: var(--e-1); }
   .explPie { color: var(--tenue); font-size: var(--t-leyenda); margin: var(--e-3) 0 var(--e-6); }
   .explPie:empty { display: none; }

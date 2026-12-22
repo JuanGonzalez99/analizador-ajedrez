@@ -433,6 +433,12 @@ qué juega la gente de su nivel.
       `src/`). Se baja al entrar a Aprender, no al abrir la app (casi 1 MB).
       Entre las variantes, qué dice la pantalla cuando la gente se termina:
       a la jugada 6 llega el 30 % de las partidas de Juan, a la 8 el 3 %.
+      **La primera mitad, hecha en la v1.60** (22-dic): lo tuyo y lo de la
+      gente en la misma fila (la B de cuatro, dos grupos), y lo que dice
+      cuando la gente se termina o no baja (traspaso, v1.60). **Falta** en
+      qué jugada se le suele ir la evaluación en esa apertura: sale de las
+      evaluaciones guardadas de sus partidas (la caché del análisis), así
+      que solo de las analizadas; forma nueva, con variantes.
 - [ ] **El motor juega lo que juega la gente**. En Posiciones, la apertura
       del link puede seguir las frecuencias en vez del libro, para practicar
       contra las respuestas que se va a cruzar. Criterio con el revisor de
@@ -1288,3 +1294,12 @@ Pendientes que estaban anotados solo en el traspaso.
       al byte a `ancho-1920-posicion` (a 1366 no). O la caja de la nota
       cae fuera de la ventana a 1080 de alto, o el toque no llega. Mirar
       cuál: si es la app, a Arreglos; si es el arnés, que espere la caja.
+- [ ] **El explorador pasado el tope, con tiempos perdidos** (revisor de
+      ajedrez, v1.60; ya estaba en parte). Desde que lo tuyo se cuenta por
+      posición, un camino con jugadas de ida y vuelta (`Nf3 Nc6 Ng1 Nb8`…)
+      llega a 24 medias jugadas y una partida que llegó ahí antes sigue
+      dando fila, así que se puede bajar más hondo que el tope. Y el renglón
+      de la gente dice "menos de 20 partidas" cuando puede ser que el
+      archivo no mira tan hondo (llega a la jugada 12). Que `finGente`
+      distinga los dos casos con el largo del camino, y ver si `irExpl`
+      tiene que cortar en el tope.
