@@ -890,6 +890,7 @@
     .explNom { margin-top: var(--e-1); }
     .explT td { height: 40px; }
     .explT td:first-child button { min-height: 40px; }
+    .explT.esqueleto td:first-child::before { height: 40px; }
     .explCam button { min-height: 32px; }
   }
   @media (hover: hover) and (min-width: 1000px) {
