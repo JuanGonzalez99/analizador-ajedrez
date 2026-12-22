@@ -15,8 +15,8 @@ como una persona** (Juan, 21-dic), y sigue "La prueba en el celu", que espera
 que Juan la juegue en el A54; mientras tanto, las noches toman Relleno.
 Después va el **Explorador de aperturas**, que ya no espera a Juan: los
 sitios de lichess están en el entorno desde el 21-dic, y los números de la
-gente salen de un archivo propio, ya medido ("De dónde salen los números";
-la pantalla con tus partidas salió en la v1.55, el módulo Aprender). **Pensar en
+gente ya están en un archivo propio, `gente.json` (22-dic); sigue "Tus
+partidas al lado de la gente" (la pantalla con tus partidas salió en la v1.55, el módulo Aprender). **Pensar en
 voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
 la v1.54, apagado de entrada y prendido por partida, Juan), después de la
 nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
@@ -458,21 +458,18 @@ qué juega la gente de su nivel.
       captura (revisor de rumbo, 19-dic: el primer ítem quedó trabado por la
       red).~~ Hecho en la v1.55 (19-dic): el módulo
       Aprender, con el explorador de tus partidas (traspaso, v1.55).
-- [ ] **De dónde salen los números**: un archivo propio, armado de la base
-      pública de lichess (licencia CC0). El explorador en vivo queda
-      descartado: probado el 21-dic, el de la gente contesta 401 sin cuenta
-      (el de maestros sí contesta, pero no es la gente de su nivel). Medido
-      ese día (traspaso, "El archivo de la gente, medido"): pesa poco, y lo
-      que decide hasta qué jugada sirve es **cuántas partidas** hay detrás,
-      no el tope de 10 a 12 jugadas. **Falta armarlo.** Recomendado: rating
-      800 a 1400 de lichess, blitz para arriba, 1 millón de partidas y solo
-      posiciones con 20 o más: ~700 KB comprimido (estimado), un solo
-      archivo sin partir, ~50 min de bajada, una vez. A decidir al armarlo:
-      si lleva una clave por posición (~45 % más, para entrar desde una
-      posición suelta) y qué dice la pantalla cuando se termina.
+- [x] ~~**De dónde salen los números**: un archivo propio, armado de la base
+      pública de lichess (el explorador en vivo pide cuenta).~~ Hecho el
+      22-dic, sin versión (la app todavía no lo usa): `gente.json`, un millón
+      de partidas de 800 a 1400, 42.665 posiciones, 987 KB comprimido
+      (traspaso, "El archivo de la gente").
 - [ ] **Tus partidas al lado de la gente**: con los números de la gente, lo
       de Juan y lo de la gente en la misma fila, y en qué jugada se le suele
-      ir la evaluación en esa apertura.
+      ir la evaluación en esa apertura. Los números están en `gente.json`;
+      se leen con `claveGente` y `leerGente` (`gente/clave.mjs`, que pasan a
+      `src/`). Se baja al entrar a Aprender, no al abrir la app (casi 1 MB).
+      Entre las variantes, qué dice la pantalla cuando la gente se termina:
+      a la jugada 6 llega el 30 % de las partidas de Juan, a la 8 el 3 %.
 - [ ] **El motor juega lo que juega la gente**. En Posiciones, la apertura
       del link puede seguir las frecuencias en vez del libro, para practicar
       contra las respuestas que se va a cruzar. Criterio con el revisor de

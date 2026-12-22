@@ -6495,3 +6495,29 @@ test("las jugadas escritas pasan 4,5 y no se juntan con sus vecinas", () => {
   }
   assert.deepEqual(malas, []);
 });
+
+/* LO QUE JUEGA LA GENTE (gente.json, etapa del Explorador): lo arma un
+   programa en Rust y lo lee la app, así que las dos puntas tienen que
+   calcular igual la clave. Las primeras seis medias jugadas; entero, con
+   node gente/revisar.mjs. */
+test("gente.json: todo lo que dice se puede jugar, y las cuentas cierran", async () => {
+  const { revisarGente } = await import("../gente/revisar.mjs");
+  const r = revisarGente(JSON.parse(fs.readFileSync(new URL("../gente.json", import.meta.url), "utf8")), 6);
+  assert.deepEqual(r.malas, []);
+  assert.ok(r.alcanzadas > 500, "alcanzó " + r.alcanzadas);
+});
+test("claveGente: la casilla al paso cuenta solo si hay un peón que come", async () => {
+  const { claveGente } = await import("../gente/clave.mjs");
+  const tras = (...sans) => { const c = new Chess(); for (const s of sans) assert.ok(c.move(s), s); return c.fen(); };
+  const sinPaso = fen => fen.split(" ").map((x, i) => i === 3 ? "-" : x).join(" ");
+  const cuenta = fen => claveGente(fen) !== claveGente(sinPaso(fen));
+  assert.equal(cuenta(tras("e4")), false);
+  assert.equal(cuenta(tras("e4", "d5")), false, "el peón de e4 no come en d6");
+  assert.equal(cuenta(tras("e4", "a6", "e5", "d5")), true);
+  assert.equal(cuenta(tras("e4", "a6", "e5", "f5")), true);
+  assert.equal(cuenta(tras("Nf3", "d5", "a3", "d4", "e4")), true, "con negras");
+  assert.equal(cuenta(tras("a4", "h5", "a5", "h4", "g4")), true, "en el borde");
+  assert.equal(cuenta(tras("a4", "Nf6", "a5", "h5")), false, "la columna a no toca la h");
+  /* misma posición por dos caminos, una clave */
+  assert.equal(claveGente(tras("d4", "Nf6", "c4", "e6")), claveGente(tras("c4", "e6", "d4", "Nf6")));
+});

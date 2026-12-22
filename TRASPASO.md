@@ -38,6 +38,9 @@ pushear, siempre, y los cambios de pantalla se miran en un navegador.
 - `stockfish-18-lite-single.js` + su `.wasm` — el motor, ~7,3 MB, monohilo
 - `aperturas.json` — libro de aperturas: `{ posiciones: [...], nombres: {...} }`
 
+(`gente.json`, qué juega la gente en la apertura, está en la raíz desde el
+22-dic pero la página todavía no lo pide.)
+
 **Desde la v0.37 la aplicación es `index.html`**, o sea la raíz: la URL quedó
 `…github.io/analizador-ajedrez/` en vez de terminar en `/analizador.html`.
 `analizador.html` sobrevive como redirect a la raíz, al revés de como estaba,
@@ -600,6 +603,15 @@ cada archivo y su licencia. **Un solo hilo**: GitHub Pages no manda las
 cabeceras que hacen falta para varios. **Optimización "basic"**: con la de
 siempre, los autores vieron cifras distintas. No pasa por `juntar` ni por la
 versión; se borra lo que no quede.
+
+**`gente.json` y `gente/`** (22-dic): qué juega la gente de 800 a 1400 en
+cada posición de la apertura, para el Explorador. Lo arma un programa en
+Rust (`gente/src/main.rs`) desde la base de lichess; el formato y cómo se
+rehace, en `gente/LEEME.md`. `gente/clave.mjs` lo lee (`claveGente`,
+`leerGente`) y `gente/revisar.mjs` lo recorre entero con chess.js (~10 s,
+correrlo al rehacerlo; `npm test` mira las primeras seis medias jugadas).
+**Es de 2,7 MB en pocos renglones largos**: se mira con `head -c`, nunca
+con `cat` ni con un `grep` a secas.
 
 El **menú de ajustes** (v0.91, §4untrigies) es la excepción a "todo cuelga de su
 vista": la hoja vive al final del `<body>`, justo antes del pie, porque es
@@ -5621,6 +5633,32 @@ o más: una frase corta de la tarjeta citada en un ítem no cuenta. Y el
 "sigue «…»" del renglón de Estado tiene que ser el primer ítem abierto de la
 etapa en curso. Probado con los dos casos de vuelta, con un ítem renombrado
 y con un Estado que nombra otro.
+
+**El archivo de la gente, armado** (22-dic, de madrugada; sin versión: la app
+todavía no lo usa). `gente.json`: un millón de partidas de lichess del 1 y
+el 2 de noviembre de 2026, 42.665 posiciones y 177.042 jugadas, 2,7 MB y
+**987 KB comprimido**; leerlo son 115 ms en la nube (en el A54, sin medir).
+**La cobertura real** con las 273 partidas de Juan, al llegar a la jugada 4,
+5, 6, 7 y 8: 80, 56, 30, 10 y 3 %, casi lo estimado abajo.
+
+- **Decisiones**: **se busca por posición y no por camino**, con una clave de
+  7 letras: suma ~45 % de peso, pero deja entrar desde una posición suelta
+  ("El motor juega lo que juega la gente") y encuentra a Juan aunque llegue
+  por otro orden (56 % contra 52 en la jugada 5). Entran también las
+  posiciones a las que se llega por una jugada rara, si tienen 20 partidas.
+  Los porcentajes van enteros y los `n` exactos. Un solo archivo, sin
+  partir. Se usa cada vez que se entra a Aprender.
+- **Cómo se controló**: `revisar.mjs`, 0 errores en las 160.805 jugadas a las
+  que se llega desde la inicial; y contra el contador de la medición, otro
+  programa: todas las posiciones que los dos tienen, con las mismas cuentas,
+  antes de sacar las repeticiones.
+- **Dos errores que agarró el control entero y no la prueba chica**: con una
+  clave de 5 letras, posiciones que no están en el archivo caían en la de
+  otra y mostraban jugadas imposibles (con 40.000 claves y ~130.000
+  consultas, 30 bits no alcanzan); y una partida que repite una posición
+  contaba dos veces (la inicial tenía 1.000.004).
+- **La bajada** es lenta por conexión (0,5 a 1 MB/s): con tres a la vez los
+  1,6 GB tardaron unos 11 minutos.
 
 **El archivo de la gente, medido** (21-dic, de día; sin versión: no toca
 la app). Para "De dónde salen los números" (hoja, Explorador de aperturas).
