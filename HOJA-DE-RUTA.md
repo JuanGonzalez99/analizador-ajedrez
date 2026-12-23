@@ -10,10 +10,10 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (22-dic-2026).** La etapa en curso es el **Explorador de
-aperturas**, y sigue "Tus partidas al lado de la gente": los números de la
-gente ya están en un archivo propio, `gente.json` (la pantalla con tus
-partidas salió en la v1.55, el módulo Aprender). **Un rival que juegue como
+**Estado (23-dic-2026).** La etapa en curso es el **Explorador de
+aperturas**, y sigue "El motor juega lo que juega la gente": lo tuyo al
+lado de la gente salió en la v1.60 y en qué jugada te equivocás en la
+v1.61 (la pantalla con tus partidas, en la v1.55, el módulo Aprender). **Un rival que juegue como
 una persona** se cerró el 21-dic con Maia de rival en Posiciones (v1.58, a
 prueba). **Pensar en
 voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
@@ -213,14 +213,16 @@ alarga se ve, igual que una etapa.
   abajo del panel, vacía con pocas filas"; y del revisor de código del
   23-dic, del Mes: "Los porcentajes de las tablas del Mes se redondean dos
   veces" (Arreglos) y "La ayuda del margen da un ejemplo con otro formato y
-  dice algo falso" (Relleno).
+  dice algo falso" (Relleno); y de la v1.61: "El detalle de en qué jugada
+  te equivocás, al tocar el renglón" y "El explorador salta al bajar por
+  una jugada que solo juega la gente" (Relleno).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] Dónde aparece el aviso de un toque en la compu" "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55) y "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55) y "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). "[PC] Dónde aparece el aviso de un toque en la compu" tuvo dos tandas de variantes sin ganadora (21 y 23-dic): queda para una sesión de día, con la D corregida (el ítem lo dice). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en pausa) o de Sueltos.
 
@@ -459,7 +461,7 @@ qué juega la gente de su nivel.
       22-dic, sin versión (la app todavía no lo usa): `gente.json`, un millón
       de partidas de 800 a 1400, 42.665 posiciones, 987 KB comprimido
       (traspaso, "El archivo de la gente").
-- [ ] **Tus partidas al lado de la gente**: con los números de la gente, lo
+- [x] ~~**Tus partidas al lado de la gente**: con los números de la gente, lo
       de Juan y lo de la gente en la misma fila, y en qué jugada se le suele
       ir la evaluación en esa apertura. Los números están en `gente.json`;
       se leen con `claveGente` y `leerGente` (`gente/clave.mjs`, que pasan a
@@ -471,7 +473,8 @@ qué juega la gente de su nivel.
       cuando la gente se termina o no baja (traspaso, v1.60). **Falta** en
       qué jugada se le suele ir la evaluación en esa apertura: sale de las
       evaluaciones guardadas de sus partidas (la caché del análisis), así
-      que solo de las analizadas; forma nueva, con variantes.
+      que solo de las analizadas; forma nueva, con variantes.~~ Hecho en la v1.60 (22-dic) y la v1.61 (23-dic): en qué jugada te
+      equivocás, un renglón en el resumen de "desde acá" (traspaso, v1.61).
 - [ ] **El motor juega lo que juega la gente**. En Posiciones, la apertura
       del link puede seguir las frecuencias en vez del libro, para practicar
       contra las respuestas que se va a cruzar. Criterio con el revisor de
@@ -1026,6 +1029,22 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       controles ni la planilla (¿arriba de la tarjeta, dentro de la columna
       de la derecha? ¿el renglón de estado de la cabecera?), medida con el
       texto más largo y con acción. La mitad del celu sigue sin variantes.
+      **Segunda tanda, 23-dic (noche), ninguna, no aplicada**: A hoy, B
+      abajo a la derecha, E arriba a la derecha, G abajo a la izquierda,
+      en la Partida, Aprender y Posiciones a 1000, 1280, 1366×768,
+      1366×657 y 1920. Ninguna esquina sirve: cada una tapa en alguna
+      pantalla el botón que dispara el aviso (B, `#posAnalizar` y
+      `#posProfe` a 1366, que dicen "tocá de nuevo"; E, el botón de copiar
+      para el profe en la Partida). Lo que propone el revisor para una sesión de
+      día: **la D corregida**, el aviso colgado del disparador, adentro de
+      su columna y con su ancho, del lado que tiene lugar, sin tapar nunca
+      el tablero ni el disparador; lo que no tiene ancla (el arranque), la
+      B alineada a la columna principal. Medido por pantalla con su aviso
+      más largo de verdad ("La app todavía está arrancando" sale solo en
+      el inicio y sin acción), y en el Mes con el aviso de una fila.
+      Cambia la regla de `DISENO.md` §1 ("al pie de la ventana"): se
+      propone, no se aplicó de noche. Sale de la lista de las noches
+      (dos tandas sin forma): queda para la tanda de día.
 - [ ] **Los chevrones de la tira, a veces sin medir al abrir la Partida**
       (v1.33, comparando capturas; ya estaba): `medirTira` (`interfaz.js`)
       mide una sola vez y se saltea mientras la zona está oculta; si después
@@ -1132,6 +1151,25 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       de la gente; si ese ítem tarda, qué tiene que estar a la vista en el
       panel de una pantalla de estudio.
 
+
+- [ ] **El detalle de en qué jugada te equivocás, al tocar el renglón**
+      (revisor de UX, v1.61). La D de las variantes (una tablita Jugada /
+      Partidas / Con, con todas las jugadas donde cayó el primer error) como
+      lo que aparece al tocar el renglón del resumen de Aprender, igual que
+      Juan pidió el detalle del porcentaje (22-dic). Y, del revisor de
+      ajedrez, "¿esta jugada que tocaste fue la mala?" al bajar por una fila
+      (lo que se pierde al contar desde acá). Forma nueva, con variantes.
+
+- [ ] **El explorador salta al bajar por una jugada que solo juega la
+      gente** (v1.61, midiendo la prevención de "la tabla al bajar por la
+      línea"; ya estaba desde la v1.60). En una posición sin partidas tuyas
+      el resumen de arriba ("Desde acá sacaste…", la barra y su leyenda)
+      no está, y la tabla sube unos 80 px bajo el dedo (632 → 552 a 412):
+      `pintarExpl` deja `#explRes` vacío con `a.total` en 0. Que esa zona
+      no cambie de forma según la jugada (§2, "lo fijo queda fijo"): con
+      variantes (el resumen en esqueleto quieto con "Ninguna partida tuya
+      pasó por acá", o el subtítulo); y sumar esa posición a la medida de
+      `mirar`.
 
 ### Limpieza de código
 

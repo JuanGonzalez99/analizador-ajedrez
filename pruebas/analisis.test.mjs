@@ -6768,3 +6768,84 @@ test("arbolMio: dos órdenes que llegan a la misma posición son la misma fila",
   const g = { n: 100, filas: [{ san: "Nf3", juega: 40 }, { san: "Nc3", juega: 30 }] };
   assert.ok(A.filasJuntas(a, g).every(f => f.mia), "las dos son tuyas");
 });
+
+/* DÓNDE TE EQUIVOCÁS (segunda mitad de "Tus partidas al lado de la
+   gente"): la primera mala desde la posición, por número de jugada,
+   contada a mano; una partida sin analizar no entra; por posición, como
+   `arbolMio` (la misma mala por dos órdenes cae en la misma jugada) */
+test("seVaMio: la primera mala desde acá, por jugada, solo de las analizadas", () => {
+  const p = (s, malas, extra = {}) => ({ sans: s.split(" "), puntos: 1, lado: "w", malas, ...extra });
+  const ps = [
+    p("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6", [6]),      // 4.Nxd4: ply 6, jugada 4
+    p("e4 c5 Nf3 d6 d4 cxd4 Qxd4 Nc6", [6]),      // 4.Qxd4
+    p("e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6", [2, 8]),  // malas en 2.Nf3 y 5.Bxc6
+    p("e4 c5 Nf3 Nc6 d4 cxd4", []),               // analizada, sin mala
+    p("e4 c5 Nf3 e6 d4", undefined),               // sin analizar
+    p("e4 c5 Nf3 e6 d3", undefined, { otraProf: true }), // analizada a otra profundidad
+  ];
+  const r = A.seVaMio(ps, ["e4", "c5"]);
+  assert.deepEqual([r.analizadas, r.conMala, r.otras], [4, 3, 1]);
+  assert.deepEqual(r.jugadas.map(j => [j.n, j.veces, j.sans.map(s => s.san + ":" + s.veces).join(",")]),
+    [[2, 1, "Nf3:1"], [4, 2, "Nxd4:1,Qxd4:1"]]);
+  /* desde la jugada 3 la mala del ply 2 ya quedó atrás: cuenta la del ply 8 */
+  const r3 = A.seVaMio(ps, ["e4", "c5", "Nf3"]);
+  assert.deepEqual(r3.jugadas.map(j => [j.n, j.veces]), [[4, 2], [5, 1]]);
+  /* por posición: 1.Nf3 c5 2.e4 llega a la misma posición que 1.e4 c5 2.Nf3 */
+  const t = A.seVaMio([p("Nf3 c5 e4 d6 d4 cxd4 Nxd4", [6])], ["e4", "c5", "Nf3"]);
+  assert.deepEqual(t.jugadas.map(j => [j.n, j.sans[0].san]), [[4, "Nxd4"]]);
+  /* una transposición que llega dos plies después (revisor de ajedrez): el
+     número es el de la línea que mira Juan, no el de esa partida */
+  const t2 = A.seVaMio([p("Nf3 Nc6 Ng1 Nb8 e4 e5 Nf3 Nc6 Bc4 Bc5 Ng5", [10])], ["e4", "e5", "Nf3", "Nc6"]);
+  assert.deepEqual(t2.jugadas.map(j => [j.n, j.sans[0].san]), [[4, "Ng5"]]);
+  /* una que llega a la posición en el ply 24 no tiene en qué equivocarse */
+  const vueltas = "Nf3 Nf6 Ng1 Ng8 ".repeat(4) + "Nc3 Nc6"; // 18 plies: el camino llega en el 22
+  assert.equal(A.seVaMio([p(vueltas + " d4 d5 Qd2 Qd7 Qd3 Qd6", [])], (vueltas + " d4 d5 Qd3 Qd6").split(" ")).analizadas, 0);
+  assert.equal(A.seVaMio([p(vueltas + " d4 d5 Qd3 Qd6", [])], (vueltas + " d4 d5 Qd3 Qd6").split(" ")).analizadas, 1);
+  /* y una que llega ANTES que el camino: la mala pasada la 12 de la línea
+     del camino no cuenta (revisor de ajedrez, segunda vuelta) */
+  const larga = (vueltas + " d4 d5 Qd2 Qd7").split(" "), corta = "Nc3 Nc6 d4 d5 Qd2 Qd7 e3 e6 Qe2 Qe7 a3 a6";
+  assert.deepEqual(A.seVaMio([p(corta, [9], { lado: "b" })], larga).jugadas.map(j => j.n), [], "llega en el 6 y el camino en el 22: la mala del ply 9 sería la 13");
+  assert.equal(A.seVaMio([p(corta, [9], { lado: "b" })], larga).analizadas, 1);
+  assert.match(A.fraseSeVa(A.seVaMio([p(corta, [7], { lado: "b" })], larga), "b", 22), /^Desde acá hasta la jugada 12 te equivocaste en la única analizada: <b>en la 12<\/b>, con 12\.\.\.e6\.$/);
+  assert.equal(A.seVaMio(ps, ["d4"]).analizadas, 0);
+  /* malasDeFilas: solo las del lado, solo las tres que culpan, hasta el tope */
+  const f = (turno, cat) => ({ turno, cat });
+  const filas = [f("w", "libro"), f("b", "error"), f("w", "imprecision"), f("b", "mejor"), f("w", "error"), f("b", "grave"), f("w", "omision"), f("b", "x"), f("w", "grave")];
+  assert.deepEqual(A.malasDeFilas(filas, "w"), [4, 6, 8]);
+  assert.deepEqual(A.malasDeFilas(filas, "b"), [1, 5]);
+  assert.deepEqual(A.malasDeFilas(filas, "w", 8), [4, 6], "más allá del tope ya no es la apertura");
+  /* la frase del hijo de la jugada mala (revisor de ajedrez): no niega lo
+     que acabás de tocar, porque dice "desde acá" */
+  const q = [p("e4 e5 Qh5 Nc6", [2])];
+  assert.match(A.fraseSeVa(A.seVaMio(q, ["e4", "e5"]), "w", 2), /<b>en la 2<\/b>, con 2\.Qh5/);
+  assert.match(A.fraseSeVa(A.seVaMio(q, ["e4", "e5", "Qh5"]), "w", 3), /^Desde acá hasta la jugada 12 no te equivocaste/);
+});
+/* la frase, contra cada rama (revisores de UX y de ajedrez: "6 veces, Be2"
+   atribuía las seis a Be2, "antes de la 12" no era el criterio, y con tres
+   empatadas nombraba dos) */
+test("fraseSeVa: cada rama de la frase de dónde te equivocás", () => {
+  const J = (n, ...sans) => ({ n, veces: sans.reduce((a, [, v]) => a + v, 0), sans: sans.map(([san, veces]) => ({ san, veces })) });
+  const R = (analizadas, ...jugadas) => ({ analizadas, otras: 0, conMala: jugadas.reduce((a, j) => a + j.veces, 0), jugadas });
+  const f = (r, lado = "w", k = 3) => A.fraseSeVa(r, lado, k);
+  assert.equal(f(R(17, J(4, ["Nxd4", 1]), J(6, ["Be2", 3], ["Nf5", 2], ["O-O", 1]), J(7, ["Nb3", 2]))),
+    "Desde acá hasta la jugada 12 te equivocaste en 9 de las 17 analizadas; el primer error cayó más seguido <b>en la 6</b>: 6 veces, 3 con 6.Be2.");
+  assert.equal(f(R(17, J(6, ["Be2", 1]))), "Desde acá hasta la jugada 12 te equivocaste en 1 de las 17 analizadas: <b>en la 6</b>, con 6.Be2.");
+  assert.match(f(R(9, J(6, ["Be2", 4]), J(7, ["Nb3", 1]))), /<b>en la 6<\/b>: 4 veces, siempre con 6\.Be2\.$/);
+  assert.match(f(R(9, J(6, ["Be2", 2], ["Nf5", 2]))), /: 4 veces, con jugadas distintas\.$/);
+  assert.match(f(R(9, J(6, ["Be2", 1], ["Nf5", 1], ["h3", 1]))), /: 3 veces, con jugadas distintas\.$/);
+  assert.equal(f(R(2, J(3, ["Bc4", 1]), J(6, ["Be2", 1]))), "Desde acá hasta la jugada 12 te equivocaste en las 2 analizadas, cada vez en una jugada distinta (de la 3 a la 6).");
+  assert.match(f(R(9, J(5, ["Bd3", 2]), J(7, ["Nb3", 2]))), /más seguido <b>en la 5 y la 7<\/b>, 2 veces cada una\.$/);
+  assert.equal(f(R(6, J(2, ["Nf3", 2]), J(3, ["Bc4", 2]), J(4, ["d4", 2]))),
+    "Desde acá hasta la jugada 12 te equivocaste en las 6 analizadas; el primer error cayó repartido entre la 2, la 3 y la 4, 2 veces cada una.");
+  assert.equal(f(R(1, J(12, ["Qh5", 1]))), "Desde acá hasta la jugada 12 te equivocaste en la única analizada: <b>en la 12</b>, con 12.Qh5.", "la mala justo en la 12 entra");
+  assert.match(f(R(3, J(5, ["O-O", 2]), J(6, ["h6", 1])), "b", 2), /en las 3 analizadas; .*<b>en la 5<\/b>: 2 veces, siempre con 5\.\.\.O-O\.$/);
+  assert.equal(f(R(17), "w", 0), "Hasta la jugada 12 no te equivocaste en ninguna de las 17 analizadas.", "en el inicio, sin «desde acá»");
+  assert.equal(f(R(1)), "Desde acá hasta la jugada 12 no te equivocaste en la única analizada.");
+  assert.equal(f(R(0)), "Ninguna de estas partidas está analizada; en qué jugada te equivocás sale de las analizadas.");
+  assert.equal(f({ ...R(0), otras: 3 }), "Ninguna está analizada con la profundidad y la variante de ahora; hay 3 con otras.");
+  assert.equal(f({ ...R(4), otras: 1 }), "Desde acá hasta la jugada 12 no te equivocaste en ninguna de las 4 analizadas. Hay 1 más analizada con otra profundidad o variante.");
+  /* pasada la jugada 12 no queda ninguna tuya: no va (lo dice finExpl) */
+  assert.equal(f(R(5), "w", 23), ""); assert.equal(f(R(5), "w", 24), "");
+  assert.notEqual(f(R(5), "b", 23), "", "con negras, la 12... todavía es tuya");
+  assert.notEqual(f(R(5), "w", 22), "");
+});

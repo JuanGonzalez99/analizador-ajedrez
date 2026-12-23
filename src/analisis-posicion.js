@@ -1193,6 +1193,97 @@ function arbolMio(partidas, camino) {
   const orden = [...filas.values()].sort((a, b) => b.n - a.n || b.puntos - a.puntos || (a.san < b.san ? -1 : 1));
   return { total, puntos, terminaron, cortadas, gane, empate, perdi, filas: orden };
 }
+/* DÓNDE SE TE VA (etapa del Explorador, segunda mitad de "Tus partidas al
+   lado de la gente"). De las partidas analizadas (las que tienen `malas`,
+   sacadas de la caché del análisis con `malasDeFilas`), en qué jugada de la
+   apertura cometió Juan su primer error desde la posición de `camino`.
+   "Se te va" = una jugada tuya Error, Omisión o Error grave en el modo
+   puesto: las mismas tres que pide "acá se te fue" (`seTeFue`) para culpar
+   a una jugada; la Imprecisión no, porque no da vuelta una partida.
+   Hasta `PLIES_EXPLORADOR`: más allá ya no es la apertura que se mira.
+   Por posición, como `arbolMio`: cuenta la primera mala en el ply donde la
+   partida llega acá o después. Devuelve { analizadas, conMala, otras (las
+   analizadas con otra profundidad o variante, `otraProf`), jugadas:
+   [{ n, veces, sans: [{ san, veces }] }] por número de jugada }. */
+const CATS_SE_VA = /^(error|omision|grave)$/;
+function malasDeFilas(filas, lado, tope = PLIES_EXPLORADOR) {
+  const out = [];
+  for (let i = 0; i < Math.min(tope, filas.length); i++)
+    if (filas[i] && filas[i].turno === lado && CATS_SE_VA.test(filas[i].cat)) out.push(i);
+  return out;
+}
+function seVaMio(partidas, camino, tope = PLIES_EXPLORADOR) {
+  const c = new Chess();
+  for (const s of camino) if (!c.move(s)) break;
+  const destino = claveGente(c.fen());
+  let analizadas = 0, conMala = 0, otras = 0;
+  const porN = new Map();
+  for (const p of partidas) {
+    if (!Array.isArray(p.malas) && !p.otraProf) continue;
+    const k = clavesExpl(p).indexOf(destino);
+    if (k < 0) continue;
+    /* sin ninguna jugada tuya entre acá y el tope no hay en qué
+       equivocarse: no cuenta (revisor de ajedrez: una partida que llega a
+       la posición en el ply 24 contaba como "sin error") */
+    /* la ventana, en los plies de la partida: desde que llega hasta la
+       jugada 12 de la línea que mira Juan, y sin pasar de lo que la
+       partida tiene (revisor de ajedrez: una que llega antes que el
+       camino decía "hasta la 12… en la 13") */
+    const fin = Math.min(tope, k + tope - camino.length);
+    let suya = false;
+    for (let x = k; x < fin; x++) if ((x % 2 === 0) === (p.lado !== "b")) { suya = true; break; }
+    if (!suya) continue;
+    if (!Array.isArray(p.malas)) { otras++; continue; }
+    analizadas++;
+    const i = p.malas.find(x => x >= k && x < fin);
+    if (i === undefined) continue;
+    conMala++;
+    /* el número de jugada en la línea que mira Juan, no en la de la
+       partida: con una transposición que llega en otro ply, difieren */
+    const n = Math.floor((i - k + camino.length) / 2) + 1, j = porN.get(n) || { n, veces: 0, sans: new Map() };
+    j.veces++; j.sans.set(p.sans[i], (j.sans.get(p.sans[i]) || 0) + 1);
+    porN.set(n, j);
+  }
+  const jugadas = [...porN.values()].sort((a, b) => a.n - b.n).map(j => ({ n: j.n, veces: j.veces,
+    sans: [...j.sans].map(([san, veces]) => ({ san, veces })).sort((a, b) => b.veces - a.veces || (a.san < b.san ? -1 : 1)) }));
+  return { analizadas, conMala, otras, jugadas };
+}
+/* LA FRASE DE DÓNDE TE EQUIVOCÁS, en el resumen de "desde acá" (la A de
+   cuatro, con los textos del revisor de UX). "Te equivocaste" y no "se te
+   fue": "se te fue" es `seTeFue`, otra cuenta (solo perdidas, la jugada que
+   dio vuelta la partida). La jugada nombrada va con su propia cuenta (de
+   las 6 veces en la jugada 6, 3 fueron con 6.Be2). `k` es el ply de la
+   posición: sin ninguna jugada tuya entre `k` y el tope, no va (lo dice
+   `finExpl`). Vacía si no hay nada que decir. */
+function fraseSeVa(r, lado, k, tope = PLIES_EXPLORADOR) {
+  let hay = false;
+  for (let i = k; i < tope; i++) if ((i % 2 === 0) === (lado === "w")) { hay = true; break; }
+  if (!hay) return "";
+  /* las de otra profundidad o variante, dichas y no contadas (como el Mes,
+     `otraProf`; revisor de ajedrez) */
+  const otras = r.otras ? ` ${r.otras === 1 ? "Hay 1 más analizada" : `Hay ${r.otras} más analizadas`} con otra profundidad o variante.` : "";
+  if (!r.analizadas) return r.otras
+    ? `Ninguna está analizada con la profundidad y la variante de ahora; ${r.otras === 1 ? "hay 1 con otras" : `hay ${r.otras} con otras`}.`
+    : "Ninguna de estas partidas está analizada; en qué jugada te equivocás sale de las analizadas.";
+  /* "desde acá" (revisor de ajedrez): la cuenta arranca en esta posición;
+     sin eso, "hasta la jugada 12 no te equivocaste" negaba la jugada que
+     acabás de tocar */
+  const hasta = `${k ? "Desde acá hasta" : "Hasta"} la jugada ${tope / 2}`, unica = r.analizadas === 1;
+  const jug = (n, san) => `${n}${lado === "w" ? "." : "..."}${san}`;
+  const la = ns => ns.length === 1 ? `la ${ns[0]}` : ns.slice(0, -1).map(n => `la ${n}`).join(", ") + ` y la ${ns.at(-1)}`;
+  if (!r.conMala) return `${hasta} no te equivocaste en ${unica ? "la única analizada" : `ninguna de las ${r.analizadas} analizadas`}.${otras}`;
+  const de = unica ? "la única analizada" : r.conMala === r.analizadas ? `las ${r.analizadas} analizadas` : `${r.conMala} de las ${r.analizadas} analizadas`;
+  if (r.conMala === 1) { const j = r.jugadas[0]; return `${hasta} te equivocaste en ${de}: <b>en la ${j.n}</b>, con ${jug(j.n, j.sans[0].san)}.${otras}`; }
+  const max = Math.max(...r.jugadas.map(j => j.veces)), tops = r.jugadas.filter(j => j.veces === max);
+  if (max === 1) return `${hasta} te equivocaste en ${de}, cada vez en una jugada distinta (de la ${r.jugadas[0].n} a la ${r.jugadas.at(-1).n}).${otras}`;
+  const pre = `${hasta} te equivocaste en ${de}; el primer error cayó `;
+  if (tops.length === 2) return `${pre}más seguido <b>en ${la(tops.map(j => j.n))}</b>, ${max} veces cada una.${otras}`;
+  if (tops.length > 2) return `${pre}repartido entre ${la(tops.map(j => j.n))}, ${max} veces cada una.${otras}`;
+  const j = tops[0], [s0, s1] = j.sans;
+  const con = s0.veces === j.veces ? `siempre con ${jug(j.n, s0.san)}` : s0.veces === 1 || (s1 && s1.veces === s0.veces) ? "con jugadas distintas"
+    : `${s0.veces} con ${jug(j.n, s0.san)}`;
+  return `${pre}más seguido <b>en la ${j.n}</b>: ${max} veces, ${con}.${otras}`;
+}
 /* el renglón bajo la tabla del explorador (revisor de UX, v1.55): sin
    partidas de ese color, el final de la rama o el tope. Y con filas, las
    que terminaron justo ahí (revisor de ajedrez, v1.59: el resumen de

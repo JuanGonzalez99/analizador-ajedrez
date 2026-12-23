@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.60.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.61**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -564,7 +564,7 @@ el orden en que se juntan:
 | `cuerpo.html` | el HTML de las tres pantallas, Mis posiciones (`zonaMisPos`, la entrada del módulo desde la v1.37), Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas, el aviso de un toque (`aviso`, v1.27) y el pie; el script clásico que pliega la cabecera con usuario guardado (v1.27); abre `<script type="module">` |
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, "acá se te fue" (`seTeFue`, v1.51), el momento crítico (`momentoCritico`, `esRecapturaDe`, `CRITICO_TOPE`, `CRITICO_SEPARA`, v1.52), `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), la barra en vivo (`barraProvisional`, `ladoVivo`, v1.41), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), cuál se analiza sola (`ultimaParaAnalizar`, `PLAZO_SOLA`, v1.44), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `relojesDe`: lo que pensó cada jugada y, desde la v1.48, cuánto quedaba, `quedan`; qué dice Pensó sin reloj para restar, `sinRelojDice`, v1.53), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
-| `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. El explorador con tus partidas (v1.55): `sansDelPgn`, `arbolMio`, `PLIES_EXPLORADOR`, `finExpl`; y la gente (v1.60): `claveGente`, `leerGente`, `gentePara`, `filasJuntas`. Cierra el bloque de análisis |
+| `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. El explorador con tus partidas (v1.55): `sansDelPgn`, `arbolMio`, `PLIES_EXPLORADOR`, `finExpl`; y la gente (v1.60): `claveGente`, `leerGente`, `gentePara`, `filasJuntas`; dónde te equivocás (v1.61): `malasDeFilas`, `seVaMio`, `fraseSeVa`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` (hasta `ultimaJugada`, que a medias es la última de la partida, v1.43) |
@@ -575,7 +575,7 @@ el orden en que se juntan:
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `rival.js` | contra quién se juega en Posiciones (v1.58): el motor o Maia en un solo número (`esMaia`, `rivalValido`, `RATINGS_MAIA`), cómo se nombra (`nombreRival`, `quienRival`), contra quién cuenta lo logrado (`rivalQueCuenta`), el link (`maiaDelLink`, `rivalEnLink`), y Maia en el celu: `MAIA`, `traerMaia`, `soltarMaia`, `jugadaDeMaia`, `esperaDeMaia`. Lo que se ve y elegirlo está en el pedazo de Posiciones |
 | `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`; desde la v1.46 con las notas y lo que dijo el motor: `comentarioDePos`, `limpiarNota`, `motorDeLaFila`, `copiarTexto`, `PROFE_LISTO`, `PROFE_CORRE`, `rotuloProfe`; el de la Partida, v1.47: `textoProfePartida`; el reloj y la profundidad en los dos, v1.48: `segProfe`, `relojProfe`, `textoProfundidad`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `renglonSigue`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la partida en curso que sobrevive a salir (v1.49: `CLAVE_SIGUE`, `datosSigue`, `posDeDatos`, `guardarSigue` al final de `pintarPosicion`, `levantarSigue`, `abreLaGuardada`; en `localStorage.posEnCurso`); el momento crítico (v1.52: `PROF_CRITICO`, `mirarCritico`, `frenarCritico`, `criticoAca`; `POS.critico`, `POS.criticos`; por partida y apagado de entrada desde la v1.54: `criticoDelLink`, `POS.conCritico`, el select `posCritico` de "Cómo se juega"); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`) |
-| `explorador.js` | Aprender, el tercer módulo de la barra (v1.55): el explorador de aperturas con tus partidas (`EXPL`, `entrarExpl`, `leerPartidasExpl` —todos los `MESES`, de a tres pedidos, sin 960—, `posicionExpl`, `pintarExpl`, `pintarCaminoExpl`, `irExpl`, `flechaExpl`, la gente (v1.60: `GENTE`, `cargarGente`, `tablaExpl`, `finGente`) y las teclas ← ↑ ↓ de la compu; `window.__expl` para el arnés). Las cuentas puras están en el bloque de análisis |
+| `explorador.js` | Aprender, el tercer módulo de la barra (v1.55): el explorador de aperturas con tus partidas (`EXPL`, `entrarExpl`, `leerPartidasExpl` —todos los `MESES`, de a tres pedidos, sin 960—, `posicionExpl`, `pintarExpl`, `pintarCaminoExpl`, `irExpl`, `flechaExpl`, la gente (v1.60: `GENTE`, `cargarGente`, `tablaExpl`, `finGente`), dónde te equivocás (v1.61: `SEVA`, `leerMalasExpl`, `renglonSeVa`) y las teclas ← ↑ ↓ de la compu; `window.__expl` para el arnés). Las cuentas puras están en el bloque de análisis |
 | `revision.js` | la revisión de una partida ("acá se te fue": `jugadaSeFue`, `pintarSeFue`, v1.51; y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17; las pendientes a la vista, `filaVista`, `parcialDe`, `pensandoJugada`, `evaluadaAntesDe`, `textoPendiente`, v1.43), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), Copiar para el profe de la Partida (v1.47: `copiarProfePartida`, `pintarProfePartida`, `rotuloRevProfe`, `resultadoParaProfe`, `RES_PROFE`, `RES_CAB`, `REV_PROFE_T`) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque |
 | `pie.html` | cierra el módulo y el `</html>` |
@@ -5706,6 +5706,88 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.61, en qué jugada te equivocás, en el explorador** (23-dic, noche;
+segunda mitad del ítem "Tus partidas al lado de la gente", que se cierra).
+En Aprender, debajo de la tabla (`#explSeva`, primero de los renglones de
+"desde acá", antes de "terminaron acá" y de la gente) va un renglón: "Desde acá hasta la jugada 12 te equivocaste en 9 de las 17
+analizadas; el primer error cayó más seguido **en la 6**: 6 veces, 3 con
+6.Be2." Sale de las partidas analizadas: al tener las partidas,
+`leerMalasExpl` lee de la caché del análisis las que están (con la
+profundidad, la variante, el modo y el mate a la vista de ahora, como "Todo
+lo analizado") y, con `derivarFilas` sobre las primeras 24 jugadas, guarda
+en cada partida sus `malas` (`malasDeFilas`: Error, Omisión o Error grave
+de Juan). `seVaMio` cuenta, por posición como `arbolMio`, la primera mala
+desde la posición, por número de jugada en la línea que mira Juan (con una
+transposición que llega en otro ply, la numeración es la del camino), y
+saca las partidas sin ninguna jugada de Juan entre acá y el tope.
+**Va debajo de la tabla y no en el resumen de arriba** (revisor de UX,
+segunda vuelta): arriba aparecía, desaparecía y cambiaba de alto según la
+posición, y las filas saltaban hasta 75 px bajo el dedo al bajar por la
+línea; abajo puede variar sin mover nada que se toque. `mirar` lo mide
+("la tabla al bajar por la línea": el borde de arriba de la tabla igual en
+posiciones con y sin analizadas). El esqueleto (dos renglones) sale solo
+si alguna partida de esa posición está en la caché (`enCache`, marcado
+antes de pedir el libro): si no, no viene nada y no se pide el libro.
+`fraseSeVa` arma el renglón: con malas (la jugada más repetida con su
+propia cuenta, "siempre con", "con jugadas distintas", dos empatadas,
+tres o más "repartido entre", todas distintas "de la 3 a la 6"), una sola,
+ninguna, ninguna analizada, las analizadas con otra profundidad o variante
+(dichas, no contadas, como el `otraProf` del Mes), y nada pasada la jugada
+12 (lo dice `finExpl`). En el inicio dice "Hasta" y desde una jugada
+"Desde acá hasta". Mientras lee, el esqueleto (solo si cambió algo en la
+caché y hay qué leer: si no, la vuelta son milisegundos); si la caché no
+se puede leer, "No se pudo leer lo analizado; se prueba de nuevo al volver
+a Aprender.", y al volver se prueba. Se vuelve a leer al entrar a Aprender
+si cambió la cantidad de cosas en la caché (analizaste un mes en el medio)
+o la profundidad, la variante, el modo o el mate a la vista. En `mirar`:
+`aprender-seva`, `aprender-seva-fallo` y `ancho-1366-aprender-seva`, y el
+renglón en sus salidas (leyendo, falló, sin analizar, negras, antes y
+después del tope). **Sin ninguna analizada no va el renglón**: lo dice el
+pie, corto ("Tus partidas de chess.com con blancas, todas las cadencias,
+ninguna analizada.": uno más largo sumaba un renglón y pasaba la pantalla
+16 px), porque es el caso más común de Juan y arriba empujaba la
+tabla 51 px fuera de la ventana a 1366×768 (lo midió `mirar`, que exige 0
+ahí). Las capturas de Aprender cambian por ese pie. Y **se acepta**, como
+la tabla de seis filas de la v1.60, que con el renglón la pantalla de
+1366×768 baje unos 10 px (`aprender-seva`): lo que dice depende de la
+posición y no se puede reservar.
+- **Decisiones**: cuatro variantes sobre la app (`pantallas`, ocho estados:
+  a mitad, inicio, le toca al rival, analizadas sin malas, ninguna
+  analizada, leyendo, falló, negras; celu, 386 y los cuatro de compu): A un
+  renglón en el resumen, B una tira de barras por número de jugada, C una
+  columna "Se te fue" en el grupo Vos de la tabla, D una sección propia
+  abajo con su tablita (estructural). Eligió el revisor de UX la A: cae
+  donde Juan eligió el 22-dic el resumen de "desde acá" (DISENO §2) y no el
+  detalle en cada fila (la C, que además no entraba a 386 —lo dijo la
+  medida nueva de la noche, `tablaAncha`— y contestaba otra pregunta); la
+  B sumaba un segundo gráfico al lado de la única barra que Juan aceptó y
+  perdía con qué jugada; la D quedaba 230 a 280 px fuera de la ventana en
+  la compu. En la revisión de la versión frenó la A tal cual (arriba de la
+tabla, el salto al encadenar, y el esqueleto que aparecía sin que viniera
+nada): se mudó abajo de la tabla, que es además donde no repite el "Desde
+acá" del renglón de la barra. Ajustes suyos: "te equivocaste" y no "se te fue", que en el
+  Resumen de la Partida es `seTeFue`, otra cuenta (solo perdidas); la
+  jugada con su propia cuenta; "hasta" y no "antes de" la 12, que el
+  criterio incluye; la jugada con su número; "No se pudo", la voz de la
+  app; el estado pasada la 12. El revisor de ajedrez frenó la primera
+  vuelta por tres frases falsas y dos leves, todas arregladas: sin "desde
+  acá", "hasta la jugada 12 no te equivocaste" negaba la jugada que
+  acababas de tocar; con tres empatadas nombraba dos; "ninguna analizada"
+  con partidas analizadas a otra profundidad; "antes que nada" con todas
+  distintas no decía nada (ahora "cada vez en una jugada distinta, de la 3
+  a la 6"); y la numeración con una transposición en otro ply. Suyo
+  también "el primer error cayó" en vez de "la primera vez". Aprobó el
+  criterio: sin la Imprecisión (a 800-1400 sería ruido), la primera mala
+  desde acá (después del primer error la partida ya es otra), libro y
+  forzadas afuera solas. Se usa cada vez que Juan baja una jugada en
+  Aprender. **Queda** (Relleno): el detalle de la D (Jugada / Partidas /
+  Con) como lo que aparece al tocar el renglón, igual que el porcentaje; y
+  "¿esta jugada que tocaste fue la mala?" en la fila. En duda: un "Error"
+  en modo crítico de +8 a +6,5 cuenta como "te equivocaste" aunque la
+  partida no se fue (fiel a la tarjeta; en el modo amigable no pasa), y si
+  hace falta decir de cuántas tuyas salen las analizadas (el resumen de
+  arriba ya dice el total).
 
 **v1.60.1, "de N meses" cuenta solo los meses de la cadencia elegida**
 (22-dic, noche; Arreglos, revisor de ajedrez de la v1.31). En "Todo lo

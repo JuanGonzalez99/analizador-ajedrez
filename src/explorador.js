@@ -33,9 +33,10 @@ const escExpl = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&l
 /* al entrar a la pantalla: si cambió el usuario, se vuelve a leer */
 function entrarExpl() {
   if (EXPL.usuario !== USUARIO) {
-    EXPL.usuario = USUARIO; EXPL.partidas = null; EXPL.cargando = null; EXPL.camino = []; EXPL.error = "";
+    EXPL.usuario = USUARIO; EXPL.partidas = null; SEVA.de = ""; EXPL.cargando = null; EXPL.camino = []; EXPL.error = "";
   }
   if (USUARIO && MESES.length && !EXPL.partidas && !EXPL.cargando) EXPL.cargando = leerPartidasExpl();
+  else if (EXPL.partidas) leerMalasExpl();
   pintarExpl();
 }
 
@@ -51,7 +52,8 @@ async function leerPartidasExpl() {
       const url = meses[k++];
       try {
         const j = await (await fetch(url)).json();
-        for (const g of j.games || []) { const p = partidaExpl(g, yo); if (p) lista.push(p); }
+        /* el id y el PGN quedan para leer las malas de la caché (`leerMalasExpl`) */
+        for (const g of j.games || []) { const p = partidaExpl(g, yo); if (p) lista.push(Object.assign(p, { id: idPartida(g), pgn: g.pgn, rules: g.rules })); }
       } catch (e) {
         fallaron++;
         window.LOG.add("!", `aperturas: no se pudo leer ${url.slice(-7)}: ${e.message || e}`);
@@ -66,6 +68,65 @@ async function leerPartidasExpl() {
   EXPL.error = fallaron ? `No pude leer ${cuantas(fallaron, "mes", "meses")}.` : "";
   window.LOG.add("·", `aperturas: ${lista.length} partidas de ${meses.length} meses`);
   if (VISTA === "aprender") pintarExpl();
+  leerMalasExpl();
+}
+
+/* DÓNDE SE TE VA (segunda mitad de "Tus partidas al lado de la gente"):
+   las malas de cada partida analizada (`malasDeFilas`), leídas de la caché
+   del análisis con la profundidad, la variante, el modo y el mate a la
+   vista de ahora, igual que "Todo lo analizado" (`barrerCache`). Solo las
+   primeras `PLIES_EXPLORADOR` jugadas. Se vuelve a leer al entrar si cambió
+   algo de eso o lo que hay en la caché (analizaste un mes en el medio).
+   Una partida sin analizar queda sin `malas` y no entra a la cuenta. */
+/* `lee` solo cuando hay algo para leer de verdad: si no cambió nada, la
+   vuelta dura milisegundos y el esqueleto parpadearía al entrar */
+const SEVA = { de: "", leyendo: null, lee: false, error: false };
+async function leerMalasExpl() {
+  if (!EXPL.partidas || SEVA.leyendo) return SEVA.leyendo;
+  return SEVA.leyendo = (async () => {
+    const partidas = EXPL.partidas;
+    try {
+      const prof = MES ? MES.prof : +$("prof").value, vte = variante(opcionesDePantalla());
+      const modo = $("modo").value, mate = MATE_VISTA();
+      const claves = await cache.claves();
+      if (cache.roto) throw new Error("sin caché");
+      const de = [EXPL.usuario, prof, vte, modo, mate, claves.length].join("|");
+      if (de === SEVA.de && !SEVA.error) return;
+      SEVA.error = false;
+      /* primero quién está en la caché: sin ninguna, ni esqueleto ni libro */
+      const ids = new Set(claves.map(k => String(k).split("|")[0]));
+      for (const p of partidas) { p.enCache = ids.has(p.id); p.malas = undefined; p.otraProf = false; }
+      if (!partidas.some(p => p.enCache)) { if (EXPL.partidas === partidas) SEVA.de = de; return; }
+      SEVA.lee = true;
+      if (VISTA === "aprender") pintarExpl();
+      const libro = await cargarLibro();
+      let hechas = 0;
+      for (const p of partidas) {
+        if (!p.enCache) continue;
+        const guardado = await cache.leer(p.id, prof, vte);
+        /* analizada, pero con otra profundidad o variante: se dice, no se
+           mezcla (como el Mes, `otraProf`) */
+        if (!guardado || !guardado.evs) { p.otraProf = true; continue; }
+        try {
+          const prep = prepararPartida(p.pgn, p.rules);
+          if (guardado.evs.length !== prep.fens.length) continue;
+          const n = Math.min(PLIES_EXPLORADOR, prep.jugadas.length);
+          const d = derivarFilas(prep.jugadas.slice(0, n), prep.fens.slice(0, n + 1), guardado.evs.slice(0, n + 1),
+                                 libro, 0, modo, prep.tiempos, mate);
+          p.malas = malasDeFilas(d.filas, p.lado);
+          hechas++;
+        } catch (e) { /* una partida rota no frena a las otras */ }
+      }
+      if (EXPL.partidas === partidas) SEVA.de = de;
+      window.LOG.add("·", `aperturas: ${hechas} partidas analizadas`);
+    } catch (e) {
+      SEVA.error = true;
+      window.LOG.add("!", "aperturas: no se pudo leer lo analizado: " + (e.message || e));
+    } finally {
+      SEVA.leyendo = null; SEVA.lee = false;
+      if (VISTA === "aprender" && EXPL.partidas === partidas) pintarExpl();
+    }
+  })();
 }
 
 /* la posición del camino y la última jugada en UCI, para el tablero */
@@ -132,7 +193,12 @@ function pintarExpl() {
   /* cómo te fue desde acá (v1.59, la 3 de tres, Juan): el detalle de la
      jugada que tocaste sale al bajar a ella, sin otro lugar para tocar en la
      fila; en el inicio, el total del color. Va aunque la rama termine acá */
+  const sv = seVaMio(mias, EXPL.camino), frSv = fraseSeVa(sv, EXPL.lado, EXPL.camino.length);
   $("explRes").innerHTML = a.total ? resumenExpl(a, EXPL.camino.length ? "Desde acá" : `Con ${lado}`) : "";
+  const aca = claveGente(fen);
+  const rSv = a.total ? renglonSeVa(sv, frSv, mias.some(p => p.enCache && clavesExpl(p).includes(aca))) : null;
+  $("explSeva").innerHTML = rSv ? rSv.html : "";
+  $("explSeva").classList.toggle("esqueleto", !!(rSv && rSv.esq));
   ubicarLeyendaExpl();
   const gen = GENTE.mapa ? gentePara(GENTE.mapa, fen, EXPL.lado) : null;
   const filas = filasJuntas(a, gen);
@@ -142,12 +208,30 @@ function pintarExpl() {
   $("explFin").textContent = finExpl(a, mias.length > 0, lado);
   /* cómo se cuenta el porcentaje, en su renglón y solo si hay alguno a la
      vista (revisor de UX: al final de la partida dejaba "½." huérfano) */
+  /* corto: a 1366×768 la pantalla entra justa, y un renglón más la pasa */
+  const sinAnalizar = a.total && frSv && !sv.analizadas && !sv.otras && !SEVA.lee && !SEVA.error ? ", ninguna analizada" : "";
   const extra = (EXPL.error ? " " + escExpl(EXPL.error) : "") + (a.total || gen ? "<br>Ganar suma 1 y tablas ½: 100\u00a0% es ganarlas todas." : "");
   const deGente = GENTE.error ? "" : " La gente: un millón de partidas de lichess, de 800 a 1400.";
-  $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias.${deGente}${extra}`;
+  $("explPie").innerHTML = `Tus partidas de chess.com con ${lado}, todas las cadencias${sinAnalizar}.${deGente}${extra}`;
   /* los atajos hablan de la tabla solo si hay tabla */
   document.querySelector(".explAtajos").textContent = filas.length
     ? "← vuelve una jugada · ↑ ↓ y Enter recorren la tabla" : EXPL.camino.length ? "← vuelve una jugada" : "";
+}
+/* en qué jugada te equivocás desde acá (la A de cuatro, revisor de UX):
+   un renglón debajo de la barra, como el porcentaje; leyendo, su esqueleto;
+   si la caché no se pudo leer, lo dice. Pasada la jugada 12, nada. */
+/* sin ninguna analizada no va: lo dice el pie (revisor de UX, la del caso
+   más común empujaba 51 px la pantalla de 1366×768). Va DEBAJO de la tabla
+   (revisor de UX, segunda vuelta): arriba aparecía y desaparecía según la
+   posición y las filas saltaban 75 px bajo el dedo al encadenar. Leyendo,
+   el esqueleto solo si alguna partida de acá está en la caché: si no, no
+   viene nada (`enCache`) */
+function renglonSeVa(sv, t, algoViene) {
+  if (!t) return null;
+  if (SEVA.lee) return algoViene ? { esq: true, html: "<i></i><br><i></i>" } : null;
+  if (SEVA.error) return { html: "No se pudo leer lo analizado; se prueba de nuevo al volver a Aprender." };
+  if (!sv.analizadas && !sv.otras) return null;
+  return { html: t };
 }
 /* LA TABLA CON LAS DOS FUENTES (v1.60; de cuatro formas dibujadas, el
    revisor de UX eligió la B: dos grupos, Vos y La gente, con todos los
@@ -314,4 +398,4 @@ $("navAprender").onclick = seguro("barra: aprender", () => {
 /* para el arnés (`mirar`, las maquetas): cargar partidas de mentira con
    números creíbles y moverse sin tocar, como `__criticoSiempre` */
 window.__expl = { sinGente(error) { GENTE.mapa = null; GENTE.error = !!error; pintarExpl(); },
-  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };
+  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, seva(e) { SEVA.lee = e === "lee"; SEVA.error = e === "falla"; pintarExpl(); }, lado(l) { EXPL.lado = l; },datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };

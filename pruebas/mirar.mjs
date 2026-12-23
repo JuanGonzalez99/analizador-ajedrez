@@ -2053,6 +2053,63 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
         console.log("OJO: la gente en el explorador no dice lo que debe: " + JSON.stringify(g));
       await pg.evaluate(() => window.__expl.ir(["e4", "c5", "Nf3", "a6", "c3"]));
     }
+    /* EN QUÉ JUGADA TE EQUIVOCÁS (segunda mitad de "Tus partidas al lado de
+       la gente"): partidas con `malas` de mentira; el renglón con malas, en
+       las tres salidas que no son la frase (leyendo, falló, sin analizar),
+       con negras, y nada pasada la jugada 12 */
+    {
+      const sv = await pg.evaluate(() => {
+        const P = [], add = (s, n, malas, lado = "w") => { for (let i = 0; i < n; i++) P.push({ lado, sans: s.split(" "), puntos: i % 2, malas: malas[i], enCache: malas[i] !== undefined }); };
+        add("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O", 14, [[10], [10], [10], [12], [12], [8], [], [], []]);
+        add("e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Nf5 d5 exd5 Bxf5", 11, [[10], [12], [], [10], [6]]);
+        add("d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6", 12, [[5], [9], [9], [], [11]], "b");
+        add("e4 c5 Nf3 e6 d4", 7, []); // tuyas sin analizar: el renglón no va
+        const larga = "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O a4 a6 Re1 Ba7 Nbd2 h6 h3 Re8 Nf1 Be6 Bxe6 Rxe6";
+        add(larga, 2, [[], [22]]);
+        window.__expl.lado("w"); window.__expl.seva(null); window.__expl.datos(P); window.__expl.ir(["e4", "c5", "Nf3"]);
+        const t = () => document.getElementById("explSeva").textContent;
+        const o = { mitad: t() };
+        window.__expl.seva("lee"); o.lee = document.querySelectorAll("#explSeva.esqueleto i").length;
+        window.__expl.seva("falla"); o.falla = t();
+        window.__expl.seva(null);
+        window.__expl.datos(P.map(p => ({ ...p, malas: undefined, claves: undefined }))); window.__expl.ir(["e4", "c5", "Nf3"]); o.sin = t(); o.sinPie = document.getElementById("explPie").textContent;
+        window.__expl.datos(P); window.__expl.ir(larga.split(" ").slice(0, 21)); o.antesDelTope = t();
+        window.__expl.ir(larga.split(" ").slice(0, 23)); o.pasado = t();
+        window.__expl.lado("b"); window.__expl.ir(["d4", "d5", "c4"]); o.negras = t();
+        window.__expl.lado("w"); window.__expl.ir(["e4", "c5", "Nf3"]);
+        return o; });
+      /* BAJAR POR LA LÍNEA, LA TABLA QUIETA (revisor de UX, v1.61; causas A
+         y C: el renglón arriba de la tabla aparecía y desaparecía según la
+         posición y las filas saltaban 75 px bajo el dedo, y nada lo medía
+         en el explorador). Por posiciones con analizadas, sin analizadas y
+         con renglones de largo distinto, todas con partidas tuyas: el borde
+         de arriba de la tabla no se mueve. Lo legal, al lado: lo de abajo
+         de la tabla cambia de alto, y la tabla tiene más o menos filas.
+         (`quietoAlEncadenar` no sirve acá: cuenta como movimiento el alto
+         del grupo, que cambia con las filas.) Probada con el renglón
+         metido arriba de la tabla: 632 → 703 y de vuelta. Atrapa todo
+         renglón condicional arriba de una lista tocable. */
+      {
+        const tops = await pg.evaluate(() => { window.__expl.seva(null); const o = {};
+          for (const c of ["e4 c5", "e4 c5 Nf3", "e4 c5 Nf3 d6", "e4 c5 Nf3 e6", "e4 c5 Nf3 Nc6 d4"]) {
+            window.__expl.ir(c.split(" ")); o[c] = Math.round(document.getElementById("explTabla").getBoundingClientRect().top + scrollY); }
+          window.__expl.ir(["e4", "c5", "Nf3"]); return o; });
+        console.log("la tabla al bajar por la línea:", JSON.stringify(tops), "(el mismo número en todas)");
+        if (new Set(Object.values(tops)).size > 1) console.log("OJO: la tabla del explorador se mueve al bajar por la línea: " + JSON.stringify(tops));
+      }
+      await pg.evaluate(() => { document.getElementById("explNom").scrollIntoView({ block: "start" }); window.scrollBy(0, -8); }); await foto("aprender-seva");
+      await pg.evaluate(() => window.__expl.seva("falla"));
+      await pg.evaluate(() => { document.getElementById("explNom").scrollIntoView({ block: "start" }); window.scrollBy(0, -8); }); await foto("aprender-seva-fallo");
+      await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(400);
+      await pg.evaluate(() => window.__expl.seva(null)); await pg.mouse.move(2, 2);
+      await pg.screenshot({ path: path.join(SALIDA, "ancho-1366-aprender-seva.png"), scale: "css" });
+      await medirCaptura(pg, "ancho-1366-aprender-seva", MEDIDAS);
+      sv.sobra1366 = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(300);
+      console.log("aprender, dónde te equivocás:", JSON.stringify(sv), "(mitad con «en la 6: 5 veces» y «3 con 6.Be2»; antes del tope, la mala de la 12; lee 2 (el esqueleto, dos renglones); falla «No se pudo»; sin analizar, nada arriba y el pie lo dice; pasado vacío; negras con «...»; sobra1366 ≤ 24: se acepta, como la tabla de seis filas, v1.60)");
+      if (!/en la 6: 5 veces, 3 con 6\.Be2/.test(sv.mitad) || !/en 1 de las 2 analizadas: en la 12, con 12\.Bxe6/.test(sv.antesDelTope) || sv.lee !== 2 || !/^No se pudo leer/.test(sv.falla) || sv.sin !== "" || !/todas las cadencias, ninguna analizada\./.test(sv.sinPie) ||
+          sv.pasado !== "" || !/\.\.\./.test(sv.negras) || sv.sobra1366 > 24) console.log("OJO: el renglón de en qué jugada te equivocás no dice lo que debe: " + JSON.stringify(sv));
+    }
     if (ex.filas !== 4 || ex.sobra1366 > 0 || ex.sumaRes !== ex.totalSub || !/%/.test(ex.res) || ex.fin.filas || !/Ninguna/.test(ex.fin.fin) ||
         /½/.test(ex.fin.pie) !== /%/.test(ex.fin.res)) console.log("OJO: el explorador de Aprender no dice lo que debe: " + JSON.stringify(ex));
   }

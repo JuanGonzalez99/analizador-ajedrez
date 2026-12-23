@@ -1160,6 +1160,9 @@
   .explLey .lt { position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; }
   .explRes .esqueleto i { display: inline-block; width: 120px; height: 10px; border-radius: 5px; background: var(--linea); vertical-align: middle; }
   .explRes .esqueleto .explLey i { width: 56px; }
+  #explSeva:empty { display: none; }
+  #explSeva b { color: var(--texto); font-weight: 600; }
+  #explSeva.esqueleto i { display: inline-block; width: 200px; height: 10px; border-radius: 5px; background: var(--linea); vertical-align: middle; }
   .explRiel { height: 4px; border-radius: 2px; background: var(--linea); margin: var(--e-2) 0; overflow: hidden; }
   .explRiel i { display: block; height: 100%; width: 0; background: var(--acento); }
   .explNota { color: var(--tenue); font-size: var(--t-secundario); margin: var(--e-2) 0; }
