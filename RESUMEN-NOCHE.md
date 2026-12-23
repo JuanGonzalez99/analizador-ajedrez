@@ -1,30 +1,31 @@
-# Resumen de la noche (22-dic)
+# Resumen de la noche (23-dic)
 
-**Versión nueva: v1.60.1**
+**Versión nueva: v1.61**
 
 **Qué hice**
-1. **En Aprender, lo que juega la gente al lado de tus partidas** (v1.60). Cada jugada de la tabla tiene dos grupos de números: Vos (Partidas, Sacaste) y La gente (La juega, y "Blancas sacan" o "Negras sacan" según tu color). Los números de la gente salen de un millón de partidas de lichess de 800 a 1400, y se bajan la primera vez que entrás a Aprender. Captura `v160-gente-celu.png`.
-2. Aparecen también las jugadas que la gente hace seguido (3 % o más) aunque vos nunca las hayas jugado, con "0" y "—". Se pueden tocar para bajar. Por ejemplo, después de 1.e4 e5 ahora está 2.Qh5.
-3. Abajo de la tabla dice de cuántas partidas sale lo de la gente ("La gente: 23.606 partidas pasaron por acá"). Si en esa jugada son menos de 10, "sacan" va "—", porque con tan pocas el porcentaje no dice nada.
-4. Cuando la gente se termina (pasada la jugada 6 u 8 casi siempre), las columnas quedan con "—" y un renglón dice que la gente no llega hasta acá. Si no se pudo bajar, lo dice y prueba de nuevo cuando volvés a Aprender. Captura `v160-gente-fallo.png`.
-5. **Tus partidas ahora se cuentan por posición, no por orden de jugadas.** Si llegaste a la misma posición por otro camino (1.c4 e6 2.d4 Nf6 en vez de 1.d4 Nf6 2.c4 e6), cuenta igual.
-6. En la compu, el recuadro del teclado en una fila de esa tabla ahora rodea justo su fondo. Antes el fondo se salía 6 px por los costados. Captura `v160-foco-1366.png`.
-7. **Arreglo, el segundo ítem de la noche:** en el Mes, con "Todo lo analizado", el "de N meses" de arriba cuenta solo los meses que tienen partidas de la cadencia elegida (v1.60.1). Antes nombraba meses sin ninguna partida de esa cadencia.
-8. (No se ve) El arnés avisa si dos capturas con nombres distintos salen idénticas, señal de que el estado que se quería fotografiar no llegó. En su primera corrida encontró una foto repetida de más y un caso para mirar (el 12).
+1. **En Aprender, en qué jugada te equivocás en cada apertura** (v1.61). Debajo de la tabla, un renglón que cuenta, de tus partidas analizadas que pasaron por esa posición, en cuántas te equivocaste antes de la jugada 12 y dónde cayó el primer error más seguido. Por ejemplo: "Desde acá hasta la jugada 12 te equivocaste en 12 de las 17 analizadas; el primer error cayó más seguido **en la 6**: 6 veces, 3 con 6.Be2." Cuentan como error las jugadas Error, Omisión y Error grave, las mismas que usa la tarjeta. Captura `v161-variantes.png` (a la derecha, cómo quedó).
+2. Si ninguna de esas partidas está analizada, el renglón no aparece y el pie lo aclara: "…todas las cadencias, ninguna analizada." Si hay partidas analizadas con otra profundidad, lo dice aparte y no las mezcla, igual que el Mes. Si no se pudo leer lo analizado, lo dice y prueba de nuevo cuando volvés a entrar. Captura `v161-fallo.png`.
+3. Con esto se cierra "Tus partidas al lado de la gente". La etapa del Explorador sigue con "El motor juega lo que juega la gente".
+4. **Compu, el segundo ítem de la noche:** dónde aparece el aviso de un toque. Probé otra tanda de cuatro lugares y **no se aplicó ninguno**, porque todos tapan, en alguna pantalla, el botón que hizo aparecer el aviso. Más detalle en el 9. Capturas `aviso-variantes-posiciones-1366.png` y `aviso-variantes-partida-1366.png`.
+5. **El revisor de código** (miércoles, zona de las tablas del Mes) encontró dos errores:
+   - Algunos porcentajes del Mes salen un punto más alto: 5 de 11 dice "46 %" en vez de "45 %". Pasa en 1 de cada 20 cuentas.
+   - Con un mes solo de partidas por correspondencia, el Mes dice "Ninguna de estas partidas es de ese usuario."
+   Los dos van a Arreglos. Además dejó cuatro limpiezas para Relleno, entre ellas un comentario que dice lo contrario de lo que hace el código.
+6. **El mono:** 30 recorridos, nada roto.
+7. (No se ve) Las maquetas ahora miden también a 386 de ancho, con el dato más largo puesto, si una tabla se sale de la pantalla o deja números pegados. En su primera corrida ya avisó que una de las variantes de esta noche (la columna en la tabla) no entraba en tu celu.
 
 **Qué elegí por vos**
-9. Para la tabla dibujé cuatro formas: una columna más, dos grupos (Vos y La gente), dos renglones por fila, y la gente en una tabla aparte. El revisor eligió los dos grupos: es la única que deja todos los números en columna para comparar de un vistazo. La tabla aparte iba contra lo que pediste ("en la misma fila"). Captura `v160-gente-variantes.png` (las cuatro, y a la derecha cómo quedó) y `v160-gente-variantes-1366.png` en la compu. Si no te copa, se da vuelta.
-10. El revisor de ajedrez frenó la primera versión por cuatro cosas, y las cuatro se arreglaron: el conteo por posición (el 5), el "de cuántas partidas" (el 3), que en la jugada del rival "Sacan" se leía como lo que saca el que la juega (de ahí "Blancas sacan"), y que el corte en 5 % dejaba afuera 2.Qh5.
-11. Queda para otra noche la otra mitad del ítem: en qué jugada se te suele ir la evaluación en cada apertura. Sale de tus partidas analizadas y necesita su propia forma.
+8. Dibujé cuatro formas para el ítem 1: un renglón, una tira de barras por número de jugada, una columna más en la tabla y una sección propia abajo. El revisor de UX eligió el renglón. Es lo que más se parece a lo que elegiste el 22-dic: el resumen de "desde acá" en un lugar, y no un dato en cada fila. Al revisar la versión terminada lo mudó de arriba a abajo de la tabla, porque arriba aparecía y desaparecía según la posición y las filas se movían bajo el dedo. Captura `v161-variantes-1366.png` en la compu. Si no te copa, se da vuelta.
+9. "Te equivocaste" y no "se te fue": "se te fue" ya es otra cosa en el Resumen de la Partida, la jugada que dio vuelta una partida perdida. Y la Imprecisión no cuenta como error: para 800-1400 sería ruido. Lo aprobó el revisor de ajedrez. Frenó dos veces la frase por casos en que decía algo falso, y quedaron todos arreglados.
+10. El aviso de un toque (el 4): la propuesta del revisor para una sesión de día es que el aviso salga pegado al botón que tocaste, dentro de su columna, sin tapar nunca el tablero ni ese botón. Eso cambia una regla del sistema de diseño (hoy dice "al pie de la ventana"), así que de noche no se aplica: queda propuesto. El ítem sale de la lista de las noches y queda para la tanda de día.
 
 **Lo que aprendimos**
-12. La prevención nueva encontró que en la compu, a 1920, prender Nota en Posiciones sale igual que sin prenderla. Va a Relleno para ver si es la app o el arnés.
-13. Las formas de la tabla se dibujaron con "bajando" y sin "falló". Ahora el arnés avisa si una maqueta tiene un estado de carga y ninguno de falla.
-14. Tus partidas se contaban por orden de jugadas, y eso se había aceptado a sabiendas en la v1.55. Al poner al lado algo que cuenta por posición, salían frases falsas. Ahora hay una prueba con dos órdenes de jugadas, y una regla: lo aceptado se relee cuando entra algo que cuenta lo mismo de otra manera.
-15. Quedaron cuatro prevenciones pendientes: la tabla a 386 con lo más largo, el porcentaje de afuera mirado en lo hondo, el recuadro de foco contra el fondo en toda la compu, y una prueba del título de la fila. La lista quedó en 23, más que el tope de 20; la junta la revisión del domingo.
+11. Al medir que la tabla no se mueva al bajar por una línea, apareció un salto que ya estaba desde la v1.60: si tocás una jugada que solo juega la gente, el resumen de arriba desaparece y la tabla sube unos 80 px. Va a Relleno.
+12. Antes de usar una palabra que nombra una cuenta ("se te fue", "pérdida"), ahora se busca si la app ya la usa para otra cosa. La frase que resume desde una posición se prueba también en la posición siguiente a la jugada que culpa, y con un empate más de los que nombra.
+13. Prevenciones pendientes: sumé dos (que un aviso no tape el botón que lo hizo aparecer, y una lista de rótulos reservados). La lista quedó en 24, arriba del tope de 20; la ordena la revisión del domingo.
 
-**Segundo ítem: esta noche fue de Arreglos.** La próxima toca compu.
+**Segundo ítem: esta noche fue de compu.** La próxima toca Arreglos.
 
-**Lo que sigue** la próxima noche: la otra mitad de "Tus partidas al lado de la gente" (en qué jugada se te va la evaluación), con variantes. De segundo, el primero de compu, "Dónde aparece el aviso de un toque en la compu". Antes, la primera prevención pendiente.
+**Lo que sigue** la próxima noche: "El motor juega lo que juega la gente" (Posiciones sigue las frecuencias de la gente en la apertura del link), con el revisor de ajedrez. De segundo, el primero de Arreglos. Antes, la primera prevención pendiente.
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
