@@ -83,8 +83,9 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   de una partida (explicación, categorías, cuadritos, tablas, análisis), y una
   pasada sobre partidas reales los domingos (Juan, 17-nov).
 - **Revisor de código:** los miércoles, desde la tarea nocturna (Juan,
-  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 6,
-  tablas** (`src/tablas.js`, `src/mes-pintar.js`; la 5, `motor.js`, se miró
+  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 7,
+  interfaz** (`src/tablero.js`; la 6, `tablas.js` y `mes-pintar.js`, se
+  miró el 23-dic; la 5, `motor.js`, se miró
   el 16-dic; la 1, el CSS, se miró
   el 18-nov, la 2, el script clásico, el 25-nov, la 3,
   `analisis-evaluacion.js`, el 2-dic, y la 4, `analisis-explicacion.js` y
@@ -178,7 +179,9 @@ alarga se ve, igual que una etapa.
       "La prueba «el barrido no toca el motor» no cuida el motor", "Un
       solo armado de lo que devuelve `analizarPartida`", "Una prueba de
       «cuánto me quedaba» leído de un PGN de verdad" y "Restos chicos en
-      `motor.js`" (Relleno).
+      `motor.js`" (Relleno). Del 23-dic: "Sacar los respaldos muertos de
+      «Todo lo analizado»", "Comentarios despegados y uno que miente en las
+      tablas" y "Las filas de Mecanismos se arman dos veces" (Relleno).
 - [ ] **Animaciones, segunda mitad**: lo que queda de "Que se sienta bien"
       (el tablero que sigue al dedo, que se juzga en el celu de Juan, y las
       hojas de Posiciones que suben).
@@ -207,7 +210,10 @@ alarga se ve, igual que una etapa.
   de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
   crítico"; y de la v1.55: "Aprender: lo básico que falta", "¿Las partidas con
   ventaja cuentan en el Mes y en el inicio?" y "[PC] Aprender: la mitad de
-  abajo del panel, vacía con pocas filas".
+  abajo del panel, vacía con pocas filas"; y del revisor de código del
+  23-dic, del Mes: "Los porcentajes de las tablas del Mes se redondean dos
+  veces" (Arreglos) y "La ayuda del margen da un ejemplo con otro formato y
+  dice algo falso" (Relleno).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -247,7 +253,17 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       asistidas** (revisor de ajedrez, v1.31; leve, ya estaba): el aviso del
       Mes vacío lo dice también si lo que hay son partidas con asistencia
       (o, desde la v1.31, sin jugadas tuyas). Que diga lo que pasó, con las
-      palabras del desglose de "afuera".
+      palabras del desglose de "afuera". **Y con partidas por correspondencia**
+      (revisor de código, 23-dic): sin cadencia (`TimeControl` "1/259200")
+      `elegidasDeCadencia` devuelve el censo vacío y `pintarMes` cae en la
+      misma frase, con la lista de abajo mostrando esas partidas, el
+      selector de cadencia del mes anterior y sin "partidas afuera"; pasa
+      también a mitad del análisis de cualquier mes si las primeras son de
+      correspondencia. Contra la suposición: la rama de vacío supone una
+      sola causa y hay cuatro (asistidas, sin jugadas tuyas, sin cadencia
+      comparable, nada a esa profundidad). Una función pura que diga por
+      qué quedó vacío, con las palabras de `origenLargo`, el selector
+      pintado también ahí, y una prueba con la tabla de las cuatro.
 
 - [ ] **La frase de pérdida nombra una pieza que al rival no le conviene
       comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya
@@ -398,6 +414,23 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       aclarar el fondo, o si hace falta ahora que la elegida va en
       `--texto`, negrita y subrayada (§1.10, v1.22). Va con su prevención
       (Prevenciones pendientes: "Todo fondo con tinte donde cae una jugada").
+
+- [ ] **Los porcentajes de las tablas del Mes se redondean dos veces**
+      (revisor de código, 23-dic; ya estaba desde la v0.158). En
+      `src/tablas.js`, `textoPct` y `porCiento` hacen `enteroPct(+pct(f), …)`
+      y `pct` ya viene cortado a un decimal: 5 de 11 (45,45 %) sale "46 %",
+      13 de 17 "77 %", 11 de 170 "7 %"; distinto de `enteroPct(100*k/n)` en
+      3.933 de los pares k < n ≤ 400 (~5 %). Se ve en "La mejor" y "Malas"
+      por pieza, tramo y ventaja, en Mecanismos y en los titulares; el
+      reparto y el explorador redondean desde el número crudo, así que la
+      app redondea la misma cuenta de dos maneras (`titularTasas` también
+      compara contra el cortado). Una función numérica junto a `pct` y que
+      las tasas lleguen crudas a `enteroPct`; la prueba estática que exige
+      el texto `enteroPct(+pct(f), f.malas, f.total)` deja fijo el error y
+      se cambia por una de unidad: k y n hasta 200, `textoPct` igual a
+      `enteroPct(100*k/n, k, n)`, y lo mismo `porCiento` (causa D: "un
+      porcentaje se redondea una sola vez, desde el número crudo"). Con el
+      revisor de ajedrez y `npm run frases`.
 
 ## Explorador de aperturas (pedido de Juan, 8-dic) · etapa en curso
 
@@ -1175,6 +1208,39 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       tokens por lectura. Verificación: `npm test` y `npm run frases` sin
       diferencias.
 
+- [ ] **Sacar los respaldos muertos de "Todo lo analizado"** (revisor de
+      código, 23-dic). En `src/mes-pintar.js`, `deTodoBruto` lleva
+      `TODO.cadencias || …`, `TODO.relojes || …`, `TODO.desenlaces || …` y
+      `TODO.mesesDe || null`, y `datosDeTablas` cae a `TODO.meses` sin
+      `mesesDe`: `TODO` solo lo arma `barrerCache` y siempre trae los cinco.
+      Si un día no devuelve `mesesDe`, el respaldo vuelve callado al error
+      de la v1.60.1 con `npm test` en verde (ninguna prueba lo mira, y la de
+      la v1.60.1 mira `origenCorto` y no `origenLargo`). Y la cadencia de
+      una partida se lee de dos maneras (`pintarLista` con
+      `leerCadencia(r.cab)` de respaldo, `delMesBruto` sin él). Borrar los
+      respaldos, un solo lector, y una prueba estática: cada arreglo
+      declarado en `barrerCache` está en su `return` y en `deTodoBruto`, sin
+      `||` (causa F). `npm test`, capturas iguales al byte, `mono -- --n 3`.
+- [ ] **Comentarios despegados y uno que miente en las tablas** (revisor
+      de código, 23-dic). `tablas.js` es 57 % comentario. El de "CÓMO
+      TERMINÓ LA PARTIDA" (de `comoTermino`) está sobre
+      `pintarCabPartida`; el de "La fila que cierra la tira" (de
+      `cierreDeLaTira`) sobre `tiempoCorto`; el de "De qué lado jugaba el
+      usuario" (de `ladoEnJuego`) sobre `partidaExpl`, y dice que
+      `ladoDelUsuario` mira el PGN, al revés del código desde la v1.56.1
+      (causa G); "un mecanismo contra su propia tasa base" suelto sobre
+      `textoDesglose`, que nombra un `textoOrigen` que ya no existe; tres
+      encabezados apilados en `origenCorto` (`mes-pintar.js`). Resumir a
+      una línea con su referencia "Antes de la v0.46…" (`censoCadencias`)
+      y el "NO lleva DEF_MALA" doble de `tablaReparto`; el porqué de Wilson
+      y del reparto sin mínimo se quedan. Diff solo de comentarios.
+- [ ] **Las filas de Mecanismos se arman dos veces** (revisor de código,
+      23-dic). `pintarDetalle` (`src/mes-pintar.js`) llama dos veces a
+      `contraste(todas, f => f.colgada, "Dejé comible la pieza que moví")` y a
+      `tasa(trasMala)`, para la tabla y para el titular, con los nombres a
+      mano en los dos: armarlas una vez y pasarlas a los dos. Capturas
+      iguales al byte.
+
 ### La tarjeta y las tablas (revisor de ajedrez)
 
 - [ ] **Dos frases sobre la misma pieza, en una** (Juan, 3-dic: eligió
@@ -1217,6 +1283,15 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       X", que repite la categoría. Así salió "acá se te fue" en 35...b6 sin
       nombrar Rd7, que es lo que pasa. Si no hay pérdida armada ni "Había",
       "El rival tiene X" va antes que el rumbo (`partesDeLaExplicacion`).
+
+- [ ] **La ayuda del margen da un ejemplo con otro formato y dice algo
+      falso** (revisor de código, 23-dic). `AYUDA_RANGO` (`src/tablas.js`)
+      explica con "14.3% (5–35)" y la tabla muestra "14 % (5–35)" desde la
+      v0.158; y dice que el 14.3 "es apenas el centro", cuando el rango de
+      Wilson no se centra en lo observado (3 de 21: centro ~20). Reescribirla
+      con el ejemplo sacado de `textoPct`, y una prueba de que el ejemplo es
+      `textoPct` de sus k y n (hoy la prueba exige la palabra "centro"; causa
+      G). Con los revisores de ajedrez y de UX.
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 
