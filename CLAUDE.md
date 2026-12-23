@@ -133,6 +133,10 @@ quiera cambiar.
 - **Un control nuevo en una maqueta dice por qué no sirve el que la app ya
   usa en esa zona**, y "no entra" va con la medida (v1.58: un segmentado y
   un − / + donde todo eran selects).
+- **Un rótulo o una frase que nombra una medida se grepea en `src/`
+  antes de dibujarlo**: si esas palabras ya nombran otra cuenta, se
+  cambian (23-dic: "se te fue" del explorador chocaba con `seTeFue` del
+  Resumen; como "Pérdida" en la v1.31).
 - **El estado que dispara un control se dibuja con el control todavía
   abierto, en todos sus finales** (a mitad, listo y falló): la hoja o el
   menú tapan lo que avisa abajo (v1.58).
