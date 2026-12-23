@@ -239,6 +239,21 @@ de memoria una posición de ajedrez").
   entre reglas, el signo del mate y los cortes): **el orden** (un caso que
   active dos reglas a la vez), **el signo** (el mismo número del otro lado)
   y **cada corte con su valor exacto y el de al lado**.
+- **Una frase que resume desde una posición, en el hijo de la jugada que
+  cuenta, y con N+1 empatados** (v1.61, causa B: "hasta la jugada 12 no te
+  equivocaste" salía justo después de la jugada mala, porque la cuenta
+  arranca en la posición; y "más seguido en la 2 y la 3" callaba la 4,
+  empatada). Probala parado en la posición siguiente a la jugada que la
+  frase culpa, y cada "más seguido", "la más jugada" o "las que más" con
+  uno más empatado que lo que nombra. Y toda cuenta por posición, con una
+  transposición que llega en otro ply. Atrapa todo rótulo de alcance
+  ("hasta", "en total", "siempre") y todo máximo que nombra una cantidad
+  fija.
+- **Toda lectura de la caché dice lo que deja afuera** (v1.61, causa B:
+  el explorador leyó `cache.leer(id, prof, vte)` sin el `otraProf` que el
+  Mes ya tenía, y decía "ninguna analizada" de partidas analizadas a otra
+  profundidad). Grepeá `cache.leer(` en el cambio: lo que no se lee por
+  otra profundidad o variante se cuenta y se dice.
 
 ## Qué decidís vos y qué no
 
