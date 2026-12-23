@@ -1332,7 +1332,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
                                       medir = null, espera = 250, navegador = null,
                                       scrollY = 0, anchos = COMPU, estado = null,
                                       cortesOk = ".rival, .cabTit .l2, #yaUsuarioNombre, #partidas, #mesLista",
-                                      nuevo = null }) {
+                                      nuevo = null, masLargo = null }) {
   /* LO NUEVO DE CADA VARIANTE, A LA VISTA EN CADA TAMAÑO (revisor de UX,
      v1.51; causa A: en las variantes de "acá se te fue" el renglón de la B
      no aparecía a 1366 y el de la D quedaba detrás de la pestaña Resumen
@@ -1373,6 +1373,14 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
   { const vp = pg.viewportSize();
     if (!vp || vp.width > 430) console.log(`OJO: ${nombre}: la captura de celu sale a ${vp && vp.width}×${vp && vp.height}, no a 412×760 (abrí la app con el ancho del celu)`); }
   const foto0 = await medirPantalla(pg, medir);
+  /* a 386, el ancho de verdad del celu de Juan (`tablaAncha`, arriba) */
+  const a386 = async () => { const vp = pg.viewportSize();
+    await pg.setViewportSize({ width: 386, height: vp.height });
+    await pg.waitForTimeout(espera);
+    return vp; };
+  let ancha0 = [];
+  { const vp = await a386(); await reestado(); ancha0 = await tablaAncha(pg);
+    await pg.setViewportSize(vp); await pg.waitForTimeout(espera); await reestado(); }
   /* EL REGISTRO DE MEDIDAS POR CAPTURA (`MEDIDAS_POR_CAPTURA`, abajo), contra
      la línea base y en cada tamaño (prevención del 6-dic, segunda parte:
      cada medida corría solo en la pasada donde nació). Atrapa toda medida
@@ -1433,6 +1441,27 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
     cortes.celu = await recortados(pg, cortesOk);
     await medirCaptura(pg, "celu", reg);
     reg.filas = { celu: await filasDeBotones(pg) };
+    { const vp = await a386();
+      if (deshacer) {
+        await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${deshacer})(v)`, v });
+        await pg.waitForTimeout(80); await reestado();
+        await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${aplicar})(v)`, v });
+        await pg.waitForTimeout(espera);
+      }
+      if (masLargo) { await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${masLargo})(v)`, v }); await pg.waitForTimeout(80); }
+      await pg.screenshot({ path: `${base}-386-css.png`, scale: "css" });
+      const ancha = (await tablaAncha(pg)).filter(x => !ancha0.includes(x));
+      if (ancha.length) console.log(`OJO: la variante ${v.clave}${estado ? " (" + estado.clave + ")" : ""} a 386${masLargo ? " con lo más largo" : ""}: ${ancha.join("; ")}`);
+      if (!masLargo && await pg.evaluate(() => [...document.querySelectorAll("table")].some(t => t.getClientRects().length)))
+        console.log(`nota: ${nombre}-${v.clave} tiene una tabla y la maqueta no pasó \`masLargo\`: a 386 se midió con sus datos, no con lo más largo`);
+      await pg.setViewportSize(vp); await pg.waitForTimeout(espera);
+      if (deshacer || masLargo) {
+        if (deshacer) await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${deshacer})(v)`, v });
+        await pg.waitForTimeout(80); await reestado();
+        await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${aplicar})(v)`, v });
+        await pg.waitForTimeout(espera);
+      }
+    }
     /* Y EN PC, SIN QUE SE LO PIDAN (revisor de UX, barra de módulos del
        26-nov: la tanda vino solo de celu y la barra abajo no servía a 1280;
        causas B y F de APRENDIZAJES.md). `anchos: []` lo apaga. Son todos
@@ -1589,6 +1618,54 @@ export const costado = pg => pg.evaluate(() => [...document.querySelectorAll("bo
   return /auto|scroll|hidden|clip/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 &&
     ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
 }).map(e => `${e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()} (${e.scrollWidth} en ${e.clientWidth})`));
+
+/* LA TABLA QUE SE ENSANCHA, A 386 CON LO MÁS LARGO (revisor de UX, v1.60;
+   causa A: la tabla del explorador sumó dos columnas y se miró solo a 412
+   con los datos de la maqueta). Por cada `table` a la vista y cada fila
+   hecha con grid de tres celdas con texto o más: OJO si la tabla es más
+   ancha que su caja o que la ventana, y si en un renglón el texto de dos
+   celdas vecinas queda a menos de 8 px (medido sobre el texto, no sobre la
+   celda: un número alineado a la derecha pegado al de al lado se lee como
+   una sola cifra). Lo legal, al lado: una tabla que entra con 8 px o más
+   entre textos no grita; una celda vacía o con "—" corto tampoco, porque
+   se mide solo donde las dos tienen texto. `pantallas()` la corre a 386 en
+   cada variante, después de `masLargo` (el dato más largo que la maqueta
+   sabe poner: `exd8=Q+`, conteos de tres cifras; se deshace con `deshacer`
+   o con el estado). Atrapa toda tabla o fila
+   que crece de costado, en cualquier pantalla. */
+export const tablaAncha = pg => pg.evaluate(() => {
+  const out = [];
+  const nombre = e => e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase();
+  const textoDe = c => {
+    if (!c.textContent.trim()) return null;
+    const r = document.createRange(); r.selectNodeContents(c);
+    const b = r.getBoundingClientRect();
+    return b.width ? b : null;
+  };
+  const filas = [];
+  for (const t of document.querySelectorAll("table")) {
+    if (!t.getClientRects().length || getComputedStyle(t).visibility === "hidden") continue;
+    const caja = t.parentElement, rt = t.getBoundingClientRect();
+    if (rt.width > caja.clientWidth + 1 || rt.right > innerWidth + 1)
+      out.push(`${nombre(t)}: ${Math.round(rt.width)} px en ${caja.clientWidth} (ventana ${innerWidth})`);
+    for (const tr of t.rows) filas.push([nombre(t), [...tr.cells]]);
+  }
+  for (const g of document.querySelectorAll("body *")) {
+    if (g.closest("table, svg") || !g.getClientRects().length) continue;
+    if (getComputedStyle(g).display !== "grid") continue;
+    const cs = [...g.children].filter(c => c.getClientRects().length && c.textContent.trim());
+    if (cs.length >= 3) filas.push([nombre(g), cs]);
+  }
+  for (const [n, cs] of filas) {
+    for (let i = 0; i + 1 < cs.length; i++) {
+      const a = textoDe(cs[i]), b = textoDe(cs[i + 1]);
+      if (!a || !b || a.bottom <= b.top || b.bottom <= a.top) continue;
+      const gap = Math.round(b.left - a.right);
+      if (gap < 8) out.push(`${n}: «${cs[i].textContent.trim().slice(0, 12)}» y «${cs[i + 1].textContent.trim().slice(0, 12)}» a ${gap} px`);
+    }
+  }
+  return [...new Set(out)];
+});
 
 /* LO QUE RESERVA RENGLONES NO SE PASA (v1.30; revisor de UX, causas A y C:
    la reserva de la explicación se midió en un solo elemento y con los
@@ -2327,6 +2404,7 @@ export const MEDIDAS_APARTE = {
   vigilarQuieto: "mira una secuencia mientras algo corre solo, no una captura quieta: se prende antes y se lee después",
   leerQuieto: "lee lo que juntó `vigilarQuieto`",
   esqueletosQueSaltan: "necesita lo que trae los datos: mide antes y después de que lleguen",
+  tablaAncha: "las filas de grid apretadas a propósito (la planilla, con 4 px) gritarían en cada captura: se compara contra la línea base a 386 en `pantallas()`, después de `masLargo`",
 };
 export async function medirCaptura(pg, n, acum) {
   const ancho = (pg.viewportSize() || {}).width || 0;
