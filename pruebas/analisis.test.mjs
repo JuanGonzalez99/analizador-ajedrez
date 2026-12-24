@@ -6962,3 +6962,33 @@ test("la gente en Posiciones: hasta dónde, qué elige y qué dice el renglón",
     }
   }
 });
+
+/* EL MES VACÍO DICE POR QUÉ (Arreglos, v1.62.1): la rama de vacío suponía
+   una sola causa ("ninguna es de ese usuario") y hay cuatro, que pueden
+   venir juntas. La tabla de las cuatro, de a una y juntas, y lo de otra
+   profundidad. */
+test("porQueVacio: las cuatro causas del Mes vacío", () => {
+  const V = (o, op) => T.porQueVacio(Object.assign({ deTodo: false, asistidas: 0, sinMias: 0, otraCadencia: 0 }, o), op);
+  assert.equal(V({ asistidas: 3 }), "Ninguna de las 3 partidas analizadas entra en los números: 3 tienen asistencia en vivo, que no mide juego propio.");
+  assert.equal(V({ asistidas: 1 }), "La partida analizada no entra en los números: tiene asistencia en vivo, que no mide juego propio.");
+  assert.equal(V({ sinMias: 2 }), "Ninguna de las 2 partidas analizadas entra en los números: 2 no tienen jugadas tuyas.");
+  assert.equal(V({ otraCadencia: 4 }), "Ninguna de las 4 partidas analizadas entra en los números: 4 son por correspondencia, que no tienen reloj comparable.");
+  assert.equal(V({}), "Todavía no hay partidas analizadas de este mes.");
+  assert.equal(V({ deTodo: true }), "Todavía no hay nada analizado a esta profundidad.");
+  assert.equal(V({ deTodo: true }, 5), "Todavía no hay nada analizado a esta profundidad. Hay 5 analizadas a otra profundidad o con otra configuración, que no se comparan.");
+  assert.equal(V({ asistidas: 1, sinMias: 1, otraCadencia: 2 }),
+    "Ninguna de las 4 partidas analizadas entra en los números: 1 tiene asistencia en vivo, que no mide juego propio; 1 no tiene jugadas tuyas; 2 son por correspondencia, que no tienen reloj comparable.");
+  /* las causas y lo de otra profundidad juntos: el total es el de esta
+     (revisor de ajedrez, v1.62.1; causa B: se probó cada mitad sola) */
+  assert.equal(V({ deTodo: true, asistidas: 3 }, 2),
+    "Ninguna de las 3 partidas analizadas a esta profundidad entra en los números: 3 tienen asistencia en vivo, que no mide juego propio. Hay 2 analizadas a otra profundidad o con otra configuración, que no se comparan.");
+  assert.equal(V({ deTodo: true, otraCadencia: 1 }, 1),
+    "La única partida analizada a esta profundidad no entra en los números: es por correspondencia, que no tiene reloj comparable. Hay 1 analizada a otra profundidad o con otra configuración, que no se compara.");
+  /* la suposición de "correspondencia": con la vista vacía, todo lo que no
+     entró por cadencia es sin cadencia (`elegirCadencia` cae a la dominante) */
+  const e = T.elegidasDeCadencia([{ clave: "600", nombre: "10 min" }, null], [[{}], [{}]], "180");
+  assert.equal(e.idx.length, 1, "una cadencia pedida que no está cae a la que hay: no deja la vista vacía");
+  /* ninguna rama dice la frase vieja, que era falsa en todas estas */
+  for (const o of [{ asistidas: 2 }, { sinMias: 1 }, { otraCadencia: 1 }, {}, { deTodo: true }])
+    assert.doesNotMatch(V(o), /es de ese usuario/);
+});

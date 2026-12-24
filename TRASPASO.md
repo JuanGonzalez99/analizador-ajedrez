@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.62**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.62.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,43 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.62.1, el Mes vacío dice por qué** (24-dic, noche; segundo ítem, de
+Arreglos: "«Ninguna de estas partidas es de ese usuario.» cuando todas son
+asistidas"). La rama de vacío de `pintarMes` (`src/mes-pintar.js`) decía
+esa frase siempre que no quedaba ninguna jugada, y era falsa en cuatro
+casos: todas con asistencia, sin jugadas tuyas, por correspondencia (sin
+cadencia comparable: `elegidasDeCadencia` devuelve el censo vacío; pasa
+también a mitad del análisis si las primeras son de correspondencia), y
+nada a esta profundidad. `porQueVacio(d, otraProf)` (`src/tablas.js`,
+pura, junto a `elegidasDeCadencia`) arma la frase con las palabras de
+`origenLargo` y del detalle de "afuera", juntando las causas que haya:
+"Ninguna de las 4 partidas analizadas entra en los números: 1 tiene
+asistencia en vivo, que no mide juego propio; 1 no tiene jugadas tuyas; 2
+son por correspondencia, que no tienen reloj comparable."; con una, "La
+partida analizada no entra en los números: es por correspondencia, que no
+tiene reloj comparable." (sin el "1", revisor de UX); con partidas a otra
+profundidad en "Todo lo analizado", "Ninguna de las 3 partidas analizadas a
+esta profundidad entra…" y "Hay 2 analizadas a otra profundidad…" (revisor
+de ajedrez: sin "a esta profundidad" el total no era el de todas; causa B,
+cada mitad de la frase se había probado sola); "Todavía no hay partidas analizadas de este mes." y, en
+"Todo lo analizado", "Todavía no hay nada analizado a esta profundidad."
+más las que hay a otra profundidad. Y la rama vacía pinta el selector de
+cadencia con lo que hay (nada: se esconde); antes quedaba el del mes
+anterior. Prueba de unidad con la tabla de las cuatro, de a una y juntas.
+Visto en la app con la partida de prueba pasada a correspondencia
+(`TimeControl "1/259200"`): dos renglones a 412 y 386.
+- **Decisiones**: sin variantes (texto en el mismo lugar, `#capMes`). Una
+  frase que nombra todas las causas y no solo la primera: pueden venir
+  juntas, y "afuera" ya las cuenta por separado. Se usa poco (un mes
+  vacío). `porQueVacio` llama "correspondencia" a todo lo que quedó afuera
+  por cadencia: vale porque con la vista vacía la cadencia elegida es null
+  (`elegirCadencia` cae a la que hay; lo verificó el revisor en 20.000 casos
+  y una prueba lo fija). **Quedan**: el lavado del Mes vacío (Relleno: las
+  secciones y "Cómo se leen estos números" se abren a nada, y la lista dice
+  "85 de precisión" debajo de "no entra en los números"), y que
+  `juntarTodo` (`src/mes.js`) descarta en silencio las partidas cuyo
+  análisis no coincide o que fallan al leerse (Arreglos).
 
 **v1.62, el rival juega lo que juega la gente** (24-dic, noche; ítem "El
 motor juega lo que juega la gente" de la etapa del Explorador). Con

@@ -212,9 +212,10 @@ function pintarMes(prof) {
   pintarFuente();
   if (!todas.length) {
     ver("capMes", true);
-    $("capMes").textContent = d.deTodo
-      ? "Todavía no hay nada analizado a esta profundidad."
-      : "Ninguna de estas partidas es de ese usuario.";
+    /* por qué quedó vacío, con todas sus causas (Arreglos, v1.62.1) */
+    $("capMes").textContent = porQueVacio(d, d.deTodo && TODO ? TODO.otraProf || 0 : 0);
+    /* el selector, con lo que hay (nada: se esconde); quedaba el del mes anterior */
+    pintarSelectorCadencia(d.tiempo);
     $("mesResumen").innerHTML = ""; $("mesFranja").innerHTML = "";
     $("mesCabecera").innerHTML = ""; $("capMesDetalle").textContent = "";
     ver("mesMarcador", false);

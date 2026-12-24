@@ -530,6 +530,29 @@ function elegidasDeCadencia(cadencias, porPartida, pedida) {
   const idx = porPartida.map((_, i) => i).filter(i => !!cad && !!cadencias[i] && cadencias[i].clave === cad.clave);
   return { censo, cad, idx };
 }
+/* POR QUÉ QUEDÓ VACÍO EL MES (Arreglos, revisor de ajedrez v1.31 y de
+   código 23-dic): la rama de vacío suponía una sola causa ("ninguna es de
+   ese usuario") y hay cuatro —con asistencia, sin jugadas tuyas, sin
+   cadencia comparable (correspondencia), nada a esta profundidad—, que
+   pueden venir juntas. Pura: `d` es lo de `datosDeTablas`, `otraProf` las
+   de "Todo lo analizado" a otra profundidad. Las palabras, las de
+   `origenLargo` y el detalle de "afuera". */
+function porQueVacio(d, otraProf = 0) {
+  const sinCad = d.otraCadencia || 0, total = (d.asistidas || 0) + (d.sinMias || 0) + sinCad;
+  /* con una sola, sin el "1" (revisor de UX: "La analizada…: 1 es" repetía) */
+  const n = k => total === 1 ? "" : k + " ", pl = (k, uno, muchos) => k === 1 ? uno : muchos, partes = [];
+  if (d.asistidas) partes.push(n(d.asistidas) + pl(d.asistidas, "tiene", "tienen") + " asistencia en vivo, que no mide juego propio");
+  if (d.sinMias) partes.push(n(d.sinMias) + pl(d.sinMias, "no tiene jugadas tuyas", "no tienen jugadas tuyas"));
+  if (sinCad) partes.push(n(sinCad) + pl(sinCad, "es por correspondencia, que no tiene reloj comparable", "son por correspondencia, que no tienen reloj comparable"));
+  const prof = otraProf ? (otraProf === 1 ? " Hay 1 analizada a otra profundidad o con otra configuración, que no se compara."
+    : ` Hay ${otraProf} analizadas a otra profundidad o con otra configuración, que no se comparan.`) : "";
+  if (!partes.length) return (d.deTodo ? "Todavía no hay nada analizado a esta profundidad." : "Todavía no hay partidas analizadas de este mes.") + prof;
+  /* con otras a otra profundidad, el total es el de esta (revisor de
+     ajedrez: "Ninguna de las 3" con 5 analizadas en total) */
+  const aca = otraProf ? " a esta profundidad" : "";
+  return (total === 1 ? `La ${otraProf ? "única " : ""}partida analizada${aca} no entra` : `Ninguna de las ${total} partidas analizadas${aca} entra`) +
+    ` en los números: ${partes.join("; ")}.` + prof;
+}
 /* De cuántos meses son las partidas que quedaron (`idx`), y el primero y
    el último, con el mes de cada partida en paralelo (`mesesDe`, "2026-11").
    Antes salía del barrido, antes del filtro de cadencia: con 10 min elegido

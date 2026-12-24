@@ -190,7 +190,7 @@ alarga se ve, igual que una etapa.
 - **Sueltos**, cuando sobre una sesión (sumados el 5-dic, de la tanda del
   Mes: "De qué lado jugás sale de dos fuentes" (v1.56.1, hecho), "«de N meses» cuenta meses sin
   partidas de la cadencia elegida" (v1.60.1, hecho) y "«Ninguna de estas partidas es de ese
-  usuario.» cuando todas son asistidas"; y antes, "[celu] El primer
+  usuario.» cuando todas son asistidas" (v1.62.1, hecho); y antes, "[celu] El primer
   cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
   el aviso de un toque en la compu"): "El cierre de la tira", "La lista
   de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
@@ -219,7 +219,8 @@ alarga se ve, igual que una etapa.
   "Con `linea` sola, que la gente siga cuando la línea termina" y "La
   gente sin link: un control en «Cómo se juega»" (Relleno); y del 24-dic:
   "El Mes salta 30 px mientras se analiza, con la máquina cargada"
-  (Relleno).
+  y "El Mes vacío" (Relleno), y "«Todo lo analizado» descarta partidas sin
+  contarlas" (Arreglos).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -255,7 +256,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       ninguna de 10 min. Desde la v1.31 es lo único técnico a la vista arriba
       de los cuadros: contarlo después de filtrar (un mes por partida, en
       paralelo a `cadencias`).~~ Hecho en la v1.60.1 (22-dic): los meses salen de las partidas elegidas (traspaso, v1.60.1).
-- [ ] **"Ninguna de estas partidas es de ese usuario." cuando todas son
+- [x] ~~**"Ninguna de estas partidas es de ese usuario." cuando todas son
       asistidas** (revisor de ajedrez, v1.31; leve, ya estaba): el aviso del
       Mes vacío lo dice también si lo que hay son partidas con asistencia
       (o, desde la v1.31, sin jugadas tuyas). Que diga lo que pasó, con las
@@ -269,7 +270,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       sola causa y hay cuatro (asistidas, sin jugadas tuyas, sin cadencia
       comparable, nada a esa profundidad). Una función pura que diga por
       qué quedó vacío, con las palabras de `origenLargo`, el selector
-      pintado también ahí, y una prueba con la tabla de las cuatro.
+      pintado también ahí, y una prueba con la tabla de las cuatro.~~ Hecho en la v1.62.1 (24-dic): `porQueVacio` (traspaso, v1.62.1).
 
 - [ ] **La frase de pérdida nombra una pieza que al rival no le conviene
       comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya
@@ -448,6 +449,14 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `src/posicion.js`), o decirlo; y con apertura, si la gente no bajó o
       no llega, el renglón calla y queda "El motor la sigue." (`textoGente`
       devuelve el del libro): que lo diga, como sin apertura.
+
+- [ ] **"Todo lo analizado" descarta partidas sin contarlas** (revisor de
+      ajedrez, v1.62.1; ya estaba). `juntarTodo` (`src/mes.js`) saltea las
+      partidas cuyas evaluaciones no coinciden con la partida
+      (`evs.length !== fens.length`) o que tiran al prepararse, y no las
+      cuenta en ningún lado: ni en los números ni en "afuera". Que entren
+      al desglose de "afuera" con su motivo. No se verificó si pasa con
+      partidas reales.
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
@@ -1159,6 +1168,18 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       (`pintarMes`, `src/mes-pintar.js`) y que su lugar no cambie; y que
       `mirar` lo mida también con la CPU frenada (CDP
       `Emulation.setCPUThrottlingRate`).
+- [ ] **El Mes vacío** (revisor de UX, v1.62.1; ya estaba). Cuando no entra
+      ninguna partida pesa el andamio del Mes lleno: "Cómo terminaron"
+      abierta y en blanco (~45 px), cinco plegables de "Jugada por jugada"
+      que se abren a nada, "Cómo se leen estos números" vacío, y "Partida
+      por partida · 1 partida, 85 de precisión" debajo de "no entra en los
+      números", que se lee como contradicción; el porqué (`#capMes`) es un
+      renglón gris chico, y en la compu la columna derecha son títulos sin
+      nada. ¿Qué es lo único que importa en un Mes sin números? Con
+      variantes: el porqué como mensaje principal, las secciones vacías
+      escondidas y la lista como lo único con datos (`pintarMes`,
+      `src/mes-pintar.js`). Se arma con `npm run mirar` y la partida de
+      prueba pasada a correspondencia (Prevenciones pendientes).
 - [ ] **Con `linea` sola, que la gente siga cuando la línea termina**
       (revisor de ajedrez, v1.62): hoy `jugadaDeGente`
       (`src/posicion.js`) no juega sin `apertura` y el rival sigue por su
