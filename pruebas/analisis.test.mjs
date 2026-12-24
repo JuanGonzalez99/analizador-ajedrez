@@ -6849,3 +6849,23 @@ test("fraseSeVa: cada rama de la frase de dónde te equivocás", () => {
   assert.notEqual(f(R(5), "b", 23), "", "con negras, la 12... todavía es tuya");
   assert.notEqual(f(R(5), "w", 22), "");
 });
+
+/* todo texto que `src/` le pasa a `avisar(` tiene su botón en la tabla de
+   `tira.mjs` (prevención del 23-dic): sin eso, la medida de "el aviso no
+   tapa lo tocado" no lo dispararía nunca. Lo legal, al lado: un aviso
+   armado (el de la variante, sin texto fijo en el renglón) no grita; va en
+   la tabla con su peor caso. */
+test("todo aviso de src/ tiene su botón en AVISOS_DE_BOTON", async () => {
+  const { AVISOS_DE_BOTON } = await import("./tira.mjs");
+  const conocidos = new Set(AVISOS_DE_BOTON.flatMap(f => f.textos));
+  const faltan = [];
+  for (const f of fs.readdirSync("src").filter(n => n.endsWith(".js"))) {
+    for (const r of fs.readFileSync("src/" + f, "utf8").split("\n")) {
+      if (!/avisar(Ocupado)?\b\s*(=|\()|avisar\s*&&/.test(r) || /window\.avisar = function|const avisar(Ocupado)? =/.test(r)) continue;
+      /* desde el llamado, y sin el botón de adentro (`{ texto: "Parar" … }`) */
+      const desde = r.slice(r.search(/avisar(Ocupado)?\b/)).split(/\{\s*texto:/)[0];
+      for (const [, t] of desde.matchAll(/"((?:[^"\\]|\\.)*)"/g)) if (t.length >= 8 && !conocidos.has(t)) faltan.push(`${f}: «${t}»`);
+    }
+  }
+  assert.deepEqual(faltan, []);
+});

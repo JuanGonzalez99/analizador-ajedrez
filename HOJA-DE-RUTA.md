@@ -1045,6 +1045,15 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       Cambia la regla de `DISENO.md` §1 ("al pie de la ventana"): se
       propone, no se aplicó de noche. Sale de la lista de las noches
       (dos tandas sin forma): queda para la tanda de día.
+      **Desde el 24-dic `mirar` dispara cada aviso desde su botón**
+      (`AVISOS_DE_BOTON` de `tira.mjs`) **y con su texto más largo**, y
+      suma lo que la medida vieja no veía, también en el celu: la fila
+      del inicio que queda abajo de todo (386 a 1920, con "Esperá que
+      termine la otra" y el aviso de una variante) y la de Mis posiciones
+      ("No se pudo abrir esa posición") quedan a menos de 8 px de su
+      aviso; y con el aviso más largo de cada pantalla, `#posArmar` en la
+      hoja de Nueva partida y `.ayuda` en una sección del Mes. Lo que se
+      decida tiene que dar la línea `aviso encima:` vacía.
 - [ ] **Los chevrones de la tira, a veces sin medir al abrir la Partida**
       (v1.33, comparando capturas; ya estaba): `medirTira` (`interfaz.js`)
       mide una sola vez y se saltea mientras la zona está oculta; si después

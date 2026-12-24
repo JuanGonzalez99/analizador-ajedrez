@@ -1711,12 +1711,67 @@ export const reservaPasada = pg => pg.evaluate(() => {
    botón a la vista, las casillas de un tablero, todo `[aria-live]` con
    texto (un desenlace, un estado)— y se borra. [] es que no tapa nada.
    Atrapa todo aviso de hoy o de mañana contra lo que haya abajo. */
-export const avisoTapa = pg => pg.evaluate(() => {
+/* QUÉ BOTÓN DISPARA CADA AVISO (prevención del 23-dic, revisor de UX,
+   aviso de la compu; causa D, y causa A al revés: se medía con un texto de
+   prueba que no sale nunca y desde ningún botón). Cada entrada: el botón
+   (o la fila) que lo dispara, todos los textos que puede decir ahí (el más
+   largo es el que se mide) y si lleva botón adentro. `npm test` exige que
+   todo texto que `src/` le pasa a `avisar(` esté en esta tabla: un aviso
+   nuevo sin su botón no pasa. Lo dinámico (el nombre de una variante, a lo
+   sumo 12 letras) va con su peor caso. */
+export const AVISOS_DE_BOTON = [
+  { boton: "#partidas div[data-i]", accion: true, textos: ["Esperá que termine el mes", "Esperá que termine la otra"] },
+  { boton: "#partidas div[data-i]", accion: false, textos: ["Las partidas de Kingofthehil no se analizan todavía."] },
+  { boton: "#usarPgn", accion: true, textos: ["Esperá que termine el mes", "Esperá que termine la otra"] },
+  { boton: "#analizarMes", accion: true, textos: ["Esperá que termine el mes", "Esperá que termine la otra"] },
+  { boton: "#seguirMes", accion: true, textos: ["Esperá que termine el mes", "Esperá que termine la otra"] },
+  { boton: "#tarjetaMes", accion: true, textos: ["Esperá que termine el mes", "Esperá que termine la otra"] },
+  { boton: "#instalarApp", accion: false, textos: ["Instalala desde el menú ⋮ › Instalar aplicación"] },
+  { boton: "#posNota", accion: false, textos: ["Sin micrófono: la nota se escribe."] },
+  { boton: "#posAnalizar", accion: true, textos: ["Esperá que termine el mes", "Analizando para el profe", "Esperá que termine el análisis"] },
+  { boton: "#posProfe", accion: true, textos: ["Analizando para el profe"] },
+  { boton: "#posProfe", accion: false, textos: ["No se pudo copiar: el navegador no lo deja", "La partida cambió mientras analizaba: tocá de nuevo"] },
+  { boton: "#misPos .posGuardada", accion: false, textos: ["No se pudo abrir esa posición"] },
+  { boton: "#revProfe", accion: false, textos: ["No se pudo copiar: el navegador no lo deja"] },
+  { boton: "#revProfeCab", accion: false, textos: ["No se pudo copiar: el navegador no lo deja"] },
+  /* el toque de antes de que arranque el módulo: cualquier botón */
+  { boton: "button", accion: false, textos: ["La app todavía está arrancando: probá de nuevo en un momento."] },
+];
+
+/* Además de lo de arriba (lo que el aviso tapa), cada aviso disparado con su
+   texto más largo y desde su botón a la vista: OJO si su caja, con 8 px de
+   aire, cruza ese botón (el que contesta un toque no tapa lo tocado). Lo
+   legal, al lado: un aviso que cae lejos de su botón, o un botón que en esa
+   pantalla no se ve, no grita; "button" (el toque de antes de arrancar) se
+   mide solo contra lo que tapa, no contra cada botón. Atrapa todo lugar
+   futuro del aviso, toda hoja o tooltip que conteste a un toque. */
+export const avisoTapa = pg => pg.evaluate(tabla => {
   if (!window.avisar) return [];
   const a = document.getElementById("aviso");
   const estaba = a && !a.classList.contains("oculto");
   if (estaba) return [];
-  window.avisar("Aviso de prueba para medir lo que tapa");
+  const vis0 = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && !e.closest(".oculto");
+  const largo = ts => ts.reduce((x, y) => y.length > x.length ? y : x, "");
+  const propios = [];
+  const presentes = tabla.filter(f => f.boton !== "button" && [...document.querySelectorAll(f.boton)].some(vis0));
+  const accionFalsa = { texto: "Parar", hacer: () => {} };
+  for (const f of presentes) {
+    const t = largo(f.textos);
+    window.avisar(t, f.accion ? accionFalsa : undefined);
+    const r = a.getBoundingClientRect();
+    for (const b of document.querySelectorAll(f.boton)) {
+      if (!vis0(b)) continue;
+      const q = b.getBoundingClientRect();
+      if (q.width && q.height && q.left < r.right + 8 && q.right > r.left - 8 && q.top < r.bottom + 8 && q.bottom > r.top - 8) {
+        propios.push(`${f.boton} (su aviso «${t.slice(0, 24)}…» a menos de 8 px)`); break;
+      }
+    }
+    window.borrarAviso();
+  }
+  /* lo que tapa, con el más largo que esta pantalla puede disparar */
+  const todos = presentes.length ? presentes : tabla.filter(f => f.boton === "button");
+  const peor = todos.reduce((x, f) => { const t = largo(f.textos); return t.length + (f.accion ? 6 : 0) > x.n ? { t, acc: f.accion, n: t.length + (f.accion ? 6 : 0) } : x; }, { t: "", acc: false, n: -1 });
+  window.avisar(peor.t, peor.acc ? accionFalsa : undefined);
   const r = a.getBoundingClientRect();
   const cruza = e => { const q = e.getBoundingClientRect();
     return q.width > 0 && q.height > 0 && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; };
@@ -1729,8 +1784,8 @@ export const avisoTapa = pg => pg.evaluate(() => {
     out.push(e.matches("[data-sq]") ? "el tablero" : nom(e));
   }
   window.borrarAviso();
-  return [...new Set(out)];
-});
+  return [...new Set([...propios, ...out])];
+}, AVISOS_DE_BOTON);
 
 /* --- las cuatro del revisor de UX sobre la v1.22 (prevenciones del 3-dic) --- */
 
