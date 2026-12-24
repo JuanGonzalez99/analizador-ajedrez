@@ -1960,6 +1960,47 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     if (!/El motor la sigue/.test(ap.sigue.texto)) console.log("OJO: con la apertura recién abierta el renglón no dice que la sigue: " + ap.sigue.texto);
     if (!/dejó la apertura con 1…e5/.test(ap.salio.texto)) console.log("OJO: después de 1…e5 el renglón no dice que salió: " + ap.salio.texto);
   }
+  /* EL RIVAL JUEGA LO QUE JUEGA LA GENTE (v1.62): con `variedad=no` juega
+     siempre la más jugada, así la captura no depende del sorteo. Juan con
+     negras: el motor abre con 1.e4 (la más jugada de la gente) y el renglón
+     dice qué parte de la gente la juega; Juan contesta 1…a5 y 2…Ra6, que la gente casi
+     no juega, y el renglón dice dónde se terminó. `posicion-gente` y
+     `posicion-gente-fin`; a 386 y a 1366, sin cortarse. */
+  {
+    const gt = {};
+    const leer = () => pg.evaluate(() => { const e = document.getElementById("posApertura"), r = e.getBoundingClientRect();
+      return { texto: e.textContent, visible: !!e.getClientRects().length, alto: Math.round(r.height),
+        cortado: e.scrollWidth > e.clientWidth + 1 }; });
+    await pg.evaluate(() => { location.hash = "color=b&variedad=no&gente=si"; });
+    await pg.waitForFunction(() => /gente/.test(document.getElementById("posApertura").textContent) &&
+      /e4/.test(document.getElementById("posJugadas").textContent), null, { timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(400);
+    gt.sigue = await leer();
+    const fijoG = await fijos();
+    await foto("posicion-gente");
+    await pg.click('#posTablero [data-sq="a7"]'); await pg.click('#posTablero [data-sq="a5"]');
+    await pg.waitForFunction(() => document.querySelectorAll("#posJugadas .j").length >= 3, null, { timeout: 8000 }).catch(() => {});
+    await pg.waitForTimeout(300);
+    await pg.click('#posTablero [data-sq="a8"]'); await pg.click('#posTablero [data-sq="a6"]');
+    await pg.waitForFunction(() => /casi no llega/.test(document.getElementById("posApertura").textContent), null, { timeout: 8000 }).catch(() => {});
+    await pg.waitForTimeout(400);
+    gt.fin = await leer();
+    gt.movidos = seMovio(fijoG, await fijos());
+    if (gt.movidos.length) console.log("OJO: entre jugadas de Posiciones con la gente se movió " + gt.movidos.join(", "));
+    await foto("posicion-gente-fin");
+    await pg.setViewportSize({ width: 386, height: 760 }); await pg.waitForTimeout(200);
+    gt.a386 = await leer();
+    await pg.setViewportSize({ width: 1366, height: 768 }); await pg.waitForTimeout(400);
+    await pg.mouse.move(2, 2);
+    await pg.screenshot({ path: path.join(SALIDA, "ancho-1366-posicion-gente.png"), scale: "css" });
+    await medirCaptura(pg, "ancho-1366-posicion-gente", MEDIDAS);
+    gt.a1366 = await leer();
+    await pg.setViewportSize({ width: 412, height: 760 }); await pg.waitForTimeout(300);
+    console.log("la gente:      ", JSON.stringify(gt), "(sigue y fin visibles con su texto, cortado false)");
+    for (const [k, v] of Object.entries(gt)) if (k !== "movidos" && (!v.visible || !v.texto || v.cortado)) console.log("OJO: el renglón de la gente (" + k + "): " + JSON.stringify(v));
+    if (!/1\.e4 la juega el \d+\u00a0%/.test(gt.sigue.texto)) console.log("OJO: con la gente recién abierta el renglón no dice cuánta gente juega 1.e4: " + gt.sigue.texto);
+    if (!/la gente casi no llega/.test(gt.fin.texto)) console.log("OJO: con la gente terminada el renglón no lo dice: " + gt.fin.texto);
+  }
   /* EL MOMENTO CRÍTICO, QUE SE ABRE SOLO (`vigilarQuieto`, segunda parte,
      19-dic): con `critico=si` y `__criticoSiempre`, Juan juega las blancas
      de la partida falsa (el falso solo contesta prefijos de ella) hasta que

@@ -800,6 +800,27 @@ let LIBRO = null;
    datos móviles. Quien llegue mientras baja espera la misma promesa, en vez
    de pedirlo de nuevo. */
 let LIBRO_PEDIDO = null;
+/* LO QUE JUEGA LA GENTE (etapa del Explorador): `gente.json`, casi 1 MB
+   comprimido, se baja la primera vez que se entra a Aprender, o que se abre
+   un link de Posiciones con `gente=si` (v1.62), y no al abrir la app; queda
+   en memoria la sesión. Si falla, la tabla sigue con lo tuyo y lo dice el
+   renglón de la gente, y el rival juega por su cuenta; se vuelve a probar
+   al volver a entrar a Aprender. Vive acá y no en `explorador.js` porque
+   el link de Posiciones se abre al arrancar, antes de ese pedazo. */
+const GENTE = { mapa: null, pedido: null, error: false };
+function cargarGente() {
+  return GENTE.pedido = GENTE.pedido || (async () => {
+    try {
+      GENTE.mapa = leerGente(await (await fetch("./gente.json")).json());
+      window.LOG.add("·", `aperturas: la gente, ${GENTE.mapa.size} posiciones`);
+    } catch (e) {
+      GENTE.error = true;
+      window.LOG.add("!", "aperturas: no se pudo bajar lo de la gente: " + (e.message || e));
+    }
+    if (VISTA === "aprender") pintarExpl();
+    else if (VISTA === "posicion") pintarPosicion();
+  })();
+}
 function cargarLibro() {
   if (LIBRO) return Promise.resolve(LIBRO);
   return LIBRO_PEDIDO = LIBRO_PEDIDO || (async () => {

@@ -4604,15 +4604,18 @@ const posicion = (() => {
   /* limpiarFen se mudó al bloque de análisis en la v1.5 */
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8") +
     fs.readFileSync(new URL("../src/analisis-evaluacion.js", import.meta.url), "utf8") +
-    fs.readFileSync(new URL("../src/motor.js", import.meta.url), "utf8");
+    fs.readFileSync(new URL("../src/motor.js", import.meta.url), "utf8") +
+    fs.readFileSync(new URL("../src/analisis-posicion.js", import.meta.url), "utf8") +
+    fs.readFileSync(new URL("../src/tablas.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function("Chess", RIVAL + "const esperaMaiaTxt = () => null; let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
-    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
+    src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const GENTE_MINIMO = .*$/m)[0] + "\n" + src.match(/^const LETRAS_GENTE = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "criticoDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
      "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "guardarAlFin", "rivalJugado", "variedadJugada", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
-     "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura"].map(tomar).join("\n") +
+     "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura",
+     "genteDelLink", "planGente", "elegirDeGente", "cuantaGente", "textoGente", "claveGente", "gentePara", "enteroPct"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura };")(Chess);
+    "\nreturn { maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura, genteDelLink, planGente, elegirDeGente, cuantaGente, textoGente, enteroPct };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -6868,4 +6871,94 @@ test("todo aviso de src/ tiene su botón en AVISOS_DE_BOTON", async () => {
     }
   }
   assert.deepEqual(faltan, []);
+});
+
+/* EL RIVAL JUEGA LO QUE JUEGA LA GENTE (v1.62): con el archivo de verdad */
+test("la gente en Posiciones: hasta dónde, qué elige y qué dice el renglón", () => {
+  const P = posicion, mapa = A.leerGente(JSON.parse(fs.readFileSync(new URL("../gente.json", import.meta.url), "utf8")));
+  const INI = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const jugar = sans => { const c = new Chess(INI), fens = [INI]; for (const s of sans) { c.move(s); fens.push(c.fen()); } return fens; };
+  assert.equal(P.genteDelLink("#fen=x&gente=si"), true); assert.equal(P.genteDelLink("#gente=1"), true);
+  assert.equal(P.genteDelLink("#fen=x&gente=no"), false); assert.equal(P.genteDelLink("#fen=x"), false);
+  /* hasta dónde */
+  assert.deepEqual(P.planGente(mapa, jugar(["e4", "e5", "Nf3"])), { estado: "sigue" });
+  assert.deepEqual(P.planGente(null, jugar([])), { estado: "sinGente" });
+  assert.deepEqual(P.planGente(mapa, ["8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"]), { estado: "noEsta" });
+  const sr = ["e4", "a5", "d4", "Ra6", "Bxa6"], raro = jugar(sr);
+  assert.deepEqual(P.planGente(mapa, raro), { estado: "fin", k: 4 }, "3.Bxa6 deja el archivo");
+  /* qué elige: el peso de cuántas la jugaron, solo las del 3 % o más */
+  const g = A.gentePara(mapa, INI, "w"), validas = g.filas.filter(f => f.juega >= 3);
+  const total = validas.reduce((a, f) => a + f.n, 0);
+  const sortear = (fen, v) => { const c = {}; for (let i = 0; i < 1000; i++) { const u = P.elegirDeGente(mapa, fen, null, (i + 0.5) / 1000, v); c[u] = (c[u] || 0) + 1; } return c; };
+  const cuenta = sortear(INI);
+  assert.ok(Math.abs(cuenta.e2e4 / 1000 - validas[0].n / total) < 0.01, "e4 sale lo que la juega la gente");
+  assert.ok(g.filas.some(f => f.juega < 3), "en la inicial hay alguna de menos del 3 %");
+  assert.equal(Object.keys(cuenta).length, validas.length, "las de menos del 3 % no salen nunca");
+  assert.equal(P.elegirDeGente(mapa, INI, null, 0.99, "no"), "e2e4", "sin variedad, la más jugada");
+  /* con mucha, también las del archivo de menos del 3 % (2.f4, el gambito de rey) */
+  const tras = jugar(["e4", "e5"])[2];
+  assert.ok(!sortear(tras).f2f4 && sortear(tras, "mucha").f2f4 > 0, "2.f4 solo con mucha");
+  /* lo que dice PROFE.md: tras 1.e4 e5, 2.Nf3 (61 % de la gente) sale el 66 % */
+  const nf3 = sortear(tras).g1f3 / 1000;
+  assert.ok(Math.abs(nf3 - 0.66) < 0.01, "2.Nf3 sale " + nf3);
+  assert.equal(Math.round(A.gentePara(mapa, tras, "w").filas.find(f => f.san === "Nf3").juega), 61);
+  /* con apertura, solo entre las de libro; si no hay ninguna de la gente, null */
+  assert.equal(P.elegirDeGente(mapa, INI, ["d2d4"], 0.3), "d2d4");
+  assert.equal(P.elegirDeGente(mapa, INI, ["b1a3"], 0.3), null);
+  assert.equal(P.elegirDeGente(mapa, "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1", null, 0.3), null);
+  assert.equal(P.elegirDeGente(mapa, jugar(["e4"])[1], null, 0, "no"), "e7e5");
+  /* cuánta gente: toda (n de n), casi toda (redondea a 100), null bajo el 3 % */
+  const toda = jugar(["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "b5"]);
+  assert.equal(P.cuantaGente(mapa, toda[8], "Bb3").t, "toda la gente");
+  assert.equal(P.cuantaGente(mapa, INI, "e4").t, "el 66\u00a0%");
+  assert.equal(P.cuantaGente(mapa, INI, "Nf3").t, "el 3\u00a0%", "bajo el corte de elegir, igual se cuenta");
+  assert.equal(P.cuantaGente(mapa, INI, "a3"), null);
+  /* el renglón */
+  const pg = f => Object.assign(P.planGente(mapa, f), { mapa });
+  const ap = { nombres: null, linea: null, gente: true, link: "&gente=si" };
+  const fens = jugar(["e4", "e5"]), sans = ["e4", "e5"];
+  assert.equal(P.textoGente(ap, "", {}, pg(fens), fens, sans), "El motor juega como la gente de 800 a 1400: 1…e5 la juega el 56\u00a0%.");
+  assert.equal(P.textoGente(ap, "", {}, pg([INI]), [INI], []), "El motor juega como la gente de 800 a 1400.");
+  assert.equal(P.textoGente(ap, "", {}, pg(toda), toda, ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "b5"], "Maia"),
+    "Maia juega como la gente de 800 a 1400: 4…b5 la juega el 2\u00a0%.".replace("el 2\u00a0%", (P.cuantaGente(mapa, toda[7], "b5") || {}).t));
+  const fa = jugar(["e4", "a5"]);
+  assert.equal(P.textoGente(ap, "", {}, pg(fa), fa, ["e4", "a5"]), "El motor juega como la gente de 800 a 1400; la gente casi no juega 1…a5.");
+  assert.equal(P.textoGente(ap, "", {}, pg(raro), raro, sr), "Después de 3.Bxa6 la gente casi no llega: el motor juega por su cuenta.");
+  assert.equal(P.textoGente(ap, "", {}, { estado: "noEsta", mapa }, ["8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"], []),
+    "La gente de 800 a 1400 casi no llega a esta posición: el motor juega por su cuenta.");
+  assert.equal(P.textoGente(ap, "", {}, { estado: "sinGente", mapa: null }, [INI], []), "No pude bajar lo que juega la gente: el motor juega por su cuenta.");
+  /* ninguna frase nombra al autor de una jugada pasada (revisor de ajedrez,
+     v1.62: "El motor jugó 2.Nf3" después de que Juan cambió de color) */
+  const linea = ["e4", "c5", "Nf3", "d6", "d4", "cxd4"], fl = jugar(linea);
+  for (let k = 0; k <= linea.length; k++) {
+    const t = P.textoGente(ap, "", {}, pg(fl.slice(0, k + 1)), fl.slice(0, k + 1), linea.slice(0, k));
+    assert.doesNotMatch(t, /\b(jugó|jugaste|movió)\b/, t);
+  }
+  /* con apertura: cambia solo el "la sigue" */
+  const apN = { nombres: ["Italian Game"], linea: null, gente: true, link: "" };
+  const base = "Apertura italiana. El motor la sigue.", S = { estado: "sigue", fuente: "apertura" };
+  assert.equal(P.textoGente(apN, base, S, pg(fens), fens, sans), "Apertura italiana. El motor la sigue como la gente: 1…e5 la juega el 56\u00a0%.");
+  assert.equal(P.textoGente(apN, base, S, pg([INI]), [INI], []), "Apertura italiana. El motor la sigue como la gente de 800 a 1400.");
+  /* la jugada salió del libro y la gente casi no la juega: no dice "como la gente" */
+  const be7 = ["e4", "e5", "Nf3", "Nc6", "Bc4", "Be7"], fb = jugar(be7);
+  assert.equal(P.textoGente(apN, base, S, pg(fb), fb, be7), "Apertura italiana. El motor la sigue; 3…Be7 la juega el 1\u00a0% de la gente.");
+  assert.equal(P.textoGente(apN, base, S, pg(raro), raro, sr), "Apertura italiana. El motor la sigue con el libro: la gente se terminó en 3.Bxa6.");
+  const salio = "Apertura italiana. La partida dejó la apertura con 2.Nc3; el motor juega por su cuenta.";
+  assert.equal(P.textoGente(apN, salio, { estado: "salio", k: 2 }, pg(fens), fens, sans), salio, "fuera de la apertura, el del libro");
+  assert.equal(P.textoGente({ ...apN, gente: false }, base, S, pg(fens), fens, sans), base, "sin gente, el de siempre");
+  const lin = "La línea del link. El motor la sigue.";
+  assert.equal(P.textoGente({ nombres: null, linea: ["e4"], gente: true }, lin, { estado: "sigue", fuente: "linea" }, pg(fens), fens, sans), lin, "la línea manda");
+  /* lo que el rival puede elegir, el renglón no lo niega (revisor de
+     ajedrez, v1.62: con mucha jugaba 2.f4 y decía "casi no"): en cada
+     variedad, toda jugada que puede salir, en varias posiciones */
+  for (const pos of [[], ["e4"], ["e4", "e5"], ["d4"], ["e4", "c5"], ["e4", "e5", "Nf3", "Nc6"]]) {
+    const ff = jugar(pos);
+    for (const v of ["no", "poca", "mucha"]) for (let i = 0; i < 200; i++) {
+      const u = P.elegirDeGente(mapa, ff[ff.length - 1], null, (i + 0.5) / 200, v);
+      const c = new Chess(ff[ff.length - 1]), m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+      const f2 = [...ff, c.fen()], s2 = [...pos, m.san];
+      const t = P.textoGente(ap, "", {}, pg(f2), f2, s2);
+      assert.doesNotMatch(t, /casi no/, `${v}: ${t}`);
+    }
+  }
 });

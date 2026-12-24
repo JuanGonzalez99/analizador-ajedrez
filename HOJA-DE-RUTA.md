@@ -10,20 +10,19 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (23-dic-2026).** La etapa en curso es el **Explorador de
-aperturas**, y sigue "El motor juega lo que juega la gente": lo tuyo al
-lado de la gente salió en la v1.60 y en qué jugada te equivocás en la
-v1.61 (la pantalla con tus partidas, en la v1.55, el módulo Aprender). **Un rival que juegue como
+**Estado (24-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
+retomada el 24-dic, y
+sigue "La partida contra el motor sobrevive a salir". El **Explorador de aperturas** se cerró el 24-dic con el rival que
+juega lo que juega la gente (v1.62, `gente=si` en el link; antes, lo tuyo al
+lado de la gente en la v1.60 y en qué jugada te equivocás en la v1.61; la
+etapa está en `HOJA-DE-RUTA-HECHO.md`). **Un rival que juegue como
 una persona** se cerró el 21-dic con Maia de rival en Posiciones (v1.58, a
 prueba). **Pensar en
 voz alta** se cerró el 18-dic con el momento crítico (v1.52, a prueba; desde
-la v1.54, apagado de entrada y prendido por partida, Juan), después de la
-nota de cada jugada (v1.45) y las notas para el profe (v1.46); **El
-análisis después de jugar** se cerró el 17-dic con "acá se te fue" (v1.51,
-a prueba; la etapa está en `HOJA-DE-RUTA-HECHO.md`). Después del
-Explorador se retoma **Posiciones (etapa 4)**, en pausa con "Lo que ya
-estaba de Posiciones y Armar", "Jugar con reloj", "La partida contra el
-motor sobrevive a salir", Abandonar y Navegar. Noche por medio, el segundo
+la v1.54, apagado de entrada y prendido por partida, Juan). En Posiciones,
+"Jugar con reloj" va al final (lo dice el ítem) y "Lo que ya estaba de
+Posiciones y Armar" se toma de yapa cuando la etapa pasa por su pantalla,
+o al final. Noche por medio, el segundo
 ítem es de compu ("Tandas"). Arreglos y Relleno se hacen también de día,
 por tandas. Lo ya hecho vive en `HOJA-DE-RUTA-HECHO.md` y no se lee cada
 noche.
@@ -215,7 +214,12 @@ alarga se ve, igual que una etapa.
   veces" (Arreglos) y "La ayuda del margen da un ejemplo con otro formato y
   dice algo falso" (Relleno); y de la v1.61: "El detalle de en qué jugada
   te equivocás, al tocar el renglón" y "El explorador salta al bajar por
-  una jugada que solo juega la gente" (Relleno).
+  una jugada que solo juega la gente" (Relleno); y de la v1.62: "La gente
+  de Posiciones no encuentra un FEN con los enroques en «-»" (Arreglos),
+  "Con `linea` sola, que la gente siga cuando la línea termina" y "La
+  gente sin link: un control en «Cómo se juega»" (Relleno); y del 24-dic:
+  "El Mes salta 30 px mientras se analiza, con la máquina cargada"
+  (Relleno).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -434,53 +438,18 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       porcentaje se redondea una sola vez, desde el número crudo"). Con el
       revisor de ajedrez y `npm run frases`.
 
-## Explorador de aperturas (pedido de Juan, 8-dic) · etapa en curso
+- [ ] **La gente de Posiciones no encuentra un FEN con los enroques en
+      «-»** (revisor de ajedrez, v1.62). Con `gente=si` y
+      `rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b - - 0 1` (la
+      posición más jugada del archivo, escrita sin enroques) el renglón
+      dice "La gente de 800 a 1400 casi no llega a esta posición": la
+      clave (`claveGente`) lleva los enroques del FEN. Si no está, probar
+      la clave con los enroques que las piezas permiten (`planGente` en
+      `src/posicion.js`), o decirlo; y con apertura, si la gente no bajó o
+      no llega, el renglón calla y queda "El motor la sigue." (`textoGente`
+      devuelve el del libro): que lo diga, como sin apertura.
 
-Juan, 8-dic, sobre la pestaña Explore de mychesscoach.app (el nombre y el
-ECO, el tablero con flechas a las respuestas más jugadas, y una fila por
-jugada con cuánto se juega y la barra blancas / tablas / negras, de partidas
-de jugadores de 1000 a 1800): *"me copa esto de las aperturas, creo que es
-una forma útil y sencilla de aprenderlas. de hecho, cuando planteé lo de que
-el motor juegue una apertura predeterminada, apuntaba un poco a esto"*. La
-apertura del motor desde el link (v1.34) sigue el libro; lo que faltaba es
-qué juega la gente de su nivel.
-
-- [x] ~~**La pantalla, con tus partidas primero**. Tocar una jugada baja un
-      nivel; arriba el nombre de la apertura (de `aperturas.json`). Mientras
-      los números de la gente esperan la red (el ítem de abajo), cada fila
-      sale de las partidas de Juan que la app ya baja de chess.com: cuántas
-      veces se jugó y los puntos (las tablas como ½, nunca mezclados con el
-      porcentaje de victorias). La columna de la gente se suma después sin
-      rehacer la forma. Forma nueva: variantes, celu y compu, y una que la
-      haga entrada de Lecciones. Con esto Juan ya lo usa: se cuenta con
-      captura (revisor de rumbo, 19-dic: el primer ítem quedó trabado por la
-      red).~~ Hecho en la v1.55 (19-dic): el módulo
-      Aprender, con el explorador de tus partidas (traspaso, v1.55).
-- [x] ~~**De dónde salen los números**: un archivo propio, armado de la base
-      pública de lichess (el explorador en vivo pide cuenta).~~ Hecho el
-      22-dic, sin versión (la app todavía no lo usa): `gente.json`, un millón
-      de partidas de 800 a 1400, 42.665 posiciones, 987 KB comprimido
-      (traspaso, "El archivo de la gente").
-- [x] ~~**Tus partidas al lado de la gente**: con los números de la gente, lo
-      de Juan y lo de la gente en la misma fila, y en qué jugada se le suele
-      ir la evaluación en esa apertura. Los números están en `gente.json`;
-      se leen con `claveGente` y `leerGente` (`gente/clave.mjs`, que pasan a
-      `src/`). Se baja al entrar a Aprender, no al abrir la app (casi 1 MB).
-      Entre las variantes, qué dice la pantalla cuando la gente se termina:
-      a la jugada 6 llega el 30 % de las partidas de Juan, a la 8 el 3 %.
-      **La primera mitad, hecha en la v1.60** (22-dic): lo tuyo y lo de la
-      gente en la misma fila (la B de cuatro, dos grupos), y lo que dice
-      cuando la gente se termina o no baja (traspaso, v1.60). **Falta** en
-      qué jugada se le suele ir la evaluación en esa apertura: sale de las
-      evaluaciones guardadas de sus partidas (la caché del análisis), así
-      que solo de las analizadas; forma nueva, con variantes.~~ Hecho en la v1.60 (22-dic) y la v1.61 (23-dic): en qué jugada te
-      equivocás, un renglón en el resumen de "desde acá" (traspaso, v1.61).
-- [ ] **El motor juega lo que juega la gente**. En Posiciones, la apertura
-      del link puede seguir las frecuencias en vez del libro, para practicar
-      contra las respuestas que se va a cruzar. Criterio con el revisor de
-      ajedrez (cuánto azar, hasta qué jugada); va también en `PROFE.md`.
-
-## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · en pausa desde el 8-dic
+## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
 **El primer módulo nuevo, después de partir `index.html`** (reordenamiento
 del 20-nov). La etapa 3 (animaciones) pasó a Relleno: los números quedan como
@@ -488,31 +457,6 @@ estaban para no romper las referencias de otros documentos. Es el más chico de 
 desde el primer día (el profe hoy manda links de lichess) y es la base de
 Práctica y Lecciones, que también son "jugar desde una posición".
 
-- [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
-      etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
-      por la pantalla que tocan, o al final si no: "[celu] «Mueven» de Armar con pastillas",
-      "Posiciones: elegir la pieza al coronar", "[PC] Posiciones con teclado", "Arrastrar piezas en
-      Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
-      después de las sumas", "[PC]
-      Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
-      con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
-      `Variant`" (Relleno). Se tachan donde viven.
-- [ ] **Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
-      obvio"*; va al final de la etapa porque es donde se juega contra el
-      motor, y Juan dijo "eventualmente"). Una partida con tiempo para los
-      dos, como en lichess: Juan elige la cadencia, que también puede venir
-      en el link, y el motor piensa según su reloj en vez de hasta una
-      profundidad fija. Antes de dibujar, tres cosas: (1) cómo piensa por
-      tiempo sin que el nivel cambie de fuerza (hoy el nivel es Skill
-      Level más una profundidad tope, `NIVELES` en `src/posicion.js`);
-      (2) la memoria del motor: por tiempo, conservarla dentro de la
-      partida sí lo hace más fuerte, pero con Deshacer la variedad
-      "ninguna" deja de ser fija (v1.35, que la limpia en cada búsqueda):
-      criterio con el revisor de ajedrez; (3) dónde va: la hoja de
-      Posiciones quedó al tope a 745 de alto (revisor de UX, v1.35), así
-      que entra con variantes, no como una fila más. Con reloj también se
-      gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
-      `PROFE.md`.
 - [ ] **La partida contra el motor sobrevive a salir** (Juan, 9-dic:
       *"si salís no se guarda"*). Hasta la v1.49 "Seguís jugando" vivía solo
       en memoria (`POS`, `src/posicion.js`), y cerrar la pestaña, recargar
@@ -553,6 +497,31 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       decidir con el revisor de ajedrez). Forma nueva, con variantes;
       resuelve de yapa el aviso de que hay jugadas atrás (un difuminado de 24 a
       la izquierda cuando `scrollLeft > 0`; revisor de UX, v1.1.2).
+- [ ] **Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
+      obvio"*; va al final de la etapa porque es donde se juega contra el
+      motor, y Juan dijo "eventualmente"). Una partida con tiempo para los
+      dos, como en lichess: Juan elige la cadencia, que también puede venir
+      en el link, y el motor piensa según su reloj en vez de hasta una
+      profundidad fija. Antes de dibujar, tres cosas: (1) cómo piensa por
+      tiempo sin que el nivel cambie de fuerza (hoy el nivel es Skill
+      Level más una profundidad tope, `NIVELES` en `src/posicion.js`);
+      (2) la memoria del motor: por tiempo, conservarla dentro de la
+      partida sí lo hace más fuerte, pero con Deshacer la variedad
+      "ninguna" deja de ser fija (v1.35, que la limpia en cada búsqueda):
+      criterio con el revisor de ajedrez; (3) dónde va: la hoja de
+      Posiciones quedó al tope a 745 de alto (revisor de UX, v1.35), así
+      que entra con variantes, no como una fila más. Con reloj también se
+      gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
+      `PROFE.md`.
+- [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
+      etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
+      por la pantalla que tocan, o al final si no: "[celu] «Mueven» de Armar con pastillas",
+      "Posiciones: elegir la pieza al coronar", "[PC] Posiciones con teclado", "Arrastrar piezas en
+      Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
+      después de las sumas", "[PC]
+      Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
+      con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
+      `Variant`" (Relleno). Se tachan donde viven.
 
 ## La tarjeta cuenta ideas (pedido de Juan, 15-nov)
 
@@ -1179,6 +1148,27 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       variantes (el resumen en esqueleto quieto con "Ninguna partida tuya
       pasó por acá", o el subtítulo); y sumar esa posición a la medida de
       `mirar`.
+
+- [ ] **El Mes salta 30 px mientras se analiza, con la máquina cargada**
+      (`mirar`, 24-dic; ya estaba): en una corrida con otro proceso pesado
+      al lado, "quieto, el mes, mientras se analiza solo" dio 22 tandas de
+      cambios y 21 OJO (las secciones, la lista y los títulos de las tablas
+      bajan 30 px: algo de arriba crece a mitad del análisis); con la
+      máquina libre, 3 tandas y 0. En el A54 el análisis es lento como en
+      la corrida cargada. Encontrar qué renglón de arriba aparece a mitad
+      (`pintarMes`, `src/mes-pintar.js`) y que su lugar no cambie; y que
+      `mirar` lo mida también con la CPU frenada (CDP
+      `Emulation.setCPUThrottlingRate`).
+- [ ] **Con `linea` sola, que la gente siga cuando la línea termina**
+      (revisor de ajedrez, v1.62): hoy `jugadaDeGente`
+      (`src/posicion.js`) no juega sin `apertura` y el rival sigue por su
+      cuenta; con `apertura` la gente sí sigue. Con su renglón
+      (`textoGente`, hoy devuelve el del libro: "Se terminó la línea…; el
+      motor juega por su cuenta") y `PROFE.md`.
+- [ ] **La gente sin link: un control en "Cómo se juega"** (v1.62): hoy
+      `gente=si` solo llega en un link del profe. Si Juan quiere practicar
+      contra la gente desde Nueva partida, es forma nueva (variantes en la
+      hoja `#hojaPos`), con `datosSigue` y Copiar para el profe.
 
 ### Limpieza de código
 

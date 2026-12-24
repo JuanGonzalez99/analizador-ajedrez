@@ -17,7 +17,7 @@ lichess.
 ## El link
 
 ```
-https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&maia=<600-2600>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&critico=si&apertura=<nombre>&linea=<jugadas>
+https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&maia=<600-2600>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&critico=si&apertura=<nombre>&linea=<jugadas>&gente=si
 ```
 
 Todo va después del `#`, separado por `&`. Solo `fen` es obligatorio, salvo
@@ -113,6 +113,28 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   termina o Juan se aparta, sigue con `apertura` desde ahí si la pusiste
   (una línea que llega a la apertura por otro orden vale), o por su cuenta. Si una jugada
   no se puede hacer, el rival juega por su cuenta desde el principio.
+- **`gente`**: con `si`, el rival juega la apertura como la juega la gente
+  de 800 a 1400 de lichess (un millón de partidas de noviembre de 2026), en
+  lugar de como el libro: para que Juan practique contra las respuestas que
+  se va a cruzar, también las flojas que se juegan mucho. Elige al azar, con
+  el peso de cuántas partidas la jugaron, entre las que juega al menos el
+  3 % de la gente (son las mismas que Juan ve en el explorador de Aprender):
+  tras 1.e4 e5, 2.Nf3 la juega el 61 % de la gente y sale el 66 % de las
+  veces, porque el reparto es solo entre las del 3 % o más. Con
+  `variedad=no`, siempre la más jugada; con `mucha`, también las que juega
+  entre el 1 y el 3 % (como 2.f4, el gambito de rey), con su peso. Como en el libro, **el nivel no rige** mientras juega la
+  gente. Sigue mientras la posición tenga 20 partidas o más en esa base
+  (llega hasta la jugada 12; casi siempre se termina antes, entre la 4 y la
+  7); desde ahí, el rival juega por su cuenta y no vuelve a la gente en esa
+  partida. Sin `fen` arranca de la inicial; con un `fen` que la gente casi no
+  juega, lo dice y el rival juega por su cuenta.
+  - **Con `apertura`**, la gente elige solo entre las jugadas de libro que
+    siguen esa apertura: la apertura se respeta, y adentro sale lo más
+    jugado. Si la gente no juega ninguna de esas, o se terminó, elige el
+    libro como siempre. Con `linea` sola, la gente no juega: primero la
+    línea y después el rival por su cuenta (con `linea` y `apertura`, la
+    gente elige en la parte de la apertura).
+  - Contra Maia, mientras llega la gente elige la gente; después, Maia.
 
 Juan puede cambiar el rival, la variedad y el color desde la pantalla, deshacer jugadas
 y volver a empezar: el link es el punto de partida, no una regla.
@@ -133,7 +155,12 @@ rival la sigue, con el nombre en castellano como en el resto de la app
 ("…: la partida dejó la apertura con 2.Nc3; el motor juega por su cuenta.",
 "…: se terminó el libro en 11…Nbc6; …"). Si el nombre no coincide con nada del libro, o la
 línea no se puede jugar, lo dice y el rival juega por su cuenta. Contra
-Maia, esos renglones dicen "Maia" donde acá dice "el motor".
+Maia, esos renglones dicen "Maia" donde acá dice "el motor". Con `gente`, el
+renglón dice qué parte de la gente juega la última jugada ("El motor juega
+como la gente de 800 a 1400: 1…e5 la juega el 56 %."; con
+apertura, "Apertura italiana. El motor la sigue como la gente: 3…Bc5 la
+juega el 26 %."; si casi nadie la juega, lo dice), y dónde se terminó ("Después de 6…h6 la gente casi
+no llega: el motor juega por su cuenta.").
 
 ## Lo que Juan te manda de vuelta
 

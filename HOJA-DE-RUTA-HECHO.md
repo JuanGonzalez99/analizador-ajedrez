@@ -10,6 +10,55 @@ hace falta saber cómo se llegó a algo. Lo mudó acá el reordenamiento del
 
 Lo que el revisor de rumbo mudó los sábados, tal cual estaba en la hoja.
 
+### Mudado el 24-dic (la noche, al cerrar la etapa)
+
+#### Explorador de aperturas (pedido de Juan, 8-dic) · cerrada el 24-dic
+
+Juan, 8-dic, sobre la pestaña Explore de mychesscoach.app (el nombre y el
+ECO, el tablero con flechas a las respuestas más jugadas, y una fila por
+jugada con cuánto se juega y la barra blancas / tablas / negras, de partidas
+de jugadores de 1000 a 1800): *"me copa esto de las aperturas, creo que es
+una forma útil y sencilla de aprenderlas. de hecho, cuando planteé lo de que
+el motor juegue una apertura predeterminada, apuntaba un poco a esto"*. La
+apertura del motor desde el link (v1.34) sigue el libro; lo que faltaba es
+qué juega la gente de su nivel.
+
+- [x] ~~**La pantalla, con tus partidas primero**. Tocar una jugada baja un
+      nivel; arriba el nombre de la apertura (de `aperturas.json`). Mientras
+      los números de la gente esperan la red (el ítem de abajo), cada fila
+      sale de las partidas de Juan que la app ya baja de chess.com: cuántas
+      veces se jugó y los puntos (las tablas como ½, nunca mezclados con el
+      porcentaje de victorias). La columna de la gente se suma después sin
+      rehacer la forma. Forma nueva: variantes, celu y compu, y una que la
+      haga entrada de Lecciones. Con esto Juan ya lo usa: se cuenta con
+      captura (revisor de rumbo, 19-dic: el primer ítem quedó trabado por la
+      red).~~ Hecho en la v1.55 (19-dic): el módulo
+      Aprender, con el explorador de tus partidas (traspaso, v1.55).
+- [x] ~~**De dónde salen los números**: un archivo propio, armado de la base
+      pública de lichess (el explorador en vivo pide cuenta).~~ Hecho el
+      22-dic, sin versión (la app todavía no lo usa): `gente.json`, un millón
+      de partidas de 800 a 1400, 42.665 posiciones, 987 KB comprimido
+      (traspaso, "El archivo de la gente").
+- [x] ~~**Tus partidas al lado de la gente**: con los números de la gente, lo
+      de Juan y lo de la gente en la misma fila, y en qué jugada se le suele
+      ir la evaluación en esa apertura. Los números están en `gente.json`;
+      se leen con `claveGente` y `leerGente` (`gente/clave.mjs`, que pasan a
+      `src/`). Se baja al entrar a Aprender, no al abrir la app (casi 1 MB).
+      Entre las variantes, qué dice la pantalla cuando la gente se termina:
+      a la jugada 6 llega el 30 % de las partidas de Juan, a la 8 el 3 %.
+      **La primera mitad, hecha en la v1.60** (22-dic): lo tuyo y lo de la
+      gente en la misma fila (la B de cuatro, dos grupos), y lo que dice
+      cuando la gente se termina o no baja (traspaso, v1.60). **Falta** en
+      qué jugada se le suele ir la evaluación en esa apertura: sale de las
+      evaluaciones guardadas de sus partidas (la caché del análisis), así
+      que solo de las analizadas; forma nueva, con variantes.~~ Hecho en la v1.60 (22-dic) y la v1.61 (23-dic): en qué jugada te
+      equivocás, un renglón en el resumen de "desde acá" (traspaso, v1.61).
+- [x] ~~**El motor juega lo que juega la gente**. En Posiciones, la apertura
+      del link puede seguir las frecuencias en vez del libro, para practicar
+      contra las respuestas que se va a cruzar. Criterio con el revisor de
+      ajedrez (cuánto azar, hasta qué jugada); va también en `PROFE.md`.~~
+      Hecho en la v1.62 (24-dic): `gente=si` en el link (traspaso, v1.62).
+
 ### Mudado el 21-dic (de día, al cerrar la etapa)
 
 #### Un rival que juegue como una persona (pedido de Juan, 21-dic) · cerrada el 21-dic

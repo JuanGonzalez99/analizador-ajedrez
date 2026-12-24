@@ -10,23 +10,8 @@
    `arbolMio`, `pctPuntos`). */
 const EXPL = { usuario: "", partidas: null, cargando: null, hechos: 0, meses: 0, lado: "w", camino: [], error: "" };
 
-/* LO QUE JUEGA LA GENTE (etapa del Explorador): `gente.json`, casi 1 MB
-   comprimido, se baja la primera vez que se entra a Aprender y no al abrir
-   la app; queda en memoria la sesión. Si falla, la tabla sigue con lo tuyo
-   y lo dice el renglón de la gente; se vuelve a probar al volver a entrar. */
-const GENTE = { mapa: null, pedido: null, error: false };
-function cargarGente() {
-  return GENTE.pedido = GENTE.pedido || (async () => {
-    try {
-      GENTE.mapa = leerGente(await (await fetch("./gente.json")).json());
-      window.LOG.add("·", `aperturas: la gente, ${GENTE.mapa.size} posiciones`);
-    } catch (e) {
-      GENTE.error = true;
-      window.LOG.add("!", "aperturas: no se pudo bajar lo de la gente: " + (e.message || e));
-    }
-    if (VISTA === "aprender") pintarExpl();
-  })();
-}
+/* lo que juega la gente (`GENTE`, `cargarGente`) vive en `motor.js`
+   desde la v1.62: también lo usa el rival de Posiciones */
 
 const escExpl = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 

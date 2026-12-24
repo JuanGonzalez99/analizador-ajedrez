@@ -2433,7 +2433,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.61 · 23-12";
+  window.VERSION = "v1.62 · 24-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -7892,6 +7892,27 @@ let LIBRO = null;
    datos móviles. Quien llegue mientras baja espera la misma promesa, en vez
    de pedirlo de nuevo. */
 let LIBRO_PEDIDO = null;
+/* LO QUE JUEGA LA GENTE (etapa del Explorador): `gente.json`, casi 1 MB
+   comprimido, se baja la primera vez que se entra a Aprender, o que se abre
+   un link de Posiciones con `gente=si` (v1.62), y no al abrir la app; queda
+   en memoria la sesión. Si falla, la tabla sigue con lo tuyo y lo dice el
+   renglón de la gente, y el rival juega por su cuenta; se vuelve a probar
+   al volver a entrar a Aprender. Vive acá y no en `explorador.js` porque
+   el link de Posiciones se abre al arrancar, antes de ese pedazo. */
+const GENTE = { mapa: null, pedido: null, error: false };
+function cargarGente() {
+  return GENTE.pedido = GENTE.pedido || (async () => {
+    try {
+      GENTE.mapa = leerGente(await (await fetch("./gente.json")).json());
+      window.LOG.add("·", `aperturas: la gente, ${GENTE.mapa.size} posiciones`);
+    } catch (e) {
+      GENTE.error = true;
+      window.LOG.add("!", "aperturas: no se pudo bajar lo de la gente: " + (e.message || e));
+    }
+    if (VISTA === "aprender") pintarExpl();
+    else if (VISTA === "posicion") pintarPosicion();
+  })();
+}
 function cargarLibro() {
   if (LIBRO) return Promise.resolve(LIBRO);
   return LIBRO_PEDIDO = LIBRO_PEDIDO || (async () => {
@@ -12943,6 +12964,106 @@ function textoApertura(ap, mapa, plan, fens, sans, nombrar, quien = "el motor") 
   return `${nom}. Se terminó ${plan.fuente === "linea" ? "la línea" : "el libro"}${j ? " en " + j : ""}; ${suCuenta}.`;
 }
 
+/* ============ EL RIVAL JUEGA LO QUE JUEGA LA GENTE (24-dic) ============
+   Etapa del Explorador, "El motor juega lo que juega la gente": con
+   `gente=si` en el link, el rival (el motor o Maia) elige sus jugadas de
+   apertura como las elige la gente de 800 a 1400 de lichess (`gente.json`,
+   el mismo archivo de Aprender), para practicar contra lo que Juan se va a
+   cruzar y no contra el libro. Criterio (TRASPASO.md, v1.62):
+   - cuánto azar: al azar, con el peso de cuántas partidas la jugaron; solo
+     las que juega al menos el 3 % (`GENTE_MINIMO`, el mismo corte de la
+     tabla de Aprender: lo que el rival juega se encuentra ahí). Con
+     `variedad=no`, siempre la más jugada; con `mucha`, todas las del
+     archivo (el 1 % o más), también con su peso: las raras que Juan se
+     cruza alguna vez, como 2.f4 (revisor de ajedrez). El nivel no rige,
+     como en el libro: lo que se practica es lo que juega la gente.
+   - hasta dónde: mientras cada posición de la partida esté en el archivo
+     (20 partidas o más en el millón, hasta la jugada 12). La primera que no
+     está lo termina, sin vuelta en esa partida (Deshacer sí lo recupera:
+     se recalcula de lo jugado, `planGente`).
+   - con `apertura` o `linea`: la línea va primero, y en la apertura la
+     gente elige solo entre las jugadas de libro que la siguen; si ninguna
+     de las de la gente está entre esas, o la gente se terminó, la elige el
+     libro como siempre. Con `linea` sola, la gente no juega (la línea y
+     después por su cuenta). Fuera de la apertura, la gente no juega. */
+const GENTE_MINIMO = 3;
+function genteDelLink(h) {
+  return /^(si|sí|s%c3%ad|1)$/i.test(paramDelLink(h, "gente") || "");
+}
+/* hasta dónde llega la gente en lo jugado (pura): "sigue", "fin" (la
+   posición después de la jugada k ya no está), "noEsta" (el arranque no
+   está) o "sinGente" (no bajó el archivo) */
+function planGente(mapa, fens) {
+  if (!mapa) return { estado: "sinGente" };
+  for (let i = 0; i < fens.length; i++)
+    if (!mapa.has(claveGente(fens[i]))) return i === 0 ? { estado: "noEsta" } : { estado: "fin", k: i - 1 };
+  return { estado: "sigue" };
+}
+/* la jugada de la gente en `fen` (uci), o null si no hay ninguna que sirva.
+   `candidatas`: las de libro que siguen la apertura (null, cualquiera) */
+function elegirDeGente(mapa, fen, candidatas, azar, variedad = "poca") {
+  const g = gentePara(mapa, fen, "w");
+  if (!g) return null;
+  const c = new Chess(fen), filas = [];
+  for (const f of g.filas) {
+    if (variedad !== "mucha" && f.juega < GENTE_MINIMO) continue;
+    const m = c.move(f.san, { sloppy: true });
+    if (!m) continue;
+    c.undo();
+    const u = m.from + m.to + (m.promotion || "");
+    if (candidatas && !candidatas.includes(u)) continue;
+    filas.push({ u, n: f.n });
+  }
+  if (!filas.length) return null;
+  if (variedad === "no") return filas.reduce((a, b) => b.n > a.n ? b : a).u;
+  let x = azar * filas.reduce((a, f) => a + f.n, 0);
+  for (const f of filas) { x -= f.n; if (x < 0) return f.u; }
+  return filas[filas.length - 1].u;
+}
+/* LA ÚLTIMA JUGADA Y CUÁNTA GENTE LA JUEGA (pura). Impersonal a propósito
+   (revisor de ajedrez, v1.62): "El motor jugó X" mentía después de cambiar
+   de color o de rival a mitad, como ya había visto `textoApertura` ("La
+   partida dejó"). "toda" si la hizo cada partida de ahí, "casi toda" si
+   redondea a 100, y null si no figura en el archivo (menos del 1 % o de 3
+   partidas). Sin el corte del 3 %: ese es para elegir, no para contar (con
+   `mucha` el rival juega 2.f4, el 2,9 %, y el renglón no puede negarla). */
+function cuantaGente(mapa, fen, san) {
+  const g = mapa && gentePara(mapa, fen, "w");
+  const f = g && g.filas.find(x => x.san === san);
+  if (!f) return null;
+  if (f.n >= g.n) return { t: "toda la gente", bajo: false };
+  const t = enteroPct(f.juega, f.n, g.n);
+  return { t: t.startsWith(">") ? "casi toda la gente" : "el " + t, bajo: f.juega < GENTE_MINIMO };
+}
+/* EL RENGLÓN CON LA GENTE. Sin apertura, lo dice todo; con apertura,
+   cambia solo el "la sigue" del renglón del libro (`base`, el de
+   `textoApertura`), y nada mientras la línea manda. */
+function textoGente(ap, base, plan, pg, fens, sans, quien = "el motor") {
+  if (!ap || !ap.gente) return base;
+  const Quien = quien[0].toUpperCase() + quien.slice(1), suCuenta = quien + " juega por su cuenta";
+  const conLibro = !!(ap.nombres || ap.linea);
+  if (conLibro && !(plan.estado === "sigue" && plan.fuente === "apertura")) return base;
+  const k = sans.length - 1;
+  const ult = k >= 0 && pg.mapa ? sanConNumero(fens[k], sans[k]) : "";
+  const cuanta = ult ? cuantaGente(pg.mapa, fens[k], sans[k]) : null;
+  const fin = pg.estado === "fin" && sans[pg.k] ? sanConNumero(fens[pg.k], sans[pg.k]) : "";
+  if (conLibro) {
+    const nom = base.slice(0, base.lastIndexOf(`. ${Quien} la sigue`) + 1);
+    /* bajo el 3 % la gente no la elige: no se dice "como la gente" */
+    if (pg.estado === "sigue") return !ult ? `${nom} ${Quien} la sigue como la gente de 800 a 1400.`
+      : !cuanta ? `${nom} ${Quien} la sigue; la gente casi no juega ${ult}.`
+      : cuanta.bajo ? `${nom} ${Quien} la sigue; ${ult} la juega ${cuanta.t} de la gente.`
+      : `${nom} ${Quien} la sigue como la gente: ${ult} la juega ${cuanta.t}.`;
+    if (pg.estado === "fin") return `${nom} ${Quien} la sigue con el libro: la gente se terminó en ${fin}.`;
+    return base;
+  }
+  if (pg.estado === "sinGente") return `No pude bajar lo que juega la gente: ${suCuenta}.`;
+  if (pg.estado === "noEsta") return `La gente de 800 a 1400 casi no llega a esta posición: ${suCuenta}.`;
+  if (pg.estado === "fin") return `Después de ${fin} la gente casi no llega: ${suCuenta}.`;
+  const lema = `${Quien} juega como la gente de 800 a 1400`;
+  return !ult ? lema + "." : cuanta ? `${lema}: ${ult} la juega ${cuanta.t}.` : `${lema}; la gente casi no juega ${ult}.`;
+}
+
 /* POR QUÉ UNA POSICIÓN NO SE PUEDE JUGAR, o null si se puede. chess.js
    valida la forma del FEN pero no que haya un rey de cada lado ni que el que
    no mueve esté en jaque, y con eso Stockfish se cuelga. */
@@ -13083,6 +13204,8 @@ function abrirPosicion(fen, opc) {
   /* la apertura que intenta el motor (7-dic): solo la trae el link, como
      el objetivo; `link` es lo que se le devuelve al profe */
   POS.ap = opc.ap || null;
+  /* la gente que no bajó se vuelve a probar con cada link que la pide */
+  if (POS.ap && POS.ap.gente && GENTE.error) { GENTE.error = false; GENTE.pedido = null; }
   /* MIS POSICIONES (etapa 4, 7-dic): solo lo que llega por un link, y solo
      si se puede jugar. Otra vez conserva la clave: un final después cuenta */
   POS.clave = null; POS.anotado = false; POS.nivelMin = null; POS.maiaMin = null; POS.alFin = null; POS.deshizo = false;
@@ -13638,6 +13761,10 @@ async function turnoDelMotor() {
     if (maia) {
       const libro = POS.ap ? await candidatasDeApertura(yo, fen) : null;
       if (yo !== PENSANDO || fenPos() !== fen) return;
+      /* con la gente, la elige la gente (Maia, si la gente no llega) */
+      const deGente = libro && libro.length === 1 ? null : await jugadaDeGente(yo, fen, libro);
+      if (yo !== PENSANDO || fenPos() !== fen) return;
+      if (deGente) return await mostrarJugadaRival(yo, fen, deGente, espera, t0, maia);
       const legales = c.moves({ verbose: true }).map(m => m.from + m.to + (m.promotion || ""));
       let r;
       try { r = await jugadaDeMaia(fen, maia, libro || legales); }
@@ -13774,8 +13901,10 @@ async function candidatasDeApertura(yo, fen) {
 }
 async function jugadaDeApertura(yo, fen) {
   const candidatas = await candidatasDeApertura(yo, fen);
-  if (!candidatas) return null;
-  if (candidatas.length === 1) return candidatas[0];
+  if (yo !== PENSANDO || fenPos() !== fen) return null;
+  if (candidatas && candidatas.length === 1) return candidatas[0];
+  const deGente = await jugadaDeGente(yo, fen, candidatas);
+  if (deGente || !candidatas) return deGente;
   MOTOR_POS.enviar("setoption name Skill Level value 20");
   MOTOR_POS.multiPV(candidatas.length); MPV_POS = true;
   PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_APERTURA, true, POS.ucis.slice(), candidatas);
@@ -13783,6 +13912,17 @@ async function jugadaDeApertura(yo, fen) {
   PEDIDO_POS = null;
   MOTOR_POS.multiPV(1); MPV_POS = false;
   return elegirDeLibro(r.lineas, candidatas, Math.random(), VARIEDAD_POS);
+}
+/* la jugada de la gente (`gente=si`), o null: sin apertura, mientras la
+   gente llegue; con apertura, solo entre las de libro (`candidatas`) y
+   mientras el libro la siga. Contra Maia también: la elige la gente */
+async function jugadaDeGente(yo, fen, candidatas) {
+  if (!POS.ap || !POS.ap.gente) return null;
+  if ((POS.ap.nombres || POS.ap.linea) && !candidatas) return null;
+  await cargarGente();
+  if (yo !== PENSANDO || fenPos() !== fen || !GENTE.mapa) return null;
+  if (planGente(GENTE.mapa, POS.fens).estado !== "sigue") return null;
+  return elegirDeGente(GENTE.mapa, fen, candidatas, Math.random(), esMaia(NIVEL_POS) ? "poca" : VARIEDAD_POS);
 }
 /* el árbol del libro (aperturas-arbol.json, lo arma arbol-aperturas.mjs):
    se baja solo si un link trae apertura, y una vez */
@@ -13813,8 +13953,13 @@ function renglonApertura() {
     mapaDelLink(POS.ap).then(() => pintarPosicion()).catch(() => {});
     return "";
   }
+  /* la gente, lo mismo: nada hasta que baja (`cargarGente` repinta) */
+  if (POS.ap.gente && !GENTE.mapa && !GENTE.error) { cargarGente(); return ""; }
   const mapa = POS.ap.nombres ? MAPAS_AP.get(POS.ap.nombres.join("|")) : null;
-  POS.apTxt = textoApertura(POS.ap, mapa, planApertura(POS.ap, mapa, POS.inicial, POS.ucis), POS.fens, POS.sans, nombreCortoAp, quienRival(rivalJugado()));
+  const plan = planApertura(POS.ap, mapa, POS.inicial, POS.ucis), quien = quienRival(rivalJugado());
+  const base = POS.ap.nombres || POS.ap.linea ? textoApertura(POS.ap, mapa, plan, POS.fens, POS.sans, nombreCortoAp, quien) : "";
+  const pg = Object.assign(planGente(GENTE.mapa, POS.fens), { mapa: GENTE.mapa });
+  POS.apTxt = textoGente(POS.ap, base, plan, pg, POS.fens, POS.sans, quien);
   return POS.apTxt;
 }
 function cancelarMotorPos() {
@@ -14682,6 +14827,7 @@ const claveMis = (fen, obj, yo, ap) => [fen.split(" ").slice(0, 4).join(" "), ob
 function nombreApMis(ap) {
   if (!ap) return null;
   if (ap.nombres) return nombreCortoAp(ap.nombres[0]) || ap.nombres[0];
+  if (!ap.linea) return "Como la gente";
   return ap.linea.slice(0, 4).join(" ") + (ap.linea.length > 4 ? "…" : "");
 }
 /* abrirla: arriba de todo, con la fecha de hoy; lo que ya sabía se queda */
@@ -14968,10 +15114,10 @@ function abreLaGuardada() {
 }
 /* un link (`#fen=…&objetivo=…`) a la partida; false si no trae posición */
 function abrirDelLink(h, extra) {
-  const nombres = aperturaDelLink(h), linea = lineaDelLink(h);
-  const ap = nombres || linea ? { nombres, linea,
-    link: (nombres ? "&apertura=" + paramDelLink(h, "apertura") : "") + (linea ? "&linea=" + paramDelLink(h, "linea") : "") } : null;
-  /* con apertura o línea y sin posición, desde la inicial */
+  const nombres = aperturaDelLink(h), linea = lineaDelLink(h), gente = genteDelLink(h);
+  const ap = nombres || linea || gente ? { nombres, linea, gente,
+    link: (nombres ? "&apertura=" + paramDelLink(h, "apertura") : "") + (linea ? "&linea=" + paramDelLink(h, "linea") : "") + (gente ? "&gente=si" : "") } : null;
+  /* con apertura, línea o la gente y sin posición, desde la inicial */
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
   abrirPosicion(fen, Object.assign({ nivel: maiaDelLink(h) || nivelDelLink(h), variedad: variedadDelLink(h), critico: criticoDelLink(h), color: paramDelLink(h, "color"),
@@ -14994,23 +15140,8 @@ mirarElLink(true);
    `arbolMio`, `pctPuntos`). */
 const EXPL = { usuario: "", partidas: null, cargando: null, hechos: 0, meses: 0, lado: "w", camino: [], error: "" };
 
-/* LO QUE JUEGA LA GENTE (etapa del Explorador): `gente.json`, casi 1 MB
-   comprimido, se baja la primera vez que se entra a Aprender y no al abrir
-   la app; queda en memoria la sesión. Si falla, la tabla sigue con lo tuyo
-   y lo dice el renglón de la gente; se vuelve a probar al volver a entrar. */
-const GENTE = { mapa: null, pedido: null, error: false };
-function cargarGente() {
-  return GENTE.pedido = GENTE.pedido || (async () => {
-    try {
-      GENTE.mapa = leerGente(await (await fetch("./gente.json")).json());
-      window.LOG.add("·", `aperturas: la gente, ${GENTE.mapa.size} posiciones`);
-    } catch (e) {
-      GENTE.error = true;
-      window.LOG.add("!", "aperturas: no se pudo bajar lo de la gente: " + (e.message || e));
-    }
-    if (VISTA === "aprender") pintarExpl();
-  })();
-}
+/* lo que juega la gente (`GENTE`, `cargarGente`) vive en `motor.js`
+   desde la v1.62: también lo usa el rival de Posiciones */
 
 const escExpl = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
