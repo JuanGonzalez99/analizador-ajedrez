@@ -6942,7 +6942,26 @@ test("la gente en Posiciones: hasta dónde, qué elige y qué dice el renglón",
   /* la jugada salió del libro y la gente casi no la juega: no dice "como la gente" */
   const be7 = ["e4", "e5", "Nf3", "Nc6", "Bc4", "Be7"], fb = jugar(be7);
   assert.equal(P.textoGente(apN, base, S, pg(fb), fb, be7), "Apertura italiana. El motor la sigue; 3…Be7 la juega el 1\u00a0% de la gente.");
-  assert.equal(P.textoGente(apN, base, S, pg(raro), raro, sr), "Apertura italiana. El motor la sigue con el libro: la gente se terminó en 3.Bxa6.");
+  assert.equal(P.textoGente(apN, base, S, pg(raro), raro, sr), "Apertura italiana. El motor la sigue con el libro: después de 3.Bxa6 la gente casi no llega.");
+  /* LOS ESTADOS DE UN MISMO UMBRAL, CON EL MISMO VERBO (revisor de UX,
+     v1.62; causa B: "se terminó" y "casi no llega" nombraban el mismo corte
+     de 20 partidas de `planGente`). Por cada predicado, todas las ramas de
+     los renglones de estado que salen de él comparten su verbo, con y sin
+     apertura. Lo legal, al lado: ramas de predicados distintos pueden decir
+     cosas distintas ("dejó la apertura" y "Se terminó el libro" son dos
+     cortes del libro, y "casi no juega" una jugada es el corte del 1 %). */
+  const umbrales = [
+    { predicado: "planGente: menos de 20 partidas (noEsta y fin)", verbo: /casi no llega/, ramas: [
+      P.textoGente(ap, "", {}, { estado: "noEsta", mapa }, ["8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"], []),
+      P.textoGente(ap, "", {}, pg(raro), raro, sr),
+      P.textoGente(apN, base, S, pg(raro), raro, sr)] },
+    { predicado: "no bajó el archivo (sinGente y sinLibro)", verbo: /No pude bajar/, ramas: [
+      P.textoGente(ap, "", {}, { estado: "sinGente", mapa: null }, [INI], []),
+      P.textoApertura(apN, null, { estado: "sinLibro" }, [INI], [], null)] },
+  ];
+  for (const u of umbrales) for (const t of u.ramas) assert.match(t, u.verbo, u.predicado + ": " + t);
+  /* lo legal: dos cortes distintos del libro no tienen que compartir verbo */
+  assert.doesNotMatch(P.textoApertura(apN, null, { estado: "salio", k: 1 }, jugar(["e4", "e5"]), ["e4", "e5"], null), /Se terminó/);
   const salio = "Apertura italiana. La partida dejó la apertura con 2.Nc3; el motor juega por su cuenta.";
   assert.equal(P.textoGente(apN, salio, { estado: "salio", k: 2 }, pg(fens), fens, sans), salio, "fuera de la apertura, el del libro");
   assert.equal(P.textoGente({ ...apN, gente: false }, base, S, pg(fens), fens, sans), base, "sin gente, el de siempre");

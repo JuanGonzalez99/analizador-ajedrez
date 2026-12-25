@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.62.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.62.2**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,21 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.62.2, la gente que se termina, con el mismo verbo** (25-dic, noche;
+prevención pendiente "Los estados de un mismo umbral, dichos con el mismo
+verbo", de la v1.62). Con apertura y gente, cuando la gente dejaba de
+llegar el renglón decía "El motor la sigue con el libro: la gente se
+terminó en 3.Bxa6.", y sin apertura el mismo corte (menos de 20 partidas,
+`planGente`) dice "casi no llega". Ahora: "…la sigue con el libro: después
+de 3.Bxa6 la gente casi no llega." (`textoGente`, `src/posicion.js`). La
+prueba `umbrales` de `analisis.test.mjs` agrupa las ramas por predicado y
+exige el verbo común.
+- **Decisiones**: sin variantes (texto en el mismo lugar). Se tomó el verbo
+  de la rama sin apertura porque es el que eligió el revisor de UX en la
+  v1.62 ("se terminaron las partidas" se leía como partidas terminadas de
+  jugar). "Se terminó el libro" del renglón de la apertura queda: es otro
+  corte. Se ve poco (una práctica con apertura y gente que llega lejos).
 
 **v1.62.1, el Mes vacío dice por qué** (24-dic, noche; segundo ítem, de
 Arreglos: "«Ninguna de estas partidas es de ese usuario.» cuando todas son

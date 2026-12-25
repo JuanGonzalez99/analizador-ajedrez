@@ -389,7 +389,7 @@ function textoGente(ap, base, plan, pg, fens, sans, quien = "el motor") {
       : !cuanta ? `${nom} ${Quien} la sigue; la gente casi no juega ${ult}.`
       : cuanta.bajo ? `${nom} ${Quien} la sigue; ${ult} la juega ${cuanta.t} de la gente.`
       : `${nom} ${Quien} la sigue como la gente: ${ult} la juega ${cuanta.t}.`;
-    if (pg.estado === "fin") return `${nom} ${Quien} la sigue con el libro: la gente se terminó en ${fin}.`;
+    if (pg.estado === "fin") return `${nom} ${Quien} la sigue con el libro: después de ${fin} la gente casi no llega.`;
     return base;
   }
   if (pg.estado === "sinGente") return `No pude bajar lo que juega la gente: ${suCuenta}.`;
