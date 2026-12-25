@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.63.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.63.2**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,22 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.63.2, la fila marcada de la tabla del inicio ya no se corre** (25-dic,
+noche; segundo ítem, de compu: "[PC] La fila marcada se corre 3 px en la
+tabla del inicio", revisor de UX, v1.44). `.lista > div.sel` pone un borde
+de 3 y descuenta el relleno en el celu (12 − 3 = 9), pero en la tabla de la
+compu (inicio y "Partida por partida" del Mes) el relleno de la fila lo
+pisaba una regla más específica y el rival de la marcada quedaba en 124
+contra 121. En `estilos-compu.css`, la marcada lleva `padding-left:
+calc(var(--e-4) - 3px)` con la misma especificidad, después. Medido a 1000,
+1366 y 1920: 121 en las tres filas; el celu, igual (27). La medida
+`marcadaCorrida` (`tira.mjs`, en `MEDIDAS_POR_CAPTURA`) lo vigila en toda
+captura.
+- **Decisiones**: sin variantes (ajuste de un valor). Se descuenta del
+  relleno, como en el celu, en vez de pasar el borde a un `box-shadow`
+  interior: es la misma regla en los dos anchos. Se ve siempre que hay una
+  partida marcada (desde la v1.44, la última analizada).
 
 **v1.63.1, el link sigue la partida solo si es el mismo** (25-dic, noche;
 error de la v1.63, lo vio la OJO del momento crítico de `mirar`). La v1.63

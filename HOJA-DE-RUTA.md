@@ -202,10 +202,10 @@ alarga se ve, igual que una etapa.
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
   distinguen"; y de la v1.63: "[PC] Mis posiciones a 1920, una tira de
-  tableritos arriba y el resto vacío"; y de la Pista (v1.38): "El texto para el profe repite un
+  tableritos arriba y el resto vacío" y "El esqueleto de la tabla de
+  Aprender no tiene el alto de lo que llega"; y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
-  (Arreglos); y de la v1.44: "[PC] La fila marcada se corre 3 px en la tabla
-  del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
+  (Arreglos); y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
   de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
   crítico"; y de la v1.55: "Aprender: lo básico que falta", "¿Las partidas con
@@ -228,7 +228,7 @@ noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] La fila marcada se corre 3 px en la tabla del inicio" (v1.44) y "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55) y "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). "[PC] Dónde aparece el aviso de un toque en la compu" tuvo dos tandas de variantes sin ganadora (21 y 23-dic): queda para una sesión de día, con la D corregida (el ítem lo dice). Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55) y "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). "[PC] Dónde aparece el aviso de un toque en la compu" tuvo dos tandas de variantes sin ganadora (21 y 23-dic): queda para una sesión de día, con la D corregida (el ítem lo dice). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en pausa) o de Sueltos.
 
@@ -1079,13 +1079,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       v0.173: lo que Juan eligió para la tarjeta de libro). Prevención
       pendiente: `mirar` marca OJO en toda jugada analizada con la tarjeta
       sin renglón (APRENDIZAJES, Prevenciones pendientes).
-- [ ] **[PC] La fila marcada se corre 3 px en la tabla del inicio**
+- [x] ~~**[PC] La fila marcada se corre 3 px en la tabla del inicio**
       (revisor de UX, v1.44; ya estaba): `.lista > div.sel` (`estilos.css`)
       pone `border-left: 3px` y `padding-left: 9px`, que en la tabla de la
       compu no descuenta el borde del relleno de la fila: el rival queda en
       x≈124 contra 121 en las otras. Desde la v1.44 se ve más seguido (la
       última partida analizada sola queda marcada). En `estilos-compu.css`,
-      el relleno izquierdo de `.sel` igual al de la fila menos 3.
+      el relleno izquierdo de `.sel` igual al de la fila menos 3.~~ Hecho en la v1.63.2 (25-dic): el relleno de la marcada descuenta el borde (traspaso, v1.63.2).
 - [ ] **[PC] Posiciones y Armar a 999, la columna del celu centrada**
       (`tramosDeAncho` de `mirar`, 11-dic; ya estaba): de 700 a 999 las dos
       pantallas son la columna del celu en el medio, con 261 a 300 px vacíos
@@ -1198,6 +1198,10 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       con el tablero de protagonista (~160 de lado, el título abajo)?
       Forma nueva, con variantes; va con "Mis posiciones: filas que no se
       distinguen".
+- [ ] **El esqueleto de la tabla de Aprender no tiene el alto de lo que
+      llega** (`mirar`, 25-dic; no se sabe desde cuándo): `explTabla` pasa
+      de 277 a 326 al llegar las filas, así que lo de abajo salta 49 px.
+      El esqueleto, con el alto de las filas que van a llegar.
 
 ### Limpieza de código
 

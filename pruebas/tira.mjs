@@ -2401,6 +2401,52 @@ export async function esqueletosQueSaltan(pg, llegar) {
   const d = new Map(despues);
   return antes.filter(([k, h]) => Math.abs((d.get(k) ?? 0) - h) > 1).map(([k, h]) => `${k}: ${Math.round(h)} → ${Math.round(d.get(k) ?? 0)}`);
 }
+/* UNA FILA MARCADA NO CORRE LO QUE TIENE ADENTRO (revisor de UX, v1.44,
+   arreglado el 25-dic; causa A: el borde de 3 de `.lista > div.sel` salía
+   del relleno en el celu y no en la tabla de la compu, que pisa el relleno,
+   y el rival de la fila marcada quedaba 3 px a la derecha). Por cada
+   elemento marcado (`.sel`, `.aca`, `[aria-current]`, `[aria-selected=
+   true]`) con un hermano de la misma etiqueta, apilado debajo o encima (la
+   misma x y el mismo ancho) y sin marcar: el primer hijo con la misma clase
+   tiene que arrancar a la misma distancia del borde de su fila. OJO si
+   difiere en más de 1 px. Se mira solo el que arranca más a la izquierda.
+   LO LEGAL, al lado: en una fila que fluye (el celu) los que siguen al
+   primero arrancan según el largo de los textos de antes y no cuentan;
+   botones de un segmentado
+   (uno al lado del otro, otra x) no se comparan; una fila centrada
+   (`text-align` o `justify-content: center`) tampoco, porque su contenido
+   arranca donde lo deja el largo del texto. Atrapa todo estado de fila que
+   sume borde, relleno o sangría: la lista, el Mes, la planilla, Mis
+   posiciones, el explorador. */
+export const marcadaCorrida = pg => pg.evaluate(() => {
+  const out = [];
+  const marcadas = document.querySelectorAll('.sel, .aca, [aria-current]:not([aria-current="false"]), [aria-selected="true"]');
+  const centrada = e => { const cs = getComputedStyle(e); return cs.textAlign === "center" || cs.justifyContent === "center"; };
+  for (const m of marcadas) {
+    if (!m.getClientRects().length || !m.parentElement || centrada(m)) continue;
+    const rm = m.getBoundingClientRect();
+    const otra = [...m.parentElement.children].find(o => o !== m && o.tagName === m.tagName && o.getClientRects().length &&
+      !o.matches('.sel, .aca, [aria-current]:not([aria-current="false"]), [aria-selected="true"]') &&
+      Math.abs(o.getBoundingClientRect().x - rm.x) <= 1 && Math.abs(o.getBoundingClientRect().width - rm.width) <= 1);
+    if (!otra) continue;
+    /* el hijo que arranca más a la izquierda (en una subgrilla el relleno
+       corre solo la primera columna, que no es la primera del DOM: `order`),
+       comparado con el de la misma primera clase en la otra fila ("lado w"
+       y "lado b" son el mismo). Solo ese: en una fila que fluye, la x de
+       los que siguen depende del largo de los textos de antes (en el celu
+       el resultado va después del rival, y el rival cambia de largo) */
+    const nom = e => e.id ? "#" + e.id : e.tagName.toLowerCase() + (e.classList[0] ? "." + e.classList[0] : "");
+    const ro = otra.getBoundingClientRect();
+    const vis = [...m.children].filter(c => c.classList.length && c.getClientRects().length && c.getBoundingClientRect().width > 0);
+    if (!vis.length) continue;
+    const c = vis.reduce((a, b) => b.getBoundingClientRect().x < a.getBoundingClientRect().x ? b : a);
+    const ho = [...otra.children].find(o => o.classList[0] === c.classList[0] && o.getClientRects().length);
+    if (!ho) continue;
+    const d1 = c.getBoundingClientRect().x - rm.x, d2 = ho.getBoundingClientRect().x - ro.x;
+    if (Math.abs(d1 - d2) > 1) out.push(`${nom(m.parentElement)} > ${nom(m)}: .${c.classList[0]} a ${Math.round(d1)} contra ${Math.round(d2)}`);
+  }
+  return [...new Set(out)];
+});
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
@@ -2419,6 +2465,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "rótulo doble", fn: rotulosDobles, dice: "la misma palabra acompaña números de distinta clase" },
   { nombre: "leyenda fuera", fn: leyendaFuera, dice: "el rótulo de una parte no cae sobre su parte" },
   { nombre: "cifra doble", fn: cifrasDobles, dice: "la misma cifra sola y con su palabra, a 24 px o menos" },
+  { nombre: "marcada corrida", fn: marcadaCorrida, dice: "una fila marcada corre lo que tiene adentro" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
    de UX, v1.38; causa C: la B de la Pista salió con dos "Pista" y una fila

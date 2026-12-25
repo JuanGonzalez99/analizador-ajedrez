@@ -1699,6 +1699,10 @@
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > :is(div[data-i], .cabTabla), #mesLista > :is(div[data-i], .cabTabla) {
       display: grid; grid-template-columns: subgrid; align-items: center; min-height: 40px; box-sizing: border-box;
       padding: 0 var(--e-4); column-gap: var(--e-6); }
+    /* LA MARCADA NO SE CORRE (revisor de UX, v1.44): el borde de 3 de
+       `.lista > div.sel` sale del relleno, como en el celu (12 − 3 = 9),
+       y el rival queda en la misma x que en las otras filas */
+    body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div.sel, #mesLista > div.sel { padding-left: calc(var(--e-4) - 3px); }
     body:not(.enVista):not(.enPosicion):not(.enArmar):has(#zonaMeses:not(.oculto)) #partidas > div > *, #mesLista.lista > div > * { grid-column: auto; margin: 0; padding: 0; }
     :is(#partidas, #mesLista) > div > .rival { order: 1; }
     :is(#partidas, #mesLista) > div > .lado { order: 2; }
@@ -2458,7 +2462,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.63.1 · 25-12";
+  window.VERSION = "v1.63.2 · 25-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
