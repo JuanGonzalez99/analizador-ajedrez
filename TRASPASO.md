@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.63**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.63.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5707,6 +5707,19 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
 
+**v1.63.1, el link sigue la partida solo si es el mismo** (25-dic, noche;
+error de la v1.63, lo vio la OJO del momento crítico de `mirar`). La v1.63
+seguía la partida guardada de una posición con cualquier link a esa
+posición, también con otro nivel o con `critico=si`; la v1.49 la seguía
+solo con el mismo `#…`. En `abrirPosicion`, un link la sigue si
+`POS.url` de la guardada termina en ese link (`mismoLink`); si no, empieza
+de cero con "Recuperarla". Tocar la fila (`seguir: true`) la sigue siempre.
+- **Decisiones**: sin variantes (comportamiento). Lo que manda el profe
+  ahora (otro nivel, el momento crítico) le gana a la partida vieja, que
+  vuelve con Recuperarla. Probado en Chromium: la fila sigue, Posición
+  inicial empieza de cero y Recuperarla la devuelve, recargar la conserva;
+  `mirar` abre el momento crítico en la jugada 14.
+
 **v1.63, cada posición guarda su partida a medias, y se borra** (25-dic,
 noche; ítem de la etapa 4 "La partida contra el motor sobrevive a salir").
 Hasta acá se guardaba una sola partida, la de "Seguís jugando"
@@ -5723,8 +5736,11 @@ preguntar; y nada de Mis posiciones se podía sacar a mano. Ahora:
   "Desde la inicial" o "Armada" donde las otras dicen la apertura. Para eso
   `abrirPosicion` les pone clave a todas las jugables (antes solo a las de
   un link).
-- **Seguir y empezar otra.** Tocar la fila, o el mismo link del profe, sigue
-  la partida de esa posición (`abrirPosicion` la levanta con `posDeDatos`;
+- **Seguir y empezar otra.** Tocar la fila, o el mismo link del profe (el
+  mismo `#…` con que se empezó, como en la v1.49: otro nivel o
+  `critico=si` es lo que pide ahora, y empieza de cero con "Recuperarla";
+  arreglado en la v1.63.1, lo vio la OJO del momento crítico de `mirar`),
+  sigue la partida de esa posición (`abrirPosicion` la levanta con `posDeDatos`;
   la que está en el tablero se abre tal cual, `irAPos`). Posición inicial y
   Jugar de Armar (`seguir: false`) empiezan otra, y si la de esa posición
   tenía jugadas, el aviso "Empezaste de cero" (corto: "…desde la inicial"

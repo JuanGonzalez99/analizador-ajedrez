@@ -172,6 +172,8 @@ quiera cambiar.
 - Un cambio invasivo por tanda; `src/` y no `index.html`; `npm test`
   verde; la versión sube; traspaso en el mismo commit; PC en commits
   aparte; capturas del celu comparadas byte a byte.
+- **La salida de `mirar` se lee entera con `grep OJO`**, nunca con
+  `tail` (25-dic: una OJO de la v1.63 quedó cortada y salió un error).
 - **Antes del revisor, mirá lo que él va a mirar**: todos los estados
   (scroll arriba y abajo, abierta y cerrada, hover y foco, cada opción de
   Ajustes, 386 y los dos lados de cada corte), "¿dónde más vive esto?" y el

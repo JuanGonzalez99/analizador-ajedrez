@@ -555,11 +555,14 @@ function abrirPosicion(fen, opc) {
     MIS_POS = anotarAbierta(MIS_POS, { clave: POS.clave, link, fen, yo: POS.yo, obj: POS.objetivo,
                                        ap: nombreApMis(POS.ap) || (vieja && vieja.ap) || origen, nivel: opc.nivel || null }, Date.now());
     guardarMis();
-    /* LA PARTIDA A MEDIAS DE ESA POSICIÓN (v1.63): un link, o tocar su fila,
-       la siguen; Posición inicial y Jugar de Armar (`seguir: false`)
+    /* LA PARTIDA A MEDIAS DE ESA POSICIÓN (v1.63): tocar su fila, o el mismo
+       link, la siguen; Posición inicial y Jugar de Armar (`seguir: false`)
        empiezan de nuevo, y la de antes vuelve con "Recuperarla" */
     const guardada = vieja && vieja.partida && posDeDatos(vieja.partida);
-    if (guardada && opc.seguir !== false) {
+    /* un link la sigue solo si es el mismo con que se empezó (v1.49): otro
+       nivel o `critico=si` es lo que pide el profe ahora. La fila, siempre */
+    const mismoLink = guardada && !!opc.guardar && (guardada.pos.url || "").endsWith(opc.guardar);
+    if (guardada && (opc.seguir === true || (opc.seguir !== false && mismoLink))) {
       POS = guardada.pos;
       if (guardada.nivel) NIVEL_POS = guardada.nivel;
       if (guardada.variedad) VARIEDAD_POS = guardada.variedad;
@@ -2417,7 +2420,7 @@ $("misPos").addEventListener("click", seguro("posiciones: abrir una", ev => {
   if (!e) return;
   /* la que está en el tablero, tal cual (el motor quieto, su entrada) */
   if (POS && !POS.error && !POS.borrada && POS.clave === e.clave && e.partida) return void irAPos();
-  if (!abrirDelLink(e.link, { link: e.link })) avisar("No se pudo abrir esa posición");
+  if (!abrirDelLink(e.link, { link: e.link, seguir: true })) avisar("No se pudo abrir esa posición");
 }));
 
 /* ARMAR UNA POSICIÓN A MANO (v1.4): una pantalla hija de Posiciones
