@@ -1,33 +1,35 @@
-# Resumen de la noche (24-dic)
+# Resumen de la noche (25-dic)
 
-**Versión nueva: v1.62.1** (pasa por la v1.62)
+**Versión nueva: v1.63.2** (pasa por la v1.62.2, la v1.63 y la v1.63.1)
 
 **Qué hice**
-1. **El rival juega la apertura como la gente de tu nivel** (v1.62). Si el link de Posiciones trae `gente=si`, el motor (o Maia) elige sus jugadas como las elige la gente de 800 a 1400 de lichess. Es el mismo millón de partidas del explorador de Aprender. Si el 61 % juega 2.Nf3, sale casi siempre 2.Nf3; y si a tu nivel se juega mucho 3…Nf6?? en el mate del pastor, también te va a salir. Sigue así hasta que la partida llega a una posición que la gente casi no jugó, casi siempre entre la jugada 4 y la 7, y desde ahí juega por su cuenta. Captura `v162-gente.png`.
-2. Debajo de las jugadas, el renglón dice cuánta gente juega la última: "El motor juega como la gente de 800 a 1400: 1.e4 la juega el 66 %." Cuando se termina: "Después de 3.Bxa6 la gente casi no llega: el motor juega por su cuenta."
-3. Con una apertura en el link (`apertura=`), la gente elige solo entre las jugadas de esa apertura: "Defensa siciliana. El motor la sigue como la gente: 2.Nf3 la juega el 43 %." `PROFE.md` lo explica para tu profe.
-4. Con esto se cierra la etapa del **Explorador de aperturas**. La que sigue es **Posiciones**, empezando por "La partida contra el motor sobrevive a salir".
-5. **Arreglos, el segundo ítem de la noche** (v1.62.1): el Mes vacío ya no dice "Ninguna de estas partidas es de ese usuario." cuando la causa era otra. Ahora dice el motivo, por ejemplo "La partida analizada no entra en los números: es por correspondencia, que no tiene reloj comparable.", o junta varios (con asistencia, sin jugadas tuyas, por correspondencia). Y ya no queda el selector de cadencia del mes anterior. Captura `v1621-mes-vacio.png`.
-6. (No se ve) Antes de los ítems hice la primera prevención pendiente. Ahora el arnés dispara cada aviso desde el botón que lo hace aparecer, y con su texto más largo. Encontró casos nuevos en los que el aviso tapa lo que tocaste, también en el celu: la fila de abajo de todo en el inicio y en Mis posiciones. Se sumaron al ítem del aviso que espera la tanda de día.
+1. **Cada posición guarda su partida a medias** (v1.63). Ya no hay una sola partida en "Seguís jugando" que se pisa al abrir otro link. Ahora cada fila de Mis posiciones tiene la suya: la fila dice "Jugada 14 · le toca al motor" y tocarla sigue esa partida. La partida desde la inicial y las armadas también son filas ("Con blancas · Desde la inicial", "Armada"). La lista va ordenada por la última que tocaste. Captura `v163-mis-posiciones.png`: la lista, Editar y recién borrada.
+2. **Se puede borrar**: "Editar", a la derecha de "Mis posiciones", pone una ✕ en cada fila. Al borrar sale "Borraste «…» · Deshacer", y Deshacer la devuelve a su lugar con su partida y sus notas. Mientras editás, tocar la fila no abre nada.
+3. Si tocás Posición inicial (o Jugar de Armar) y esa posición tenía una partida a medias, empieza una nueva y avisa "Empezaste de cero · Recuperarla". El mismo link del profe sigue la partida; un link con otro nivel o con `critico=si` empieza de cero, con el mismo aviso.
+4. "Sin terminar" ahora dice "Sin empezar": es un link que abriste y no jugaste.
+5. **Compu, segundo ítem de la noche** (v1.63.2): en la tabla del inicio y en "Partida por partida", la fila marcada ya no corre el rival 3 px a la derecha.
+6. Un texto (v1.62.2): con apertura y gente, cuando la gente deja de llegar dice "después de 3.Bxa6 la gente casi no llega", igual que sin apertura. Antes decía "la gente se terminó".
+7. (No se ve) La primera prevención pendiente: una prueba exige que los renglones que nacen del mismo corte usen el mismo verbo. Es la que encontró el texto del 6.
 
 **Qué elegí por vos**
-7. Lo de la gente va en el link y no en un botón de "Cómo se juega", porque la práctica la arma el profe, igual que la apertura. Si lo querés sin link, quedó en Relleno ("La gente sin link"). Si no te copa, se da vuelta.
-8. El criterio, con el revisor de ajedrez: el rival elige solo entre las jugadas que juega al menos el 3 % de la gente, que son las mismas que ves en Aprender. Con variedad "mucha" entran también las de 1 a 3 %, como 2.f4. Con "ninguna", siempre la más jugada. El nivel no cuenta mientras juega la gente, igual que con el libro.
-9. El renglón no dice quién jugó ("1.e4 la juega el 66 %" y no "el motor jugó 1.e4"). Así sigue siendo cierto si cambiás de color a mitad de partida: el revisor de ajedrez frenó la primera versión justo por eso.
-10. Los textos los ajustó el revisor de UX: "la gente casi no llega" y no "se terminaron las partidas de la gente", que se leía como partidas terminadas de jugar; y "La partida analizada no entra…" en el Mes.
-11. "Jugar con reloj" pasó al final de Posiciones (el ítem ya lo decía) y "Lo que ya estaba de Posiciones y Armar" también, porque se toma de yapa.
+8. De cuatro variantes eligió el revisor la C, con ajustes. En la C la partida vive en la fila de su posición, hay una sola lista y está "Editar". Tira `v163-variantes.png` (A: "⋯" en cada fila; B: varias en "Seguís jugando" y deslizar para borrar; C; D: una pantalla para elegir y borrar). Perdieron así: A, seis "⋯" a la vista para algo que se hace un par de veces al mes; B, el gesto no se ve y la misma posición salía dos veces; D, demasiado pesada. Se fue la sección "Seguís jugando": la partida a medias queda arriba de todo en su fila. Si no te copa, se da vuelta.
+9. Varias a medias, una por posición, sin tope aparte (manda el de 60 posiciones). Mientras una fila tiene partida a medias dice la jugada y no "Lograda": lo logrado vuelve al terminarla.
+10. Borrar avisa con Deshacer en vez de pedir confirmación, como dijiste el 10-dic. La ✕ va en gris y no en rojo.
+11. Quedó sin hacer: con la app instalada, abrirla desde el ícono después de que Android la cerró va al inicio, y la partida queda arriba en su fila. Si preferís que abra derecho en la partida, es un cambio chico.
 
 **Lo que aprendimos**
-12. El revisor de ajedrez frenó la primera vuelta por cuatro frases falsas, todas arregladas: le atribuía al motor una jugada tuya, decía "como la gente" cuando la jugada era del libro, ponía ">99 %" en jugadas que hace todo el mundo, y `PROFE.md` traía un ejemplo hecho de memoria. Ahora una prueba recorre una partida entera y exige que ninguna frase diga quién jugó.
-13. Una cuenta del Mes juntaba "ninguna de las 3" con "hay 2 a otra profundidad", y las dos mitades no daban el mismo total. Ahora la prueba tiene esa combinación.
-14. Prevenciones pendientes: sumé dos, que los estados de un mismo corte se digan con el mismo verbo y que el arnés arme un Mes vacío para medir lo que se abre sin nada. Saqué la del aviso, que hice hoy.
+12. El revisor frenó la primera vuelta por tres cosas, todas arregladas. En la compu, "Editar" mostraba una pastilla al pasar el mouse y la ✕ era de 48 (ahora 32). Y el aviso decía "Deshacer" justo debajo del Deshacer de la jugada (ahora "Recuperarla"). No se vio porque el arnés no saca la compu con Editar prendido: van a Prevenciones pendientes.
+13. Un error mío que agarró el arnés antes de que te llegara: la v1.63 seguía la partida vieja aunque el link fuera otro. No lo vi porque leí la salida del arnés cortada. Arreglado en la v1.63.1; ahora la salida se lee entera.
+14. En las variantes, entrar a Editar hacía saltar las filas en la compu, y el rótulo decía "Mis partidas" bajo "5 posiciones". Hay una regla nueva para quien programa (el rótulo de una sección se coteja con el título de su pantalla) y una medida pendiente.
+15. Una medida nueva en el arnés, `marcadaCorrida`: una fila marcada no puede correr lo que tiene adentro. Atrapó el error de los 3 px y da cero con el arreglo.
+16. Las Prevenciones pendientes son 28 y el tope es 20. Las junta la revisión del domingo.
 
 **Lavados de cara que vio el revisor**
-15. El Mes vacío entero: las secciones y "Cómo se leen estos números" se abren sin nada, y la lista dice "85 de precisión" justo debajo de "no entra en los números". Va a Relleno.
-16. Otros cuatro a la hoja: el Mes salta 30 px mientras analiza con la máquina cargada (Relleno); "Todo lo analizado" descarta sin contarlas las partidas cuyo análisis no cuadra (Arreglos); un FEN con los enroques en "-" no encuentra la posición de la gente (Arreglos); y que la gente siga después de una `linea` (Relleno).
+17. En la compu, Mis posiciones a 1920 es una tira de tableritos arriba y el resto vacío. Se pregunta si conviene armarla en tarjetas con el tablero más grande. Va a Relleno.
+18. El arnés vio que en Aprender la tabla salta 49 px cuando llegan las filas. No es de esta noche y no sé desde cuándo pasa. Va a Relleno.
 
-**Segundo ítem: esta noche fue de Arreglos.** La próxima toca compu.
+**Segundo ítem: esta noche fue de compu.** La próxima toca Arreglos.
 
-**Lo que sigue** la próxima noche: "La partida contra el motor sobrevive a salir" (Posiciones), con variantes. De segundo, el primero de "La compu, lo que quedó". Antes, la primera prevención pendiente (los estados de un mismo corte, con el mismo verbo).
+**Lo que sigue** la próxima noche: "Abandonar" (Posiciones), con variantes. De segundo, el primero de Arreglos ("La frase de pérdida nombra una pieza que al rival no le conviene comer"). Antes, la primera prevención pendiente; y como es sábado, la revisión de rumbo.
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
