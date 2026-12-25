@@ -722,13 +722,22 @@
     .misAcciones { justify-content: flex-start; }
     .misAcciones > button { flex: none; min-height: 0; height: 36px; padding: 0 var(--e-4); }
     /* el relleno del hover queda afuera: los tableritos al ras del título */
-    #misPos, #misSigueFila { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--e-1) var(--e-4);
-                             margin: 0 calc(-1 * var(--e-2)); }
-    #misSigueRot, #misPosRot { margin-top: var(--e-8); }
+    /* 340 de mínimo (v1.63): con la ✕ de Editar el título sigue entrando
+       en un renglón, y a 1366 son tres columnas (revisor de UX) */
+    #misPos { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--e-1) var(--e-4);
+              margin: 0 calc(-1 * var(--e-2)); }
+    .misPosCab { margin-top: var(--e-8); }
+    .misFila + .misFila { border-top: 0; }
     .posGuardada { min-height: 0; padding: 6px var(--e-2); border-radius: 6px; gap: var(--e-3); }
-    .posGuardada + .posGuardada { border-top: 0; }
     .posGuardada .mini { width: 64px; height: 64px; }
-    @media (hover: hover) { .posGuardada:hover { background: var(--elevada); } }
+    @media (hover: hover) { .posGuardada:hover { background: var(--elevada); }
+                            .editando .posGuardada:hover { background: none; }
+                            .misX:hover { background: var(--elevada); color: var(--texto); }
+                            /* "Editar" es un texto que se toca: subrayado, como .enlace y
+                               .avisoAccion, y no la pastilla genérica (revisor de UX, v1.63) */
+                            .misEditar:not(:disabled):hover { background: none; text-decoration: underline; text-underline-offset: 3px; } }
+    /* la ✕ del tamaño del mouse (§1.12): la fila la manda el tablerito de 64 */
+    .misX { width: 32px; height: 32px; }
     #hojaPos .ajFila { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-1);
                        padding: var(--e-1) var(--e-2) var(--e-2); min-height: 0; border: 0; }
     #hojaPos .ajFila > span { font-size: var(--t-secundario); color: var(--tenue); }

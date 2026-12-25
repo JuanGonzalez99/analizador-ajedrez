@@ -1732,6 +1732,11 @@ export const AVISOS_DE_BOTON = [
   { boton: "#posProfe", accion: true, textos: ["Analizando para el profe"] },
   { boton: "#posProfe", accion: false, textos: ["No se pudo copiar: el navegador no lo deja", "La partida cambió mientras analizaba: tocá de nuevo"] },
   { boton: "#misPos .posGuardada", accion: false, textos: ["No se pudo abrir esa posición"] },
+  /* v1.63: borrar una fila (con su título más largo) y empezar de nuevo encima de una a medias */
+  { boton: "#misPos .misX", accion: true, textos: ["Borraste «Sacar tablas con negras · Defensa siciliana Najdorf»"] },
+  { boton: "#misInicial", accion: true, textos: ["Empezaste de cero"] },
+  { boton: "#posInicial", accion: true, textos: ["Empezaste de cero"] },
+  { boton: "#armJugar", accion: true, textos: ["Empezaste de cero"] },
   { boton: "#revProfe", accion: false, textos: ["No se pudo copiar: el navegador no lo deja"] },
   { boton: "#revProfeCab", accion: false, textos: ["No se pudo copiar: el navegador no lo deja"] },
   /* el toque de antes de que arranque el módulo: cualquier botón */

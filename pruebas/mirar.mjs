@@ -1852,10 +1852,17 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   await pg.click("#volverDePos"); await pg.waitForSelector("#zonaMisPos:not(.oculto)", { timeout: 10000 });
   await pg.waitForTimeout(200);
   await foto("posiciones-sigue");
+  /* desde la v1.63 la partida a medias es el estado de la fila de su
+     posición (arriba, la última que se tocó); y Editar, con su ✕ */
   console.log("seguís jugando:", JSON.stringify(await pg.evaluate(() => ({
-    sigue: !document.getElementById("misSigue").classList.contains("oculto"),
-    filas: document.querySelectorAll("#misPos .posGuardada").length }))), "(sigue true)");
-  await pg.click("#misSigueBtn"); await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
+    sigue: /toca/.test((document.querySelector("#misPos .misFila .pgEst") || {}).textContent || ""),
+    filas: document.querySelectorAll("#misPos .posGuardada").length }))), "(sigue true, filas 1)");
+  await pg.click("#misEditar"); await pg.waitForTimeout(150);
+  await foto("posiciones-editar");
+  console.log("editar:", JSON.stringify(await pg.evaluate(() => ({ x: document.querySelectorAll("#misPos .misX").length,
+    inertes: document.querySelectorAll('#misPos .posGuardada[aria-disabled="true"]').length }))), "(x = filas = inertes)");
+  await pg.click("#misEditar"); await pg.waitForTimeout(150);
+  await pg.click("#misPos .misFila .posGuardada"); await pg.waitForSelector("#zonaPosicion:not(.oculto)", { timeout: 10000 });
   await pg.waitForTimeout(300);
   /* EL FINAL, que la partida de prueba no alcanza (y `mirar mate` se cae
      antes de llegar acá, en la pasada de la compu): un mate en una y un

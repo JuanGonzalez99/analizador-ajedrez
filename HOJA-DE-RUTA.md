@@ -10,9 +10,9 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (24-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
+**Estado (25-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
 retomada el 24-dic, y
-sigue "La partida contra el motor sobrevive a salir". El **Explorador de aperturas** se cerró el 24-dic con el rival que
+sigue "Abandonar" (la partida que sobrevive a salir se hizo el 25-dic, v1.63). El **Explorador de aperturas** se cerró el 24-dic con el rival que
 juega lo que juega la gente (v1.62, `gente=si` en el link; antes, lo tuyo al
 lado de la gente en la v1.60 y en qué jugada te equivocás en la v1.61; la
 etapa está en `HOJA-DE-RUTA-HECHO.md`). **Un rival que juegue como
@@ -201,7 +201,8 @@ alarga se ve, igual que una etapa.
   px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
-  distinguen"; y de la Pista (v1.38): "El texto para el profe repite un
+  distinguen"; y de la v1.63: "[PC] Mis posiciones a 1920, una tira de
+  tableritos arriba y el resto vacío"; y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
   (Arreglos); y de la v1.44: "[PC] La fila marcada se corre 3 px en la tabla
   del inicio"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
@@ -333,8 +334,8 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       el `#fen=` de una posición abierta desde un link. Al arrancar, nada
       lee esa anotación y la app abre el inicio (`history.state` sobrevive
       a recargar en Chrome, o se anota en el hash o en `?`, que no dan 404). Recargar tiene que dejar
-      en la misma pantalla, con lo que tenía (la partida de Posiciones, con
-      "La partida contra el motor sobrevive a salir"; el Mes, con su mes;
+      en la misma pantalla, con lo que tenía (la partida de Posiciones ya
+      vuelve desde la v1.49, y desde la v1.63 cada una en su fila; el Mes, con su mes;
       la Partida, en su jugada). Comportamiento, sin variantes; con su
       prueba en `mono` (Prevenciones pendientes).
 - [ ] **La tarjeta cree que la jugada movió una sola pieza** (revisor de
@@ -466,7 +467,7 @@ estaban para no romper las referencias de otros documentos. Es el más chico de 
 desde el primer día (el profe hoy manda links de lichess) y es la base de
 Práctica y Lecciones, que también son "jugar desde una posición".
 
-- [ ] **La partida contra el motor sobrevive a salir** (Juan, 9-dic:
+- [x] ~~**La partida contra el motor sobrevive a salir** (Juan, 9-dic:
       *"si salís no se guarda"*). Hasta la v1.49 "Seguís jugando" vivía solo
       en memoria (`POS`, `src/posicion.js`), y cerrar la pestaña, recargar
       o que Android matara Chrome borraba la partida; desde ahí se guarda
@@ -490,7 +491,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       `localStorage.posEnCurso`; esto parte de ahí. Con la app instalada,
       abrirla desde el ícono después de que Android la mató va al inicio y
       la partida queda en "Seguís jugando": si Juan prefiere que abra
-      derecho en la partida, va acá.)
+      derecho en la partida, va acá.)~~ Hecho en la v1.63 (25-dic): cada posición guarda su partida a medias en su fila, y "Editar" las borra con Deshacer (la C de cuatro; traspaso, v1.63). Queda, si Juan lo pide: abrir derecho en la partida desde el ícono de la app instalada.
 - [ ] **Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
       que Posiciones juega desde la posición inicial es una partida entera,
       y hoy solo termina por mate, ahogado o tablas (`finPos`). Abandonar
@@ -1190,6 +1191,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       `gente=si` solo llega en un link del profe. Si Juan quiere practicar
       contra la gente desde Nueva partida, es forma nueva (variantes en la
       hoja `#hojaPos`), con `datosSigue` y Copiar para el profe.
+- [ ] **[PC] Mis posiciones a 1920, una tira de tableritos arriba y el
+      resto vacío** (revisor de UX, v1.63). Con 5 filas son tableritos de
+      64 arriba de todo y tres cuartos de pantalla sin nada. Una posición
+      se reconoce por cómo se ve: ¿en la compu la lista va como tarjetas
+      con el tablero de protagonista (~160 de lado, el título abajo)?
+      Forma nueva, con variantes; va con "Mis posiciones: filas que no se
+      distinguen".
 
 ### Limpieza de código
 

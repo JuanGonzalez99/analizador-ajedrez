@@ -137,6 +137,8 @@ quiera cambiar.
   antes de dibujarlo**: si esas palabras ya nombran otra cuenta, se
   cambian (23-dic: "se te fue" del explorador chocaba con `seTeFue` del
   Resumen; como "Pérdida" en la v1.31).
+  **Y el rótulo de una sección se lee contra el título y el contador de
+  su pantalla** (25-dic: "Mis partidas" bajo "5 posiciones").
 - **El estado que dispara un control se dibuja con el control todavía
   abierto, en todos sus finales** (a mitad, listo y falló): la hoja o el
   menú tapan lo que avisa abajo (v1.58).

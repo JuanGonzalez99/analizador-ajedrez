@@ -404,16 +404,17 @@ try {
 
 <!-- MIS POSICIONES, LA ENTRADA DEL MÓDULO (v1.37; Juan eligió la 4 de cuatro
      maquetas, 7-dic: "vamos por la 4"). Tocar Posiciones en la barra abre
-     esto: arrancar (desde la inicial, armar), la que dejaste a medias y cada
-     link que abriste, con su objetivo y si lo lograste. La partida es su
+     esto: arrancar (desde la inicial, armar) y cada posición que jugaste,
+     con su objetivo, si lo lograste o su partida a medias (v1.63). La partida es su
      hija, con "‹". Sin ninguna guardada, una línea que dice qué va a haber. -->
 <div id="zonaMisPos" class="oculto">
   <div class="cabvista"><div class="cabTit"><div class="l1"><span class="rival">Posiciones</span></div>
     <div class="l2"><span id="misPosSub"></span></div></div></div>
   <div class="fila misAcciones"><button type="button" id="misInicial">Posición inicial</button><button type="button" id="misArmar">Armar una posición</button></div>
-  <div id="misSigue" class="oculto"><p class="ajGrupo" id="misSigueRot">Seguís jugando</p>
-    <div id="misSigueFila" role="group" aria-labelledby="misSigueRot"></div></div>
-  <p class="ajGrupo" id="misPosRot">Mis posiciones</p>
+  <!-- desde la v1.63 sin "Seguís jugando": la partida a medias es el estado
+       de la fila de su posición, y "Editar" pone una ✕ en cada fila -->
+  <div class="misPosCab" id="misPosCab"><p class="ajGrupo" id="misPosRot">Mis posiciones</p>
+    <button type="button" id="misEditar" class="misEditar">Editar</button></div>
   <div id="misPos" role="group" aria-labelledby="misPosRot"></div>
   <p id="misVacia" class="oculto">Cada link del profe que abras queda acá, con su objetivo y si lo lograste.</p>
 </div>

@@ -541,15 +541,37 @@ function abrirPosicion(fen, opc) {
   POS.ap = opc.ap || null;
   /* la gente que no bajó se vuelve a probar con cada link que la pide */
   if (POS.ap && POS.ap.gente && GENTE.error) { GENTE.error = false; GENTE.pedido = null; }
-  /* MIS POSICIONES (etapa 4, 7-dic): solo lo que llega por un link, y solo
-     si se puede jugar. Otra vez conserva la clave: un final después cuenta */
+  /* MIS POSICIONES (etapa 4, 7-dic): todo lo que se puede jugar, y desde
+     la v1.63 también la inicial y las armadas (una fila más, con su link
+     de `#fen=`). Otra vez conserva la clave: un final después cuenta */
   POS.clave = null; POS.anotado = false; POS.nivelMin = null; POS.maiaMin = null; POS.alFin = null; POS.deshizo = false;
+  let avisoOtra = null;
   /* una que llega terminada no es un ejercicio: no se guarda (revisor de ajedrez) */
-  if (opc.guardar && !error && !finPos()) {
+  if (!error && !finPos()) {
     POS.clave = claveMis(fen, POS.objetivo, POS.yo, POS.ap);
-    MIS_POS = anotarAbierta(MIS_POS, { clave: POS.clave, link: opc.guardar, fen, yo: POS.yo, obj: POS.objetivo,
-                                       ap: nombreApMis(POS.ap), nivel: opc.nivel || null }, Date.now());
+    const link = opc.guardar || "#fen=" + encodeURIComponent(fen) + "&color=" + POS.yo;
+    const origen = opc.guardar ? null : fen === FEN_INICIAL ? "Desde la inicial" : "Armada";
+    const vieja = MIS_POS.find(x => x.clave === POS.clave);
+    MIS_POS = anotarAbierta(MIS_POS, { clave: POS.clave, link, fen, yo: POS.yo, obj: POS.objetivo,
+                                       ap: nombreApMis(POS.ap) || (vieja && vieja.ap) || origen, nivel: opc.nivel || null }, Date.now());
     guardarMis();
+    /* LA PARTIDA A MEDIAS DE ESA POSICIÓN (v1.63): un link, o tocar su fila,
+       la siguen; Posición inicial y Jugar de Armar (`seguir: false`)
+       empiezan de nuevo, y la de antes vuelve con "Recuperarla" */
+    const guardada = vieja && vieja.partida && posDeDatos(vieja.partida);
+    if (guardada && opc.seguir !== false) {
+      POS = guardada.pos;
+      if (guardada.nivel) NIVEL_POS = guardada.nivel;
+      if (guardada.variedad) VARIEDAD_POS = guardada.variedad;
+    } else if (guardada && guardada.pos.ucis.length) {
+      const antes = vieja.partida, clave = POS.clave;
+      /* al final: cambiar de pantalla (`quieto`) borra el aviso */
+      /* "Recuperarla" y no "Deshacer": en la partida, Deshacer es volver
+         una jugada; y corto, para que a 386 entre en un renglón (revisor
+         de UX, v1.63) */
+      avisoOtra = () => avisar("Empezaste de cero",
+        { texto: "Recuperarla", hacer: seguro("posiciones: volver a la de antes", () => seguirLaDeAntes(clave, antes)) });
+    }
   }
   HAY.posicion = true;
   cargarSonidos();
@@ -583,6 +605,7 @@ function abrirPosicion(fen, opc) {
   prepararMaia();
   pintarPosicion();
   if (!error) turnoDelMotor();
+  if (avisoOtra) avisoOtra();
 }
 
 const fenPos = () => POS.fens[POS.fens.length - 1];
@@ -974,7 +997,7 @@ $("cerrarNueva").onclick = seguro("posición: cerrar nueva partida", () => verHo
    estaba (recargar abre la inicial, como desde la barra) */
 $("posInicial").onclick = seguro("posición: desde la inicial", () => {
   verHojaPos(false);
-  abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "" });
+  abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "", seguir: false });
 });
 
 /* TOCAR LA PIEZA Y DESPUÉS ADÓNDE. Solo las de Juan y solo en su turno. */
@@ -2135,8 +2158,36 @@ function posDeDatos(d) {
   };
 }
 function guardarSigue() {
-  if (!POS || POS.error) return;
-  try { localStorage.setItem(CLAVE_SIGUE, JSON.stringify(datosSigue(POS, NIVEL_POS, VARIEDAD_POS))); } catch (e) { /* incógnito o lleno */ }
+  if (!POS || POS.error || POS.borrada) return;
+  const d = datosSigue(POS, NIVEL_POS, VARIEDAD_POS);
+  try { localStorage.setItem(CLAVE_SIGUE, JSON.stringify(d)); } catch (e) { /* incógnito o lleno */ }
+  /* Y EN SU FILA (v1.63): cada posición guarda su partida a medias, así
+     abrir otra no pisa nada; terminada o sin jugadas, no queda partida. La
+     fila sube arriba: la lista va por la última vez que se tocó */
+  if (POS.clave) {
+    MIS_POS = guardarEnFila(MIS_POS, POS.clave, finPos() || !POS.ucis.length ? null : d, fenPos(), Date.now());
+    guardarMis();
+  }
+}
+/* (pura) la fila con su partida y la última posición jugada, arriba */
+function guardarEnFila(lista, clave, partida, fenAct, ahora) {
+  const e = lista.find(x => x.clave === clave);
+  if (!e) return lista;
+  const igual = JSON.stringify(e.partida || null) === JSON.stringify(partida);
+  const nueva = Object.assign({}, e, { partida, fenAct: partida ? fenAct : null }, igual ? {} : { ultima: ahora });
+  return [nueva].concat(lista.filter(x => x !== e));
+}
+/* "Recuperarla" de "Empezaste de nuevo": la de antes vuelve a su fila y al tablero */
+function seguirLaDeAntes(clave, antes) {
+  const r = posDeDatos(antes);
+  if (!r) return;
+  cancelarMotorPos();
+  pararDictado();
+  const url = POS && POS.url;
+  POS = r.pos; POS.url = url || r.pos.url;
+  if (r.nivel) NIVEL_POS = r.nivel;
+  if (r.variedad) VARIEDAD_POS = r.variedad;
+  if (VISTA === "posicion") { pintarPosicion(); turnoDelMotor(); } else { guardarSigue(); pintarMis(); }
 }
 /* al tapar la app (lo último antes de que Android la mate): lo que se
    estaba dictando o escribiendo entra en la nota pendiente y se guarda.
@@ -2152,6 +2203,15 @@ function levantarSigue() {
   if (r.nivel) NIVEL_POS = r.nivel;
   if (r.variedad) VARIEDAD_POS = r.variedad;
   HAY.posicion = true;
+  /* LA DE ANTES DE LA v1.63: la de la inicial o una armada no tenía fila,
+     y la de un link no tenía su partida en la fila. Se le arma */
+  if (!finPos() && POS.ucis.length) {
+    if (!POS.clave) POS.clave = claveMis(POS.inicial, POS.objetivo, POS.yo0, POS.ap);
+    if (!MIS_POS.some(x => x.clave === POS.clave))
+      MIS_POS = anotarAbierta(MIS_POS, { clave: POS.clave, link: "#fen=" + encodeURIComponent(POS.inicial) + "&color=" + POS.yo0, fen: POS.inicial,
+        yo: POS.yo0, obj: POS.objetivo, ap: nombreApMis(POS.ap) || (POS.inicial === FEN_INICIAL ? "Desde la inicial" : "Armada"), nivel: null }, Date.now());
+    guardarSigue();
+  }
   return true;
 }
 /* sin los dos contadores del FEN: el mismo ejercicio copiado de chess.com
@@ -2233,8 +2293,16 @@ function renglonesMis(e, ahora) {
   if (e.obj && l)
     return { tit, est: "Lograda" + (l.nivelLogro ? como(l.nivelLogro) : "") + (l.conDeshacer && l.conPista ? " con Deshacer y Pista" : l.conDeshacer ? " con Deshacer" : l.conPista ? " con Pista" : "") +
       " · " + fechaMis(l.lograda, ahora), ok: true };
-  const est = !e.intentos ? "Sin terminar" : e.obj ? "Sin lograr" : e.res || "Terminada";
+  const est = !e.intentos ? "Sin empezar" : e.obj ? "Sin lograr" : e.res || "Terminada";
   return { tit, est: est + " · " + fechaMis(e.ultima, ahora), ok: false };
+}
+/* LA FILA CON SU PARTIDA A MEDIAS (v1.63, la C del revisor de UX): el
+   estado de la fila es la partida, "Jugada 14 · le toca al motor" */
+function renglonesDeFila(e, ahora) {
+  const r = renglonesMis(e, ahora), p = e.partida;
+  if (!p || typeof e.fenAct !== "string") return r;
+  const f = e.fenAct.split(" ");
+  return { tit: r.tit, est: "Jugada " + f[5] + " · " + (f[1] === p.yo ? "te toca" : esMaia(p.nivel) ? "le toca a Maia" : "le toca al motor"), ok: false };
 }
 /* EL TABLERITO: las piezas de siempre, sin coordenadas ni nada que tocar.
    Usa una copia de los dibujos con otro id (`mini-`), puesta una vez en la
@@ -2256,35 +2324,61 @@ const filaMis = (fen, girado, r, attr) => `<button type="button" class="posGuard
   `<span class="pgTxt"><span class="pgTit">${sinHtml(r.tit)}</span> ` +
   `<span class="pgEst${r.ok ? " ok" : ""}">${r.ok ? ICONO_LOGRADA : ""}${sinHtml(r.est)}</span></span></button>`;
 /* LA ENTRADA DE POSICIONES (v1.37): el subtítulo cuenta lo logrado (Juan:
-   "que muestre lo logrado"), "Seguís jugando" es la partida que quedó a
-   medias o recién terminada, y abajo cada link. */
+   "que muestre lo logrado"), y abajo cada posición, la última que se tocó
+   arriba. Desde la v1.63 sin "Seguís jugando": la partida a medias es el
+   estado de la fila de su posición (la C de cuatro, revisor de UX), y
+   "Editar" pone una ✕ en cada fila para sacarla (Juan, 10-dic: "no dejaría
+   afuera la posibilidad de «borrar» una partida"), con Deshacer en el aviso. */
+let EDITANDO_MIS = false;
 function pintarMis() {
   const hay = MIS_POS.length > 0, ahora = Date.now();
+  if (!hay) EDITANDO_MIS = false;
   const logradas = MIS_POS.filter(e => renglonesMis(e, ahora).ok).length;
   $("misPosSub").textContent = !hay ? "Jugá contra el motor o Maia desde cualquier posición"
     : cuantas(MIS_POS.length, "posición", "posiciones") + (logradas ? ", " + cuantas(logradas, "lograda", "logradas") : "");
-  /* la que estaba en el tablero, con algo jugado; si vino de un link
-     guardado, su fila no se repite abajo (revisor de UX, v1.37: con un solo
-     link la pantalla era ese link dos veces). El subtítulo la sigue contando */
-  const sigue = POS && !POS.error && POS.sans.length > 0;
-  const filas = MIS_POS.map((e, i) => sigue && POS.clave && e.clave === POS.clave ? ""
-    : filaMis(e.fen, e.yo === "b", renglonesMis(e, ahora), `data-i="${i}"`)).join("");
-  ver("misPosRot", !!filas);
-  ver("misPos", !!filas);
+  const filas = MIS_POS.map((e, i) => {
+    const r = renglonesDeFila(e, ahora);
+    /* editando, tocar la fila no abre nada: sin mano, sin hover y fuera del Tab */
+    const attr = `data-i="${i}"` + (EDITANDO_MIS ? ' aria-disabled="true" tabindex="-1"' : "");
+    return `<div class="misFila">${filaMis(e.fen, e.yo === "b", r, attr)}` +
+      (EDITANDO_MIS ? `<button type="button" class="misX" data-x="${i}" aria-label="Borrar «${sinHtml(r.tit)}»">${ICONO_BORRAR}</button>` : "") + "</div>";
+  }).join("");
+  ver("misPosCab", hay);
+  ver("misPos", hay);
   ver("misVacia", !hay);
+  $("zonaMisPos").classList.toggle("editando", EDITANDO_MIS);
+  $("misEditar").textContent = EDITANDO_MIS ? "Listo" : "Editar";
   const defs = `<svg width="0" height="0" class="miniDefs" aria-hidden="true" focusable="false"><defs>${PIEZAS.replace(/id="cb-/g, 'id="mini-')}</defs></svg>`;
-  $("misPos").innerHTML = filas;
-  ver("misSigue", sigue);
-  $("misSigueFila").innerHTML = defs + (sigue ? filaMis(fenPos(), POS.yo === "b", renglonSigue(), 'id="misSigueBtn"') : "");
+  $("misPos").innerHTML = defs + filas;
 }
-/* los dos renglones de la que se juega: lo mismo que su fila de la lista, y
-   cómo va (el motor está quieto mientras no se la mira: "le toca") */
-function renglonSigue() {
-  const tit = renglonesMis({ yo: POS.yo, obj: objetivoAjeno() ? null : POS.objetivo, ap: nombreApMis(POS.ap) }, 0).tit;
-  const fin = finPos();
-  if (fin) return { tit, est: "Terminó: " + fin.titulo, ok: false };
-  const toca = fenPos().split(" ")[1];
-  return { tit, est: "Jugada " + fenPos().split(" ")[5] + " · " + (toca === POS.yo ? "te toca" : esMaia(NIVEL_POS) ? "le toca a Maia" : "le toca al motor"), ok: false };
+const ICONO_BORRAR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+/* (pura) sacar la de la posición `i`; devuelve la lista y lo sacado */
+function sacarDeMis(lista, i) {
+  return { lista: lista.filter((_, k) => k !== i), sacada: lista[i], donde: i };
+}
+/* (pura) Deshacer: vuelve a su lugar, con su partida y sus notas */
+function devolverAMis(lista, sacada, donde) {
+  if (!sacada || lista.some(x => x.clave === sacada.clave)) return lista;
+  const l = lista.slice(); l.splice(Math.min(donde, l.length), 0, sacada);
+  return l.slice(0, TOPE_MIS);
+}
+function borrarDeMis(i) {
+  const r = sacarDeMis(MIS_POS, i);
+  if (!r.sacada) return;
+  MIS_POS = r.lista;
+  /* la que está en el tablero deja de guardarse (si no, la próxima jugada
+     o tapar la app la volvían a poner) */
+  const enJuego = POS && POS.clave === r.sacada.clave;
+  if (enJuego) { POS.borrada = true; try { localStorage.removeItem(CLAVE_SIGUE); } catch (e) { /* nada */ } }
+  guardarMis();
+  pintarMis();
+  const dice = "Borraste «" + renglonesMis(r.sacada, Date.now()).tit + "»";
+  avisar(dice, { texto: "Deshacer", hacer: seguro("posiciones: deshacer borrar", () => {
+    MIS_POS = devolverAMis(MIS_POS, r.sacada, r.donde);
+    guardarMis();
+    if (enJuego && POS && POS.clave === r.sacada.clave) { POS.borrada = false; guardarSigue(); }
+    pintarMis();
+  }) });
 }
 /* volver a la partida: una entrada nueva con su link, como si se abriera */
 function irAPos() {
@@ -2304,10 +2398,8 @@ function irAMisPos() {
   mostrarVista("posiciones");
   window.scrollTo(0, 0);
 }
-$("misSigueFila").addEventListener("click", seguro("posiciones: seguir", ev => {
-  if (ev.target.closest && ev.target.closest(".posGuardada") && POS) irAPos();
-}));
-$("misInicial").onclick = seguro("posiciones: desde la inicial", () => abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "" }));
+$("misEditar").onclick = seguro("posiciones: editar", () => { EDITANDO_MIS = !EDITANDO_MIS; pintarMis(); });
+$("misInicial").onclick = seguro("posiciones: desde la inicial", () => abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "", seguir: false }));
 $("misArmar").onclick = seguro("posiciones: armar", () => abrirArmar());
 /* "‹" de la partida: a la lista. Si se vino de ahí, es el atrás */
 $("volverDePos").onclick = seguro("posición: volver", () => {
@@ -2317,9 +2409,14 @@ $("volverDePos").onclick = seguro("posición: volver", () => {
 /* tocar una la vuelve a abrir con su link, como si llegara de nuevo (y sube
    arriba de la lista): una entrada nueva encima de la lista */
 $("misPos").addEventListener("click", seguro("posiciones: abrir una", ev => {
+  const x = ev.target.closest && ev.target.closest(".misX");
+  if (x) return void borrarDeMis(+x.dataset.x);
+  if (EDITANDO_MIS) return;
   const b = ev.target.closest && ev.target.closest(".posGuardada");
   const e = b && MIS_POS[+b.dataset.i];
   if (!e) return;
+  /* la que está en el tablero, tal cual (el motor quieto, su entrada) */
+  if (POS && !POS.error && !POS.borrada && POS.clave === e.clave && e.partida) return void irAPos();
   if (!abrirDelLink(e.link, { link: e.link })) avisar("No se pudo abrir esa posición");
 }));
 
@@ -2397,7 +2494,7 @@ $("posArmar").onclick = seguro("posición: armar", () => { verHojaPos(false); ab
 $("armJugar").onclick = seguro("armar: jugar", () => {
   if (!ARM || problemaArmado(ARM.cas, ARM.turno)) return;
   const fen = fenArmado(ARM.cas, ARM.turno);
-  const abrir = () => abrirPosicion(fen, { color: ARM.turno, link: "#fen=" + fen.replace(/ /g, "_") });
+  const abrir = () => abrirPosicion(fen, { color: ARM.turno, link: "#fen=" + fen.replace(/ /g, "_"), seguir: false });
   if (history.state && history.state.vista === "armar") {
     IGNORAR_POP = true;
     window.addEventListener("popstate", seguro("armar: jugar", abrir), { once: true });

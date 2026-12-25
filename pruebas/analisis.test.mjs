@@ -4814,8 +4814,8 @@ const mis = (() => {
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
   return new Function(RIVAL + "const TOPE_MIS = 60;\nconst MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];\n" +
     src.match(/^const claveMis = .*$/m)[0] + "\n" + src.match(/^const cumplioObjetivo = .*$/m)[0] + "\n" +
-    ["anotarAbierta", "anotarTerminada", "anotacionMis", "fechaMis", "renglonesMis"].map(tomar).join("\n") +
-    "\nreturn { claveMis, anotarAbierta, anotarTerminada, anotacionMis, fechaMis, renglonesMis };")();
+    ["anotarAbierta", "anotarTerminada", "anotacionMis", "fechaMis", "renglonesMis", "renglonesDeFila", "guardarEnFila", "sacarDeMis", "devolverAMis"].map(tomar).join("\n") +
+    "\nreturn { claveMis, anotarAbierta, anotarTerminada, anotacionMis, fechaMis, renglonesMis, renglonesDeFila, guardarEnFila, sacarDeMis, devolverAMis };")();
 })();
 test("Mis posiciones: guardar, terminar y lo logrado (etapa 4)", () => {
   const F = "8/8/8/4k3/8/8/3K4/7R w - - 0 1", G = "8/8/8/8/8/5k2/8/4K2R w - - 0 1";
@@ -4856,7 +4856,7 @@ test("Mis posiciones: guardar, terminar y lo logrado (etapa 4)", () => {
   assert.deepEqual(mis.renglonesMis(l[0], d2), { tit: "Ganar con blancas", est: "Lograda · 5 dic", ok: true });
   assert.deepEqual(mis.renglonesMis(Object.assign({}, l[0], { lograda: null }), d2), { tit: "Ganar con blancas", est: "Sin lograr · hoy", ok: false });
   assert.deepEqual(mis.renglonesMis(Object.assign({}, b, { yo: "b", obj: "tablas", intentos: 0, ultima: d1 }), d2),
-                   { tit: "Sacar tablas con negras", est: "Sin terminar · 5 dic", ok: false });
+                   { tit: "Sacar tablas con negras", est: "Sin empezar · 5 dic", ok: false });
   assert.equal(mis.renglonesMis(Object.assign({}, b, { intentos: 2, res: "Perdiste", ultima: d2, ap: "Defensa siciliana" }), d2).est, "Perdiste · hoy");
   assert.equal(mis.renglonesMis(Object.assign({}, b, { ap: "Defensa siciliana", intentos: 0, ultima: d2 }), d2).tit, "Con blancas · Defensa siciliana");
   /* sin objetivo no hay "Lograda" aunque se haya ganado */
@@ -5015,7 +5015,45 @@ test("lo logrado: lo que pide el link, quién movió y lo que ya había (v1.58)"
     [null, [], "Sin lograr"], [null, [8], "Lograda en nivel 8"], [null, [1000], "Lograda contra Maia 1000"], [null, [1000, 3], "Lograda en nivel 3"],
     [6, [8], "Lograda en nivel 8"], [6, [8, 1000], "Lograda en nivel 8"], [6, [1000, 8], "Lograda en nivel 8"], [6, [4], "Sin lograr en nivel 6"], [6, [2600], "Sin lograr en nivel 6"],
     [1000, [8], "Sin lograr contra Maia 1000"], [1000, [1000], "Lograda contra Maia 1000"], [1000, [8, 1200], "Lograda contra Maia 1200"], [1000, [1200, 8], "Lograda contra Maia 1200"], [1000, [900], "Sin lograr contra Maia 1000"],
-  ]) assert.equal(est(pide, logros).replace("Sin terminar", "Sin lograr"), esp, `pide ${pide}, logró ${logros}`);
+  ]) assert.equal(est(pide, logros).replace("Sin empezar", "Sin lograr"), esp, `pide ${pide}, logró ${logros}`);
+});
+/* LA PARTIDA A MEDIAS EN SU FILA, Y BORRAR (v1.63, etapa 4: "La partida
+   contra el motor sobrevive a salir", la C del revisor de UX) */
+test("Mis posiciones: la partida a medias en su fila, borrar y Deshacer (v1.63)", () => {
+  const hoy = new Date(2026, 11, 25, 10).getTime();
+  const fila = (clave, ultima, extra = {}) => Object.assign({ clave, link: "#" + clave, fen: "8/8/8/4k3/8/8/3K4/7R w - - 0 1", yo: "w", obj: null, ap: null,
+    primera: ultima, ultima, intentos: 0, res: null, lograda: null }, extra);
+  let l = [fila("a", hoy - 3), fila("b", hoy - 2), fila("c", hoy - 1)];
+  /* guardar la partida de "b": sube arriba, con la fecha de ahora */
+  const p = { v: 1, yo: "w", nivel: 4, ucis: ["h1h7"] };
+  l = mis.guardarEnFila(l, "b", p, "8/7R/8/4k3/8/8/3K4/8 b - - 1 1", hoy);
+  assert.deepEqual(l.map(e => e.clave), ["b", "a", "c"]);
+  assert.equal(l[0].ultima, hoy); assert.deepEqual(l[0].partida, p);
+  /* la misma partida otra vez (tapar la app) no cambia la fecha */
+  l = mis.guardarEnFila(l, "b", p, "8/7R/8/4k3/8/8/3K4/8 b - - 1 1", hoy + 5);
+  assert.equal(l[0].ultima, hoy);
+  /* una fila que no está no se inventa (la borrada, o la que llegó terminada) */
+  assert.equal(mis.guardarEnFila(l, "zz", p, "x", hoy), l);
+  /* el renglón es la partida: de quién es el turno, con el color de ahora */
+  assert.equal(mis.renglonesDeFila(l[0], hoy).est, "Jugada 1 · le toca al motor");
+  assert.equal(mis.renglonesDeFila(Object.assign({}, l[0], { partida: { ...p, nivel: 1100 } }), hoy).est, "Jugada 1 · le toca a Maia");
+  assert.equal(mis.renglonesDeFila(Object.assign({}, l[0], { partida: { ...p, yo: "b" } }), hoy).est, "Jugada 1 · te toca");
+  /* terminada, la fila vuelve a decir cómo salió */
+  l = mis.guardarEnFila(l, "b", null, "x", hoy + 9);
+  assert.equal(l[0].partida, null); assert.equal(l[0].fenAct, null);
+  assert.equal(mis.renglonesDeFila(Object.assign({}, l[0], { intentos: 1, res: "Ganaste" }), hoy).est, "Ganaste · hoy");
+  assert.equal(mis.renglonesDeFila(fila("d", hoy), hoy).est, "Sin empezar · hoy");
+  /* borrar la del medio y devolverla con Deshacer: al mismo lugar, con su partida */
+  l = mis.guardarEnFila(l, "a", p, "8/7R/8/4k3/8/8/3K4/8 b - - 1 1", hoy + 10);
+  const r = mis.sacarDeMis(l, 0);
+  assert.deepEqual(r.lista.map(e => e.clave), ["b", "c"]);
+  const v = mis.devolverAMis(r.lista, r.sacada, r.donde);
+  assert.deepEqual(v.map(e => e.clave), ["a", "b", "c"]); assert.deepEqual(v[0].partida, p);
+  /* dos veces Deshacer no la duplica */
+  assert.equal(mis.devolverAMis(v, r.sacada, r.donde).length, 3);
+  /* si mientras tanto se abrió otra, vuelve a donde estaba igual */
+  const r2 = mis.sacarDeMis(v, 2), otra = [fila("n", hoy)].concat(r2.lista);
+  assert.deepEqual(mis.devolverAMis(otra, r2.sacada, r2.donde).map(e => e.clave), ["n", "a", "c", "b"]);
 });
 /* MAIA QUE FALLA, en cada paso (revisor de ajedrez, v1.58): al bajar, al
    pensar o caída, el estado termina en "fallo", que es lo que pinta los
@@ -6359,7 +6397,7 @@ test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   /* el momento crítico apagado vuelve apagado (v1.54: es de cada partida) */
   assert.equal(sigue.posDeDatos({ ...d, conCritico: false }).pos.conCritico, false);
   assert.equal(sigue.posDeDatos({ ...d, conCritico: undefined }).pos.conCritico, false, "lo guardado antes de la v1.54");
-  /* sin jugadas: se levanta (Seguís jugando no la muestra hasta la primera) */
+  /* sin jugadas: se levanta (su fila no la muestra a medias hasta la primera) */
   assert.equal(sigue.posDeDatos({ ...d, ucis: [], notas: [] }).pos.fens.length, 1);
 });
 
