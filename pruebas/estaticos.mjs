@@ -632,5 +632,28 @@ if (previo.status !== 0) {
   chequear("npm run hoja encuentra lo que decide la noche", h.faltan.map(f => `no encuentra ${f}`));
 }
 
+/* Un botón que da vuelta un estado es un modo, y `mirar` lo prende en la
+   compu (revisor de UX, v1.63; causa A: "Editar" de Mis posiciones solo se
+   fotografiaba apagado y la ✕ salió de 48). La pasada de la compu recorre
+   `[aria-pressed]` y `[data-modo]`: todo botón cuyo `onclick` empieza dando
+   vuelta una variable (`X = !X`) tiene que llevar uno de los dos, o el modo
+   no lo mira nadie. Lo legal, al lado: un botón con `aria-pressed` (las tres
+   mejores, `btnAlts`) no necesita `data-modo`; uno que abre una hoja o
+   navega no da vuelta nada y no se mira acá. */
+{
+  const malas = [];
+  for (const n of ORDEN.filter(f => f.endsWith(".js"))) {
+    const t = fs.readFileSync(new URL("../src/" + n, import.meta.url), "utf8");
+    for (const m of t.matchAll(/\$\("([\w-]+)"\)\.onclick\s*=([^\n]{0,160})/g)) {
+      const v = m[2].match(/(\b[\w$]+)\s*=\s*!\s*\1\b/);
+      if (!v) continue;
+      const tag = (html.match(new RegExp(`<[a-z]+[^>]*\\bid="${m[1]}"[^>]*>`)) || [])[0];
+      if (!tag) malas.push(`#${m[1]} (${n}) da vuelta ${v[1]} y no está en el HTML`);
+      else if (!/\saria-pressed=|\sdata-modo[\s>=]/.test(tag)) malas.push(`#${m[1]} (${n}) da vuelta ${v[1]} sin aria-pressed ni data-modo`);
+    }
+  }
+  chequear("todo botón de modo lo recorre la compu", malas);
+}
+
 if (fallas.length) { console.error("\nFALLA:\n- " + fallas.join("\n- ")); process.exit(1); }
 console.log("\nchequeos estáticos: todo bien");

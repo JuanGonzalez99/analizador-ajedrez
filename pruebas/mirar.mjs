@@ -2888,10 +2888,16 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       }
       /* Y CADA BOTÓN QUE SE PRENDE (v1.8, misma causa que las pestañas:
          las tres mejores abiertas no las miraba nadie). Todo `[aria-pressed]`
-         a la vista en la zona se prende, se fotografía, se mide y se apaga. */
+         a la vista en la zona se prende, se fotografía, se mide y se apaga.
+         Y todo botón de modo, `[data-modo]` (revisor de UX, v1.63; causa A:
+         "Editar" de Mis posiciones cambia la clase de su lista, no tiene
+         `aria-pressed` porque su rótulo pasa a "Listo", y la compu solo se
+         fotografiaba sin editar: la ✕ salió de 48). `npm test` exige uno de
+         los dos atributos en todo botón cuyo `onclick` da vuelta un estado
+         (`X = !X`), así que un modo nuevo no queda afuera. */
       const prendibles = await pg.evaluate(z => [...document.querySelectorAll(z)]
-        .flatMap(e => [...e.querySelectorAll("[aria-pressed][id]")])
-        .filter(t => t.offsetParent !== null && t.getAttribute("aria-pressed") === "false")
+        .flatMap(e => [...e.querySelectorAll("[aria-pressed][id], [data-modo][id]")])
+        .filter(t => t.offsetParent !== null && (t.hasAttribute("data-modo") || t.getAttribute("aria-pressed") === "false"))
         /* solo lo que se puede tocar: detrás del velo de una hoja abierta
            no (11-dic: Nota, el primer prendible de Posiciones, tapado por
            la hoja de nivel y color, colgaba la corrida) */

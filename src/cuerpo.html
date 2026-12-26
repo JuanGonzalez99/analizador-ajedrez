@@ -333,7 +333,7 @@ try {
            parado en una jugada, lo que se pregunta es qué había en vez de esa.
            El título nombra la jugada para que no haya que adivinarlo. -->
       <div class="altCab"><span id="altTit">Las mejores de acá</span>
-        <button class="chico" id="btnAlts" title="Las tres mejores jugadas en lugar de esta">Tres mejores</button></div>
+        <button class="chico" id="btnAlts" title="Las tres mejores jugadas en lugar de esta" aria-pressed="false">Tres mejores</button></div>
       <div class="altLista" id="altLista"></div>
     </div>
     <!-- JUGADAS | RESUMEN (v1.7, "la Partida a la medida de la ventana"): en
@@ -381,7 +381,7 @@ try {
   <div class="senales" id="senales"></div>
   <div class="acciones">
     <button class="chico flechaMejorBtn" id="btnFlechaFila" aria-pressed="false" aria-label="La flecha de la mejor"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M5 19 L15.5 8.5 L12.5 5.5 L19.5 4.5 L18.5 11.5 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>Flecha</button>
-    <button class="chico" id="btnGirar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg><span>Girar</span></button>
+    <button class="chico" id="btnGirar" data-modo><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3v4.3h-4.3"/><path d="M5.4 21v-4.3h4.3"/></svg><span>Girar</span></button>
   </div>
   </div>
 </div>
@@ -414,7 +414,7 @@ try {
   <!-- desde la v1.63 sin "Seguís jugando": la partida a medias es el estado
        de la fila de su posición, y "Editar" pone una ✕ en cada fila -->
   <div class="misPosCab" id="misPosCab"><p class="ajGrupo" id="misPosRot">Mis posiciones</p>
-    <button type="button" id="misEditar" class="misEditar">Editar</button></div>
+    <button type="button" id="misEditar" class="misEditar" data-modo>Editar</button></div>
   <div id="misPos" role="group" aria-labelledby="misPosRot"></div>
   <p id="misVacia" class="oculto">Cada link del profe que abras queda acá, con su objetivo y si lo lograste.</p>
 </div>

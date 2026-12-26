@@ -194,8 +194,9 @@ alarga se ve, igual que una etapa.
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
   distinguen"; y de la v1.63: "[PC] Mis posiciones a 1920, una tira de
-  tableritos arriba y el resto vacío" y "El esqueleto de la tabla de
-  Aprender no tiene el alto de lo que llega"; y de la Pista (v1.38): "El texto para el profe repite un
+  tableritos arriba y el resto vacío", "El esqueleto de la tabla de
+  Aprender no tiene el alto de lo que llega" y "[PC] «Editar» de Mis
+  posiciones pasa a decir «Listo» en la compu" (26-dic); y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
   (Arreglos); y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
@@ -1103,6 +1104,15 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       llega** (`mirar`, 25-dic; no se sabe desde cuándo): `explTabla` pasa
       de 277 a 326 al llegar las filas, así que lo de abajo salta 49 px.
       El esqueleto, con el alto de las filas que van a llegar.
+
+- [ ] **[PC] "Editar" de Mis posiciones pasa a decir "Listo" en la
+      compu** (lo vio `mirar` el 26-dic, con la pasada nueva que prende los
+      modos en la compu; v1.63). A 1366 y 1920 el arnés marca un "Listo" de
+      hoja de celu adentro de lo que se abre (§1.12): en la compu los
+      cambios se aplican solos y "Listo" es el cierre de las hojas del
+      celu. Decidir con el revisor de UX si en la compu el modo se apaga con
+      otro rótulo (o con el mismo "Editar" marcado) o si la medida tiene que
+      dejar pasar un botón de modo, y escribir lo legal al lado de la medida.
 
 ### Limpieza de código
 

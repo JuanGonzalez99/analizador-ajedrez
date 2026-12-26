@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.63.2**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.63.3**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,23 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.63.3, los modos de una pantalla también se miran en la compu** (26-dic,
+noche; prevención pendiente de la v1.63, primera parte, no cuenta como
+ítem). La pasada de compu de `mirar` prendía y fotografiaba solo los
+`[aria-pressed][id]`; "Editar" de Mis posiciones no lo lleva porque su
+rótulo pasa a "Listo", y por eso la ✕ salió de 48 en la compu. Ahora
+recorre también `[data-modo][id]`: lo llevan `misEditar` y `btnGirar`, y
+`btnAlts` lleva su `aria-pressed="false"` desde el HTML (lo ponía solo el
+JS al pintar). `npm test` ("todo botón de modo lo recorre la compu",
+`estaticos.mjs`) exige uno de los dos en todo botón cuyo `onclick` da vuelta
+una variable (`X = !X`). En la app no cambia nada que se vea.
+- **Decisiones**: sin variantes (no se ve). Un atributo propio en vez de
+  `aria-pressed` en Editar, porque un botón con `aria-pressed` no debe
+  cambiar de rótulo. Se descartó detectar los modos haciendo clic en todo
+  botón de la zona: navega, borra o empieza partidas y cambiaría las
+  capturas que siguen. Quedan para otra noche el hover sin aire y el aviso
+  de PNG de maquetas viejos (Prevenciones pendientes).
 
 **v1.63.2, la fila marcada de la tabla del inicio ya no se corre** (25-dic,
 noche; segundo ítem, de compu: "[PC] La fila marcada se corre 3 px en la
