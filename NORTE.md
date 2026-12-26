@@ -16,7 +16,7 @@ Tampoco es un producto público: cada push a main es deploy en vivo, y está bie
 
 ## Módulos
 
-Cinco módulos, con una regla común: nada de topes diarios. El orden está en `HOJA-DE-RUTA.md`: el primero fue Posiciones (20-nov-2026), desde el 8-dic fueron adelante el análisis después de jugar y pensar en voz alta (Juan), cerrados el 17 y el 18-dic, y ahora va el explorador de aperturas.
+Cinco módulos, con una regla común: nada de topes diarios. El orden está en `HOJA-DE-RUTA.md`: el primero fue Posiciones (20-nov-2026), desde el 8-dic fueron adelante el análisis después de jugar y pensar en voz alta (Juan), cerrados el 17 y el 18-dic, y después un rival que juega como una persona y el explorador de aperturas, cerrados el 21 y el 24-dic; ahora sigue Posiciones.
 
 | Módulo | Qué hace | Referencia |
 | --- | --- | --- |

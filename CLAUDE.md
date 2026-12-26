@@ -139,9 +139,6 @@ quiera cambiar.
   Resumen; como "Pérdida" en la v1.31).
   **Y el rótulo de una sección se lee contra el título y el contador de
   su pantalla** (25-dic: "Mis partidas" bajo "5 posiciones").
-- **El estado que dispara un control se dibuja con el control todavía
-  abierto, en todos sus finales** (a mitad, listo y falló): la hoja o el
-  menú tapan lo que avisa abajo (v1.58).
 - **Antes de dibujar sobre un componente que ya existe, grepear el
   traspaso por su id** (`tileMejor`, `btnAlts`) y releer las variantes que
   se descartaron ahí, con su porqué: una variante que repite una
@@ -152,7 +149,9 @@ quiera cambiar.
   contra "Lo básico de cualquier app de ajedrez" de `NORTE.md`: lo que
   falte va a la hoja, o se dice por qué no hace falta.
 - Cada variante **en todos los estados** (vacía, a mitad, terminada, con lo
-  que se abre abierto, con negras; si uno no existe, por qué) y **en todos
+  que se abre abierto, con negras, y cada final de lo que dispara un control —a mitad, listo y
+  falló— con el control todavía abierto, porque la hoja o el menú tapan
+  lo que avisa abajo, v1.58; si uno no existe, por qué) y **en todos
   los tamaños de compu** (`COMPU` de `tira.mjs`; las listas, largas). Un
   tamaño o estado nuevo se suma en `tira.mjs`, no en la maqueta.
 - **Ítem de compu**: una variante rediseña los componentes como si

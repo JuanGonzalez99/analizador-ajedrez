@@ -10,6 +10,122 @@ hace falta saber cómo se llegó a algo. Lo mudó acá el reordenamiento del
 
 Lo que el revisor de rumbo mudó los sábados, tal cual estaba en la hoja.
 
+### Mudado el 26-dic (revisor de rumbo)
+
+#### Arreglos
+
+- [x] ~~**De qué lado jugás sale de dos fuentes** (revisor de ajedrez, v1.31;
+      ya estaba). La fila usa `ladoEnJuego` sobre los nombres del JSON de
+      chess.com (`r.meta`) y los números `ladoDelUsuario` sobre White/Black
+      del PGN (`r.cab`). Con JSON "juan" y PGN "juanviejo" la fila dice
+      "jugaste con blancas", Precisión dice "analizada" y la partida no entra
+      en los números (verificado con node). Que difieran de verdad (un cambio
+      de nombre) no se pudo verificar sin la API. Una sola fuente, y la
+      prueba que pide la regla de `revisor-ajedrez.md` ("un dato que sale dos
+      veces se prueba donde los dos difieren"): JSON y PGN con nombres
+      distintos, y la fila y los números diciendo lo mismo.~~ Hecho en la v1.56.1 (20-dic): manda el JSON (traspaso, v1.56.1).
+- [x] ~~**"de N meses" cuenta meses sin partidas de la cadencia elegida**
+      (revisor de ajedrez, v1.31; leve, ya estaba): en "Todo lo analizado",
+      `mesesConDatos` de `barrerCache` se cuenta antes del filtro de
+      cadencia, así que con 10 min elegido puede nombrar meses donde no hay
+      ninguna de 10 min. Desde la v1.31 es lo único técnico a la vista arriba
+      de los cuadros: contarlo después de filtrar (un mes por partida, en
+      paralelo a `cadencias`).~~ Hecho en la v1.60.1 (22-dic): los meses salen de las partidas elegidas (traspaso, v1.60.1).
+- [x] ~~**"Ninguna de estas partidas es de ese usuario." cuando todas son
+      asistidas** (revisor de ajedrez, v1.31; leve, ya estaba): el aviso del
+      Mes vacío lo dice también si lo que hay son partidas con asistencia
+      (o, desde la v1.31, sin jugadas tuyas). Que diga lo que pasó, con las
+      palabras del desglose de "afuera". **Y con partidas por correspondencia**
+      (revisor de código, 23-dic): sin cadencia (`TimeControl` "1/259200")
+      `elegidasDeCadencia` devuelve el censo vacío y `pintarMes` cae en la
+      misma frase, con la lista de abajo mostrando esas partidas, el
+      selector de cadencia del mes anterior y sin "partidas afuera"; pasa
+      también a mitad del análisis de cualquier mes si las primeras son de
+      correspondencia. Contra la suposición: la rama de vacío supone una
+      sola causa y hay cuatro (asistidas, sin jugadas tuyas, sin cadencia
+      comparable, nada a esa profundidad). Una función pura que diga por
+      qué quedó vacío, con las palabras de `origenLargo`, el selector
+      pintado también ahí, y una prueba con la tabla de las cuatro.~~ Hecho en la v1.62.1 (24-dic): `porQueVacio` (traspaso, v1.62.1).
+
+#### Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
+
+- [x] ~~**La partida contra el motor sobrevive a salir** (Juan, 9-dic:
+      *"si salís no se guarda"*). Hasta la v1.49 "Seguís jugando" vivía solo
+      en memoria (`POS`, `src/posicion.js`), y cerrar la pestaña, recargar
+      o que Android matara Chrome borraba la partida; desde ahí se guarda
+      una sola. Guardar la partida en curso
+      (arranque, jugadas, color, nivel, objetivo, las marcas de Deshacer y
+      Pista) en cada jugada y levantarla al abrir. Resuelve también lo que
+      esperaba a Juan desde la v1.37 ("Posición inicial y Armar tiran la
+      partida de «Seguís jugando»", revisor de UX: los dos botones de la
+      entrada la reemplazaban sin preguntar): se tomó la recomendación, que
+      la partida quede guardada y no pida confirmación (Juan, 10-dic: *"me
+      parece bien"*). **Y se puede borrar** (Juan, 10-dic: *"no dejaría
+      afuera la posibilidad de «borrar» una partida"*): una guardada que ya
+      no interesa se saca a mano, sin esperar a que la tape otra. Hoy
+      tampoco se puede sacar un link de Mis posiciones (solo se va el más
+      viejo al pasar `TOPE_MIS`): el mismo gesto sirve para las dos, y
+      deshacible un rato (un aviso con Deshacer) mejor que pedir
+      confirmación. Falta decidir, con variantes porque se ve, si quedan
+      varias a medias (una entrada más de la lista) o una sola, y cómo se
+      borra (deslizar la fila, un "⋯" en la fila, un modo editar). (Lo
+      mínimo se hizo en la v1.49: una sola guardada con sus notas, en
+      `localStorage.posEnCurso`; esto parte de ahí. Con la app instalada,
+      abrirla desde el ícono después de que Android la mató va al inicio y
+      la partida queda en "Seguís jugando": si Juan prefiere que abra
+      derecho en la partida, va acá.)~~ Hecho en la v1.63 (25-dic): cada posición guarda su partida a medias en su fila, y "Editar" las borra con Deshacer (la C de cuatro; traspaso, v1.63). Queda, si Juan lo pide: abrir derecho en la partida desde el ícono de la app instalada.
+
+#### Retoques y lavados de cara
+
+- [x] ~~**La jugada elegida y las pendientes, por debajo de 4,5** (v1.56,
+      la medida `textoSinContraste`). La elegida (`.jg.sel`) va sobre un
+      fondo del 20 % de su propio color y queda en 3,5 a 3,9 (Kxh7 3,49,
+      Qh5+ 3,84 en la partida falsa), en negrita de 12,5-14 px. Las
+      pendientes (`.jg.pend`) van con `opacity: .4` sobre `--tenue`.
+      Arreglarlo cambia cómo se marca "estás acá" y se cruza con el hover
+      de la planilla (que enciende el texto): que el revisor de UX elija
+      entre bajar el fondo, pasar la jugada elegida a `--texto` con el
+      símbolo en su color, o escribir la excepción con su porqué.
+      Primera de Relleno (revisor de UX, v1.56): en el celu es la jugada
+      que más se lee. Se mide con los `--ct-` de la v1.56.~~ Hecho en la v1.57 (21-dic): la jugada en `--texto`, el fondo al 10 % y las pendientes en `--rival` (traspaso, v1.57).
+- [x] ~~**El texto de las jugadas por debajo de 4,5** (pasada de
+      accesibilidad, 4-dic; medido sobre lo pintado, con la opacidad y el
+      fondo de verdad). `DISENO.md` §1 pide 4,5 para texto, y el arreglo de
+      grave se conformó con el mínimo de un ícono (3:1), pero en la tira y en la
+      planilla **colorean la jugada misma**, que es texto de 12,5–14 px:
+      - **Las jugadas del rival** (`opacity:.55` sobre `--tenue`, en
+        `revision.js`): **2,9** en la tira del celu y **2,7** en la planilla
+        de la compu. Por debajo hasta de 3:1. El apagado es a propósito
+        (dice de quién es la jugada), pero así una jugada del rival cuesta
+        leerla al sol.
+      - **Grave sobre `--superficie`** (la planilla de la compu): **3,9**.
+        **Mejor**, 4,3, y **forzada**, 3,9, ahí mismo.
+      - En el celu, sobre `--fondo`: grave 4,46 y forzada 4,49, al pelo.
+      Que el revisor de UX decida: subir la luz de esos tres colores solo
+      donde pintan texto, apagar al rival con un color en vez de opacidad, o
+      dejarlo con la excepción escrita en `DISENO.md` y su porqué. Lo demás de
+      la pasada dio bien: todo lo que se toca tiene nombre, los campos tienen
+      etiqueta, el zoom no está bloqueado, a 320 de ancho no hay barra
+      horizontal y la animación se apaga con "reducir movimiento".~~ Hecho en la v1.56 (20-dic): el rival con `--rival` y las cuatro con `--ct-` (traspaso, v1.56). Lo que quedó, en "La jugada elegida y las pendientes, por debajo de 4,5" (hecho en la v1.57).
+- [x] ~~**[PC] El Resumen deja ver 92 px de un nombre largo a 1000** (lo
+      marcó la pasada de nombres de 25 letras, 3-dic): por debajo de la
+      vara de 110 del rival. Con el Resumen repartido de la v1.24 deja 96.~~ Hecho en la v1.55.1 (19-dic): la columna de las categorías cede a 100 entre 1000 y 1099; cada nombre deja ver 112.
+- [x] ~~**[PC] La planilla con reloj scrollea de costado a 1000** (lo
+      marcó la medida nueva de `largos.mjs`, v1.24, "scrollea de costado";
+      ya estaba): sus columnas fijas miden 368 y el panel, 340, así que
+      quedan 21 px escondidos con una barra de costado. Causa C: ninguna
+      medida miraba las cajas con `overflow` que esconden algo.~~ Hecho en la v1.55.1 (19-dic): las columnas de las jugadas ceden (`minmax`) cuando el panel no llega.
+- [x] ~~**El Resumen del celu scrollea de costado con nombres largos** (lo
+      marcó la misma medida, v1.24; ya estaba): a 386 la tabla mide 483 en
+      358.~~ Hecho en la v1.55.1 (19-dic): el nombre corta con "…" a 112, como en la compu.
+- [x] ~~**[PC] La fila marcada se corre 3 px en la tabla del inicio**
+      (revisor de UX, v1.44; ya estaba): `.lista > div.sel` (`estilos.css`)
+      pone `border-left: 3px` y `padding-left: 9px`, que en la tabla de la
+      compu no descuenta el borde del relleno de la fila: el rival queda en
+      x≈124 contra 121 en las otras. Desde la v1.44 se ve más seguido (la
+      última partida analizada sola queda marcada). En `estilos-compu.css`,
+      el relleno izquierdo de `.sel` igual al de la fila menos 3.~~ Hecho en la v1.63.2 (25-dic): el relleno de la marcada descuenta el borde (traspaso, v1.63.2).
+
 ### Mudado el 24-dic (la noche, al cerrar la etapa)
 
 #### Explorador de aperturas (pedido de Juan, 8-dic) · cerrada el 24-dic
