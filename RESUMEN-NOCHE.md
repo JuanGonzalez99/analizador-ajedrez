@@ -1,35 +1,38 @@
-# Resumen de la noche (25-dic)
+# Resumen de la noche (26-dic)
 
-**Versión nueva: v1.63.2** (pasa por la v1.62.2, la v1.63 y la v1.63.1)
+**Versión nueva: v1.64.1** (pasa por la v1.63.3 y la v1.64)
 
 **Qué hice**
-1. **Cada posición guarda su partida a medias** (v1.63). Ya no hay una sola partida en "Seguís jugando" que se pisa al abrir otro link. Ahora cada fila de Mis posiciones tiene la suya: la fila dice "Jugada 14 · le toca al motor" y tocarla sigue esa partida. La partida desde la inicial y las armadas también son filas ("Con blancas · Desde la inicial", "Armada"). La lista va ordenada por la última que tocaste. Captura `v163-mis-posiciones.png`: la lista, Editar y recién borrada.
-2. **Se puede borrar**: "Editar", a la derecha de "Mis posiciones", pone una ✕ en cada fila. Al borrar sale "Borraste «…» · Deshacer", y Deshacer la devuelve a su lugar con su partida y sus notas. Mientras editás, tocar la fila no abre nada.
-3. Si tocás Posición inicial (o Jugar de Armar) y esa posición tenía una partida a medias, empieza una nueva y avisa "Empezaste de cero · Recuperarla". El mismo link del profe sigue la partida; un link con otro nivel o con `critico=si` empieza de cero, con el mismo aviso.
-4. "Sin terminar" ahora dice "Sin empezar": es un link que abriste y no jugaste.
-5. **Compu, segundo ítem de la noche** (v1.63.2): en la tabla del inicio y en "Partida por partida", la fila marcada ya no corre el rival 3 px a la derecha.
-6. Un texto (v1.62.2): con apertura y gente, cuando la gente deja de llegar dice "después de 3.Bxa6 la gente casi no llega", igual que sin apertura. Antes decía "la gente se terminó".
-7. (No se ve) La primera prevención pendiente: una prueba exige que los renglones que nacen del mismo corte usen el mismo verbo. Es la que encontró el texto del 6.
+1. **Abandonar** (v1.64). En la partida de Posiciones, abajo de todo, hay un renglón tenue con una bandera: "Abandonar". Aparece después de tu primera jugada. Tocarlo termina la partida como perdida, con la tarjeta "Perdiste · Abandonaste en la jugada N" y "Otra vez", en el mismo lugar donde estaba el renglón. No pide confirmación: si te equivocaste, Deshacer lo devuelve y la partida sigue. Capturas `v164-abandonar-para-juan.png` (las cuatro variantes y la elegida, a mitad y abandonada) y `posicion-abandonada.png`.
+2. El abandono cuenta como cualquier final: en Mis posiciones queda como perdida, el objetivo del link dice cómo veía el motor la posición, y "Copiar para el profe" dice "Perdí (abandoné en la jugada N)", con el resultado del motor en el PGN.
+3. En la compu, "Abandonar" va adentro del panel, arriba de Deshacer, como una pastilla chica.
+4. **Recargar ya no te saca de Mis posiciones** (v1.64.1, el segundo ítem, de Arreglos). Si recargás en Mis posiciones, en Armar (con lo que habías armado) o en Aprender (en la misma jugada y con el mismo color), te deja ahí. La partida de Posiciones ya volvía. Todavía faltan la Partida en su jugada, el Mes y abrir la app instalada desde el ícono: siguen abriendo el inicio, y el arreglo quedó abierto con eso anotado.
+5. (No se ve, v1.63.3) El arnés ahora también saca fotos de la compu con "Editar" de Mis posiciones prendido, y una prueba exige que todo botón de ese tipo entre ahí. Ya encontró algo: en la compu, "Editar" pasa a decir "Listo", que es el botón de cerrar de las hojas del celu. Va a Relleno.
 
 **Qué elegí por vos**
-8. De cuatro variantes eligió el revisor la C, con ajustes. En la C la partida vive en la fila de su posición, hay una sola lista y está "Editar". Tira `v163-variantes.png` (A: "⋯" en cada fila; B: varias en "Seguís jugando" y deslizar para borrar; C; D: una pantalla para elegir y borrar). Perdieron así: A, seis "⋯" a la vista para algo que se hace un par de veces al mes; B, el gesto no se ve y la misma posición salía dos veces; D, demasiado pesada. Se fue la sección "Seguís jugando": la partida a medias queda arriba de todo en su fila. Si no te copa, se da vuelta.
-9. Varias a medias, una por posición, sin tope aparte (manda el de 60 posiciones). Mientras una fila tiene partida a medias dice la jugada y no "Lograda": lo logrado vuelve al terminarla.
-10. Borrar avisa con Deshacer en vez de pedir confirmación, como dijiste el 10-dic. La ✕ va en gris y no en rojo.
-11. Quedó sin hacer: con la app instalada, abrirla desde el ícono después de que Android la cerró va al inicio, y la partida queda arriba en su fila. Si preferís que abra derecho en la partida, es un cambio chico.
+6. Para Abandonar hubo cuatro variantes y el revisor eligió la B: el renglón al pie, donde cae el final. Así se ve y se usa: es tenue y desaparece al terminar. Las otras perdieron así. La A lo ponía adentro del "+", que promete una partida nueva, la misma confusión que no te gustó en la v1.6. La C era una bandera en la cabecera, con el mismo peso que el "+" para algo de pocas veces al mes. La D lo sumaba a Analizar y Copiar y partía esa fila en dos. Si no te copa, se da vuelta.
+7. Abandonar aparece recién con tu primera jugada. Antes de jugar no hay partida que abandonar, y el final quedaba sin "Otra vez".
+8. Va debajo de la nota y del momento crítico, no arriba: esas cajas son lo que importa mientras jugás y no se corren por algo que se usa poco. A cambio, cuando se abre el momento crítico, el renglón de Abandonar baja. Lo acepté.
+9. "Ofrecer tablas", la otra mitad de "terminar" de lo básico, no entró: contra el motor no hay quién las acepte sin inventar un criterio. Quedó en Relleno, con la pregunta de si hace falta.
+
+**El rumbo**
+10. La semana sí sumó cosas nuevas: el rival que juega como una persona, el explorador entero y la partida de Posiciones que no se pierde. Ahora sigue Navegar las jugadas.
+11. Lo que se juntó son los errores para arreglar: son 13 y deberían ser menos de 5, casi todos frases de la tarjeta. Desde esta noche van primero, y "Actualizar te devuelve al inicio" pasó adelante (por eso fue el segundo de hoy). Si un día tenés una sesión libre, "hacé la tanda de la tarjeta" se lleva nueve de una.
+12. El rumbo además mudó a "hecho" diez ítems tachados, ordenó las prevenciones pendientes (quedaron arriba las más viejas, que se venían salteando) y pasó a "Esperan a Juan" el gancho de los heredocs, que toca los permisos. Juntar las prevenciones sueltas (hay 29 y el tope es 20) lo hace mañana la revisión del domingo.
 
 **Lo que aprendimos**
-12. El revisor frenó la primera vuelta por tres cosas, todas arregladas. En la compu, "Editar" mostraba una pastilla al pasar el mouse y la ✕ era de 48 (ahora 32). Y el aviso decía "Deshacer" justo debajo del Deshacer de la jugada (ahora "Recuperarla"). No se vio porque el arnés no saca la compu con Editar prendido: van a Prevenciones pendientes.
-13. Un error mío que agarró el arnés antes de que te llegara: la v1.63 seguía la partida vieja aunque el link fuera otro. No lo vi porque leí la salida del arnés cortada. Arreglado en la v1.63.1; ahora la salida se lee entera.
-14. En las variantes, entrar a Editar hacía saltar las filas en la compu, y el rótulo decía "Mis partidas" bajo "5 posiciones". Hay una regla nueva para quien programa (el rótulo de una sección se coteja con el título de su pantalla) y una medida pendiente.
-15. Una medida nueva en el arnés, `marcadaCorrida`: una fila marcada no puede correr lo que tiene adentro. Atrapó el error de los 3 px y da cero con el arreglo.
-16. Las Prevenciones pendientes son 28 y el tope es 20. Las junta la revisión del domingo.
+13. El revisor frenó la primera vuelta de Abandonar por mostrarlo antes de jugar. No se vio porque el estado "sin jugar" se miró por la forma y no por qué te ofrecía el final. Va a Prevenciones pendientes: todo final tiene que tener una salida prendida.
+14. El arnés decía que el renglón "se corre 0,106 px" y el revisor y yo lo leímos como una décima de píxel. Eran 0 en horizontal y 106 en vertical. Ahora lo dice con palabras.
+15. En la compu, la primera versión ponía Abandonar encima del título de la nota: la fila del panel ya era de la nota. Lo vio el arnés y Abandonar pasó a tener fila propia.
 
-**Lavados de cara que vio el revisor**
-17. En la compu, Mis posiciones a 1920 es una tira de tableritos arriba y el resto vacío. Se pregunta si conviene armarla en tarjetas con el tablero más grande. Va a Relleno.
-18. El arnés vio que en Aprender la tabla salta 49 px cuando llegan las filas. No es de esta noche y no sé desde cuándo pasa. Va a Relleno.
+**Un aviso de la red**
+16. Durante las corridas del arnés el proxy rechazó, varias veces, `redirector.gvt1.com:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host)`. Es el Chromium del arnés buscando sus propias actualizaciones, no la app: todo anduvo igual. No hace falta sumarlo a la lista del entorno; lo dejo anotado por la regla del 403.
 
-**Segundo ítem: esta noche fue de compu.** La próxima toca Arreglos.
+**Necesito de vos**
+17. Hay cuatro cambios en cómo la app califica y frena jugadas que esperan tu ok desde el 18 y el 20-dic, cada uno con su recomendación ("Mate contra mate", "Genial por comerse una torre colgada" y los dos del momento crítico). Si decís "dale con las recomendaciones", se aplican.
 
-**Lo que sigue** la próxima noche: "Abandonar" (Posiciones), con variantes. De segundo, el primero de Arreglos ("La frase de pérdida nombra una pieza que al rival no le conviene comer"). Antes, la primera prevención pendiente; y como es sábado, la revisión de rumbo.
+**Segundo ítem: esta noche fue de Arreglos.** La próxima toca compu.
+
+**Lo que sigue** la próxima noche: "Navegar las jugadas de la partida" (Posiciones), con variantes. De segundo, el de compu. Antes, la primera prevención pendiente ("quieto, de fábrica"); y como es domingo, la revisión del criterio de los revisores y la pasada del revisor de ajedrez sobre tus partidas.
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
