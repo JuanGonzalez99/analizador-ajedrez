@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.64**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.64.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,34 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.64.1, recargar deja en Mis posiciones, Armar y Aprender** (26-dic,
+noche; segundo ítem, de Arreglos: "Actualizar lleva siempre al inicio",
+Juan 9-dic). La pantalla ya se anotaba en `history.state` sobre la misma
+dirección (`irAPantalla`, para que recargar no dé 404 en GitHub Pages), y la
+entrada sobrevive a recargar, pero al arrancar nada la leía salvo la
+partida de Posiciones (`abreLaGuardada`, v1.49). Ahora
+`volverADondeEstaba` (al final del `try` del arranque, en `gestos.js`, para
+que `ARM` y `EXPL` ya existan; la primera vuelta quedó después del `catch`
+y fuera del alcance de `VISTA`) vuelve a Mis posiciones, a Armar con su
+tablero y su turno, y a Aprender con su camino y su lado. Lo que cada
+pantalla necesita lo anota ella en su propia entrada con
+`anotarEnLaEntrada` (`motor.js`), desde `pintarArmar` y `pintarExpl`.
+`pruebas/recargar.mjs`, que corre `mirar` ("recargar:"), entra a cada una,
+le cambia algo propio, recarga y mira que siga igual; lo legal al lado: la
+app abierta a secas va al inicio. Probada con el error metido (sin la
+llamada, tres OJO) y sin él (cero). `window.__expl.estado()` suma el
+camino y el lado para el arnés.
+- **Decisiones**: sin variantes (comportamiento). Se lee `history.state` y
+  no se anota la pantalla en el `#` ni en `?`: el `#` ya es el link de
+  Posiciones y del profe, y `history.state` es lo que ya había. Mis
+  posiciones vuelve sin el modo Editar (es un modo de un momento). **Queda
+  sin hacer** (sigue el ítem abierto): la Partida en su jugada y el Mes con
+  su mes, que necesitan volver a leer sus datos de la caché y del usuario
+  (esperan lo que arranca solo); y abrir la app instalada desde el ícono
+  después de que Android la mató, que no tiene entrada del historial:
+  hace falta guardar la última pantalla en `localStorage`. Se usa cada vez
+  que Juan recarga o Chrome recarga una pestaña vieja.
 
 **v1.64, Abandonar** (26-dic, noche; etapa 4, "Abandonar", Juan 9-dic: *"no
 hay botón de abandonar"*). En la partida de Posiciones, un renglón tenue

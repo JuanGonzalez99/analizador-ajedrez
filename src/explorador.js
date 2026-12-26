@@ -133,6 +133,7 @@ function posicionExpl(camino) {
 }
 
 function pintarExpl() {
+  anotarEnLaEntrada("aprender", { expl: { camino: EXPL.camino.slice(), lado: EXPL.lado } });
   const sinUsuario = !USUARIO || !MESES.length;
   ver("explVacia", sinUsuario);
   ver("explCarga", !sinUsuario && !EXPL.partidas);
@@ -383,4 +384,4 @@ $("navAprender").onclick = seguro("barra: aprender", () => {
 /* para el arnés (`mirar`, las maquetas): cargar partidas de mentira con
    números creíbles y moverse sin tocar, como `__criticoSiempre` */
 window.__expl = { sinGente(error) { GENTE.mapa = null; GENTE.error = !!error; pintarExpl(); },
-  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, seva(e) { SEVA.lee = e === "lee"; SEVA.error = e === "falla"; pintarExpl(); }, lado(l) { EXPL.lado = l; },datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };
+  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, seva(e) { SEVA.lee = e === "lee"; SEVA.error = e === "falla"; pintarExpl(); }, lado(l) { EXPL.lado = l; },datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); }, estado() { return { camino: EXPL.camino.slice(), lado: EXPL.lado }; } };

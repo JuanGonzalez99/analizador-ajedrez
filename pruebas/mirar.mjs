@@ -37,6 +37,7 @@ const ojosQuieto = (donde, q) => {
   if (!q.tandas) console.log(`OJO: ${donde}: no vio ningún cambio mientras corría (la medida llegó tarde)`);
 };
 import { revisarCompartido } from "./compartido.mjs";
+import { revisarRecargar } from "./recargar.mjs";
 import { revisarUltima } from "./ultima.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -3606,6 +3607,11 @@ await cerrar();
 {
   const { resumen, ojos } = await revisarCompartido();
   console.log("lo compartido:", JSON.stringify(resumen), "(la propia y sin usuario abren la partida; lo demás dice qué pasó)");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+{
+  const { resumen, ojos } = await revisarRecargar();
+  console.log("recargar:", JSON.stringify(resumen), "(posiciones, armar true, aprender b e4, posicion e4; a secas, inicio)");
   for (const o of ojos) console.log("OJO: " + o);
 }
 {

@@ -315,6 +315,18 @@ function irAPantalla(v) {
   window.scrollTo(0, 0);
 }
 
+/* LO QUE TIENE LA PANTALLA, EN SU ENTRADA DEL HISTORIAL (Arreglos,
+   "Actualizar lleva siempre al inicio", Juan 9-dic). `history.state`
+   sobrevive a recargar: cada pantalla anota acá lo que hace falta para
+   volver a pintarla (Aprender su camino y su lado, Armar su tablero), y
+   `volverADondeEstaba` (gestos.js) lo lee al arrancar. Solo en su propia
+   entrada: una anotación tardía no pisa la de otra pantalla. */
+function anotarEnLaEntrada(vista, datos) {
+  const st = history.state;
+  if (!st || st.vista !== vista) return;
+  try { history.replaceState(Object.assign({}, st, datos), "", location.href); } catch (e) { /* nada */ }
+}
+
 function volver() {
   if (history.state && history.state.vista) history.back();
   else { quieto(); mostrarVista("inicio", { scroll: true }); enfocarLaFila(); }

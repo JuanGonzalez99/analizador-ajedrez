@@ -2485,7 +2485,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.64 · 26-12";
+  window.VERSION = "v1.64.1 · 26-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -7468,6 +7468,18 @@ function irAPantalla(v) {
   /* en el acto y no en un setTimeout: con la demora se pintaba un cuadro de la
      pantalla nueva en el scroll de la vieja y después saltaba */
   window.scrollTo(0, 0);
+}
+
+/* LO QUE TIENE LA PANTALLA, EN SU ENTRADA DEL HISTORIAL (Arreglos,
+   "Actualizar lleva siempre al inicio", Juan 9-dic). `history.state`
+   sobrevive a recargar: cada pantalla anota acá lo que hace falta para
+   volver a pintarla (Aprender su camino y su lado, Armar su tablero), y
+   `volverADondeEstaba` (gestos.js) lo lee al arrancar. Solo en su propia
+   entrada: una anotación tardía no pisa la de otra pantalla. */
+function anotarEnLaEntrada(vista, datos) {
+  const st = history.state;
+  if (!st || st.vista !== vista) return;
+  try { history.replaceState(Object.assign({}, st, datos), "", location.href); } catch (e) { /* nada */ }
 }
 
 function volver() {
@@ -15229,6 +15241,7 @@ function abrirArmar() {
 }
 function pintarArmar() {
   if (!ARM) return;
+  anotarEnLaEntrada("armar", { arm: { cas: ARM.cas, turno: ARM.turno } });
   const prob = problemaArmado(ARM.cas, ARM.turno);
   const est = $("armEstado");
   est.textContent = prob || "Lista para jugar";
@@ -15478,6 +15491,7 @@ function posicionExpl(camino) {
 }
 
 function pintarExpl() {
+  anotarEnLaEntrada("aprender", { expl: { camino: EXPL.camino.slice(), lado: EXPL.lado } });
   const sinUsuario = !USUARIO || !MESES.length;
   ver("explVacia", sinUsuario);
   ver("explCarga", !sinUsuario && !EXPL.partidas);
@@ -15728,7 +15742,7 @@ $("navAprender").onclick = seguro("barra: aprender", () => {
 /* para el arnés (`mirar`, las maquetas): cargar partidas de mentira con
    números creíbles y moverse sin tocar, como `__criticoSiempre` */
 window.__expl = { sinGente(error) { GENTE.mapa = null; GENTE.error = !!error; pintarExpl(); },
-  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, seva(e) { SEVA.lee = e === "lee"; SEVA.error = e === "falla"; pintarExpl(); }, lado(l) { EXPL.lado = l; },datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); } };
+  conGente() { GENTE.pedido = null; GENTE.error = false; return cargarGente(); }, seva(e) { SEVA.lee = e === "lee"; SEVA.error = e === "falla"; pintarExpl(); }, lado(l) { EXPL.lado = l; },datos(p) { EXPL.partidas = p; EXPL.cargando = null; if (!p) { EXPL.hechos = 4; EXPL.meses = 14; } pintarExpl(); }, ir(c) { irExpl(c); }, estado() { return { camino: EXPL.camino.slice(), lado: EXPL.lado }; } };
 /* ============ revisión de una partida ============ */
 /* Girar al costado del tablero (v0.114): a la vista mientras dura la apertura
    —las jugadas de libro, y como mínimo las dos primeras de cada lado, por si la
@@ -17583,11 +17597,49 @@ new ResizeObserver(() => {
   });
 }).observe(document.querySelector(".revtab"));
 
+/* RECARGAR DEJA EN LA MISMA PANTALLA (Arreglos, Juan 9-dic: "si le doy a
+   actualizar en mis posiciones, vuelve al inicio, en vez de quedarse
+   ahí"). La pantalla se anota en `history.state` sobre la misma dirección
+   (`irAPantalla`; a propósito, para que recargar no dé 404 en GitHub
+   Pages) y la entrada sobrevive a recargar, pero al arrancar nada la leía.
+   La partida de Posiciones ya volvía (`abreLaGuardada`, v1.49); esto suma
+   Mis posiciones, Armar con su tablero y Aprender con su camino y su lado
+   (`anotarEnLaEntrada`). La Partida y el Mes necesitan sus datos y siguen
+   abriendo el inicio (en el ítem). Va al final: lo que se lee
+   (`ARM`, `EXPL`) ya existe. */
+function volverADondeEstaba() {
+  const st = history.state;
+  if (!st || VISTA !== "inicio") return;
+  if (st.vista === "posiciones") { quieto(); mostrarVista("posiciones"); return; }
+  if (st.vista === "armar") {
+    const a = st.arm;
+    const fen = POS && !POS.error ? fenPos() : FEN_INICIAL;
+    ARM = a && a.cas && typeof a.cas === "object" && (a.turno === "w" || a.turno === "b")
+      ? { cas: Object.assign({}, a.cas), turno: a.turno, pieza: null }
+      : { cas: casillasDe(fen), turno: fen.split(" ")[1] === "b" ? "b" : "w", pieza: null };
+    HAY.armar = true;
+    quieto(); mostrarVista("armar"); pintarArmar();
+    return;
+  }
+  if (st.vista === "aprender") {
+    const e = st.expl;
+    /* el usuario ya es el de ahora: `entrarExpl` no borra el camino */
+    EXPL.usuario = USUARIO;
+    if (e && Array.isArray(e.camino) && e.camino.every(j => typeof j === "string")) EXPL.camino = e.camino.slice();
+    if (e && (e.lado === "w" || e.lado === "b")) EXPL.lado = e.lado;
+    cargarLibro().then(() => { if (VISTA === "aprender") pintarExpl(); });
+    cargarGente();
+    quieto(); mostrarVista("aprender");
+  }
+}
+volverADondeEstaba();
+
 } catch (e) {
   window.mostrarError("al armar la p\u00e1gina", (e && e.message) || e);
   if (e && e.stack) document.getElementById("errores").textContent +=
     "\n" + e.stack.split("\n").slice(0, 3).join("\n");
   document.getElementById("diag").textContent = window.VERSION + " \u00b7 fall\u00f3 al iniciar";
 }
+
 </script>
 </html>

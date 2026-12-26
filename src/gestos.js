@@ -608,9 +608,47 @@ new ResizeObserver(() => {
   });
 }).observe(document.querySelector(".revtab"));
 
+/* RECARGAR DEJA EN LA MISMA PANTALLA (Arreglos, Juan 9-dic: "si le doy a
+   actualizar en mis posiciones, vuelve al inicio, en vez de quedarse
+   ahí"). La pantalla se anota en `history.state` sobre la misma dirección
+   (`irAPantalla`; a propósito, para que recargar no dé 404 en GitHub
+   Pages) y la entrada sobrevive a recargar, pero al arrancar nada la leía.
+   La partida de Posiciones ya volvía (`abreLaGuardada`, v1.49); esto suma
+   Mis posiciones, Armar con su tablero y Aprender con su camino y su lado
+   (`anotarEnLaEntrada`). La Partida y el Mes necesitan sus datos y siguen
+   abriendo el inicio (en el ítem). Va al final: lo que se lee
+   (`ARM`, `EXPL`) ya existe. */
+function volverADondeEstaba() {
+  const st = history.state;
+  if (!st || VISTA !== "inicio") return;
+  if (st.vista === "posiciones") { quieto(); mostrarVista("posiciones"); return; }
+  if (st.vista === "armar") {
+    const a = st.arm;
+    const fen = POS && !POS.error ? fenPos() : FEN_INICIAL;
+    ARM = a && a.cas && typeof a.cas === "object" && (a.turno === "w" || a.turno === "b")
+      ? { cas: Object.assign({}, a.cas), turno: a.turno, pieza: null }
+      : { cas: casillasDe(fen), turno: fen.split(" ")[1] === "b" ? "b" : "w", pieza: null };
+    HAY.armar = true;
+    quieto(); mostrarVista("armar"); pintarArmar();
+    return;
+  }
+  if (st.vista === "aprender") {
+    const e = st.expl;
+    /* el usuario ya es el de ahora: `entrarExpl` no borra el camino */
+    EXPL.usuario = USUARIO;
+    if (e && Array.isArray(e.camino) && e.camino.every(j => typeof j === "string")) EXPL.camino = e.camino.slice();
+    if (e && (e.lado === "w" || e.lado === "b")) EXPL.lado = e.lado;
+    cargarLibro().then(() => { if (VISTA === "aprender") pintarExpl(); });
+    cargarGente();
+    quieto(); mostrarVista("aprender");
+  }
+}
+volverADondeEstaba();
+
 } catch (e) {
   window.mostrarError("al armar la p\u00e1gina", (e && e.message) || e);
   if (e && e.stack) document.getElementById("errores").textContent +=
     "\n" + e.stack.split("\n").slice(0, 3).join("\n");
   document.getElementById("diag").textContent = window.VERSION + " \u00b7 fall\u00f3 al iniciar";
 }
+

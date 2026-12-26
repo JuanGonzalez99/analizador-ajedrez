@@ -2477,6 +2477,7 @@ function abrirArmar() {
 }
 function pintarArmar() {
   if (!ARM) return;
+  anotarEnLaEntrada("armar", { arm: { cas: ARM.cas, turno: ARM.turno } });
   const prob = problemaArmado(ARM.cas, ARM.turno);
   const est = $("armEstado");
   est.textContent = prob || "Lista para jugar";

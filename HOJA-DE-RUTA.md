@@ -246,7 +246,12 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       la Partida, en su jugada). Y de la v1.63: con la app instalada, abrirla desde el ícono después de
       que Android la mató va al inicio y la partida queda en su fila; es la
       misma suposición (al arrancar, nada lee dónde estaba), así que el
-      arreglo cubre las dos. Comportamiento, sin variantes; con su
+      arreglo cubre las dos. **Hecho en parte en la v1.64.1** (26-dic):
+      Mis posiciones, Armar con su tablero y Aprender con su camino vuelven
+      al recargar (`volverADondeEstaba`, prueba en `pruebas/recargar.mjs`).
+      Falta: la Partida en su jugada, el Mes con su mes, y el ícono de la
+      app instalada (sin entrada del historial: la última pantalla en
+      `localStorage`). Comportamiento, sin variantes; con su
       prueba en `mono` (Prevenciones pendientes).
 - [ ] **La frase de pérdida nombra una pieza que al rival no le conviene
       comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya
