@@ -1885,6 +1885,38 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     if (movFin.length) console.log("OJO: el final movió " + movFin.join(", "));
     console.log(("títulos, " + nom + ":").padEnd(16), JSON.stringify(await pesos()), "(22 px va a 700: [])");
   }
+  /* ABANDONAR (v1.64): el renglón del pie, y al tocarlo la tarjeta en su
+     lugar, sin mover nada de lo que estaba; Deshacer lo devuelve. En la
+     última posición de arriba (la de tablas) abierta de nuevo, con una
+     jugada (Qa1): abandonar sin jugar no se puede. Anota una perdida en Mis
+     posiciones, pero las capturas de esa lista en el celu ya se sacaron. */
+  {
+    await pg.evaluate(() => { location.hash = "fen=" + encodeURIComponent("7k/8/6K1/8/8/8/8/5Q2 w - - 0 1") + "&color=w&x=1"; });
+    await pg.waitForTimeout(300);
+    /* sin jugada de Juan no está (no hay partida que abandonar) */
+    const sinJugar = await pg.evaluate(() => !!document.getElementById("posAbandonar").getClientRects().length);
+    if (sinJugar) console.log("OJO: Abandonar se ve antes de la primera jugada de Juan");
+    await pg.click('#posTablero [data-sq="f1"]'); await pg.click('#posTablero [data-sq="a1"]');
+    await pg.waitForTimeout(600);
+    const ab0 = await pg.evaluate(() => { const b = document.getElementById("posAbandonar"); const r = b.getBoundingClientRect();
+      return { visible: !!b.getClientRects().length, alto: Math.round(r.height), y: Math.round(r.y + scrollY) }; });
+    const f0 = await fijos();
+    await pg.click("#posAbandonar"); await pg.waitForTimeout(300);
+    const mov = seMovio(f0, await fijos());
+    await foto("posicion-abandonada");
+    const ab1 = await pg.evaluate(() => ({ tarjeta: document.getElementById("posFin").innerText.replace(/\n+/g, " | "),
+      yTarjeta: Math.round(document.getElementById("posFin").getBoundingClientRect().y + scrollY),
+      renglon: !!document.getElementById("posAbandonar").getClientRects().length,
+      deshacer: !document.getElementById("posDeshacer").disabled }));
+    await pg.click("#posDeshacer"); await pg.waitForTimeout(300);
+    const vuelve = await pg.evaluate(() => !!document.getElementById("posAbandonar").getClientRects().length && document.getElementById("posFin").classList.contains("oculto"));
+    console.log("abandonar:".padEnd(16), JSON.stringify({ antes: ab0, ...ab1, movidos: mov, vuelve }),
+      "(visible de 48, la tarjeta en su lugar, sin renglón, Deshacer prendido, movidos [], vuelve true)");
+    if (!ab0.visible || ab0.alto < 44) console.log("OJO: el renglón de Abandonar no se ve o mide menos de 44");
+    if (mov.length) console.log("OJO: abandonar movió " + mov.join(", "));
+    if (ab1.renglon || !ab1.deshacer || !vuelve || !/Abandonaste/.test(ab1.tarjeta)) console.log("OJO: abandonar no termina o Deshacer no lo devuelve");
+    if (Math.abs(ab1.yTarjeta - ab0.y) > 1) console.log(`OJO: la tarjeta no cae donde estaba Abandonar (${ab1.yTarjeta} contra ${ab0.y})`);
+  }
   /* EL OBJETIVO DEL LINK (v1.32): el título lo dice mientras se juega, y la
      tarjeta del final dice si se cumplió; lo no cumplido, medido con el
      motor (el falso contesta una cifra inventada: se mira la forma, no el

@@ -197,6 +197,8 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
   con la misma profundidad**.
 - **Resultado** lo dice en primera persona ("Gané", "Perdí", "Tablas",
   "Sin terminar, me toca a mí (blancas)"), con cómo terminó entre paréntesis.
+  Si Juan abandonó: "Perdí (abandoné en la jugada 23)"; el PGN lleva el
+  resultado del motor (0-1 o 1-0) aunque en el tablero no haya mate.
   Con objetivo: "Lo logré." (o "Lo logré, y de más." si pediste tablas y
   ganó), o si no, cómo
   veía el motor la posición al arrancar ("Al arrancar, el motor la veía

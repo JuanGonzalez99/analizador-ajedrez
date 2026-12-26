@@ -1087,6 +1087,16 @@
   #revProfeCab { display: none; }
   .revProfe:disabled { opacity: .4; cursor: default; }
   .posProfeFila + #posFin { margin-top: 20px; }
+  /* ABANDONAR (26-dic): un botón con forma de texto, tenue, en el lugar del
+     final (20 de la fila de arriba, como la tarjeta); 48 de toque solo a lo
+     ancho de su texto y 12 a cada lado, no todo el pie: un toque perdido no
+     abandona (revisor de UX) */
+  #posAbandonarFila { margin: 20px 0 0; display: flex; }
+  #posAbandonarFila.sinJugada { display: none; }
+  #posAbandonar { position: relative; display: inline-flex; align-items: center; gap: var(--e-2);
+                  min-height: 48px; padding: 0; background: none; border: 0; color: var(--tenue); }
+  #posAbandonar::before { content: ""; position: absolute; inset: 0 -12px; }
+  #posAbandonar svg { flex: none; }
   /* EL FINAL CON PESO: lo hace el título grande, no el color (un rojo para la
      derrota grita). Borde de acento solo si ganaste. "Otra vez" es el único
      principal, y solo existe acá. */
@@ -1895,7 +1905,7 @@
        (el celu no cambia): cabecera con dos botones con texto, la tira como
        planilla de tres columnas que toma lo que sobra, el final, y Deshacer y
        Analizar al pie. La grilla mide lo que el tablero. */
-    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto; row-gap: 0; }
+    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto auto; row-gap: 0; }
     #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
                             margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
                             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
@@ -1932,12 +1942,25 @@
     #posJugadas .j:last-child { background: color-mix(in srgb, var(--acento) 14%, transparent); }
     #posJugadas.vacia { display: block; padding: var(--e-3) var(--e-4); line-height: 20px; }
     #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
-    .posAcciones { grid-row: 5; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+    /* [PC] Abandonar, en el hueco del panel donde cae el final, arriba de
+       Deshacer (revisor de UX), 32 de alto con el hover de las pastillas.
+       Fila propia, la 5: la 4 es de la nota mientras se juega y del final
+       al terminar (entonces la 5 queda vacía y el final toma el hueco) */
+    #posAbandonarFila { grid-row: 5; grid-column: 2; margin: 0 1px !important; min-width: 0;
+                        padding: var(--e-2) var(--e-4); border-top: 1px solid var(--linea); }
+    /* sin jugada de Juan guarda su lugar: la nota abierta no salta 49 px con
+       la primera jugada (en el celu va al final y no corre nada) */
+    #posAbandonarFila.sinJugada { display: flex; visibility: hidden; }
+    #posAbandonar { min-height: 0; height: 32px; padding: 0 12px 0 10px; border-radius: 16px; font-size: var(--t-secundario); }
+    #posAbandonar svg { width: 16px; height: 16px; }
+    #posAbandonar::before { inset: -2px 0; }
+    @media (hover: hover) { #posAbandonar:not(:disabled):hover { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); color: var(--texto); } }
+    .posAcciones { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                    padding: var(--e-3) var(--e-4); border-top: 1px solid var(--linea); gap: var(--e-2); }
     /* [PC] Copiar para el profe (v1.28): su renglón al pie, a 8 de
        Deshacer y Analizar, chico de 32; el pie de la tarjeta pasa a él */
     .posAcciones { margin-bottom: 0 !important; padding-bottom: var(--e-2); }
-    .posProfeFila { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+    .posProfeFila { grid-row: 7; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                     padding: 0 var(--e-4) var(--e-3); }
     .posProfeFila + #posFin { margin-top: 0; }
     #posProfe, #posAnalizar { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
@@ -2462,7 +2485,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.63.3 · 26-12";
+  window.VERSION = "v1.64 · 26-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3225,6 +3248,16 @@ try {
       <textarea id="posNotaEsc" rows="2" placeholder="Lo que pensás antes de jugar" aria-labelledby="posNotaTit"></textarea>
       <p id="posNotaVer" class="oculto"></p>
     </div>
+    <!-- ABANDONAR (etapa 4, 26-dic; el revisor eligió la B entre cuatro):
+         en el lugar donde cae el final, tenue, porque se usa pocas veces al
+         mes; al abandonar lo reemplaza la tarjeta en ese lugar, y Deshacer
+         lo devuelve. Sin confirmar (Juan, 10-dic: deshacer mejor que
+         preguntar). Después de #posFin en el HTML para que la tarjeta
+         conserve su lugar (`.posProfeFila + #posFin`), y después de la
+         nota y de Maia: el momento crítico y la nota que se escribe son lo
+         que importa mientras se juega y no se corren por algo de pocas
+         veces al mes (con la nota cerrada, la tarjeta cae justo acá). -->
+    <div id="posAbandonarFila" class="oculto"><button type="button" id="posAbandonar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Abandonar</button></div>
   </div>
 </div>
 
@@ -13363,6 +13396,9 @@ function juegoPos() {
     c.in_draw = () => true;
     c.game_over = () => true;
   }
+  /* abandonada (etapa 4, "Abandonar"): se terminó aunque el tablero siga;
+     así el tablero no deja mover y el motor no contesta, en un solo lugar */
+  if (POS.abandono) c.game_over = () => true;
   return c;
 }
 /* hubo alguna jugada de Juan: si no, Deshacer y Empezar de nuevo no tienen
@@ -13422,6 +13458,9 @@ function jugadasPos() {
    repite (revisor de UX). */
 function finPos() {
   if (POS.error) return null;
+  /* ABANDONAR (Juan, 9-dic: "no hay botón de abandonar"): perdida, con la
+     jugada en que se dejó. Deshacer la devuelve (`posDeshacer`) */
+  if (POS.abandono) return { gano: false, titulo: "Perdiste", sub: "Abandonaste en la jugada " + POS.abandono, abandono: true };
   const c = juegoPos();
   if (!c.game_over()) return null;
   if (c.in_checkmate()) {
@@ -13582,6 +13621,10 @@ function pintarPosicion() {
   tira.scrollTop = tira.scrollHeight;
   tira.classList.toggle("corta", tira.scrollWidth > tira.clientWidth + 1);
   ver("posFin", !!fin);
+  /* desde la primera jugada de Juan: antes no hay partida que abandonar, y
+     el final quedaba sin "Otra vez" ni nada que analizar (revisor de UX) */
+  ver("posAbandonarFila", !fin);
+  $("posAbandonarFila").classList.toggle("sinJugada", !hayJugadaMia());
   if (fin) {
     /* el borde de acento es "se cumplió": con objetivo, el objetivo; sin
        objetivo, ganar, como siempre (revisor de UX, v1.32) */
@@ -13621,7 +13664,7 @@ function pintarPosicion() {
   $("posCritico").value = POS.conCritico ? "si" : "no";
   $("posVariedadNota").textContent = notaVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap);
   $("posSonido").value = SONIDO_POS;
-  $("posDeshacer").disabled = !hayJugadaMia();
+  $("posDeshacer").disabled = !hayJugadaMia() && !POS.abandono;
   pintarNota(fin);
   /* la Pista: "Pista", después "La jugada"; apagada cuando no le toca a
      Juan, al terminar y con la jugada entera ya a la vista */
@@ -14289,7 +14332,22 @@ $("posJugadas").addEventListener("click", ev => {
 /* DESHACER vuelve a la última vez que le tocaba a Juan: su jugada y la
    respuesta del motor juntas. Si el motor estaba pensando, solo la de Juan. */
 $("posPista").onclick = seguro("posición: pista", () => { pedirPista(); });
+/* ABANDONAR (Juan, 9-dic): termina como perdida en la jugada en que está
+   (la del FEN de ahora), con la respuesta del motor cortada. Deshacer la
+   devuelve. La anotación en Mis posiciones y el objetivo salen de `finPos`
+   como cualquier final */
+$("posAbandonar").onclick = seguro("posición: abandonar", () => {
+  if (!POS || POS.error || finPos() || !hayJugadaMia()) return;
+  cancelarMotorPos();
+  POS.abandono = +fenPos().split(" ")[5] || 1;
+  POS.desde = null; POS.pista = null; POS.pidePista = false;
+  pintarPosicion();
+});
 $("posDeshacer").onclick = seguro("posición: deshacer", () => {
+  /* abandonada, Deshacer saca el abandono y no una jugada: la partida
+     sigue donde estaba (como en "Borraste", deshacer en vez de confirmar,
+     Juan 10-dic) */
+  if (POS && POS.abandono) { POS.abandono = null; POS.anotado = false; pintarPosicion(); turnoDelMotor(); return; }
   if (!POS || !hayJugadaMia()) return;
   cancelarMotorPos();
   /* lo logrado después de esto va "con Deshacer" (Juan, 7-dic) */
@@ -14317,6 +14375,7 @@ function deNuevoPos() {
   cancelarMotorPos();
   pararDictado();
   POS.notas = []; POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
+  POS.abandono = null;
   POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = null; POS.maiaMin = null; POS.alFin = null; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.criticos = []; POS.critico = null; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
@@ -14366,7 +14425,8 @@ function motorDeLaFila(f, evAntes, fenAntes, critico) {
 }
 function pgnDePos(yo = "Vos", an = null) {
   const c = juegoPos();
-  const res = c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
+  const res = POS.abandono ? (POS.yo === "w" ? "0-1" : "1-0")
+    : c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
   const nv = rivalJugado(), n0 = POS.nivel0 || nv, varios = (POS.cambios || []).some(c => /nivel|Maia/.test(c));
   const motor = (esMaia(varios ? n0 : nv) ? "Maia " : "Motor, nivel ") + (varios ? n0 + " y otros" : nv);
   /* con el color cambiado a mitad, las jugadas de cada lado no son de uno
@@ -14422,7 +14482,8 @@ function textoProfe(base, an = null, sinMotor = "") {
   const fin = finPos();
   let res;
   if (fin) res = { Ganaste: "Gané", Perdiste: "Perdí" }[fin.titulo] || fin.titulo;
-  if (fin) res += " (" + fin.sub[0].toLowerCase() + fin.sub.slice(1) + ")";
+  /* "Abandonaste" le habla a Juan: para el profe, en primera persona */
+  if (fin) res += " (" + (fin.abandono ? "abandoné en la jugada " + POS.abandono : fin.sub[0].toLowerCase() + fin.sub.slice(1)) + ")";
   else {
     const toca = fenPos().split(" ")[1];
     res = toca === POS.yo ? "Sin terminar, me toca a mí (" + nom(toca) + ")" : "Sin terminar, le toca " + (esMaia(nv) ? "a Maia" : "al motor") + " (" + nom(toca) + ")";
@@ -14842,7 +14903,7 @@ function datosSigue(P, nivel, variedad) {
     nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, maiaMin: P.maiaMin, alFin: P.alFin || null, variedad, variedad0: P.variedad0,
     objetivo: P.objetivo, ap: P.ap, clave: P.clave, anotado: !!P.anotado, deshizo: !!P.deshizo,
     conPista: !!P.conPista, pistas: P.pistas || [], criticos: P.criticos || [], conCritico: !!P.conCritico, cambios: P.cambios || [],
-    notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "" };
+    notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "", abandono: P.abandono || null };
 }
 /* lo guardado vuelto partida, o null si no se puede jugar tal cual */
 function posDeDatos(d) {
@@ -14875,7 +14936,7 @@ function posDeDatos(d) {
       objetivo: d.objetivo === "ganar" || d.objetivo === "tablas" ? d.objetivo : null,
       ap: d.ap && typeof d.ap === "object" && typeof d.ap.link === "string" ? d.ap : null,
       clave: typeof d.clave === "string" ? d.clave : null, anotado: !!d.anotado, deshizo: !!d.deshizo,
-      url: typeof d.url === "string" ? d.url : "" },
+      url: typeof d.url === "string" ? d.url : "", abandono: Number.isInteger(d.abandono) && d.abandono > 0 ? d.abandono : null },
     nivel: nivel(d.nivel), variedad: variedad(d.variedad),
   };
 }

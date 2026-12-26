@@ -11,8 +11,8 @@ Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
 **Estado (26-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
-retomada el 24-dic, y sigue "Abandonar"; después, "Navegar las jugadas de
-la partida" y "Jugar con reloj", que va al final (lo dice el ítem). "Lo que
+retomada el 24-dic, y sigue "Navegar las jugadas de la partida"
+(Abandonar se hizo el 26-dic, v1.64); después, "Jugar con reloj", que va al final (lo dice el ítem). "Lo que
 ya estaba de Posiciones y Armar" se toma de yapa cuando la etapa pasa por
 su pantalla, o al final. Las cuatro etapas cerradas en diciembre (el
 análisis después de jugar, pensar en voz alta, un rival que juegue como una
@@ -196,7 +196,8 @@ alarga se ve, igual que una etapa.
   distinguen"; y de la v1.63: "[PC] Mis posiciones a 1920, una tira de
   tableritos arriba y el resto vacío", "El esqueleto de la tabla de
   Aprender no tiene el alto de lo que llega" y "[PC] «Editar» de Mis
-  posiciones pasa a decir «Listo» en la compu" (26-dic); y de la Pista (v1.38): "El texto para el profe repite un
+  posiciones pasa a decir «Listo» en la compu" y "Ofrecer tablas en
+  Posiciones" (26-dic); y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
   (Arreglos); y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
@@ -429,7 +430,7 @@ estaban para no romper las referencias de otros documentos. Es el más chico de 
 desde el primer día (el profe hoy manda links de lichess) y es la base de
 Práctica y Lecciones, que también son "jugar desde una posición".
 
-- [ ] **Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
+- [x] ~~**Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
       que Posiciones juega desde la posición inicial es una partida entera,
       y hoy solo termina por mate, ahogado o tablas (`finPos`). Abandonar
       la termina como perdida, con su tarjeta del final, y cuenta para el
@@ -439,7 +440,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       cae el desenlace, y si no gana se patea mostrándolo (variantes del
       lugar, `CLAUDE.md`). El lavado entero ("Lavado de cara: la partida de
       Posiciones después de las sumas") no entra acá: sigue en "Lo que ya
-      estaba".
+      estaba".~~ Hecho en la v1.64 (26-dic): un renglón "Abandonar" al pie, donde cae la tarjeta del final, desde la primera jugada; Deshacer lo devuelve (la B de cuatro; traspaso, v1.64). "Ofrecer tablas" quedó en Relleno.
 - [ ] **Navegar las jugadas de la partida** (Juan, 9-dic: *"si quiero ver
       qué pasó antes tengo que deshacer"*; le parece básico). Tocar una
       jugada de la planilla, o ‹ ›, muestra esa posición sin deshacer, y la
@@ -775,7 +776,10 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       de UX, v1.32; desde la v1.37 la partida es hija y no lleva la barra
       de abajo, así que hay ~60 px más, pero la pregunta sigue): se apila debajo de tres filas (jugadas, Deshacer y
       Analizar, Copiar para el profe) y a 760 le sobran ~40 px hasta la
-      barra de abajo; cualquier dato nuevo del final la tira debajo. Al
+      barra de abajo; cualquier dato nuevo del final la tira debajo. (v1.64:
+      Abandonar lo pateó sin empeorarlo, la tarjeta ocupa el alto que ya
+      tenía su renglón; con la partida terminada Pista y Nota siguen
+      viéndose prendidas, va a la misma pregunta.) Al
       terminar, ¿qué de lo de arriba deja de hacer falta (Deshacer, la fila
       de jugadas) para que el desenlace tome su lugar en vez de sumarse
       abajo? ¿Otra vez tiene que ir al costado, comiéndole la mitad del
@@ -1113,6 +1117,15 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       celu. Decidir con el revisor de UX si en la compu el modo se apaga con
       otro rótulo (o con el mismo "Editar" marcado) o si la medida tiene que
       dejar pasar un botón de modo, y escribir lo legal al lado de la medida.
+
+- [ ] **Ofrecer tablas en Posiciones** (v1.64, la otra mitad de
+      "Terminar" de lo básico de `NORTE.md`; Abandonar entró solo). Contra
+      el motor no hay una persona que acepte: haría falta un criterio (por
+      ejemplo, que acepte si la evaluación está entre −0,5 y +0,5 o la
+      posición es de tablas teóricas), con el revisor de ajedrez, y un lugar
+      al lado de Abandonar. Contra Maia podría aceptar según su rating.
+      Antes de construir, decir si hace falta: en lichess contra el motor
+      no se ofrecen tablas.
 
 ### Limpieza de código
 

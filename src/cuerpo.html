@@ -509,6 +509,16 @@ try {
       <textarea id="posNotaEsc" rows="2" placeholder="Lo que pensás antes de jugar" aria-labelledby="posNotaTit"></textarea>
       <p id="posNotaVer" class="oculto"></p>
     </div>
+    <!-- ABANDONAR (etapa 4, 26-dic; el revisor eligió la B entre cuatro):
+         en el lugar donde cae el final, tenue, porque se usa pocas veces al
+         mes; al abandonar lo reemplaza la tarjeta en ese lugar, y Deshacer
+         lo devuelve. Sin confirmar (Juan, 10-dic: deshacer mejor que
+         preguntar). Después de #posFin en el HTML para que la tarjeta
+         conserve su lugar (`.posProfeFila + #posFin`), y después de la
+         nota y de Maia: el momento crítico y la nota que se escribe son lo
+         que importa mientras se juega y no se corren por algo de pocas
+         veces al mes (con la nota cerrada, la tarjeta cae justo acá). -->
+    <div id="posAbandonarFila" class="oculto"><button type="button" id="posAbandonar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Abandonar</button></div>
   </div>
 </div>
 

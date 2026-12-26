@@ -614,7 +614,7 @@
        (el celu no cambia): cabecera con dos botones con texto, la tira como
        planilla de tres columnas que toma lo que sobra, el final, y Deshacer y
        Analizar al pie. La grilla mide lo que el tablero. */
-    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto; row-gap: 0; }
+    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto auto; row-gap: 0; }
     #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
                             margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
                             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
@@ -651,12 +651,25 @@
     #posJugadas .j:last-child { background: color-mix(in srgb, var(--acento) 14%, transparent); }
     #posJugadas.vacia { display: block; padding: var(--e-3) var(--e-4); line-height: 20px; }
     #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
-    .posAcciones { grid-row: 5; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+    /* [PC] Abandonar, en el hueco del panel donde cae el final, arriba de
+       Deshacer (revisor de UX), 32 de alto con el hover de las pastillas.
+       Fila propia, la 5: la 4 es de la nota mientras se juega y del final
+       al terminar (entonces la 5 queda vacía y el final toma el hueco) */
+    #posAbandonarFila { grid-row: 5; grid-column: 2; margin: 0 1px !important; min-width: 0;
+                        padding: var(--e-2) var(--e-4); border-top: 1px solid var(--linea); }
+    /* sin jugada de Juan guarda su lugar: la nota abierta no salta 49 px con
+       la primera jugada (en el celu va al final y no corre nada) */
+    #posAbandonarFila.sinJugada { display: flex; visibility: hidden; }
+    #posAbandonar { min-height: 0; height: 32px; padding: 0 12px 0 10px; border-radius: 16px; font-size: var(--t-secundario); }
+    #posAbandonar svg { width: 16px; height: 16px; }
+    #posAbandonar::before { inset: -2px 0; }
+    @media (hover: hover) { #posAbandonar:not(:disabled):hover { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); color: var(--texto); } }
+    .posAcciones { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                    padding: var(--e-3) var(--e-4); border-top: 1px solid var(--linea); gap: var(--e-2); }
     /* [PC] Copiar para el profe (v1.28): su renglón al pie, a 8 de
        Deshacer y Analizar, chico de 32; el pie de la tarjeta pasa a él */
     .posAcciones { margin-bottom: 0 !important; padding-bottom: var(--e-2); }
-    .posProfeFila { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+    .posProfeFila { grid-row: 7; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                     padding: 0 var(--e-4) var(--e-3); }
     .posProfeFila + #posFin { margin-top: 0; }
     #posProfe, #posAnalizar { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }

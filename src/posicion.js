@@ -644,6 +644,9 @@ function juegoPos() {
     c.in_draw = () => true;
     c.game_over = () => true;
   }
+  /* abandonada (etapa 4, "Abandonar"): se terminó aunque el tablero siga;
+     así el tablero no deja mover y el motor no contesta, en un solo lugar */
+  if (POS.abandono) c.game_over = () => true;
   return c;
 }
 /* hubo alguna jugada de Juan: si no, Deshacer y Empezar de nuevo no tienen
@@ -703,6 +706,9 @@ function jugadasPos() {
    repite (revisor de UX). */
 function finPos() {
   if (POS.error) return null;
+  /* ABANDONAR (Juan, 9-dic: "no hay botón de abandonar"): perdida, con la
+     jugada en que se dejó. Deshacer la devuelve (`posDeshacer`) */
+  if (POS.abandono) return { gano: false, titulo: "Perdiste", sub: "Abandonaste en la jugada " + POS.abandono, abandono: true };
   const c = juegoPos();
   if (!c.game_over()) return null;
   if (c.in_checkmate()) {
@@ -863,6 +869,10 @@ function pintarPosicion() {
   tira.scrollTop = tira.scrollHeight;
   tira.classList.toggle("corta", tira.scrollWidth > tira.clientWidth + 1);
   ver("posFin", !!fin);
+  /* desde la primera jugada de Juan: antes no hay partida que abandonar, y
+     el final quedaba sin "Otra vez" ni nada que analizar (revisor de UX) */
+  ver("posAbandonarFila", !fin);
+  $("posAbandonarFila").classList.toggle("sinJugada", !hayJugadaMia());
   if (fin) {
     /* el borde de acento es "se cumplió": con objetivo, el objetivo; sin
        objetivo, ganar, como siempre (revisor de UX, v1.32) */
@@ -902,7 +912,7 @@ function pintarPosicion() {
   $("posCritico").value = POS.conCritico ? "si" : "no";
   $("posVariedadNota").textContent = notaVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap);
   $("posSonido").value = SONIDO_POS;
-  $("posDeshacer").disabled = !hayJugadaMia();
+  $("posDeshacer").disabled = !hayJugadaMia() && !POS.abandono;
   pintarNota(fin);
   /* la Pista: "Pista", después "La jugada"; apagada cuando no le toca a
      Juan, al terminar y con la jugada entera ya a la vista */
@@ -1570,7 +1580,22 @@ $("posJugadas").addEventListener("click", ev => {
 /* DESHACER vuelve a la última vez que le tocaba a Juan: su jugada y la
    respuesta del motor juntas. Si el motor estaba pensando, solo la de Juan. */
 $("posPista").onclick = seguro("posición: pista", () => { pedirPista(); });
+/* ABANDONAR (Juan, 9-dic): termina como perdida en la jugada en que está
+   (la del FEN de ahora), con la respuesta del motor cortada. Deshacer la
+   devuelve. La anotación en Mis posiciones y el objetivo salen de `finPos`
+   como cualquier final */
+$("posAbandonar").onclick = seguro("posición: abandonar", () => {
+  if (!POS || POS.error || finPos() || !hayJugadaMia()) return;
+  cancelarMotorPos();
+  POS.abandono = +fenPos().split(" ")[5] || 1;
+  POS.desde = null; POS.pista = null; POS.pidePista = false;
+  pintarPosicion();
+});
 $("posDeshacer").onclick = seguro("posición: deshacer", () => {
+  /* abandonada, Deshacer saca el abandono y no una jugada: la partida
+     sigue donde estaba (como en "Borraste", deshacer en vez de confirmar,
+     Juan 10-dic) */
+  if (POS && POS.abandono) { POS.abandono = null; POS.anotado = false; pintarPosicion(); turnoDelMotor(); return; }
   if (!POS || !hayJugadaMia()) return;
   cancelarMotorPos();
   /* lo logrado después de esto va "con Deshacer" (Juan, 7-dic) */
@@ -1598,6 +1623,7 @@ function deNuevoPos() {
   cancelarMotorPos();
   pararDictado();
   POS.notas = []; POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
+  POS.abandono = null;
   POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = null; POS.maiaMin = null; POS.alFin = null; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.criticos = []; POS.critico = null; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
@@ -1647,7 +1673,8 @@ function motorDeLaFila(f, evAntes, fenAntes, critico) {
 }
 function pgnDePos(yo = "Vos", an = null) {
   const c = juegoPos();
-  const res = c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
+  const res = POS.abandono ? (POS.yo === "w" ? "0-1" : "1-0")
+    : c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
   const nv = rivalJugado(), n0 = POS.nivel0 || nv, varios = (POS.cambios || []).some(c => /nivel|Maia/.test(c));
   const motor = (esMaia(varios ? n0 : nv) ? "Maia " : "Motor, nivel ") + (varios ? n0 + " y otros" : nv);
   /* con el color cambiado a mitad, las jugadas de cada lado no son de uno
@@ -1703,7 +1730,8 @@ function textoProfe(base, an = null, sinMotor = "") {
   const fin = finPos();
   let res;
   if (fin) res = { Ganaste: "Gané", Perdiste: "Perdí" }[fin.titulo] || fin.titulo;
-  if (fin) res += " (" + fin.sub[0].toLowerCase() + fin.sub.slice(1) + ")";
+  /* "Abandonaste" le habla a Juan: para el profe, en primera persona */
+  if (fin) res += " (" + (fin.abandono ? "abandoné en la jugada " + POS.abandono : fin.sub[0].toLowerCase() + fin.sub.slice(1)) + ")";
   else {
     const toca = fenPos().split(" ")[1];
     res = toca === POS.yo ? "Sin terminar, me toca a mí (" + nom(toca) + ")" : "Sin terminar, le toca " + (esMaia(nv) ? "a Maia" : "al motor") + " (" + nom(toca) + ")";
@@ -2123,7 +2151,7 @@ function datosSigue(P, nivel, variedad) {
     nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, maiaMin: P.maiaMin, alFin: P.alFin || null, variedad, variedad0: P.variedad0,
     objetivo: P.objetivo, ap: P.ap, clave: P.clave, anotado: !!P.anotado, deshizo: !!P.deshizo,
     conPista: !!P.conPista, pistas: P.pistas || [], criticos: P.criticos || [], conCritico: !!P.conCritico, cambios: P.cambios || [],
-    notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "" };
+    notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "", abandono: P.abandono || null };
 }
 /* lo guardado vuelto partida, o null si no se puede jugar tal cual */
 function posDeDatos(d) {
@@ -2156,7 +2184,7 @@ function posDeDatos(d) {
       objetivo: d.objetivo === "ganar" || d.objetivo === "tablas" ? d.objetivo : null,
       ap: d.ap && typeof d.ap === "object" && typeof d.ap.link === "string" ? d.ap : null,
       clave: typeof d.clave === "string" ? d.clave : null, anotado: !!d.anotado, deshizo: !!d.deshizo,
-      url: typeof d.url === "string" ? d.url : "" },
+      url: typeof d.url === "string" ? d.url : "", abandono: Number.isInteger(d.abandono) && d.abandono > 0 ? d.abandono : null },
     nivel: nivel(d.nivel), variedad: variedad(d.variedad),
   };
 }

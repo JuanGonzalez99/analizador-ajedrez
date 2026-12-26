@@ -1077,6 +1077,16 @@
   #revProfeCab { display: none; }
   .revProfe:disabled { opacity: .4; cursor: default; }
   .posProfeFila + #posFin { margin-top: 20px; }
+  /* ABANDONAR (26-dic): un botón con forma de texto, tenue, en el lugar del
+     final (20 de la fila de arriba, como la tarjeta); 48 de toque solo a lo
+     ancho de su texto y 12 a cada lado, no todo el pie: un toque perdido no
+     abandona (revisor de UX) */
+  #posAbandonarFila { margin: 20px 0 0; display: flex; }
+  #posAbandonarFila.sinJugada { display: none; }
+  #posAbandonar { position: relative; display: inline-flex; align-items: center; gap: var(--e-2);
+                  min-height: 48px; padding: 0; background: none; border: 0; color: var(--tenue); }
+  #posAbandonar::before { content: ""; position: absolute; inset: 0 -12px; }
+  #posAbandonar svg { flex: none; }
   /* EL FINAL CON PESO: lo hace el título grande, no el color (un rojo para la
      derrota grita). Borde de acento solo si ganaste. "Otra vez" es el único
      principal, y solo existe acá. */

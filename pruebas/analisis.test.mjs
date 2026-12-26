@@ -4615,7 +4615,7 @@ const posicion = (() => {
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura",
      "genteDelLink", "planGente", "elegirDeGente", "cuantaGente", "textoGente", "claveGente", "gentePara", "enteroPct"].map(tomar).join("\n") +
     "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura, genteDelLink, planGente, elegirDeGente, cuantaGente, textoGente, enteroPct };")(Chess);
+    "\nreturn { finPos, maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura, genteDelLink, planGente, elegirDeGente, cuantaGente, textoGente, enteroPct };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -6349,6 +6349,37 @@ const sigue = (() => {
   return new Function("Chess", RIVAL + ["problemaDelFen", "datosSigue", "posDeDatos"].map(tomar).join("\n") +
     "\nreturn { datosSigue, posDeDatos };")(Chess);
 })();
+/* ABANDONAR (etapa 4, 26-dic): perdida con la jugada en que se dejó, el
+   tablero cerrado (no se mueve, el motor no contesta), el PGN con el
+   resultado del rival según el color, el texto del profe en primera
+   persona y el objetivo juzgado como perdido. Con negras y a mitad de un
+   ejercicio con objetivo, que es donde pesa. */
+test("Posiciones: abandonar termina la partida como perdida (26-dic)", () => {
+  const F = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 5 4";
+  for (const yo of ["w", "b"]) {
+    const c = new Chess(F), ucis = [], fens = [F], sans = [];
+    for (const san of ["Bc5", "d3", "d6"]) { const m = c.move(san); ucis.push(m.from + m.to); sans.push(m.san); fens.push(c.fen()); }
+    posicion.poner({ inicial: F, fens, sans, ucis, yo, yo0: yo, nivel0: 4, desde: null, error: null, cambios: [], objetivo: "tablas", objYo: yo, abandono: 6 });
+    const fin = posicion.finPos();
+    assert.deepEqual([fin.gano, fin.titulo, fin.sub], [false, "Perdiste", "Abandonaste en la jugada 6"], yo);
+    assert.equal(posicion.juegoPos().game_over(), true, "el tablero queda cerrado");
+    assert.match(posicion.pgnDePos("Yo"), new RegExp(`\\[Result "${yo === "w" ? "0-1" : "1-0"}"\\]`), yo);
+    posicion.medido(F, "parejo");
+    const t = posicion.textoProfe("u");
+    assert.match(t, /Resultado: Perdí \(abandoné en la jugada 6\)\. Objetivo: tablas/, yo);
+    assert.doesNotMatch(t, /abandonaste/i, "para el profe, en primera persona");
+    assert.equal(posicion.veredictoObjetivo("tablas", fin, "parejo"), "El motor la veía pareja.");
+    /* sin abandono, la misma partida sigue */
+    posicion.posActual().abandono = null;
+    assert.equal(posicion.finPos(), null);
+    assert.equal(posicion.juegoPos().game_over(), false);
+    assert.match(posicion.pgnDePos("Yo"), /\[Result "\*"\]/);
+  }
+  /* se guarda y se levanta (recargar con la partida abandonada la deja así) */
+  const d = sigue.datosSigue({ inicial: F, fens: [F], sans: [], ucis: [], yo: "w", abandono: 6 }, 4, "poca");
+  assert.equal(sigue.posDeDatos(JSON.parse(JSON.stringify(d))).pos.abandono, 6);
+  assert.equal(sigue.posDeDatos({ ...d, abandono: "x" }).pos.abandono, null);
+});
 test("la partida en curso se guarda y se levanta igual (15-dic)", () => {
   /* con negras, desde una posición del profe con objetivo y apertura */
   const F = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";

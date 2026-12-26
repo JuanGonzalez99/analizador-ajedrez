@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.63.3**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.64**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,63 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.64, Abandonar** (26-dic, noche; etapa 4, "Abandonar", Juan 9-dic: *"no
+hay botón de abandonar"*). En la partida de Posiciones, un renglón tenue
+"Abandonar" con una bandera, al pie, en el lugar donde cae la tarjeta del
+final (`#posAbandonarFila`, después de `#posFin` en `cuerpo.html` para que
+`.posProfeFila + #posFin` siga valiendo, y también después de la nota y de
+Maia: la primera vuelta lo puso antes y empujaba la caja del momento
+crítico 68 px, casi al borde de abajo a 760). Tocarlo termina la partida como
+perdida: `POS.abandono` guarda el número de jugada del FEN de ese momento,
+`finPos` devuelve "Perdiste · Abandonaste en la jugada N" (con
+`abandono: true`), y `juegoPos` da `game_over` para que el tablero no deje
+mover y el motor no conteste, en un solo lugar (la respuesta en curso se
+corta con `cancelarMotorPos`). La tarjeta aparece donde estaba el renglón,
+sin fundido, y el renglón desaparece. **Deshacer saca el abandono**, no una
+jugada, y queda prendido aunque no haya jugada de Juan. El resto sale de
+`finPos` como cualquier final: la anotación en Mis posiciones (si hubo
+jugada de Juan, `anotacionMis`), el objetivo (perdido: "El motor la veía
+…"), el PGN (`pgnDePos`: 0-1 o 1-0 según el color de Juan) y el texto del
+profe en primera persona ("Perdí (abandoné en la jugada N)", `textoProfe`,
+y `PROFE.md`). `datosSigue`/`posDeDatos` lo guardan: recargar con la
+partida abandonada la deja abandonada; en su fila de Mis posiciones no
+queda partida (está terminada). En la compu va adentro del panel, en una
+fila propia de la grilla (la 5, arriba de Deshacer; la 4 es de la nota
+mientras se juega y del final al terminar, y `mirar` vio el renglón encima
+del título de la nota en la primera vuelta), pastilla de 32 con el hover de
+las otras; al terminar la 5 queda vacía y el final toma el hueco. Prueba de unidad (los dos colores, con objetivo) y `mirar`
+("abandonar:", captura `posicion-abandonada`): la tarjeta cae donde estaba
+el renglón, nada se mueve y Deshacer lo devuelve.
+- **Decisiones**: 4 variantes sobre la pantalla (`pantallas()`, a mitad,
+  abandonada y con la hoja de "+" abierta), eligió el revisor la B con
+  ajustes. Perdieron: A, adentro de la hoja de "+" (otro alcance, "+"
+  promete una partida nueva, lo que se le pasó a Juan en la v1.6, y alarga
+  una hoja que a 760 ya se baja adentro); C, bandera en la cabecera (el peso
+  del "+" para algo de pocas veces al mes, muerta con la partida terminada,
+  y en la compu la fila de pastillas se salía del panel); D, tercera en la
+  fila de Analizar y Copiar (la parte en dos renglones en todo ancho y es
+  otro alcance). Cada cuánto: pocas veces al mes. Sin confirmación: Deshacer
+  la devuelve (Juan, 10-dic). El toque de 48 solo a lo ancho del texto más
+  12 por lado, no todo el pie, para que un toque perdido no abandone.
+  Abandonar aparece recién con la primera jugada de Juan (revisor de UX,
+  segunda vuelta: sin jugar, el final quedaba sin "Otra vez" ni nada que
+  analizar, y en ajedrez eso no es abandonar); en la compu guarda su lugar
+  con `visibility: hidden` (`.sinJugada`) para que la nota abierta no salte
+  49 px con la primera jugada. **Se acepta** que con el momento crítico
+  abierto el renglón baje 106 px al abrirse la caja arriba suyo (`mirar`,
+  "quieto"): es el último renglón de la pantalla y un control de pocas veces
+  al mes, y ponerlo arriba corría la caja del crítico, que es lo que importa
+  mientras se juega. **Se acepta** también que el aviso de prueba de abajo
+  lo tape con el crítico abierto: el aviso dura unos segundos y Abandonar no
+  se toca en serie. "[celu] La tarjeta
+  del final de Posiciones vive de 40 px" no se resuelve: se patea, sin
+  empeorar (la tarjeta ocupa el alto que ya tenía el renglón); sigue en el
+  lavado de la partida. Queda en duda: Pista y Nota siguen viéndose
+  prendidas con la partida terminada (va a esa misma pregunta). "Ofrecer
+  tablas", la otra mitad de "Terminar" de lo básico de `NORTE.md`, no entra:
+  contra el motor no hay a quién ofrecérselas con sentido (el motor no
+  "acepta" como una persona); se anota en la hoja.
 
 **v1.63.3, los modos de una pantalla también se miran en la compu** (26-dic,
 noche; prevención pendiente de la v1.63, primera parte, no cuenta como
