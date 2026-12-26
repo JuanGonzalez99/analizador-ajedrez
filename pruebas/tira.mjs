@@ -2102,7 +2102,10 @@ export const vigilarQuieto = pg => pg.evaluate(() => {
     for (const [e, dx, dy] of corridos) {
       const p = e.parentElement && set.get(e.parentElement);
       if (p && Math.abs(p[0] - dx) < 1 && Math.abs(p[1] - dy) < 1) continue;
-      const txt = `se corre ${Math.round(dx)},${Math.round(dy)} px sin que nadie toque nada: ${nombre(e)}`;
+      /* las dos cifras con palabras (26-dic: "0,106 px" se leyó como un
+         decimal, 0,1 px, y era 106 px para abajo; en castellano la coma es
+         la del decimal) */
+      const txt = `se corre ${Math.round(dy)} px en vertical y ${Math.round(dx)} en horizontal sin que nadie toque nada: ${nombre(e)}`;
       if (!q.ojos.includes(txt)) q.ojos.push(txt);
     }
     /* UN CONTADOR QUE NO TIEMBLA (20-dic, de la prevención de la v1.46: el
