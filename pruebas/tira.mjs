@@ -131,7 +131,50 @@ export async function abrirApp({ puerto = 8098, alto = 900, partida = null, anch
      un cambio de ventana que recalcule todo (revisor de UX, v1.24) */
   const pg = await b.newPage({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 2 });
   pg.on("pageerror", e => console.log("PAGEERROR:", e.message));
-  const cerrar = async () => { await b.close(); srv.close(); };
+  /* LO QUE CAMBIA SIN QUE NADIE TOQUE NADA, QUIETO, DE FÁBRICA (prevención
+     del 27-dic; causa A: cada medida de `vigilarQuieto` corría solo en la
+     zona donde se la prendió, del 16 al 21-dic una por una). Toda página
+     que levanta `abrirApp` —`mirar`, `mono` no, toda maqueta— lleva el
+     mismo vigilante prendido desde que carga hasta `cerrar`, sin nombrar
+     ninguna pantalla. Lo que pasa en los `VENTANA` ms después de un toque
+     es del toque y no se compara: toque es todo lo que hace el arnés (cada
+     `evaluate`, clic, tecla, `goto`, cambio de ventana o de tema) y todo
+     evento de entrada o scroll en la página. Lo que llega después (el
+     motor que contesta, el mes que avanza, la nube, lo que nazca) se
+     compara. Mientras corre uno por zona (`vigilarQuieto`) este calla para
+     no decir dos veces lo mismo. Al cerrar imprime "quieto, de fábrica" con
+     sus OJO. Probado con un salto metido a propósito (grita) y con la
+     pantalla de entrada quieta (cero); lo legal, al lado: lo que mueve un
+     toque, aunque tarde hasta `VENTANA`, no grita. */
+  const VENTANA = 400;
+  const fab = { tandas: 0, ojos: [] };
+  await pg.exposeBinding("__quietoAviso", (_, o) => {
+    if (o === null) fab.tandas++;
+    else if (!fab.ojos.includes(o)) fab.ojos.push(o);
+  });
+  await pg.addInitScript({ content: `window.__crearQuieto = (f) => (${crearQuieto.toString()})(f, o => window.__quietoAviso(o), ${VENTANA});
+window.__ultimoToque = performance.now();
+window.__toque = () => { window.__ultimoToque = performance.now(); };
+for (const ev of ["pointerdown", "pointerup", "pointerover", "click", "keydown", "keyup", "input", "change", "scroll", "wheel", "resize", "focusin"])
+  addEventListener(ev, window.__toque, true);
+{ const prender = () => { window.__quietoFab = window.__crearQuieto(true); };
+  if (document.body) prender(); else addEventListener("DOMContentLoaded", prender); }` });
+  {
+    const ev0 = pg.evaluate.bind(pg);
+    const toque = () => ev0(() => window.__toque && window.__toque()).catch(() => {});
+    for (const m of ["evaluate", "click", "fill", "tap", "hover", "press", "type", "check", "selectOption", "setViewportSize", "emulateMedia", "goto", "reload", "dispatchEvent", "focus"]) {
+      const orig = pg[m].bind(pg);
+      pg[m] = m === "evaluate"
+        ? async (...a) => { await toque(); return orig(...a); }
+        : async (...a) => { await toque(); const r = await orig(...a); await toque(); return r; };
+    }
+  }
+  const cerrar = async () => {
+    console.log("quieto, de fábrica:", JSON.stringify({ tandas: fab.tandas, ojos: fab.ojos.length }), "(ojos = 0)");
+    for (const o of fab.ojos.slice(0, 12)) console.log(`OJO: quieto, de fábrica: ${o}`);
+    if (fab.ojos.length > 12) console.log(`OJO: quieto, de fábrica: y ${fab.ojos.length - 12} más`);
+    await b.close(); srv.close();
+  };
 
   /* SE ENTRA POR LA LISTA, que es como lo usa el usuario, y no pegando el PGN:
      son dos caminos distintos y el del PGN no tiene el JSON del mes, o sea que
@@ -2061,8 +2104,10 @@ export async function quietoAlEncadenar(pg, zona, { cuantos = 4 } = {}) {
    `vigilarQuieto(pg)` lo prende; `leerQuieto(pg)` lo apaga y devuelve
    { tandas, ojos }. Se prende DESPUÉS del toque que arranca el trabajo:
    lo que mueve el toque no es "solo". */
-export const vigilarQuieto = pg => pg.evaluate(() => {
-  if (window.__quieto) window.__quieto.obs.disconnect();
+/* el corazón de las dos, una sola función: corre en la página (va como
+   texto en un `addInitScript` de `abrirApp`, como `window.__crearQuieto`).
+   `fabrica`: el que prende `abrirApp` solo (abajo). */
+const crearQuieto = (fabrica, avisar, VENTANA) => {
   const ids = new WeakMap(); let n = 0;
   const id = e => { if (!ids.has(e)) ids.set(e, ++n); return ids.get(e); };
   const nombre = e => {
@@ -2081,11 +2126,18 @@ export const vigilarQuieto = pg => pg.evaluate(() => {
     }
     return m;
   };
-  const q = window.__quieto = { tandas: 0, ojos: [], antes: medir(), tocados: new Set(), timer: 0, anchos: new WeakMap() };
+  const q = { tandas: 0, ojos: [], antes: medir(), tocados: new Set(), timer: 0, anchos: new WeakMap() };
+  /* el de fábrica: no dice nada mientras uno por zona mira lo mismo, y lo
+     que pasa dentro de la ventana de un toque es del toque: se mide de nuevo
+     y no se compara */
+  const delToque = () => fabrica && (window.__quieto || performance.now() - window.__ultimoToque < VENTANA);
   const comparar = () => {
     if (document.getAnimations().some(a => a.playState === "running")) { q.timer = requestAnimationFrame(() => requestAnimationFrame(comparar)); return; }
     const ahora = medir(), tocados = [...q.tocados].filter(t => t.isConnected);
-    q.tocados = new Set(); q.tandas++;
+    q.tocados = new Set();
+    if (delToque()) { q.antes = ahora; return; }
+    q.tandas++; if (fabrica) avisar(null);
+    const n0 = q.ojos.length;
     const adentro = e => tocados.some(t => t === e || t.contains(e));
     const corridos = [];
     for (const [e, a] of ahora) {
@@ -2125,6 +2177,7 @@ export const vigilarQuieto = pg => pg.evaluate(() => {
       q.anchos.set(t, { w, cambios: h ? h.cambios : 0, dicho: h && h.dicho });
     }
     q.antes = ahora;
+    if (fabrica) for (const o of q.ojos.slice(n0)) avisar(o);
   };
   q.comparar = comparar;
   q.obs = new MutationObserver(ms => {
@@ -2137,6 +2190,11 @@ export const vigilarQuieto = pg => pg.evaluate(() => {
     q.timer = requestAnimationFrame(() => requestAnimationFrame(comparar));
   });
   q.obs.observe(document.body, { attributes: true, childList: true, subtree: true, characterData: true });
+  return q;
+};
+export const vigilarQuieto = pg => pg.evaluate(() => {
+  if (window.__quieto) window.__quieto.obs.disconnect();
+  window.__quieto = window.__crearQuieto(false);
 });
 export const leerQuieto = pg => pg.evaluate(async () => {
   const q = window.__quieto; if (!q) return { tandas: 0, ojos: [] };
@@ -2151,6 +2209,8 @@ export const leerQuieto = pg => pg.evaluate(async () => {
     const corre = () => document.getAnimations().some(a => a.playState === "running");
     if (!corre()) q.comparar();
   }
+  /* suelto: el de fábrica vuelve a mirar */
+  window.__quieto = null;
   return { tandas: q.tandas, ojos: q.ojos.slice(0, 12), mas: Math.max(0, q.ojos.length - 12) };
 });
 
