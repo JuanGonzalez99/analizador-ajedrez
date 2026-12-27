@@ -1397,9 +1397,20 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
   /* al cambiar de tamaño se vuelve a llevar la app al estado, entre
      deshacer y aplicar la variante (lo que se abre se cierra al cambiar
      la ventana, igual que la variante) */
+  /* UN ESTADO QUE CAMBIA LA VENTANA (27-dic, navegar; causa C: el `antes`
+     de la maqueta volvía a 412 y las cuatro capturas "de compu" salieron
+     de celu, y nada lo dijo). Si el `antes` deja otra ventana, OJO y se
+     vuelve a la del tamaño, con el estado puesto. Lo legal, al lado: un
+     `antes` que no toca la ventana no grita. */
   const reestado = async () => { if (!estado) return;
+    const v0 = pg.viewportSize();
     if (estado.despues) await estado.despues(pg);
-    await estado.antes(pg); await pg.waitForTimeout(espera); };
+    await estado.antes(pg); await pg.waitForTimeout(espera);
+    const v1 = pg.viewportSize();
+    if (v1.width !== v0.width || v1.height !== v0.height) {
+      console.log(`OJO: ${nombre}: el estado ${estado.clave} cambia la ventana (${v0.width}×${v0.height} → ${v1.width}×${v1.height}); se vuelve a la del tamaño`);
+      await pg.setViewportSize(v0); await pg.waitForTimeout(espera);
+    } };
   const fs = await import("node:fs");
   const sueltas = [], medidas = [];
 
