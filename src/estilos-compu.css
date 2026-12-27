@@ -620,7 +620,7 @@
                             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
     #zonaPosicion.oculto::before { display: none; }
     #posTablero { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
-    #zonaPosicion > .cabvista, #posError, #posApertura, #posJugadas, #posFin, .posAcciones, .posProfeFila { grid-column: 2; margin: 0 1px !important; min-width: 0; }
+    #zonaPosicion > .cabvista, #posError, #posApertura, #posTiraFila, #posFin, .posAcciones, .posProfeFila { grid-column: 2; margin: 0 1px !important; min-width: 0; }
     body.enVista #zonaPosicion .cabvista { grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
       display: flex; flex-direction: column; align-items: stretch; gap: var(--e-3);
       padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); }
@@ -640,15 +640,28 @@
     /* la planilla: número, blancas, negras; la última, marcada con el
        acento al 14 % (la marca de lo elegido de la app), con aire a los dos
        lados; no se toca, así que no lleva hover */
-    #posJugadas { grid-row: 3; align-self: stretch; contain: size; height: auto; overflow-x: hidden; overflow-y: auto;
+    /* la planilla y, al pie, ‹ › (navegar, etapa 4): como el pie de la
+       Partida, una fila con su raya arriba */
+    #posTiraFila { grid-row: 3; align-self: stretch; display: grid; grid-template-columns: 1fr auto auto 1fr;
+                   grid-template-rows: 1fr auto; column-gap: var(--e-2); min-height: 0; }
+    #posTiraFila #posJugadas { grid-column: 1 / -1; grid-row: 1; }
+    #posTiraFila::after { content: ""; grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--linea); align-self: start; }
+    #posAnt { grid-column: 2; grid-row: 2; } #posSig { grid-column: 3; grid-row: 2; }
+    .posNav { width: 56px; height: 32px; margin: var(--e-1) 0; border-radius: 16px; z-index: 1; }
+    .posNav::before { inset: -2px 0; }
+    @media (hover: hover) { .posNav:not(:disabled):hover { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); } }
+    #posJugadas { align-self: stretch; contain: size; height: auto; overflow-x: hidden; overflow-y: auto;
                   display: grid; grid-template-columns: 44px 1fr 1fr; align-content: start;
                   white-space: normal; line-height: 28px; padding: var(--e-1) var(--e-4) var(--e-1) 0;
                   -webkit-mask-image: none; mask-image: none; scrollbar-width: thin; }
-    #posJugadas.corta { -webkit-mask-image: none; mask-image: none; }
+    #posJugadas.corta, #posJugadas.cortaDer, #posJugadas.corta.cortaDer { -webkit-mask-image: none; mask-image: none; }
+    .posNav { color: var(--texto); }
     #posJugadas .n { margin: 0; padding-left: var(--e-4); }
     #posJugadas .j { margin: 0; padding-left: var(--e-2); font-weight: 600; border-radius: 6px; }
     #posJugadas .vacio { display: block; }
-    #posJugadas .j:last-child { background: color-mix(in srgb, var(--acento) 14%, transparent); }
+    #posJugadas .j.aca { background: color-mix(in srgb, var(--acento) 14%, transparent); }
+    #posJugadas.atras .j.aca { box-shadow: none; }
+    @media (hover: hover) { #posJugadas .j:not(.aca):not(.vacio):hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 7%, transparent); box-shadow: none; } }
     #posJugadas.vacia { display: block; padding: var(--e-3) var(--e-4); line-height: 20px; }
     #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
     /* [PC] Abandonar, en el hueco del panel donde cae el final, arriba de
@@ -695,7 +708,7 @@
        vuelve cuando la caja se va */
     #posMaia { grid-column: 2; grid-row: 2; margin: 0 1px !important; min-width: 0; border-radius: 0; border-width: 0 0 1px; }
     #posJuego:has(#posMaia:not(.oculto)) #posApertura { display: none; }
-    #posJugadas .j[data-nota] { cursor: default; }
+    #posJugadas .j[data-nota] { cursor: pointer; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
     /* EL MENÚ (v1.19): colgado de su botón, del ancho del panel, sin velo ni
        "Listo" (se cierra eligiendo, con Esc o clic afuera). Nueva partida: filas
