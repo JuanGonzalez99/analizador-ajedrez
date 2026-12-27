@@ -40,7 +40,10 @@ miraba hacia dónde va todo.
    que depende de un `⏸` y no lo dice, algo ya hecho según el `git log` que
    sigue sin tachar, duplicados; y en `APRENDIZAJES.md`, una prevención
    pendiente que va por pedazos más de tres noches (pasó del 16 al 19-dic):
-   proponé el corte mínimo que alcanza.
+   proponé el corte mínimo que alcanza. Y si las Prevenciones pendientes
+   pasan del tope de 20 (el 26-dic eran 30), decilo con el número: las
+   junta la revisión del domingo, pero se crece de a una por versión y
+   nadie lo cuenta.
 4. **Que la etapa en curso cierre**: si es una etapa de módulo, ¿lo que queda
    lleva a que Juan pueda usarlo? Si un ítem se partió en tantos que no se ve
    el final, proponé el corte mínimo que alcanza ("lo suficientemente

@@ -101,19 +101,14 @@ de memoria una posición de ajedrez").
 - **Toda frase de estado que dice "trae X" o "no trae X"** (sin reloj, sin
   cadencia, sin apertura, sin medir) se prueba contra el texto crudo del
   PGN, en **cada combinación** de las condiciones que la arman (¿trae el
-  dato? ¿se puede leer?), nunca contra lo que se llegó a calcular; y en
-  las pruebas de unidad de los casos de borde, lo esperado va como
-  literal: una expresión que repite el código da verde siempre (v1.23.1:
-  la daily con `%clk` y cadencia ilegible decía "sin reloj", y su prueba
-  comparaba contra el mismo código; causa B).
-- **Una prueba que busca texto en `src/` no prueba el comportamiento**
-  (v1.36.1: "el final se anota una vez" buscaba la condición con una
-  expresión regular y daba verde con la guarda del color mal puesta). La
-  decisión sale a una función pura y se prueba con literales; y **todo
-  dato que se guarda o se dice de un final de Posiciones** se cruza con
-  el producto entero: con y sin objetivo × color igual, otro color,
-  cambiado a mitad × Otra vez y Deshacer después (la guarda del color es
-  `colorAjeno`, no `objetivoAjeno`).
+  dato? ¿se puede leer?), nunca contra lo que se llegó a calcular (v1.23.1:
+  la daily con `%clk` y cadencia ilegible decía "sin reloj"; causa B).
+- **Una prueba que repite el código no prueba el comportamiento**: ni la
+  que busca texto en `src/` con una expresión regular (v1.36.1: "el final
+  se anota una vez" daba verde con la guarda del color mal puesta) ni la
+  que calcula lo esperado con la misma expresión que el código (v1.23.1:
+  daba verde siempre). La decisión sale a una función pura y se prueba con
+  literales, en los casos de borde también.
 - **Probá posiciones, no leas código.** La lógica pura sale de
   `pruebas/extraer.mjs` (análisis: `observarJugada`, `partesDeLaExplicacion`,
   `explicarJugada`, `derivarFilas`, `categorizar`…) y de
@@ -185,31 +180,48 @@ de memoria una posición de ajedrez").
   algo chico, y con el Stockfish del repo para saber qué come de verdad: el
   motor falso de `npm run frases` nunca come una pieza que ya venía colgada
   (v1.2.2, v1.2.3 y v1.7.1, causas B y C).
-- **Una cuenta que ya existe se reusa, no se reescribe** (v1.2.3 y v1.30,
-  causa B): la copia se separa en el caso raro (la coronación, una categoría
-  que la original no miraba). Ante una cuenta nueva, grepeo si ya hay otra
-  y pruebo las dos en el caso raro.
-  **Un barrido que da "0 diferencias" solo prueba lo que mira**: antes de
+- **Lo que ya se resolvió en un lugar se lee de ahí** (causa B; con regla
+  escrita desde la v1.2.3 y repetida tres veces en la semana del 20-dic:
+  v1.56.1 el giro leía el PGN en tres lugares y no `ladoDelUsuario`, v1.61
+  el explorador leyó la caché sin el `otraProf` que el Mes ya tenía, v1.62
+  "El motor jugó" cuando `textoApertura` ya decía "La partida dejó"). Una
+  cuenta, una limpieza o un eje (quién jugó, de qué lado está Juan, qué
+  profundidad cuenta) que ya resolvió una función se reusa, no se
+  reescribe: la copia se separa solo en el caso raro (la coronación, una
+  categoría que la original no miraba), y las dos se prueban ahí. Ante
+  algo nuevo, grepeá si ya hay quién lo decide. Vale igual para **toda
+  entrada de afuera**: un FEN de link, la cabecera de un PGN, una posición
+  armada a mano pasan por la misma limpieza que las demás (v1.5: la
+  cabecera FEN entraba sin `limpiarFen` y un "KQkq" sin torres colgaba a
+  Stockfish), lo de después sale de lo ya limpiado, y se prueba cada camino
+  con enroques y al paso imposibles y con el dato escrito raro. Y **toda
+  lectura de lo guardado dice lo que deja afuera** (grepeá `cache.leer(`
+  en el cambio: lo que no se lee por otra profundidad o variante se cuenta
+  y se dice). Como la regla escrita no
+  alcanzó, pedí además la prueba estática "solo la dueña lo decide", como
+  la de `ladoDelUsuario` en `npm test` (ninguna comparación del lado fuera
+  de ella).
+- **Un barrido que da "0 diferencias" solo prueba lo que mira**: antes de
   creerle, confirmo que lo que compara incluye lo que el arreglo toca (la
   fila de `decir` en `pruebas/frases.mjs`, la prueba de unidad, la medida
   de `mirar`). Hasta la v1.2.3 la fila no tenía `colgada` (causa C).
 - Los scripts que armes son andamio (tu carpeta de trabajo o
   `pruebas/maqueta-*.mjs`, que no se commitea) y al terminar borrás **solo
   los que creaste, por nombre**: el scratchpad es compartido (v1.5).
-- **Toda entrada de afuera pasa por la misma limpieza que las demás**: un
-  FEN de link, la cabecera de un PGN, una posición armada a mano o lo que
-  venga (v1.5, causa B: la cabecera FEN entraba sin `limpiarFen` y un
-  "KQkq" sin torres colgaba a Stockfish). Lo que se usa después sale
-  de lo ya limpiado, nunca del texto crudo; pruebo cada camino de entrada
-  con enroques y al paso imposibles y con el dato escrito raro.
-- **Una frase se prueba en el producto de sus estados, no en uno** (v1.28
-  y otra vez en la v1.32, causa B). Ejes: quién habla y quién lee, cada
-  desenlace (mate de cada lado, las cuatro tablas, sin terminar con cada
-  turno), cada ajuste que se cambia a mitad (igual, cambiado antes, a
-  mitad) y cada lugar donde sale el mismo dato (link y cabecera, arranque y
-  final, tarjeta y tabla), con el caso que los hace distintos. Todo dato o
-  frase nueva entra a la prueba de estados de `npm test`; si no entra, es
-  un hallazgo.
+- **Una frase o un dato se prueban en el producto de sus estados, no en
+  uno** (v1.28, v1.32, v1.36.1 y v1.62.1, causa B: "Ninguna de las 3" y
+  "Hay 2 a otra profundidad" se probaron cada una sola). Ejes: quién habla
+  y quién lee, cada desenlace (mate de cada lado, las cuatro tablas, sin
+  terminar con cada turno), cada ajuste que se cambia a mitad (igual,
+  cambiado antes, a mitad), lo que viene después (Otra vez, Deshacer) y
+  cada lugar donde sale el mismo dato (link y cabecera, arranque y final,
+  tarjeta y tabla), con el caso que los hace distintos (en un final de
+  Posiciones: con y sin objetivo × color igual, otro, cambiado a mitad ×
+  Otra vez y Deshacer; la guarda del color es `colorAjeno`, no
+  `objetivoAjeno`). Dos ramas del mismo corte dicen el mismo verbo (v1.62;
+  hoy la tabla `umbrales` de `npm test`: al sumar un renglón de estado, se
+  suma su grupo). Todo dato o frase nueva entra a la prueba de estados de
+  `npm test`; si no entra, es un hallazgo.
 - **Lo que la app le sugiere a Juan se puede hacer con su tablero** (v1.38,
   causa B: la Pista decía "coronar torre" y Posiciones corona siempre a
   dama; en Saavedra, seguirla era ahogado). Toda pista, flecha o "la mejor
@@ -249,11 +261,6 @@ de memoria una posición de ajedrez").
   transposición que llega en otro ply. Atrapa todo rótulo de alcance
   ("hasta", "en total", "siempre") y todo máximo que nombra una cantidad
   fija.
-- **Toda lectura de la caché dice lo que deja afuera** (v1.61, causa B:
-  el explorador leyó `cache.leer(id, prof, vte)` sin el `otraProf` que el
-  Mes ya tenía, y decía "ninguna analizada" de partidas analizadas a otra
-  profundidad). Grepeá `cache.leer(` en el cambio: lo que no se lee por
-  otra profundidad o variante se cuenta y se dice.
 
 ## Qué decidís vos y qué no
 

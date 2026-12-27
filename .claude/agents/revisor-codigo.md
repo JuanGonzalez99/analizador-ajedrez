@@ -64,7 +64,11 @@ de distinta manera, o si una prueba da verde sin probar nada.
    razón), o lo importante que no tiene ninguna. La pregunta para cada una:
    **si borro lo que dice cuidar, ¿se pone roja?** Vale igual para las
    medidas de `mirar.mjs` y las reglas del mono, y para una constante de
-   tamaños o anchos copiada en dos lugares que un día se separan.
+   tamaños o anchos copiada en dos lugares que un día se separan. Y la
+   pregunta al revés para las medidas del arnés: **¿calla ante lo legal de
+   su regla?** (una parte en cero, algo acotado a propósito; v1.59:
+   `leyendaFuera` daba dos OJO falsos porque se probó solo contra el error).
+   Una medida que grita en falso se vuelve ruido y tapa las de verdad.
 3. **Código muerto**: funciones que nadie llama, ramas de opciones que ya no
    existen (toda opción de Ajustes, dial o forma de prueba que se descartó
    deja su rama, su CSS y su prueba: buscá las tres), CSS de clases que no
@@ -79,6 +83,11 @@ de distinta manera, o si una prueba da verde sin probar nada.
    (los que arman `R`, lo que se guarda y se vuelve a cargar). Si un campo o
    un arreglo está en un camino y falta en otro, es un error (v1.52, v1.53:
    `POS.criticos` y `clk` llegaban a algunos), y pedí el chequeo que lo exija.
+   Y la otra cara: **un eje que ya decide una función se lee de ella**
+   (quién jugó, de qué lado está Juan, qué profundidad cuenta). Una segunda
+   decisión del mismo eje en otro pedazo es un error aunque hoy coincida
+   (v1.56.1, v1.61, v1.62); proponé la prueba estática "solo la dueña lo
+   decide", como la de `ladoDelUsuario` en `npm test`.
 
 No buscás estilo por el estilo (nombres, formato, orden de funciones): no
 abarata nada y genera diffs que hay que revisar.

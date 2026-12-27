@@ -77,33 +77,29 @@ principio. El texto de cada una tal como estaba sigue en el historial de git
 contra la causa" (27-nov, una tanda por noche) se cierra acá: las ocho que
 le quedaban se reescribieron hoy como principios y se juntaron abajo.
 
+**Juntadas otra vez el 27-dic** (revisión del criterio): eran 30 y quedan 18. Las sueltas de la semana entraron al principio que les toca, con su nombre en negrita adentro; los estados (seis) y el contraste (dos) quedaron arriba, donde el revisor de rumbo había puesto las de la v1.64, y ninguna se archivó: todas siguen sin hacer y con sentido. El texto de antes, en el historial de git (el commit de la revisión del 27-dic y su padre).
+
 **Primero** (revisión del criterio, 6-dic: la causa A se repitió unas doce veces en la semana, y el patrón que queda es que **cada medida corre solo en la pasada donde nació**: `costado` solo con nombres largos, v1.29; `reservaPasada` solo en `#vExp`, v1.30; el aviso medido quieto, v1.28; lo fijo solo con el scroll arriba, v1.27). Hechas: la segunda parte del registro (8-dic), "Un rótulo, un sentido por captura" (9-dic), "Un aire que dependía de algo que se esconde" (10-dic), "Todo tramo de ancho, no solo el del ítem" (11-dic), "El dato más largo de todo texto variable, no solo los nombres" (12-dic), y "Todo lo que cambia sin que Juan toque nada, quieto" en cuatro pedazos (16 al 19-dic: la medida, la última partida y el mes; las encadenadas y la barra de vivo a firme; Posiciones mientras contesta el motor; el momento crítico, con su captura `posicion-critico`). Sigue el resto:
 - **Todo lo que cambia sin que Juan toque nada, quieto, de fábrica** (la primera parte y los pedazos del 16 al 21-dic, en el registro; causa A, cada medida corría solo en su zona). `vigilarQuieto` prendido de fábrica en `abrirApp` de `tira.mjs` (o sea en `mirar` y en toda maqueta), no por zona. Se prueba con los "faltan N" del Mes y un salto metido a propósito (que grite) y con una pantalla quieta (cero). Con eso se cierra: lo de la nube espera a que corra (⏸ "La nube"), el reloj y el dictado de la nota lo heredan al nacer, "lo que se carga no salta al llegar" ya lo mide `esqueletosQueSaltan` (v1.59), y el encadenar con flecha en toda zona fija pasa a "Mouse, teclado y toque prometen lo mismo y cumplen". Atrapa todo lo que se actualice solo, también lo que nazca.
 
-- **Todo desenlace tiene salida** (revisor de UX, v1.64; causa A: el estado "cero" de Abandonar se capturó, pero se miró como forma —dónde cae la tarjeta— y no como qué le ofrece el final a Juan: "Perdiste" sin "Otra vez" ni nada prendido). En `mirar`, en cada captura con un desenlace a la vista (`#posFin` y los finales de las demás pantallas), OJO si no tiene ningún botón principal prendido y la partida no llegó terminada. Lo legal, al lado: una posición que llegó ya terminada, sin "Otra vez". Atrapa todo control que termina o reemplaza algo, un ejercicio resuelto sin "Siguiente" y una carga que falló sin "Reintentar".
-- **Un estado del arnés que no llega es un error** (revisor de UX, v1.64; causa A: `ancho-1920-posicion-posNota` sale igual byte a byte que `ancho-1920-posicion` desde antes, y nadie lo frenó porque la OJO de "capturas idénticas" queda al final de la salida). Que esa OJO, para las capturas de la app (no las `mq-`), falle en `npm test` leyendo la última corrida, o que `mirar` termine con código de error. Lo legal, al lado: los pares que ya se declaran iguales a propósito (`iguales` de `capturasRepetidas`). Atrapa todo estado de `mirar` que no se pinta.
+- **Todo estado que existe, en las capturas, y que falte uno grita** (causa A, la más repetida: siete veces en la semana del 20 al 26-dic pese a dos reglas escritas sobre estados —v1.58 la falla tapada por la hoja abierta, v1.60 variantes sin "falló" ni 386 con lo más largo, v1.61 una posición y no el recorrido, v1.62.1 el Mes vacío, v1.63 Editar en la compu y las filas que cambian de alto entre estados, v1.64 un final sin salida—, así que pasa entera de regla escrita a medida del arnés). Juntadas acá el 27-dic (revisión del criterio) seis que estaban sueltas; cada parte conserva su nombre en negrita y se hace por separado, en este orden:
+  - **Todo desenlace tiene salida** (revisor de UX, v1.64; causa A: el estado "cero" de Abandonar se capturó, pero se miró como forma —dónde cae la tarjeta— y no como qué le ofrece el final a Juan: "Perdiste" sin "Otra vez" ni nada prendido). En `mirar`, en cada captura con un desenlace a la vista (`#posFin` y los finales de las demás pantallas), OJO si no tiene ningún botón principal prendido y la partida no llegó terminada. Lo legal, al lado: una posición que llegó ya terminada, sin "Otra vez". Atrapa todo control que termina o reemplaza algo, un ejercicio resuelto sin "Siguiente" y una carga que falló sin "Reintentar".
+  - **Un estado del arnés que no llega es un error** (revisor de UX, v1.64; causa A: `ancho-1920-posicion-posNota` sale igual byte a byte que `ancho-1920-posicion` desde antes, y nadie lo frenó porque la OJO de "capturas idénticas" queda al final de la salida). Que esa OJO, para las capturas de la app (no las `mq-`), falle en `npm test` leyendo la última corrida, o que `mirar` termine con código de error. Lo legal, al lado: los pares que ya se declaran iguales a propósito (`iguales` de `capturasRepetidas`). Atrapa todo estado de `mirar` que no se pinta.
+  - **Los estados de siempre, que falte uno grita** (revisor de rumbo, 26-dic; v1.58, v1.60, v1.61, v1.62.1, v1.63). En `pantallas({ estados })` de `tira.mjs`, una lista fija `ESTADOS_DE_SIEMPRE` (vacío, cargando, falló, a mitad, lleno o largo, lo que se abre abierto, y cada modo que prende un botón de la pantalla), con OJO "falta el estado X" por cada uno que la maqueta no dibuje ni excuse con `sin: { falló: "por qué" }`. Lo legal, al lado: una pantalla sin carga que lo excusa no grita. Reemplaza a las dos reglas escritas que no alcanzaron (la de `CLAUDE.md`, "Decidir la forma", y la de `revisor-ux.md`, "Una zona tiene tantos estados").
+  - **El alto de las filas repetidas, igual entre estados** (revisor de UX, variantes de la v1.63; causa A: en la C a 1366 los títulos pasaban a dos y tres renglones al entrar a Editar, y cada estado se miró por separado). En `pantallas({ estados })` de `tira.mjs`: por cada lista o grilla de filas hermanas de la misma clase que esté en dos estados de la misma pantalla, el alto de cada fila en uno y en otro; OJO si cambia. Lo legal, al lado: una fila que suma un renglón por un dato propio (un "Lograda" de dos renglones) en los dos estados por igual no grita. Atrapa toda fila que gana un control al abrir un modo, un hover que suma un botón, una insignia que aparece.
+  - **Lo abierto que no tiene nada, y toda pantalla con datos también con cero** (revisor de UX, v1.62.1; causa A: `mirar` nunca arma un Mes vacío, y la regla "cero, pocas y muchas" no se aplicó a las tablas del Mes). En `mirar`, un estado con cero datos en cada pantalla que muestra datos; el primero, el Mes vacío (la partida de prueba con `TimeControl "1/259200"`, como `pruebas/maqueta-vacio.mjs`, que no se commitea: copiar su arranque). Y una medida en `MEDIDAS_POR_CAPTURA`, "abierto vacío": OJO a todo `details[open]` o `[aria-expanded=true]` visible cuyo contenido debajo del título mida menos de 8 px o no tenga texto. Lo legal, al lado: cerrado, o abierto con un solo renglón de mensaje. Probarla con el Mes vacío (grita) y el lleno (cero). Atrapa toda sección, ayuda u hoja que se abra a nada.
+  - **Lo que solo aparece en un estado que ninguna partida de prueba trae** (era "Todo estado que existe, en las capturas", 20-dic). `mirar` suma una partida perdida (la sintética con negras) a los mismos anchos que las otras, para que pase todo lo que solo aparece al perder (v1.51: el banderín pegado a la tarjeta a 1280 y 1366), y `espacios()` mide también los hijos con posición absoluta contra el de arriba (4 px como mínimo). `pantallas({ estados })` suma solos: toda hoja que scrollea, bajada hasta el fondo (v1.39); mouse sobre la primera fila clickeable y foco con ↓ cuando hay filas (v1.55); y sugiere el final de una rama sin continuaciones en toda pantalla que se recorre bajando un nivel (v1.55). Y **toda jugada analizada con su renglón en la tarjeta**: `mirar` recorre todas las filas y marca OJO si `vSub` y `vExp` quedan vacíos (v1.41, v1.43; se prende con el lavado de "La tarjeta de una jugada de libro", antes saltaría con lo ya sabido).
+  Atrapa todo estado que no se dibujó, no se pintó o se miró solo, en `mirar` y en toda maqueta, también en lo que todavía no existe.
 
-- **Los estados de siempre, que falte uno grita** (revisor de rumbo, 26-dic; la causa A se repitió cinco veces en la semana pese a dos reglas escritas sobre estados: v1.58 falló con la hoja abierta, v1.60 variantes sin "falló", v1.61 una posición y no el recorrido, v1.62.1 el Mes vacío, v1.63 Editar en la compu). En `pantallas({ estados })` de `tira.mjs`, una lista fija `ESTADOS_DE_SIEMPRE` (vacío, cargando, falló, a mitad, lleno o largo, lo que se abre abierto, y cada modo que prende un botón de la pantalla), con OJO "falta el estado X" por cada uno que la maqueta no dibuje ni excuse con `sin: { falló: "por qué" }`. Lo legal, al lado: una pantalla sin carga que lo excusa no grita. Va dentro de "Todo estado que existe" cuando lo junte el domingo.
-
-- **Todo fondo con tinte donde cae una jugada** (revisor de UX, v1.57; causas A, F y D). `elegidaEnCadaCategoria` midió la elegida en cada categoría y no la vecina de su renglón: el `.aca` de la planilla deja siete de once debajo de 4,5, porque la v1.56 calibró los `--ct-` contra `--superficie` suponiendo que era lo más claro donde caen. Generalizarla: por cada fondo con tinte donde puede caer una jugada (`.aca`, `.sel`, el hover de la fila, `--elevada`, `div.var`), pintar las once, el rival y la pendiente como jugada común y medir en el píxel; y en `analisis.test.mjs`, cada `--ct-` contra el fondo más claro de esa lista. Va con el arreglo ("[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5"): hoy daría rojo. Atrapa todo tinte nuevo de renglón y todo token calibrado contra un solo fondo.
-
-**Sueltas, de la semana del 19 al 25-dic** (las junta la revisión del domingo en su principio):
-
-- **Lo que se prende con un botón de la pantalla, también en la compu, y el hover de los textos tocables** (revisor de UX, v1.63; causa A: `mirar` fotografía Mis posiciones en la compu solo cerrada y sin mouse, así que la ✕ de Editar salió de 48 y "Editar" con la pastilla del hover genérico). La primera parte se hizo el 26-dic (los modos de `data-modo` en la pasada de compu; ver el registro). Falta `hoverSinAire` en `tira.mjs`: todo `button` de fondo transparente que con `pg.hover` se rellena y tiene relleno horizontal menor a 4 es OJO. Lo legal, al lado: los que anulan el hover (`.enlace`, `.avisoAccion`, `.volver`) y los íconos redondos con su ancho. Y que `mirar` avise si en `capturas/` hay PNG de maquetas más viejos que el último `juntar` (las c-*-1366 que vio el revisor decían v1.62.2). Atrapa todo modo nuevo de una pantalla y todo texto que se toca.
-- **La acción de un aviso no se llama como un botón de su pantalla** (revisor de UX, v1.63; causa B: "Deshacer" del aviso de empezar de cero caía debajo del Deshacer de la jugada). En `tira.mjs`, con un aviso abierto (`AVISOS_DE_BOTON`), OJO si el texto de su acción es igual al de un botón visible fuera del aviso. Lo legal, al lado: "Deshacer" de "Borraste «…»" en la lista, donde no hay otro. Atrapa todo aviso con acción nuevo.
-- **El alto de las filas repetidas, igual entre estados** (revisor de UX, variantes de la v1.63; causa A: en la C a 1366 los títulos pasaban a dos y tres renglones al entrar a Editar, y cada estado se miró por separado). En `pantallas({ estados })` de `tira.mjs`: por cada lista o grilla de filas hermanas de la misma clase que esté en dos estados de la misma pantalla, el alto de cada fila en uno y en otro; OJO si cambia. Lo legal, al lado: una fila que suma un renglón por un dato propio (un "Lograda" de dos renglones) en los dos estados por igual no grita. Atrapa toda fila que gana un control al abrir un modo, un hover que suma un botón, una insignia que aparece.
-- **Lo abierto que no tiene nada, y el Mes vacío en el arnés** (revisor de UX, v1.62.1; causa A: `mirar` nunca arma un Mes vacío, y la regla "cero, pocas y muchas" no se aplicó a las tablas del Mes). En `mirar`, un estado del Mes vacío (la partida de prueba con `TimeControl "1/259200"`, como `pruebas/maqueta-vacio.mjs`, que no se commitea: copiar su arranque); y una medida en `MEDIDAS_POR_CAPTURA`, "abierto vacío": OJO a todo `details[open]` o `[aria-expanded=true]` visible cuyo contenido debajo del título mida menos de 8 px o no tenga texto. Lo legal, al lado: cerrado, o abierto con un solo renglón de mensaje. Probarla con el Mes vacío (grita) y el lleno (cero). Atrapa toda sección, ayuda u hoja que se abra a nada.
-- **Los rótulos reservados** (revisor de UX, v1.61; causa B). En `npm test`, una tabla chica de rótulos que nombran una medida (Pérdida, Se te fue, Sacaste, Precisión…) con el pedazo de `src/` dueño de cada uno: falla si el rótulo aparece en un texto armado en otro pedazo. Lo legal, al lado: el mismo rótulo en un comentario o en el pedazo dueño no grita. Atrapa todo rótulo que se repite con otra cuenta.
-- **Un porcentaje que viene de afuera, mirado en lo hondo** (revisor de ajedrez, v1.60; causa D). Una prueba que recorra `gente.json` desde la inicial y cuente las filas que se muestran con menos de `POCAS_GENTE`: todas tienen que salir "—" en Sacan y con su n en el título. Y antes de fijar un corte de filas, listar lo que queda entre el 1 % y el corte en las posiciones con n ≥ 3.000. Y el título de la fila en `mirar`, con las tres situaciones de la gente (posición y jugada, posición sin la jugada, sin la posición), con fila tuya y sin ella, y en tu jugada y en la del rival (segunda vuelta: "casi no la juega" salía también sin la posición; causa A). Atrapa toda cifra de una fuente externa, todo corte elegido por el largo de la tabla y toda frase que lea un dato de afuera sin mirar si llegó.
-- **El anillo de foco, la misma caja que el fondo** (revisor de UX, v1.60; causa A). En `mirar`, en cada ancho de compu, dar foco con el teclado a todo elemento con fondo de hover y comparar la caja del anillo (caja más `outline-offset` y ancho, o la de sus `box-shadow` de anillo) con la del fondo pintado (la celda más sus `box-shadow` de extensión): OJO si difieren en más de 2 px. Lo legal, al lado: un botón sin fondo estirado con `outline-offset: 2px` no grita. Atrapa toda fila o celda con fondo estirado: el explorador, la planilla de la compu, las listas de Posiciones y del Mes.
-- **La Pista no queda colgada** (v1.58, causa A): el mono toca Reintentar
-  con una pista en curso, y una regla: "Buscando una pista…" no dura más
-  que el motor. Atrapa todo botón que cancela al motor sin mirar quién lo
-  estaba usando.
+- **El contraste, contra lo que de verdad está detrás** (causas A, C, D y F). Juntadas el 27-dic dos que eran la misma medida calibrada contra un solo fondo:
+  - **Todo fondo con tinte donde cae una jugada** (revisor de UX, v1.57). `elegidaEnCadaCategoria` midió la elegida en cada categoría y no la vecina de su renglón: el `.aca` de la planilla deja siete de once debajo de 4,5, porque la v1.56 calibró los `--ct-` contra `--superficie` suponiendo que era lo más claro donde caen. Generalizarla: por cada fondo con tinte donde puede caer una jugada (`.aca`, `.sel`, el hover de la fila, `--elevada`, `div.var`), pintar las once, el rival y la pendiente como jugada común y medir en el píxel; y en `analisis.test.mjs`, cada `--ct-` contra el fondo más claro de esa lista. Va con el arreglo ("[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5"): hoy daría rojo.
+  - **El texto pintado, en toda pantalla y corte** (4-dic y v1.52; causas C, D y A). Para todo elemento a la vista con texto propio, su color mezclado con la opacidad acumulada contra el fondo que de verdad está detrás (`elementsFromPoint` hasta el primer fondo opaco), 4,5 o 3 según el tamaño, con excepciones escritas; y todo `::placeholder` visible tiene que ser un token del sistema y dar 4,5. La primera parte ya es `textoSinContraste` (v1.56, en el registro); falta el placeholder, que quedó en el gris de Chrome en el momento crítico, aprobado por la descripción.
+  Atrapa todo tinte nuevo de renglón, todo token calibrado contra un solo fondo y todo texto apagado sobre una superficie más clara, en toda pantalla.
 
 **Lo que se ve, medido en toda captura** (causas A y C; van en `mirar` y en
 `pantallas()` de `tira.mjs` a la vez, en cada ancho, para que ninguna
-corra solo en la pasada donde nació):
+corra solo en la pasada donde nació; los estados y el contraste, de arriba,
+también son de acá):
 
 - **Nada tapa al tablero ni a lo fijo, en toda captura y toda variante.**
   Una sola medida en `MEDIDAS_POR_CAPTURA`: todo elemento visible y opaco
@@ -132,21 +128,13 @@ corra solo en la pasada donde nació):
   que nunca se puede llenar**: todo `min-height` en `lh` que supere el
   máximo de renglones que el código deja escribir ahí es OJO. (v1.38, v1.45,
   v1.46.1, v1.52, 16-dic; causas A, D y E.) **Y lo que flota** (revisor de UX, 21-dic, variantes del aviso; causa A): la B del aviso salió "no tapa nada" medida con un texto de un renglón y con el más largo tapaba la planilla; `avisoTapa` y la línea `aviso encima:` de `mirar` miden con el texto más largo de los `avisar("…")` de `src/` (grep al correr, no a mano) y con acción, y OJO si en la compu pasa de un renglón.
-- **Todo estado que existe, en las capturas.** `mirar` suma una partida
-  perdida (la sintética con negras) a los mismos anchos que las otras, para
-  que pase todo lo que solo aparece al perder (v1.51: el banderín pegado a
-  la tarjeta a 1280 y 1366), y `espacios()` mide también los hijos con
-  posición absoluta contra el de arriba (4 px como mínimo).
-  `pantallas({ estados })` suma solos: toda hoja que scrollea, bajada hasta
-  el fondo (v1.39); mouse sobre la primera fila clickeable y foco con ↓
-  cuando hay filas (v1.55); y sugiere el final de una rama sin
-  continuaciones en toda pantalla que se recorre bajando un nivel (v1.55).
-  Y **toda jugada analizada con su renglón en la tarjeta**: `mirar` recorre
-  todas las filas y marca OJO si `vSub` y `vExp` quedan vacíos (v1.41,
-  v1.43; se prende con el lavado de "La tarjeta de una jugada de libro",
-  antes saltaría con lo ya sabido). Atrapa todo lo que solo existe en un
-  estado que ninguna partida de prueba trae.
-- **Una marca dice lo que es.** En `mirar`, por pantalla, OJO para todo
+- **Una marca o una palabra dice una sola cosa** (era "Una marca dice lo
+  que es"; el 27-dic absorbió "La acción de un aviso no se llama como un
+  botón de su pantalla" y "Los rótulos reservados": la causa B de rótulos
+  se repitió cuatro veces en la semana —"se te fue" de la v1.61, que ya era
+  `seTeFue`; "Mis partidas" bajo "5 posiciones" y "Deshacer" dos veces en
+  la v1.63; "se terminaron" contra "no llega" en la v1.62— pese a la regla
+  escrita de grepear `src/`). En `mirar`, por pantalla, OJO para todo
   botón o `[role=button]`: inerte (`.inerte`, `aria-disabled`, `disabled`)
   que conserve `cursor: pointer`, un hover que cambia algo o `tabindex="0"`
   (v1.50, causa G); con borde de `--acento` sin `aria-pressed="true"`,
@@ -154,19 +142,22 @@ corra solo en la pasada donde nació):
   más y ancho distinto del alto, o con el círculo con borde de la tuerca
   sin ser la tuerca (v1.47, causa B); un desenlace que dice "se logró" sin
   la marca de cumplido, o al revés (v1.32); un número con decimales dos
-  veces en los textos de la misma tarjeta (v1.46.1); y en `npm test`, las
-  palabras de las categorías (Mejor, Genial, Brillante, Excelente, Error,
-  Grave, Omisión, Libro, "la única") en rótulos, encabezados y opciones
-  fuera de su sentido, con lista blanca (v1.21). Atrapa toda marca o
-  palabra reusada para otra cosa.
-- **El contraste del texto pintado, en toda pantalla y corte** (4-dic y
-  v1.52; causas C, D y A). Para todo elemento a la vista con texto propio,
-  su color mezclado con la opacidad acumulada contra el fondo que de verdad
-  está detrás (`elementsFromPoint` hasta el primer fondo opaco), 4,5 o 3
-  según el tamaño, con excepciones escritas; y todo `::placeholder` visible
-  tiene que ser un token del sistema y dar 4,5. Hoy se mide solo en Armar y
-  `amedias`; la planilla quedó con el rival a 2,7–2,9 y el placeholder del
-  momento crítico en el gris de Chrome, aprobado por la descripción.
+  veces en los textos de la misma tarjeta (v1.46.1). **La acción de un
+  aviso no se llama como un botón de su pantalla** (revisor de UX, v1.63;
+  causa B: "Deshacer" del aviso de empezar de cero caía debajo del Deshacer
+  de la jugada): en `tira.mjs`, con un aviso abierto (`AVISOS_DE_BOTON`),
+  OJO si el texto de su acción es igual al de un botón visible fuera del
+  aviso; lo legal, al lado: "Deshacer" de "Borraste «…»" en la lista, donde
+  no hay otro. En `npm test`, las palabras de las categorías (Mejor,
+  Genial, Brillante, Excelente, Error, Grave, Omisión, Libro, "la única")
+  en rótulos, encabezados y opciones fuera de su sentido, con lista blanca
+  (v1.21); y **los rótulos reservados** (revisor de UX, v1.61): una tabla
+  chica de rótulos que nombran una medida (Pérdida, Se te fue, Sacaste,
+  Precisión…) con el pedazo de `src/` dueño de cada uno, que falla si el
+  rótulo aparece en un texto armado en otro pedazo; lo legal, al lado: el
+  mismo rótulo en un comentario o en el pedazo dueño no grita. Atrapa toda
+  marca, palabra, rótulo o acción reusados para otra cosa, en toda pantalla
+  y todo aviso nuevo.
 - **La compu medida como compu** (causa D, la más repetida en la compu).
   En `pantallas()`, OJO cuando a 1366 todas las variantes tienen el mismo
   orden de bloques (v1.55: el celu reubicado); en `mirar`, OJO cuando a
@@ -195,20 +186,40 @@ corra solo en la pasada donde nació):
   no repite el botón; dos grupos con los mismos textos (blancas | negras)
   no tienen dos formas (v1.19); lo actual de toda lista con scroll lleva
   `aria-current` (v1.19); y a cada clic de un monitor, OJO si aparece en
-  otra caja un texto que ya se veía (v1.45). Atrapa todo control, fila,
-  menú o lista nuevos, en cualquier pantalla.
-- **Los atajos, completos.** En `npm test`, cada `aria-keyshortcuts` de
-  `cuerpo.html` tiene su tecla en la ayuda de `?` (v1.45); en `mirar`, a
-  1366, OJO por cada botón marcado `data-seguido` sin atajo (v1.38); y OJO
-  cuando un texto de ayuda nombra algo que no está en la pantalla (v1.55).
+  otra caja un texto que ya se veía (v1.45). El 27-dic absorbió tres
+  sueltas, con su nombre:
+  **el anillo de foco, la misma caja que el fondo** (revisor de UX, v1.60;
+  causa A, con la regla en dos archivos: el fondo se estiró en
+  `estilos-compu.css` y el foco vive en `estilos.css`): en `mirar`, en cada
+  ancho de compu, dar foco con el teclado a todo elemento con fondo de
+  hover y comparar la caja del anillo (caja más `outline-offset` y ancho, o
+  la de sus `box-shadow` de anillo) con la del fondo pintado (la celda más
+  sus `box-shadow` de extensión), OJO si difieren en más de 2 px; lo legal,
+  al lado: un botón sin fondo estirado con `outline-offset: 2px` no grita.
+  **El hover de los textos tocables** (revisor de UX, v1.63; la otra mitad,
+  los modos de `data-modo` en la compu, se hizo el 26-dic): `hoverSinAire`
+  en `tira.mjs`, todo `button` de fondo transparente que con `pg.hover` se
+  rellena y tiene relleno horizontal menor a 4 es OJO; lo legal, al lado:
+  los que anulan el hover (`.enlace`, `.avisoAccion`, `.volver`) y los
+  íconos redondos con su ancho. Y **los atajos, completos**: en `npm test`,
+  cada `aria-keyshortcuts` de `cuerpo.html` tiene su tecla en la ayuda de
+  `?` (v1.45); en `mirar`, a 1366, OJO por cada botón marcado
+  `data-seguido` sin atajo (v1.38); y OJO cuando un texto de ayuda nombra
+  algo que no está en la pantalla (v1.55). Atrapa todo control, fila,
+  menú, atajo, texto que se toca o lista nuevos, en cualquier pantalla.
 - **Nada vivo sin salida.** En `npm test`, la tabla de la nota (escuchando,
   escribiendo, abierta, terminada) × (Nota, tocar la tira, Deshacer, jugar):
   el micrófono nunca queda prendido si la caja no muestra lo que se dicta, y
   cada camino se empieza desde algo visible (v1.45); en `mirar`, con
   `QUE_CORRE`, en toda pantalla donde se arranca un trabajo (`ocupado(true)`),
   tocar el que lo arrancó y los demás: OJO si ninguno da un aviso con Parar
-  ni se ve `#detener` (v1.46). Atrapa todo modo con algo vivo (motor, Pista,
-  análisis) que otra acción tapa sin soltarlo.
+  ni se ve `#detener` (v1.46). Y **nada que espera al motor queda colgado
+  cuando otro lo cancela** (era "La Pista no queda colgada", v1.58, causa
+  A): el mono toca Reintentar o Parar con un trabajo del motor en curso (la
+  Pista, las tres mejores, la jugada del rival), y una regla: ningún
+  "Buscando…" o "Pensando…" dura más que el motor. Atrapa todo modo con
+  algo vivo (motor, Pista, análisis) que otra acción tapa o cancela sin
+  soltarlo ni mirar quién lo estaba usando.
 - **El mono vigila lo que la app promete.** Reglas en `mono.mjs`: lo que
   dice "faltan N", "Seguir con N más" o "Analizando n de N" es igual a lo
   que se analiza, con una variante (960) en el mes falso (v1.9.2); después
@@ -224,8 +235,8 @@ corra solo en la pasada donde nació):
   tenía (9-dic; se prende con "Actualizar lleva siempre al inicio", antes
   daría rojo). Atrapa todo campo o pantalla nuevos.
 
-**Lo que dice la tarjeta, contra el tablero** (revisor de ajedrez y de
-código; causas B, C y D; en `npm test` y `frases-motor`):
+**Lo que dice la app, contra el tablero y contra sus fuentes** (revisor de
+ajedrez y de código; causas B, C y D; en `npm test` y `frases-motor`):
 
 - **Toda frase de peligro se prueba jugando la respuesta.** En partidas al
   azar más casos armados con dos piezas en línea (dama y torre, peón y
@@ -272,20 +283,40 @@ código; causas B, C y D; en `npm test` y `frases-motor`):
   mala que solo disculpa). Va con los Arreglos "Ataque doble con una pieza
   que se pierde en el cambio", "«Es una recaptura» disculpa una mala" y
   "Una jugada que deja mate en una no lo nombra" (antes darían rojo).
+- **Una cifra que viene de afuera, mirada donde es chica** (era "Un
+  porcentaje que viene de afuera, mirado en lo hondo"; revisor de ajedrez,
+  v1.60; causa D). Para toda fuente externa (hoy `gente.json`), una prueba
+  que la recorra desde la inicial hasta lo hondo y cuente las filas que se
+  muestran con menos de su mínimo (`POCAS_GENTE`): todas tienen que salir
+  "—" y con su n en el título. Antes de fijar un corte de filas, listar lo
+  que queda entre el 1 % y el corte en las posiciones con n ≥ 3.000. Y el
+  título de la fila en `mirar`, con cada situación de la fuente (posición y
+  jugada, posición sin la jugada, sin la posición), con fila tuya y sin
+  ella, y en tu jugada y en la del rival (segunda vuelta: "casi no la
+  juega" salía también sin la posición; causa A). Atrapa toda cifra de una
+  fuente externa, todo corte elegido por el largo de la tabla y toda frase
+  que lea un dato de afuera sin mirar si llegó.
 
 **Del método** (causas B, D y E):
 
-- **Los OJO no se vuelven ruido.** `mirar` guarda los OJO de cada corrida;
-  imprime también los viejos de las pantallas cuyas capturas cambiaron byte
-  a byte (hash junto a `ojos-*.txt`, v1.28), y el resumen dice, por
-  pantalla, los que llevan más de N corridas sin ítem en la hoja (v1.10:
-  Armar centrada a 1920 quedó días entre los de siempre).
+- **Los OJO no se vuelven ruido, ni se leen viejos.** `mirar` guarda los
+  OJO de cada corrida; imprime también los viejos de las pantallas cuyas
+  capturas cambiaron byte a byte (hash junto a `ojos-*.txt`, v1.28), y el
+  resumen dice, por pantalla, los que llevan más de N corridas sin ítem en
+  la hoja (v1.10: Armar centrada a 1920 quedó días entre los de siempre).
+  Y (revisor de UX, v1.63; las c-*-1366 que vio el revisor decían v1.62.2)
+  que `mirar` avise si en `capturas/` hay PNG de maquetas más viejos que el
+  último `juntar`. Atrapa todo OJO que se acostumbra y toda captura vieja
+  que se juzga como nueva.
 - **Cada módulo, una vez, contra "Lo básico de cualquier app de ajedrez"**
   (`NORTE.md`; Juan jugando, 9-dic): la Partida, Posiciones, Armar, el Mes y
-  lo que haya. Por renglón, está, falta (a la hoja) o no le hace falta, con
-  el porqué en el traspaso.
+  lo que haya (Aprender ya se repasó en la v1.55: el ítem "Aprender: lo
+  básico que falta" de la hoja). Por renglón, está, falta (a la hoja) o no
+  le hace falta, con el porqué en el traspaso.
 
 ## Registro
+
+**La revisión del criterio del 27-dic (domingo).** Las Prevenciones pendientes eran 30 y quedaron 18, ninguna archivada: las sueltas de la semana entraron al principio que les toca, con su nombre en negrita adentro. **La causa que más se repitió pese a su prevención fue la A, los estados** (siete veces del 20 al 26-dic con dos reglas escritas: v1.58, v1.60, v1.61, v1.62.1, v1.63 dos veces, v1.64): sus seis pendientes quedaron juntas en "Todo estado que existe, en las capturas, y que falte uno grita", arriba, como medida y no como regla; y `revisor-ux.md` suma que se aprueba también el paso de un estado al otro y que, si falta uno, no lo arma en silencio: frena y pide la medida. Segunda, **la B de rótulos** (cuatro: "se te fue", "Mis partidas" bajo "5 posiciones", dos "Deshacer", "se terminaron" contra "no llega"): dos pendientes al principio "Una marca o una palabra dice una sola cosa", y en `revisor-ux.md` el rótulo se lee contra el título, el contador, los botones y el estado vecino de su pantalla. Tercera, **la B de "lo que ya se resolvió en otro lado"** (v1.56.1 el lado de Juan, v1.61 la caché sin otra profundidad, v1.62 quién jugó), con regla escrita desde la v1.2.3: en `revisor-ajedrez.md` tres reglas (reusar la cuenta, la misma limpieza para toda entrada, lo que deja afuera la caché) pasan a una, y con `revisor-codigo.md` piden la prueba estática "solo la dueña lo decide", como la de `ladoDelUsuario`. Se resolvió una contradicción en `revisor-ux.md`: "un salto al cambiar de modo se tolera" chocaba con lo que el mismo revisor frenó en la v1.63 (filas que cambian de alto al entrar a Editar); ahora se tolera que algo se corra, no que la zona cambie de forma. Sobraba "lo de celu que mide el arnés es hallazgo", repetido en dos párrafos: quedó en uno, con "la salida entera con `grep OJO`" y "cada cifra con su unidad" (v1.64, el 0,106). Contra el caso, reescritas contra la causa: "La Pista no queda colgada" (ahora todo lo que espera al motor), "Un porcentaje que viene de afuera" (toda fuente externa, hoy `gente.json`), "el Mes vacío en el arnés" (toda pantalla con datos, también con cero) y, en `revisor-ajedrez.md`, el final de Posiciones y `cache.leer(` dentro de sus principios. "El contraste del texto pintado" decía que se medía solo en Armar: estaba viejo desde la v1.56 (`textoSinContraste`); queda lo que falta, el placeholder. Y al de rumbo: avisar con el número cuando las pendientes pasan de 20; al de código: una medida del arnés también se pregunta si calla ante lo legal (v1.59).
 
 **Prevención aplicada: las cifras de "quieto" sin coma (26-dic, noche; v1.64, causa B).** `vigilarQuieto` decía "se corre 0,106 px": el revisor de UX y yo lo leímos como un decimal (0,1 px, "subpíxel, se acepta") y eran 0 px en horizontal y 106 en vertical: el renglón de Abandonar baja cuando se abre la caja del momento crítico arriba suyo. Ahora dice "se corre 106 px en vertical y 0 en horizontal". Atrapa toda lectura de esa medida (en castellano la coma es la del decimal). Y la v1.64 frenada una vez por mostrar Abandonar antes de la primera jugada (causa A; pendiente "Todo desenlace tiene salida").
 

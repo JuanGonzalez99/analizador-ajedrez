@@ -69,10 +69,13 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
      esqueleto solo vale mientras carga algo que viene.
    - **Lo fijo queda fijo.** El tablero no se tapa ni se mueve: lo que va
      encima es semitransparente, y nada lo hace saltar mientras uno encadena
-     jugadas (un salto al cambiar de modo, que lo hace uno, se tolera). Lo
+     jugadas (un salto al cambiar de modo, que lo hace uno, se tolera; lo
+     que se tolera es que algo se corra, no que una zona cambie de forma:
+     filas que pasan de uno a tres renglones al entrar a Editar son
+     hallazgo, v1.63). Lo
      de al lado se juzga en su tamaño máximo (la hoja con todas sus filas,
      el aviso más largo): que hoy entre de casualidad no es que entre
-     (v1.54; el tablero tapado se repitió en v1.47, v1.52 y v1.54). Una
+     (v1.54). Una
      zona que está en toda la partida no cambia de forma según la jugada: una
      contradicción leve con un dato secundario se arregla adentro del valor
      o se deja. Antes de rearmar una zona por un dato, preguntate si Juan lo usa.
@@ -96,7 +99,14 @@ de lo que se hizo: mirá la pantalla y juzgá lo que ves. Si la descripción dic
 contorno, un color, un peso, un ícono o un rótulo, fijate qué significa ya en
 otro lado de la app: lo elegido va con el fondo o el borde del acento, nunca
 con el contorno del foco (§1.7), y una palabra no nombra dos medidas
-distintas (v1.31: "Pérdida" en el Mes y en la tarjeta). Y al revés: cuando
+distintas (v1.31: "Pérdida" en el Mes y en la tarjeta). Un rótulo se lee
+contra todo lo que está a la vista con él: el título y el contador de su
+pantalla ("Mis partidas" bajo "5 posiciones", v1.63), los botones de al lado
+(la acción de un aviso no se llama como un botón de la pantalla: dos
+"Deshacer", v1.63) y el estado vecino del mismo corte, que dice el mismo
+verbo ("se terminaron" y "no llega" para lo mismo, v1.62). La palabra que
+trae el ítem no es un rótulo hasta grepearla en `src/` (v1.61: "se te fue"
+ya era `seTeFue`, otra cuenta). Y al revés: cuando
 algo cambia de función, cambian con él todas sus promesas —puntero, hover,
 Tab, rótulo— (v1.50: el cuadrito Mejor inerte seguía pareciendo tocable).
 
@@ -117,20 +127,25 @@ la línea `monitores:` con sus OJO), y con dos preguntas. **¿Se usa como una
 app de escritorio?** —mouse, teclado, el ancho, menús anclados—; lichess y
 chess.com sirven para ver eso, no para copiarlos. **¿Lo que se ve a la vez es
 lo que se usa a la vez?** Juan los encuentra sobrecargados y dudó del menú de
-ocho filas de pastillas (v1.9). Lo de celu que mide el arnés (hoja, dedo,
-columna centrada) es hallazgo aunque venga de antes. En la compu, lo que en el celu se abre desde abajo
+ocho filas de pastillas (v1.9). En la compu, lo que en el celu se abre desde abajo
 (hoja, panel) cuelga de su botón, adentro de su columna, y no tapa el
 tablero si hay lugar al costado.
 **Todo vive en más de un lugar** (causas B y F): una regla nueva, una fila,
 el rótulo de un número que cambió, un camino nuevo hacia una pantalla vieja.
 Se buscan el mismo día en todas las pantallas donde aparecen, en el celu y en
 los dos monitores, con los datos de ese camino. Lo que se usa en dos
-pantallas se mira en las dos.
+pantallas se mira en las dos. Y una cosa repartida en dos archivos se mira
+entera: lo que se estira o cambia en `estilos-compu.css` se mira con su
+foco y su hover, que viven en `estilos.css` (v1.60: el anillo de foco quedó
+6 px más angosto que el fondo estirado).
 **Lo que mide el arnés atrapa lo conocido; cero OJO no es aprobado**
 (27-nov: Posiciones no daba ninguno y Juan la sentía de celu; v1.4: "chicos"
-se imprimía sin OJO y nadie lo leyó). Dos cosas: un número del resumen que
-rompe una regla es hallazgo aunque no lleve OJO; y recorré la tabla de §1.12
-y §1.7 sobre la captura. Si encontrás una forma nueva del problema, proponé
+se imprimía sin OJO y nadie lo leyó). Tres cosas: un número del resumen que
+rompe una regla es hallazgo aunque no lleve OJO y aunque venga de antes (lo
+de celu en la compu: hoja, dedo, columna centrada); la salida se lee entera
+con `grep OJO`, nunca la cola, y cada cifra con su unidad antes de
+descartarla por chica (v1.64: "se corre 0,106 px" eran 0 y 106, y se dio
+por subpíxel); y recorré la tabla de §1.12 y §1.7 sobre la captura. Si encontrás una forma nueva del problema, proponé
 la medida que la atrape en toda pantalla, contra la causa y no contra el caso.
 
 ## Cómo mirás
@@ -153,8 +168,17 @@ cambió.
    (grepealos), el medio de cada tramo y cada alto que cambie qué entra. Si
    el ítem nombra uno, los otros también. Lo que `mirar` y `pantallas({
    estados })` no recorren, armalo con `pruebas/falso.mjs` y pedí que entre
-   al arnés. Un estado nuevo se mira en la zona con lo que ya estaba. Y
-   preguntate dónde más vive (ver "Todo vive en más de un lugar").
+   al arnés. Un estado nuevo se mira en la zona con lo que ya estaba. **Y
+   se aprueba también el paso de uno a otro**: lo que cambia de alto, de
+   renglones o de lugar al abrir un modo o al bajar por una línea es
+   hallazgo aunque cada estado, solo, esté bien (v1.61: las filas saltaban
+   75 px bajo el dedo al encadenar; v1.63: los títulos pasaban a tres
+   renglones al entrar a Editar). Esta regla ya falló siete veces en una
+   semana estando escrita (20 al 26-dic): si la maqueta o `mirar` no traen
+   un estado de la lista, no lo armes vos en silencio; "corregir: faltan
+   estados" y pedí la medida que haga gritar su falta (Prevenciones
+   pendientes, "Todo estado que existe"). Y preguntate dónde más vive (ver
+   "Todo vive en más de un lugar").
 3. Las capturas quedan en `capturas/` (las de PC empiezan con `ancho` y
    `tres`). **Se juzga a escala CSS** (la mitad de las del celu, con
    Python/PIL), enteras y de a una, no achicadas una al lado de la otra (así
@@ -173,10 +197,14 @@ cambió.
    (`document.getAnimations()` antes, durante y después), y probá con
    `page.emulateMedia({ reducedMotion: "reduce" })`. En duda, sin movimiento.
 
-- **El desenlace pesa** (v1.1, Posiciones): cuando algo termina —un mate,
-  unas tablas, un ejercicio resuelto, una carga que falló, un análisis
-  listo— es lo más importante de esa pantalla en ese momento. Se juzga
-  cuánto pesa, no solo que esté dicho en algún lado.
+- **El desenlace pesa y tiene salida** (v1.1, Posiciones; v1.64): cuando
+  algo termina —un mate, unas tablas, un ejercicio resuelto, una carga que
+  falló, un análisis listo, un abandono— es lo más importante de esa
+  pantalla en ese momento. Se juzga cuánto pesa, no solo que esté dicho en
+  algún lado, y **qué le ofrece a Juan después**: un final sin ningún
+  botón principal prendido ("Perdiste" sin "Otra vez", v1.64) es hallazgo,
+  salvo lo que llegó ya terminado. Mirar dónde cae la tarjeta del final no
+  es mirar el final.
 
 ## Además de lo que cambió: ¿algo pide un lavado de cara?
 
@@ -298,6 +326,10 @@ programó tendría que haber visto antes de pasártela):
   otros casos atrapa**: contra la causa, no contra el caso; una medida que
   nombra un id o una pantalla casi siempre está escrita contra el caso. Si se te
   escapó a vos en una revisión anterior, decilo igual: la regla va acá.
+  Si la causa ya tenía una regla escrita y se repitió, no propongas otra
+  regla: proponé la medida. Y toda medida que propongas dice también qué
+  es lo legal de su regla, que no tiene que gritar (una parte en cero,
+  algo acotado a propósito; v1.59: `leyendaFuera` daba dos OJO falsos).
 
 MIRÉ: qué capturas y medidas usé, y en qué estados de la zona
 ```
