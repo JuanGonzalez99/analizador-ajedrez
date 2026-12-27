@@ -155,7 +155,10 @@ alarga se ve, igual que una etapa.
       del 20-dic: "Ataque doble con una pieza que se pierde en el cambio",
       "«Es una recaptura» disculpa una mala", "Una jugada que deja mate en
       una no lo nombra" (Arreglos) y "En una mala sin «Había», lo que tiene
-      el rival antes que el rumbo" (Relleno).
+      el rival antes que el rumbo" (Relleno). Y de la pasada del 27-dic:
+      "«Pasa de A a B» con la segunda en la misma banda", "Un mate soltado
+      fuera de la vista no se nombra", "«Le quedan 1 jugadas»" (Arreglos) y
+      "«En cambio,» delante de un aviso" (Relleno).
 - [ ] **La Partida, segunda vuelta** (5-dic: lo que levantaron la v1.22 y
       la v1.24; es también la lista de compu de las noches, abajo; la planilla
       que se pasaba en pestañas se hizo en la v1.33.2): "[PC] La planilla de las pestañas no es la misma pieza que a
@@ -265,7 +268,11 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `r4rk1/pR3ppp/4p3/1N1p1nPP/5P2/7B/P7/5RK1 b - - 4 26` 26...Rab8 "Tu peón
       de a7…" (Rxa7: 0,00 contra +3,11); `5rk1/8/p3pppP/7P/2pQ4/7q/r1P2P2/3R1RK1 w - - 0 28`
       28.hxg6 "Destapa tu peón de h6" (Qxh6: +0,08 contra +4,24). 12 de 829
-      tarjetas; en 6 comer cuesta ≥ 1,5. Recomendado: analizar una posición
+      tarjetas; en 6 comer cuesta ≥ 1,5. Pasada del 27-dic: 16 de 53 malas
+      con frase de pérdida, ni la primera ni la segunda del motor comen
+      ahí; la peor, `Q7/p5pk/2P3p1/7p/8/2K5/r5PP/8 b - - 8 39` 39...Rxg2
+      (Grave) "Tu peón de a7 queda sin defender", y lo que pasa es que c7
+      corona. Recomendado: analizar una posición
       más (la de comer lo nombrado, solo en esas tarjetas) y decir la frase
       solo si comer no cuesta ≥ 1 peón; cambia lo que se analiza, así que
       pasa por `nube/comparar.mjs`. Mientras, callarla si ni la primera ni
@@ -285,6 +292,9 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       −1,04, no una pieza). Probar respuestas del dueño no alcanza: decirlo
       solo si el motor gana al menos el valor de la pieza (regla en
       `frases-motor`: "Atrapa X" con una ganancia menor que X da OJO).
+      Caso nuevo (pasada del 27-dic): `rn1qkbnr/pp2pppp/2p5/3p1b2/6P1/1P2P3/PBPP1P1P/RN1QKBNR b KQkq g3 0 4`
+      4...Be4 "Atrapa la torre de h1", y f3, Nf3 o Bg2 la salvan (Nf3, la
+      mejor, +0,33).
 - [ ] **"Tu peón queda pasado" sobre un peón que se pierde enseguida**
       (revisor de ajedrez, 6-dic; ya estaba). `2r2rk1/5ppp/p3pb2/5b2/1NpP4/1PN5/P1P2PPP/R4RK1 w - - 1 17`
       17.bxc4 (Rxc4 lo come) y `8/4Q3/7p/2p4k/6p1/3P4/PPP2P2/2K4b w - - 0 36`
@@ -367,6 +377,10 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       Nace en el `merito` de `esRecaptura` (`partesDeLaExplicacion`): en
       una mala no se dice; en una buena, "Es una recaptura: recuperás lo que
       te comieron". Sumar "Es una recaptura" a `ELOGIO` de `frases-motor`.
+      Caso nuevo (pasada del 27-dic), en una Omisión: `1rr5/1p3k1p/p5pP/3p1pP1/2P2N2/P2n4/3K4/R4B2 b - - 0 33`
+      33...dxc4 "Había Nxf4, que se llevaba el caballo. En cambio, es una
+      recaptura": el caballo de f4 estaba gratis. 5 de 267 malas (también
+      40.Rxh4, 27.Kxf1, 23...fxg6, 25...Bxb5).
 - [ ] **Una jugada que deja mate en una no lo nombra** (revisor de
       ajedrez, 20-dic; ya estaba). `Q7/3r4/7b/6pP/5p2/1NBP2k1/1PK3P1/R6R b - - 0 47`
       47...Rc7 dice "Clava el alfil de c3 contra el rey. La mejor era Kg4.",
@@ -426,6 +440,33 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       cuenta en ningún lado: ni en los números ni en "afuera". Que entren
       al desglose de "afuera" con su motivo. No se verificó si pasa con
       partidas reales.
+
+- [ ] **«Pasa de A a B» con la segunda en la misma banda** (revisor de
+      ajedrez, pasada del 27-dic sobre MewoneX). 6 de 6 "Genial" por cruzar
+      el ±2 son ruido entre dos búsquedas (se mueven 0,04 a 0,24), y la
+      frase lo hereda: `3r1r2/pp3ppk/3b4/3NpN2/8/8/PPP1RPPP/6K1 b - - 0 19`
+      19...g6 "La posición pasa de parejo a ganando" (mejor 1,99, segunda
+      1,96), y la tarjeta anterior, 19.Nxd5, "pasa de perdiendo a parejo".
+      También 20.Nxc5 (`1r3rk1/3q1ppp/b3p3/p1ppR3/N2P4/2P2Q2/PP3PPP/R5K1 w - - 0 20`)
+      y 7...Nf5. En una buena, "La posición pasa de A a B" solo si la
+      segunda de la misma búsqueda queda en una banda peor
+      (`partesDeLaExplicacion`); la categoría espera a Juan ("Genial por
+      cambio de banda"). Las tres posiciones a `CASOS` de `frases-motor`, y
+      su regla (Prevenciones pendientes).
+- [ ] **Un mate soltado fuera de la vista no se nombra** (revisor de
+      ajedrez, 27-dic). `rn1B3r/p4Qpp/k1p5/3pP3/p2P4/8/2P2PPP/5RK1 w - - 0 24`
+      24.Be7, Grave: "La mejor era Rb1. En cambio, saca tu alfil de d8, que
+      estaba sin defender", y Rb1 era mate en 5. "Había mate" sale solo con
+      `oportunidad`, que pasa por `MATE_A_LA_VISTA` (3). Decir "Había mate
+      en 5, con Rb1" aunque esté fuera de la vista, como hace `mateContra`
+      (`partesDeLaExplicacion`); la categoría espera a Juan ("Mate fuera de
+      la vista"). A `CASOS`, y su regla (Prevenciones pendientes).
+- [ ] **«Le quedan 1 jugadas»** (revisor de ajedrez, 27-dic).
+      `8/8/8/8/8/2k5/6r1/K7 b - - 16 68` 68...Kb3: "Al rival le quedan 1
+      jugadas: ojo con el ahogado". Con una: "Al rival le queda una sola
+      jugada: ojo con el ahogado" (el aviso de ahogado de
+      `partesDeLaExplicacion`); prueba de unidad con 1 y con 2, lo esperado
+      como literal.
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
@@ -616,6 +657,19 @@ a Arreglos o a Relleno según lo que sea.
 - [ ] ⏸ espera a Juan · **Genial por comerse una torre colgada**: 19...Nxa1
       sale "Genial, era la única". Recomendado: no Genial si la jugada solo
       cobra un error del rival (queda Mejor).
+
+### Lo que propuso el revisor de ajedrez (27-dic)
+
+- [ ] ⏸ espera a Juan · **Genial por cambio de banda**: 6 de 6 en la
+      semana eran ruido (la evaluación se movió menos de un cuarto de peón
+      alrededor del ±2). Recomendado: el cambio de banda se mide dentro de
+      una sola búsqueda, la mejor contra la segunda ("sin esta jugada, la
+      banda sería peor"); salen 0 de las 6. Cambia los conteos de Genial
+      del Mes.
+- [ ] ⏸ espera a Juan · **Mate fuera de la vista**: con la vista en 3,
+      soltar un mate en 5 sale Grave aunque quede +6,5. Recomendado: fuera
+      de la vista, la pérdida contra la segunda que no sea mate, sin el
+      tope de 10, y la tarjeta nombra el mate igual.
 
 ### La variante (de "probar jugadas", 18-nov)
 
@@ -1291,6 +1345,23 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       con el ejemplo sacado de `textoPct`, y una prueba de que el ejemplo es
       `textoPct` de sus k y n (hoy la prueba exige la palabra "centro"; causa
       G). Con los revisores de ajedrez y de UX.
+
+- [ ] **«En cambio,» delante de un aviso** (revisor de ajedrez, pasada del
+      27-dic). `enCambio` (`partesDeLaExplicacion`) lo pone delante de todo
+      `esLogro`, y `menor` está adentro: "La mejor era Qd3. En cambio, al
+      rival le quedan 2 jugadas: ojo con el ahogado" (7 veces), "En cambio,
+      pierde el enroque largo" (12.Ke2), "En cambio, el peón de c4 queda
+      aislado". Recomendado: en una mala, los `menor` que avisan o empeoran
+      van sin "En cambio". Con su regla en `frases-motor`.
+- [ ] **Un Grave que no dice qué se pierde** (revisor de ajedrez, 27-dic;
+      amplía "En una mala sin «Había», lo que tiene el rival antes que el
+      rumbo"). `8/8/5r2/3p4/pk1K4/5Bp1/6P1/8 w - - 0 49` 49.Ke5: "Había Bxd5…
+      En cambio, ataca la torre de f6 con el rey", y viene Rxf3 y el peón
+      corona. En una mala, "El rival tiene X" va antes que los logros. Y de
+      la misma pasada, un OJO falso de `frases-motor`: la regla "un logro de
+      la pieza que el rival se come" marca la clavada con "…pero puede
+      comerse a la que clava" (42.Kg1 en `8/8/p4p2/1p6/6P1/P7/1kr2K1R/8 w - - 2 42`);
+      tiene que dejar pasar `comeAlQue`.
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 
