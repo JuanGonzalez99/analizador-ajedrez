@@ -165,7 +165,7 @@ alarga se ve, igual que una etapa.
       1920", "[PC] Las tres mejores todavía se corren con una explicación de
       dos renglones", "El blanco de
       la evaluación en el celu", "Los chevrones de la tira, a veces sin medir
-      al abrir la Partida", "[PC] Dos pies de ‹ › para dos planillas" (Relleno), "[PC] El renglón de "estás acá" de la
+      al abrir la Partida", "[PC] Dos pies de ‹ › para dos planillas" (Relleno), "[PC] La variante adentro de la planilla baja los símbolos de 4,5" (Arreglos), "[PC] El renglón de "estás acá" de la
       planilla baja las jugadas de 4,5" (Arreglos). Los tres que scrollean de costado
       con nombres largos se hicieron juntos en la v1.55.1.
 - [ ] **Limpieza de código, segunda vuelta** (9-dic, del revisor de
@@ -404,6 +404,18 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       aclarar el fondo, o si hace falta ahora que la elegida va en
       `--texto`, negrita y subrayada (§1.10, v1.22). Va con su prevención
       (Prevenciones pendientes: "Todo fondo con tinte donde cae una jugada").
+      **Variantes del 27-dic (noche)**: cuatro sobre la planilla a 1280 (A
+      sin tinte, B raya tenue a la izquierda, C el número encendido, D tinte
+      oscuro de `--fondo`); las cuatro pasan 4,5 y hoy da 3,88. El revisor
+      de UX eligió la A con ajustes: borrar `.jugadas > div.aca` (el fondo y
+      su `--rival` compensado, `src/estilos.css`), que la elegida sea la
+      única marca (§1.10 desde la v1.22); sin tinte las once quedan entre
+      4,59 y más. B choca con la raya que ya dice "elegido" y la categoría;
+      C son dos marcas; D oscurece al revés de toda la app. **No se aplicó
+      de noche** porque cambia la fila "lo elegido" de `DISENO.md` §1.10
+      ("y el renglón tenue dice dónde estás"), que es el sistema de diseño:
+      espera el ok de Juan (resumen del 27-dic). Tira en
+      `capturas/mq-aca-tira-2x.png` (la maqueta no se commitea).
 
 - [ ] **Los porcentajes de las tablas del Mes se redondean dos veces**
       (revisor de código, 23-dic; ya estaba desde la v0.158). En
@@ -467,6 +479,16 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       jugada: ojo con el ahogado" (el aviso de ahogado de
       `partesDeLaExplicacion`); prueba de unidad con 1 y con 2, lo esperado
       como literal.
+
+- [ ] **[PC] La variante adentro de la planilla baja los símbolos de 4,5**
+      (revisor de UX, 27-dic, al elegir el renglón de "estás acá"; ya
+      estaba). `div.var` lleva un tinte del 6 % de `--inventada` y los
+      símbolos van en `--c-<clave>` (`src/variante.js`): grave 3,54, forzada
+      3,56, mejor 3,88, genial 4,06, libro 4,27, omisión 4,30, brillante 4,37
+      (cuenta con los tokens; las jugadas en violeta pasan, 4,85). Se cierra
+      con la prevención "Todo fondo con tinte donde cae una jugada", que va
+      a dar rojo apenas se escriba; y `#posJugadas .j.aca` de la compu
+      (acento al 14 %) entra en la misma medida.
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
