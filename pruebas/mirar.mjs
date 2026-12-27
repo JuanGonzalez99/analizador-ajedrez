@@ -1841,6 +1841,35 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   if (movidos.length) console.log("OJO: al crecer la partida se movieron " + movidos.join(", "));
   const t1 = await toques();
   console.log("toque, posición:", JSON.stringify({ vacia: t0, jugada: t1 }));
+  /* NAVEGAR LAS JUGADAS (etapa 4): tocar una jugada de la tira muestra
+     esa posición sin deshacer; la tira deja la vista entera a la vista;
+     nada fijo se mueve; tocar el tablero vuelve a la última sin mover.
+     Lo legal, al lado: en la última, › apagado y la última entera. */
+  {
+    const nav = () => pg.evaluate(() => {
+      const t = document.getElementById("posJugadas"), r = t.getBoundingClientRect();
+      const a = t.querySelector(".j.aca") || [...t.querySelectorAll(".j")].pop();
+      const q = a && a.getBoundingClientRect();
+      return { vista: window.__navPos.vista(), ultima: window.__navPos.ultima(), estado: document.getElementById("posEstado").textContent,
+               entera: !q || (q.left >= r.left - 1 && q.right <= r.right + 1), ant: document.getElementById("posAnt").disabled,
+               sig: document.getElementById("posSig").disabled, jugadas: document.querySelectorAll("#posJugadas .j:not(.vacio)").length };
+    });
+    const r = { ultima: await nav() };
+    await pg.click("#posJugadas .j[data-i='2']");
+    await pg.waitForTimeout(250);
+    r.atras = await nav();
+    r.movidos = seMovio(fijo0, await fijos()).filter(k => !/^pos(Ant|Sig)$/.test(k));
+    await foto("posicion-atras");
+    await pg.click("#posAnt"); await pg.waitForTimeout(150);
+    r.anterior = (await nav()).vista;
+    await pg.click(`#posTablero [data-sq="e2"]`); await pg.waitForTimeout(250);
+    r.tablero = await nav();
+    console.log("navegar:       ", JSON.stringify(r), "(atras en 3 y entera, anterior 2, tablero vuelve a la última con las mismas jugadas)");
+    if (r.atras.vista !== 3 || !r.atras.entera || r.atras.sig) console.log("OJO: navegar: tocar la 2.ª jugada no la muestra entera, o › quedó apagado");
+    if (!r.ultima.entera || !r.ultima.sig) console.log("OJO: navegar: en la última, la última no se ve entera o › no está apagado");
+    if (r.tablero.vista !== r.tablero.ultima || r.tablero.jugadas !== r.ultima.jugadas) console.log("OJO: navegar: tocar el tablero mirando atrás no volvió a la última, o jugó");
+    if (r.movidos.length) console.log("OJO: navegar: mirando atrás se movió " + r.movidos.join(", "));
+  }
   /* y lo dice con OJO (revisor de UX, v1.6: el "+" salió 34×34 en este
      renglón y nadie lo frenó; causa C) */
   if (t0.chicos.length || t1.chicos.length || t0.pegados.length || t1.pegados.length)
@@ -2291,8 +2320,9 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   const menuTrasResize = await pg.evaluate(() => !document.getElementById("hojaNueva").classList.contains("oculto"));
   const sobra1000 = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   await pg.setViewportSize({ width: 1280, height: 800 }); await pg.waitForTimeout(200);
-  /* ← deshace (v1.2.1): la tarjeta del final se va */
-  await pg.mouse.move(2, 2); await pg.keyboard.press("ArrowLeft"); await pg.waitForTimeout(200);
+  /* Ctrl+Z deshace (v1.2.1 con ←; desde la v1.65, ← navega): la tarjeta
+     del final se va */
+  await pg.mouse.move(2, 2); await pg.keyboard.press("Control+z"); await pg.waitForTimeout(200);
   const deshizo = await pg.evaluate(() => document.getElementById("posFin").classList.contains("oculto"));
   console.log("posición en la compu:", JSON.stringify({ sobra, sobra1000, lado, pisa, margenDer1000, alineaCab, menuTrasResize, flechaDeshace: deshizo }),
     "(sobra ≤ 0, lado ≥ 700, pisa < 0, margenDer1000 ≥ 24, |alineaCab| ≤ 2, menuTrasResize false, flechaDeshace true)");

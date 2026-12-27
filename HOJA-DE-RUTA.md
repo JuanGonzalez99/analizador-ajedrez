@@ -10,9 +10,9 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (26-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
-retomada el 24-dic, y sigue "Navegar las jugadas de la partida"
-(Abandonar se hizo el 26-dic, v1.64); después, "Jugar con reloj", que va al final (lo dice el ítem). "Lo que
+**Estado (27-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
+retomada el 24-dic, y sigue "Jugar con reloj", que va al final (lo dice el ítem)
+(Abandonar se hizo el 26-dic, v1.64, y Navegar el 27-dic, v1.65). "Lo que
 ya estaba de Posiciones y Armar" se toma de yapa cuando la etapa pasa por
 su pantalla, o al final. Las cuatro etapas cerradas en diciembre (el
 análisis después de jugar, pensar en voz alta, un rival que juegue como una
@@ -165,7 +165,7 @@ alarga se ve, igual que una etapa.
       1920", "[PC] Las tres mejores todavía se corren con una explicación de
       dos renglones", "El blanco de
       la evaluación en el celu", "Los chevrones de la tira, a veces sin medir
-      al abrir la Partida" (Relleno), "[PC] El renglón de "estás acá" de la
+      al abrir la Partida", "[PC] Dos pies de ‹ › para dos planillas" (Relleno), "[PC] El renglón de "estás acá" de la
       planilla baja las jugadas de 4,5" (Arreglos). Los tres que scrollean de costado
       con nombres largos se hicieron juntos en la v1.55.1.
 - [ ] **Limpieza de código, segunda vuelta** (9-dic, del revisor de
@@ -206,8 +206,8 @@ alarga se ve, igual que una etapa.
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
   de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
   crítico"; y de la v1.55: "Aprender: lo básico que falta", "¿Las partidas con
-  ventaja cuentan en el Mes y en el inicio?" y "[PC] Aprender: la mitad de
-  abajo del panel, vacía con pocas filas"; y del revisor de código del
+  ventaja cuentan en el Mes y en el inicio?" (la mitad de abajo del panel
+  la resolvió la v1.60, 27-dic); y del revisor de código del
   23-dic, del Mes: "Los porcentajes de las tablas del Mes se redondean dos
   veces" (Arreglos) y "La ayuda del margen da un ejemplo con otro formato y
   dice algo falso" (Relleno); y de la v1.61: "El detalle de en qué jugada
@@ -225,7 +225,7 @@ noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden: "[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas" (v1.55) y "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). "[PC] Dónde aparece el aviso de un toque en la compu" tuvo dos tandas de variantes sin ganadora (21 y 23-dic): queda para una sesión de día, con la D corregida (el ítem lo dice). Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden (el de Aprender, v1.55, lo resolvió la v1.60; 27-dic): "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). "[PC] Dónde aparece el aviso de un toque en la compu" tuvo dos tandas de variantes sin ganadora (21 y 23-dic): queda para una sesión de día, con la D corregida (el ítem lo dice). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en curso) o de Sueltos.
 
@@ -487,14 +487,14 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       lugar, `CLAUDE.md`). El lavado entero ("Lavado de cara: la partida de
       Posiciones después de las sumas") no entra acá: sigue en "Lo que ya
       estaba".~~ Hecho en la v1.64 (26-dic): un renglón "Abandonar" al pie, donde cae la tarjeta del final, desde la primera jugada; Deshacer lo devuelve (la B de cuatro; traspaso, v1.64). "Ofrecer tablas" quedó en Relleno.
-- [ ] **Navegar las jugadas de la partida** (Juan, 9-dic: *"si quiero ver
+- [x] ~~**Navegar las jugadas de la partida** (Juan, 9-dic: *"si quiero ver
       qué pasó antes tengo que deshacer"*; le parece básico). Tocar una
       jugada de la planilla, o ‹ ›, muestra esa posición sin deshacer, y la
       partida sigue desde la última; la Partida ya navega así. Mientras se
       mira atrás, el tablero no deja mover (o mover arma una variante, a
       decidir con el revisor de ajedrez). Forma nueva, con variantes;
       resuelve de yapa el aviso de que hay jugadas atrás (un difuminado de 24 a
-      la izquierda cuando `scrollLeft > 0`; revisor de UX, v1.1.2).
+      la izquierda cuando `scrollLeft > 0`; revisor de UX, v1.1.2).~~ Hecho en la v1.65 (27-dic): ‹ › a los lados de la tira (en la compu, al pie de la planilla), tocar una jugada la muestra, mirando atrás el tablero no mueve y tocarlo vuelve; el fundido, solo con jugadas escondidas a la izquierda (la A de cuatro; traspaso, v1.65).
 - [ ] **Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
       obvio"*; va al final de la etapa porque es donde se juega contra el
       motor, y Juan dijo "eventualmente"). Una partida con tiempo para los
@@ -816,7 +816,9 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 - [ ] **Posiciones: elegir la pieza al coronar** (v1.1). Hoy va siempre a
       dama. Una fila de cuatro piezas sobre la casilla, como lichess.
-- [ ] **[PC] Posiciones con teclado** (revisor de UX, v1.1): Tab se saltea
+- [ ] **[PC] Posiciones con teclado** (revisor de UX, v1.1; desde la v1.65
+      ← → navegan las jugadas, Inicio y Fin van a las puntas y Deshacer es
+      Ctrl/Cmd+Z, con su `title`): Tab se saltea
       el tablero; el resto de la app se juega con teclado desde la v0.153.
       Y (revisor de UX, v1.38): Posiciones no tiene ningún atajo, ni
       Deshacer ni la Pista (en `gestos.js` las teclas solo atienden la hoja);
@@ -1098,11 +1100,11 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       posición"). Juan tiene una (2021, sin torre ni caballo). Verificar
       corriendo las tablas con ella y decidir si van aparte, como en el
       explorador.
-- [ ] **[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas**
+- [x] ~~**[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas**
       (revisor de UX, v1.55): a 1366 quedan ~130 px y más en el final de
       una rama. No llenarla con cualquier cosa: la va a ocupar la columna
       de la gente; si ese ítem tarda, qué tiene que estar a la vista en el
-      panel de una pantalla de estudio.
+      panel de una pantalla de estudio.~~ Resuelto por la columna de la gente (v1.60) y el renglón de dónde te equivocás (v1.61): medido el 27-dic en `ancho-1366-aprender` y `-seva`, el panel llega al pie del tablero (las notas terminan a la altura de las coordenadas). Sin cambios.
 
 
 - [ ] **El detalle de en qué jugada te equivocás, al tocar el renglón**
@@ -1185,6 +1187,13 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       al lado de Abandonar. Contra Maia podría aceptar según su rating.
       Antes de construir, decir si hace falta: en lichess contra el motor
       no se ofrecen tablas.
+
+- [ ] **[PC] Dos pies de ‹ › para dos planillas** (revisor de UX, v1.65).
+      Al pie de la planilla de la Partida van botones con borde a todo el
+      ancho; al pie de la de Posiciones (`#posTiraFila`, navegar), pastillas
+      de 56×32 sin borde, centradas. Cada uno medido, pero la misma función
+      se ve distinta según la pantalla: ¿cuál es el pie de una planilla en
+      la compu, y lo comparten las dos? Con variantes.
 
 ### Limpieza de código
 

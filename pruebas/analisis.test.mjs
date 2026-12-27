@@ -6308,11 +6308,36 @@ const notas = (() => {
   const motor = fs.readFileSync(new URL("../src/motor.js", import.meta.url), "utf8");
   return new Function("ctx", "let POS = null;\n" + motor.match(/^const sinHtml = .*$/m)[0] + "\n" +
     src.match(/^const DICT = .*$/m)[0] + "\n" + src.match(/^const juntarNota = .*$/m)[0] + "\n" +
-    ["pararDictado", "pegarNota", "devolverNota", "jugadasPos"].map(tomar).join("\n") +
-    "\nreturn { DICT, pegarNota, devolverNota, jugadasPos, poner: p => { POS = p; } };")();
+    ["pararDictado", "pegarNota", "devolverNota", "vistaPos", "jugadasPos", "sanConNumero", "textoMirando"].map(tomar).join("\n") +
+    "\nreturn { DICT, pegarNota, devolverNota, jugadasPos, vistaPos, textoMirando, poner: p => { POS = p; } };")();
 })();
+/* NAVEGAR LAS JUGADAS (etapa 4): la que se ve lleva `aca` y una sola;
+   `mira` fuera de rango o en la última es la última; en el arranque,
+   ninguna */
+test("navegar las jugadas de Posiciones: qué se ve y qué se marca", () => {
+  const ini = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const P = { inicial: ini, fens: [ini, "a", "b", "c"], sans: ["e4", "e5", "Nf3"], notas: [], notaAbierta: null, yo: "w", mira: null };
+  notas.poner(P);
+  const marcada = () => (notas.jugadasPos().match(/class="j aca"[^>]*>([^<]+)/) || [])[1] || null;
+  assert.equal(marcada(), "Nf3", "en la última, la última");
+  P.mira = 1; assert.equal(marcada(), "e4");
+  assert.equal((notas.jugadasPos().match(/ aca/g) || []).length, 1, "una sola marcada");
+  P.mira = 0; assert.equal(marcada(), null, "en el arranque, ninguna");
+  P.mira = 3; assert.equal(marcada(), "Nf3", "mira en la última es la última");
+  P.mira = 9; assert.equal(marcada(), "Nf3", "fuera de rango, la última");
+  /* el subtítulo: la jugada que lleva a la vista, con su número y turno */
+  const f = ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+             "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "x"];
+  const sa = ["e4", "e5", "Nf3"];
+  assert.equal(notas.textoMirando(f, sa, 0), "La posición de arranque");
+  assert.equal(notas.textoMirando(f, sa, 1), "Después de 1.e4");
+  assert.equal(notas.textoMirando(f, sa, 2), "Después de 1…e5");
+  assert.equal(notas.textoMirando(f, sa, 3), "", "en la última, nada");
+  /* un link que arranca con negras en la 37 */
+  assert.equal(notas.textoMirando(["8/8/8/4k3/8/8/4K3/8 b - - 0 37", "y", "z"], ["Kd5", "Kd3"], 1), "Después de 37…Kd5");
+});
 test("la nota de cada jugada: pegar, deshacer y la planilla", () => {
-  const P = { inicial: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", sans: [], notas: [], notaPend: "", notaEditando: true, notaAbierta: null, yo: "w" };
+  const P = { inicial: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", fens: [], sans: [], notas: [], notaPend: "", notaEditando: true, notaAbierta: null, yo: "w" };
   notas.poner(P);
   P.notaPend = "salgo con el peón"; notas.DICT.parcial = "del rey";
   P.sans.push("e4"); notas.pegarNota(0);
@@ -6330,7 +6355,7 @@ test("la nota de cada jugada: pegar, deshacer y la planilla", () => {
   P.sans.length = 4; notas.devolverNota(4);
   assert.equal(P.notaPend, "a <f7>"); assert.equal(P.notaEditando, true); assert.deepEqual(Object.keys(P.notas), ["0"]);
   /* con negras: arranca con negras, la nota de 1…e5 y su renglón al final */
-  const N = { inicial: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", sans: ["e5"], notas: ["contesto simétrico"], notaPend: "", notaAbierta: null, yo: "b" };
+  const N = { inicial: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", fens: [], sans: ["e5"], notas: ["contesto simétrico"], notaPend: "", notaAbierta: null, yo: "b" };
   notas.poner(N);
   const hn = notas.jugadasPos();
   assert.match(hn, /1…<\/span><span class="j vacio"><\/span><span class="j" data-i="0" data-nota="1">e5/);

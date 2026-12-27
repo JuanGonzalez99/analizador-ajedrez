@@ -371,8 +371,8 @@ document.addEventListener("keydown", seguro("teclas", ev => {
      comía y encima pasaba una jugada. */
   const sola = !ev.ctrlKey && !ev.altKey && !ev.metaKey;
   const nave = sola && (tecla === "ArrowLeft" || tecla === "ArrowRight");
-  /* [PC] EN POSICIONES, ← o Ctrl/Cmd+Z deshacen (v1.2.1, revisor): es lo
-     que hace "‹" en la Partida. No mientras se escribe ni se elige en un
+  /* [PC] EN POSICIONES, Ctrl/Cmd+Z deshace (v1.2.1, revisor; ← también
+     hasta que llegó navegar). No mientras se escribe ni se elige en un
      select, y nunca con la Partida a la vista. */
   /* [PC] N dicta o escribe la nota de la próxima jugada (11-dic) */
   if (VISTA === "posicion" && sola && !ev.shiftKey && tecla.toLowerCase() === "n" && !ev.target.matches("input, select, textarea")) {
@@ -380,9 +380,18 @@ document.addEventListener("keydown", seguro("teclas", ev => {
     if (!$("posNota").disabled) $("posNota").click();
     return;
   }
+  /* [PC] NAVEGAR LAS JUGADAS (etapa 4): ← → pasan de a una, Inicio y Fin
+     van a la punta, como en la Partida. ← deshacía desde la v1.2.1; ahora
+     deshace Ctrl/Cmd+Z, que es la tecla de deshacer de toda la compu */
+  if (VISTA === "posicion" && POS && !ev.target.matches("input, select, textarea") && sola && !ev.shiftKey &&
+      ["ArrowLeft", "ArrowRight", "Home", "End"].includes(tecla)) {
+    ev.preventDefault();
+    const ult = POS.fens.length - 1;
+    irAVistaPos(tecla === "Home" ? 0 : tecla === "End" ? ult : vistaPos() + (tecla === "ArrowRight" ? 1 : -1));
+    return;
+  }
   if (VISTA === "posicion" && !ev.target.matches("input, select, textarea") &&
-      ((sola && tecla === "ArrowLeft") ||
-       ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && tecla.toLowerCase() === "z"))) {
+      ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && tecla.toLowerCase() === "z")) {
     ev.preventDefault();
     if (!$("posDeshacer").disabled) $("posDeshacer").click();
     return;

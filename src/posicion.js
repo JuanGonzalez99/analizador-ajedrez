@@ -612,6 +612,35 @@ function abrirPosicion(fen, opc) {
 }
 
 const fenPos = () => POS.fens[POS.fens.length - 1];
+/* NAVEGAR LAS JUGADAS (etapa 4, Juan 9-dic: "si quiero ver qué pasó antes
+   tengo que deshacer"): `POS.mira` es el índice de `POS.fens` que se ve, o
+   null en la última. Mirando atrás el tablero no deja mover y la partida
+   sigue en la última: jugar, la Pista, la Nota y Deshacer vuelven ahí. No
+   se guarda con la partida (es un momento). */
+function vistaPos() {
+  return POS.mira == null || POS.mira >= POS.fens.length - 1 ? POS.fens.length - 1 : Math.max(0, POS.mira);
+}
+const mirandoAtras = () => !!POS && vistaPos() < POS.fens.length - 1;
+/* qué dice el subtítulo mirando atrás: la jugada que lleva a la posición
+   vista, o el arranque; "" en la última. Pura, con su prueba */
+function textoMirando(fens, sans, k) {
+  if (k >= fens.length - 1) return "";
+  return k > 0 ? "Después de " + sanConNumero(fens[k - 1], sans[k - 1]) : "La posición de arranque";
+}
+/* para el arnés (como `window.__expl`): qué se ve y adónde ir */
+window.__navPos = { ir: k => irAVistaPos(k), vista: () => vistaPos(), atras: () => mirandoAtras(),
+                    ultima: () => POS ? POS.fens.length - 1 : 0, numero: k => POS && POS.fens[k] ? POS.fens[k].split(" ")[5] : "" };
+function irAVistaPos(k) {
+  if (!POS || POS.error) return;
+  const ult = POS.fens.length - 1;
+  k = Math.max(0, Math.min(ult, k));
+  POS.mira = k >= ult ? null : k;
+  POS.desde = null;
+  ANIMAR_TIRA_POS = true;
+  pintarPosicion();
+  ANIMAR_TIRA_POS = false;
+}
+let ANIMAR_TIRA_POS = false;
 /* LA PARTIDA CON SU HISTORIA: la triple repetición no se ve desde un FEN
    suelto (revisor de ajedrez, v1.1). Son pocas jugadas: se rejuegan. */
 /* LA REPETICIÓN QUE CHESS.JS NO CUENTA (revisor de ajedrez, v1.1.2;
@@ -680,13 +709,17 @@ function jugadasPos() {
      compu, el texto en un renglón a lo ancho al cerrar la fila (en el celu
      no se ve: la tira es un renglón) */
   const notas = POS.notas || [];
+  /* la que se ve en el tablero lleva `aca` (navegar las jugadas) */
+  const aca = vistaPos() - 1;
   let enFila = [];
   const cerrarFila = () => { for (const t of enFila) out.push(`<span class="notaPlan">${sinHtml(t)}</span>`); enFila = []; };
   const jug = (s, i) => {
     const t = notas[i];
-    if (!t) return `<span class="j" data-i="${i}">${sinHtml(s)}</span>`;
+    /* la vista es "estás acá": tocarla no hace nada (salvo abrir su nota) */
+    const ac = i === aca ? " aca" : "", cur = i === aca ? ' aria-current="true"' : "";
+    if (!t) return `<span class="j${ac}"${cur} data-i="${i}">${sinHtml(s)}</span>`;
     enFila.push(t);
-    return `<span class="j${POS.notaAbierta === i ? " abierta" : ""}" data-i="${i}" data-nota="1">${sinHtml(s)}` +
+    return `<span class="j${ac}${POS.notaAbierta === i ? " abierta" : ""}"${cur} data-i="${i}" data-nota="1">${sinHtml(s)}` +
       `<svg class="glob" viewBox="0 0 24 24" role="img" aria-label="con nota"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span>`;
   };
   POS.sans.forEach((s, i) => {
@@ -829,9 +862,11 @@ function pintarPosicion() {
   /* la pista de esta posición, si se pidió (se borra al jugar o deshacer) */
   const pista = POS.pista && !fin && POS.pista.clave === clavePista() ? POS.pista : null;
   const pistaTxt = pista ? (pista.calculando ? "Buscando una pista…" : textoPista(pista.p, pista.paso)) : "";
-  $("posEstado").textContent = POS.error ? "" : fin ? como[0].toUpperCase() + como.slice(1)
-    : pistaTxt || estadoPos() + (esMaia(NIVEL_POS) && fenPos().split(" ")[1] !== POS.yo ? "" : " · " + nombreRival(NIVEL_POS));
-  $("posEstadoCompu").textContent = POS.error ? "" : fin ? "Terminó" : pistaTxt || estadoPos();
+  /* mirando atrás, el subtítulo dice qué se ve (navegar las jugadas) */
+  const mirTxt = textoMirando(POS.fens, POS.sans, vistaPos());
+  $("posEstado").textContent = POS.error ? "" : mirTxt || (fin ? como[0].toUpperCase() + como.slice(1)
+    : pistaTxt || estadoPos() + (esMaia(NIVEL_POS) && fenPos().split(" ")[1] !== POS.yo ? "" : " · " + nombreRival(NIVEL_POS)));
+  $("posEstadoCompu").textContent = POS.error ? "" : mirTxt || (fin ? "Terminó" : pistaTxt || estadoPos());
   ver("posError", !!POS.error);
   ver("posJuego", !POS.error);
   ver("btnPosAjustes", !POS.error);
@@ -839,20 +874,21 @@ function pintarPosicion() {
     $("posError").textContent = "El link trae una posición que no se puede jugar: " + POS.error + ".";
     return;
   }
-  const fen = fenPos();
+  const kV = vistaPos(), atras = kV < POS.fens.length - 1;
+  const fen = POS.fens[kV];
   const c = new Chess(fen);
-  const destinos = POS.desde ? c.moves({ square: POS.desde, verbose: true }).map(m => m.to) : [];
+  const destinos = POS.desde && !atras ? c.moves({ square: POS.desde, verbose: true }).map(m => m.to) : [];
   /* el tablero de la Partida, del lado de Juan: GIRADO es de la Partida, se
      presta y se devuelve */
   const g = GIRADO;
   GIRADO = POS.yo === "b";
-  const pp = pista && pista.p;
+  const pp = !atras && pista && pista.p;
   /* con la jugada de la pista a la vista, sola la flecha verde: retomar
      lo que el motor comió ponía las dos puntas en la misma casilla
      (revisor de UX, v1.38); la del motor sigue en la tira */
   const p2 = pp && pista.paso === 2;
-  $("posTablero").innerHTML = dibujar(fen, p2 ? null : POS.ucis[POS.ucis.length - 1] || null, p2 ? pp.uci : null,
-    { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: POS.desde, destinos,
+  $("posTablero").innerHTML = dibujar(fen, p2 ? null : POS.ucis[kV - 1] || null, p2 ? pp.uci : null,
+    { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: atras ? null : POS.desde, destinos,
       resalta: pp && pista.paso === 1 ? { sq: pp.desde } : null });
   GIRADO = g;
   /* la jugada que llega se desliza, la de Juan y la del motor (v1.33,
@@ -862,12 +898,13 @@ function pintarPosicion() {
   const lista = jugadasPos();
   tira.innerHTML = lista || "Todavía no se jugó nada.";
   tira.classList.toggle("vacia", !lista);
-  /* un solo renglón que no crece: se ven las últimas, y el fundido avisa
-     que hay más a la izquierda */
-  tira.scrollLeft = tira.scrollWidth;
-  /* [PC] en la compu es una planilla que baja: la última jugada a la vista */
-  tira.scrollTop = tira.scrollHeight;
-  tira.classList.toggle("corta", tira.scrollWidth > tira.clientWidth + 1);
+  tira.classList.toggle("atras", atras);
+  $("posAnt").disabled = kV === 0;
+  $("posSig").disabled = !atras;
+  $("zonaPosicion").classList.toggle("mirandoAtras", atras);
+  /* un solo renglón que no crece: se ven las últimas (o la que se mira), y
+     el fundido avisa que hay más a la izquierda */
+  centrarTiraPos(ANIMAR_TIRA_POS);
   ver("posFin", !!fin);
   /* desde la primera jugada de Juan: antes no hay partida que abandonar, y
      el final quedaba sin "Otra vez" ni nada que analizar (revisor de UX) */
@@ -1019,6 +1056,9 @@ $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   if (!r || !POS || POS.error) return;
   const sq = r.dataset.sq;
   const c = juegoPos();
+  /* mirando atrás no se mueve: el toque vuelve a la última, quieto y sin
+     elegir pieza (el tablero cambia bajo el dedo; revisor de UX) */
+  if (mirandoAtras()) return irAVistaPos(POS.fens.length - 1);
   if (c.game_over() || c.turn() !== POS.yo) return;
   if (POS.desde) {
     const m = c.moves({ square: POS.desde, verbose: true }).find(x => x.to === sq);
@@ -1250,8 +1290,14 @@ async function mirarCritico(yo, fen, jugada) {
 function frenarCritico(clave) {
   (POS.criticos = POS.criticos || []).push({ clave, k: Math.floor(POS.ucis.length / 2) });
   POS.critico = clave;
+  /* el momento crítico pregunta por la posición de ahora: mirando atrás,
+     vuelve a la última (la guarda se lee acá, cuando se muestra) */
+  const atras = mirandoAtras();
+  POS.mira = null;
   POS.notaAbierta = null; POS.notaEditando = true;
-  repintarTiraPos();
+  /* con el tablero en otra posición, se repinta entero (revisor de
+     ajedrez: solo la tira dejaba el tablero atrás y los toques en la última) */
+  if (atras) pintarPosicion(); else repintarTiraPos();
 }
 /* la caja es la del momento crítico mientras Juan no movió de ahí */
 const criticoAca = () => !!(POS && POS.conCritico && POS.critico && POS.critico === clavePista() && !finPos() &&
@@ -1543,6 +1589,70 @@ function pintarNota(fin) {
     else if ($("posNotaEsc").value !== POS.notaPend) $("posNotaEsc").value = POS.notaPend;
   }
 }
+/* LA TIRA A LA VISTA: en la última, el final (como siempre); mirando
+   atrás, la jugada que se ve en el medio. El fundido de la izquierda va
+   solo cuando hay jugadas escondidas de ese lado (`scrollLeft > 0`; revisor
+   de UX, v1.1.2: con la tira al principio el fundido tapaba la primera) */
+function centrarTiraPos(animar = false) {
+  const tira = $("posJugadas");
+  const aca = mirandoAtras() && tira.querySelector(".j.aca");
+  const maxX = Math.max(0, tira.scrollWidth - tira.clientWidth), maxY = Math.max(0, tira.scrollHeight - tira.clientHeight);
+  let x, y;
+  if (aca) {
+    const t = tira.getBoundingClientRect(), r = aca.getBoundingClientRect();
+    x = tira.scrollLeft + (r.left + r.width / 2) - (t.left + t.width / 2);
+    y = tira.scrollTop + (r.top + r.height / 2) - (t.top + t.height / 2);
+    /* [PC] la planilla, de a renglones enteros (28): centrada al píxel
+       cortaba el de arriba y el de abajo (revisor de UX) */
+    y = Math.round(y / 28) * 28;
+  } else if (mirandoAtras()) {
+    /* en el arranque, el principio de la tira */
+    x = 0; y = 0;
+  } else {
+    /* la última a la vista; [PC] en la compu es una planilla que baja */
+    x = maxX; y = maxY;
+  }
+  deslizarTiraPos(Math.max(0, Math.min(maxX, x)), Math.max(0, Math.min(maxY, y)), animar);
+}
+/* LA TIRA SE DESLIZA al pasar de jugada (§1.8, 180 ms con la curva de
+   entrada, como `moverTira` de la Partida): solo al cambiar la vista en la
+   misma partida (`irAVistaPos`); abrir, una jugada nueva y el cambio de
+   ancho, en seco. Otro paso a mitad sigue desde donde iba; tocarla o la
+   rueda la sueltan ahí. */
+let TIRA_POS_ANIM = null;
+function pararTiraPos() { if (TIRA_POS_ANIM) cancelAnimationFrame(TIRA_POS_ANIM.cuadro); TIRA_POS_ANIM = null; }
+function deslizarTiraPos(x, y, animar) {
+  const t = $("posJugadas");
+  pararTiraPos();
+  const dx = t.scrollLeft, dy = t.scrollTop;
+  if (!animar || sinMovimiento() || document.body.classList.contains("quieto") || (Math.abs(x - dx) < 1 && Math.abs(y - dy) < 1)) {
+    t.scrollLeft = x; t.scrollTop = y; fundidoTiraPos(); return;
+  }
+  const a = TIRA_POS_ANIM = { cuadro: 0, t0: performance.now() };
+  const paso = ahora => {
+    if (TIRA_POS_ANIM !== a) return;
+    const p = Math.min(1, (ahora - a.t0) / DURA_PIEZA), k = curvaEntra(p);
+    t.scrollLeft = dx + (x - dx) * k; t.scrollTop = dy + (y - dy) * k;
+    fundidoTiraPos();
+    if (p < 1) a.cuadro = requestAnimationFrame(paso); else TIRA_POS_ANIM = null;
+  };
+  a.cuadro = requestAnimationFrame(paso);
+}
+for (const ev of ["pointerdown", "wheel", "touchstart"]) $("posJugadas").addEventListener(ev, pararTiraPos, { passive: true });
+/* el fundido de cada lado, solo con jugadas escondidas de ese lado (el
+   de la derecha: revisor de UX, v1.65; la tira de la Partida funde las dos) */
+function fundidoTiraPos() {
+  const tira = $("posJugadas"), sobra = tira.scrollWidth > tira.clientWidth + 1;
+  tira.classList.toggle("corta", sobra && tira.scrollLeft > 0);
+  tira.classList.toggle("cortaDer", sobra && tira.scrollLeft < tira.scrollWidth - tira.clientWidth - 1);
+}
+$("posJugadas").addEventListener("scroll", fundidoTiraPos, { passive: true });
+/* si la tira cambia de ancho (la ventana, las flechas que aparecen), la
+   jugada que se ve vuelve a quedar a la vista (revisor de UX: la última
+   quedaba cortada) */
+if (window.ResizeObserver) new ResizeObserver(() => { if (POS && !POS.error) centrarTiraPos(); }).observe($("posJugadas"));
+$("posAnt").onclick = seguro("posición: anterior", () => { if (POS) irAVistaPos(vistaPos() - 1); });
+$("posSig").onclick = seguro("posición: siguiente", () => { if (POS) irAVistaPos(vistaPos() + 1); });
 /* la tira, sin tocar el tablero: abrir o cerrar la nota de una jugada */
 function repintarTiraPos() {
   const tira = $("posJugadas"), x = tira.scrollLeft, y = tira.scrollTop;
@@ -1555,6 +1665,8 @@ $("posNota").onclick = seguro("posición: nota", () => {
   /* parar sin haber dicho nada cierra la caja: no hay nota que mostrar */
   if (DICT.rec) { pararDictado(); if (!POS.notaPend.trim()) POS.notaEditando = false; pintarNota(finPos()); return; }
   POS.notaAbierta = null; POS.notaEditando = true;
+  /* la nota es de la próxima jugada: vuelve a la última */
+  if (mirandoAtras()) { POS.mira = null; pintarPosicion(); }
   if (RECONOCER && !DICT.sinMic) empezarDictado();
   repintarTiraPos();
   if (!DICT.rec) $("posNotaEsc").focus();
@@ -1565,10 +1677,16 @@ $("posNotaEsc").oninput = () => { if (POS) POS.notaPend = $("posNotaEsc").value;
 /* tocar lo que se está dictando para corregirlo: para el dictado y escribe */
 $("posNotaVivo").onclick = () => { pararDictado(); pintarNota(finPos()); $("posNotaEsc").focus(); };
 $("posJugadas").addEventListener("click", ev => {
-  const j = ev.target.closest && ev.target.closest(".j[data-nota]");
+  const jj = ev.target.closest && ev.target.closest(".j[data-i]");
+  if (!jj || !POS) return;
+  /* NAVEGAR: tocar una jugada muestra la posición de después de ella;
+     tocar la que ya se ve, si es la última, no hace nada */
+  const k = +jj.dataset.i + 1;
+  if (k !== vistaPos()) irAVistaPos(k);
+  const j = jj.matches("[data-nota]") ? jj : null;
   /* [PC] en la compu la nota ya está a la vista en la planilla: el clic no
      la repite abajo (revisor de UX, v1.45) */
-  if (!j || !POS || NOTA_EN_PLANILLA.matches) return;
+  if (!j || NOTA_EN_PLANILLA.matches) return;
   /* abrir una vieja mientras se dicta para el micrófono: no queda grabando
      a ciegas; lo dicho vuelve al cerrarla (revisor de UX, v1.45) */
   if (DICT.rec) pararDictado();
@@ -1579,7 +1697,8 @@ $("posJugadas").addEventListener("click", ev => {
 
 /* DESHACER vuelve a la última vez que le tocaba a Juan: su jugada y la
    respuesta del motor juntas. Si el motor estaba pensando, solo la de Juan. */
-$("posPista").onclick = seguro("posición: pista", () => { pedirPista(); });
+/* mirando atrás, la Pista es de la partida: vuelve a la última */
+$("posPista").onclick = seguro("posición: pista", () => { if (mirandoAtras()) { POS.mira = null; pintarPosicion(); } pedirPista(); });
 /* ABANDONAR (Juan, 9-dic): termina como perdida en la jugada en que está
    (la del FEN de ahora), con la respuesta del motor cortada. Deshacer la
    devuelve. La anotación en Mis posiciones y el objetivo salen de `finPos`
@@ -1587,6 +1706,7 @@ $("posPista").onclick = seguro("posición: pista", () => { pedirPista(); });
 $("posAbandonar").onclick = seguro("posición: abandonar", () => {
   if (!POS || POS.error || finPos() || !hayJugadaMia()) return;
   cancelarMotorPos();
+  POS.mira = null;
   POS.abandono = +fenPos().split(" ")[5] || 1;
   POS.desde = null; POS.pista = null; POS.pidePista = false;
   pintarPosicion();
@@ -1595,6 +1715,9 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   /* abandonada, Deshacer saca el abandono y no una jugada: la partida
      sigue donde estaba (como en "Borraste", deshacer en vez de confirmar,
      Juan 10-dic) */
+  /* mirando atrás, el primer toque solo vuelve a la última: deshacer una
+     jugada que no se está viendo hacía saltar el tablero (revisor de UX) */
+  if (mirandoAtras()) return irAVistaPos(POS.fens.length - 1);
   if (POS && POS.abandono) { POS.abandono = null; POS.anotado = false; pintarPosicion(); turnoDelMotor(); return; }
   if (!POS || !hayJugadaMia()) return;
   cancelarMotorPos();
@@ -1623,7 +1746,7 @@ function deNuevoPos() {
   cancelarMotorPos();
   pararDictado();
   POS.notas = []; POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
-  POS.abandono = null;
+  POS.abandono = null; POS.mira = null;
   POS.fens = [POS.inicial]; POS.sans = []; POS.ucis = []; POS.desde = null; POS.cambios = []; POS.anotado = false; POS.nivelMin = null; POS.maiaMin = null; POS.alFin = null; POS.deshizo = false; POS.pista = null; POS.pidePista = false; POS.conPista = false; POS.pistas = []; POS.criticos = []; POS.critico = null; POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
   pintarPosicion();
   turnoDelMotor();
