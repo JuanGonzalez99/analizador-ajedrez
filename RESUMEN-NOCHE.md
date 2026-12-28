@@ -1,56 +1,47 @@
-# Resumen de la noche (27-dic)
+# Resumen de la noche (28-dic)
 
-**Versión nueva: v1.65**
-
-**El criterio del revisor** (la revisión del domingo; si algo no te copa, se da vuelta)
-1. El error que más se repitió en la semana fue mirar una pantalla sin todos sus estados: siete veces, con dos reglas escritas que ya lo pedían. Deja de ser regla y pasa a ser una medida que el arnés de capturas tiene que hacer: avisar cuando falta un estado.
-2. El revisor de diseño ahora también juzga el paso de un estado al otro: si unas filas saltan o cambian de alto al abrir un modo, es un problema aunque cada estado por separado esté bien.
-3. Tenía dos reglas que se contradecían ("un salto al cambiar de modo se tolera" contra lo que él mismo frenó en la v1.63). Ahora se tolera que algo se corra, no que la zona cambie de forma.
-4. Un final siempre te ofrece qué hacer después: "Perdiste" sin "Otra vez" es un problema, salvo en una posición que ya llegó terminada.
-5. Un rótulo se lee contra todo lo que está a la vista: el título y el contador de su pantalla, los botones de al lado (que no haya dos "Deshacer") y el estado vecino.
-6. Los números del arnés se leen enteros y con su unidad antes de darlos por chicos (el "0,106 px" de anoche eran 106 px).
-7. Lo de la compu que vive en dos archivos de estilos se mira junto.
-8. Cuando una causa ya tenía regla escrita y se repite, se pide una medida y no otra regla; y toda medida nueva dice también qué no tiene que marcar.
-9. El revisor de ajedrez juntó tres reglas en una: lo que ya decide una parte del código se lee de ahí y no se vuelve a calcular.
-10. Al de código y al de rumbo les tocaron ajustes chicos: que una medida calle cuando todo está bien, y avisar con el número cuando las prevenciones pendientes pasan del tope.
-11. Las prevenciones pendientes eran 30 y quedaron 18, juntadas en principios; no se archivó ninguna.
+**Versión nueva: v1.66.1**
 
 **Qué hice**
-12. **Navegar las jugadas en Posiciones** (v1.65). En la partida de Posiciones, tocar una jugada de la tira, o las flechas ‹ › que ahora están a los dos lados de la tira, te muestra esa posición sin deshacer nada. Arriba dice "Después de 3.Bc4" (o "La posición de arranque"), la jugada que mirás va subrayada y la flecha marca cómo se llegó. Fotos: `v165-navegar-para-juan.png` (las cuatro variantes y la elegida) y `posicion-atras.png`.
-13. Mientras mirás atrás no se puede mover: tocar el tablero te devuelve a la última, quieto, y ahí jugás. Pista, Nota y Abandonar también te devuelven a la última antes de actuar. Si el motor contesta mientras mirás atrás, no te arrastra.
-14. La tira se desliza al pasar de jugada, como la de la Partida, y se esfuma de cada lado solo cuando hay jugadas escondidas de ese lado (antes el esfumado de la izquierda tapaba la primera jugada aunque no hubiera nada atrás).
-15. En la compu, las flechas ‹ › van al pie de la planilla, como en la Partida, y la planilla se toca. Con el teclado, ← y → pasan de a una jugada, e Inicio y Fin van a las puntas.
-16. (No se ve) El arnés de capturas ahora vigila en todas las pantallas que nada se mueva solo sin que nadie toque. Antes lo hacía solo en las zonas donde se lo prendía. En toda la app no encontró nada.
-17. El ítem de compu de Aprender ("la mitad de abajo del panel, vacía") ya estaba resuelto por la columna de la gente: a 1366 el panel llega al pie del tablero. Lo taché sin cambios.
+1. **Jugar con reloj en Posiciones** (v1.66). En "Nueva partida" hay una fila nueva, "Reloj": Sin reloj (de fábrica), 3 + 2, 5 + 3, 10 + 0, 10 + 5, 15 + 10 o 30 + 0. Si todavía no jugaste nada vale para esa partida; si no, para la próxima. También puede venir en el link del profe (`reloj=5+3`).
+2. En el celu, los dos relojes van en una fila debajo del tablero: el del rival a la izquierda y el tuyo a la derecha. El que corre se ve blanco y el otro tenue. Cuando te queda poco (en 5 + 3, desde 37 segundos) se pone rojo, y debajo de 10 segundos muestra las décimas. Sin reloj no aparece nada y el tablero no se mueve. Fotos: `v166-reloj-para-juan.png` (las cuatro variantes y lo que quedó).
+3. En la compu, como en lichess: el reloj del rival arriba del panel, el tuyo abajo, arriba de Deshacer, y la planilla en el medio. Foto: `rl-mitad-1366.png`.
+4. Si se te acaba el tiempo, perdés ("Perdiste · Se te acabó el tiempo"). Si se le acaba al motor, ganás. Si al otro no le alcanza el material para dar mate de ninguna manera, son tablas, y la tarjeta dice de quién fue el tiempo.
+5. El motor piensa según lo que le queda. Con tiempo de sobra juega igual de fuerte que sin reloj; apurado, juega más rápido y más flojo.
+6. Deshacer te devuelve el reloj como estaba en esa posición. Si perdiste por tiempo, no saca jugadas: te devuelve el tiempo con el que llegaste, igual que con Abandonar.
+7. Tu reloj se frena mientras está abierto el momento crítico, al salir de Posiciones, al cambiar de pestaña o al bloquear el celu. Con una hoja abierta o mirando jugadas atrás, sigue corriendo.
+8. El texto para el profe dice la cadencia y cómo terminó ("Perdí (se me acabó el tiempo)"). El PGN lleva el reloj de cada jugada, así que Analizar te dice cuánto pensaste cada una.
+9. **La app instalada vuelve donde estabas** (v1.66.1). Cuando Android la cierra y la abrís desde el ícono, vuelve a Mis posiciones, Armar, Aprender o la partida de Posiciones, y "‹" te lleva por el camino de siempre. Si pasaron más de 12 horas, arranca en el inicio. La Partida y el Mes todavía no vuelven: quedan en el ítem.
+10. (No se ve) El arnés de capturas avisa cuando un final no ofrece ningún botón para seguir (la prevención de la v1.64).
 
 **Qué elegí por vos**
-18. Para navegar hubo cuatro variantes y el revisor eligió la A: las flechas pegadas a la tira, igual que en el pie de la Partida. La B las metía en la fila de Deshacer, Pista y Nota, y la partía en dos renglones. La C no tenía flechas, solo un "Volver a la última" que corría los botones cada vez que aparecía. La D cambiaba la fila de botones mientras mirabas atrás. La tira ahora mide 40 de alto en vez de 24, así que todo lo de abajo bajó 16 px. Si no te copa, se da vuelta.
-19. **En la compu, ← ya no deshace: ahora pasa a la jugada anterior, como en la Partida.** Para deshacer está Ctrl+Z, y al pasar el mouse por Deshacer te lo dice.
-20. Mirando atrás, el primer toque de Deshacer solo te devuelve a la última y no deshace nada. Deshacer una jugada que no estabas viendo hacía saltar el tablero. No hice "seguir desde acá" (cortar la partida en la jugada que mirás): cambia para qué sirve el botón. Si lo querés, decilo.
-21. Con el revisor de ajedrez: mirando atrás no se arma una variante. La partida contra el motor cuenta una sola línea, y para probar otras jugadas está Analizar.
-
-**Lo que vio el revisor de ajedrez** (26 partidas tuyas del 21 al 26-dic, 1.558 tarjetas)
-22. La app te puso "Genial" en tres jugadas donde la evaluación casi no se movió, y dijo que la posición había mejorado cuando no había cambiado nada (19…g6, 20.Nxc5, 7…Nf5). La frase va a Arreglos. El criterio de cuándo dar "Genial" lo decidís vos (abajo).
-23. En 24.Be7 tenías mate en 5 con Rb1. La app marcó la jugada como grave pero no dijo que había mate. A Arreglos.
-24. "Le quedan 1 jugadas": un error de gramática en el aviso del ahogado. A Arreglos.
-25. A veces pone "En cambio" delante de un aviso, como si fuera un logro ("En cambio, pierde el enroque largo"). Y en 49.Ke5 te habla de atacar la torre en vez de avisarte que el rival cambia y corona. Las dos, a Relleno.
-26. Tres casos nuevos de errores ya anotados: 4…Be4 "atrapa la torre" que se salvaba tapando, 33…dxc4 "es una recaptura" cuando el caballo de f4 estaba gratis, y 39…Rxg2, que avisa por un peón que nadie iba a comer en vez de decir que el de c7 corona.
+11. Hubo cuatro variantes para los relojes. A: uno arriba y otro abajo del tablero, como lichess. B: los dos en una fila debajo. C: en el renglón del título. D: solo el que corre, grande. El revisor eligió la B en el celu y la A en la compu. La A en el celu bajaba el tablero 32 px y dejaba la tarjeta del final pegada al borde. La C ponía el reloj chiquito y lejos, y la D escondía el del motor. Así, celu y compu no ordenan igual los relojes. Si no te copa, se da vuelta.
+12. La cadencia va en "Nueva partida" y no en "Cómo se juega": es de la partida que arranca, y esa hoja ya está al tope de alto. Los dos "Otra vez" usan la cadencia elegida, y un link con reloj la deja elegida.
+13. Tu primera jugada y la primera del rival no gastan reloj, como en lichess.
+14. Para que no cambie su fuerza, el motor sigue con la memoria limpia en cada jugada y con la profundidad de su nivel. El reloj solo lo corta cuando está apurado.
+15. En la compu, a 1000 de ancho, la planilla ya no baja de tres renglones: si no entra, el panel crece hacia abajo.
 
 **Lo que aprendimos**
-27. El revisor de diseño frenó la primera vuelta de navegar por cinco cosas: la tira saltaba en vez de deslizarse, la jugada que mirás tenía la manito sin hacer nada, la planilla de la compu cortaba renglones por la mitad, a la derecha la tira cortaba en seco y las flechas pesaban más que las jugadas. Se arreglaron las cinco. Las medidas para que no se repitan quedaron pendientes.
-28. El de ajedrez encontró que si saltaba el momento crítico mientras mirabas atrás, el tablero quedaba en la posición vieja pero se jugaba en la última. Arreglado.
-29. La primera corrida de la maqueta sacó las capturas "de compu" con el ancho del celu, y nada avisó. Ahora el arnés avisa cuando un estado le cambia el tamaño a la ventana.
+16. El revisor de diseño frenó dos vueltas. Las causas: faltaban estados, la fila no estaba alineada a las casillas sino al dibujo entero del tablero (lo mismo que pasó en noviembre), la planilla quedaba cortada a 1000 y, al terminar, el reloj en cero seguía "encendido". Se arreglaron todas. Ahora una prueba fija que al terminar no corre ninguno, y las otras medidas quedaron pendientes.
+17. El revisor de ajedrez frenó cuatro cosas, y se arreglaron todas:
+    - La regla de "no alcanza para mate" daba tablas en siete posiciones donde hay mate posible.
+    - Analizar decía "sin reloj" de una partida jugada con reloj.
+    - Deshacer después de perder por tiempo sacaba una jugada que no tenía la culpa.
+    - Tu reloj podía quedar frenado para siempre después de un momento crítico.
+18. Encontré algo yo: si el reloj del motor llegaba a cero justo cuando jugaba, la jugada pasaba igual. Ahora pierde por tiempo.
 
-**Lavados de cara que vio el revisor**
-30. En la compu, las dos planillas tienen el pie de ‹ › distinto: la de la Partida con botones con borde y la de Posiciones con pastillas. A Relleno.
-31. La variante abierta adentro de la planilla de la compu deja algunos símbolos debajo del contraste mínimo, como grave a 3,5. Ya estaba. A Arreglos.
+**Lavados de cara que vio el revisor** (a Relleno)
+19. En la compu, el panel de Posiciones ya tiene nueve filas, y cada cosa nueva le saca alto a la planilla. Habría que decidir qué tiene que estar siempre a la vista.
+20. En la compu, el final de Posiciones se parte en dos renglones porque "Otra vez" le come el ancho.
+21. El aviso "Sin micrófono" tapa Abandonar en el celu, y en la compu otro aviso tapa las letras del tablero. Ya pasaba antes.
+22. El momento crítico, la gente y Maia gastan reloj fuera del tope de tiempo del motor. Hay que medirlo en el celu con 3 + 2.
 
 **Necesito de vos**
-32. **El segundo ítem (compu) no lo apliqué.** Era "el renglón de estás acá de la planilla baja el contraste de las jugadas". Hubo cuatro variantes y el revisor eligió la A: sacar el sombreado del renglón donde estás y dejar como única marca la jugada elegida, que ya va en blanco, negrita y subrayada. Así todas las jugadas pasan 4,5. Pero eso cambia una regla escrita del sistema de diseño (§1.10 dice "el renglón tenue dice dónde estás"), y de noche eso se propone y no se toca. La tira está en `mq-aca-tira-2x.png`. Si decís "dale con la A", se aplica.
-33. Del revisor de ajedrez, dos criterios para vos, cada uno con su recomendación. "Genial por cambio de banda": medirlo dentro de una misma búsqueda, la mejor contra la segunda, para que no salga por ruido. "Mate fuera de la vista": que soltar un mate en 5 no sea Grave si quedás +6,5, pero que la tarjeta nombre el mate igual. Siguen además los cuatro del 18 y el 20-dic. Si decís "dale con las recomendaciones", se aplican.
+23. Propongo sumar un color "poco tiempo" al sistema de diseño: el rojo de los errores graves, con nombre propio, para que no se confunda con una categoría. Hoy lo usa solo el reloj, por su cuenta. Cambiar el sistema de diseño de noche no se hace. Si decís "dale", se suma.
+24. Sigue esperando lo de anoche: el renglón de "estás acá" de la planilla ("dale con la A") y los criterios del revisor de ajedrez ("dale con las recomendaciones").
 
-**Segundo ítem: esta noche fue de compu.** La próxima toca Arreglos.
+**Segundo ítem: esta noche fue de Arreglos.** La próxima toca compu.
 
-**Lo que sigue** la próxima noche: "Jugar con reloj" (Posiciones), con variantes, que es lo último de la etapa. Antes, la primera prevención pendiente; de segundo, el primero de Arreglos ("Actualizar lleva siempre al inicio", lo que falta).
+**Lo que sigue** la próxima noche: la etapa 4 queda en "Lo que ya estaba de Posiciones y Armar". Arranca por "[celu] «Mueven» de Armar con pastillas", con la prevención "Un estado del arnés que no llega es un error" antes. De segundo va el primero de la compu.
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
