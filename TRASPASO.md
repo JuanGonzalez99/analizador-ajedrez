@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.65**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.65.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,24 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.65.1, todo desenlace tiene salida, medido** (28-dic, noche; la
+primera de las Prevenciones pendientes, "Todo desenlace tiene salida", del
+revisor de UX en la v1.64). No cambia nada que se vea: `#posFin` lleva
+`data-desenlace` (vacío, o "llegó terminada" cuando no hay jugada de Juan y
+"Otra vez" no se muestra), y `#posMaia` lo lleva solo cuando falló la bajada
+(con Reintentar). La medida `desenlacesSinSalida` de `tira.mjs`, en
+`MEDIDAS_POR_CAPTURA` ("sin salida"), da OJO por todo `[data-desenlace]` a la
+vista sin motivo escrito y sin ningún botón a la vista y prendido adentro.
+Probada con el error metido (`posOtraVez` oculto en un mate: grita) y con lo
+legal (la posición que llega terminada y el mate con "Otra vez": cero); en
+`mirar`, cero.
+- **Decisiones**: un atributo que pone el código en lugar de una lista de
+  ids en el arnés, para que lo nuevo (un ejercicio resuelto de Práctica, una
+  carga que falla) lo lleve al nacer: queda en el comentario de la medida.
+  Cuenta cualquier botón prendido, no solo el principal: la caja de Maia que
+  falló ofrece Reintentar en chico y es una salida. No se ve; se usa en cada
+  captura de `mirar` y de toda maqueta.
 
 **v1.65, navegar las jugadas de la partida** (27-dic, noche; etapa 4,
 "Navegar las jugadas de la partida", Juan 9-dic: *"si quiero ver qué pasó

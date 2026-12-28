@@ -2521,6 +2521,22 @@ export const marcadaCorrida = pg => pg.evaluate(() => {
   }
   return [...new Set(out)];
 });
+/* TODO DESENLACE TIENE SALIDA (revisor de UX, v1.64; causa A: el final de
+   Abandonar se capturó y se miró como forma —dónde cae la tarjeta— y no como
+   qué le ofrece a Juan: "Perdiste" sin "Otra vez" ni nada prendido). Todo
+   `[data-desenlace]` a la vista (un final, un ejercicio resuelto, una carga
+   que falló: el código pone el atributo donde termina algo) sin ningún botón
+   a la vista y prendido adentro: OJO. Lo legal, al lado: el atributo con un
+   motivo escrito (`data-desenlace="llegó terminada"`: la posición vino ya
+   terminada y "Otra vez" volvería a lo mismo) no grita. Atrapa todo control
+   que termina o reemplaza algo y se olvida de ofrecer qué sigue. */
+export const desenlacesSinSalida = pg => pg.evaluate(() => [...document.querySelectorAll("[data-desenlace]")].filter(e => {
+  if (!e.getClientRects().length || e.closest(".oculto") || e.getAttribute("data-desenlace")) return false;
+  return ![...e.querySelectorAll("button, [role=button]")].some(b => b.getClientRects().length &&
+    getComputedStyle(b).visibility !== "hidden" && !b.disabled && b.getAttribute("aria-disabled") !== "true");
+}).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
+            " «" + e.innerText.trim().replace(/\s+/g, " ").slice(0, 30) + "»"));
+
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
@@ -2540,6 +2556,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "leyenda fuera", fn: leyendaFuera, dice: "el rótulo de una parte no cae sobre su parte" },
   { nombre: "cifra doble", fn: cifrasDobles, dice: "la misma cifra sola y con su palabra, a 24 px o menos" },
   { nombre: "marcada corrida", fn: marcadaCorrida, dice: "una fila marcada corre lo que tiene adentro" },
+  { nombre: "sin salida", fn: desenlacesSinSalida, dice: "un desenlace a la vista no ofrece ningún botón prendido" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
    de UX, v1.38; causa C: la B de la Pista salió con dos "Pista" y una fila

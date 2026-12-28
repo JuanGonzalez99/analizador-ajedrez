@@ -969,6 +969,9 @@ function pintarPosicion() {
   /* si la posición llegó ya terminada, "Otra vez" volvería a lo mismo: un
      principal apagado se ve roto, así que no se muestra (revisor de UX) */
   ver("posOtraVez", hayJugadaMia());
+  /* el motivo excusa a la medida "sin salida" de `tira.mjs`: sin jugada de
+     Juan, el final no tiene a qué volver */
+  $("posFin").setAttribute("data-desenlace", hayJugadaMia() ? "" : "llegó terminada");
   /* todo cambio de la partida termina pintándose: guardarla acá la guarda
      en cada uno (`guardarSigue`), sin una llamada en cada botón */
   guardarSigue();
@@ -2166,6 +2169,7 @@ function pintarMaia() {
       : MAIA_GUARDADA ? "No se pudo abrir a Maia." : "No se pudo bajar a Maia. Revisá la conexión.";
     if ($("posMaiaTxt").textContent !== t) $("posMaiaTxt").textContent = t;
     ver("posMaiaRiel", caja === "bajando"); ver("posMaiaVan", caja === "bajando"); ver("posMaiaBot", caja === "fallo");
+    if (caja === "fallo") $("posMaia").setAttribute("data-desenlace", ""); else $("posMaia").removeAttribute("data-desenlace");
   }
 }
 MAIA.alCambiar = () => {
