@@ -10,9 +10,10 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (27-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
-retomada el 24-dic, y sigue "Jugar con reloj", que va al final (lo dice el ítem)
-(Abandonar se hizo el 26-dic, v1.64, y Navegar el 27-dic, v1.65). "Lo que
+**Estado (28-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
+retomada el 24-dic, y sigue "Lo que ya estaba de Posiciones y Armar", lo último
+(Abandonar se hizo el 26-dic, v1.64, Navegar el 27-dic, v1.65, y Jugar con
+reloj el 28-dic, v1.66). "Lo que
 ya estaba de Posiciones y Armar" se toma de yapa cuando la etapa pasa por
 su pantalla, o al final. Las cuatro etapas cerradas en diciembre (el
 análisis después de jugar, pensar en voz alta, un rival que juegue como una
@@ -218,7 +219,12 @@ alarga se ve, igual que una etapa.
   gente sin link: un control en «Cómo se juega»" (Relleno); y del 24-dic:
   "El Mes salta 30 px mientras se analiza, con la máquina cargada"
   y "El Mes vacío" (Relleno), y "«Todo lo analizado» descarta partidas sin
-  contarlas" (Arreglos).
+  contarlas" (Arreglos); y de la v1.66: "[PC] El final de Posiciones pasa
+  a dos renglones en el panel" y "[PC] El aviso tapa las letras del
+  tablero de Posiciones a 1366", "[PC] El panel de Posiciones, después de
+  las sumas", "El aviso «Sin micrófono» tapa Abandonar en el celu" y "El
+  momento crítico, la gente y Maia gastan reloj fuera del tope del motor"
+  (Relleno).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -517,7 +523,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       decidir con el revisor de ajedrez). Forma nueva, con variantes;
       resuelve de yapa el aviso de que hay jugadas atrás (un difuminado de 24 a
       la izquierda cuando `scrollLeft > 0`; revisor de UX, v1.1.2).~~ Hecho en la v1.65 (27-dic): ‹ › a los lados de la tira (en la compu, al pie de la planilla), tocar una jugada la muestra, mirando atrás el tablero no mueve y tocarlo vuelve; el fundido, solo con jugadas escondidas a la izquierda (la A de cuatro; traspaso, v1.65).
-- [ ] **Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
+- [x] ~~**Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
       obvio"*; va al final de la etapa porque es donde se juega contra el
       motor, y Juan dijo "eventualmente"). Una partida con tiempo para los
       dos, como en lichess: Juan elige la cadencia, que también puede venir
@@ -532,7 +538,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       Posiciones quedó al tope a 745 de alto (revisor de UX, v1.35), así
       que entra con variantes, no como una fila más. Con reloj también se
       gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
-      `PROFE.md`.
+      `PROFE.md`.~~ Hecho en la v1.66 (28-dic): la cadencia en Nueva partida y en el link (`reloj=5+3`), en el celu una fila debajo del tablero y en la compu el rival arriba y Juan abajo del panel (B y A de cuatro); el motor piensa con un tope de tiempo sin cambiar de fuerza, la memoria se sigue limpiando, se gana por tiempo y Deshacer vuelve el reloj (traspaso, v1.66).
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
       por la pantalla que tocan, o al final si no: "[celu] «Mueven» de Armar con pastillas",
@@ -931,7 +937,9 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       vista), o la columna tiene que ser más angosta? Va con "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto" (etapa 4).
       Y el hueco de Armar entre «Mueven» y el pie, aceptado en la v1.19 como
-      cuerpo del panel: se decide junto, que es la misma columna.
+      cuerpo del panel: se decide junto, que es la misma columna. Con reloj
+      (v1.66) los dos relojes ocupan arriba y abajo de la planilla; sin
+      reloj sigue igual.
 
 - [ ] **[PC] Las tres mejores todavía se corren con una explicación de dos
       renglones** (revisor de rumbo, 19-dic: su tercera dirección, la
@@ -1216,6 +1224,36 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       de 56×32 sin borde, centradas. Cada uno medido, pero la misma función
       se ve distinta según la pantalla: ¿cuál es el pie de una planilla en
       la compu, y lo comparten las dos? Con variantes.
+
+- [ ] **[PC] El final de Posiciones pasa a dos renglones en el panel**
+      (revisor de UX, v1.66; ya estaba): a 1000 y a 1366 "Perdiste" con su
+      subtítulo largo ("Se te acabó el tiempo", "Abandonaste en la jugada
+      23") se parte porque "Otra vez" le come el ancho en 335, y a 1000
+      esos 28 px son los que le faltan a la planilla. ¿El desenlace en un
+      renglón con el botón debajo, o al costado? Con variantes.
+- [ ] **[PC] El aviso tapa las letras del tablero de Posiciones a 1366**
+      (revisor de UX, v1.66; ya estaba): "Empezaste de cero" es opaco y cae
+      de 700 a 743 sobre unas coordenadas que llegan a 705. Confirmar fuera
+      de una maqueta; lo que va encima del tablero no lo pisa (va con
+      "Nada tapa al tablero ni a lo fijo", Prevenciones pendientes).
+
+- [ ] **[PC] El panel de Posiciones, después de las sumas** (revisor de
+      UX, v1.66): ya son 9 filas de grilla, y cada cosa nueva (Abandonar,
+      Copiar para el profe, los dos relojes) le saca alto a la planilla, lo
+      único que estira; a 1000 con reloj y la Nota abierta el panel ya
+      crece debajo del tablero. ¿Qué tiene que estar siempre a la vista
+      mientras se juega y qué puede ir a un menú o aparecer en su momento
+      (Copiar para el profe y Analizar se usan al terminar)? Con variantes;
+      va con "Lavado de cara: la partida de Posiciones después de las
+      sumas" (Lo que ya estaba).
+- [ ] **El aviso «Sin micrófono» tapa Abandonar en el celu** (revisor de
+      UX, v1.66; ya estaba): a 412 cae sobre el renglón de Abandonar con la
+      Nota abierta, y en la compu sobre la parte de abajo del tablero (va
+      con "Nada tapa al tablero ni a lo fijo").
+- [ ] **El momento crítico, la gente y Maia gastan reloj fuera del tope del
+      motor** (revisor de ajedrez, v1.66): el tope ya descuenta lo que pasó
+      desde que le tocó, pero el momento crítico (a 12, MultiPV 2), la
+      gente por la red y Maia no se acotan. Medirlo en el celu en 3+2.
 
 ### Limpieza de código
 

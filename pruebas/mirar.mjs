@@ -1947,6 +1947,33 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     if (ab1.renglon || !ab1.deshacer || !vuelve || !/Abandonaste/.test(ab1.tarjeta)) console.log("OJO: abandonar no termina o Deshacer no lo devuelve");
     if (Math.abs(ab1.yTarjeta - ab0.y) > 1) console.log(`OJO: la tarjeta no cae donde estaba Abandonar (${ab1.yTarjeta} contra ${ab0.y})`);
   }
+  /* JUGAR CON RELOJ (etapa 4, 28-dic): 5+3 desde el link, a mitad (corre
+     el de Juan), con poco tiempo y cuando se le acaba: la fila debajo del
+     tablero no mueve el tablero, nadie queda encendido al terminar y el
+     final ofrece "Otra vez". Sin reloj la fila no ocupa nada. */
+  {
+    const FEN0 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    const yTab = () => pg.evaluate(() => Math.round(document.getElementById("posTablero").getBoundingClientRect().y + scrollY));
+    await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w&x=reloj0"; }, FEN0);
+    await pg.waitForTimeout(400);
+    const sin = { y: await yTab(), fila: await pg.evaluate(() => !!document.getElementById("posRelojes").getClientRects().length) };
+    await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w&reloj=5+3&x=reloj1"; }, FEN0);
+    await pg.waitForTimeout(400);
+    for (const [a, b] of [["e2", "e4"], ["g1", "f3"]]) {
+      await pg.click(`#posTablero [data-sq="${a}"]`); await pg.click(`#posTablero [data-sq="${b}"]`);
+      await pg.waitForFunction(() => /Te toca/.test(document.getElementById("posEstado").textContent), null, { timeout: 8000 }).catch(() => {});
+    }
+    const leer = () => pg.evaluate(() => ({ yo: document.getElementById("posRelYoT").textContent, rival: document.getElementById("posRelRivalT").textContent,
+      corre: [...document.querySelectorAll(".posRel.corre")].map(e => e.id), fin: !document.getElementById("posFin").classList.contains("oculto") }));
+    const con = { y: await yTab(), ...await leer() };
+    await pg.evaluate(() => window.__relojPos.dejar("w", 8400)); await pg.waitForTimeout(150);
+    await foto("posicion-reloj");
+    await pg.evaluate(() => window.__relojPos.dejar("w", 200)); await pg.waitForTimeout(500);
+    const fin = await leer();
+    await foto("posicion-reloj-fin");
+    console.log("reloj:".padEnd(16), JSON.stringify({ sin, con, fin }), "(sin fila sin reloj; el tablero no se mueve; al terminar nadie corre)");
+    if (sin.fila || sin.y !== con.y || con.corre.join() !== "posRelYo" || !fin.fin || fin.corre.length) console.log("OJO: el reloj de Posiciones no se porta como debe");
+  }
   /* EL OBJETIVO DEL LINK (v1.32): el título lo dice mientras se juega, y la
      tarjeta del final dice si se cumplió; lo no cumplido, medido con el
      motor (el falso contesta una cifra inventada: se mira la forma, no el

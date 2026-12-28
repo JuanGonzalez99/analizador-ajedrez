@@ -37,6 +37,156 @@ const paramDelLink = (h, k) => { const m = new RegExp(`[#&]${k}=([^&]*)`).exec(h
    (contra la máquina y sin reloj, ganar es dar mate: no son dos objetivos,
    revisor de ajedrez y Juan, 26-nov). Lo que no se entiende se ignora: la
    posición se juega igual, sin objetivo. */
+/* EL RELOJ (etapa 4, "Jugar con reloj"; Juan, 7-dic: "me parece algo
+   lógico, hasta obvio"). Una cadencia es { base, inc } en milisegundos,
+   como "5+3" de lichess: minutos y segundos de incremento. `reloj=5+3` en
+   el link (también `5%2B3`, `5_3` o `5 3`, porque el `+` de un link se
+   suele leer como espacio), `reloj=no` para sin reloj. Lo que no se
+   entiende es null: se usa el elegido en Nueva partida. */
+const CADENCIAS = ["no", "3+2", "5+3", "10+0", "10+5", "15+10", "30+0"];
+function cadenciaDe(t) {
+  if (t == null) return null;
+  let x = String(t);
+  try { x = decodeURIComponent(x); } catch (e) { /* tal cual */ }
+  x = x.trim().toLowerCase();
+  if (x === "no" || x === "sin") return "no";
+  const m = /^(\d{1,3})(?:[+ _](\d{1,2}))?$/.exec(x);
+  if (!m || +m[1] < 1 || +m[1] > 180) return null;
+  return { base: +m[1] * 60000, inc: (+m[2] || 0) * 1000 };
+}
+const relojDelLink = h => cadenciaDe(paramDelLink(h, "reloj"));
+/* "5+3" de una cadencia, para el link, el select y el texto del profe */
+const textoCadencia = r => r ? r.base / 60000 + "+" + r.inc / 1000 : "no";
+/* LO QUE MUESTRA EL RELOJ: "4:51", "1:02:30" con una hora o más, y con la
+   décima debajo de 10 segundos ("0:08.4"), como lichess: ahí cada décima
+   cuenta. Para abajo, nunca menos de 0. */
+function textoReloj(ms) {
+  ms = Math.max(0, ms);
+  if (ms < 10000) return "0:0" + Math.floor(ms / 1000) + "." + Math.floor(ms / 100) % 10;
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss;
+}
+/* CUÁNTO PIENSA EL MOTOR CON RELOJ: un treintavo de lo que le queda más
+   casi todo el incremento, nunca más de un cuarto de lo que le queda ni
+   menos de una décima. Es un tope (`go depth N movetime T`): el nivel
+   sigue siendo su profundidad, y el reloj solo lo corta cuando apura. */
+const tiempoDelMotor = (queda, inc) => Math.max(100, Math.min(queda / 4, queda / 30 + inc * 0.8));
+/* SI AL QUE LE QUEDA TIEMPO LE ALCANZA PARA DAR MATE (FIDE 6.9: tablas
+   solo si no hay ninguna serie de jugadas legales que termine en mate,
+   aunque el rival tenga que ayudar; revisor de ajedrez, v1.66). Sin buscar
+   el mate de ayuda, por material: con el rey solo, no; con rey y un
+   caballo, solo si al otro le queda algo más que rey y damas (un peón o
+   una pieza que le tape la salida a su rey); con rey y alfiles de un solo
+   color, solo si al otro le queda un peón, un caballo o un alfil del otro
+   color; con cualquier otra cosa (un peón, una torre, una dama, dos
+   caballos, caballo y alfil, alfiles de los dos colores), sí. Testigos de
+   cada rama en `npm test`. `fen`, la posición; `lado`, el que ganaría. */
+function puedeDarMate(fen, lado) {
+  const filas = fen.split(" ")[0].split("/"), mias = [], suyas = [];
+  filas.forEach((f, r) => { let c = 0; for (const ch of f) { if (/\d/.test(ch)) { c += +ch; continue; }
+    const p = { t: ch.toLowerCase(), color: (r + c) % 2 }; ((ch === ch.toUpperCase()) === (lado === "w") ? mias : suyas).push(p); c++; } });
+  const m = mias.filter(p => p.t !== "k"), o = suyas.filter(p => p.t !== "k");
+  if (!m.length) return false;
+  if (m.length === 1 && m[0].t === "n") return o.some(p => p.t !== "q");
+  if (m.every(p => p.t === "b") && m.every(p => p.color === m[0].color))
+    return o.some(p => p.t === "p" || p.t === "n" || (p.t === "b" && p.color !== m[0].color));
+  return true;
+}
+/* LA CADENCIA ELEGIDA en Nueva partida, para las que arrancan sin
+   `reloj=` en el link; de fábrica, sin reloj (como se jugaba hasta acá) */
+let RELOJ_POS = "no";
+try { const v = localStorage.getItem("relojPos"); if (v && cadenciaDe(v)) RELOJ_POS = v; } catch (e) { /* incógnito */ }
+/* EL RELOJ DE UNA PARTIDA: `tiempos[i]` es lo que tenía cada uno al
+   llegar a la posición `fens[i]` (Deshacer corta las dos listas juntas);
+   el que mueve lleva además `gastado` (lo pensado antes de una pausa) y
+   corre desde `relojDesde`. La primera jugada de cada lado no gasta
+   (como lichess: el reloj arranca con la segunda). */
+function arrancarReloj(P, r) {
+  P.reloj = r && typeof r === "object" ? { base: r.base, inc: r.inc } : null;
+  P.tiempos = P.reloj ? [{ w: P.reloj.base, b: P.reloj.base }] : [];
+  P.gastado = 0; P.relojDesde = null; P.porTiempo = null;
+}
+function quedaReloj(lado) {
+  const t = POS.tiempos[POS.tiempos.length - 1][lado];
+  if (lado !== fenPos().split(" ")[1]) return t;
+  return t - (POS.gastado || 0) - (POS.relojDesde != null ? performance.now() - POS.relojDesde : 0);
+}
+/* lo que tiene cada uno después de que `lado` mueve: lo que le quedaba
+   más el incremento */
+function anotarReloj(lado) {
+  if (!POS.reloj) return;
+  const t = Object.assign({}, POS.tiempos[POS.tiempos.length - 1]);
+  if (POS.ucis.length >= 2) t[lado] = Math.max(0, quedaReloj(lado)) + POS.reloj.inc;
+  POS.tiempos.push(t); POS.gastado = 0; POS.relojDesde = null;
+}
+/* lo guardado de una partida a medias (`cadencia`, para no confundirla
+   con el `reloj` de las partidas de chess.com), validado (`posDeDatos`): un reloj
+   que no cierra con las jugadas vuelve entero a cada lado */
+function relojDeDatos(d, n) {
+  const ok = x => Number.isFinite(x) && x >= 0;
+  const c = d.cadencia, r = c && ok(c.base) && c.base > 0 && ok(c.inc) ? { base: c.base, inc: c.inc } : null;
+  if (!r) return { reloj: null, tiempos: [], gastado: 0, relojDesde: null, porTiempo: null };
+  const bien = Array.isArray(d.tiempos) && d.tiempos.length === n + 1 && d.tiempos.every(t => t && ok(t.w) && ok(t.b));
+  return { reloj: r, tiempos: bien ? d.tiempos.map(t => ({ w: t.w, b: t.b })) : Array.from({ length: n + 1 }, () => ({ w: r.base, b: r.base })),
+           gastado: bien && ok(d.gastado) ? d.gastado : 0, relojDesde: null, porTiempo: d.porTiempo === "w" || d.porTiempo === "b" ? d.porTiempo : null };
+}
+/* SI EL RELOJ CORRE: con la partida en juego, desde la segunda jugada, y
+   solo con la pantalla a la vista: salir de Posiciones, cambiar de
+   pestaña o bloquear el celu lo frena (es contra una máquina, que no
+   espera a nadie; recargar o volver lo sigue donde estaba). Mirando atrás
+   corre igual: la partida sigue. `RELOJ_FIN` lo deja `pintarPosicion`,
+   para no rearmar la partida diez veces por segundo. */
+let RELOJ_FIN = false;
+/* con el momento crítico abierto, el de Juan se frena: pensar en voz alta
+   no le cuesta la partida (revisor de ajedrez). Solo si es el de ESTA
+   posición, la misma guarda de `criticoAca` (sin su `finPos`, que acá
+   correría diez veces por segundo): Deshacer con la caja abierta deja
+   `POS.critico` viejo y el reloj quedaba frenado para siempre */
+const relojCorre = () => !!(POS && POS.reloj && !POS.error && !RELOJ_FIN && POS.ucis.length >= 2 && !(POS.critico && POS.critico === clavePista()) && VISTA === "posicion" && !document.hidden);
+function tictac() {
+  if (!POS || !POS.reloj) return;
+  const debe = relojCorre(), ahora = performance.now();
+  if (debe && POS.relojDesde == null) POS.relojDesde = ahora;
+  if (!debe && POS.relojDesde != null) { POS.gastado = (POS.gastado || 0) + ahora - POS.relojDesde; POS.relojDesde = null; }
+  const toca = fenPos().split(" ")[1];
+  if (debe && quedaReloj(toca) <= 0) return seAcaboElTiempo(toca);
+  pintarReloj();
+}
+function seAcaboElTiempo(lado) {
+  POS.gastado = POS.tiempos[POS.tiempos.length - 1][lado]; POS.relojDesde = null;
+  POS.porTiempo = lado; POS.mira = null;
+  cancelarMotorPos();
+  pintarPosicion();
+  sonarPos("fin");
+}
+/* EL QUE CORRE, o null: nadie antes de la segunda jugada ni con la
+   partida terminada (por tiempo, abandonada, mate o tablas: al terminar
+   ninguno queda encendido, revisor de UX) */
+const relojQueCorre = (P, terminada) => P && P.reloj && !P.error && !terminada && !P.porTiempo && !P.abandono && P.ucis.length >= 2
+  ? P.fens[P.fens.length - 1].split(" ")[1] : null;
+/* poco tiempo: desde max(10 s, min(60 s, un octavo de la cadencia)); en
+   5+3, 37 s (revisor de UX) */
+const pocoReloj = (ms, base) => ms < Math.max(10000, Math.min(60000, base / 8));
+/* LOS DOS RELOJES: el que corre en `--texto`, el que espera en tenue, del
+   mismo peso (el ancho no baila); con poco tiempo, en rojo */
+function pintarReloj() {
+  const con = !!(POS && POS.reloj && !POS.error);
+  ver("posRelojes", con);
+  $("zonaPosicion").classList.toggle("conReloj", con);
+  if (!con) return;
+  const yo = POS.yo, el = yo === "w" ? "b" : "w", corre = relojQueCorre(POS, RELOJ_FIN);
+  /* el nivel ya lo dice la cabecera (y en la compu el botón de arriba) */
+  const rival = esMaia(NIVEL_POS) ? nombreRival(NIVEL_POS) : "Motor";
+  if ($("posRelRivalNom").textContent !== rival) $("posRelRivalNom").textContent = rival;
+  for (const [id, lado] of [["posRelYo", yo], ["posRelRival", el]]) {
+    const ms = quedaReloj(lado), t = $(id + "T"), txt = textoReloj(ms);
+    if (t.textContent !== txt) t.textContent = txt;
+    $(id).classList.toggle("corre", corre === lado);
+    $(id).classList.toggle("poco", pocoReloj(ms, POS.reloj.base));
+  }
+}
+setInterval(tictac, 100);
+document.addEventListener("visibilitychange", tictac);
 /* EL NIVEL DEL LINK: un entero de 1 a 8, o null (se usa el último).
    Un "2.5" pasaba el rango y `NIVELES[1.5]` no existe: el motor no jugaba
    (revisor de ajedrez, 6-dic, leyendo el texto del profe). */
@@ -526,6 +676,12 @@ function abrirPosicion(fen, opc) {
   /* con qué color y nivel arrancó: el link de Copiar para el profe reabre
      el arranque, y los dos se pueden cambiar a mitad (v1.28) */
   POS.yo0 = POS.yo; POS.nivel0 = NIVEL_POS; POS.variedad0 = VARIEDAD_POS;
+  /* EL RELOJ: el del link si lo trae (`reloj=no` también), si no el
+     elegido en Nueva partida (`RELOJ_POS`) */
+  /* un link con `reloj=` pasa a ser lo elegido: así el select de Nueva
+     partida y los dos "Otra vez" dicen y hacen lo mismo (revisor de UX) */
+  if (opc.reloj) elegirRelojPos(textoCadencia(opc.reloj === "no" ? null : opc.reloj));
+  arrancarReloj(POS, cadenciaDe(RELOJ_POS));
   /* EL MOMENTO CRÍTICO ES DE CADA PARTIDA (v1.54, Juan, 18-dic): arranca
      apagado salvo que el link lo prenda; "Otra vez" lo conserva */
   POS.conCritico = !!opc.critico;
@@ -675,7 +831,7 @@ function juegoPos() {
   }
   /* abandonada (etapa 4, "Abandonar"): se terminó aunque el tablero siga;
      así el tablero no deja mover y el motor no contesta, en un solo lugar */
-  if (POS.abandono) c.game_over = () => true;
+  if (POS.abandono || POS.porTiempo) c.game_over = () => true;
   return c;
 }
 /* hubo alguna jugada de Juan: si no, Deshacer y Empezar de nuevo no tienen
@@ -742,6 +898,18 @@ function finPos() {
   /* ABANDONAR (Juan, 9-dic: "no hay botón de abandonar"): perdida, con la
      jugada en que se dejó. Deshacer la devuelve (`posDeshacer`) */
   if (POS.abandono) return { gano: false, titulo: "Perdiste", sub: "Abandonaste en la jugada " + POS.abandono, abandono: true };
+  /* SIN TIEMPO (etapa 4, "Jugar con reloj"): pierde el que se quedó sin
+     reloj, salvo que al otro no le alcance para dar mate (FIDE 6.9) */
+  if (POS.porTiempo) {
+    const gana = POS.porTiempo === "w" ? "b" : "w", yoSinTiempo = POS.porTiempo === POS.yo;
+    const nv = rivalJugado(), q = quienRival(nv), alQ = q === "el motor" ? "al motor" : "a " + q;
+    /* de quién fue el tiempo: "no queda con qué dar mate" es la frase de
+       las tablas por material de los dos lados (revisor de ajedrez) */
+    if (!puedeDarMate(fenPos(), gana)) return { gano: false, titulo: "Tablas", porTiempo: true,
+      sub: yoSinTiempo ? "Se te acabó el tiempo, pero " + (esMaia(nv) ? nombreRival(nv) : "el motor") + " no puede dar mate" : alQ[0].toUpperCase() + alQ.slice(1) + " se le acabó el tiempo, pero vos no podés dar mate" };
+    return { gano: !yoSinTiempo, titulo: yoSinTiempo ? "Perdiste" : "Ganaste", porTiempo: true,
+             sub: yoSinTiempo ? "Se te acabó el tiempo" : alQ[0].toUpperCase() + alQ.slice(1) + " se le acabó el tiempo" };
+  }
   const c = juegoPos();
   if (!c.game_over()) return null;
   if (c.in_checkmate()) {
@@ -906,6 +1074,10 @@ function pintarPosicion() {
      el fundido avisa que hay más a la izquierda */
   centrarTiraPos(ANIMAR_TIRA_POS);
   ver("posFin", !!fin);
+  RELOJ_FIN = !!fin;
+  if (POS.reloj || $("zonaPosicion").classList.contains("conReloj")) { tictac(); pintarReloj(); }
+  /* para el arnés: dejarle a uno `ms` en el reloj */
+  window.__relojPos = { dejar: (lado, ms) => { if (POS && POS.reloj && fenPos().split(" ")[1] === lado) { POS.gastado = POS.tiempos[POS.tiempos.length - 1][lado] - ms; POS.relojDesde = null; } } };
   /* desde la primera jugada de Juan: antes no hay partida que abandonar, y
      el final quedaba sin "Otra vez" ni nada que analizar (revisor de UX) */
   ver("posAbandonarFila", !fin);
@@ -969,6 +1141,7 @@ function pintarPosicion() {
   /* si la posición llegó ya terminada, "Otra vez" volvería a lo mismo: un
      principal apagado se ve roto, así que no se muestra (revisor de UX) */
   ver("posOtraVez", hayJugadaMia());
+  pintarCadencia();
   /* el motivo excusa a la medida "sin salida" de `tira.mjs`: sin jugada de
      Juan, el final no tiene a qué volver */
   $("posFin").setAttribute("data-desenlace", hayJugadaMia() ? "" : "llegó terminada");
@@ -1077,6 +1250,10 @@ function moverPos(uci) {
   /* la coronación va a dama: elegir otra pieza queda para después (Relleno) */
   const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   if (!m) return;
+  /* el que mueve con el reloj en cero ya perdió: la jugada llegó tarde
+     (el motor que contesta entre dos vueltas del reloj, o Juan) */
+  if (POS.reloj && relojQueCorre(POS, RELOJ_FIN) === m.color && quedaReloj(m.color) <= 0) return seAcaboElTiempo(m.color);
+  anotarReloj(m.color);
   POS.fens.push(c.fen()); POS.sans.push(m.san); POS.ucis.push(m.from + m.to + (m.promotion || ""));
   POS.desde = null; POS.pista = null;
   pegarNota(POS.sans.length - 1);
@@ -1168,6 +1345,11 @@ async function turnoDelMotor() {
   const yo = ++PENSANDO;
   const t0 = performance.now();
   let espera = ESPERA_POS[0] + Math.random() * (ESPERA_POS[1] - ESPERA_POS[0]);
+  /* CON RELOJ, piensa según lo que le queda: la profundidad del nivel es
+     lo que manda y el tiempo es un tope; la espera de "parece que piensa"
+     tampoco pasa ese tope, que también corre en su reloj */
+  const tope = POS.reloj && POS.ucis.length >= 2 ? tiempoDelMotor(quedaReloj(c.turn()), POS.reloj.inc) : 0;
+  if (tope) espera = Math.min(espera, tope);
   const maia = esMaia(NIVEL_POS) ? NIVEL_POS : 0;
   try {
     /* CONTRA MAIA (v1.58): el motor queda solo para los momentos críticos.
@@ -1185,6 +1367,7 @@ async function turnoDelMotor() {
       catch (e) { if (yo === PENSANDO) pintarPosicion(); return; /* la caja de Maia dice qué pasó */ }
       if (yo !== PENSANDO || fenPos() !== fen) return;
       if (!window.__esperaPos) espera = esperaDeMaia(r.duda, Math.random());
+      if (tope) espera = Math.min(espera, tope);
       return await mostrarJugadaRival(yo, fen, r.uci, espera, t0, maia);
     }
     if (!MOTOR_POS) { MOTOR_POS = new Motor("posición"); }
@@ -1202,7 +1385,7 @@ async function turnoDelMotor() {
       const mpv = mpvDelTurno(nivel, VARIEDAD_POS);
       if (mpv > 1) { MOTOR_POS.multiPV(mpv); MPV_POS = true; }
       /* con las jugadas, para que vea las repeticiones */
-      PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, true, POS.ucis.slice());
+      PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, n.prof, true, POS.ucis.slice(), undefined, undefined, tope ? Math.max(50, tope - (performance.now() - t0)) : undefined);
       const r = await PEDIDO_POS;
       PEDIDO_POS = null;
       if (MPV_POS) { MOTOR_POS.multiPV(1); MPV_POS = false; }
@@ -1722,6 +1905,9 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
      jugada que no se está viendo hacía saltar el tablero (revisor de UX) */
   if (mirandoAtras()) return irAVistaPos(POS.fens.length - 1);
   if (POS && POS.abandono) { POS.abandono = null; POS.anotado = false; pintarPosicion(); turnoDelMotor(); return; }
+  /* sin tiempo Juan, como Abandonar: no saca ninguna jugada y le devuelve
+     el reloj con que llegó a esta posición (revisor de ajedrez) */
+  if (POS && POS.porTiempo && POS.porTiempo === POS.yo) { POS.porTiempo = null; POS.gastado = 0; POS.relojDesde = null; POS.anotado = false; POS.deshizo = true; pintarPosicion(); return; }
   if (!POS || !hayJugadaMia()) return;
   cancelarMotorPos();
   /* lo logrado después de esto va "con Deshacer" (Juan, 7-dic) */
@@ -1730,6 +1916,9 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   POS.alFin = null;
   do { POS.fens.pop(); POS.sans.pop(); POS.ucis.pop(); }
   while (POS.sans.length && new Chess(fenPos()).turn() !== POS.yo);
+  /* el reloj vuelve a como estaba en esa posición (sin tiempo también: el
+     que se quedó sin reloj vuelve a tenerlo) */
+  if (POS.reloj) { POS.tiempos.length = POS.fens.length; POS.gastado = 0; POS.relojDesde = null; POS.porTiempo = null; }
   POS.desde = null; POS.pista = null; POS.pidePista = false;
   /* la nota de la jugada deshecha vuelve a escribirse (sobrevive a
      Deshacer, como la jugada que se vuelve a pensar) */
@@ -1744,8 +1933,11 @@ $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   pintarPosicion();
   turnoDelMotor();
 });
+/* los dos "Otra vez" (la tarjeta y Nueva partida) arrancan con la
+   cadencia elegida, la que muestra el select (revisor de UX) */
 function deNuevoPos() {
   if (!POS) return;
+  arrancarReloj(POS, cadenciaDe(RELOJ_POS));
   cancelarMotorPos();
   pararDictado();
   POS.notas = []; POS.notaPend = ""; POS.notaEditando = false; POS.notaAbierta = null;
@@ -1799,7 +1991,9 @@ function motorDeLaFila(f, evAntes, fenAntes, critico) {
 }
 function pgnDePos(yo = "Vos", an = null) {
   const c = juegoPos();
+  const finT = POS.porTiempo ? finPos() : null;
   const res = POS.abandono ? (POS.yo === "w" ? "0-1" : "1-0")
+    : finT ? (finT.titulo === "Tablas" ? "1/2-1/2" : POS.porTiempo === "w" ? "0-1" : "1-0")
     : c.in_checkmate() ? (c.turn() === "w" ? "0-1" : "1-0") : c.game_over() ? "1/2-1/2" : "*";
   const nv = rivalJugado(), n0 = POS.nivel0 || nv, varios = (POS.cambios || []).some(c => /nivel|Maia/.test(c));
   const motor = (esMaia(varios ? n0 : nv) ? "Maia " : "Motor, nivel ") + (varios ? n0 + " y otros" : nv);
@@ -1809,6 +2003,7 @@ function pgnDePos(yo = "Vos", an = null) {
   const cab = [["Event", "Posición"], ["White", mezcla ? yo + " y " + quienRival(nv) : POS.yo === "w" ? yo : motor],
     ["Black", mezcla ? yo + " y " + quienRival(nv) : POS.yo === "b" ? yo : motor], ["Result", res]];
   if (POS.inicial !== FEN_INICIAL) cab.push(["SetUp", "1"], ["FEN", POS.inicial]);
+  if (POS.reloj) cab.push(["TimeControl", POS.reloj.base / 1000 + "+" + POS.reloj.inc / 1000]);
   /* el marcador de cierre al final de las jugadas, como pide el PGN (revisor de ajedrez, v1.28) */
   /* la jugada que Juan hizo después de pedir la pista, si quedó en la
      línea (las de jugadas deshechas van solo en el texto para el profe) */
@@ -1817,6 +2012,14 @@ function pgnDePos(yo = "Vos", an = null) {
   let cuerpo = c.pgn({ max_width: 0 }).split("\n\n").pop();
   const deJuan = i => !mezcla && (i % 2 === 0) === (POS.inicial.split(" ")[1] === POS.yo);
   const coment = POS.sans.map((s, i) => [conP.has(i) ? "con pista" : "", comentarioDePos(i, an, deJuan)].filter(Boolean).join(". "));
+  /* CON RELOJ, lo que le quedó al que movió (`%clk`, como chess.com): sin
+     eso el análisis decía "sin reloj" de una partida con reloj (revisor de
+     ajedrez, v1.66) */
+  const clk = i => { if (!POS.reloj || !POS.tiempos || !POS.tiempos[i + 1]) return "";
+    const lado = POS.fens[i].split(" ")[1], ms = Math.max(0, POS.tiempos[i + 1][lado]);
+    const t = Math.floor(ms / 100) / 10, h = Math.floor(t / 3600), mm = Math.floor(t / 60) % 60, ss = (t % 60).toFixed(1).padStart(4, "0");
+    return "[%clk " + h + ":" + String(mm).padStart(2, "0") + ":" + ss + "]"; };
+  if (POS.reloj) POS.sans.forEach((s, i) => { coment[i] = [clk(i), coment[i]].filter(Boolean).join(" "); });
   if (coment.some(Boolean)) {
     const j = new Chess(POS.inicial);
     POS.sans.forEach((san, i) => { j.move(san); if (coment[i]) j.set_comment(coment[i]); });
@@ -1849,7 +2052,7 @@ function textoProfe(base, an = null, sinMotor = "") {
   /* el del arranque, con el color y el nivel del arranque; el de cómo quedó, con los de ahora */
   /* el objetivo va solo con su color: el del otro lado no es el ejercicio */
   const link = (f, nv, yo, va) => base + "#fen=" + f.replace(/ /g, "_") + rivalEnLink(nv) + "&color=" + yo + "&variedad=" + va +
-    (POS.objetivo && yo === POS.objYo ? "&objetivo=" + POS.objetivo : "") + (POS.conCritico ? "&critico=si" : "");
+    (POS.objetivo && yo === POS.objYo ? "&objetivo=" + POS.objetivo : "") + (POS.conCritico ? "&critico=si" : "") + (POS.reloj ? "&reloj=" + textoCadencia(POS.reloj) : "");
   /* EN PRIMERA PERSONA (revisor de ajedrez, v1.28): habla Juan y lo lee el
      profe; "Ganaste" de `finPos` es la tarjeta hablándole a Juan, y en el
      proyecto del profe se leería como dicho a él */
@@ -1857,7 +2060,8 @@ function textoProfe(base, an = null, sinMotor = "") {
   let res;
   if (fin) res = { Ganaste: "Gané", Perdiste: "Perdí" }[fin.titulo] || fin.titulo;
   /* "Abandonaste" le habla a Juan: para el profe, en primera persona */
-  if (fin) res += " (" + (fin.abandono ? "abandoné en la jugada " + POS.abandono : fin.sub[0].toLowerCase() + fin.sub.slice(1)) + ")";
+  if (fin) res += " (" + (fin.abandono ? "abandoné en la jugada " + POS.abandono : fin.porTiempo && POS.porTiempo === POS.yo ? "se me acabó el tiempo" + (fin.titulo === "Tablas" ? fin.sub.replace(/^Se te acabó el tiempo/, "").replace("no puede", "no podía") : "")
+    : fin.porTiempo && fin.titulo === "Tablas" ? fin.sub[0].toLowerCase() + fin.sub.slice(1).replace("vos no podés", "yo no podía") : fin.sub[0].toLowerCase() + fin.sub.slice(1)) + ")";
   else {
     const toca = fenPos().split(" ")[1];
     res = toca === POS.yo ? "Sin terminar, me toca a mí (" + nom(toca) + ")" : "Sin terminar, le toca " + (esMaia(nv) ? "a Maia" : "al motor") + " (" + nom(toca) + ")";
@@ -1866,7 +2070,7 @@ function textoProfe(base, an = null, sinMotor = "") {
      dice, para no afirmar uno solo de toda la partida */
   const cambios = (POS.cambios || []).length ? " En el medio: " + POS.cambios.join("; ") + "." : "";
   return "Posición: " + link(POS.inicial, POS.nivel0 || nv, POS.yo0 || POS.yo, POS.variedad0 || va1) + (POS.ap ? POS.ap.link : "") + "\n" +
-    "Juego con " + nom(POS.yo) + " contra " + (esMaia(nv) ? "Maia " + nv + " (juega como una persona de ese rating de lichess)" : "el motor, nivel " + nv + textoVariedad(nv, va1, !!POS.ap)) + "." + cambios + "\n" +
+    "Juego con " + nom(POS.yo) + " contra " + (esMaia(nv) ? "Maia " + nv + " (juega como una persona de ese rating de lichess)" : "el motor, nivel " + nv + textoVariedad(nv, va1, !!POS.ap)) + (POS.reloj ? ", con reloj de " + textoCadencia(POS.reloj) : "") + "." + cambios + "\n" +
     (POS.ap && POS.apTxt ? "Apertura: " + POS.apTxt + "\n" : "") + textoPistasProfe(POS.pistas) +
     "Resultado: " + res + "." + (POS.objetivo ? " Objetivo: " + (POS.objetivo === "ganar" ? "ganar" : "tablas") + " con " + (POS.objYo === "w" ? "blancas" : "negras") + "." +
       (fin ? " " + veredictoObjetivo(POS.objetivo, fin, bandaArranqueMia() === undefined ? null : bandaArranqueMia(), true, objetivoAjeno() === "cambio" ? "cambio" : objetivoAjeno() ? "ajeno" : null)
@@ -2110,8 +2314,26 @@ $("posProfe").onclick = seguro("posición: copiar para el profe", async () => {
   copiarTexto(t, () => ok(!an), () => listo(t, !an));
 });
 /* desde la hoja se cierra, así se ve la posición de vuelta */
+/* LA CADENCIA (Nueva partida): vale para la próxima que se arranque, y
+   para esta si todavía no se jugó nada */
+function pintarCadencia() {
+  const v = RELOJ_POS;
+  if (![...$("posReloj").options].some(o => o.value === v)) $("posReloj").add(new Option(v.replace("+", " + "), v));
+  $("posReloj").value = v;
+  $("posRelojNota").textContent = POS && !POS.error && !POS.ucis.length ? "Desde esta partida" : "Desde la próxima partida";
+}
+function elegirRelojPos(v) {
+  if (!cadenciaDe(v)) return;
+  RELOJ_POS = v;
+  try { localStorage.setItem("relojPos", RELOJ_POS); } catch (e) { /* incógnito */ }
+}
+$("posReloj").onchange = seguro("posición: reloj", () => {
+  elegirRelojPos($("posReloj").value);
+  if (POS && !POS.error && !POS.ucis.length) { arrancarReloj(POS, cadenciaDe(RELOJ_POS)); pintarPosicion(); }
+  pintarCadencia();
+});
 $("posReiniciar").onclick = seguro("posición: de nuevo", () => { verHojaPos(false); deNuevoPos(); });
-$("posOtraVez").onclick = seguro("posición: otra vez", deNuevoPos);
+$("posOtraVez").onclick = seguro("posición: otra vez", () => deNuevoPos());
 /* CAMBIAR DE RIVAL A MANO, el motor o Maia (v1.58): vale para esta partida y
    queda elegido para las que siguen. Si justo le tocaba, contesta el nuevo. */
 function elegirRival(n, soloEsta) {
@@ -2278,7 +2500,9 @@ function datosSigue(P, nivel, variedad) {
     nivel, nivel0: P.nivel0, nivelMin: P.nivelMin, maiaMin: P.maiaMin, alFin: P.alFin || null, variedad, variedad0: P.variedad0,
     objetivo: P.objetivo, ap: P.ap, clave: P.clave, anotado: !!P.anotado, deshizo: !!P.deshizo,
     conPista: !!P.conPista, pistas: P.pistas || [], criticos: P.criticos || [], conCritico: !!P.conCritico, cambios: P.cambios || [],
-    notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "", abandono: P.abandono || null };
+    notas: (P.notas || []).slice(0, P.ucis.length), notaPend: P.notaPend || "", url: P.url || "", abandono: P.abandono || null,
+    cadencia: P.reloj || null, tiempos: P.reloj ? P.tiempos.slice(0, P.ucis.length + 1) : [],
+    gastado: P.reloj ? (P.gastado || 0) + (P.relojDesde != null ? performance.now() - P.relojDesde : 0) : 0, porTiempo: P.porTiempo || null };
 }
 /* lo guardado vuelto partida, o null si no se puede jugar tal cual */
 function posDeDatos(d) {
@@ -2311,7 +2535,8 @@ function posDeDatos(d) {
       objetivo: d.objetivo === "ganar" || d.objetivo === "tablas" ? d.objetivo : null,
       ap: d.ap && typeof d.ap === "object" && typeof d.ap.link === "string" ? d.ap : null,
       clave: typeof d.clave === "string" ? d.clave : null, anotado: !!d.anotado, deshizo: !!d.deshizo,
-      url: typeof d.url === "string" ? d.url : "", abandono: Number.isInteger(d.abandono) && d.abandono > 0 ? d.abandono : null },
+      url: typeof d.url === "string" ? d.url : "", abandono: Number.isInteger(d.abandono) && d.abandono > 0 ? d.abandono : null,
+      ...(relojDeDatos(d, ucis.length)) },
     nivel: nivel(d.nivel), variedad: variedad(d.variedad),
   };
 }
@@ -2711,7 +2936,7 @@ function abrirDelLink(h, extra) {
   /* con apertura, línea o la gente y sin posición, desde la inicial */
   const fen = fenDelLink(h) || (ap ? FEN_INICIAL : null);
   if (!fen) return false;
-  abrirPosicion(fen, Object.assign({ nivel: maiaDelLink(h) || nivelDelLink(h), variedad: variedadDelLink(h), critico: criticoDelLink(h), color: paramDelLink(h, "color"),
+  abrirPosicion(fen, Object.assign({ nivel: maiaDelLink(h) || nivelDelLink(h), variedad: variedadDelLink(h), critico: criticoDelLink(h), color: paramDelLink(h, "color"), reloj: relojDelLink(h),
                       objetivo: objetivoDelLink(h), ap, guardar: h }, extra));
   return true;
 }

@@ -4613,8 +4613,8 @@ const posicion = (() => {
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "criticoDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
      "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "guardarAlFin", "rivalJugado", "variedadJugada", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura",
-     "genteDelLink", "planGente", "elegirDeGente", "cuantaGente", "textoGente", "claveGente", "gentePara", "enteroPct"].map(tomar).join("\n") +
-    "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
+     "genteDelLink", "planGente", "elegirDeGente", "cuantaGente", "textoGente", "claveGente", "gentePara", "enteroPct", "puedeDarMate"].map(tomar).join("\n") +
+    "\n" + src.match(/^const textoCadencia = .*$/m)[0] + "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
     "\nreturn { finPos, maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura, genteDelLink, planGente, elegirDeGente, cuantaGente, textoGente, enteroPct };")(Chess);
 })();
 
@@ -6371,7 +6371,7 @@ test("la nota de cada jugada: pegar, deshacer y la planilla", () => {
 const sigue = (() => {
   const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
   const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
-  return new Function("Chess", RIVAL + ["problemaDelFen", "datosSigue", "posDeDatos"].map(tomar).join("\n") +
+  return new Function("Chess", RIVAL + ["problemaDelFen", "datosSigue", "posDeDatos", "relojDeDatos"].map(tomar).join("\n") +
     "\nreturn { datosSigue, posDeDatos };")(Chess);
 })();
 /* ABANDONAR (etapa 4, 26-dic): perdida con la jugada en que se dejó, el
@@ -7104,4 +7104,128 @@ test("porQueVacio: las cuatro causas del Mes vacío", () => {
   /* ninguna rama dice la frase vieja, que era falsa en todas estas */
   for (const o of [{ asistidas: 2 }, { sinMias: 1 }, { otraCadencia: 1 }, {}, { deTodo: true }])
     assert.doesNotMatch(V(o), /es de ese usuario/);
+});
+
+/* JUGAR CON RELOJ (etapa 4, 28-dic): la cadencia del link, lo que muestra
+   el reloj, cuánto piensa el motor y con qué se puede dar mate al ganar por
+   tiempo (FIDE 6.9). */
+test("Posiciones: el reloj (cadencia, texto, tiempo del motor, material)", () => {
+  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const tomar = n => { const i = src.indexOf(`function ${n}(`); return src.slice(i, src.indexOf("\n}\n", i) + 2); };
+  const linea = re => src.match(re)[0];
+  const R = new Function(linea(/^const paramDelLink = .*$/m) + "\n" + tomar("cadenciaDe") + "\n" + linea(/^const relojDelLink = .*$/m) + "\n" +
+    linea(/^const textoCadencia = .*$/m) + "\n" + tomar("textoReloj") + "\n" + linea(/^const tiempoDelMotor = .*$/m) + "\n" + tomar("puedeDarMate") +
+    "\nreturn { cadenciaDe, relojDelLink, textoCadencia, textoReloj, tiempoDelMotor, puedeDarMate };")();
+  assert.deepEqual(R.relojDelLink("#fen=x&reloj=5+3"), { base: 300000, inc: 3000 });
+  assert.deepEqual(R.relojDelLink("#fen=x&reloj=5%2B3&nivel=2"), { base: 300000, inc: 3000 });
+  assert.deepEqual(R.relojDelLink("#fen=x&reloj=10_5"), { base: 600000, inc: 5000 });
+  assert.deepEqual(R.relojDelLink("#fen=x&reloj=15"), { base: 900000, inc: 0 }, "sin incremento");
+  assert.equal(R.relojDelLink("#fen=x&reloj=no"), "no");
+  for (const v of ["0+2", "abc", "5+", "181", "5+100", "", "-3"]) assert.equal(R.relojDelLink("#fen=x&reloj=" + v), null, "reloj=" + v);
+  assert.equal(R.relojDelLink("#fen=x"), null, "sin reloj en el link");
+  assert.equal(R.textoCadencia({ base: 300000, inc: 3000 }), "5+3");
+  assert.equal(R.textoCadencia(null), "no");
+  for (const [ms, t] of [[300000, "5:00"], [291000, "4:51"], [10000, "0:10"], [9999, "0:09.9"], [8420, "0:08.4"], [0, "0:00.0"], [-50, "0:00.0"], [3600000, "1:00:00"], [3725000, "1:02:05"], [59999, "0:59"]])
+    assert.equal(R.textoReloj(ms), t, String(ms));
+  /* el tope del motor: nunca más de un cuarto de lo que le queda */
+  assert.equal(R.tiempoDelMotor(300000, 3000), 300000 / 30 + 2400);
+  assert.equal(R.tiempoDelMotor(2000, 3000), 500, "apurado, un cuarto");
+  assert.equal(R.tiempoDelMotor(200, 0), 100, "nunca menos de una décima");
+  /* con qué se da mate: solo rey, o rey y un menor, no alcanza */
+  assert.equal(R.puedeDarMate("4k3/8/8/8/8/8/8/4K3 w - - 0 1", "w"), false, "rey solo");
+  assert.equal(R.puedeDarMate("4k3/8/8/8/8/8/8/2N1K3 w - - 0 1", "w"), false, "rey y caballo");
+  assert.equal(R.puedeDarMate("4k3/8/8/8/8/8/8/2B1K3 w - - 0 1", "w"), false, "rey y alfil");
+  assert.equal(R.puedeDarMate("4k3/8/8/8/8/8/P7/4K3 w - - 0 1", "w"), true, "con un peón, sí");
+  assert.equal(R.puedeDarMate("4k3/8/8/8/8/8/8/1NN1K3 w - - 0 1", "w"), true, "dos caballos: no es mate forzado, pero se puede");
+  assert.equal(R.puedeDarMate("4k3/4q3/8/8/8/8/8/4K3 w - - 0 1", "w"), false, "la dama es del otro");
+  assert.equal(R.puedeDarMate("4k3/4q3/8/8/8/8/8/4K3 w - - 0 1", "b"), true);
+  /* FIDE 6.9: con mate de ayuda posible no son tablas (revisor de ajedrez,
+     v1.66, cada testigo con su mate verificado con chess.js) */
+  for (const [fen, lado, esp, que] of [
+    ["k1K5/p1N5/8/8/8/8/8/8 b - - 0 1", "w", true, "caballo contra peón"],
+    ["k7/p1K5/8/8/8/8/8/7B b - - 0 1", "w", true, "alfil contra peón"],
+    ["k1K5/b1N5/8/8/8/8/8/8 b - - 0 1", "w", true, "caballo contra alfil"],
+    ["k7/n1K5/1N6/8/8/8/8/8 b - - 0 1", "w", true, "caballo contra caballo"],
+    ["k1K5/r7/1N6/8/8/8/8/8 b - - 0 1", "w", true, "caballo contra torre"],
+    ["8/8/8/8/8/8/nBK5/k7 b - - 0 1", "w", true, "alfil contra caballo"],
+    ["k7/b1K5/8/8/8/8/8/7B b - - 0 1", "w", true, "alfil contra alfil del otro color"],
+    ["k7/q1K5/1N6/8/8/8/8/8 b - - 0 1", "w", false, "caballo contra dama"],
+    ["k7/r1K5/8/8/8/8/8/7B b - - 0 1", "w", false, "alfil contra torre"],
+    ["k7/1b1K4/8/8/8/8/8/7B b - - 0 1", "w", false, "alfil contra alfil del mismo color"],
+    ["k7/8/8/8/8/8/6B1/K6B w - - 0 1", "w", false, "dos alfiles del mismo color"],
+    ["k7/8/8/8/8/8/7B/K6B w - - 0 1", "w", true, "dos alfiles de distinto color"],
+    ["k7/8/8/8/8/8/8/K4BN1 w - - 0 1", "w", true, "caballo y alfil"]])
+    assert.equal(R.puedeDarMate(fen, lado), esp, que);
+});
+
+/* SIN TIEMPO (etapa 4, "Jugar con reloj"): pierde el que se quedó sin
+   reloj, tablas si al otro no le alcanza para mate; el texto del profe en
+   primera persona, el PGN con su resultado y su TimeControl; nadie corre
+   antes de la segunda jugada ni con la partida terminada; lo guardado
+   vuelve igual y lo roto vuelve entero. */
+test("Posiciones: se acaba el tiempo (28-dic)", () => {
+  const src = fs.readFileSync(new URL("../src/posicion.js", import.meta.url), "utf8");
+  const relojQueCorre = new Function(src.match(/^const relojQueCorre = [\s\S]*?;\n/m)[0] + "return relojQueCorre;")();
+  const pocoReloj = new Function(src.match(/^const pocoReloj = .*$/m)[0] + "\nreturn pocoReloj;")();
+  const F = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 5 4";
+  const c = new Chess(F), ucis = [], fens = [F], sans = [];
+  for (const san of ["Bc5", "d3", "d6"]) { const m = c.move(san); ucis.push(m.from + m.to); sans.push(m.san); fens.push(c.fen()); }
+  const reloj = { base: 300000, inc: 3000 };
+  const P = { inicial: F, fens, sans, ucis, yo: "w", yo0: "w", nivel0: 4, desde: null, error: null, cambios: [], objetivo: "ganar", objYo: "w", reloj, porTiempo: "w" };
+  posicion.poner(P);
+  let fin = posicion.finPos();
+  assert.deepEqual([fin.gano, fin.titulo, fin.sub], [false, "Perdiste", "Se te acabó el tiempo"]);
+  assert.equal(posicion.juegoPos().game_over(), true, "el tablero queda cerrado");
+  assert.match(posicion.pgnDePos("Yo"), /\[Result "0-1"\]/);
+  assert.match(posicion.pgnDePos("Yo"), /\[TimeControl "300\+3"\]/);
+  const t = posicion.textoProfe("u");
+  assert.match(t, /Resultado: Perdí \(se me acabó el tiempo\)/);
+  assert.match(t, /nivel 4[^\n]*, con reloj de 5\+3\./);
+  assert.match(t, /&reloj=5\+3/);
+  P.porTiempo = "b";
+  fin = posicion.finPos();
+  assert.deepEqual([fin.gano, fin.titulo, fin.sub], [true, "Ganaste", "Al motor se le acabó el tiempo"]);
+  assert.match(posicion.pgnDePos("Yo"), /\[Result "1-0"\]/);
+  assert.match(posicion.textoProfe("u"), /Resultado: Gané \(al motor se le acabó el tiempo\)/);
+  /* el %clk de cada jugada: lo que le quedó al que movió, y el análisis lo
+     lee como partida con reloj (no "sin reloj", revisor de ajedrez) */
+  posicion.poner({ ...P, porTiempo: null, tiempos: [{ w: 3e5, b: 3e5 }, { w: 3e5, b: 3e5 }, { w: 3e5, b: 3e5 }, { w: 3e5, b: 291400 }] });
+  const pgnR = posicion.pgnDePos("Yo");
+  assert.match(pgnR, /Bc5 \{\[%clk 0:05:00\.0\]\}/);
+  assert.match(pgnR, /d6 \{\[%clk 0:04:51\.4\]\}/);
+  assert.deepEqual(A.prepararPartida(pgnR).tiempos.map(t => t === null ? null : Math.round(t)), [null, null, 12], "la primera de cada lado sin medir; la tercera, 300 − 291,4 más los 3 del incremento");
+  posicion.poner(P);
+  /* contra Maia */
+  posicion.nivel(1500); P.porTiempo = "b";
+  assert.equal(posicion.finPos().sub, "A Maia se le acabó el tiempo");
+  posicion.nivel(4); P.porTiempo = "w";
+  /* al que le queda tiempo no le alcanza para mate: tablas */
+  const K = "4k3/8/8/8/8/8/8/Q3K3 w - - 0 1";
+  posicion.poner({ ...P, inicial: K, fens: [K], sans: [], ucis: [], porTiempo: "w", yo: "b" });
+  fin = posicion.finPos();
+  assert.deepEqual([fin.gano, fin.titulo, fin.sub], [false, "Tablas", "Al motor se le acabó el tiempo, pero vos no podés dar mate"], "a las negras, solas con el rey, no les alcanza");
+  assert.match(posicion.textoProfe("u"), /Resultado: Tablas \(al motor se le acabó el tiempo, pero yo no podía dar mate\)/);
+  /* a Juan (negras, con dama) se le acaba, y al motor (rey solo) no le alcanza */
+  posicion.posActual().porTiempo = "b"; posicion.posActual().yo = "b";
+  posicion.posActual().inicial = posicion.posActual().fens[0] = "4k3/8/8/8/8/8/8/q3K3 w - - 0 1";
+  assert.equal(posicion.finPos().sub, "Se te acabó el tiempo, pero el motor no puede dar mate");
+  assert.match(posicion.textoProfe("u"), /Resultado: Tablas \(se me acabó el tiempo, pero el motor no podía dar mate\)/);
+  assert.match(posicion.pgnDePos("Yo"), /\[Result "1\/2-1\/2"\]/);
+  /* quién corre */
+  assert.equal(relojQueCorre({ ...P, porTiempo: null }, false), "w");
+  assert.equal(relojQueCorre({ ...P, porTiempo: null }, true), null, "terminada");
+  assert.equal(relojQueCorre(P, false), null, "sin tiempo");
+  assert.equal(relojQueCorre({ ...P, porTiempo: null, abandono: 6 }, false), null, "abandonada");
+  assert.equal(relojQueCorre({ ...P, porTiempo: null, ucis: ucis.slice(0, 1) }, false), null, "antes de la segunda jugada");
+  assert.equal(relojQueCorre({ ...P, porTiempo: null, reloj: null }, false), null, "sin reloj");
+  assert.equal(pocoReloj(36000, 300000), true); assert.equal(pocoReloj(38000, 300000), false, "5+3: desde 37 s");
+  assert.equal(pocoReloj(9000, 60000), true); assert.equal(pocoReloj(11000, 60000), false, "1+0: desde 10 s");
+  assert.equal(pocoReloj(59000, 1800000), true); assert.equal(pocoReloj(61000, 1800000), false, "30+0: hasta 60 s");
+  /* lo guardado */
+  const d = sigue.datosSigue({ inicial: F, fens, sans, ucis, yo: "w", reloj, tiempos: [{ w: 3e5, b: 3e5 }, { w: 3e5, b: 3e5 }, { w: 3e5, b: 3e5 }, { w: 29e4, b: 3e5 }], gastado: 5000, relojDesde: null, porTiempo: null }, 4, "poca");
+  const q = sigue.posDeDatos(JSON.parse(JSON.stringify(d))).pos;
+  assert.deepEqual([q.reloj, q.tiempos.length, q.gastado, q.relojDesde], [reloj, 4, 5000, null]);
+  const roto = sigue.posDeDatos({ ...d, tiempos: [{ w: 1 }] }).pos;
+  assert.deepEqual(roto.tiempos, Array.from({ length: 4 }, () => ({ w: 3e5, b: 3e5 })), "el reloj que no cierra vuelve entero");
+  assert.equal(sigue.posDeDatos({ ...d, cadencia: null }).pos.reloj, null);
 });

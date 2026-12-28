@@ -470,6 +470,12 @@ try {
   <p id="posError" class="oculto"></p>
   <div id="posJuego">
     <div id="posTablero"></div>
+    <!-- JUGAR CON RELOJ (etapa 4, 28-dic; el revisor eligió la B en el celu
+         y la A en la compu, entre cuatro): en el celu, una fila debajo del
+         tablero, el rival a la izquierda y Juan a la derecha; en la compu
+         (`display: contents`), el del rival arriba del panel y el de Juan
+         arriba de Deshacer, como lichess. Solo con reloj -->
+    <div id="posRelojes" class="oculto"><div id="posRelRival" class="posRel"><span class="posRelNom" id="posRelRivalNom"></span><span class="posRelT" id="posRelRivalT" role="timer" aria-label="Reloj del rival"></span></div><div id="posRelYo" class="posRel"><span class="posRelT" id="posRelYoT" role="timer" aria-label="Tu reloj"></span><span class="posRelNom">Vos</span></div></div>
     <!-- la tira de jugadas, como la de la Partida: números en tenue, jugadas
          en texto, fundido a la izquierda cuando no entra -->
     <!-- NAVEGAR LAS JUGADAS (etapa 4; el revisor eligió la A entre cuatro):
@@ -602,6 +608,11 @@ try {
   <div class="ajArriba"><div class="ajTirador"></div>
   <div class="ajCab"><h2 id="tituloNueva">Nueva partida</h2>
     <button class="chico" id="cerrarNueva">Listo</button></div></div>
+  <!-- EL RELOJ (etapa 4, 28-dic): la cadencia es de la partida que se
+       arranca, así que va acá y no en "Cómo se juega" (la partida que está,
+       y al tope de alto) -->
+  <label class="ajFila"><span>Reloj<small class="ajNota" id="posRelojNota"></small></span>
+    <select id="posReloj" class="chico" aria-label="Reloj" aria-describedby="posRelojNota"><option value="no">Sin reloj</option><option value="3+2">3 + 2</option><option value="5+3">5 + 3</option><option value="10+0">10 + 0</option><option value="10+5">10 + 5</option><option value="15+10">15 + 10</option><option value="30+0">30 + 0</option></select></label>
   <!-- "Otra vez": la misma acción y el mismo nombre que en la tarjeta del
        final (vuelve al arranque de esta partida; revisor, v1.6) -->
   <!-- en el orden Otra vez, Desde la inicial, Armar (revisor de UX, v1.19:

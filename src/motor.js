@@ -658,7 +658,9 @@ class Motor {
   /* `alInfo` (v1.41, la barra en vivo): cada cifra provisional, con su
      profundidad, mientras piensa. Es solo para mirar: lo que se devuelve es
      lo de siempre, a la profundidad pedida. */
-  analizar(fen, prof, limpiar, movs, buscar, alInfo) {
+  /* `tope` (Jugar con reloj, etapa 4): milisegundos como mucho, además de
+     la profundidad (`go depth N movetime T`): para en lo que llegue antes */
+  analizar(fen, prof, limpiar, movs, buscar, alInfo, tope) {
     const n = ++this.gos;
     return new Promise((ok, no) => {
       /* la lectura, en el bloque puro: la nube lee igual (`lectorDelMotor`) */
@@ -674,7 +676,7 @@ class Motor {
       const quitar = () => { const i = this.oyentes.indexOf(fn); if (i >= 0) this.oyentes.splice(i, 1); };
       const fin = () => { quitar(); soltar(); this.pendientes.delete(n); };
       const p = { n, msgs: (limpiar ? ["ucinewgame"] : []).concat(
-        "position fen " + fen + (movs && movs.length ? " moves " + movs.join(" ") : ""), "go depth " + prof + (buscar ? " searchmoves " + buscar.join(" ") : "")) };
+        "position fen " + fen + (movs && movs.length ? " moves " + movs.join(" ") : ""), "go depth " + prof + (tope ? " movetime " + Math.round(tope) : "") + (buscar ? " searchmoves " + buscar.join(" ") : "")) };
       /* el que no salió se saca de la cola; al que piensa, "stop" (el plazo
          vencido también: si no, lo seguiría pensando y atrasaría al resto) */
       const abandonar = error => {

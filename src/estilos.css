@@ -974,6 +974,24 @@
   body.enPosicion #zonaEstado, body.enMisPos #zonaEstado, body.enAprender #zonaEstado { display: none; }
   #posTablero { user-select: none; -webkit-user-select: none; margin: var(--e-2) 0 0; }
   #posTablero svg.tab { margin: 0 auto; }
+  /* JUGAR CON RELOJ (etapa 4, 28-dic; el revisor eligió la B entre
+     cuatro): una fila de 28 debajo del tablero, el rival a la izquierda y
+     Juan a la derecha, al ras de las casillas que se ven (el svg deja
+     15/366 de margen a cada lado: alinear al contenedor lo dejaba afuera,
+     v0.93). Sin pastilla (el fondo `--elevada` es lo tocable): el que
+     corre en `--texto`, el que espera en tenue, los dos 600 para que el
+     ancho no baile; con poco tiempo, en rojo (`--poco`, el valor de
+     `--ct-grave` con nombre propio: no es una categoría) */
+  #posRelojes { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3);
+                box-sizing: border-box; max-width: 360px; height: 28px; margin: var(--e-2) auto 0;
+                padding: 0 calc(min(360px, 100%) * 15 / 366); }
+  #posRelojes:not(.oculto) + #posTiraFila { margin-top: var(--e-3); }
+  .posRel { --poco: var(--ct-grave); display: flex; align-items: baseline; gap: var(--e-2); min-width: 0; }
+  .posRelNom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+               font-size: var(--t-secundario); color: var(--tenue); }
+  .posRelT { flex: none; font-size: 18px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tenue); }
+  .posRel.corre .posRelT { color: var(--texto); }
+  .posRel.poco .posRelT { color: var(--poco); }
   /* LAVADO DE CARA (v1.2): bajo el tablero solo lo que se toca jugando (la
      tira y Deshacer); lo que se elige una vez va a la hoja (`#hojaPos`) y el
      final, a una tarjeta debajo de la fila, que no se mueve. */

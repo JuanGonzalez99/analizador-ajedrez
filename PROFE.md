@@ -17,7 +17,7 @@ lichess.
 ## El link
 
 ```
-https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&maia=<600-2600>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&critico=si&apertura=<nombre>&linea=<jugadas>&gente=si
+https://juangonzalez99.github.io/analizador-ajedrez/#fen=<FEN>&nivel=<1-8>&maia=<600-2600>&variedad=<no|poca|mucha>&color=<w|b>&objetivo=<ganar|tablas>&critico=si&reloj=<min+seg>&apertura=<nombre>&linea=<jugadas>&gente=si
 ```
 
 Todo va después del `#`, separado por `&`. Solo `fen` es obligatorio, salvo
@@ -73,7 +73,7 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   `color`, juega con el que mueve en el FEN. Si le das el otro, el rival
   mueve primero.
 - **`objetivo`**: qué tiene que lograr Juan, `ganar` o `tablas`. Sin
-  reloj, ganar es dar mate. El objetivo es del color con que
+  reloj, ganar es dar mate; con reloj, también cuenta ganar por tiempo. El objetivo es del color con que
   arranca Juan; si a mitad se pasa al otro color, no cuenta. Sin `objetivo`
   (o con otra palabra) la posición se juega igual, sin objetivo.
 - **`critico`**: con `si`, la app frena a Juan en los momentos críticos:
@@ -84,6 +84,18 @@ que pongas `apertura` o `linea`: sin `fen`, arranca de la posición inicial.
   para las posiciones en que querés que practique pensando en voz alta.
   Juan lo puede prender o apagar desde la pantalla, y vale solo para esa
   partida.
+- **`reloj`**: la partida con tiempo para los dos, como en lichess:
+  minutos y segundos de incremento por jugada, `reloj=5+3` (también `5_3`).
+  `reloj=no`, sin reloj. Sin `reloj`, va lo que Juan eligió la última vez en
+  Nueva partida (de fábrica, sin reloj). El reloj de cada uno arranca con su
+  segunda jugada y se frena si Juan sale de la pantalla o bloquea el celu.
+  El rival piensa según lo que le queda: con tiempo de sobra juega igual que
+  sin reloj, y apurado juega más rápido (y más flojo). Si a uno se le acaba,
+  pierde, salvo que al otro no le alcance para dar mate de ninguna manera
+  (rey solo; rey y un caballo contra rey solo o rey y damas; rey y alfiles
+  de un solo color contra lo que no sea un peón, un caballo o un alfil del
+  otro color): tablas. Con el momento crítico abierto, el reloj de Juan se
+  frena.
 - **`apertura`**: la apertura que intenta el rival, con el nombre en inglés
   como en el libro de la app (el de lichess) y `_` en vez de espacio. Agarra
   todo lo que empiece con ese nombre, por palabra entera:
@@ -197,6 +209,11 @@ Cómo quedó: https://…/#fen=…&nivel=4&color=w&variedad=poca&objetivo=ganar
   con la misma profundidad**.
 - **Resultado** lo dice en primera persona ("Gané", "Perdí", "Tablas",
   "Sin terminar, me toca a mí (blancas)"), con cómo terminó entre paréntesis.
+  Con reloj: "Perdí (se me acabó el tiempo)", "Gané (al motor se le acabó
+  el tiempo)" o "Tablas (se me acabó el tiempo, pero el motor no
+  podía dar mate)"; el segundo renglón suma "con reloj de 5+3", el
+  link lleva `reloj=5+3` y el PGN su `TimeControl` y, en cada jugada, lo
+  que le quedó al que movió (`[%clk 0:04:51.4]`, como chess.com).
   Si Juan abandonó: "Perdí (abandoné en la jugada 23)"; el PGN lleva el
   resultado del motor (0-1 o 1-0) aunque en el tablero no haya mate.
   Con objetivo: "Lo logré." (o "Lo logré, y de más." si pediste tablas y
