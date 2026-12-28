@@ -1945,7 +1945,12 @@
        (el celu no cambia): cabecera con dos botones con texto, la tira como
        planilla de tres columnas que toma lo que sobra, el final, y Deshacer y
        Analizar al pie. La grilla mide lo que el tablero. */
-    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto 1fr auto auto auto auto; row-gap: 0; }
+    #zonaPosicion:not(.oculto) { height: var(--ladoTab); grid-template-rows: auto auto auto minmax(136px, 1fr) auto auto auto auto auto; row-gap: 0; }
+    /* LA PLANILLA NUNCA BAJA DE TRES RENGLONES (28 × 3 + 8, más los 41 de
+       ‹ › al pie y su raya: 136; revisor de UX, v1.66: a
+       1000 con reloj y la Nota abierta quedaba en 24 px): si no entra al
+       alto del tablero, el panel crece hacia abajo */
+    #zonaPosicion:not(.oculto) { height: auto; min-height: var(--ladoTab); }
     #zonaPosicion::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch;
                             margin: calc(var(--ladoTab) * 15 / 366) 0; background: var(--superficie);
                             border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
@@ -1955,10 +1960,10 @@
     body.enVista #zonaPosicion .cabvista { grid-row: 1; margin-top: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
       display: flex; flex-direction: column; align-items: stretch; gap: var(--e-3);
       padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); }
-    #posError { grid-row: 2; padding: var(--e-3) var(--e-4); }
+    #posError { grid-row: 3; padding: var(--e-3) var(--e-4); }
     /* la apertura, arriba de la planilla (la fila del error, que con
        apertura no se ve) */
-    #posApertura { grid-row: 2; padding: var(--e-2) var(--e-4); border-bottom: 1px solid var(--linea); min-height: 0; }
+    #posApertura { grid-row: 3; padding: var(--e-2) var(--e-4); border-bottom: 1px solid var(--linea); min-height: 0; }
     #posEstado { display: none; }
     #zonaPosicion .txtCompu { display: inline; }
     #posJuego { display: contents; }
@@ -1973,7 +1978,7 @@
        lados; no se toca, así que no lleva hover */
     /* la planilla y, al pie, ‹ › (navegar, etapa 4): como el pie de la
        Partida, una fila con su raya arriba */
-    #posTiraFila { grid-row: 3; align-self: stretch; display: grid; grid-template-columns: 1fr auto auto 1fr;
+    #posTiraFila { grid-row: 4; align-self: stretch; display: grid; grid-template-columns: 1fr auto auto 1fr;
                    grid-template-rows: 1fr auto; column-gap: var(--e-2); min-height: 0; }
     #posTiraFila #posJugadas { grid-column: 1 / -1; grid-row: 1; }
     #posTiraFila::after { content: ""; grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--linea); align-self: start; }
@@ -1994,12 +1999,22 @@
     #posJugadas.atras .j.aca { box-shadow: none; }
     @media (hover: hover) { #posJugadas .j:not(.aca):not(.vacio):hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 7%, transparent); box-shadow: none; } }
     #posJugadas.vacia { display: block; padding: var(--e-3) var(--e-4); line-height: 20px; }
-    #posFin { grid-row: 4; border-radius: 0; border-width: 1px 0 0 3px; }
+    #posFin { grid-row: 5; border-radius: 0; border-width: 1px 0 0 3px; }
     /* [PC] Abandonar, en el hueco del panel donde cae el final, arriba de
        Deshacer (revisor de UX), 32 de alto con el hover de las pastillas.
        Fila propia, la 5: la 4 es de la nota mientras se juega y del final
        al terminar (entonces la 5 queda vacía y el final toma el hueco) */
-    #posAbandonarFila { grid-row: 5; grid-column: 2; margin: 0 1px !important; min-width: 0;
+    /* [PC] LOS RELOJES (etapa 4, 28-dic; la A en la compu): el del rival
+       al pie de la cabecera y el de Juan arriba de Deshacer, la planilla en
+       el medio (§1.12, como lichess); filas de 36, a 22 px */
+    #posRelojes { display: contents; }
+    #posRelojes.oculto .posRel { display: none; }
+    .posRel { grid-column: 2; margin: 0 1px !important; min-width: 0; height: 36px; box-sizing: border-box;
+              padding: 0 var(--e-4); align-items: center; justify-content: space-between; }
+    #posRelRival { grid-row: 2; border-bottom: 1px solid var(--linea); }
+    #posRelYo { grid-row: 7; border-top: 1px solid var(--linea); flex-direction: row-reverse; }
+    .posRelT { font-size: 22px; }
+    #posAbandonarFila { grid-row: 6; grid-column: 2; margin: 0 1px !important; min-width: 0;
                         padding: var(--e-2) var(--e-4); border-top: 1px solid var(--linea); }
     /* sin jugada de Juan guarda su lugar: la nota abierta no salta 49 px con
        la primera jugada (en el celu va al final y no corre nada) */
@@ -2008,12 +2023,12 @@
     #posAbandonar svg { width: 16px; height: 16px; }
     #posAbandonar::before { inset: -2px 0; }
     @media (hover: hover) { #posAbandonar:not(:disabled):hover { background: color-mix(in srgb, var(--texto) 8%, var(--elevada)); color: var(--texto); } }
-    .posAcciones { grid-row: 6; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+    .posAcciones { grid-row: 8; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                    padding: var(--e-3) var(--e-4); border-top: 1px solid var(--linea); gap: var(--e-2); }
     /* [PC] Copiar para el profe (v1.28): su renglón al pie, a 8 de
        Deshacer y Analizar, chico de 32; el pie de la tarjeta pasa a él */
     .posAcciones { margin-bottom: 0 !important; padding-bottom: var(--e-2); }
-    .posProfeFila { grid-row: 7; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
+    .posProfeFila { grid-row: 9; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                     padding: 0 var(--e-4) var(--e-3); }
     .posProfeFila + #posFin { margin-top: 0; }
     #posProfe, #posAnalizar { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
@@ -2029,7 +2044,7 @@
        terminar ya está todo en la planilla y la caja no se muestra) */
     #posJugadas .notaPlan { display: block; grid-column: 1 / -1; padding: 0 0 var(--e-1) calc(44px + var(--e-2));
                             font-size: var(--t-leyenda); line-height: 18px; color: var(--tenue); white-space: pre-wrap; overflow-wrap: anywhere; }
-    #posNotaCaja { grid-column: 2; grid-row: 4; margin: 0 1px !important; min-width: 0; border-radius: 0;
+    #posNotaCaja { grid-column: 2; grid-row: 5; margin: 0 1px !important; min-width: 0; border-radius: 0;
                    border-width: 1px 0 0; padding: var(--e-2) var(--e-4); max-height: 30vh; overflow-y: auto; }
     #posNotaCaja.vivo { border-color: var(--acento); border-width: 1px 0 0; }
     #posNotaCaja.critico { border-color: var(--senal); border-width: 1px 0 0; }
@@ -2037,7 +2052,7 @@
     /* [PC] Maia sin bajar (v1.58): debajo de la cabecera, donde se la eligió;
        abajo están la nota y el final. Comparte fila con la apertura, que
        vuelve cuando la caja se va */
-    #posMaia { grid-column: 2; grid-row: 2; margin: 0 1px !important; min-width: 0; border-radius: 0; border-width: 0 0 1px; }
+    #posMaia { grid-column: 2; grid-row: 3; margin: 0 1px !important; min-width: 0; border-radius: 0; border-width: 0 0 1px; }
     #posJuego:has(#posMaia:not(.oculto)) #posApertura { display: none; }
     #posJugadas .j[data-nota] { cursor: pointer; }
     body.enPosicion .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
