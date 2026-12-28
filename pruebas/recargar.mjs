@@ -3,7 +3,8 @@
    sola, se le cambia algo propio y se recarga: tiene que quedar en la
    misma, con lo que tenía. Mis posiciones; Armar con una pieza sacada;
    Aprender con una jugada y negras; la partida de Posiciones, a mitad.
-   Lo legal, al lado: abrir la app a secas (sin entrada) va al inicio; la
+   Lo legal, al lado: abrir la app a secas (sin entrada) va al inicio, salvo
+   la app instalada desde el ícono, que vuelve a la última pantalla; la
    Partida y el Mes todavía vuelven al inicio y se dicen sin OJO (en el
    ítem). Lo corre `mirar`. Atrapa todo cambio del arranque o de las
    entradas del historial que pierda la pantalla al recargar. */
@@ -51,6 +52,31 @@ export async function revisarRecargar({ puerto = 8093 } = {}) {
   await pg.goto(`http://localhost:${puerto}/index.html`); await pg.waitForTimeout(1500);
   resumen.aSecas = await donde();
   if (resumen.aSecas !== "inicio") ojos.push(`la app abierta a secas lleva a «${resumen.aSecas}»`);
+  /* LA APP INSTALADA, DESDE EL ÍCONO (sin entrada del historial ni link):
+     vuelve a la última pantalla. `__comoApp` hace de `display-mode:
+     standalone`, que Playwright no emula. Lo legal, al lado: lo anotado
+     hace más de 12 horas abre el inicio, y en el navegador (arriba, "a
+     secas") también. */
+  await pg.addInitScript(() => { window.__comoApp = true; });
+  const desdeElIcono = async () => { await pg.goto("about:blank"); await pg.goto(`http://localhost:${puerto}/index.html`); await pg.waitForTimeout(1500); };
+  await desdeElIcono();
+  resumen.icono = {};
+  await pg.evaluate(() => document.getElementById("navAprender").click()); await pg.waitForTimeout(400);
+  await desdeElIcono();
+  resumen.icono.aprender = await donde();
+  await pg.evaluate(() => document.getElementById("navPosiciones").click()); await pg.waitForTimeout(400);
+  await pg.evaluate(() => document.getElementById("misInicial").click()); await pg.waitForTimeout(600);
+  await pg.click('#posTablero [data-sq="d2"]'); await pg.click('#posTablero [data-sq="d4"]'); await pg.waitForTimeout(400);
+  await desdeElIcono();
+  resumen.icono.posicion = [await donde(), await pg.evaluate(() => /d4/.test(document.getElementById("posJugadas").textContent) ? "d4" : "-")].join(" ");
+  /* "‹" vuelve a Mis posiciones, no afuera */
+  if (await donde() === "posicion") { await pg.click("#volverDePos"); await pg.waitForTimeout(400); resumen.icono.volver = await donde(); }
+  else resumen.icono.volver = "-";
+  await pg.evaluate(() => { const u = JSON.parse(localStorage.getItem("ultimaPantalla")); u.t -= 13 * 3600e3; localStorage.setItem("ultimaPantalla", JSON.stringify(u)); });
+  await desdeElIcono();
+  resumen.icono.vieja = await donde();
+  for (const [k, esp] of [["aprender", "aprender"], ["posicion", "posicion d4"], ["volver", "posiciones"], ["vieja", "inicio"]])
+    if (resumen.icono[k] !== esp) ojos.push(`desde el ícono, ${k}: «${resumen.icono[k]}» (tiene que ser ${esp})`);
   await cerrar();
   return { resumen, ojos };
 }

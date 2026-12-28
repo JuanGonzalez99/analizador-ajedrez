@@ -258,9 +258,11 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       arreglo cubre las dos. **Hecho en parte en la v1.64.1** (26-dic):
       Mis posiciones, Armar con su tablero y Aprender con su camino vuelven
       al recargar (`volverADondeEstaba`, prueba en `pruebas/recargar.mjs`).
-      Falta: la Partida en su jugada, el Mes con su mes, y el ícono de la
-      app instalada (sin entrada del historial: la última pantalla en
-      `localStorage`). Comportamiento, sin variantes; con su
+      **El ícono de la app instalada, hecho en la v1.66.1** (28-dic): vuelve
+      a la última pantalla (`volverDesdeElIcono`, prueba en
+      `pruebas/recargar.mjs`). Falta: la Partida en su jugada y el Mes con
+      su mes, que necesitan bajar el mes y leer la caché antes de
+      mostrarse. Comportamiento, sin variantes; con su
       prueba en `mono` (Prevenciones pendientes).
 - [ ] **La frase de pérdida nombra una pieza que al rival no le conviene
       comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya

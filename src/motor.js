@@ -171,6 +171,7 @@ function mostrarVista(v, opc) {
   }
   let actual = VISTA;
   if (actual !== "inicio" && !HAY[actual] && !OCUPADO) actual = "inicio";
+  anotarUltima();
   document.body.classList.toggle("enVista", actual !== "inicio");
   document.body.classList.toggle("enPartida", actual === "partida");
   document.body.classList.toggle("enPosicion", actual === "posicion");
@@ -325,6 +326,15 @@ function anotarEnLaEntrada(vista, datos) {
   const st = history.state;
   if (!st || st.vista !== vista) return;
   try { history.replaceState(Object.assign({}, st, datos), "", location.href); } catch (e) { /* nada */ }
+  anotarUltima();
+}
+/* LA ÚLTIMA PANTALLA, AFUERA DEL HISTORIAL (Arreglos, "Actualizar lleva
+   siempre al inicio", la parte de la app instalada): abrirla desde el
+   ícono después de que Android la mató no trae entrada del historial, así
+   que cada pantalla deja la suya (con lo anotado) en `localStorage`, y
+   `volverDesdeElIcono` (posicion.js) la lee al arrancar */
+function anotarUltima() {
+  try { localStorage.setItem("ultimaPantalla", JSON.stringify({ st: history.state || null, t: Date.now() })); } catch (e) { /* incógnito */ }
 }
 
 function volver() {

@@ -2553,7 +2553,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.66 · 28-12";
+  window.VERSION = "v1.66.1 · 28-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -7408,6 +7408,7 @@ function mostrarVista(v, opc) {
   }
   let actual = VISTA;
   if (actual !== "inicio" && !HAY[actual] && !OCUPADO) actual = "inicio";
+  anotarUltima();
   document.body.classList.toggle("enVista", actual !== "inicio");
   document.body.classList.toggle("enPartida", actual === "partida");
   document.body.classList.toggle("enPosicion", actual === "posicion");
@@ -7562,6 +7563,15 @@ function anotarEnLaEntrada(vista, datos) {
   const st = history.state;
   if (!st || st.vista !== vista) return;
   try { history.replaceState(Object.assign({}, st, datos), "", location.href); } catch (e) { /* nada */ }
+  anotarUltima();
+}
+/* LA ÚLTIMA PANTALLA, AFUERA DEL HISTORIAL (Arreglos, "Actualizar lleva
+   siempre al inicio", la parte de la app instalada): abrirla desde el
+   ícono después de que Android la mató no trae entrada del historial, así
+   que cada pantalla deja la suya (con lo anotado) en `localStorage`, y
+   `volverDesdeElIcono` (posicion.js) la lee al arrancar */
+function anotarUltima() {
+  try { localStorage.setItem("ultimaPantalla", JSON.stringify({ st: history.state || null, t: Date.now() })); } catch (e) { /* incógnito */ }
 }
 
 function volver() {
@@ -15790,6 +15800,38 @@ function abrirDelLink(h, extra) {
 }
 window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)));
 
+/* ABRIR LA APP INSTALADA DESDE EL ÍCONO (Arreglos, "Actualizar lleva
+   siempre al inicio"): sin entrada del historial, sin link y como app, se
+   arman las entradas de la última pantalla (`anotarUltima`, motor.js), de
+   hace menos de 12 horas, con las de abajo para que "‹" vuelva por el
+   camino de siempre; abrirla la hacen los que ya saben volver a su entrada
+   (`abreLaGuardada` para la partida, `volverADondeEstaba` para el resto).
+   La Partida y el Mes todavía no (siguen en el ítem). En el navegador, la
+   dirección a secas sigue abriendo el inicio. */
+const VUELVE_DEL_ICONO = { posiciones: [], armar: ["posiciones"], aprender: [], posicion: ["posiciones"] };
+function volverDesdeElIcono() {
+  if (history.state || location.hash) return;
+  const mm = q => window.matchMedia && window.matchMedia(q).matches;
+  if (!(window.__comoApp || mm("(display-mode: standalone)") || navigator.standalone === true)) return;
+  let u = null;
+  try { u = JSON.parse(localStorage.getItem("ultimaPantalla") || "null"); } catch (e) { u = null; }
+  const st = u && u.st;
+  if (!st || !VUELVE_DEL_ICONO[st.vista] || !(Date.now() - u.t < 12 * 3600e3)) return;
+  /* la partida va con su link (el que `abreLaGuardada` compara) */
+  let con = location.pathname + location.search;
+  if (st.vista === "posicion") {
+    let d = null;
+    try { d = posDeDatos(JSON.parse(localStorage.getItem(CLAVE_SIGUE) || "null")); } catch (e) { d = null; }
+    if (!d) return;
+    con = d.pos.url || con;
+  }
+  try {
+    let de = "inicio";
+    for (const v of VUELVE_DEL_ICONO[st.vista]) { history.pushState({ vista: v, de }, "", location.pathname + location.search); de = v; }
+    history.pushState({ ...st, de }, "", con);
+  } catch (e) { /* nada */ }
+}
+volverDesdeElIcono();
 /* al abrir la app con un link */
 mirarElLink(true);
 /* ============ APRENDER: EL EXPLORADOR CON TUS PARTIDAS (v1.55) ============

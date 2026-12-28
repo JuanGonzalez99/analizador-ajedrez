@@ -2942,5 +2942,37 @@ function abrirDelLink(h, extra) {
 }
 window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)));
 
+/* ABRIR LA APP INSTALADA DESDE EL ÍCONO (Arreglos, "Actualizar lleva
+   siempre al inicio"): sin entrada del historial, sin link y como app, se
+   arman las entradas de la última pantalla (`anotarUltima`, motor.js), de
+   hace menos de 12 horas, con las de abajo para que "‹" vuelva por el
+   camino de siempre; abrirla la hacen los que ya saben volver a su entrada
+   (`abreLaGuardada` para la partida, `volverADondeEstaba` para el resto).
+   La Partida y el Mes todavía no (siguen en el ítem). En el navegador, la
+   dirección a secas sigue abriendo el inicio. */
+const VUELVE_DEL_ICONO = { posiciones: [], armar: ["posiciones"], aprender: [], posicion: ["posiciones"] };
+function volverDesdeElIcono() {
+  if (history.state || location.hash) return;
+  const mm = q => window.matchMedia && window.matchMedia(q).matches;
+  if (!(window.__comoApp || mm("(display-mode: standalone)") || navigator.standalone === true)) return;
+  let u = null;
+  try { u = JSON.parse(localStorage.getItem("ultimaPantalla") || "null"); } catch (e) { u = null; }
+  const st = u && u.st;
+  if (!st || !VUELVE_DEL_ICONO[st.vista] || !(Date.now() - u.t < 12 * 3600e3)) return;
+  /* la partida va con su link (el que `abreLaGuardada` compara) */
+  let con = location.pathname + location.search;
+  if (st.vista === "posicion") {
+    let d = null;
+    try { d = posDeDatos(JSON.parse(localStorage.getItem(CLAVE_SIGUE) || "null")); } catch (e) { d = null; }
+    if (!d) return;
+    con = d.pos.url || con;
+  }
+  try {
+    let de = "inicio";
+    for (const v of VUELVE_DEL_ICONO[st.vista]) { history.pushState({ vista: v, de }, "", location.pathname + location.search); de = v; }
+    history.pushState({ ...st, de }, "", con);
+  } catch (e) { /* nada */ }
+}
+volverDesdeElIcono();
 /* al abrir la app con un link */
 mirarElLink(true);
