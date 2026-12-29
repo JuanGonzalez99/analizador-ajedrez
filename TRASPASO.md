@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.67**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.67.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,15 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.67.1 [PC], "Mueven" de Armar con la forma de Aprender en la compu**
+(29-dic, noche; la otra mitad del ítem de la v1.67). Las pastillas de la
+v1.19 (`#zonaArmar .armSeg`, 32 de alto, radio 16) se fueron: queda la
+forma de `.explSeg` en la compu, dos botones de 36 (`estilos-compu.css`).
+A 1366: 113 × 36 cada uno, en el panel, con 11 entre los dos.
+- **Decisiones**: lo pidió el revisor de UX al elegir la C (una sola forma
+  en los dos anchos, que era el pedido de la v1.19). Hover y foco, los de
+  todo botón. Las capturas del celu, iguales al byte contra la v1.67.
 
 **v1.67, "Mueven" de Armar con la forma de "Jugaste con"** (29-dic,
 noche; etapa 4, "Lo que ya estaba de Posiciones y Armar": "[celu] «Mueven»

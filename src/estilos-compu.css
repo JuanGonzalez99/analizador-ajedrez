@@ -883,15 +883,11 @@
     #zonaArmar .armMueven, #zonaArmar .armAcciones { margin: 0; }
     #zonaArmar .armAcciones { margin-top: auto; }
     #zonaArmar .armAcciones button { min-height: 0; height: 36px; }
-    /* "Mueven" con las pastillas del menú de nivel y color: la misma
-       elección (blancas o negras), la misma forma (revisor, v1.19) */
-    #zonaArmar .armSeg { border: 0; border-radius: 0; overflow: visible; gap: 4px; }
-    #zonaArmar .armSeg button { min-height: 32px; height: 32px; padding: 0 8px; border-radius: 16px;
-                                border: 1px solid var(--linea); background: transparent; color: var(--tenue);
-                                font-size: var(--t-secundario); font-weight: 400; }
-    @media (hover: hover) { #zonaArmar .armSeg button:hover { background: var(--elevada); color: var(--texto); } }
-    #zonaArmar .armSeg button[aria-pressed="true"] { border-color: transparent; color: var(--texto); font-weight: 600;
-                                                     background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+    /* "Mueven" con la forma de "Jugaste con" de Aprender, también en la
+       compu (v1.67.1; revisor de UX: una sola forma en los dos anchos, y
+       la misma que la otra elección de color). Hasta la v1.67 eran las
+       pastillas del menú de nivel y color (v1.19) */
+    #zonaArmar .armSeg button { min-height: 36px; height: 36px; padding-top: 0; padding-bottom: 0; line-height: 1; }
     #zonaArmar .armSeg button::before, #zonaArmar .armAcciones .chico::before { display: none; }
     body.enArmar .pie { max-width: calc(clamp(360px, min(100vh - 64px, 100vw - 14px - 24px - 368px), 1200px) + 368px); }
   }
