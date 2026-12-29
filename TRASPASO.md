@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.66.2**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.67**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,28 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.67, "Mueven" de Armar con la forma de "Jugaste con"** (29-dic,
+noche; etapa 4, "Lo que ya estaba de Posiciones y Armar": "[celu] «Mueven»
+de Armar con pastillas", revisor de UX, v1.19). En el celu "Mueven blancas
+/ negras" era un segmentado (`.armSeg`), la única vez que la app lo usaba;
+ahora son dos botones como los de "Jugaste con" de Aprender (`.explSeg`):
+flex 1, 44 de alto, `--elevada`, el elegido con borde de `--acento` y el
+tinte al 14 %. A 412: 154 × 44 cada uno, con 12 entre los dos; nada salta
+(el segmentado medía 46) y Armar sigue entrando sin scroll a 386 × 760.
+- **Decisiones**: cuatro variantes (A el segmentado de hoy, B las pastillas
+  de la compu, C los dos botones de Aprender, D dos pastillas de 44 con
+  "Mueven" adentro alineadas a las columnas de la paleta). Eligió el revisor
+  de UX la C: la misma elección de color tenía tres caras en el celu (el
+  select de "Jugás con", los botones de Aprender y el segmentado), y la C
+  deja dos. B no servía en el celu: 32 de alto, 4 px entre las dos (con el
+  toque extendido a 48 se pisaban) y el elegido marcado solo con el tinte
+  (1,7:1). D calzaba con la paleta pero repetía "Mueven" en las dos y
+  estrenaba un radio de 22 fuera de §1.6. El ítem decía "con pastillas"
+  porque en la v1.19 la compu era la referencia; el pedido de fondo era una
+  sola forma, y por eso la compu también cambia (v1.67.1, commit aparte). Se usa cada vez
+  que se arma una posición, una vez por armado. Queda abierta la hoja de
+  Posiciones, donde "Jugás con" es un select entre selects (a Relleno).
 
 **v1.66.2, recargar en la Partida o en el Mes deja ahí** (29-dic, noche;
 segundo ítem, de Arreglos: "Actualizar lleva siempre al inicio", Juan

@@ -155,6 +155,7 @@ también son de acá):
   mismo rótulo en un comentario o en el pedazo dueño no grita. Atrapa toda
   marca, palabra, rótulo o acción reusados para otra cosa, en toda pantalla
   y todo aviso nuevo.
+  **La misma elección, la misma cara** (revisor de UX, v1.67; causas F y D: la v1.19 miró "Mueven" de Armar contra el menú de la compu y no contra las otras elecciones de color de la app, y en el celu quedaron tres formas para blancas o negras). En `mirar`, por pantalla y ancho, los grupos de `[aria-pressed]` y los `select` con el mismo conjunto de rótulos (blancas/negras, sí/no, los niveles): su forma (tag, `border-radius`, alto, el elegido con fondo o con borde), y OJO si en el mismo ancho hay más de una. Lo legal, al lado: un select en una zona donde todos los controles son select (la hoja de Posiciones). Y de la segunda vuelta (causa F): OJO si la opción no elegida de un grupo con `aria-pressed` tiene el mismo relleno y borde que un botón de acción de la pantalla a menos de 24 px; lo legal, lo elegido distinguido por algo más que el relleno o sin acciones cerca. Atrapa toda elección repetida con otra cara y todo conmutador que se confunde con una acción.
 - **La compu medida como compu** (causa D, la más repetida en la compu).
   En `pantallas()`, OJO cuando a 1366 todas las variantes tienen el mismo
   orden de bloques (v1.55: el celu reubicado); en `mirar`, OJO cuando a

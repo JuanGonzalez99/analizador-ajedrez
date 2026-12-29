@@ -195,8 +195,10 @@ alarga se ve, igual que una etapa.
   vacía mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
   tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40
   px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
-  y del 29-dic: "Recargar vuelve a analizar sola la última partida que
-  paraste", "Sin micrófono, la caja de la Nota solo se cierra jugando";
+  y del 29-dic: "La elección de color tiene dos caras en el celu", "El
+  color no elegido se ve como un botón de acción", "[PC] El panel de Armar
+  a 1366, ~300 px vacíos bajo «Mueven»" y "Sin micrófono, la caja de la
+  Nota solo se cierra jugando";
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
   distinguen"; y de la v1.63: "[PC] Mis posiciones a 1920, una tira de
@@ -545,8 +547,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       `PROFE.md`.~~ Hecho en la v1.66 (28-dic): la cadencia en Nueva partida y en el link (`reloj=5+3`), en el celu una fila debajo del tablero y en la compu el rival arriba y Juan abajo del panel (B y A de cuatro); el motor piensa con un tope de tiempo sin cambiar de fuerza, la memoria se sigue limpiando, se gana por tiempo y Deshacer vuelve el reloj (traspaso, v1.66).
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
-      por la pantalla que tocan, o al final si no: "[celu] «Mueven» de Armar con pastillas",
-      "Posiciones: elegir la pieza al coronar", "[PC] Posiciones con teclado", "Arrastrar piezas en
+      por la pantalla que tocan, o al final si no: "Posiciones: elegir la pieza al coronar", "[PC] Posiciones con teclado", "Arrastrar piezas en
       Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
       después de las sumas", "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
@@ -903,11 +904,11 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       Y (v1.58, se aceptó): a 760, el alto del celu de Juan, la hoja de
       Nueva partida se baja adentro; con Abandonar y el reloj por sumarse,
       se decide acá.
-- [ ] **[celu] «Mueven» de Armar con pastillas** (revisor de UX,
+- [x] ~~**[celu] «Mueven» de Armar con pastillas** (revisor de UX,
       v1.19): en la compu ya va así lo segundo; lo primero espera porque
       cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
       **El orden, hecho en la v1.36** (con Mis posiciones, que tocaba la
-      hoja igual): queda "Mueven" de Armar con pastillas en el celu.
+      hoja igual): queda "Mueven" de Armar con pastillas en el celu.~~ Hecho en la v1.67 y la v1.67.1 (29-dic): no con pastillas sino con los dos botones de «Jugaste con» de Aprender, en el celu y en la compu (la C de cuatro; traspaso, v1.67).
 
 - [ ] **[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto**
       (revisor de UX, v1.19; ya estaba): a 1000×800 el tablero mide 504 y
@@ -1260,6 +1261,24 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       desde que le tocó, pero el momento crítico (a 12, MultiPV 2), la
       gente por la red y Maia no se acotan. Medirlo en el celu en 3+2.
 
+- [ ] **La elección de color tiene dos caras en el celu** (revisor de UX,
+      v1.67; ya estaba). "Jugás con" de la hoja de Posiciones es un select
+      y "Jugaste con" de Aprender y "Mueven" de Armar son dos botones
+      (`.explSeg`, `.armSeg`). ¿Una elección de dos opciones se ve igual en
+      toda la app, o una hoja donde todo es select es el caso legal? Con
+      variantes sobre la hoja. Va con su prevención (Prevenciones
+      pendientes: "La misma elección, la misma cara").
+- [ ] **El color no elegido se ve como un botón de acción** (revisor de
+      UX, v1.67; ya estaba en Aprender). En `.explSeg` y `.armSeg` la
+      opción no elegida lleva el mismo `--elevada` sin borde que Vaciar e
+      Inicial, 12 px abajo: un conmutador y una acción se ven iguales.
+      Probar borde `--borde-campo` en la no elegida (vale para las dos
+      pantallas). Va con su prevención ("La misma elección, la misma cara").
+- [ ] **[PC] El panel de Armar a 1366, ~300 px vacíos bajo «Mueven»**
+      (revisor de UX, v1.67; ya estaba, la v1.19 lo aceptó como cuerpo del
+      panel). ¿Qué ocupa el lugar que sobra: una paleta más grande, o las
+      acciones pegadas a lo que usan? Con variantes; va con "[PC]
+      Posiciones y Armar de 1000 a ~1280 desperdician el alto".
 - [ ] **Recargar vuelve a analizar sola la última partida que paraste**
       (lo vio el mono, 29-dic, semilla 126466; no se repite con la misma
       semilla, y ya había saltado en la v1.12). `SOLAS_PARADAS`

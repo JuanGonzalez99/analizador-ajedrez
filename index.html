@@ -1307,11 +1307,13 @@
   #armPaleta .armGoma svg { width: 24px; height: 24px; }
   .armMueven { margin: var(--e-3) 0 0; gap: var(--e-3); align-items: center; }
   #armMuevenRot { color: var(--tenue); font-size: var(--t-secundario); }
-  .armSeg { display: inline-flex; border: 1px solid var(--borde-campo); border-radius: var(--r-control); overflow: hidden; }
-  .armSeg button { border-radius: 0; min-height: 44px; background: transparent; padding: 0 var(--e-4); color: var(--tenue); }
-  .armSeg button[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 14%, var(--superficie));
-                                        color: var(--texto); font-weight: 600; }
-  .armSeg button { position: relative; }
+  /* "Mueven" con la forma de "Jugaste con" de Aprender (v1.67, la C de
+     cuatro): la misma elección, blancas o negras, con la misma cara; antes
+     era un segmentado, la única vez que la app lo usaba */
+  .armSeg { display: flex; flex: 1; gap: var(--e-3); }
+  .armSeg button { flex: 1; min-height: 44px; color: var(--tenue); position: relative; }
+  .armSeg button[aria-pressed="true"] { border-color: var(--acento); color: var(--texto); font-weight: 600;
+                                        background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
   .armSeg button::before { content: ""; position: absolute; inset: -2px 0; }
   .armAcciones { margin: var(--e-3) 0 0; gap: var(--e-3); align-items: center; }
   /* los chicos, 48 de toque (§1.7) */
@@ -2553,7 +2555,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.66.2 · 29-12";
+  window.VERSION = "v1.67 · 29-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
