@@ -3008,7 +3008,22 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
         return o; }, zona);
       if (Object.keys(sinId).length) console.log(`prendibles sin id a ${nombre} ${w}, no se recorren:`, JSON.stringify(sinId),
         "(la paleta de Armar, 13, es una sola elección: alcanza con la del arnés de Armar)");
+      /* LO QUE SE PRENDE TIENE QUE QUEDAR APAGADO DESPUÉS (29-dic, causa A:
+         "Nota" sin micrófono abre una caja para escribir y tocarla otra vez
+         no la cierra —se cierra al jugar—, así que la foto de la pantalla
+         en el ancho siguiente ya salía con la caja abierta y la de 1920
+         con Nota era igual al byte que la de sin Nota). Se compara qué hay
+         a la vista en la zona antes de prender y después de apagar; si no
+         vuelve, OJO, salvo los que se cierran de otra forma, que se cierran
+         así (LO LEGAL, al lado: `CIERRAN_DISTINTO`, cada uno con su porqué). */
+      const CIERRAN_DISTINTO = {
+        /* sin micrófono es un campo de texto, no un interruptor: se cierra al jugar */
+        posNota: () => pg.evaluate(() => window.__navPos.cerrarNota()),
+      };
+      const aLaVista = () => pg.evaluate(z => [...document.querySelectorAll(z)].flatMap(e => [...e.querySelectorAll("[id]")])
+        .filter(e => e.getClientRects().length).map(e => e.id).join(" "), zona);
       for (const id of prendibles) {
+        const antes = await aLaVista();
         await pg.click("#" + id); await pg.waitForTimeout(1200);
         await fotoM(`ancho-${w}-${nombre}-${id}`);
         const m = await medidaM(tab, zona);
@@ -3021,6 +3036,8 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
         if (w === 1366) HOVER[`${nombre}-${id}`] = await hoverComoElegido(pg);
         m.estirado = await estirados(pg);
         await pg.click("#" + id); await pg.waitForTimeout(300);
+        if (CIERRAN_DISTINTO[id]) { await CIERRAN_DISTINTO[id](); await pg.waitForTimeout(200); }
+        if (await aLaVista() !== antes) console.log(`OJO: ${nombre} ${w}: #${id} no vuelve a como estaba al tocarlo otra vez (las fotos que siguen salen con él prendido)`);
       }
       if (extra) await extra(w);
       /* LA NOTEBOOK DE VERDAD (revisor de UX, v1.9; causa C): 1366×768 es la
@@ -3700,8 +3717,22 @@ informarMedidas(MEDIDAS);
     "revision-tablero-y-curva.png=revision-tarjeta.png", "ancho-planilla.png=ancho.png",
     "largo-corta.png=largo-media.png", "tarjeta-corta.png=tarjeta-media.png", "tarjeta-media.png=tarjeta.png",
     "tarjeta-corta.png=tarjeta.png"] });
+  /* UN ESTADO QUE NO LLEGA ES UN ERROR (prevención de la v1.64, 29-dic;
+     causa A: `ancho-1920-posicion-posNota` salía igual al byte que
+     `ancho-1920-posicion` desde antes y nadie lo frenó, porque esta OJO
+     quedaba al final de la salida, una más entre muchas). Ahora `mirar`
+     termina con código de error y lo dice en el último renglón.
+     LO LEGAL, al lado: los pares de `iguales` (iguales a propósito, cada
+     uno con su porqué arriba) y las maquetas (`mq-`), que pueden dibujar
+     dos variantes iguales en una tira de prueba y no son estados de la
+     app: no cuentan. */
+  const deLaApp = r.filter(o => !/(^| )mq-/.test(o.split(": ").slice(1).join(": ")));
   console.log("capturas repetidas:", r.length || "ninguna", "(dos nombres con el mismo contenido = el estado no llegó)");
   for (const o of r) console.log(o);
+  if (deLaApp.length) {
+    process.exitCode = 1;
+    process.once("exit", () => console.log(`OJO: ${deLaApp.length} estado(s) de la app no llegaron (capturas idénticas, arriba): mirar sale con error`));
+  }
 }
 {
   const sinNum = t => t.replace(/-?\d+([.,]\d+)?/g, "#");
