@@ -4,11 +4,12 @@
    misma, con lo que tenía. Mis posiciones; Armar con una pieza sacada;
    Aprender con una jugada y negras; la partida de Posiciones, a mitad.
    Lo legal, al lado: abrir la app a secas (sin entrada) va al inicio, salvo
-   la app instalada desde el ícono, que vuelve a la última pantalla; la
-   Partida y el Mes todavía vuelven al inicio y se dicen sin OJO (en el
-   ítem). Lo corre `mirar`. Atrapa todo cambio del arranque o de las
+   la app instalada desde el ícono, que vuelve a la última pantalla. La
+   Partida y el Mes (29-dic), con la partida de prueba, en
+   `revisarRecargarPartida`. Lo corre `mirar`. Atrapa todo cambio del arranque o de las
    entradas del historial que pierda la pantalla al recargar. */
 import { abrirApp } from "./tira.mjs";
+import { partidaFalsa } from "./falso.mjs";
 
 export async function revisarRecargar({ puerto = 8093 } = {}) {
   const { pg, cerrar } = await abrirApp({ puerto });
@@ -81,7 +82,40 @@ export async function revisarRecargar({ puerto = 8093 } = {}) {
   return { resumen, ojos };
 }
 
+/* LA PARTIDA Y EL MES (29-dic): necesitan la lista del mes y la caché.
+   La Partida, en la jugada 3 y girada, vuelve en esa jugada y girada, y
+   "‹" lleva al inicio (no a otra Partida: la entrada no se duplica). El
+   Mes vuelve al Mes. Lo legal, al lado: una partida que no estaba
+   analizada no se larga a analizar sola (se ve en `volverConDatos`; acá
+   la caché ya la tiene). */
+export async function revisarRecargarPartida({ puerto = 8094 } = {}) {
+  const FALSA = partidaFalsa({ puerto });
+  const { pg, cerrar } = await abrirApp({ puerto, alto: 760, partida: FALSA });
+  const ojos = [], resumen = {};
+  const recargar = async () => { await pg.reload(); await pg.waitForTimeout(3000); };
+  const se = z => pg.evaluate(z => !document.getElementById(z).classList.contains("oculto"), z);
+  for (let k = 0; k < 4; k++) { await pg.keyboard.press("ArrowRight"); await pg.waitForTimeout(80); }
+  await pg.evaluate(() => document.getElementById("btnGirar").click()); await pg.waitForTimeout(200);
+  const antes = await pg.evaluate(() => window.__partida.donde());
+  await recargar();
+  const despues = await pg.evaluate(() => window.__partida.donde());
+  resumen.partida = (await se("zonaRevision") ? "partida" : "otra") + ` ${despues.idx === antes.idx ? "jugada" : despues.idx + "≠" + antes.idx} ${despues.girado === antes.girado ? "lado" : "sin lado"}`;
+  if (resumen.partida !== "partida jugada lado") ojos.push(`recargar en la Partida: «${resumen.partida}» (tiene que ser partida jugada lado)`);
+  await pg.evaluate(() => document.getElementById("volverDeLaPartida").click()); await pg.waitForTimeout(500);
+  resumen.volver = await se("zonaRevision") ? "partida" : "inicio";
+  if (resumen.volver !== "inicio") ojos.push(`«‹» después de recargar la Partida lleva a «${resumen.volver}»`);
+  await pg.evaluate(() => document.getElementById("analizarMes").click());
+  await pg.waitForSelector("#zonaMes:not(.oculto)", { timeout: 30000 }); await pg.waitForTimeout(500);
+  await recargar();
+  resumen.mes = await se("zonaMes") ? "mes" : "otra";
+  if (resumen.mes !== "mes") ojos.push(`recargar en el Mes lleva a «${resumen.mes}»`);
+  await cerrar();
+  return { resumen, ojos };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { resumen, ojos } = await revisarRecargar();
   console.log("recargar:", JSON.stringify(resumen)); for (const o of ojos) console.log("OJO: " + o);
+  const p = await revisarRecargarPartida();
+  console.log("recargar la Partida y el Mes:", JSON.stringify(p.resumen)); for (const o of p.ojos) console.log("OJO: " + o);
 }

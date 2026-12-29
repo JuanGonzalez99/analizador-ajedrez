@@ -734,7 +734,7 @@ document.addEventListener("visibilitychange", () => {
    atrasaba lo que se pidiera enseguida */
 $("detener").onclick = () => { if (SOLA) SOLAS_PARADAS.add(SOLA); CANCELAR = true; pool.cortar(); borrarAviso(); estado("Deteniendo\u2026"); };
 
-async function analizarElegida({ sola = false } = {}) {
+async function analizarElegida({ sola = false, volver = null } = {}) {
   if (!ELEGIDA) return;
   ocupado(true);
   anotarConfig();
@@ -864,6 +864,10 @@ async function analizarElegida({ sola = false } = {}) {
          ya está mirando otra cosa */
       IDX = jugadaSeFue(R);
       GIRADO = ladoDelUsuario(R) === "b";
+      /* al recargar, la jugada y el lado que tenía (`volverConDatos`) */
+      if (volver && Number.isInteger(volver.idx) && volver.idx >= -1 && volver.idx < R.filas.length) {
+        IDX = volver.idx; GIRADO = !!volver.girado;
+      }
     }
     pintarResumen(prof);
     pintarRevision();
@@ -872,6 +876,7 @@ async function analizarElegida({ sola = false } = {}) {
     if (VISTA === "partida") { quieto(); mostrarVista(); }
     else if (!fui && (!sola || SOLA_PEDIDA)) irAPantalla("partida");
     else mostrarVista();
+    anotarPartida();
     estado("");
     anotarAnalizada(ELEGIDA_META, R);
     pintarFilas();

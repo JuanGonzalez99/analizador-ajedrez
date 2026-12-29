@@ -785,7 +785,9 @@ function textoMirando(fens, sans, k) {
 }
 /* para el arnés (como `window.__expl`): qué se ve y adónde ir */
 window.__navPos = { ir: k => irAVistaPos(k), vista: () => vistaPos(), atras: () => mirandoAtras(),
-                    ultima: () => POS ? POS.fens.length - 1 : 0, numero: k => POS && POS.fens[k] ? POS.fens[k].split(" ")[5] : "" };
+                    ultima: () => POS ? POS.fens.length - 1 : 0, numero: k => POS && POS.fens[k] ? POS.fens[k].split(" ")[5] : "",
+                    /* sin micrófono la Nota es un campo y tocarla otra vez no la cierra (`mirar`, prendibles) */
+                    cerrarNota: () => { if (POS) { POS.notaEditando = false; POS.notaPend = ""; pintarNota(finPos()); } } };
 function irAVistaPos(k) {
   if (!POS || POS.error) return;
   const ult = POS.fens.length - 1;
@@ -2948,9 +2950,9 @@ window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)
    hace menos de 12 horas, con las de abajo para que "‹" vuelva por el
    camino de siempre; abrirla la hacen los que ya saben volver a su entrada
    (`abreLaGuardada` para la partida, `volverADondeEstaba` para el resto).
-   La Partida y el Mes todavía no (siguen en el ítem). En el navegador, la
+   La Partida y el Mes, `volverConDatos` (gestos.js), cuando llega la lista. En el navegador, la
    dirección a secas sigue abriendo el inicio. */
-const VUELVE_DEL_ICONO = { posiciones: [], armar: ["posiciones"], aprender: [], posicion: ["posiciones"] };
+const VUELVE_DEL_ICONO = { posiciones: [], armar: ["posiciones"], aprender: [], posicion: ["posiciones"], partida: [], mes: [] };
 function volverDesdeElIcono() {
   if (history.state || location.hash) return;
   const mm = q => window.matchMedia && window.matchMedia(q).matches;

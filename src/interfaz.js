@@ -198,4 +198,16 @@ function irA(i) {
   if (PRUEBA) soltarPrueba();
   MARCADA = null;
   pintarRevision();
+  anotarPartida();
+}
+/* LA PARTIDA, EN SU ENTRADA (Arreglos, "Actualizar lleva siempre al
+   inicio"): de qué mes es, cuál es, en qué jugada y para qué lado; al
+   recargar, `volverConDatos` (gestos.js) la vuelve a abrir desde la caché.
+   Solo las de la lista (con `meta`): un PGN pegado o una partida desde
+   Posiciones no tienen de dónde volver a salir. */
+/* para el arnés (`pruebas/recargar.mjs`): en qué jugada y lado está la Partida */
+window.__partida = { donde: () => ({ id: R && R.meta ? idPartida(R.meta) : null, idx: IDX, girado: !!GIRADO }) };
+function anotarPartida() {
+  if (!R || !R.meta) return;
+  anotarEnLaEntrada("partida", { datos: { mes: $("meses").value, id: idPartida(R.meta), idx: IDX, girado: !!GIRADO } });
 }

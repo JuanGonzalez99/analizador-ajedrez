@@ -490,7 +490,11 @@ async function recorrido(sem, nav) {
     const play0 = HTMLMediaElement.prototype.play, pause0 = HTMLMediaElement.prototype.pause;
     HTMLMediaElement.prototype.play = function () {
       if (!this.__suena) { this.__suena = true; window.__tomados.sonido++; }
-      return play0.call(this).catch(() => {});
+      /* si el navegador no lo deja sonar (sin un toque antes, como después
+         de recargar: v1.66.2, el Mes que se rearma solo), queda en pausa y
+         no está tomado; contarlo daba "queda tomado sin trabajo" de algo
+         que nunca sonó (29-dic, semilla 659066) */
+      return play0.call(this).catch(() => { if (this.__suena && this.paused) { this.__suena = false; window.__tomados.sonido--; } });
     };
     HTMLMediaElement.prototype.pause = function () {
       if (this.__suena) { this.__suena = false; window.__tomados.sonido--; }

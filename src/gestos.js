@@ -486,7 +486,7 @@ try {
     if (compartida) busca.then(seguro("abrir lo compartido", () => abrirCompartido(compartida)));
     /* sin nada compartido, la última partida se analiza sola si terminó
        hace poco (v1.44) */
-    else busca.then(seguro("la última partida", intentarSola));
+    else busca.then(seguro("volver a la partida o al mes", volverConDatos)).then(seguro("la última partida", intentarSola));
   } else if (compartida) seguro("abrir lo compartido", () => abrirCompartido(compartida))();
 } catch (e) { /* incógnito */ }
 /* Buscar tocado antes de que arrancara el módulo (v1.0.10, script
@@ -584,7 +584,7 @@ $("tileMejor").onkeydown = ev => {
    que hace el "Reintentar" de chess.com.
    Este botón solo sale de la variante, y por eso vive adentro de su tarjeta. */
 $("btnProbar").onclick = seguro("volver de la variante", salirDePrueba);
-$("btnGirar").onclick = seguro("girar", () => { GIRADO = !GIRADO; pintarRevision(); });
+$("btnGirar").onclick = seguro("girar", () => { GIRADO = !GIRADO; pintarRevision(); anotarPartida(); });
 $("btnGirarTab").onclick = $("btnGirar").onclick;
 $("ctlGirar").onclick = $("btnGirar").onclick;
 /* Un observador y no `resize`: la Partida se pinta todavía escondida (antes
@@ -624,8 +624,8 @@ new ResizeObserver(() => {
    Pages) y la entrada sobrevive a recargar, pero al arrancar nada la leía.
    La partida de Posiciones ya volvía (`abreLaGuardada`, v1.49); esto suma
    Mis posiciones, Armar con su tablero y Aprender con su camino y su lado
-   (`anotarEnLaEntrada`). La Partida y el Mes necesitan sus datos y siguen
-   abriendo el inicio (en el ítem). Va al final: lo que se lee
+   (`anotarEnLaEntrada`). La Partida y el Mes necesitan sus datos: los
+   abre `volverConDatos`, abajo, cuando llega la lista. Va al final: lo que se lee
    (`ARM`, `EXPL`) ya existe. */
 function volverADondeEstaba() {
   const st = history.state;
@@ -653,6 +653,28 @@ function volverADondeEstaba() {
   }
 }
 volverADondeEstaba();
+
+/* LA PARTIDA Y EL MES, AL RECARGAR (Arreglos, "Actualizar lleva siempre al
+   inicio", la parte que faltaba): necesitan la lista del mes y la caché, así
+   que se abren cuando termina de cargar la del usuario guardado (arriba).
+   El mes anotado se carga si no es el que está; el Mes se rearma desde la
+   caché (`correrMes(true, true)`); la Partida, solo si ya estaba analizada
+   (lo que no estaba no se larga a analizar solo), en su jugada y su lado.
+   Las guardas, leídas después de cada espera: si Juan ya se fue a otra
+   pantalla o tocó otra cosa, no se lo lleva. La entrada ya es de esa
+   pantalla, así que `irAPantalla` no empuja otra. */
+async function volverConDatos() {
+  const st = history.state, d = st && st.datos;
+  const sigue = () => VISTA === "inicio" && history.state === st && !OCUPADO;
+  if (!st || (st.vista !== "partida" && st.vista !== "mes") || !d || !MESES.includes(d.mes) || !sigue()) return;
+  if ($("meses").value !== d.mes) { $("meses").value = d.mes; await cargarMes(d.mes); }
+  if (!sigue() || $("meses").value !== d.mes || !ESCANEADO) return;
+  if (st.vista === "mes") { if (PREC.size) await correrMes(true, true); return; }
+  const g = PARTIDAS.find(x => idPartida(x) === d.id);
+  if (!g || !PREC.has(d.id) || varianteRara(g.pgn, g.rules)) return;
+  ELEGIDA = g.pgn; ELEGIDA_ID = d.id; ELEGIDA_META = g; ELEGIDA_YO = null;
+  await analizarElegida({ volver: d });
+}
 
 } catch (e) {
   window.mostrarError("al armar la p\u00e1gina", (e && e.message) || e);

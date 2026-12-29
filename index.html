@@ -2553,7 +2553,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.66.1 · 28-12";
+  window.VERSION = "v1.66.2 · 29-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -7408,6 +7408,8 @@ function mostrarVista(v, opc) {
   }
   let actual = VISTA;
   if (actual !== "inicio" && !HAY[actual] && !OCUPADO) actual = "inicio";
+  /* el Mes, con su mes (lo juntado de todos los meses no se rearma solo) */
+  if (actual === "mes" && FUENTE === "mes") anotarEnLaEntrada("mes", { datos: { mes: $("meses").value } });
   anotarUltima();
   document.body.classList.toggle("enVista", actual !== "inicio");
   document.body.classList.toggle("enPartida", actual === "partida");
@@ -7545,7 +7547,11 @@ function quieto() {
 function irAPantalla(v) {
   if (v === VISTA) return mostrarVista();
   const de = VISTA;
-  try { history.pushState({ vista: v, de }, "", location.href); } catch (e) { /* nada */ }
+  /* la entrada ya es de esa pantalla (al recargar en la Partida o el Mes,
+     que se abren cuando llegan sus datos, `volverConDatos`): se muestra sin
+     empujar otra, o "‹" volvería a la misma pantalla */
+  const yaEsta = history.state && history.state.vista === v;
+  if (!yaEsta) try { history.pushState({ vista: v, de }, "", location.href); } catch (e) { /* nada */ }
   quieto();
   mostrarVista(v);
   /* en el acto y no en un setTimeout: con la demora se pintaba un cuadro de la
@@ -9609,6 +9615,18 @@ function irA(i) {
   if (PRUEBA) soltarPrueba();
   MARCADA = null;
   pintarRevision();
+  anotarPartida();
+}
+/* LA PARTIDA, EN SU ENTRADA (Arreglos, "Actualizar lleva siempre al
+   inicio"): de qué mes es, cuál es, en qué jugada y para qué lado; al
+   recargar, `volverConDatos` (gestos.js) la vuelve a abrir desde la caché.
+   Solo las de la lista (con `meta`): un PGN pegado o una partida desde
+   Posiciones no tienen de dónde volver a salir. */
+/* para el arnés (`pruebas/recargar.mjs`): en qué jugada y lado está la Partida */
+window.__partida = { donde: () => ({ id: R && R.meta ? idPartida(R.meta) : null, idx: IDX, girado: !!GIRADO }) };
+function anotarPartida() {
+  if (!R || !R.meta) return;
+  anotarEnLaEntrada("partida", { datos: { mes: $("meses").value, id: idPartida(R.meta), idx: IDX, girado: !!GIRADO } });
 }
 /* ============ probar jugadas: la variante (v0.65, rehecha en la v0.66) ============
 
@@ -10777,7 +10795,7 @@ document.addEventListener("visibilitychange", () => {
    atrasaba lo que se pidiera enseguida */
 $("detener").onclick = () => { if (SOLA) SOLAS_PARADAS.add(SOLA); CANCELAR = true; pool.cortar(); borrarAviso(); estado("Deteniendo\u2026"); };
 
-async function analizarElegida({ sola = false } = {}) {
+async function analizarElegida({ sola = false, volver = null } = {}) {
   if (!ELEGIDA) return;
   ocupado(true);
   anotarConfig();
@@ -10907,6 +10925,10 @@ async function analizarElegida({ sola = false } = {}) {
          ya está mirando otra cosa */
       IDX = jugadaSeFue(R);
       GIRADO = ladoDelUsuario(R) === "b";
+      /* al recargar, la jugada y el lado que tenía (`volverConDatos`) */
+      if (volver && Number.isInteger(volver.idx) && volver.idx >= -1 && volver.idx < R.filas.length) {
+        IDX = volver.idx; GIRADO = !!volver.girado;
+      }
     }
     pintarResumen(prof);
     pintarRevision();
@@ -10915,6 +10937,7 @@ async function analizarElegida({ sola = false } = {}) {
     if (VISTA === "partida") { quieto(); mostrarVista(); }
     else if (!fui && (!sola || SOLA_PEDIDA)) irAPantalla("partida");
     else mostrarVista();
+    anotarPartida();
     estado("");
     anotarAnalizada(ELEGIDA_META, R);
     pintarFilas();
@@ -13643,7 +13666,9 @@ function textoMirando(fens, sans, k) {
 }
 /* para el arnés (como `window.__expl`): qué se ve y adónde ir */
 window.__navPos = { ir: k => irAVistaPos(k), vista: () => vistaPos(), atras: () => mirandoAtras(),
-                    ultima: () => POS ? POS.fens.length - 1 : 0, numero: k => POS && POS.fens[k] ? POS.fens[k].split(" ")[5] : "" };
+                    ultima: () => POS ? POS.fens.length - 1 : 0, numero: k => POS && POS.fens[k] ? POS.fens[k].split(" ")[5] : "",
+                    /* sin micrófono la Nota es un campo y tocarla otra vez no la cierra (`mirar`, prendibles) */
+                    cerrarNota: () => { if (POS) { POS.notaEditando = false; POS.notaPend = ""; pintarNota(finPos()); } } };
 function irAVistaPos(k) {
   if (!POS || POS.error) return;
   const ult = POS.fens.length - 1;
@@ -15806,9 +15831,9 @@ window.addEventListener("hashchange", seguro("el link", () => mirarElLink(false)
    hace menos de 12 horas, con las de abajo para que "‹" vuelva por el
    camino de siempre; abrirla la hacen los que ya saben volver a su entrada
    (`abreLaGuardada` para la partida, `volverADondeEstaba` para el resto).
-   La Partida y el Mes todavía no (siguen en el ítem). En el navegador, la
+   La Partida y el Mes, `volverConDatos` (gestos.js), cuando llega la lista. En el navegador, la
    dirección a secas sigue abriendo el inicio. */
-const VUELVE_DEL_ICONO = { posiciones: [], armar: ["posiciones"], aprender: [], posicion: ["posiciones"] };
+const VUELVE_DEL_ICONO = { posiciones: [], armar: ["posiciones"], aprender: [], posicion: ["posiciones"], partida: [], mes: [] };
 function volverDesdeElIcono() {
   if (history.state || location.hash) return;
   const mm = q => window.matchMedia && window.matchMedia(q).matches;
@@ -17953,7 +17978,7 @@ try {
     if (compartida) busca.then(seguro("abrir lo compartido", () => abrirCompartido(compartida)));
     /* sin nada compartido, la última partida se analiza sola si terminó
        hace poco (v1.44) */
-    else busca.then(seguro("la última partida", intentarSola));
+    else busca.then(seguro("volver a la partida o al mes", volverConDatos)).then(seguro("la última partida", intentarSola));
   } else if (compartida) seguro("abrir lo compartido", () => abrirCompartido(compartida))();
 } catch (e) { /* incógnito */ }
 /* Buscar tocado antes de que arrancara el módulo (v1.0.10, script
@@ -18051,7 +18076,7 @@ $("tileMejor").onkeydown = ev => {
    que hace el "Reintentar" de chess.com.
    Este botón solo sale de la variante, y por eso vive adentro de su tarjeta. */
 $("btnProbar").onclick = seguro("volver de la variante", salirDePrueba);
-$("btnGirar").onclick = seguro("girar", () => { GIRADO = !GIRADO; pintarRevision(); });
+$("btnGirar").onclick = seguro("girar", () => { GIRADO = !GIRADO; pintarRevision(); anotarPartida(); });
 $("btnGirarTab").onclick = $("btnGirar").onclick;
 $("ctlGirar").onclick = $("btnGirar").onclick;
 /* Un observador y no `resize`: la Partida se pinta todavía escondida (antes
@@ -18091,8 +18116,8 @@ new ResizeObserver(() => {
    Pages) y la entrada sobrevive a recargar, pero al arrancar nada la leía.
    La partida de Posiciones ya volvía (`abreLaGuardada`, v1.49); esto suma
    Mis posiciones, Armar con su tablero y Aprender con su camino y su lado
-   (`anotarEnLaEntrada`). La Partida y el Mes necesitan sus datos y siguen
-   abriendo el inicio (en el ítem). Va al final: lo que se lee
+   (`anotarEnLaEntrada`). La Partida y el Mes necesitan sus datos: los
+   abre `volverConDatos`, abajo, cuando llega la lista. Va al final: lo que se lee
    (`ARM`, `EXPL`) ya existe. */
 function volverADondeEstaba() {
   const st = history.state;
@@ -18120,6 +18145,28 @@ function volverADondeEstaba() {
   }
 }
 volverADondeEstaba();
+
+/* LA PARTIDA Y EL MES, AL RECARGAR (Arreglos, "Actualizar lleva siempre al
+   inicio", la parte que faltaba): necesitan la lista del mes y la caché, así
+   que se abren cuando termina de cargar la del usuario guardado (arriba).
+   El mes anotado se carga si no es el que está; el Mes se rearma desde la
+   caché (`correrMes(true, true)`); la Partida, solo si ya estaba analizada
+   (lo que no estaba no se larga a analizar solo), en su jugada y su lado.
+   Las guardas, leídas después de cada espera: si Juan ya se fue a otra
+   pantalla o tocó otra cosa, no se lo lleva. La entrada ya es de esa
+   pantalla, así que `irAPantalla` no empuja otra. */
+async function volverConDatos() {
+  const st = history.state, d = st && st.datos;
+  const sigue = () => VISTA === "inicio" && history.state === st && !OCUPADO;
+  if (!st || (st.vista !== "partida" && st.vista !== "mes") || !d || !MESES.includes(d.mes) || !sigue()) return;
+  if ($("meses").value !== d.mes) { $("meses").value = d.mes; await cargarMes(d.mes); }
+  if (!sigue() || $("meses").value !== d.mes || !ESCANEADO) return;
+  if (st.vista === "mes") { if (PREC.size) await correrMes(true, true); return; }
+  const g = PARTIDAS.find(x => idPartida(x) === d.id);
+  if (!g || !PREC.has(d.id) || varianteRara(g.pgn, g.rules)) return;
+  ELEGIDA = g.pgn; ELEGIDA_ID = d.id; ELEGIDA_META = g; ELEGIDA_YO = null;
+  await analizarElegida({ volver: d });
+}
 
 } catch (e) {
   window.mostrarError("al armar la p\u00e1gina", (e && e.message) || e);

@@ -37,7 +37,7 @@ const ojosQuieto = (donde, q) => {
   if (!q.tandas) console.log(`OJO: ${donde}: no vio ningún cambio mientras corría (la medida llegó tarde)`);
 };
 import { revisarCompartido } from "./compartido.mjs";
-import { revisarRecargar } from "./recargar.mjs";
+import { revisarRecargar, revisarRecargarPartida } from "./recargar.mjs";
 import { revisarUltima } from "./ultima.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -1596,6 +1596,10 @@ console.log("títulos, mes:".padEnd(16), JSON.stringify(await pesos()), "(22 px 
 const defaultEval = async w => {
   await pg.setViewportSize({ width: w, height: 800 });
   await pg.evaluate(() => { try { localStorage.removeItem("eval"); } catch (e) { /* incógnito */ } });
+  /* desde la v1.66.2 recargar en el Mes o en la Partida vuelve ahí: estas
+     cargas son las del arranque en el inicio, así que se recarga desde una
+     entrada sin pantalla (lo de recargar se mide en `recargar.mjs`) */
+  await pg.evaluate(() => history.replaceState(null, "", location.href));
   await pg.reload();
   /* "attached" y no "visible": sin una partida abierta la fila de perillas está
      escondida, pero el valor ya está puesto —se decide al arrancar— */
@@ -1732,6 +1736,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
   });
   FALSA.API["/api/mes/2026/10"].games.push(...otras);
   await pg.setViewportSize({ width: 1280, height: 800 });
+  await pg.evaluate(() => history.replaceState(null, "", location.href));
   await pg.reload();
   await pg.waitForSelector("#partidas div[data-i]", { timeout: 20000 });
   await pg.waitForTimeout(300);
@@ -3669,6 +3674,11 @@ await cerrar();
 {
   const { resumen, ojos } = await revisarRecargar();
   console.log("recargar:", JSON.stringify(resumen), "(posiciones, armar true, aprender b e4, posicion e4; a secas, inicio)");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+{
+  const { resumen, ojos } = await revisarRecargarPartida();
+  console.log("recargar la Partida y el Mes:", JSON.stringify(resumen), "(partida jugada lado; volver inicio; mes)");
   for (const o of ojos) console.log("OJO: " + o);
 }
 {

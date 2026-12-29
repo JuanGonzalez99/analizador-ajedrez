@@ -10,7 +10,7 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (28-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
+**Estado (29-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
 retomada el 24-dic, y sigue "Lo que ya estaba de Posiciones y Armar", lo último
 (Abandonar se hizo el 26-dic, v1.64, Navegar el 27-dic, v1.65, y Jugar con
 reloj el 28-dic, v1.66). "Lo que
@@ -195,6 +195,8 @@ alarga se ve, igual que una etapa.
   vacía mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
   tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40
   px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
+  y del 29-dic: "Recargar vuelve a analizar sola la última partida que
+  paraste", "Sin micrófono, la caja de la Nota solo se cierra jugando";
   y de Mis posiciones (v1.36.1): "Un apertura= que no está en el libro,
   medio traducido en Mis posiciones" y "Mis posiciones: filas que no se
   distinguen"; y de la v1.63: "[PC] Mis posiciones a 1920, una tira de
@@ -203,7 +205,7 @@ alarga se ve, igual que una etapa.
   posiciones pasa a decir «Listo» en la compu" y "Ofrecer tablas en
   Posiciones" (26-dic); y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
-  (Arreglos); y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
+  (v1.66.2, Arreglos); y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
   de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
   crítico"; y de la v1.55: "Aprender: lo básico que falta", "¿Las partidas con
@@ -242,7 +244,7 @@ son de la etapa 4 (en curso) o de Sueltos.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
-- [ ] **Actualizar lleva siempre al inicio** (Juan, 9-dic: *"si le doy a
+- [x] ~~**Actualizar lleva siempre al inicio** (Juan, 9-dic: *"si le doy a
       actualizar en mis posiciones, vuelve al inicio, en vez de quedarse
       ahí"*). La pantalla se anota en `history.state` (`irAPantalla` en
       `src/motor.js`, y `src/posicion.js`) sobre la misma dirección, a
@@ -263,7 +265,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `pruebas/recargar.mjs`). Falta: la Partida en su jugada y el Mes con
       su mes, que necesitan bajar el mes y leer la caché antes de
       mostrarse. Comportamiento, sin variantes; con su
-      prueba en `mono` (Prevenciones pendientes).
+      prueba en `mono` (Prevenciones pendientes).~~ Hecho en la v1.66.2 (29-dic): la Partida vuelve en su jugada y su lado si estaba analizada, y el Mes con su mes (`volverConDatos`; traspaso, v1.66.2).
 - [ ] **La frase de pérdida nombra una pieza que al rival no le conviene
       comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya
       estaba). En `partesDeLaExplicacion` (`src/analisis-explicacion.js`)
@@ -1123,7 +1125,8 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 - [ ] **Aprender: lo básico que falta** (v1.55, repaso contra "Lo básico
       de cualquier app de ajedrez"): copiar la posición (FEN) o abrirla en
       Posiciones para jugarla, y que recargar deje la línea en la que
-      estabas (va con "Actualizar lleva siempre al inicio", Arreglos).
+      estabas (va con "Actualizar lleva siempre al inicio" (v1.64.1 y v1.66.2),
+      de Arreglos).
 - [ ] **¿Las partidas con ventaja cuentan en el Mes y en el inicio?**
       (revisor de ajedrez, v1.55). El explorador saca las partidas que no
       arrancan de la inicial (`initial_setup` distinto o `[SetUp "1"]`,
@@ -1256,6 +1259,22 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       motor** (revisor de ajedrez, v1.66): el tope ya descuenta lo que pasó
       desde que le tocó, pero el momento crítico (a 12, MultiPV 2), la
       gente por la red y Maia no se acotan. Medirlo en el celu en 3+2.
+
+- [ ] **Recargar vuelve a analizar sola la última partida que paraste**
+      (lo vio el mono, 29-dic, semilla 126466; no se repite con la misma
+      semilla, y ya había saltado en la v1.12). `SOLAS_PARADAS`
+      (`src/inicio.js`) vive en memoria: al recargar, `intentarSola` vuelve
+      a largar la que Juan había parado. Y la regla "recargar pierde" del
+      mono mira "quieto" solo por Parar escondido. Verificar la hipótesis
+      con una prueba que pare la sola y recargue; si es eso, guardar las
+      paradas (con la partida) y que la regla espere a la sola.
+- [ ] **Sin micrófono, la caja de la Nota solo se cierra jugando** (lo vio
+      `mirar`, 29-dic; ya estaba). Sin dictado, "Nota" abre un campo para
+      escribir y tocarla otra vez solo le devuelve el foco
+      (`$("posNota").onclick`, `src/posicion.js`): si Juan la abrió sin
+      querer, queda abierta hasta la próxima jugada. Que tocarla con la
+      caja vacía la cierre (como "Parar" sin haber dicho nada), o decir por
+      qué no.
 
 ### Limpieza de código
 

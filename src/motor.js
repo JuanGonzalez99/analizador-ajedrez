@@ -171,6 +171,8 @@ function mostrarVista(v, opc) {
   }
   let actual = VISTA;
   if (actual !== "inicio" && !HAY[actual] && !OCUPADO) actual = "inicio";
+  /* el Mes, con su mes (lo juntado de todos los meses no se rearma solo) */
+  if (actual === "mes" && FUENTE === "mes") anotarEnLaEntrada("mes", { datos: { mes: $("meses").value } });
   anotarUltima();
   document.body.classList.toggle("enVista", actual !== "inicio");
   document.body.classList.toggle("enPartida", actual === "partida");
@@ -308,7 +310,11 @@ function quieto() {
 function irAPantalla(v) {
   if (v === VISTA) return mostrarVista();
   const de = VISTA;
-  try { history.pushState({ vista: v, de }, "", location.href); } catch (e) { /* nada */ }
+  /* la entrada ya es de esa pantalla (al recargar en la Partida o el Mes,
+     que se abren cuando llegan sus datos, `volverConDatos`): se muestra sin
+     empujar otra, o "‹" volvería a la misma pantalla */
+  const yaEsta = history.state && history.state.vista === v;
+  if (!yaEsta) try { history.pushState({ vista: v, de }, "", location.href); } catch (e) { /* nada */ }
   quieto();
   mostrarVista(v);
   /* en el acto y no en un setTimeout: con la demora se pintaba un cuadro de la
