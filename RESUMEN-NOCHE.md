@@ -1,47 +1,32 @@
-# Resumen de la noche (28-dic)
+# Resumen de la noche (29-dic)
 
-**Versión nueva: v1.66.1**
+**Versión nueva: v1.67.1**
 
 **Qué hice**
-1. **Jugar con reloj en Posiciones** (v1.66). En "Nueva partida" hay una fila nueva, "Reloj": Sin reloj (de fábrica), 3 + 2, 5 + 3, 10 + 0, 10 + 5, 15 + 10 o 30 + 0. Si todavía no jugaste nada vale para esa partida; si no, para la próxima. También puede venir en el link del profe (`reloj=5+3`).
-2. En el celu, los dos relojes van en una fila debajo del tablero: el del rival a la izquierda y el tuyo a la derecha. El que corre se ve blanco y el otro tenue. Cuando te queda poco (en 5 + 3, desde 37 segundos) se pone rojo, y debajo de 10 segundos muestra las décimas. Sin reloj no aparece nada y el tablero no se mueve. Fotos: `v166-reloj-para-juan.png` (las cuatro variantes y lo que quedó).
-3. En la compu, como en lichess: el reloj del rival arriba del panel, el tuyo abajo, arriba de Deshacer, y la planilla en el medio. Foto: `rl-mitad-1366.png`.
-4. Si se te acaba el tiempo, perdés ("Perdiste · Se te acabó el tiempo"). Si se le acaba al motor, ganás. Si al otro no le alcanza el material para dar mate de ninguna manera, son tablas, y la tarjeta dice de quién fue el tiempo.
-5. El motor piensa según lo que le queda. Con tiempo de sobra juega igual de fuerte que sin reloj; apurado, juega más rápido y más flojo.
-6. Deshacer te devuelve el reloj como estaba en esa posición. Si perdiste por tiempo, no saca jugadas: te devuelve el tiempo con el que llegaste, igual que con Abandonar.
-7. Tu reloj se frena mientras está abierto el momento crítico, al salir de Posiciones, al cambiar de pestaña o al bloquear el celu. Con una hoja abierta o mirando jugadas atrás, sigue corriendo.
-8. El texto para el profe dice la cadencia y cómo terminó ("Perdí (se me acabó el tiempo)"). El PGN lleva el reloj de cada jugada, así que Analizar te dice cuánto pensaste cada una.
-9. **La app instalada vuelve donde estabas** (v1.66.1). Cuando Android la cierra y la abrís desde el ícono, vuelve a Mis posiciones, Armar, Aprender o la partida de Posiciones, y "‹" te lleva por el camino de siempre. Si pasaron más de 12 horas, arranca en el inicio. La Partida y el Mes todavía no vuelven: quedan en el ítem.
-10. (No se ve) El arnés de capturas avisa cuando un final no ofrece ningún botón para seguir (la prevención de la v1.64).
+1. **Recargar en la Partida o en el Mes te deja ahí** (v1.66.2). La Partida vuelve en la jugada que mirabas y con el tablero girado como estaba. El Mes vuelve con su mes. Pasa lo mismo al abrir la app instalada desde el ícono después de que Android la cerró. Con esto, recargar ya no te manda al inicio desde ninguna pantalla.
+2. **"Mueven" de Armar, con la misma cara que "Jugaste con" de Aprender** (v1.67). Antes era un segmentado, el único de la app. Ahora son dos botones anchos, y el elegido lleva el borde verde. En la compu pasa lo mismo (v1.67.1): se van las pastillas y quedan los mismos dos botones, más bajos. Foto: `v167-mueven-para-juan.png` (las cuatro variantes y, a la derecha, lo que quedó).
+3. (No se ve) El arnés de capturas ahora frena cuando una captura sale igual a otra, porque eso quiere decir que el estado no llegó. Ya encontró un caso: la foto de la Nota a 1920 era la misma que sin Nota.
 
 **Qué elegí por vos**
-11. Hubo cuatro variantes para los relojes. A: uno arriba y otro abajo del tablero, como lichess. B: los dos en una fila debajo. C: en el renglón del título. D: solo el que corre, grande. El revisor eligió la B en el celu y la A en la compu. La A en el celu bajaba el tablero 32 px y dejaba la tarjeta del final pegada al borde. La C ponía el reloj chiquito y lejos, y la D escondía el del motor. Así, celu y compu no ordenan igual los relojes. Si no te copa, se da vuelta.
-12. La cadencia va en "Nueva partida" y no en "Cómo se juega": es de la partida que arranca, y esa hoja ya está al tope de alto. Los dos "Otra vez" usan la cadencia elegida, y un link con reloj la deja elegida.
-13. Tu primera jugada y la primera del rival no gastan reloj, como en lichess.
-14. Para que no cambie su fuerza, el motor sigue con la memoria limpia en cada jugada y con la profundidad de su nivel. El reloj solo lo corta cuando está apurado.
-15. En la compu, a 1000 de ancho, la planilla ya no baja de tres renglones: si no entra, el panel crece hacia abajo.
+4. En la Partida, al recargar, vuelve solo una partida que ya estaba analizada. Si la recargaste a medio analizar, quedás en el inicio con su fila, como antes, para no largar el motor sin que lo pidas. Si no te copa, se da vuelta.
+5. Hubo cuatro variantes para "Mueven": A, el segmentado de hoy; B, las pastillas de la compu; C, los dos botones de Aprender; D, dos pastillas con "Mueven" adentro, alineadas a la paleta. El revisor eligió la C, porque la misma elección de color tenía tres caras distintas en el celu. La B era chica para el dedo y casi no se veía cuál estaba elegido. La D repetía "Mueven" dos veces. El ítem decía "con pastillas", pero lo que pedía de fondo era una sola forma, así que la compu también cambió.
 
 **Lo que aprendimos**
-16. El revisor de diseño frenó dos vueltas. Las causas: faltaban estados, la fila no estaba alineada a las casillas sino al dibujo entero del tablero (lo mismo que pasó en noviembre), la planilla quedaba cortada a 1000 y, al terminar, el reloj en cero seguía "encendido". Se arreglaron todas. Ahora una prueba fija que al terminar no corre ninguno, y las otras medidas quedaron pendientes.
-17. El revisor de ajedrez frenó cuatro cosas, y se arreglaron todas:
-    - La regla de "no alcanza para mate" daba tablas en siete posiciones donde hay mate posible.
-    - Analizar decía "sin reloj" de una partida jugada con reloj.
-    - Deshacer después de perder por tiempo sacaba una jugada que no tenía la culpa.
-    - Tu reloj podía quedar frenado para siempre después de un momento crítico.
-18. Encontré algo yo: si el reloj del motor llegaba a cero justo cuando jugaba, la jugada pasaba igual. Ahora pierde por tiempo.
+6. Sin micrófono, "Nota" abre una caja para escribir, y tocar el botón otra vez no la cierra. Por eso el arnés dejaba la caja abierta para la foto siguiente. Ahora avisa si algo que prende no se apaga al tocarlo de nuevo.
+7. El mono marcó una regla rota, pero era el arnés. Al recargar en el Mes, la app intenta prender el sonido que evita que el celu congele el análisis, y el navegador no lo deja sonar sin un toque tuyo. El sonido de mentira del mono lo contaba como si sonara. Ya no lo cuenta. En la app de verdad no queda nada sonando.
 
 **Lavados de cara que vio el revisor** (a Relleno)
-19. En la compu, el panel de Posiciones ya tiene nueve filas, y cada cosa nueva le saca alto a la planilla. Habría que decidir qué tiene que estar siempre a la vista.
-20. En la compu, el final de Posiciones se parte en dos renglones porque "Otra vez" le come el ancho.
-21. El aviso "Sin micrófono" tapa Abandonar en el celu, y en la compu otro aviso tapa las letras del tablero. Ya pasaba antes.
-22. El momento crítico, la gente y Maia gastan reloj fuera del tope de tiempo del motor. Hay que medirlo en el celu con 3 + 2.
+8. En el celu, "Jugás con" de Posiciones es un desplegable, y "Jugaste con" y "Mueven" son dos botones. Falta decidir si la hoja, donde todo es desplegable, es la excepción.
+9. El color que no está elegido se ve igual que Vaciar e Inicial, que son botones de acción. En Aprender pasa lo mismo. Probar un borde fino en el no elegido.
+10. En la compu, el panel de Armar deja unos 300 px vacíos debajo de "Mueven".
+11. Sin micrófono, la caja de la Nota solo se cierra jugando.
+12. Sospecha del mono, todavía sin confirmar: si paraste la partida que se analizaba sola y recargás, la app vuelve a analizarla. Lo que paraste se guarda solo en memoria.
 
 **Necesito de vos**
-23. Propongo sumar un color "poco tiempo" al sistema de diseño: el rojo de los errores graves, con nombre propio, para que no se confunda con una categoría. Hoy lo usa solo el reloj, por su cuenta. Cambiar el sistema de diseño de noche no se hace. Si decís "dale", se suma.
-24. Sigue esperando lo de anoche: el renglón de "estás acá" de la planilla ("dale con la A") y los criterios del revisor de ajedrez ("dale con las recomendaciones").
+13. Siguen esperando las de las noches anteriores. Para el color "poco tiempo" en el sistema de diseño, alcanza con un "dale". Para el renglón de "estás acá" de la planilla, "dale con la A". Para los criterios del revisor de ajedrez, "dale con las recomendaciones".
 
-**Segundo ítem: esta noche fue de Arreglos.** La próxima toca compu.
+**Segundo ítem: esta noche fue de Arreglos.** Tocaba compu, pero el único de esa lista que se puede hacer de noche (el renglón de "estás acá") espera tu ok. Cuenta como su turno, así que la próxima noche vuelve a tocar compu.
 
-**Lo que sigue** la próxima noche: la etapa 4 queda en "Lo que ya estaba de Posiciones y Armar". Arranca por "[celu] «Mueven» de Armar con pastillas", con la prevención "Un estado del arnés que no llega es un error" antes. De segundo va el primero de la compu.
+**Lo que sigue** la próxima noche: "Posiciones: elegir la pieza al coronar", con la prevención "Los estados de siempre, que falte uno grita" antes. Mañana es miércoles, así que también van la revisión de código (la zona del tablero) y la tanda larga del mono.
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
