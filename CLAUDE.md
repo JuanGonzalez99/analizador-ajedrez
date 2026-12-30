@@ -148,12 +148,15 @@ quiera cambiar.
   pasa a ser una partida entera), antes de las variantes se lo repasa
   contra "Lo básico de cualquier app de ajedrez" de `NORTE.md`: lo que
   falte va a la hoja, o se dice por qué no hace falta.
-- Cada variante **en todos los estados** (vacía, a mitad, terminada, con lo
-  que se abre abierto, con negras, y cada final de lo que dispara un control —a mitad, listo y
-  falló— con el control todavía abierto, porque la hoja o el menú tapan
-  lo que avisa abajo, v1.58; si uno no existe, por qué) y **en todos
-  los tamaños de compu** (`COMPU` de `tira.mjs`; las listas, largas). Un
-  tamaño o estado nuevo se suma en `tira.mjs`, no en la maqueta.
+- Cada variante **en todos los estados**: `pantallas({ estados })` grita
+  "falta el estado X" por cada uno de `ESTADOS_DE_SIEMPRE` (vacío,
+  cargando, falló, a mitad, lleno, abierto) y por cada modo con botón
+  prendible que no se dibuje ni se excuse con `sin: { falló: "por qué" }`
+  (30-dic; antes era esta regla escrita y no alcanzó). Además, con
+  negras, y cada final de lo que dispara un control con el control
+  todavía abierto (v1.58), y **en todos los tamaños de compu** (`COMPU` de
+  `tira.mjs`; las listas, largas). Un tamaño o estado nuevo se suma en
+  `tira.mjs`, no en la maqueta.
 - **Ítem de compu**: una variante rediseña los componentes como si
   hubieran nacido en la compu, no reubica los del celu. lichess y
   chess.com, para ver cómo se usa y tomar una idea, no para copiar.

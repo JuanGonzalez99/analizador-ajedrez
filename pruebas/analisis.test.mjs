@@ -7229,3 +7229,18 @@ test("Posiciones: se acaba el tiempo (28-dic)", () => {
   assert.deepEqual(roto.tiempos, Array.from({ length: 4 }, () => ({ w: 3e5, b: 3e5 })), "el reloj que no cierra vuelve entero");
   assert.equal(sigue.posDeDatos({ ...d, cadencia: null }).pos.reloj, null);
 });
+
+/* LOS ESTADOS DE SIEMPRE (prevención del 26-dic, hecha el 30-dic): lo
+   ilegal (una tanda con solo "a mitad") grita por cada uno que falta, y lo
+   legal (una pantalla sin carga que lo excusa, con sus modos dibujados)
+   no grita. Una excusa vacía no vale. */
+test("pantallas(): los estados de siempre, que falte uno grita", async () => {
+  const { estadosQueFaltan } = await import("./tira.mjs");
+  assert.deepEqual(estadosQueFaltan([{ clave: "mitad" }]), ["vacío", "cargando", "falló", "lleno", "abierto"]);
+  assert.deepEqual(estadosQueFaltan(null).length, 6, "sin estados grita por todos");
+  const todos = [{ clave: "vacia" }, { clave: "mitad" }, { clave: "terminada" }, { clave: "menu", nombre: "con el menú abierto" }];
+  assert.deepEqual(estadosQueFaltan(todos, { sin: { cargando: "no baja nada", falló: "no baja nada" } }), []);
+  assert.deepEqual(estadosQueFaltan(todos, { sin: { cargando: "", falló: "no baja nada" } }), ["cargando"]);
+  assert.deepEqual(estadosQueFaltan(todos, { sin: { cargando: "x", falló: "x" }, modos: ["Editar", "Nota"] }), ["modo «Editar»", "modo «Nota»"]);
+  assert.deepEqual(estadosQueFaltan([...todos, { clave: "editar" }], { sin: { cargando: "x", falló: "x", Nota: "no está en esta pantalla" }, modos: ["Editar", "Nota"] }), []);
+});

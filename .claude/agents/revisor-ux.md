@@ -158,8 +158,11 @@ cambió.
    toca esos casos). Imprime un resumen de texto con medidas: **leelo primero**,
    suele contestar la mitad.
    **Una zona tiene tantos estados como cosas la cambian, y se aprueba en
-   todos** (causa A, la más repetida). Antes de mirar, listá lo que la
-   cambia: el scroll arriba y abajo de todo, abierta o cerrada, mouse y
+   todos** (causa A, la más repetida). Lo básico ya lo exige el arnés:
+   `pantallas({ estados })` grita "falta el estado X" por vacío, cargando,
+   falló, a mitad, lleno, abierto y cada modo con botón (30-dic); una
+   excusa en `sin` se lee y se juzga. Lo que el arnés no ve, listalo vos antes de
+   mirar: el scroll arriba y abajo de todo, abierta o cerrada, mouse y
    foco, cada opción de Ajustes o del dial (todas prendidas y todas
    apagadas), cero, pocas y muchas cosas, al empezar, a mitad y terminada,
    **lo que aparece al tocarla** (un aviso, una confirmación), **el valor más

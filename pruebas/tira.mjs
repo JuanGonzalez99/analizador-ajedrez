@@ -1343,8 +1343,47 @@ export const disposicion = pg => pg.evaluate(() => {
    listas, una por estado. Atrapa cualquier tanda de cualquier pantalla: el
    estado que no se dibujó es el que no se pidió, y ahora se pide en una
    línea. Sin `estados`, igual que antes. */
+/* LOS ESTADOS DE SIEMPRE, QUE FALTE UNO GRITA (revisor de rumbo, 26-dic;
+   causa A, siete veces del 20 al 26-dic pese a dos reglas escritas: v1.58
+   la falla tapada por la hoja abierta, v1.60 sin "falló", v1.61 una
+   posición y no el recorrido, v1.62.1 el Mes vacío, v1.63 Editar en la
+   compu). Toda tanda de `pantallas()` dibuja cada uno de estos estados o lo
+   excusa con `sin: { falló: "no baja nada" }`; si no, OJO "falta el estado
+   X". Se reconocen por la clave o el nombre del estado (la misma lectura
+   que "lo que se baja, también cuando falla", abajo). Y cada modo que
+   prende un botón de la pantalla (`[aria-pressed]` o `[role=switch]` a la
+   vista al llamar) tiene que tener un estado que nombre su rótulo, o su
+   excusa en `sin` con el rótulo como clave. Lo legal, al lado: una
+   pantalla sin carga que lo excusa (`sin: { cargando: "…", falló: "…" }`)
+   no grita, y una excusa vacía ("") no vale como excusa. Atrapa toda
+   maqueta, de cualquier pantalla, también de lo que todavía no existe; sin
+   `estados` grita por todos menos el que se dibujó, que no tiene nombre. */
+export const ESTADOS_DE_SIEMPRE = [
+  { clave: "vacío", re: /vac[ií]|cero|sin datos|nada|ninguna|ningún/ },
+  { clave: "cargando", re: /baj|carg|le[ey]end|esquelet|esper|pensando/ },
+  { clave: "falló", re: /fall|error|sin red/ },
+  { clave: "a mitad", re: /mitad|medio|parcial|empezad/ },
+  { clave: "lleno", re: /llen|larg|much|termin|complet/ },
+  { clave: "abierto", re: /abiert|abre|men[uú]|hoja|despleg/ },
+];
+export function estadosQueFaltan(estados, { sin = {}, modos = [] } = {}) {
+  const dicen = (estados || []).map(e => `${e.clave} ${e.nombre || ""}`.toLowerCase());
+  const excusa = k => typeof sin[k] === "string" && sin[k].trim() !== "";
+  const faltan = ESTADOS_DE_SIEMPRE.filter(s => !excusa(s.clave) && !dicen.some(d => s.re.test(d))).map(s => s.clave);
+  for (const m of new Set(modos.map(x => x.trim()).filter(Boolean)))
+    if (!excusa(m) && !dicen.some(d => d.includes(m.toLowerCase()))) faltan.push(`modo «${m}»`);
+  return faltan;
+}
+const modosALaVista = pg => pg.evaluate(() => [...document.querySelectorAll("[aria-pressed], [role=switch]")]
+  .filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== "hidden")
+  .map(b => (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30)));
+
 export async function pantallas(pg, opciones) {
-  const { estados = null, nombre } = opciones;
+  const { estados = null, nombre, sin = {} } = opciones;
+  {
+    const faltan = estadosQueFaltan(estados, { sin, modos: await modosALaVista(pg).catch(() => []) });
+    for (const f of faltan) console.log(`OJO: ${nombre}: falta el estado ${f} (dibujalo en \`estados\` o excusalo en \`sin: { "${f.replace(/^modo «(.*)»$/, "$1")}": "por qué" }\`)`);
+  }
   if (!estados || !estados.length) return pantallasEnUnEstado(pg, opciones);
   /* LO QUE SE BAJA, TAMBIÉN CUANDO FALLA (revisor de UX, v1.60; causa A: la
      gente al lado se dibujó "bajando" y no "falló", y un esqueleto quedaba
