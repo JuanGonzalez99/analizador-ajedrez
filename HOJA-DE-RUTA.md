@@ -78,8 +78,9 @@ avanzamos más, nos quedamos en correcciones de lo hecho"*. La regla:
   de una partida (explicación, categorías, cuadritos, tablas, análisis), y una
   pasada sobre partidas reales los domingos (Juan, 17-nov).
 - **Revisor de código:** los miércoles, desde la tarea nocturna (Juan,
-  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 7,
-  interfaz** (`src/tablero.js`; la 6, `tablas.js` y `mes-pintar.js`, se
+  18-nov): lo que cambió en la semana y una zona que rota. **Próxima zona: 8,
+  interfaz** (`src/revision.js`, `src/gestos.js` y `src/variante.js`; la 7,
+  `tablero.js`, se miró el 30-dic; la 6, `tablas.js` y `mes-pintar.js`, se
   miró el 23-dic; la 5, `motor.js`, se miró
   el 16-dic; la 1, el CSS, se miró
   el 18-nov, la 2, el script clásico, el 25-nov, la 3,
@@ -180,6 +181,11 @@ alarga se ve, igual que una etapa.
       `motor.js`" (Relleno). Del 23-dic: "Sacar los respaldos muertos de
       «Todo lo analizado»", "Comentarios despegados y uno que miente en las
       tablas" y "Las filas de Mecanismos se arman dos veces" (Relleno).
+      Del 30-dic: "Sacar los dibujos de las piezas a un pedazo propio",
+      "Borrar la forma «una por renglón» de la lista de jugadas", "Que el
+      corte de la compu se diga en un solo lugar", "Que una sola función
+      diga a qué profundidad se mira la Partida" y "Comentarios viejos en
+      el tablero" (Relleno).
 - [ ] **Animaciones, segunda mitad**: lo que queda de "Que se sienta bien"
       (el tablero que sigue al dedo, que se juzga en el celu de Juan, y las
       hojas de Posiciones que suben).
@@ -501,6 +507,18 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       con la prevención "Todo fondo con tinte donde cae una jugada", que va
       a dar rojo apenas se escriba; y `#posJugadas .j.aca` de la compu
       (acento al 14 %) entra en la misma medida.
+- [ ] **Las flechas aparecen antes de que llegue la pieza** (revisor de
+      código, 30-dic; ya estaba desde la v1.38). `deslizar`
+      (`src/tablero.js`, lo llama `moverPiezas` desde la Partida y desde
+      Posiciones) esconde las flechas durante el viaje con
+      `:scope > path:not(.galon)`, y desde la v1.38 `dibujar` mete cada una
+      en un `<g data-flecha>`: el selector no encuentra ninguna. Con el
+      movimiento prendido, 6 de 6 jugadas pasadas con → tuvieron la flecha a
+      la vista y sin animar mientras la pieza viajaba (contra la regla de la
+      v1.23: tapa la pieza y anticipa adónde va). Buscarlas por su marca,
+      `:scope > [data-flecha]`. Las capturas no cambian (salen sin
+      movimiento). Va con su prevención (Prevenciones pendientes: "Lo que se
+      mueve, medido con el movimiento prendido").
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
@@ -1402,6 +1420,49 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       `tasa(trasMala)`, para la tabla y para el titular, con los nombres a
       mano en los dos: armarlas una vez y pasarlas a los dos. Capturas
       iguales al byte.
+- [ ] **Sacar los dibujos de las piezas a un pedazo propio** (revisor de
+      código, 30-dic; causa E). `PIEZAS` y `LADO_PIEZA` de `src/tablero.js`
+      (11,4 KB en un renglón, unos 4.500 tokens que nadie lee y la trampa
+      que avisa `CLAUDE.md`) a un `src/piezas.js` sumado a `ORDEN` de
+      `juntar.mjs` justo antes de `tablero.js`. `index.html` tiene que salir
+      igual al byte (`cmp`); actualizar el mapa del §3 y los "23 pedazos"
+      de `CLAUDE.md`.
+- [ ] **Borrar la forma «una por renglón» de la lista de jugadas** (revisor
+      de código, 30-dic; causa E). Desde la v0.160 queda solo la planilla,
+      y siguen `FORMAS_JUGADAS`, `FORMA_JUGADAS` y `formaJugadas`
+      (`src/tablero.js`), la rama `else` de unos 12 renglones en
+      `pintarRevision` (`src/revision.js`), la clase `solaTira` con su regla
+      en `estilos-compu.css`, y la prueba "el dial de las jugadas tiene las
+      dos formas y el apagado", que fija lo que no puede pasar (y el
+      `includes` de `varEnLista`). Unos 60 renglones; `npm test` con las dos
+      pruebas fijando la planilla, capturas iguales al byte.
+- [ ] **Que el corte de la compu se diga en un solo lugar** (revisor de
+      código, 30-dic; causa D). `CORTE_ANCHO` y `AJ_COMPU` (`src/tablero.js`)
+      son la misma pregunta, y `"(min-width: 1000px)"` está copiado a mano
+      en `src/inicio.js` (`buscarAperturas`), `src/posicion.js`
+      (`NOTA_EN_PLANILLA`, `CAMINO_POS`) y `src/motor.js` (`barraFija`).
+      `AJ_COMPU = () => matchMedia(CORTE_ANCHO).matches`, los demás desde
+      `CORTE_ANCHO`, y una prueba estática: `min-width: 1000px` en el JS de
+      `src/` solo en su definición.
+- [ ] **Que una sola función diga a qué profundidad se mira la Partida**
+      (revisor de código, 30-dic; causa D). `R.profBase || +$("prof").value
+      || 16` está cinco veces (`claveAlt` y `pedirAlternativas` en
+      `src/tablero.js`, `textoPrueba` en `src/revision.js`, `src/variante.js`,
+      y `pintarResumen` en `src/mes.js` sin el `|| 16`); en las tres mejores
+      la llave de la caché y la profundidad del cálculo salen de copias
+      distintas. Una `profDeLaPartida()` y la prueba estática "solo la dueña
+      lee `R.profBase`". `npm test` y `npm run frases` sin diferencias; si
+      cambia un valor, con el revisor de ajedrez.
+- [ ] **Comentarios viejos en el tablero** (revisor de código, 30-dic;
+      causa G). En `src/tablero.js`: el párrafo de las marcas del usuario
+      que dice que "LA PUNTA" las distingue (desde la v0.101 las distingue
+      el color), a borrar; "EL INTERRUPTOR DE DÓNDE VA LA EXPLICACIÓN
+      VIVIÓ…" y "LAS ZONAS DE TOQUE DE LOS GALONES SE FUERON EN LA v0.66…",
+      a una línea con su referencia (el segundo conserva el criterio: el
+      toque sobre una pieza no tiene otro camino); el "tiene que quedar
+      DESPUÉS de TEMAS" a arriba de `iniciarTema`, y el de "`prueba` es lo
+      que agrega la v0.65" a `dibujar`. El del dial de `FORMAS_PRUEBA` no
+      se toca (espera a Juan). Diff solo de comentarios.
 
 ### La tarjeta y las tablas (revisor de ajedrez)
 
