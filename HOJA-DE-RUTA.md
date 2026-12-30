@@ -520,6 +520,20 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `:scope > [data-flecha]`. Las capturas no cambian (salen sin
       movimiento). Va con su prevención (Prevenciones pendientes: "Lo que se
       mueve, medido con el movimiento prendido").
+- [ ] **Recargar mientras el Mes analiza deja algo que Parar no para**
+      (el mono, tanda larga del 30-dic). Regla "no para": 15 s después de
+      tocar Parar, la app sigue ocupada. Semilla 854455 (`npm run mono --
+      --semilla 854455`; sale una de cada tres, el reloj mete ruido). Pasos
+      de las dos veces que saltó: analizar el mes, volver del Mes,
+      estadísticas, recargar, recargar, esperar, Parar; y abrir con
+      usuario guardado, tocar la fila 11, recargar dos veces seguidas,
+      esperar, recargar, esperar, Parar. Las dos con dos recargas pegadas,
+      y desde la v1.66.2 recargar en el Mes vuelve con su mes
+      (`volverConDatos`): sospecha, sin confirmar, de que lo que vuelve
+      arranca después de Parar, o de que Parar no ve lo que arrancó la
+      recarga. Va con la sospecha del 29-dic (lo parado se guarda solo en
+      memoria y la recarga lo vuelve a analizar). Con `REGISTRO=1` el mono
+      imprime el registro de la app junto a la falla.
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
