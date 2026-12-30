@@ -2565,7 +2565,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.68 · 30-12";
+  window.VERSION = "v1.68.1 · 30-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -4709,6 +4709,12 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
          X" sin una sola llamada más al motor, y es además la puerta a la
          variante: la jugada que te nombra es la que vas a querer probar. */
       mejorRival: evs[i + 1] ? evs[i + 1].mejor : null,
+      /* y la segunda, si le cuesta menos de un peón contra la primera
+         (Arreglos, 30-dic): la frase de pérdida nombra una pieza solo si
+         alguna de las dos come ahí (`partesDeLaExplicacion`). Ya venía en
+         la evaluación de la posición siguiente; no es otra llamada al
+         motor ni cambia lo que se guarda. */
+      segundaRival: segundaQueNoCuesta(evs[i + 1], rival),
       pieza: j.piece, esCaptura: !!j.captured, colgada,
       capBuena: !!capB, tomoBuena, tomoConOtra, comioIgual,
       /* Para REDACTAR, no para medir: `explicarJugada` los necesita
@@ -4965,6 +4971,17 @@ const claveCache = (id, prof, v) => `${id}|d${prof}|${v || "n"}|${MOTOR_VER}`;
    panel de alternativas (v0.89). `bestmove (none)` —mate o ahogado— se
    guarda como null y no como texto: "(none)" viajaba como un UCI y se
    dibujaba como una flecha de "(n" a "on" (v0.94). */
+/* LA SEGUNDA DEL RIVAL, SI NO LE CUESTA (revisor de ajedrez, v1.68.1): una
+   segunda que pierde 1 peón o más contra la primera no es algo que el
+   rival juegue, y no sostiene una frase (26...Rab8: la segunda es Rxa7, a
+   −0,02 contra +3,11). `ev` es la evaluación de la posición donde mueve
+   `rival`; null si no hay segunda o si cuesta. */
+function segundaQueNoCuesta(ev, rival) {
+  if (!ev || !ev.segunda || !ev.segunda.mov) return null;
+  const s = rival === "w" ? 1 : -1;
+  const costo = s * (aBlancas(ev, rival) - aBlancas({ cp: ev.segunda.cp, mate: ev.segunda.mate }, rival));
+  return costo < 100 ? ev.segunda.mov : null;
+}
 function lectorDelMotor() {
   const linea = {};
   return {
@@ -5342,6 +5359,21 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   /* …pero lo que la pieza "logra" se sigue callando si queda comible (la
      regla de la v0.163, más abajo, lee esto): 14.Nxh7 Brillante decía "Ataca
      la torre de f8" con Kxh7 de respuesta (revisor de ajedrez, v1.21) */
+  /* LA PIEZA QUE NOMBRA, SOLO SI EL RIVAL LA COME (revisor de ajedrez,
+     pasadas del 6 y el 27-dic; Arreglos). "Queda comible", "sin defender",
+     "a tiro" y "Destapa" salen de la cuenta estática, y a veces comer ahí le
+     cuesta al rival: 8.Nb5 "Tu caballo queda comible en b5" y cxb5 pierde
+     por Qh5+; 39...Rxg2 "Tu peón de a7 queda sin defender" y lo que pasa es
+     que c7 corona. Se dicen solo si la primera o la segunda del motor comen
+     en esa casilla. Sin la respuesta del motor no se sabe y se dicen como
+     antes; con un jaque de entrada, tampoco se tocan (el intermedio de
+     manual de arriba: la que cae, cae después). La medida de fondo (analizar
+     la posición de comer lo nombrado) sigue en la hoja. La segunda cuenta
+     solo si no le cuesta al rival 1 peón o más (`segundaQueNoCuesta`). */
+  if (mecanismo && mecanismo.sq && /^(queda comible|sin defender|a tiro)$/.test(mecanismo.marca) &&
+      f.mejorRival && !jaqueDeEntrada &&
+      ![f.mejorRival, f.segundaRival].some(u => u && u.slice(2, 4) === mecanismo.sq))
+    mecanismo = null;
   const mecanismoVisto = mecanismo;
   if (["brillante", "genial", "mejor", "excelente"].includes(f.cat)) mecanismo = null;
 
@@ -6632,7 +6664,9 @@ function observarJugada(f, fenAntes = null) {
       const sq = "abcdefgh"[c] + (8 - r);
       if (seLaLlevan(f.fen, sq, sq !== donde)) pareja = false;
     }
-    const septima = f.pieza === "r" && esLaSeptima(donde, mio) ? donde : null;
+    /* la que ya estaba en la séptima y se corre por ella no "entra" (revisor
+       de ajedrez, v1.68.1: 39...Rxg2 desde a2; la guarda de la columna) */
+    const septima = f.pieza === "r" && esLaSeptima(donde, mio) && !(deDonde && esLaSeptima(deDonde, mio)) ? donde : null;
     const sinDamas = !hayDamas(tablero) && !!(tAntes && hayDamas(tAntes));
     const conectadas = tAntes && torresConectadas(tAntes, mio)
                      ? null : torresConectadas(tablero, mio);

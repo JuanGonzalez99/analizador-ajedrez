@@ -195,7 +195,9 @@ alarga se ve, igual que una etapa.
 - **Sueltos**, cuando sobre una sesión (sumados antes: "[celu] El primer
   cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
   el aviso de un toque en la compu"): "La variante también elige la pieza
-  al coronar" (30-dic), "El cierre de la tira", "La lista
+  al coronar" (30-dic), "«Toma la columna abierta» con la columna tapada
+  por piezas propias" y "«La torre» del logro, cuando la mejor también es
+  de torre" (30-dic), "El cierre de la tira", "La lista
   de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
   pasada de la compu"; y de Posiciones, nacidos después del 2-dic: "[PC] El botón
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
@@ -296,7 +298,11 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       solo si comer no cuesta ≥ 1 peón; cambia lo que se analiza, así que
       pasa por `nube/comparar.mjs`. Mientras, callarla si ni la primera ni
       la segunda del motor comen ahí. Va con su regla en `frases-motor`
-      (Prevenciones pendientes).
+      (Prevenciones pendientes). **Hecho en parte en la v1.68.1** (30-dic): lo de
+      "mientras" (callarla si ni la primera ni la segunda del motor comen
+      ahí, y la segunda solo si no le cuesta 1 peón; salvo con un jaque de
+      entrada; traspaso, v1.68.1). Falta lo de fondo: analizar la
+      posición de comer lo nombrado.
 - [ ] **"Atrapa" una pieza que se salva tapando el ataque** (revisor de
       ajedrez, 6-dic; ya estaba). `r6k/pb1qbr1p/2p2p2/8/3N2pP/3PB1Q1/PPP2PP1/2KR3R b - - 1 19`
       19...Bd6 "Atrapa la dama de g3: no tiene salida", y Bf4 tapa (la
@@ -1558,6 +1564,21 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       la pieza que el rival se come" marca la clavada con "…pero puede
       comerse a la que clava" (42.Kg1 en `8/8/p4p2/1p6/6P1/P7/1kr2K1R/8 w - - 2 42`);
       tiene que dejar pasar `comeAlQue`.
+
+- [ ] **"Toma la columna abierta" con la columna tapada por piezas
+      propias** (revisor de ajedrez, v1.68.1; ya estaba). En 23...Rxe2
+      (`2b1k3/p4np1/1q6/1N2bp2/P2p4/6P1/1P1BP1r1/1K1R3R b - - 1 23`) el
+      alfil propio está en e5; en 34.Rb7 (`r7/2R2b2/4pk1p/6p1/1KB5/p6P/P4PP1/4R3 w - - 8 34`),
+      el rey en b4. Ciertas por definición (sin peones), pero la torre no
+      recorre la columna. Decirla solo si ve al menos dos casillas libres
+      por ella (`observarJugada`, `src/analisis-posicion.js`), mirando
+      `npm run frases -- --frase "columna abierta"`; un caso de unidad con
+      una pieza propia delante (causa B).
+- [ ] **"La torre" del logro, cuando la mejor también es de torre** (revisor
+      de UX, v1.68.1). "La mejor era Ra1. En cambio, la torre entra en la
+      séptima" se lee como la de Ra1. Cuando la mejor mueve una pieza del
+      mismo tipo que el logro, el logro va con "tu"; grepear en `src/`
+      dónde se arma cada frase de logro que nombra la pieza con artículo.
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 

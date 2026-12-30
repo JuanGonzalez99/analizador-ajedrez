@@ -339,6 +339,21 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   /* …pero lo que la pieza "logra" se sigue callando si queda comible (la
      regla de la v0.163, más abajo, lee esto): 14.Nxh7 Brillante decía "Ataca
      la torre de f8" con Kxh7 de respuesta (revisor de ajedrez, v1.21) */
+  /* LA PIEZA QUE NOMBRA, SOLO SI EL RIVAL LA COME (revisor de ajedrez,
+     pasadas del 6 y el 27-dic; Arreglos). "Queda comible", "sin defender",
+     "a tiro" y "Destapa" salen de la cuenta estática, y a veces comer ahí le
+     cuesta al rival: 8.Nb5 "Tu caballo queda comible en b5" y cxb5 pierde
+     por Qh5+; 39...Rxg2 "Tu peón de a7 queda sin defender" y lo que pasa es
+     que c7 corona. Se dicen solo si la primera o la segunda del motor comen
+     en esa casilla. Sin la respuesta del motor no se sabe y se dicen como
+     antes; con un jaque de entrada, tampoco se tocan (el intermedio de
+     manual de arriba: la que cae, cae después). La medida de fondo (analizar
+     la posición de comer lo nombrado) sigue en la hoja. La segunda cuenta
+     solo si no le cuesta al rival 1 peón o más (`segundaQueNoCuesta`). */
+  if (mecanismo && mecanismo.sq && /^(queda comible|sin defender|a tiro)$/.test(mecanismo.marca) &&
+      f.mejorRival && !jaqueDeEntrada &&
+      ![f.mejorRival, f.segundaRival].some(u => u && u.slice(2, 4) === mecanismo.sq))
+    mecanismo = null;
   const mecanismoVisto = mecanismo;
   if (["brillante", "genial", "mejor", "excelente"].includes(f.cat)) mecanismo = null;
 

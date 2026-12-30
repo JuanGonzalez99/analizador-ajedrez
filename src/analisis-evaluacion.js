@@ -1155,6 +1155,12 @@ function derivarFilas(jugadas, fens, evs, libro, desde = 0, modo = "critico", ti
          X" sin una sola llamada más al motor, y es además la puerta a la
          variante: la jugada que te nombra es la que vas a querer probar. */
       mejorRival: evs[i + 1] ? evs[i + 1].mejor : null,
+      /* y la segunda, si le cuesta menos de un peón contra la primera
+         (Arreglos, 30-dic): la frase de pérdida nombra una pieza solo si
+         alguna de las dos come ahí (`partesDeLaExplicacion`). Ya venía en
+         la evaluación de la posición siguiente; no es otra llamada al
+         motor ni cambia lo que se guarda. */
+      segundaRival: segundaQueNoCuesta(evs[i + 1], rival),
       pieza: j.piece, esCaptura: !!j.captured, colgada,
       capBuena: !!capB, tomoBuena, tomoConOtra, comioIgual,
       /* Para REDACTAR, no para medir: `explicarJugada` los necesita
@@ -1411,6 +1417,17 @@ const claveCache = (id, prof, v) => `${id}|d${prof}|${v || "n"}|${MOTOR_VER}`;
    panel de alternativas (v0.89). `bestmove (none)` —mate o ahogado— se
    guarda como null y no como texto: "(none)" viajaba como un UCI y se
    dibujaba como una flecha de "(n" a "on" (v0.94). */
+/* LA SEGUNDA DEL RIVAL, SI NO LE CUESTA (revisor de ajedrez, v1.68.1): una
+   segunda que pierde 1 peón o más contra la primera no es algo que el
+   rival juegue, y no sostiene una frase (26...Rab8: la segunda es Rxa7, a
+   −0,02 contra +3,11). `ev` es la evaluación de la posición donde mueve
+   `rival`; null si no hay segunda o si cuesta. */
+function segundaQueNoCuesta(ev, rival) {
+  if (!ev || !ev.segunda || !ev.segunda.mov) return null;
+  const s = rival === "w" ? 1 : -1;
+  const costo = s * (aBlancas(ev, rival) - aBlancas({ cp: ev.segunda.cp, mate: ev.segunda.mate }, rival));
+  return costo < 100 ? ev.segunda.mov : null;
+}
 function lectorDelMotor() {
   const linea = {};
   return {

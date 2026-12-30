@@ -33,6 +33,16 @@ const CABEZA = `${MOTOR_VER}|d${PROF}|mpv${MPV}`;
    arregló una vez no vuelve sin que se note. `previa` es la jugada anterior
    cuando importa y no se tiene la posición de antes (la recaptura). */
 export const CASOS = [
+  { de: "pérdida que nombra una pieza que no conviene comer (8.Nb5)",
+    fen: "rn1qkbnr/p2pp1pp/1pp5/5P2/3P4/2N5/PPP2P1P/R1BQK1NB w Qkq - 0 8", sans: ["Nb5"] },
+  { de: "pérdida que nombra una pieza que no conviene comer (26...Qh3)",
+    fen: "5rk1/5p2/p3p1pP/7P/2p1Q3/2q5/r1P2P2/3R1RK1 b - - 0 26", sans: ["Qh3"] },
+  { de: "pérdida que nombra una pieza que no conviene comer (26...Rab8)",
+    fen: "r4rk1/pR3ppp/4p3/1N1p1nPP/5P2/7B/P7/5RK1 b - - 4 26", sans: ["Rab8"] },
+  { de: "pérdida que nombra una pieza que no conviene comer (28.hxg6)",
+    fen: "5rk1/8/p3pppP/7P/2pQ4/7q/r1P2P2/3R1RK1 w - - 0 28", sans: ["hxg6"] },
+  { de: "pérdida que nombra un peón cuando corona c7 (39...Rxg2)",
+    fen: "Q7/p5pk/2P3p1/7p/8/2K5/r5PP/8 b - - 8 39", sans: ["Rxg2"] },
   { de: "Genial que pasa de ganando a parejo (24.Rf1)",
     fen: "1r4k1/2p2pp1/1np1b3/4P3/p1Pr1P2/B2PR1NP/P7/R5K1 w - - 0 24", sans: ["Rf1"] },
   { de: "Genial que pasa de ganando a parejo (11.Qc4)",

@@ -7241,3 +7241,57 @@ test("pantallas(): los estados de siempre, que falte uno grita", async () => {
   assert.deepEqual(estadosQueFaltan(todos, { sin: { cargando: "x", falló: "x" }, modos: ["Editar", "Nota"] }), ["modo «Editar»", "modo «Nota»"]);
   assert.deepEqual(estadosQueFaltan([...todos, { clave: "editar" }], { sin: { cargando: "x", falló: "x", Nota: "no está en esta pantalla" }, modos: ["Editar", "Nota"] }), []);
 });
+
+/* LA PIEZA QUE NOMBRA LA PÉRDIDA, SOLO SI EL RIVAL LA COME (Arreglos,
+   30-dic): otra posición y otro mecanismo que los casos del revisor (allá
+   "queda comible" de la que movió; acá "sin defender" de otra). Nb4 deja
+   sin defensa el peón de e5: se dice solo si la primera o la segunda del
+   motor comen en e5; sin la respuesta del motor, como antes. */
+test("la frase de pérdida nombra la pieza solo si la primera o la segunda del rival comen ahí", () => {
+  const fen = "4r2k/8/8/4P3/8/3N4/8/6K1 w - - 0 1";
+  const obs = mirar(fen, "d3b4");
+  const evs = (mejor, mov2) => [{ cp: 0, mate: null, mejor: "g1f2", segunda: { cp: -10, mate: null } },
+                                { cp: 150, mate: null, mejor, segunda: mov2 ? { cp: 120, mate: null, mov: mov2 } : null }];
+  const dice = (m, m2) => A.explicarJugada(unaFila(fen, "Nb4", evs(m, m2)), null, true, null, obs);
+  assert.ok(dice("e8e5").includes("peón de e5"), dice("e8e5"));
+  assert.ok(dice("h8g7", "e8e5").includes("peón de e5"), "la segunda come: se dice");
+  assert.ok(!dice("h8g7", "h8h7").includes("e5"), dice("h8g7", "h8h7"));
+  assert.ok(!dice("h8g7").includes("e5"), "sin segunda y la primera no come: se calla");
+  /* las ramas (revisor de ajedrez, v1.68.1): una segunda que come pero le
+     cuesta 1 peón o más no sostiene la frase; con jaque de entrada y sin
+     respuesta del motor, como antes */
+  const evs2 = (mejor, cp2) => [{ cp: 0, mate: null, mejor: "g1f2", segunda: { cp: -10, mate: null } },
+                                { cp: 150, mate: null, mejor, segunda: { cp: cp2, mate: null, mov: "e8e5" } }];
+  const dice2 = (m, cp2) => A.explicarJugada(unaFila(fen, "Nb4", evs2(m, cp2)), null, true, null, obs);
+  assert.ok(!dice2("h8g7", 40).includes("e5"), "la segunda come pero cuesta 1,1: se calla");
+  assert.ok(dice2("h8g7", 60).includes("peón de e5"), "la segunda come y cuesta 0,9: se dice");
+  assert.ok(dice("e8g8", "h8h7").includes("peón de e5"), "jaque de entrada: no se toca");
+  assert.ok(dice(null).includes("peón de e5"), "sin la respuesta del motor: como antes");
+});
+
+/* "ENTRA EN LA SÉPTIMA" SOLO SI ENTRA (revisor de ajedrez, v1.68.1): la
+   torre que ya estaba en la séptima y se corre por ella no entra; contra
+   una cuenta independiente en todas las jugadas de torre de las partidas
+   de prueba (destino en la séptima y origen fuera de ella) */
+test("entra en la séptima: solo la torre que llega desde afuera", () => {
+  assert.equal(mirar("6k1/R7/8/8/8/8/8/6K1 w - - 0 1", "a7b7").septima, null);
+  assert.equal(mirar("6k1/8/8/8/8/8/8/R5K1 w - - 0 1", "a1a7").septima, "a7");
+  assert.equal(mirar("r5k1/8/8/8/8/8/8/6K1 b - - 0 1", "a8a2").septima, "a2");
+  assert.equal(mirar("6k1/8/8/8/8/8/r7/6K1 b - - 0 1", "a2b2").septima, null);
+  const sept = (sq, c) => sq[1] === (c === "w" ? "7" : "2");
+  let malas = [];
+  for (const pgn of fs.readdirSync("pruebas").filter(n => n.endsWith(".pgn"))) {
+    const j = new Chess(); j.load_pgn(fs.readFileSync("pruebas/" + pgn, "utf8"));
+    const h = j.history({ verbose: true }), c = new Chess();
+    for (const m of h) {
+      const fen = c.fen();
+      for (const r of c.moves({ verbose: true }).filter(x => x.piece === "r")) {
+        const o = mirar(fen, r.from + r.to + (r.promotion || ""));
+        const espera = sept(r.to, r.color) && !sept(r.from, r.color) ? r.to : null;
+        if ((o.septima || null) !== espera) malas.push(`${pgn} ${r.san}`);
+      }
+      c.move(m.san);
+    }
+  }
+  assert.deepEqual(malas.slice(0, 5), []);
+});

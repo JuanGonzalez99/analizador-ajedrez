@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.68**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.68.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,44 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.68.1, la frase de pérdida nombra la pieza solo si el rival la come**
+(30-dic, noche; segundo ítem, de Arreglos: "La frase de pérdida nombra una
+pieza que al rival no le conviene comer", revisor de ajedrez, 6 y 27-dic;
+la parte "mientras" del ítem). "Queda comible", "sin defender", "a tiro" y
+"Destapa" salen de la cuenta estática, y a veces comer ahí le cuesta al
+rival (8.Nb5 y cxb5 pierde por Qh5+; 39...Rxg2 y lo que pasa es que c7
+corona). En `partesDeLaExplicacion` (`src/analisis-explicacion.js`), justo
+antes de `mecanismoVisto`, el mecanismo con esas marcas se calla si ni la
+primera ni la segunda del motor comen en su casilla, y la segunda cuenta
+solo si no le cuesta al rival 1 peón o más contra la primera
+(`segundaQueNoCuesta`, `src/analisis-evaluacion.js`: 26...Rab8 tiene Rxa7
+de segunda, a −0,02 contra +3,11). La segunda del rival es nueva en la fila
+(`segundaRival`, `derivarFilas`), pero ya venía en la evaluación de la
+posición siguiente: no es otra llamada al motor, no entra a
+`CAMPOS_FLACOS` y no cambia lo que se guarda (`nube/comparar.mjs` no hace
+falta: `Motor` no se tocó). Sin la respuesta del motor se dice como antes,
+y con un jaque de entrada no se toca (el intermedio de manual de la tanda
+del 2-dic, que nombra lo que cae después). Y de yapa, porque 39...Rxg2
+pasaba a decir "En cambio, la torre entra en la séptima" desde a2: `septima`
+de `observarJugada` (`src/analisis-posicion.js`) tiene ahora la guarda de
+"ya estaba" que tenían la columna y la semiabierta (pasaba en 119 de 239
+jugadas de torre de las partidas de prueba). En `npm run frases`, 15
+tarjetas cambian (12 callan la pérdida, 3 la séptima); 0 se contradicen; los
+cinco casos del ítem, sumados a `CASOS`. Pruebas de unidad en otra posición
+y con otro mecanismo (Nb4 deja sin defensa el peón de e5: la primera, la
+segunda, la segunda que cuesta, el jaque de entrada y sin motor) y la
+séptima contra una cuenta independiente en todas las jugadas de torre de
+`pruebas/*.pgn`.
+- **Decisiones**: se aplicó lo que el ítem llama "mientras"; lo de fondo
+  (analizar la posición de comer lo nombrado) cambia lo que se analiza y
+  queda abierto en el ítem. En la primera vuelta había una excepción ("si
+  el motor come antes algo que vale 5 menos, se dice", por 7...Qd3): el
+  revisor de ajedrez mostró que la dama de d3 no caía igual (después de
+  Qxc8 va Qd6) y que comerla era un cambio de damas que le costaba al
+  rival 2,3 a 2,9: se fue. Se acepta que una pieza que de verdad cuelga y
+  el motor no come entre sus dos primeras quede sin nombrar: en las diez
+  calladas, comer lo nombrado le costaba al rival 1,78 o más.
 
 **v1.68, elegir la pieza al coronar en Posiciones** (30-dic, noche; etapa
 4, "Lo que ya estaba de Posiciones y Armar": "Posiciones: elegir la pieza

@@ -752,7 +752,9 @@ function observarJugada(f, fenAntes = null) {
       const sq = "abcdefgh"[c] + (8 - r);
       if (seLaLlevan(f.fen, sq, sq !== donde)) pareja = false;
     }
-    const septima = f.pieza === "r" && esLaSeptima(donde, mio) ? donde : null;
+    /* la que ya estaba en la séptima y se corre por ella no "entra" (revisor
+       de ajedrez, v1.68.1: 39...Rxg2 desde a2; la guarda de la columna) */
+    const septima = f.pieza === "r" && esLaSeptima(donde, mio) && !(deDonde && esLaSeptima(deDonde, mio)) ? donde : null;
     const sinDamas = !hayDamas(tablero) && !!(tAntes && hayDamas(tAntes));
     const conectadas = tAntes && torresConectadas(tAntes, mio)
                      ? null : torresConectadas(tablero, mio);
