@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.67.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.68**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -574,7 +574,7 @@ el orden en que se juntan:
 | `tablas.js` | bloque de tablas (entre sus marcadores): `textoPct`, `pctPuntos` (el explorador), `rangoWilson`, `tasa`, las que pintan tablas, `censoCadencias`, `desenlace`, `tiempoCorto` |
 | `mes-pintar.js` | `pintarDetalle`, de dónde salen los números, `pintarMes`, `pintarLista` |
 | `rival.js` | contra quién se juega en Posiciones (v1.58): el motor o Maia en un solo número (`esMaia`, `rivalValido`, `RATINGS_MAIA`), cómo se nombra (`nombreRival`, `quienRival`), contra quién cuenta lo logrado (`rivalQueCuenta`), el link (`maiaDelLink`, `rivalEnLink`), y Maia en el celu: `MAIA`, `traerMaia`, `soltarMaia`, `jugadaDeMaia`, `esperaDeMaia`. Lo que se ve y elegirlo está en el pedazo de Posiciones |
-| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`; desde la v1.46 con las notas y lo que dijo el motor: `comentarioDePos`, `limpiarNota`, `motorDeLaFila`, `copiarTexto`, `PROFE_LISTO`, `PROFE_CORRE`, `rotuloProfe`; el de la Partida, v1.47: `textoProfePartida`; el reloj y la profundidad en los dos, v1.48: `segProfe`, `relojProfe`, `textoProfundidad`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), el rival que juega lo que juega la gente (v1.62: `genteDelLink`, `GENTE_MINIMO`, `planGente`, `elegirDeGente`, `cuantaGente`, `textoGente`, `jugadaDeGente`; adentro de `POS.ap`), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto; desde la v1.63 cada fila guarda su partida a medias y se borra con Editar: `guardarEnFila`, `seguirLaDeAntes`, `renglonesDeFila`, `EDITANDO_MIS`, `ICONO_BORRAR`, `sacarDeMis`, `devolverAMis`, `borrarDeMis`, sin "Seguís jugando"), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la partida en curso que sobrevive a salir (v1.49: `CLAVE_SIGUE`, `datosSigue`, `posDeDatos`, `guardarSigue` al final de `pintarPosicion`, `levantarSigue`, `abreLaGuardada`; en `localStorage.posEnCurso`); el momento crítico (v1.52: `PROF_CRITICO`, `mirarCritico`, `frenarCritico`, `criticoAca`; `POS.critico`, `POS.criticos`; por partida y apagado de entrada desde la v1.54: `criticoDelLink`, `POS.conCritico`, el select `posCritico` de "Cómo se juega"); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `jugadasDeJuan`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`); navegar las jugadas (v1.65: `POS.mira`, `vistaPos`, `mirandoAtras`, `irAVistaPos`, `textoMirando`, `centrarTiraPos`, `deslizarTiraPos`, `fundidoTiraPos`, `window.__navPos` para el arnés; los botones ‹ › `posAnt` y `posSig`); jugar con reloj (v1.66: `CADENCIAS`, `cadenciaDe`, `relojDelLink`, `textoCadencia`, `textoReloj`, `tiempoDelMotor`, `puedeDarMate`, `RELOJ_POS`, `arrancarReloj`, `quedaReloj`, `anotarReloj`, `relojDeDatos`, `RELOJ_FIN`, `relojCorre`, `relojQueCorre`, `pocoReloj`, `tictac`, `seAcaboElTiempo`, `pintarReloj`, `pintarCadencia`; `POS.reloj`, `POS.tiempos`, `POS.gastado`, `POS.relojDesde`, `POS.porTiempo`; `window.__relojPos` para el arnés; la fila de los relojes y el select de Nueva partida viven en el HTML); abrir desde el ícono (v1.66.1: `VUELVE_DEL_ICONO`, `volverDesdeElIcono`; lo anota `anotarUltima` de motor.js; la Partida y el Mes desde la v1.66.2); `cerrarNota` de `window.__navPos` para el arnés |
+| `posicion.js` | Posiciones (v1.1): el link `#fen=` (`fenDelLink`, `nivelDelLink`, `mirarElLink`; lo que el profe sabe del link vive en el archivo del profe de la raíz, v1.33.1), `problemaDelFen`, `abrirPosicion`, `pintarPosicion`, tocar y mover (`moverPos`), el motor que contesta (`turnoDelMotor`, `NIVELES`; desde la v1.23 espera `ESPERA_POS`, la pieza se desliza (desde la v1.33 con `moverPiezas` del tablero, también la de Juan) y suena, `sonarPos`, `SONIDO_POS`; el de la Partida, `SONIDO_PARTIDA` y `famPartida`, v1.42; desde la v1.25 con grabaciones de verdad, `FAMILIAS_SON`, `archivosSon`, `cargarSonidos`, `tocarSon`, archivos en `sonidos/`), Deshacer y Empezar de nuevo, `finPos` (cómo terminó), la hoja (`verHojaPos`), Analizar lo jugado (v1.5: `pgnDePos`), Copiar para el profe (v1.28: `textoProfe`; desde la v1.46 con las notas y lo que dijo el motor: `comentarioDePos`, `limpiarNota`, `motorDeLaFila`, `copiarTexto`, `PROFE_LISTO`, `PROFE_CORRE`, `rotuloProfe`; el de la Partida, v1.47: `textoProfePartida`; el reloj y la profundidad en los dos, v1.48: `segProfe`, `relojProfe`, `textoProfundidad`), el objetivo del link (v1.32: `objetivoDelLink`, `veredictoObjetivo`, `medirArranque`, `BANDA_ARRANQUE`, `bandaArranqueMia`), la apertura que juega el motor (v1.34: `aperturaDelLink`, `lineaDelLink`, `coincideApertura`, `mapaApertura`, `nodoDelArranque`, `planApertura`, `elegirDeLibro`, `textoApertura`, `jugadaDeApertura`, `cargarArbol`, `mapaDelLink`, `renglonApertura`; el árbol lo arma `arbol-aperturas.mjs` de la raíz), el rival que juega lo que juega la gente (v1.62: `genteDelLink`, `GENTE_MINIMO`, `planGente`, `elegirDeGente`, `cuantaGente`, `textoGente`, `jugadaDeGente`; adentro de `POS.ap`), la variedad del motor (v1.35: `variedadDelLink`, `VARIEDAD_POS`, `MARGEN_VARIEDAD`, `mpvDelTurno`, `elegirConVariedad`, `MARGEN_LIBRO` en `elegirDeLibro`, `notaVariedad`, `textoVariedad`), Mis posiciones (v1.36: `MIS_POS`, `TOPE_MIS`, `claveMis`, `nombreApMis`, `anotarAbierta`, `anotarTerminada`, `cumplioObjetivo`, `anotacionMis`, `colorAjeno` (v1.36.1), `fechaMis`, `renglonesMis`, `miniTablero`, `pintarMis`; en `localStorage.misPosiciones`; desde la v1.37 es la entrada del módulo: `filaMis`, `irAMisPos`, `irAPos`, `CAMINO_POS` para el título corto; desde la v1.63 cada fila guarda su partida a medias y se borra con Editar: `guardarEnFila`, `seguirLaDeAntes`, `renglonesDeFila`, `EDITANDO_MIS`, `ICONO_BORRAR`, `sacarDeMis`, `devolverAMis`, `borrarDeMis`, sin "Seguís jugando"), las dos hojas (`verHojaPos(abrir, cual)`, `HOJA_POS`: nivel y color, y Nueva partida, v1.6; en la compu, menús colgados sin "Listo" y la tira como planilla, v1.19), armar una posición a mano (v1.4: `casillasDe`, `colocacionDe`, `fenArmado`, `problemaArmado`, `abrirArmar`, `pintarArmar`, `ARM`), los dos botones de la barra de los módulos (`FEN_INICIAL`); la nota de cada jugada (v1.45: `RECONOCER`, `DICT`, `juntarNota`, `pararDictado`, `empezarDictado`, `pegarNota`, `devolverNota`, `proximaDeJuan`, `pintarNota`, `repintarTiraPos`; `POS.notas`, `POS.notaPend`, `POS.notaEditando`, `POS.notaAbierta`); la partida en curso que sobrevive a salir (v1.49: `CLAVE_SIGUE`, `datosSigue`, `posDeDatos`, `guardarSigue` al final de `pintarPosicion`, `levantarSigue`, `abreLaGuardada`; en `localStorage.posEnCurso`); el momento crítico (v1.52: `PROF_CRITICO`, `mirarCritico`, `frenarCritico`, `criticoAca`; `POS.critico`, `POS.criticos`; por partida y apagado de entrada desde la v1.54: `criticoDelLink`, `POS.conCritico`, el select `posCritico` de "Cómo se juega"); la Pista (v1.38: `PROF_PISTA`, `PISTAS`, `clavePista`, `pistaDe`, `textoPista`, `sePuedePista`, `pedirPista`, `anotarPista`, `textoPistasProfe`; `POS.pista`, `POS.pidePista`, `POS.conPista`, `POS.pistas`); navegar las jugadas (v1.65: `POS.mira`, `vistaPos`, `mirandoAtras`, `irAVistaPos`, `textoMirando`, `centrarTiraPos`, `deslizarTiraPos`, `fundidoTiraPos`, `window.__navPos` para el arnés; los botones ‹ › `posAnt` y `posSig`); jugar con reloj (v1.66: `CADENCIAS`, `cadenciaDe`, `relojDelLink`, `textoCadencia`, `textoReloj`, `tiempoDelMotor`, `puedeDarMate`, `RELOJ_POS`, `arrancarReloj`, `quedaReloj`, `anotarReloj`, `relojDeDatos`, `RELOJ_FIN`, `relojCorre`, `relojQueCorre`, `pocoReloj`, `tictac`, `seAcaboElTiempo`, `pintarReloj`, `pintarCadencia`; `POS.reloj`, `POS.tiempos`, `POS.gastado`, `POS.relojDesde`, `POS.porTiempo`; `window.__relojPos` para el arnés; la fila de los relojes y el select de Nueva partida viven en el HTML); abrir desde el ícono (v1.66.1: `VUELVE_DEL_ICONO`, `volverDesdeElIcono`; lo anota `anotarUltima` de motor.js; la Partida y el Mes desde la v1.66.2); `cerrarNota` de `window.__navPos` para el arnés; elegir la pieza al coronar (v1.68: `CORONA`, `coronaVale`, `abrirCorona`, `cerrarCorona`, `elegirCorona`, `coronaAbierta`, `dibujarCorona`, `teclaCorona`, que llama `gestos.js`; `POS.corona`) |
 | `explorador.js` | Aprender, el tercer módulo de la barra (v1.55): el explorador de aperturas con tus partidas (`EXPL`, `entrarExpl`, `leerPartidasExpl` —todos los `MESES`, de a tres pedidos, sin 960—, `posicionExpl`, `pintarExpl`, `pintarCaminoExpl`, `irExpl`, `flechaExpl`, la gente (v1.60: `tablaExpl`, `finGente`; `GENTE` y `cargarGente` viven en `motor.js` desde la v1.62), dónde te equivocás (v1.61: `SEVA`, `leerMalasExpl`, `renglonSeVa`) y las teclas ← ↑ ↓ de la compu; `window.__expl` para el arnés). Las cuentas puras están en el bloque de análisis |
 | `revision.js` | la revisión de una partida ("acá se te fue": `jugadaSeFue`, `pintarSeFue`, v1.51; y el sonido al pasar de jugada, `sonarAlPasar`, `FEN_SONADO`, v1.40; la barra de evaluación, `pintarBarra`, con la barra en vivo, `PROF_VIVO`, `LADO_VIVO`, `pedirBarra`, v1.41): `ubicarCurva` (que decide también la Partida en tres columnas a 1920, `.tresCol`, `--colPl` y `--colAn`, v1.24)/`altoCurva` (la curva que toma el alto que sobra en las tres columnas, `--altCurva`)/`ubicarAlts`/`ubicarGirar` (que ubica también la barra bajo el tablero de la compu, `barraCtl`, v1.11), la partida a medias (`pendientes`, `hayReloj`, `pintarParcial`, v1.17; las pendientes a la vista, `filaVista`, `parcialDe`, `pensandoJugada`, `evaluadaAntesDe`, `textoPendiente`, v1.43), `pintarRevision`, `pintarResumen`, las pestañas Jugadas | Resumen de la compu (`verPestana`, v1.7), Copiar para el profe de la Partida (v1.47: `copiarProfePartida`, `pintarProfePartida`, `rotuloRevProfe`, `resultadoParaProfe`, `RES_PROFE`, `RES_CAB`, `REV_PROFE_T`) |
 | `gestos.js` | los gestos, el teclado y los botones de la Partida (salió de revision.js el 5-dic, tanda de Limpieza de código): deslizar, agarrar y arrastrar la pieza, dibujar marcas, `saltarAMala`, `tabAdentro`, el teclado (`seguro("teclas"`; desde la v1.11 también Inicio, Fin, `f` y `?`), `pasarConVariante`, el usuario guardado y `TOQUE_PENDIENTE` al final del arranque, arrastrar la tira con el mouse, `alternarMejor`, el observador que reubica Girar. Cierra el `try` del arranque; recargar en la Partida o el Mes (v1.66.2: `volverConDatos`, después de `volverADondeEstaba`) |
@@ -5707,6 +5707,52 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
 
+**v1.68, elegir la pieza al coronar en Posiciones** (30-dic, noche; etapa
+4, "Lo que ya estaba de Posiciones y Armar": "Posiciones: elegir la pieza
+al coronar", v1.1). Hasta acá el peón coronaba siempre a dama. Ahora, al
+tocar la casilla de coronación, sobre ella baja una columna de cuatro
+círculos hacia el centro (dama, caballo, torre, alfil), con `--velo` sobre
+el resto del tablero; tocar una juega, y tocar cualquier otra cosa (el
+tablero, la tira, Pista, Deshacer) solo cancela: el toque se consume en
+captura (`document`, `click`), para que nada corra con una jugada a medias.
+Vive dentro del SVG del tablero (`dibujarCorona`), así que escala con él en
+todo ancho; se redibuja en cada `pintarPosicion` mientras `coronaVale()`
+(la última, le toca a Juan, la coronación sigue legal, la partida no
+terminó), y por eso lo que llega async —la Pista, el reloj en cero, el
+momento crítico— la cierra o la conserva con la misma guarda, leída al
+pintar. Con la columna abierta se apagan los puntos de destino y el marco
+de la elegida. Círculos en `--casilla-clara` con borde de 1 en
+`--superficie`, la pieza al 84 %; con el mouse el círculo pasa a cuadrado
+(`--r-chico`, `--m-corta`), el foco es un aro de 2 en `--acento` pegado al
+borde. Cada pieza recibe el toque en toda su casilla (`.coronaToque`, un
+`rect` transparente): con solo el círculo, la esquina caía en el velo y
+cancelaba (revisor de UX, primera vuelta). Teclado (`teclaCorona`, desde el `keydown` de `gestos.js`): Escape
+cancela y deja el foco en el tablero, ↑ ↓ y Tab recorren, Enter o Espacio
+eligen; ← →, Inicio, Fin y Ctrl+Z no corren con la columna abierta. El
+foco va a la dama solo si se llegó con teclado. La planilla dice la SAN de
+chess.js (`axb8=N`). La Pista y el momento crítico buscan ahora entre todas
+las jugadas (se fue `jugadasDeJuan`, que filtraba a dama por la v1.38), y
+si la mejor corona a otra cosa el renglón dice "Pista: esa jugada,
+coronando torre" (Saavedra).
+- **Decisiones**: cuatro variantes sobre la pantalla (`pantallas()`, tres
+  estados: con blancas, con negras girado, coronando al comer; excusados
+  vacío, cargando, falló y lleno, con su porqué): A la columna sobre la
+  casilla, B una fila "Coronás en a8:" en lugar de la tira, C una hoja
+  desde abajo con nombres, D coronar a dama y un aviso para cambiarla.
+  Eligió el revisor de UX la A: la decisión es de la jugada y va donde está
+  el dedo, es la convención de lichess y chess.com y la única que nació
+  igual en la compu. B cambiaba la forma de la tira, quedaba a 0 del
+  tablero, llevaba el dedo lejos y "Coronás" ya es una marca de la tarjeta;
+  C se cortaba a 1366 (el tablero toma el alto) y §1.12 no quiere hojas
+  desde abajo en la compu; D reescribía una jugada que el motor ya
+  contestó. **Se acepta** que la A tape el tablero contra el gusto "el
+  tablero no se tapa": dura un toque, lo dispara Juan, es la jugada misma
+  y el velo es semitransparente (B era lo que no tapaba). El toque mide la
+  casilla (~41 a 412, menos de 48): se acepta, como toda jugada en el
+  tablero. Se usa muy poco: unas pocas veces cada tantas partidas. Queda
+  para Relleno la variante de la Partida, que todavía corona a dama
+  (`variante.js`), y la medida del arnés del estado "columna abierta".
+
 **v1.67.1 [PC], "Mueven" de Armar con la forma de Aprender en la compu**
 (29-dic, noche; la otra mitad del ítem de la v1.67). Las pastillas de la
 v1.19 (`#zonaArmar .armSeg`, 32 de alto, radio 16) se fueron: queda la
@@ -7773,8 +7819,8 @@ mate de Juan en tres o menos (lo único de "la idea" que se puede decir
 fiable), y "Es la única jugada legal" (sin motor, y no cuenta como ayuda).
 Busca solo entre lo que Juan puede jugar (`jugadasDeJuan`, `searchmoves`):
 Posiciones corona siempre a dama, y en el estudio de Saavedra la mejor es
-coronar torre (coronando dama, ahogado); cuando se pueda elegir la pieza,
-el filtro se va. Se calcula con `MOTOR_POS` a fuerza plena (Skill Level 20, nunca
+coronar torre (coronando dama, ahogado); desde la v1.68, que deja elegir la
+pieza, el filtro se fue y el renglón dice "coronando torre". Se calcula con `MOTOR_POS` a fuerza plena (Skill Level 20, nunca
 al nivel del rival) a profundidad 14 (`PROF_PISTA`), con la historia (la
 repetición puede ser la que salva unas tablas), y se cachea por arranque y
 jugadas (`PISTAS`): pedirla otra vez o volver con Deshacer marca lo mismo.
@@ -10199,8 +10245,8 @@ casilla; el motor contesta solo. Decisiones tomadas sin Juan:
   (deshacer, de nuevo, color) se tira: `PENSANDO` numera los turnos, y antes
   de un `go` nuevo se manda `stop` y se espera el anterior, porque si no el
   `bestmove` viejo le contestaba al pedido nuevo.
-- **La coronación va siempre a dama** por ahora (elegir pieza, a Relleno).
-  Sin arrastre: solo tocar y tocar (el arrastre de la Partida vive atado a
+- **La coronación va siempre a dama** hasta la v1.67; desde la v1.68 Juan
+  elige la pieza (abajo, v1.68). Sin arrastre: solo tocar y tocar (el arrastre de la Partida vive atado a
   `#tablero`).
 - **El historial**: al abrir con el link, la entrada de abajo queda sin el
   `#fen` y la de la posición lo lleva (recargar la reabre; "‹" y el atrás

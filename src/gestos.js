@@ -322,6 +322,8 @@ function tabAdentro(hoja, ev) {
 /* en la compu, las flechas. Se ignoran mientras se escribe en un campo. */
 document.addEventListener("keydown", seguro("teclas", ev => {
   const tecla = ev.key;
+  /* la columna de coronación de Posiciones (v1.68) se queda con sus teclas */
+  if (teclaCorona(ev)) return;
   /* Escape cierra la hoja, y sale antes que todo lo demás: con los ajustes
      abiertos, las flechas no tienen que estar navegando la partida de atrás. */
   /* la hoja de Posiciones (v1.2), con las mismas dos reglas */

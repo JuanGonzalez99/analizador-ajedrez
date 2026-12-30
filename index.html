@@ -1331,6 +1331,20 @@
   #partidas > div[data-i] { position: relative; }
   #partidas .filaSola { position: absolute; left: 0; right: 0; bottom: -1px; margin: 0;
                         background: transparent; border-radius: 0; }
+  /* ELEGIR LA PIEZA AL CORONAR (v1.68): la columna sobre la casilla, dentro
+     del SVG del tablero (`dibujarCorona`, posicion.js). El velo es el de
+     todo lo que flota; los círculos, de la paleta del tablero. Con el mouse
+     el círculo pasa a cuadrado (la señal de lichess; el acento quiere decir
+     "elegido"), y el foco es un aro de 2 en acento pegado al borde, para no
+     salirse de su casilla. */
+  #posTablero .coronaVelo { fill: var(--velo); }
+  #posTablero .coronaToque { fill: transparent; pointer-events: all; }
+  #posTablero .coronaAro { fill: var(--casilla-clara); stroke: var(--superficie); stroke-width: 1px;
+                           transition: rx var(--m-corta), ry var(--m-corta); }
+  #posTablero .coronaPz { cursor: pointer; outline: none; }
+  @media (hover: hover) { #posTablero .coronaPz:hover .coronaAro { rx: var(--r-chico); ry: var(--r-chico); } }
+  #posTablero .coronaPz:focus-visible .coronaAro { stroke: var(--acento); stroke-width: 2px; }
+  @media (prefers-reduced-motion: reduce) { #posTablero .coronaAro { transition: none; } }
 
   /* EN PANTALLA ANCHA, DOS COLUMNAS (v0.80). Las dos entran enteras en 700 de
      la principal + 22 + 360 de la lista + 28 de márgenes = 1110; desde la
@@ -2551,7 +2565,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.67.1 · 29-12";
+  window.VERSION = "v1.68 · 30-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -13926,7 +13940,11 @@ function pintarPosicion() {
   const kV = vistaPos(), atras = kV < POS.fens.length - 1;
   const fen = POS.fens[kV];
   const c = new Chess(fen);
-  const destinos = POS.desde && !atras ? c.moves({ square: POS.desde, verbose: true }).map(m => m.to) : [];
+  if (POS.corona && !coronaVale()) POS.corona = null;
+  const cor = POS.corona;
+  /* con la columna de coronación abierta se apagan los puntos y el marco de
+     la elegida: queda solo la última jugada (revisor de UX, v1.68) */
+  const destinos = POS.desde && !atras && !cor ? c.moves({ square: POS.desde, verbose: true }).map(m => m.to) : [];
   /* el tablero de la Partida, del lado de Juan: GIRADO es de la Partida, se
      presta y se devuelve */
   const g = GIRADO;
@@ -13937,9 +13955,10 @@ function pintarPosicion() {
      (revisor de UX, v1.38); la del motor sigue en la tira */
   const p2 = pp && pista.paso === 2;
   $("posTablero").innerHTML = dibujar(fen, p2 ? null : POS.ucis[kV - 1] || null, p2 ? pp.uci : null,
-    { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: atras ? null : POS.desde, destinos,
+    { sinMarcas: true, sinAtras: true, sinAdelante: true, desde: atras || cor ? null : POS.desde, destinos,
       resalta: pp && pista.paso === 1 ? { sq: pp.desde } : null });
   GIRADO = g;
+  if (cor) dibujarCorona(cor);
   /* la jugada que llega se desliza, la de Juan y la del motor (v1.33,
      `moverPiezas` en el tablero) */
   POS.llega = moverPiezas($("posTablero"), fen, POS.yo === "b");
@@ -14119,16 +14138,112 @@ $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   if (c.game_over() || c.turn() !== POS.yo) return;
   if (POS.desde) {
     const m = c.moves({ square: POS.desde, verbose: true }).find(x => x.to === sq);
-    if (m) return moverPos(m.from + m.to + (m.promotion ? "q" : ""));
+    /* LA CORONACIÓN PREGUNTA A QUÉ (v1.68; antes iba siempre a dama) */
+    if (m && m.promotion) return abrirCorona(m.from, m.to);
+    if (m) return moverPos(m.from + m.to);
   }
   const p = c.get(sq);
   POS.desde = p && p.color === POS.yo && c.moves({ square: sq }).length && POS.desde !== sq ? sq : null;
   pintarPosicion();
 }));
 
+/* ELEGIR LA PIEZA AL CORONAR (v1.68; la A de cuatro, como lichess): una
+   columna de cuatro círculos sobre la casilla de llegada, hacia el centro
+   (dama, caballo, torre, alfil), con `--velo` sobre el resto del tablero.
+   Vive dentro del SVG para escalar con él en todo ancho. Tocar una pieza
+   juega; tocar cualquier otra cosa (el tablero, la tira, un botón) solo
+   cancela y el toque se consume, para que nada corra con una jugada a
+   medias. Escape cancela; ↑ ↓ y Tab recorren las cuatro; Enter o Espacio
+   elige (`teclaCorona`, desde `gestos.js`). La columna llega y se va
+   quieta: es un cambio de estado. `POS.corona` no se guarda: recargar con
+   ella abierta vuelve con el peón sin mover. */
+const CORONA = [["q", "Dama"], ["n", "Caballo"], ["r", "Torre"], ["b", "Alfil"]];
+/* sigue valiendo si es la última, le toca a Juan y esa coronación es legal
+   (Deshacer, Otra vez, navegar o el reloj en cero la cierran solos) */
+function coronaVale() {
+  const k = POS && POS.corona;
+  if (!k || POS.error || finPos() || mirandoAtras()) return false;
+  const c = juegoPos();
+  return c.turn() === POS.yo && c.moves({ square: k.desde, verbose: true }).some(m => m.to === k.hasta && m.promotion);
+}
+function abrirCorona(desde, hasta) {
+  POS.corona = { desde, hasta };
+  pintarPosicion();
+  /* con teclado el foco va a la dama; con el dedo o el mouse, no (el aro
+     de foco sobre la que está bajo el dedo es ruido; las teclas igual
+     andan, `teclaCorona`) */
+  const d = ENTRADA === "tecla" && $("posTablero").querySelector('[data-corona="q"]');
+  if (d) d.focus({ preventScroll: true });
+}
+function cerrarCorona(foco) {
+  if (!POS || !POS.corona) return;
+  POS.corona = null; POS.desde = null;
+  pintarPosicion();
+  if (foco) { const t = $("posTablero").querySelector("svg"); if (t) { t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } }
+}
+function elegirCorona(p) {
+  const k = POS && POS.corona;
+  if (!k || !coronaVale()) return cerrarCorona();
+  POS.corona = null;
+  moverPos(k.desde + k.hasta + p);
+}
+const coronaAbierta = () => !!(POS && POS.corona);
+function dibujarCorona(k) {
+  const svg = $("posTablero").querySelector("svg");
+  const r = svg && svg.querySelector(`rect[data-sq="${k.hasta}"]`);
+  if (!r) return;
+  const NS = "http://www.w3.org/2000/svg", x = +r.getAttribute("x"), y = +r.getAttribute("y"), L = +r.getAttribute("width");
+  const casillas = [...svg.querySelectorAll("rect[data-sq]")];
+  const x0 = Math.min(...casillas.map(e => +e.getAttribute("x"))), y0 = Math.min(...casillas.map(e => +e.getAttribute("y")));
+  /* la casilla de llegada es siempre la de arriba (en Posiciones el color
+     de Juan va abajo), así que la columna baja */
+  const abajo = y < y0 + 4 * L ? 1 : -1;
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "corona"); g.setAttribute("role", "dialog");
+  g.setAttribute("aria-label", "Coronar en " + k.hasta);
+  /* cada pieza recibe el toque en toda su casilla, no solo en el círculo:
+     la esquina caía en el velo y cancelaba (revisor de UX, v1.68) */
+  let h = `<rect class="coronaVelo" x="${x0}" y="${y0}" width="${8 * L}" height="${8 * L}"/>`;
+  const color = POS.yo, esc = (L * .84 / LADO_PIEZA).toFixed(4);
+  CORONA.forEach(([p, nombre], i) => {
+    const yy = y + abajo * i * L;
+    h += `<g class="coronaPz" data-corona="${p}" tabindex="0" role="button" aria-label="${nombre}">` +
+         `<rect class="coronaToque" x="${x}" y="${yy}" width="${L}" height="${L}"/>` +
+         `<rect class="coronaAro" x="${x + 2}" y="${yy + 2}" width="${L - 4}" height="${L - 4}" rx="${(L - 4) / 2}"/>` +
+         `<use href="#cb-${color}${p}" transform="translate(${x + L * .08} ${yy + L * .08}) scale(${esc})"/></g>`;
+  });
+  g.innerHTML = h;
+  svg.appendChild(g);
+}
+/* las teclas con la columna abierta: sale `true` si la tecla era suya */
+function teclaCorona(ev) {
+  if (!coronaAbierta()) return false;
+  const l = [...$("posTablero").querySelectorAll("[data-corona]")];
+  const i = l.indexOf(document.activeElement);
+  if (ev.key === "Escape") { ev.preventDefault(); cerrarCorona(true); return true; }
+  if (ev.key === "ArrowDown" || ev.key === "ArrowUp" || ev.key === "Tab") {
+    ev.preventDefault();
+    const paso = ev.key === "ArrowUp" || (ev.key === "Tab" && ev.shiftKey) ? -1 : 1;
+    l[(i < 0 ? 0 : i + paso + l.length) % l.length].focus({ preventScroll: true });
+    return true;
+  }
+  if ((ev.key === "Enter" || ev.key === " ") && i >= 0) { ev.preventDefault(); elegirCorona(l[i].dataset.corona); return true; }
+  /* las demás (← →, Ctrl+Z) no corren con una jugada a medias */
+  if (/^Arrow|^Home$|^End$/.test(ev.key) || ((ev.ctrlKey || ev.metaKey) && /^z$/i.test(ev.key))) { ev.preventDefault(); return true; }
+  return false;
+}
+/* tocar con la columna abierta: una pieza elige, cualquier otra cosa
+   cancela y se consume (en captura, antes que el botón tocado) */
+document.addEventListener("click", ev => {
+  if (!coronaAbierta()) return;
+  const b = ev.target.closest && ev.target.closest("#posTablero [data-corona]");
+  ev.preventDefault(); ev.stopPropagation();
+  if (b) elegirCorona(b.dataset.corona); else cerrarCorona();
+}, true);
+
 function moverPos(uci) {
   const c = new Chess(fenPos());
-  /* la coronación va a dama: elegir otra pieza queda para después (Relleno) */
+  /* sin letra, dama (la del motor y las guardadas traen la suya) */
   const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
   if (!m) return;
   /* el que mueve con el reloj en cero ya perdió: la jugada llegó tarde
@@ -14136,7 +14251,7 @@ function moverPos(uci) {
   if (POS.reloj && relojQueCorre(POS, RELOJ_FIN) === m.color && quedaReloj(m.color) <= 0) return seAcaboElTiempo(m.color);
   anotarReloj(m.color);
   POS.fens.push(c.fen()); POS.sans.push(m.san); POS.ucis.push(m.from + m.to + (m.promotion || ""));
-  POS.desde = null; POS.pista = null;
+  POS.desde = null; POS.pista = null; POS.corona = null;
   pegarNota(POS.sans.length - 1);
   pintarPosicion();
   /* la Pista tocada en el turno del motor, ahora que le toca a Juan */
@@ -14331,7 +14446,7 @@ async function mirarCritico(yo, fen, jugada) {
     if (yo !== PENSANDO) return null;
     MOTOR_POS.enviar("setoption name Skill Level value 20");
     MOTOR_POS.multiPV(2); MPV_POS = true;
-    PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_CRITICO, true, ucis, jugadasDeJuan(fen2) || undefined);
+    PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_CRITICO, true, ucis);
     const r = await PEDIDO_POS;
     PEDIDO_POS = null;
     MOTOR_POS.multiPV(1); MPV_POS = false;
@@ -14477,19 +14592,14 @@ function pistaDe(fen, r) {
 function textoPista(p, paso) {
   if (!p) return "";
   if (p.unica) return "Es la única jugada legal";
-  return "Pista: " + (paso === 2 ? "esa jugada" : "esa pieza") + (p.mate ? " · mate en " + ["uno", "dos", "tres"][p.mate - 1] : "");
+  const corona = paso === 2 && p.uci && { r: "torre", b: "alfil", n: "caballo" }[p.uci[4]];
+  return "Pista: " + (paso === 2 ? "esa jugada" : "esa pieza") + (corona ? ", coronando " + corona : "") + (p.mate ? " · mate en " + ["uno", "dos", "tres"][p.mate - 1] : "");
 }
-/* LO QUE JUAN PUEDE JUGAR (revisor de ajedrez, v1.38): en Posiciones se
-   corona siempre a dama (elegir la pieza está en Relleno), así que la pista
-   busca solo entre esas: en el estudio de Saavedra la mejor es coronar
-   torre, y seguir la flecha coronando dama es ahogado. La lista para
-   `searchmoves`, o null si no hay nada que sacar. Cuando se pueda elegir
-   la pieza, esto se va. */
-function jugadasDeJuan(fen) {
-  const l = new Chess(fen).moves({ verbose: true });
-  const ok = l.filter(m => !m.promotion || m.promotion === "q").map(m => m.from + m.to + (m.promotion || ""));
-  return ok.length < l.length ? ok : null;
-}
+/* LO QUE JUAN PUEDE JUGAR (revisor de ajedrez, v1.38): hasta la v1.67
+   Posiciones coronaba siempre a dama y la pista buscaba solo entre esas
+   (`jugadasDeJuan`, con `searchmoves`). Desde la v1.68 Juan elige la pieza,
+   así que la pista busca entre todas, y si la mejor corona a otra cosa el
+   renglón lo dice (`textoPista`): en el estudio de Saavedra, torre. */
 /* se puede pedir con la partida en juego, a Juan le toca y no hay error */
 function sePuedePista() {
   if (!POS || POS.error || finPos()) return false;
@@ -14521,7 +14631,7 @@ async function pedirPista() {
     await MOTOR_POS.arrancar(16);
     if (yo !== PENSANDO) return;
     MOTOR_POS.enviar("setoption name Skill Level value 20");
-    PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_PISTA, true, POS.ucis.slice(), jugadasDeJuan(fen) || undefined);
+    PEDIDO_POS = MOTOR_POS.analizar(POS.inicial, PROF_PISTA, true, POS.ucis.slice());
     const r = await PEDIDO_POS;
     PEDIDO_POS = null;
     if (yo !== PENSANDO || clavePista() !== clave) return;
@@ -17812,6 +17922,8 @@ function tabAdentro(hoja, ev) {
 /* en la compu, las flechas. Se ignoran mientras se escribe en un campo. */
 document.addEventListener("keydown", seguro("teclas", ev => {
   const tecla = ev.key;
+  /* la columna de coronación de Posiciones (v1.68) se queda con sus teclas */
+  if (teclaCorona(ev)) return;
   /* Escape cierra la hoja, y sale antes que todo lo demás: con los ajustes
      abiertos, las flechas no tienen que estar navegando la partida de atrás. */
   /* la hoja de Posiciones (v1.2), con las mismas dos reglas */

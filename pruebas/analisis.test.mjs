@@ -4611,11 +4611,11 @@ const posicion = (() => {
   return new Function("Chess", RIVAL + "const esperaMaiaTxt = () => null; let POS = null, NIVEL_POS = 4, VARIEDAD_POS = 'poca';\nconst FEN_INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';\nconst fenPos = () => POS.fens[POS.fens.length - 1];\nconst BANDA_ARRANQUE = new Map();\n" +
     src.match(/^const paramDelLink = .*$/m)[0] + "\n" + src.match(/^const banda = .*$/m)[0] + "\n" + src.match(/^const MARGEN_APERTURA = .*$/m)[0] + "\n" + src.match(/^const MARGEN_LIBRO = .*$/m)[0] + "\n" + src.match(/^const MARGEN_VARIEDAD = .*$/m)[0] + "\n" + src.match(/^const mpvDelTurno = .*$/m)[0] + "\n" + src.match(/^const GENTE_MINIMO = .*$/m)[0] + "\n" + src.match(/^const LETRAS_GENTE = .*$/m)[0] + "\n" + src.match(/^const limpiarNota = .*$/m)[0] + "\n" + src.slice(src.indexOf("const CATEGORIAS = {"), src.indexOf("\n};\n", src.indexOf("const CATEGORIAS = {")) + 4) + "\n" +
     ["fenDelLink", "nivelDelLink", "variedadDelLink", "criticoDelLink", "textoVariedad", "objetivoDelLink", "veredictoObjetivo", "bandaArranqueMia", "colorAjeno", "objetivoAjeno", "problemaDelFen", "limpiarFen", "juegoPos", "hayJugadaMia", "estadoPos",
-     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "jugadasDeJuan", "anotarCambio", "guardarAlFin", "rivalJugado", "variedadJugada", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
+     "casillasDe", "colocacionDe", "problemaArmado", "finPos", "comentarioDePos", "motorDeLaFila", "textoEval", "sanDeUci", "pgnDePos", "textoProfe", "textoPistasProfe", "pistaDe", "textoPista", "anotarCambio", "guardarAlFin", "rivalJugado", "variedadJugada", "textoProfePartida", "segProfe", "relojProfe", "textoProfundidad",
      "aperturaDelLink", "lineaDelLink", "normApertura", "coincideApertura", "mapaApertura", "nodoDelArranque", "planApertura", "elegirDeLibro", "elegirConVariedad", "notaVariedad", "sanConNumero", "textoApertura",
      "genteDelLink", "planGente", "elegirDeGente", "cuantaGente", "textoGente", "claveGente", "gentePara", "enteroPct", "puedeDarMate"].map(tomar).join("\n") +
     "\n" + src.match(/^const textoCadencia = .*$/m)[0] + "\nconst fenArmado = (cas, turno) => limpiarFen(colocacionDe(cas) + \" \" + turno + \" KQkq - 0 1\");" +
-    "\nreturn { finPos, maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, jugadasDeJuan, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura, genteDelLink, planGente, elegirDeGente, cuantaGente, textoGente, enteroPct };")(Chess);
+    "\nreturn { finPos, maiaDelLink, rivalValido, rivalQueCuenta, nombreRival, guardarAlFin, textoProfePartida, relojProfe, textoProfundidad, motorDeLaFila, pistaDe, textoPista, textoPistasProfe, pgnDePos, nivelDelLink, variedadDelLink, criticoDelLink, variedad: v => { VARIEDAD_POS = v; }, colorAjeno, objetivoAjeno, objetivoDelLink, veredictoObjetivo, bandaArranqueMia, medido: (f, b) => BANDA_ARRANQUE.set(f, b), olvidar: f => BANDA_ARRANQUE.delete(f), anotarCambio, nivel: n => { NIVEL_POS = n; }, posActual: () => POS, textoProfe, fenDelLink, problemaDelFen, limpiarFen, juegoPos, hayJugadaMia, estadoPos, casillasDe, colocacionDe, problemaArmado, fenArmado, poner: p => { POS = p; }, aperturaDelLink, lineaDelLink, coincideApertura, mapaApertura, planApertura, elegirDeLibro, elegirConVariedad, notaVariedad, mpvDelTurno, textoApertura, genteDelLink, planGente, elegirDeGente, cuantaGente, textoGente, enteroPct };")(Chess);
 })();
 
 /* LA PISTA (etapa 4, 8-dic; criterio y casos del revisor de ajedrez,
@@ -4644,18 +4644,15 @@ test("la Pista: qué marca y qué dice (etapa 4)", () => {
   assert.equal(P.pistaDe("4k3/8/8/4K3/4P3/8/8/8 b - - 0 1", { mejor: "e8e7", cp: -18 }).desde, "e8");
   /* sin respuesta del motor y más de una legal: nada */
   assert.equal(P.pistaDe("4k3/8/8/4K3/4P3/8/8/8 b - - 0 1", null), null);
-  /* LO QUE JUAN PUEDE JUGAR (revisor de ajedrez): Posiciones corona siempre
-     a dama, así que la pista busca solo entre esas. En el estudio de
-     Saavedra la mejor del motor es c8=R (c8=Q Rc4+ Qxc4 es ahogado): la
-     lista no la tiene, y toda jugada de la lista, pasada por la conversión
-     del toque (dama), es ella misma */
-  const sa = "8/2P5/8/8/3r4/8/2K5/k7 w - - 0 1", ls = P.jugadasDeJuan(sa);
-  assert.ok(ls.includes("c7c8q") && !ls.some(u => /c8[rbn]$/.test(u)));
-  for (const u of ls) {
-    const m = new Chess(sa).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] ? "q" : undefined });
-    assert.equal(m.from + m.to + (m.promotion || ""), u, "la pista es una jugada que el toque de Juan hace igual");
-  }
-  assert.equal(P.jugadasDeJuan("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"), null, "sin coronaciones no se le pasa lista al motor");
+  /* LO QUE JUAN PUEDE JUGAR (v1.68): desde que Juan elige la pieza, la
+     pista busca entre todas, y si la mejor corona a otra cosa lo dice. En el
+     estudio de Saavedra la mejor del motor es c8=R (c8=Q Rc4+ Qxc4 es
+     ahogado) */
+  const sa = "8/2P5/8/8/3r4/8/2K5/k7 w - - 0 1";
+  const ps = P.pistaDe(sa, { cp: 500, mate: null, mejor: "c7c8r" });
+  assert.equal(P.textoPista(ps, 2), "Pista: esa jugada, coronando torre");
+  assert.equal(P.textoPista(ps, 1), "Pista: esa pieza", "en el primer escalón, solo la pieza");
+  assert.equal(P.textoPista(P.pistaDe(sa, { cp: 500, mate: null, mejor: "c7c8q" }), 2), "Pista: esa jugada", "a dama no lo dice");
   /* para el profe */
   assert.equal(P.textoPistasProfe([]), "");
   assert.equal(P.textoPistasProfe([{ ply: 0, num: 12, paso: 1 }]), "Pedí la pista una vez (jugada 12).\n");

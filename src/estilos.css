@@ -1321,3 +1321,17 @@
   #partidas > div[data-i] { position: relative; }
   #partidas .filaSola { position: absolute; left: 0; right: 0; bottom: -1px; margin: 0;
                         background: transparent; border-radius: 0; }
+  /* ELEGIR LA PIEZA AL CORONAR (v1.68): la columna sobre la casilla, dentro
+     del SVG del tablero (`dibujarCorona`, posicion.js). El velo es el de
+     todo lo que flota; los círculos, de la paleta del tablero. Con el mouse
+     el círculo pasa a cuadrado (la señal de lichess; el acento quiere decir
+     "elegido"), y el foco es un aro de 2 en acento pegado al borde, para no
+     salirse de su casilla. */
+  #posTablero .coronaVelo { fill: var(--velo); }
+  #posTablero .coronaToque { fill: transparent; pointer-events: all; }
+  #posTablero .coronaAro { fill: var(--casilla-clara); stroke: var(--superficie); stroke-width: 1px;
+                           transition: rx var(--m-corta), ry var(--m-corta); }
+  #posTablero .coronaPz { cursor: pointer; outline: none; }
+  @media (hover: hover) { #posTablero .coronaPz:hover .coronaAro { rx: var(--r-chico); ry: var(--r-chico); } }
+  #posTablero .coronaPz:focus-visible .coronaAro { stroke: var(--acento); stroke-width: 2px; }
+  @media (prefers-reduced-motion: reduce) { #posTablero .coronaAro { transition: none; } }

@@ -194,7 +194,8 @@ alarga se ve, igual que una etapa.
   nacido después del 2-dic va a Sueltos.
 - **Sueltos**, cuando sobre una sesión (sumados antes: "[celu] El primer
   cuadro con usuario guardado no dice que algo viene" y "[PC] Dónde aparece
-  el aviso de un toque en la compu"): "El cierre de la tira", "La lista
+  el aviso de un toque en la compu"): "La variante también elige la pieza
+  al coronar" (30-dic), "El cierre de la tira", "La lista
   de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
   pasada de la compu"; y de Posiciones, nacidos después del 2-dic: "[PC] El botón
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
@@ -565,7 +566,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       `PROFE.md`.~~ Hecho en la v1.66 (28-dic): la cadencia en Nueva partida y en el link (`reloj=5+3`), en el celu una fila debajo del tablero y en la compu el rival arriba y Juan abajo del panel (B y A de cuatro); el motor piensa con un tope de tiempo sin cambiar de fuerza, la memoria se sigue limpiando, se gana por tiempo y Deshacer vuelve el reloj (traspaso, v1.66).
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
-      por la pantalla que tocan, o al final si no: "Posiciones: elegir la pieza al coronar", "[PC] Posiciones con teclado", "Arrastrar piezas en
+      por la pantalla que tocan, o al final si no: "[PC] Posiciones con teclado", "Arrastrar piezas en
       Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
       después de las sumas", "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
@@ -865,8 +866,8 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       ¿El sonido ajusta esta partida, como el nivel y el color, o es una
       preferencia que dura (Ajustes, o su propio botón)?
 
-- [ ] **Posiciones: elegir la pieza al coronar** (v1.1). Hoy va siempre a
-      dama. Una fila de cuatro piezas sobre la casilla, como lichess.
+- [x] ~~**Posiciones: elegir la pieza al coronar** (v1.1). Hoy va siempre a
+      dama. Una fila de cuatro piezas sobre la casilla, como lichess.~~ Hecho en la v1.68 (30-dic): una columna de cuatro sobre la casilla, con velo; tocar afuera cancela (la A de cuatro; traspaso, v1.68).
 - [ ] **[PC] Posiciones con teclado** (revisor de UX, v1.1; desde la v1.65
       ← → navegan las jugadas, Inicio y Fin van a las puntas y Deshacer es
       Ctrl/Cmd+Z, con su `title`): Tab se saltea
@@ -1312,6 +1313,17 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       querer, queda abierta hasta la próxima jugada. Que tocarla con la
       caja vacía la cierre (como "Parar" sin haber dicho nada), o decir por
       qué no.
+
+- [ ] **La variante también elige la pieza al coronar** (revisor de UX,
+      v1.68). En la Partida, probar una jugada corona siempre a dama:
+      `src/variante.js` filtra `!x.promotion || x.promotion === "q"` en los
+      dos toques (sin prueba abierta y con ella). Con la columna de
+      Posiciones (`dibujarCorona` y `teclaCorona`, `src/posicion.js`), que
+      habría que mudar al tablero para que la usen los dos. Ahí el tablero
+      puede no estar girado: negras que coronan en la fila 1 abajo, la
+      columna sube (`dibujarCorona` ya lo calcula, sin dibujar): ese estado
+      se dibuja cuando se haga. Y el arrastre de la Partida abre la columna
+      donde se suelta.
 
 ### Limpieza de código
 
