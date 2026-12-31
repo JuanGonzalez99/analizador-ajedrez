@@ -130,6 +130,28 @@ function nombrarPiezas(ts, forma) {
 
    El resto de las reglas no cambió: como mucho dos frases, nada que no esté
    medido, y "" cuando no hay nada honesto que decir. */
+/* "ATRAPA", SOLO SI EL MOTOR GANA LA PIEZA (Arreglos, revisor de ajedrez,
+   20-dic). Probar las respuestas del dueño (`seComeAlQueAtrapa`) no ve el
+   contraataque: 18...Be7 "atrapaba" el caballo de a8 y c4 ataca al de d5,
+   que cuida c7; el motor da +1,04 con un peón menos, o sea 2 de ventaja
+   sobre el material, no un caballo. Se dice solo si lo que el motor ve
+   después de la jugada, menos el material que hay en el tablero, llega a lo
+   que se gana en el cambio sobre esa casilla (`cambioEn` con el turno del
+   que atrapa; no el valor de la pieza: una torre defendida y atrapada por
+   un alfil gana la calidad, 2, y es una trampa de verdad), con medio peón
+   de margen por el ruido de la búsqueda; con mate a favor, siempre. Sin la
+   evaluación, como antes. */
+function elMotorGanaLaPieza(f, sq) {
+  if (!f || !f.fen || typeof f.evalBlancas !== "number") return true;
+  if (f.mateDe) return f.mateDe === f.turno;
+  const mio = (f.turno === "w" ? f.evalBlancas : -f.evalBlancas) / 100;
+  let mat = 0;
+  for (const x of new Chess(f.fen).board().flat()) if (x) mat += (x.color === f.turno ? 1 : -1) * (VALOR[x.type] || 0);
+  let neto = 0;
+  try { neto = cambioEn(conElTurnoDadoVuelta(f.fen), sq).neto; } catch (e) { return true; }
+  return mio - mat >= neto - .5;
+}
+
 function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
                                obs = null, ctx = null) {
   /* En una forzada no hubo decisión y la tarjeta ya lo dice entera: cualquier
@@ -521,7 +543,7 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      el orden). Va aparte y no en la frase para no cambiar su forma. */
   const vale = new Map();
   const conValor = (frase, pieza) => (vale.set(frase, VALOR[pieza] || 0), frase);
-  if (o.atrapada)
+  if (o.atrapada && elMotorGanaLaPieza(f, o.atrapada.sq))
     fuertes.push(conValor({ txt: `Atrapa ${piezaEn(o.atrapada.pieza, o.atrapada.sq)}: no tiene salida.`,
                             marca: "Atrapa", sq: o.atrapada.sq }, o.atrapada.pieza));
   if (o.descubierto)

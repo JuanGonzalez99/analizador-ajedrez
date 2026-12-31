@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.69**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.69.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -564,7 +564,7 @@ el orden en que se juntan:
 | `cuerpo.html` | el HTML de las tres pantallas, Mis posiciones (`zonaMisPos`, la entrada del módulo desde la v1.37), Posiciones, Armar posición (`zonaArmar`, v1.4), la barra de los módulos (`navMod`, v1.3), las hojas, el aviso de un toque (`aviso`, v1.27) y el pie; el script clásico que pliega la cabecera con usuario guardado (v1.27); abre `<script type="module">` |
 | `analisis-evaluacion.js` | bloque de análisis (desde su marcador): evaluación, geometría, "acá se te fue" (`seTeFue`, v1.51), el momento crítico (`momentoCritico`, `esRecapturaDe`, `CRITICO_TOPE`, `CRITICO_SEPARA`, v1.52), `quedaComible`, `cambioEn`, categorías, `categorizar`, `derivarFilas` (y `derivarTramo`, la partida a medias, v1.17), la nube al final (`claveNube`, `nombreNube`, `porElCano`, `descifrarNube`, v1.18), `limpiarFen` (desde la v1.5), qué golpe lleva una jugada (`tipoDeSon`, v1.40), la barra en vivo (`barraProvisional`, `ladoVivo`, v1.41), `partidaCompartida`, `numeroDePartida` y `ofreceInstalar` (v1.39), cuál se analiza sola (`ultimaParaAnalizar`, `PLAZO_SOLA`, v1.44), `prepararPartida`, `precisionesRapidas` (con `turnoDeFila`/`numeroDeFila`, v1.5), `repartir` (y `turnero`, v1.16), el reloj (`leerCadencia`, `relojesDe`: lo que pensó cada jugada y, desde la v1.48, cuánto quedaba, `quedan`; qué dice Pensó sin reloj para restar, `sinRelojDice`, v1.53), la curva |
 | `analisis-explicacion.js` | la explicación de la jugada: `partesDeLaExplicacion` y sus frases |
-| `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1); y `aperturaEs`. El explorador con tus partidas (v1.55): `sansDelPgn`, `arbolMio`, `PLIES_EXPLORADOR`, `finExpl`; y la gente (v1.60): `claveGente`, `leerGente`, `gentePara`, `filasJuntas`; dónde te equivocás (v1.61): `malasDeFilas`, `seVaMio`, `fraseSeVa`. Cierra el bloque de análisis |
+| `analisis-posicion.js` | lo que se ve mirando la posición: `observarJugada`, `enPeligro`, `atacantesDe`, `estaAtrapada` y `seComeAlQueAtrapa` (v1.4.1; desde la v1.69.1 = `comeAlQueAtrapa` o `seSalvaConOtra`); y `aperturaEs`. El explorador con tus partidas (v1.55): `sansDelPgn`, `arbolMio`, `PLIES_EXPLORADOR`, `finExpl`; y la gente (v1.60): `claveGente`, `leerGente`, `gentePara`, `filasJuntas`; dónde te equivocás (v1.61): `malasDeFilas`, `seVaMio`, `fraseSeVa`. Cierra el bloque de análisis |
 | `motor.js` | el arranque (`MODULO_OK`, abre el `try`), `pintarExplicacion` y `encajarExplicacion` (la explicación no pasa de lo que reserva la tarjeta: saca la última frase no `fija`, v1.30; `window.__pintarExplicacion` para `mirar`), `irAPantalla`, `mostrarVista` (con la barra de los módulos: `conBarra`, `conRiel`, `barraA`, el scroll que la corre), `pintarCamino` (el camino de la compu, v1.10), `estado` y `avisarOcupado` (el aviso con Parar adentro, v1.27), la barra, caché (IndexedDB, con `poner` para lo que llega de la nube, v1.18, y las posiciones sueltas para retomar: `cache.posLeer`/`posGuardar`/`posLimpiar`, v1.13), `plazoActivo` (v1.13), clase `Motor` (un pedido adentro del worker por vez: `cola`, `vuelo`, `despachar`, `recibir`, `enviar`; `cortar` saca los de la cola y le manda `stop` al que piensa, v1.26), `pool` (cada motor guarda su arranque en `listo`, v1.14; `cortar`, lo que hace Parar, v1.26), `prenderMotores` (v1.14), `evaluarPosiciones` (avisa cada posición con `alEvaluar`, v1.17; `analizar` con `buscar`, las jugadas de `searchmoves`, v1.34), aperturas, lo que juega la gente (`GENTE`, `cargarGente`; desde la v1.62, para Aprender y Posiciones), `analizarPartida` (con `alParcial`, la partida a medias, v1.17) |
 | `tablero.js` | `dibujarCurva`, temas y modos de Ajustes, `verAjustes` (en la Partida del celu, debajo del tablero y sin velo, v1.27; y en la compu `pastillasAjustes` y `colgarAjustes`, v1.9; las pastillas de cualquier menú con selects, `pastillasDe`, v1.19), la previa, las tres mejores (`pintarAlternativas`), comidas, flechas y marcas (`svgMarcas`), `dibujar`, la pieza que se mueve (v1.33: `moverPiezas`, `jugadaEntre`, `deslizar`, `DURA_PIEZA`, `sinMovimiento`) |
 | `interfaz.js` | el estado global (`PARTIDAS`, `R`, `IDX`…), la tira (`medirTira`, `centrarTira`; con movimiento desde la v1.33, `moverTira`, `curvaEntra`, `pararTira`), `irA` (hasta `ultimaJugada`, que a medias es la última de la partida, v1.43); la Partida en su entrada del historial (v1.66.2: `anotarPartida`, `window.__partida` para el arnés) |
@@ -5706,6 +5706,43 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.69.1, «Atrapa» una pieza que se salva tapando** (31-dic, noche;
+segundo ítem, de Arreglos: "«Atrapa» una pieza que se salva tapando el
+ataque", revisor de ajedrez, 6, 20 y 27-dic). La suposición rota era que una
+pieza atrapada solo se salva moviéndose o comiendo al que la ataca:
+19...Bd6 "atrapaba" la dama de g3 y Bf4 tapa; 4...Be4 "atrapaba" la torre
+de h1 y f3, Nf3 o Bg2 tapan. Ahora `seComeAlQueAtrapa`
+(`src/analisis-posicion.js`) es `comeAlQueAtrapa` (lo de antes) o
+`seSalvaConOtra`: alguna jugada legal del dueño que mueve otra pieza deja a
+la atrapada fuera de `enPeligro`, sin entregar la dama, y la que movió no
+queda a tiro (salvo que valga 3 o más menos y que, jugada cada captura del
+rival sobre ella, la atrapada no vuelva a quedar sin salida: ...f6 Bxf6
+renueva la trampa). Y el contraataque no lo ve ninguna cuenta estática
+(18...Be7 "atrapaba" el caballo de a8 y c4 ataca al de d5): "Atrapa X" se
+dice solo si la evaluación después de la jugada menos el material llega a lo
+que se gana en el cambio sobre esa casilla, `cambioEn` con el turno del que
+atrapa, con medio peón de margen (`elMotorGanaLaPieza`,
+`src/analisis-explicacion.js`; con mate a favor siempre, sin evaluación como
+antes). Medido con el Stockfish de la nube (prof 16): 18...Be7 da 2,04 sobre
+el material contra un neto de 3 (se calla); 14.g7+ 10,88 contra 5 (se dice);
+una torre defendida atrapada por un alfil gana la calidad, 2 contra 2 (se
+dice). En `npm run frases` cambian 5 tarjetas, todas ciertas en el tablero
+(8...Qxc2: Na3, Nc3 o Ne2 defienden el alfil de c1, ahora "Ataca el alfil de
+c1, que está sin defender"; 9.Bd3: ...f5, ...Bf5 o ...g6 tapan; 32.Bh6: con
+Ke7 se gana la calidad, no la torre); 0 se contradicen.
+- **Decisiones**: se tomó este ítem de segundo y no el primero de Arreglos
+  ("La frase de pérdida nombra una pieza que al rival no le conviene comer"),
+  porque lo que le falta es lo de fondo (analizar una posición más), que
+  cambia lo que se analiza, pasa por la nube y por `frases-motor.json`, y la
+  v1.68.1 dejó escrito que lo que queda callado le cuesta al rival 1,78 o
+  más: vale poco para un cambio invasivo de noche; sigue primero. El umbral
+  del motor es el cambio y no el valor de la pieza (revisor de ajedrez,
+  primera vuelta: con el valor se callaba la trampa de calidad). La regla de
+  `frases-motor` que pedía el ítem repetiría la cuenta de la guarda y daría
+  verde siempre: en su lugar, una independiente (después de la mejor del
+  rival, la pieza ya no está en peligro) y los casos a `CASOS`, a
+  pendientes.
 
 **v1.69, Posiciones con teclado** (31-dic, noche; etapa 4, "Lo que ya
 estaba de Posiciones y Armar": "[PC] Posiciones con teclado", revisor de UX,

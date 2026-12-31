@@ -149,7 +149,7 @@ alarga se ve, igual que una etapa.
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
       de pérdida nombra una pieza que al rival no le conviene comer",
-      "«Atrapa» una pieza que se salva tapando el ataque", "«Tu peón queda
+      "«Tu peón queda
       pasado» sobre un peón que se pierde enseguida", "Ataque doble y
       «Atrapa» sobre la misma torre" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
       tarjeta" (Relleno). Y del revisor de código del 9-dic: "La tarjeta
@@ -304,7 +304,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       ahí, y la segunda solo si no le cuesta 1 peón; salvo con un jaque de
       entrada; traspaso, v1.68.1). Falta lo de fondo: analizar la
       posición de comer lo nombrado.
-- [ ] **"Atrapa" una pieza que se salva tapando el ataque** (revisor de
+- [x] ~~**"Atrapa" una pieza que se salva tapando el ataque** (revisor de
       ajedrez, 6-dic; ya estaba). `r6k/pb1qbr1p/2p2p2/8/3N2pP/3PB1Q1/PPP2PP1/2KR3R b - - 1 19`
       19...Bd6 "Atrapa la dama de g3: no tiene salida", y Bf4 tapa (la
       mejor; la evaluación no cambia) y la tarjeta siguiente dice "Tapa el
@@ -320,7 +320,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `frases-motor`: "Atrapa X" con una ganancia menor que X da OJO).
       Caso nuevo (pasada del 27-dic): `rn1qkbnr/pp2pppp/2p5/3p1b2/6P1/1P2P3/PBPP1P1P/RN1QKBNR b KQkq g3 0 4`
       4...Be4 "Atrapa la torre de h1", y f3, Nf3 o Bg2 la salvan (Nf3, la
-      mejor, +0,33).
+      mejor, +0,33).~~ Hecho en la v1.69.1 (31-dic): tapar o defender con otra pieza es salida (`seSalvaConOtra`), y "Atrapa" se dice solo si el motor gana lo del cambio (`elMotorGanaLaPieza`); la regla de `frases-motor`, a pendientes (traspaso, v1.69.1).
 - [ ] **"Tu peón queda pasado" sobre un peón que se pierde enseguida**
       (revisor de ajedrez, 6-dic; ya estaba). `2r2rk1/5ppp/p3pb2/5b2/1NpP4/1PN5/P1P2PPP/R4RK1 w - - 1 17`
       17.bxc4 (Rxc4 lo come) y `8/4Q3/7p/2p4k/6p1/3P4/PPP2P2/2K4b w - - 0 36`

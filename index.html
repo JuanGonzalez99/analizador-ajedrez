@@ -2585,7 +2585,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.69 · 31-12";
+  window.VERSION = "v1.69.1 · 31-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -5185,6 +5185,28 @@ function nombrarPiezas(ts, forma) {
 
    El resto de las reglas no cambió: como mucho dos frases, nada que no esté
    medido, y "" cuando no hay nada honesto que decir. */
+/* "ATRAPA", SOLO SI EL MOTOR GANA LA PIEZA (Arreglos, revisor de ajedrez,
+   20-dic). Probar las respuestas del dueño (`seComeAlQueAtrapa`) no ve el
+   contraataque: 18...Be7 "atrapaba" el caballo de a8 y c4 ataca al de d5,
+   que cuida c7; el motor da +1,04 con un peón menos, o sea 2 de ventaja
+   sobre el material, no un caballo. Se dice solo si lo que el motor ve
+   después de la jugada, menos el material que hay en el tablero, llega a lo
+   que se gana en el cambio sobre esa casilla (`cambioEn` con el turno del
+   que atrapa; no el valor de la pieza: una torre defendida y atrapada por
+   un alfil gana la calidad, 2, y es una trampa de verdad), con medio peón
+   de margen por el ruido de la búsqueda; con mate a favor, siempre. Sin la
+   evaluación, como antes. */
+function elMotorGanaLaPieza(f, sq) {
+  if (!f || !f.fen || typeof f.evalBlancas !== "number") return true;
+  if (f.mateDe) return f.mateDe === f.turno;
+  const mio = (f.turno === "w" ? f.evalBlancas : -f.evalBlancas) / 100;
+  let mat = 0;
+  for (const x of new Chess(f.fen).board().flat()) if (x) mat += (x.color === f.turno ? 1 : -1) * (VALOR[x.type] || 0);
+  let neto = 0;
+  try { neto = cambioEn(conElTurnoDadoVuelta(f.fen), sq).neto; } catch (e) { return true; }
+  return mio - mat >= neto - .5;
+}
+
 function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
                                obs = null, ctx = null) {
   /* En una forzada no hubo decisión y la tarjeta ya lo dice entera: cualquier
@@ -5576,7 +5598,7 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
      el orden). Va aparte y no en la frase para no cambiar su forma. */
   const vale = new Map();
   const conValor = (frase, pieza) => (vale.set(frase, VALOR[pieza] || 0), frase);
-  if (o.atrapada)
+  if (o.atrapada && elMotorGanaLaPieza(f, o.atrapada.sq))
     fuertes.push(conValor({ txt: `Atrapa ${piezaEn(o.atrapada.pieza, o.atrapada.sq)}: no tiene salida.`,
                             marca: "Atrapa", sq: o.atrapada.sq }, o.atrapada.pieza));
   if (o.descubierto)
@@ -6205,6 +6227,9 @@ function estaAtrapada(fen, sq) {
    Bd8 atrapa el caballo de d5 entre dos peones, y comido uno el otro se lo
    lleva igual. En `fen` mueve el dueño de la pieza atrapada. */
 function seComeAlQueAtrapa(fen, sq) {
+  return comeAlQueAtrapa(fen, sq) || seSalvaConOtra(fen, sq, new Chess(fen).moves({ verbose: true }));
+}
+function comeAlQueAtrapa(fen, sq) {
   const j = new Chess(fen);
   const p = j.get(sq);
   if (!p) return false;
@@ -6219,6 +6244,41 @@ function seComeAlQueAtrapa(fen, sq) {
     if ((VALOR[m.captured] || 0) - cambioEn(j2.fen(), m.to, 1, false).neto < 0) return false;
     /* si la que come es la atrapada, se mira adónde fue */
     return !enPeligro(j2.board(), m.from === sq ? m.to : sq);
+  });
+}
+/* …NI ATRAPAR LO QUE SE SALVA CON OTRA PIEZA (Arreglos, revisor de
+   ajedrez, 6 y 27-dic). Mover la pieza o comer al atacante no son las
+   únicas respuestas: 19...Bd6 "atrapaba" la dama de g3 y Bf4 tapa el
+   ataque; 4...Be4 "atrapaba" la torre de h1 y f3, Nf3 o Bg2 la tapan. La
+   suposición rota era que la pieza se salva sola o comiendo; ahora, si
+   alguna jugada legal del dueño que mueve OTRA pieza deja a la atrapada
+   fuera de peligro, sin dejar en peligro a la que movió y sin entregar la
+   dama, no está atrapada (tapar, defenderla, sacar al que la clava). Lo
+   que ya mira `estaAtrapada` (mover la atrapada) no se repite. */
+function seSalvaConOtra(fen, sq, movs) {
+  return movs.some(m => {
+    if (m.from === sq || entregaLaDama(fen, m)) return false;
+    const j2 = new Chess(fen);
+    j2.move(m);
+    const t = j2.board();
+    if (enPeligro(t, sq)) return false;
+    /* la que tapó o defendió puede quedar a tiro si vale 3 o más menos
+       (tapar con un peón que se pierde salva la torre: "no tiene salida"
+       sería falso); con un caballo por la torre, la trampa igual gana */
+    if (m.piece !== "k" && enPeligro(t, m.to)) {
+      if ((VALOR[m.piece] || 0) > (VALOR[j2.get(sq).type] || 0) - 3) return false;
+      /* y se juega la captura de la que tapó (revisor de ajedrez, v1.69.1):
+         si la come el atacante de la línea, vuelve a la línea y la trampa
+         se renueva (...f6 Bxf6 y la torre de h8 sigue sin salida). Si la
+         come otra pieza, la que come queda tapando y la salida es real. */
+      const vuelve = j2.moves({ verbose: true }).filter(x => x.to === m.to && x.captured).some(x => {
+        const j3 = new Chess(j2.fen());
+        j3.move(x);
+        return estaAtrapada(j3.fen(), sq) && !comeAlQueAtrapa(j3.fen(), sq);
+      });
+      if (vuelve) return false;
+    }
+    return true;
   });
 }
 

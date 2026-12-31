@@ -258,6 +258,9 @@ function estaAtrapada(fen, sq) {
    Bd8 atrapa el caballo de d5 entre dos peones, y comido uno el otro se lo
    lleva igual. En `fen` mueve el dueño de la pieza atrapada. */
 function seComeAlQueAtrapa(fen, sq) {
+  return comeAlQueAtrapa(fen, sq) || seSalvaConOtra(fen, sq, new Chess(fen).moves({ verbose: true }));
+}
+function comeAlQueAtrapa(fen, sq) {
   const j = new Chess(fen);
   const p = j.get(sq);
   if (!p) return false;
@@ -272,6 +275,41 @@ function seComeAlQueAtrapa(fen, sq) {
     if ((VALOR[m.captured] || 0) - cambioEn(j2.fen(), m.to, 1, false).neto < 0) return false;
     /* si la que come es la atrapada, se mira adónde fue */
     return !enPeligro(j2.board(), m.from === sq ? m.to : sq);
+  });
+}
+/* …NI ATRAPAR LO QUE SE SALVA CON OTRA PIEZA (Arreglos, revisor de
+   ajedrez, 6 y 27-dic). Mover la pieza o comer al atacante no son las
+   únicas respuestas: 19...Bd6 "atrapaba" la dama de g3 y Bf4 tapa el
+   ataque; 4...Be4 "atrapaba" la torre de h1 y f3, Nf3 o Bg2 la tapan. La
+   suposición rota era que la pieza se salva sola o comiendo; ahora, si
+   alguna jugada legal del dueño que mueve OTRA pieza deja a la atrapada
+   fuera de peligro, sin dejar en peligro a la que movió y sin entregar la
+   dama, no está atrapada (tapar, defenderla, sacar al que la clava). Lo
+   que ya mira `estaAtrapada` (mover la atrapada) no se repite. */
+function seSalvaConOtra(fen, sq, movs) {
+  return movs.some(m => {
+    if (m.from === sq || entregaLaDama(fen, m)) return false;
+    const j2 = new Chess(fen);
+    j2.move(m);
+    const t = j2.board();
+    if (enPeligro(t, sq)) return false;
+    /* la que tapó o defendió puede quedar a tiro si vale 3 o más menos
+       (tapar con un peón que se pierde salva la torre: "no tiene salida"
+       sería falso); con un caballo por la torre, la trampa igual gana */
+    if (m.piece !== "k" && enPeligro(t, m.to)) {
+      if ((VALOR[m.piece] || 0) > (VALOR[j2.get(sq).type] || 0) - 3) return false;
+      /* y se juega la captura de la que tapó (revisor de ajedrez, v1.69.1):
+         si la come el atacante de la línea, vuelve a la línea y la trampa
+         se renueva (...f6 Bxf6 y la torre de h8 sigue sin salida). Si la
+         come otra pieza, la que come queda tapando y la salida es real. */
+      const vuelve = j2.moves({ verbose: true }).filter(x => x.to === m.to && x.captured).some(x => {
+        const j3 = new Chess(j2.fen());
+        j3.move(x);
+        return estaAtrapada(j3.fen(), sq) && !comeAlQueAtrapa(j3.fen(), sq);
+      });
+      if (vuelve) return false;
+    }
+    return true;
   });
 }
 

@@ -7310,3 +7310,46 @@ test("pantallas(): una fila repetida que cambia de alto entre estados da OJO", a
   assert.deepEqual(filasQueCambianDeAlto({ normal: { A: { celu: normal } }, vacio: { A: { celu: { "#mis > LI.fila «Otra»": 50 } } } }), [], "filas distintas no se comparan");
   assert.deepEqual(filasQueCambianDeAlto({ normal: { A: { celu: normal } }, editar: { A: { 1366: editar } } }), [], "tamaños distintos no se comparan");
 });
+
+/* "ATRAPA" UNA PIEZA QUE SE SALVA CON OTRA (Arreglos, revisor de ajedrez,
+   6 y 27-dic): tapar el ataque o defenderla también es salida. Los casos
+   del ítem, y uno nuevo con otro mecanismo (defenderla con el rey no
+   alcanza contra un atacante más barato; taparla con un peón sí). */
+test("atrapada: no lo está si otra pieza la salva tapando", () => {
+  const atrapa = (fen, uci) => { const o = mirar(fen, uci); return o.atrapada && o.atrapada.sq; };
+  assert.equal(atrapa("r6k/pb1qbr1p/2p2p2/8/3N2pP/3PB1Q1/PPP2PP1/2KR3R b - - 1 19", "e7d6"), null, "19...Bd6: Bf4 tapa");
+  assert.equal(atrapa("rn1qkbnr/pp2pppp/2p5/3p1b2/6P1/1P2P3/PBPP1P1P/RN1QKBNR b KQkq g3 0 4", "f5e4"), null, "4...Be4: f3, Nf3 o Bg2 tapan");
+  /* lo legal, al lado: la que no se salva de ninguna manera sigue atrapada
+     (el caballo de a8 entre el peón y las torres, sin nada que tape) */
+  assert.equal(A.estaAtrapada("n3k3/1P6/8/8/8/8/8/1RR1K3 b - - 0 1", "a8"), true);
+  assert.equal(A.seComeAlQueAtrapa("n3k3/1P6/8/8/8/8/8/1RR1K3 b - - 0 1", "a8"), false, "nada tapa un peón que come");
+  /* nuevo: la torre de h8 atacada por el alfil de d4 por la diagonal;
+     ...f6 tapa, pero Bxf6 vuelve a la línea y la trampa se renueva: no es
+     salida (revisor de ajedrez, v1.69.1). Lo legal, al lado: si el peón que
+     tapa queda defendido (por el de e7), Bxf6 exf6 pierde el alfil y sí es
+     salida. Y tapar con algo que vale parecido y queda a tiro no lo es */
+  assert.equal(A.seComeAlQueAtrapa("6kr/5p1p/8/8/3B4/8/8/6K1 b - - 0 1", "h8"), false, "...f6 Bxf6: la trampa se renueva");
+  assert.equal(A.seComeAlQueAtrapa("r5k1/pp3ppp/8/8/4b3/8/PP3P1P/R5KR w - - 0 1", "h1"), false, "f3 Bxf3: la torre sigue atrapada");
+  assert.equal(A.seComeAlQueAtrapa("6kr/4pp1p/8/8/3B4/8/8/6K1 b - - 0 1", "h8"), true, "...f6 defendido por e7: tapa");
+  assert.equal(A.seComeAlQueAtrapa("6kr/3n3p/8/8/3B4/8/8/6K1 b - - 0 1", "h8"), false, "...Nf6 tapa pero el caballo queda a tiro: no es salida");
+});
+
+/* "ATRAPA", SOLO SI EL MOTOR GANA LO QUE SE GANA EN EL CAMBIO (revisor de
+   ajedrez, v1.69.1): el signo del turno, el mate de cada lado, sin
+   evaluación, y el corte justo en el umbral y una centésima abajo. */
+test("elMotorGanaLaPieza: la evaluación menos el material contra el cambio", () => {
+  const tras = (fen, san) => { const j = new Chess(fen); j.move(san); return j.fen(); };
+  /* 18...Be7: el caballo de a8, sin defensa (neto 3); negras, material −1 */
+  const be7 = { fen: tras("N4b1r/pp3kpp/3p4/3npp2/4n3/BP5P/P1P2PP1/R3R1K1 b - - 1 18", "Be7"), turno: "b" };
+  assert.equal(A.elMotorGanaLaPieza({ ...be7, evalBlancas: -104 }, "a8"), false, "+1,04 con −1: 2,04 < 2,5");
+  assert.equal(A.elMotorGanaLaPieza({ ...be7, evalBlancas: -150 }, "a8"), true, "justo en el umbral");
+  assert.equal(A.elMotorGanaLaPieza({ ...be7, evalBlancas: -149 }, "a8"), false, "una centésima abajo");
+  assert.equal(A.elMotorGanaLaPieza({ ...be7, evalBlancas: 150 }, "a8"), false, "el signo: es de negras");
+  assert.equal(A.elMotorGanaLaPieza({ ...be7, evalBlancas: 0, mateDe: "b" }, "a8"), true, "mate a favor");
+  assert.equal(A.elMotorGanaLaPieza({ ...be7, evalBlancas: -2000, mateDe: "w" }, "a8"), false, "mate en contra");
+  assert.equal(A.elMotorGanaLaPieza({ ...be7 }, "a8"), true, "sin evaluación, como antes");
+  /* la trampa de calidad: la torre de h1 defendida, atrapada por el alfil
+     (neto 2); el motor da 0,00 con material −2, y se dice */
+  const cal = { fen: tras("6k1/5ppp/8/8/8/3b4/PP5P/6KR b - - 0 1", "Be4"), turno: "b" };
+  assert.equal(A.elMotorGanaLaPieza({ ...cal, evalBlancas: 0 }, "h1"), true, "gana la calidad: 2 ≥ 1,5");
+});
