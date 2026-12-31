@@ -1085,6 +1085,14 @@
     #zonaRevision:not(.conVariante) .lateral > .tira { display: none; }
     #btnGirarTab, #btnFlecha { display: none; }
     #hojaAjustes.colgado.conAtajos .ajAtajos { display: block; }
+    /* [PC] LOS ATAJOS DE POSICIONES, AL PIE DE "CÓMO SE JUEGA" (etapa 4; la A
+       del revisor de UX entre cuatro): `?` abre el menú bajado hasta acá. El
+       menú scrollea adentro en vez de achicar sus filas */
+    #hojaPos > * { flex-shrink: 0; }
+    #hojaPos .ajAtajos { display: block; }
+    #hojaPos .ajAtajos:focus { outline: none; }
+    #hojaPos p.ajAtajos { margin: var(--e-3) var(--e-2) var(--e-1); }
+    #hojaPos dl.atajos { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--e-3); margin: 0 var(--e-2); }
     #hojaAjustes.colgado .ajAtajos:focus { outline: none; }
     /* las teclas en la columna de las etiquetas y lo que hacen en la de las
        pastillas: la misma grilla del menú (`display: contents`) */

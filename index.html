@@ -1344,6 +1344,18 @@
   #posTablero .coronaPz { cursor: pointer; outline: none; }
   @media (hover: hover) { #posTablero .coronaPz:hover .coronaAro { rx: var(--r-chico); ry: var(--r-chico); } }
   #posTablero .coronaPz:focus-visible .coronaAro { stroke: var(--acento); stroke-width: 2px; }
+  /* [PC] EL CURSOR DEL TECLADO (etapa 4): el aro de foco de §1.7 (2 px de
+     acento) en la casilla, adentro de ella; el tablero no lleva el suyo,
+     que sería un segundo aro alrededor de todo. Solo con `.conCursor`
+     (Tab o una flecha; el mouse lo apaga) */
+  #posTablero:focus-visible { outline: none; }
+  #posTablero .cursorPos { pointer-events: none; visibility: hidden; }
+  #posTablero .cursorPos rect { fill: none; vector-effect: non-scaling-stroke; }
+  #posTablero .cursorAro { stroke: var(--acento); stroke-width: 2px; }
+  #posTablero .cursorRaya { stroke: var(--fondo); stroke-width: 1px; }
+  #posTecladoAyuda { position: absolute; margin: 0; text-align: center; z-index: 1; pointer-events: none;
+                     font-size: var(--t-leyenda); line-height: 20px; color: var(--tenue); }
+  #posTablero.conCursor:focus .cursorPos { visibility: visible; }
   @media (prefers-reduced-motion: reduce) { #posTablero .coronaAro { transition: none; } }
 
   /* EN PANTALLA ANCHA, DOS COLUMNAS (v0.80). Las dos entran enteras en 700 de
@@ -2432,6 +2444,14 @@
     #zonaRevision:not(.conVariante) .lateral > .tira { display: none; }
     #btnGirarTab, #btnFlecha { display: none; }
     #hojaAjustes.colgado.conAtajos .ajAtajos { display: block; }
+    /* [PC] LOS ATAJOS DE POSICIONES, AL PIE DE "CÓMO SE JUEGA" (etapa 4; la A
+       del revisor de UX entre cuatro): `?` abre el menú bajado hasta acá. El
+       menú scrollea adentro en vez de achicar sus filas */
+    #hojaPos > * { flex-shrink: 0; }
+    #hojaPos .ajAtajos { display: block; }
+    #hojaPos .ajAtajos:focus { outline: none; }
+    #hojaPos p.ajAtajos { margin: var(--e-3) var(--e-2) var(--e-1); }
+    #hojaPos dl.atajos { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--e-3); margin: 0 var(--e-2); }
     #hojaAjustes.colgado .ajAtajos:focus { outline: none; }
     /* las teclas en la columna de las etiquetas y lo que hacen en la de las
        pastillas: la misma grilla del menú (`display: contents`) */
@@ -2565,7 +2585,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.68.1 · 30-12";
+  window.VERSION = "v1.69 · 31-12";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -3288,7 +3308,7 @@ try {
             aria-controls="hojaPos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="txtCompu" id="posNivelTxt"></span></button></div></div>
   <p id="posError" class="oculto"></p>
   <div id="posJuego">
-    <div id="posTablero"></div>
+    <div id="posTablero" tabindex="0" role="group" aria-label="Tablero: con las flechas elegís la casilla y con Enter la tocás"></div>
     <!-- JUGAR CON RELOJ (etapa 4, 28-dic; el revisor eligió la B en el celu
          y la A en la compu, entre cuatro): en el celu, una fila debajo del
          tablero, el rival a la izquierda y Juan a la derecha; en la compu
@@ -3307,7 +3327,7 @@ try {
          Deshacer y Pista mitad y mitad; abajo, chicos, lo que se lleva lo
          jugado a otro lado: Analizar (v1.5) y Copiar para el profe (v1.28).
          La fila no cambia en toda la partida, ni al terminar. -->
-    <div class="fila posAcciones"><button id="posDeshacer" title="Deshacer (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button><button id="posNota" type="button" aria-pressed="false" aria-controls="posNotaCaja" title="Nota: lo que pensás antes de jugar (N)" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="posNotaTxt">Nota</span></button></div>
+    <div class="fila posAcciones"><button id="posDeshacer" title="Deshacer (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button" title="Pista (P)" aria-keyshortcuts="P"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button><button id="posNota" type="button" aria-pressed="false" aria-controls="posNotaCaja" title="Nota: lo que pensás antes de jugar (N)" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="posNotaTxt">Nota</span></button></div>
     <!-- COPIAR PARA EL PROFE (v1.28, etapa 4; el revisor eligió la D entre
          tres): un renglón propio, aparte de las acciones de jugar, porque no
          juega: se lleva lo jugado afuera. A mitad de partida también. -->
@@ -3420,6 +3440,21 @@ try {
        con la A (Juan, 3-dic) -->
   <label class="ajFila"><span>Sonido al mover</span>
     <select id="posSonido" class="chico"><option value="no">no</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></label>
+  <!-- [PC] LOS ATAJOS DE POSICIONES (etapa 4), como los de la Partida al pie
+       de su tuerca: `?` abre acá. En el celu no van. -->
+  <p class="ajGrupo ajAtajos" id="posAtajos" tabindex="-1">Atajos de teclado</p>
+  <dl class="ajAtajos atajos">
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
+    <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>deshacer</dd>
+    <dt><kbd>p</kbd></dt><dd>pista</dd>
+    <dt><kbd>n</kbd></dt><dd>nota</dd>
+    <dt><kbd>Tab</kbd></dt><dd>llegar al tablero</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>en el tablero, elegir la casilla</dd>
+    <dt><kbd>Enter</kbd></dt><dd>en el tablero, tocarla</dd>
+    <dt><kbd>Esc</kbd></dt><dd>soltar la pieza o cerrar</dd>
+    <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
+  </dl>
 </div>
 <!-- NUEVA PARTIDA (v1.6): desde dónde arranca, las tres del mismo peso (es
      un menú: el principal de la pantalla sigue siendo "Otra vez") -->
@@ -3516,7 +3551,6 @@ try {
     <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
     <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
     <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
-    <dt><kbd>n</kbd></dt><dd>en Posiciones, la nota de la próxima jugada</dd>
     <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
     <dt><kbd>m</kbd></dt><dd>la flecha de la mejor</dd>
     <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
@@ -3549,6 +3583,7 @@ try {
      más que poner: ver HOJA-DE-RUTA.md. -->
 <!-- EL AVISO DE UN TOQUE (v1.27): flota al pie de la ventana, ver `avisar` -->
 <p id="aviso" class="oculto" role="status" aria-live="polite"></p>
+<p id="posTecladoAyuda" class="oculto" aria-hidden="true">Flechas: elegís la casilla · Enter: la tocás · Esc: soltás la pieza · ?: todos los atajos</p>
 <p class="pie" id="verPie"></p>
 
 <script type="module">
@@ -13993,6 +14028,8 @@ function pintarPosicion() {
       resalta: pp && pista.paso === 1 ? { sq: pp.desde } : null });
   GIRADO = g;
   if (cor) dibujarCorona(cor);
+  dibujarCursorPos();
+  ayudaTableroPos();
   /* la jugada que llega se desliza, la de Juan y la del motor (v1.33,
      `moverPiezas` en el tablero) */
   POS.llega = moverPiezas($("posTablero"), fen, POS.yo === "b");
@@ -14160,11 +14197,15 @@ $("posInicial").onclick = seguro("posición: desde la inicial", () => {
   abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "", seguir: false });
 });
 
-/* TOCAR LA PIEZA Y DESPUÉS ADÓNDE. Solo las de Juan y solo en su turno. */
+/* TOCAR LA PIEZA Y DESPUÉS ADÓNDE. Solo las de Juan y solo en su turno.
+   El dedo, el mouse y Enter sobre el cursor (`tocarCasillaPos`) son el
+   mismo toque. */
 $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   const r = ev.target.closest && ev.target.closest("[data-sq]");
-  if (!r || !POS || POS.error) return;
-  const sq = r.dataset.sq;
+  if (r) tocarCasillaPos(r.dataset.sq);
+}));
+function tocarCasillaPos(sq) {
+  if (!POS || POS.error) return;
   const c = juegoPos();
   /* mirando atrás no se mueve: el toque vuelve a la última, quieto y sin
      elegir pieza (el tablero cambia bajo el dedo; revisor de UX) */
@@ -14179,7 +14220,116 @@ $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   const p = c.get(sq);
   POS.desde = p && p.color === POS.yo && c.moves({ square: sq }).length && POS.desde !== sq ? sq : null;
   pintarPosicion();
-}));
+}
+
+/* [PC] EL TABLERO CON TECLADO (etapa 4, "Posiciones con teclado"; revisor
+   de UX, v1.1: Tab se salteaba el tablero). `#posTablero` se alcanza con
+   Tab; con el foco ahí, las flechas mueven un cursor de casilla en casilla
+   (en la dirección de la pantalla, también con negras) y Enter o Espacio
+   la tocan, igual que el dedo: elegir la pieza, elegir adónde, abrir la
+   columna de coronación. Escape suelta la pieza elegida. El cursor es el
+   aro de foco de §1.7 en la casilla, y se ve solo con el foco de teclado
+   (`.conCursor`, que prende Tab o una flecha y apaga el mouse): el clic no
+   enfoca el tablero, para que ← → sigan pasando jugadas al jugar con el
+   mouse. Arranca en la pieza elegida o en el rey de Juan. */
+let CURSOR_POS = null;
+function dibujarCursorPos() {
+  const svg = $("posTablero").querySelector("svg");
+  const r = CURSOR_POS && svg && svg.querySelector(`rect[data-sq="${CURSOR_POS}"]`);
+  if (!r) return;
+  const NS = "http://www.w3.org/2000/svg", x = +r.getAttribute("x"), y = +r.getAttribute("y"), L = +r.getAttribute("width");
+  /* 2 px de pantalla pegados al borde de la casilla, en todo ancho: el
+     trazo no escala (`vector-effect`) y el margen es 1 px de pantalla */
+  const vb = svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+  const m = vb && vb.width && w ? vb.width / w : .5;
+  /* y adentro, 1 px de `--fondo`: el acento solo da 1,5:1 contra las
+     casillas (revisor de UX, v1.69); con la raya oscura, 5:1 y 12,6:1 */
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "cursorPos");
+  g.innerHTML = `<rect class="cursorAro" x="${x + m}" y="${y + m}" width="${L - 2 * m}" height="${L - 2 * m}"/>` +
+    `<rect class="cursorRaya" x="${x + 2.5 * m}" y="${y + 2.5 * m}" width="${L - 5 * m}" height="${L - 5 * m}"/>`;
+  /* debajo de la columna de coronación, si está abierta */
+  const cor = svg.querySelector(".corona");
+  cor ? svg.insertBefore(g, cor) : svg.appendChild(g);
+  /* sobre la pieza elegida, el marco violeta se corre 4 px adentro para no
+     pegarse al cursor (solo con el cursor a la vista) */
+  if (CURSOR_POS === POS.desde && $("posTablero").classList.contains("conCursor")) {
+    const v = svg.querySelector('rect[stroke="#6a1b9a"]');
+    if (v) for (const [a, d] of [["x", 4 * m], ["y", 4 * m], ["width", -8 * m], ["height", -8 * m]]) v.setAttribute(a, +v.getAttribute(a) + d);
+  }
+}
+function cursorDeArranque() {
+  if (POS.desde) return POS.desde;
+  const c = juegoPos();
+  for (const f of c.board()) for (const x of f) if (x && x.type === "k" && x.color === POS.yo) return x.square;
+  return "e1";
+}
+/* sale `true` si la tecla era del tablero */
+function teclaTableroPos(ev) {
+  if (ev.target !== $("posTablero") || !POS || POS.error || ev.ctrlKey || ev.altKey || ev.metaKey) return false;
+  const k = ev.key;
+  const mov = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+  if (mov) {
+    ev.preventDefault();
+    $("posTablero").classList.add("conCursor");
+    if (!CURSOR_POS) CURSOR_POS = cursorDeArranque();
+    else {
+      const s = POS.yo === "b" ? -1 : 1;
+      const f = Math.min(7, Math.max(0, CURSOR_POS.charCodeAt(0) - 97 + s * mov[0]));
+      const r = Math.min(7, Math.max(0, +CURSOR_POS[1] - 1 + s * mov[1]));
+      CURSOR_POS = String.fromCharCode(97 + f) + (r + 1);
+    }
+    pintarPosicion();
+    return true;
+  }
+  if (k === "Enter" || k === " ") {
+    ev.preventDefault();
+    $("posTablero").classList.add("conCursor");
+    if (!CURSOR_POS) { CURSOR_POS = cursorDeArranque(); pintarPosicion(); return true; }
+    tocarCasillaPos(CURSOR_POS);
+    return true;
+  }
+  if (k === "Escape" && POS.desde) { ev.preventDefault(); POS.desde = null; pintarPosicion(); return true; }
+  return false;
+}
+/* el clic no enfoca el tablero, pero suelta lo que tenía el foco (la caja
+   de la Nota), como cualquier clic afuera (revisor de UX, v1.69) */
+$("posTablero").addEventListener("mousedown", ev => {
+  ev.preventDefault();
+  const a = document.activeElement;
+  if (a && a !== $("posTablero") && !$("posTablero").contains(a) && a !== document.body) a.blur();
+  if ($("posTablero").classList.contains("conCursor")) { $("posTablero").classList.remove("conCursor"); pintarPosicion(); }
+});
+$("posTablero").addEventListener("focus", () => {
+  if (ENTRADA !== "tecla" || !POS) return;
+  if (!CURSOR_POS) CURSOR_POS = cursorDeArranque();
+  $("posTablero").classList.add("conCursor");
+  pintarPosicion();
+});
+$("posTablero").addEventListener("blur", () => {
+  if (!$("posTablero").classList.contains("conCursor")) return;
+  /* el foco que pasa a la columna de coronación no apaga el cursor */
+  setTimeout(() => { if (!$("posTablero").contains(document.activeElement)) { $("posTablero").classList.remove("conCursor"); if (POS) pintarPosicion(); } });
+});
+window.addEventListener("resize", () => ayudaTableroPos());
+/* [PC] EL RENGLÓN DE AYUDA, MIENTRAS EL TABLERO TIENE EL FOCO DE TECLADO
+   (la D del revisor de UX, sumada a la A): con el foco ahí las flechas
+   dejan de pasar jugadas, y ese cambio de modo es lo único que no se
+   adivina. Bajo las letras, sin tomar lugar: si en ese alto no entra
+   dentro de la ventana, no sale. Solo en la compu. */
+function ayudaTableroPos() {
+  const p = $("posTecladoAyuda"), t = $("posTablero"), svg = t.querySelector("svg");
+  /* terminada o mirando atrás, Enter no toca nada: el renglón no sale
+     (revisor de UX, v1.69) */
+  const ver = !!svg && AJ_COMPU() && VISTA === "posicion" && t.classList.contains("conCursor") && document.activeElement === t &&
+              !!POS && !finPos() && !mirandoAtras();
+  if (ver) {
+    const r = svg.getBoundingClientRect();
+    ver && (p.style.left = Math.round(r.left + scrollX) + "px", p.style.width = Math.round(r.width) + "px",
+            p.style.top = Math.round(r.bottom + scrollY + 4) + "px");
+    p.classList.toggle("oculto", r.bottom + 4 + 20 > innerHeight);
+  } else p.classList.add("oculto");
+}
 
 /* ELEGIR LA PIEZA AL CORONAR (v1.68; la A de cuatro, como lichess): una
    columna de cuatro círculos sobre la casilla de llegada, hacia el centro
@@ -14213,13 +14363,25 @@ function cerrarCorona(foco) {
   if (!POS || !POS.corona) return;
   POS.corona = null; POS.desde = null;
   pintarPosicion();
-  if (foco) { const t = $("posTablero").querySelector("svg"); if (t) { t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } }
+  if (foco) focoAlTableroPos();
+}
+/* el foco vuelve a `#posTablero`, que es el que atiende las flechas, con el
+   cursor donde quedó (revisor de UX, v1.69: iba al svg de adentro o a
+   <body>, y había que volver con cuatro Tab) */
+function focoAlTableroPos(sq) {
+  if (sq) CURSOR_POS = sq;
+  $("posTablero").classList.add("conCursor");
+  $("posTablero").focus({ preventScroll: true });
+  pintarPosicion();
 }
 function elegirCorona(p) {
   const k = POS && POS.corona;
   if (!k || !coronaVale()) return cerrarCorona();
   POS.corona = null;
+  /* con teclado, el foco estaba en la pieza de la columna, que se va */
+  const conTecla = $("posTablero").contains(document.activeElement);
   moverPos(k.desde + k.hasta + p);
+  if (conTecla) focoAlTableroPos(k.hasta);
 }
 const coronaAbierta = () => !!(POS && POS.corona);
 function dibujarCorona(k) {
@@ -17962,7 +18124,7 @@ document.addEventListener("keydown", seguro("teclas", ev => {
      abiertos, las flechas no tienen que estar navegando la partida de atrás. */
   /* la hoja de Posiciones (v1.2), con las mismas dos reglas */
   if (hojaPosAbierta()) {
-    if (tecla === "Escape") { ev.preventDefault(); verHojaPos(false); }
+    if (tecla === "Escape" || (tecla === "?" && HOJA_POS === "hojaPos")) { ev.preventDefault(); verHojaPos(false); }
     if (tecla === "Tab") tabAdentro($(HOJA_POS), ev);
     return;
   }
@@ -18010,6 +18172,26 @@ document.addEventListener("keydown", seguro("teclas", ev => {
   /* [PC] EN POSICIONES, Ctrl/Cmd+Z deshace (v1.2.1, revisor; ← también
      hasta que llegó navegar). No mientras se escribe ni se elige en un
      select, y nunca con la Partida a la vista. */
+  /* [PC] con el foco en el tablero, las flechas mueven el cursor y Enter
+     toca (`teclaTableroPos`, etapa 4) */
+  if (VISTA === "posicion" && teclaTableroPos(ev)) return;
+  /* [PC] P pide la Pista (etapa 4, "Posiciones con teclado"): como N, la
+     inicial de lo que hace; la "p" de la Partida (previo error) vive en otra
+     pantalla y no se cruza */
+  if (VISTA === "posicion" && sola && !ev.shiftKey && tecla.toLowerCase() === "p" && !ev.target.matches("input, select, textarea")) {
+    ev.preventDefault();
+    if (!$("posPista").disabled) $("posPista").click();
+    return;
+  }
+  /* [PC] `?` ABRE "CÓMO SE JUEGA" BAJADO HASTA LOS ATAJOS (etapa 4), como
+     la tuerca en la Partida: la misma tecla dice lo mismo en las dos */
+  if (VISTA === "posicion" && tecla === "?" && sola && AJ_COMPU() && !ev.target.matches("input, select, textarea")) {
+    ev.preventDefault();
+    verHojaPos(true, "hojaPos");
+    $("posAtajos").scrollIntoView({ block: "start" });
+    $("posAtajos").focus({ preventScroll: true });
+    return;
+  }
   /* [PC] N dicta o escribe la nota de la próxima jugada (11-dic) */
   if (VISTA === "posicion" && sola && !ev.shiftKey && tecla.toLowerCase() === "n" && !ev.target.matches("input, select, textarea")) {
     ev.preventDefault();

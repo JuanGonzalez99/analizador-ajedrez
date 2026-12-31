@@ -469,7 +469,7 @@ try {
             aria-controls="hojaPos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="txtCompu" id="posNivelTxt"></span></button></div></div>
   <p id="posError" class="oculto"></p>
   <div id="posJuego">
-    <div id="posTablero"></div>
+    <div id="posTablero" tabindex="0" role="group" aria-label="Tablero: con las flechas elegís la casilla y con Enter la tocás"></div>
     <!-- JUGAR CON RELOJ (etapa 4, 28-dic; el revisor eligió la B en el celu
          y la A en la compu, entre cuatro): en el celu, una fila debajo del
          tablero, el rival a la izquierda y Juan a la derecha; en la compu
@@ -488,7 +488,7 @@ try {
          Deshacer y Pista mitad y mitad; abajo, chicos, lo que se lleva lo
          jugado a otro lado: Analizar (v1.5) y Copiar para el profe (v1.28).
          La fila no cambia en toda la partida, ni al terminar. -->
-    <div class="fila posAcciones"><button id="posDeshacer" title="Deshacer (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button><button id="posNota" type="button" aria-pressed="false" aria-controls="posNotaCaja" title="Nota: lo que pensás antes de jugar (N)" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="posNotaTxt">Nota</span></button></div>
+    <div class="fila posAcciones"><button id="posDeshacer" title="Deshacer (Ctrl+Z)" aria-keyshortcuts="Control+Z Meta+Z"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deshacer</button><button id="posPista" type="button" title="Pista (P)" aria-keyshortcuts="P"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="posPistaTxt">Pista</span></button><button id="posNota" type="button" aria-pressed="false" aria-controls="posNotaCaja" title="Nota: lo que pensás antes de jugar (N)" aria-keyshortcuts="N"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="posNotaTxt">Nota</span></button></div>
     <!-- COPIAR PARA EL PROFE (v1.28, etapa 4; el revisor eligió la D entre
          tres): un renglón propio, aparte de las acciones de jugar, porque no
          juega: se lleva lo jugado afuera. A mitad de partida también. -->
@@ -601,6 +601,21 @@ try {
        con la A (Juan, 3-dic) -->
   <label class="ajFila"><span>Sonido al mover</span>
     <select id="posSonido" class="chico"><option value="no">no</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></label>
+  <!-- [PC] LOS ATAJOS DE POSICIONES (etapa 4), como los de la Partida al pie
+       de su tuerca: `?` abre acá. En el celu no van. -->
+  <p class="ajGrupo ajAtajos" id="posAtajos" tabindex="-1">Atajos de teclado</p>
+  <dl class="ajAtajos atajos">
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
+    <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>deshacer</dd>
+    <dt><kbd>p</kbd></dt><dd>pista</dd>
+    <dt><kbd>n</kbd></dt><dd>nota</dd>
+    <dt><kbd>Tab</kbd></dt><dd>llegar al tablero</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>en el tablero, elegir la casilla</dd>
+    <dt><kbd>Enter</kbd></dt><dd>en el tablero, tocarla</dd>
+    <dt><kbd>Esc</kbd></dt><dd>soltar la pieza o cerrar</dd>
+    <dt><kbd>?</kbd></dt><dd>estos atajos</dd>
+  </dl>
 </div>
 <!-- NUEVA PARTIDA (v1.6): desde dónde arranca, las tres del mismo peso (es
      un menú: el principal de la pantalla sigue siendo "Otra vez") -->
@@ -697,7 +712,6 @@ try {
     <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>jugada anterior y siguiente</dd>
     <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>principio y final</dd>
     <dt><kbd>n</kbd> <kbd>p</kbd></dt><dd>próximo y previo error</dd>
-    <dt><kbd>n</kbd></dt><dd>en Posiciones, la nota de la próxima jugada</dd>
     <dt><kbd>f</kbd></dt><dd>girar el tablero</dd>
     <dt><kbd>m</kbd></dt><dd>la flecha de la mejor</dd>
     <dt><kbd>Esc</kbd></dt><dd>salir de la variante o cerrar</dd>
@@ -730,6 +744,7 @@ try {
      más que poner: ver HOJA-DE-RUTA.md. -->
 <!-- EL AVISO DE UN TOQUE (v1.27): flota al pie de la ventana, ver `avisar` -->
 <p id="aviso" class="oculto" role="status" aria-live="polite"></p>
+<p id="posTecladoAyuda" class="oculto" aria-hidden="true">Flechas: elegís la casilla · Enter: la tocás · Esc: soltás la pieza · ?: todos los atajos</p>
 <p class="pie" id="verPie"></p>
 
 <script type="module">

@@ -328,7 +328,7 @@ document.addEventListener("keydown", seguro("teclas", ev => {
      abiertos, las flechas no tienen que estar navegando la partida de atrás. */
   /* la hoja de Posiciones (v1.2), con las mismas dos reglas */
   if (hojaPosAbierta()) {
-    if (tecla === "Escape") { ev.preventDefault(); verHojaPos(false); }
+    if (tecla === "Escape" || (tecla === "?" && HOJA_POS === "hojaPos")) { ev.preventDefault(); verHojaPos(false); }
     if (tecla === "Tab") tabAdentro($(HOJA_POS), ev);
     return;
   }
@@ -376,6 +376,26 @@ document.addEventListener("keydown", seguro("teclas", ev => {
   /* [PC] EN POSICIONES, Ctrl/Cmd+Z deshace (v1.2.1, revisor; ← también
      hasta que llegó navegar). No mientras se escribe ni se elige en un
      select, y nunca con la Partida a la vista. */
+  /* [PC] con el foco en el tablero, las flechas mueven el cursor y Enter
+     toca (`teclaTableroPos`, etapa 4) */
+  if (VISTA === "posicion" && teclaTableroPos(ev)) return;
+  /* [PC] P pide la Pista (etapa 4, "Posiciones con teclado"): como N, la
+     inicial de lo que hace; la "p" de la Partida (previo error) vive en otra
+     pantalla y no se cruza */
+  if (VISTA === "posicion" && sola && !ev.shiftKey && tecla.toLowerCase() === "p" && !ev.target.matches("input, select, textarea")) {
+    ev.preventDefault();
+    if (!$("posPista").disabled) $("posPista").click();
+    return;
+  }
+  /* [PC] `?` ABRE "CÓMO SE JUEGA" BAJADO HASTA LOS ATAJOS (etapa 4), como
+     la tuerca en la Partida: la misma tecla dice lo mismo en las dos */
+  if (VISTA === "posicion" && tecla === "?" && sola && AJ_COMPU() && !ev.target.matches("input, select, textarea")) {
+    ev.preventDefault();
+    verHojaPos(true, "hojaPos");
+    $("posAtajos").scrollIntoView({ block: "start" });
+    $("posAtajos").focus({ preventScroll: true });
+    return;
+  }
   /* [PC] N dicta o escribe la nota de la próxima jugada (11-dic) */
   if (VISTA === "posicion" && sola && !ev.shiftKey && tecla.toLowerCase() === "n" && !ev.target.matches("input, select, textarea")) {
     ev.preventDefault();

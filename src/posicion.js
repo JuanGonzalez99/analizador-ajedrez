@@ -1066,6 +1066,8 @@ function pintarPosicion() {
       resalta: pp && pista.paso === 1 ? { sq: pp.desde } : null });
   GIRADO = g;
   if (cor) dibujarCorona(cor);
+  dibujarCursorPos();
+  ayudaTableroPos();
   /* la jugada que llega se desliza, la de Juan y la del motor (v1.33,
      `moverPiezas` en el tablero) */
   POS.llega = moverPiezas($("posTablero"), fen, POS.yo === "b");
@@ -1233,11 +1235,15 @@ $("posInicial").onclick = seguro("posición: desde la inicial", () => {
   abrirPosicion(FEN_INICIAL, { color: POS ? POS.yo : "w", link: "", seguir: false });
 });
 
-/* TOCAR LA PIEZA Y DESPUÉS ADÓNDE. Solo las de Juan y solo en su turno. */
+/* TOCAR LA PIEZA Y DESPUÉS ADÓNDE. Solo las de Juan y solo en su turno.
+   El dedo, el mouse y Enter sobre el cursor (`tocarCasillaPos`) son el
+   mismo toque. */
 $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   const r = ev.target.closest && ev.target.closest("[data-sq]");
-  if (!r || !POS || POS.error) return;
-  const sq = r.dataset.sq;
+  if (r) tocarCasillaPos(r.dataset.sq);
+}));
+function tocarCasillaPos(sq) {
+  if (!POS || POS.error) return;
   const c = juegoPos();
   /* mirando atrás no se mueve: el toque vuelve a la última, quieto y sin
      elegir pieza (el tablero cambia bajo el dedo; revisor de UX) */
@@ -1252,7 +1258,116 @@ $("posTablero").addEventListener("click", seguro("posición: tocar", ev => {
   const p = c.get(sq);
   POS.desde = p && p.color === POS.yo && c.moves({ square: sq }).length && POS.desde !== sq ? sq : null;
   pintarPosicion();
-}));
+}
+
+/* [PC] EL TABLERO CON TECLADO (etapa 4, "Posiciones con teclado"; revisor
+   de UX, v1.1: Tab se salteaba el tablero). `#posTablero` se alcanza con
+   Tab; con el foco ahí, las flechas mueven un cursor de casilla en casilla
+   (en la dirección de la pantalla, también con negras) y Enter o Espacio
+   la tocan, igual que el dedo: elegir la pieza, elegir adónde, abrir la
+   columna de coronación. Escape suelta la pieza elegida. El cursor es el
+   aro de foco de §1.7 en la casilla, y se ve solo con el foco de teclado
+   (`.conCursor`, que prende Tab o una flecha y apaga el mouse): el clic no
+   enfoca el tablero, para que ← → sigan pasando jugadas al jugar con el
+   mouse. Arranca en la pieza elegida o en el rey de Juan. */
+let CURSOR_POS = null;
+function dibujarCursorPos() {
+  const svg = $("posTablero").querySelector("svg");
+  const r = CURSOR_POS && svg && svg.querySelector(`rect[data-sq="${CURSOR_POS}"]`);
+  if (!r) return;
+  const NS = "http://www.w3.org/2000/svg", x = +r.getAttribute("x"), y = +r.getAttribute("y"), L = +r.getAttribute("width");
+  /* 2 px de pantalla pegados al borde de la casilla, en todo ancho: el
+     trazo no escala (`vector-effect`) y el margen es 1 px de pantalla */
+  const vb = svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+  const m = vb && vb.width && w ? vb.width / w : .5;
+  /* y adentro, 1 px de `--fondo`: el acento solo da 1,5:1 contra las
+     casillas (revisor de UX, v1.69); con la raya oscura, 5:1 y 12,6:1 */
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "cursorPos");
+  g.innerHTML = `<rect class="cursorAro" x="${x + m}" y="${y + m}" width="${L - 2 * m}" height="${L - 2 * m}"/>` +
+    `<rect class="cursorRaya" x="${x + 2.5 * m}" y="${y + 2.5 * m}" width="${L - 5 * m}" height="${L - 5 * m}"/>`;
+  /* debajo de la columna de coronación, si está abierta */
+  const cor = svg.querySelector(".corona");
+  cor ? svg.insertBefore(g, cor) : svg.appendChild(g);
+  /* sobre la pieza elegida, el marco violeta se corre 4 px adentro para no
+     pegarse al cursor (solo con el cursor a la vista) */
+  if (CURSOR_POS === POS.desde && $("posTablero").classList.contains("conCursor")) {
+    const v = svg.querySelector('rect[stroke="#6a1b9a"]');
+    if (v) for (const [a, d] of [["x", 4 * m], ["y", 4 * m], ["width", -8 * m], ["height", -8 * m]]) v.setAttribute(a, +v.getAttribute(a) + d);
+  }
+}
+function cursorDeArranque() {
+  if (POS.desde) return POS.desde;
+  const c = juegoPos();
+  for (const f of c.board()) for (const x of f) if (x && x.type === "k" && x.color === POS.yo) return x.square;
+  return "e1";
+}
+/* sale `true` si la tecla era del tablero */
+function teclaTableroPos(ev) {
+  if (ev.target !== $("posTablero") || !POS || POS.error || ev.ctrlKey || ev.altKey || ev.metaKey) return false;
+  const k = ev.key;
+  const mov = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+  if (mov) {
+    ev.preventDefault();
+    $("posTablero").classList.add("conCursor");
+    if (!CURSOR_POS) CURSOR_POS = cursorDeArranque();
+    else {
+      const s = POS.yo === "b" ? -1 : 1;
+      const f = Math.min(7, Math.max(0, CURSOR_POS.charCodeAt(0) - 97 + s * mov[0]));
+      const r = Math.min(7, Math.max(0, +CURSOR_POS[1] - 1 + s * mov[1]));
+      CURSOR_POS = String.fromCharCode(97 + f) + (r + 1);
+    }
+    pintarPosicion();
+    return true;
+  }
+  if (k === "Enter" || k === " ") {
+    ev.preventDefault();
+    $("posTablero").classList.add("conCursor");
+    if (!CURSOR_POS) { CURSOR_POS = cursorDeArranque(); pintarPosicion(); return true; }
+    tocarCasillaPos(CURSOR_POS);
+    return true;
+  }
+  if (k === "Escape" && POS.desde) { ev.preventDefault(); POS.desde = null; pintarPosicion(); return true; }
+  return false;
+}
+/* el clic no enfoca el tablero, pero suelta lo que tenía el foco (la caja
+   de la Nota), como cualquier clic afuera (revisor de UX, v1.69) */
+$("posTablero").addEventListener("mousedown", ev => {
+  ev.preventDefault();
+  const a = document.activeElement;
+  if (a && a !== $("posTablero") && !$("posTablero").contains(a) && a !== document.body) a.blur();
+  if ($("posTablero").classList.contains("conCursor")) { $("posTablero").classList.remove("conCursor"); pintarPosicion(); }
+});
+$("posTablero").addEventListener("focus", () => {
+  if (ENTRADA !== "tecla" || !POS) return;
+  if (!CURSOR_POS) CURSOR_POS = cursorDeArranque();
+  $("posTablero").classList.add("conCursor");
+  pintarPosicion();
+});
+$("posTablero").addEventListener("blur", () => {
+  if (!$("posTablero").classList.contains("conCursor")) return;
+  /* el foco que pasa a la columna de coronación no apaga el cursor */
+  setTimeout(() => { if (!$("posTablero").contains(document.activeElement)) { $("posTablero").classList.remove("conCursor"); if (POS) pintarPosicion(); } });
+});
+window.addEventListener("resize", () => ayudaTableroPos());
+/* [PC] EL RENGLÓN DE AYUDA, MIENTRAS EL TABLERO TIENE EL FOCO DE TECLADO
+   (la D del revisor de UX, sumada a la A): con el foco ahí las flechas
+   dejan de pasar jugadas, y ese cambio de modo es lo único que no se
+   adivina. Bajo las letras, sin tomar lugar: si en ese alto no entra
+   dentro de la ventana, no sale. Solo en la compu. */
+function ayudaTableroPos() {
+  const p = $("posTecladoAyuda"), t = $("posTablero"), svg = t.querySelector("svg");
+  /* terminada o mirando atrás, Enter no toca nada: el renglón no sale
+     (revisor de UX, v1.69) */
+  const ver = !!svg && AJ_COMPU() && VISTA === "posicion" && t.classList.contains("conCursor") && document.activeElement === t &&
+              !!POS && !finPos() && !mirandoAtras();
+  if (ver) {
+    const r = svg.getBoundingClientRect();
+    ver && (p.style.left = Math.round(r.left + scrollX) + "px", p.style.width = Math.round(r.width) + "px",
+            p.style.top = Math.round(r.bottom + scrollY + 4) + "px");
+    p.classList.toggle("oculto", r.bottom + 4 + 20 > innerHeight);
+  } else p.classList.add("oculto");
+}
 
 /* ELEGIR LA PIEZA AL CORONAR (v1.68; la A de cuatro, como lichess): una
    columna de cuatro círculos sobre la casilla de llegada, hacia el centro
@@ -1286,13 +1401,25 @@ function cerrarCorona(foco) {
   if (!POS || !POS.corona) return;
   POS.corona = null; POS.desde = null;
   pintarPosicion();
-  if (foco) { const t = $("posTablero").querySelector("svg"); if (t) { t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } }
+  if (foco) focoAlTableroPos();
+}
+/* el foco vuelve a `#posTablero`, que es el que atiende las flechas, con el
+   cursor donde quedó (revisor de UX, v1.69: iba al svg de adentro o a
+   <body>, y había que volver con cuatro Tab) */
+function focoAlTableroPos(sq) {
+  if (sq) CURSOR_POS = sq;
+  $("posTablero").classList.add("conCursor");
+  $("posTablero").focus({ preventScroll: true });
+  pintarPosicion();
 }
 function elegirCorona(p) {
   const k = POS && POS.corona;
   if (!k || !coronaVale()) return cerrarCorona();
   POS.corona = null;
+  /* con teclado, el foco estaba en la pieza de la columna, que se va */
+  const conTecla = $("posTablero").contains(document.activeElement);
   moverPos(k.desde + k.hasta + p);
+  if (conTecla) focoAlTableroPos(k.hasta);
 }
 const coronaAbierta = () => !!(POS && POS.corona);
 function dibujarCorona(k) {

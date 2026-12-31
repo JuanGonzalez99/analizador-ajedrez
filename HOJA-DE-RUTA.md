@@ -214,7 +214,8 @@ alarga se ve, igual que una etapa.
   tableritos arriba y el resto vacío", "El esqueleto de la tabla de
   Aprender no tiene el alto de lo que llega" y "[PC] «Editar» de Mis
   posiciones pasa a decir «Listo» en la compu" y "Ofrecer tablas en
-  Posiciones" (26-dic); y de la Pista (v1.38): "El texto para el profe repite un
+  Posiciones" (26-dic); y de la v1.69: "[PC] Con `?`, el menú de Posiciones corta el
+  grupo de arriba"; y de la Pista (v1.38): "El texto para el profe repite un
   número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
   (v1.66.2, Arreglos); y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
@@ -586,7 +587,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       `PROFE.md`.~~ Hecho en la v1.66 (28-dic): la cadencia en Nueva partida y en el link (`reloj=5+3`), en el celu una fila debajo del tablero y en la compu el rival arriba y Juan abajo del panel (B y A de cuatro); el motor piensa con un tope de tiempo sin cambiar de fuerza, la memoria se sigue limpiando, se gana por tiempo y Deshacer vuelve el reloj (traspaso, v1.66).
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
-      por la pantalla que tocan, o al final si no: "[PC] Posiciones con teclado", "Arrastrar piezas en
+      por la pantalla que tocan, o al final si no: "Arrastrar piezas en
       Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
       después de las sumas", "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
@@ -888,7 +889,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 
 - [x] ~~**Posiciones: elegir la pieza al coronar** (v1.1). Hoy va siempre a
       dama. Una fila de cuatro piezas sobre la casilla, como lichess.~~ Hecho en la v1.68 (30-dic): una columna de cuatro sobre la casilla, con velo; tocar afuera cancela (la A de cuatro; traspaso, v1.68).
-- [ ] **[PC] Posiciones con teclado** (revisor de UX, v1.1; desde la v1.65
+- [x] ~~**[PC] Posiciones con teclado** (revisor de UX, v1.1; desde la v1.65
       ← → navegan las jugadas, Inicio y Fin van a las puntas y Deshacer es
       Ctrl/Cmd+Z, con su `title`): Tab se saltea
       el tablero; el resto de la app se juega con teclado desde la v0.153.
@@ -896,7 +897,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       Deshacer ni la Pista (en `gestos.js` las teclas solo atienden la hoja);
       §1.12 pide atajo para lo que se hace seguido, y que se vea. ¿Qué teclas
       (Deshacer, Pista, Otra vez) sin pisar las de la Partida, y dónde se
-      muestran (el título al pasar el mouse, la ayuda con `?`)?
+      muestran (el título al pasar el mouse, la ayuda con `?`)?~~ Hecho en la v1.69 (31-dic): Tab llega al tablero, las flechas mueven un cursor y Enter toca; P pide la Pista; `?` abre "Cómo se juega" bajado hasta sus atajos, y un renglón bajo el tablero con el foco (la A con la D, de cuatro; traspaso, v1.69).
 - [ ] **Arrastrar piezas en Posiciones y en Armar**:
   - **Posiciones: arrastrar la pieza** (v1.1). Hoy es tocar y tocar; el
         arrastre de la Partida está atado a `#tablero`.
@@ -1665,3 +1666,9 @@ Pendientes que estaban anotados solo en el traspaso.
       archivo no mira tan hondo (llega a la jugada 12). Que `finGente`
       distinga los dos casos con el largo del camino, y ver si `irExpl`
       tiene que cortar en el tope.
+- [ ] **[PC] Con `?`, el menú de Posiciones corta el grupo de arriba**
+      (revisor de UX, v1.69). `?` abre "Cómo se juega" bajado hasta "Atajos
+      de teclado" (`#posAtajos`, desde el `keydown` de `gestos.js`); a
+      1366×768 el menú no puede bajar tanto y arriba quedan las pastillas de
+      "Variedad" sin su rótulo. Que baje hasta el comienzo de un grupo y no
+      a la mitad, sin cortar la lista de atajos abajo.

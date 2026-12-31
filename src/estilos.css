@@ -1334,4 +1334,16 @@
   #posTablero .coronaPz { cursor: pointer; outline: none; }
   @media (hover: hover) { #posTablero .coronaPz:hover .coronaAro { rx: var(--r-chico); ry: var(--r-chico); } }
   #posTablero .coronaPz:focus-visible .coronaAro { stroke: var(--acento); stroke-width: 2px; }
+  /* [PC] EL CURSOR DEL TECLADO (etapa 4): el aro de foco de §1.7 (2 px de
+     acento) en la casilla, adentro de ella; el tablero no lleva el suyo,
+     que sería un segundo aro alrededor de todo. Solo con `.conCursor`
+     (Tab o una flecha; el mouse lo apaga) */
+  #posTablero:focus-visible { outline: none; }
+  #posTablero .cursorPos { pointer-events: none; visibility: hidden; }
+  #posTablero .cursorPos rect { fill: none; vector-effect: non-scaling-stroke; }
+  #posTablero .cursorAro { stroke: var(--acento); stroke-width: 2px; }
+  #posTablero .cursorRaya { stroke: var(--fondo); stroke-width: 1px; }
+  #posTecladoAyuda { position: absolute; margin: 0; text-align: center; z-index: 1; pointer-events: none;
+                     font-size: var(--t-leyenda); line-height: 20px; color: var(--tenue); }
+  #posTablero.conCursor:focus .cursorPos { visibility: visible; }
   @media (prefers-reduced-motion: reduce) { #posTablero .coronaAro { transition: none; } }
