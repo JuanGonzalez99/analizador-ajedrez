@@ -1378,6 +1378,78 @@ const modosALaVista = pg => pg.evaluate(() => [...document.querySelectorAll("[ar
   .filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== "hidden")
   .map(b => (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30)));
 
+/* EL ALTO DE LAS FILAS REPETIDAS, IGUAL ENTRE ESTADOS (revisor de UX,
+   variantes de la v1.63; causa A: en la C a 1366 los títulos de Mis
+   posiciones pasaban a dos y tres renglones al entrar a Editar, y cada
+   estado se miró por separado). `altosDeFilas` anota, por cada grupo de
+   hermanos visibles de la misma etiqueta y clase (dos o más: una lista, una
+   grilla, una tabla), el alto de cada fila, con una llave que es el padre,
+   la clase y el principio del texto de la fila (no el índice: así un estado
+   vacío y uno lleno no comparan filas distintas). `filasQueCambianDeAlto`
+   compara, para cada variante y tamaño, la misma fila en dos estados: OJO
+   si cambia más de 1 px. Lo legal, al lado: una fila que suma un renglón
+   por un dato propio (un "Lograda" de dos renglones) mide lo mismo en los
+   dos estados y no grita; una fila abierta a propósito (`[open]`,
+   `[aria-expanded=true]`, adentro o en ella) no se mide; y una fila que
+   está en un solo estado no se compara. Atrapa toda fila que gana un
+   control al abrir un modo, un hover que suma un botón, una insignia que
+   aparece, en toda pantalla. */
+export const altosDeFilas = pg => pg.evaluate(() => {
+  const out = {};
+  const nombre = e => e.id ? "#" + e.id : e.tagName.toLowerCase() + (e.classList.length ? "." + [...e.classList].join(".") : "");
+  const visible = e => { const r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
+  for (const p of document.querySelectorAll("body *")) {
+    if (p.closest("svg") || p.children.length < 2 || !visible(p)) continue;
+    const grupos = new Map();
+    for (const c of p.children) {
+      if (!visible(c)) continue;
+      const k = c.tagName + "." + [...c.classList].filter(x => !/^(sel|aca|pend|activa?|on|hover|foco)$/.test(x)).sort().join(".");
+      (grupos.get(k) || grupos.set(k, []).get(k)).push(c);
+    }
+    let cam = []; for (let a = p; a && a !== document.body && cam.length < 3; a = a.parentElement) { cam.unshift(nombre(a)); if (a.id) break; }
+    for (const [k, l] of grupos) {
+      if (l.length < 2) continue;
+      const vistos = {};
+      for (const c of l) {
+        if (c.matches("[open], [aria-expanded=true]") || c.querySelector("[open], [aria-expanded=true]")) continue;
+        /* el primer texto propio, sin el de los botones: el control que
+           suma un modo no cambia la llave */
+        const tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+          n.textContent.trim() && !n.parentElement.closest("button, [role=button], input, select") ? 1 : 3 });
+        const t = ((tw.nextNode() || {}).textContent || "").trim().slice(0, 24);
+        const base = cam.join(" > ") + " > " + k + " «" + t + "»";
+        vistos[base] = (vistos[base] || 0) + 1;
+        out[base + (vistos[base] > 1 ? " #" + vistos[base] : "")] = Math.round(c.getBoundingClientRect().height);
+      }
+    }
+  }
+  return out;
+});
+/* `porEstado`: { estado: { variante: { tamaño: altosDeFilas } } } → renglones OJO */
+export function filasQueCambianDeAlto(porEstado, { tope = 6 } = {}) {
+  const ojo = [];
+  const est = Object.keys(porEstado);
+  const vars = new Set(est.flatMap(e => Object.keys(porEstado[e] || {})));
+  for (const v of vars) {
+    let n = 0;
+    const dichas = new Set();
+    for (let i = 0; i < est.length; i++) for (let j = i + 1; j < est.length; j++) {
+      const A = (porEstado[est[i]] || {})[v] || {}, B = (porEstado[est[j]] || {})[v] || {};
+      for (const w of Object.keys(A)) { if (!B[w]) continue;
+        for (const [k, a] of Object.entries(A[w])) {
+          const b = B[w][k];
+          if (b === undefined || Math.abs(a - b) <= 1 || dichas.has(k)) continue;
+          dichas.add(k);
+          if (n++ < tope) ojo.push(`la variante ${v} a ${w}: ${k} mide ${a} en «${est[i]}» y ${b} en «${est[j]}»`);
+        }
+      }
+    }
+    if (n > tope) ojo.push(`la variante ${v}: y ${n - tope} filas más que cambian de alto`);
+  }
+  return ojo;
+}
+
 export async function pantallas(pg, opciones) {
   const { estados = null, nombre, sin = {} } = opciones;
   {
@@ -1405,6 +1477,9 @@ export async function pantallas(pg, opciones) {
     porEstado[e.clave] = await pantallasEnUnEstado(pg, { ...opciones, nombre: `${nombre}-${e.clave}`, estado: e });
     if (e.despues) { await e.despues(pg); await pg.waitForTimeout(80); }
   }
+  for (const o of filasQueCambianDeAlto(Object.fromEntries(Object.entries(porEstado)
+    .map(([k, x]) => [k, Object.fromEntries(x.medidas.map(m => [m.clave, m.altos || {}]))]))))
+    console.log(`OJO: ${nombre}: una fila repetida cambia de alto entre estados: ${o}`);
   const l = Object.values(porEstado);
   return { porEstado, sueltas: l.flatMap(x => x.sueltas), juntas: l.map(x => x.juntas),
            mirar: l.map(x => x.mirar), medidas: l.flatMap((x, i) => x.medidas.map(m => ({ ...m, estado: estados[i].clave }))) };
@@ -1534,6 +1609,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
     cortes.celu = await recortados(pg, cortesOk);
     await medirCaptura(pg, "celu", reg);
     reg.filas = { celu: await filasDeBotones(pg) };
+    reg.altos = estado ? { celu: await altosDeFilas(pg) } : {};
     { const vp = await a386();
       if (deshacer) {
         await pg.evaluate(({ fn, v }) => new Function("v", fn)(v), { fn: `(${deshacer})(v)`, v });
@@ -1585,6 +1661,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
         cortes[w] = await recortados(pg, cortesOk);
         await medirCaptura(pg, w, reg);
         reg.filas[w] = await filasDeBotones(pg);
+        if (estado) reg.altos[w] = await altosDeFilas(pg);
         sobra[w] = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
         vacio[w] = await vacioALosCostados(pg);
         disp[w] = await disposicion(pg);
@@ -1618,6 +1695,7 @@ async function pantallasEnUnEstado(pg, { variantes, aplicar, deshacer, nombre, s
       recortaNuevo: Object.fromEntries(Object.entries(cortes)
         .map(([k, l]) => [k, nuevos(l, corte0[k] || [])]).filter(([, l]) => l.length)),
     });
+    medidas.at(-1).altos = reg.altos;
     medidas.at(-1).dejaFuera = Object.fromEntries(Object.entries(sobra)
       .map(([w, x]) => [w, x - (sobra0[w] || 0)]).filter(([, d]) => d > 0));
     /* EL VACÍO A UN COSTADO (revisor de UX, 1-dic; causa D en apariencia:
@@ -2636,6 +2714,7 @@ export const MEDIDAS_APARTE = {
   recorte: "herramienta: fotografía, no mide",
   tira: "herramienta: arma variantes",
   filasDeBotones: "una fila que ocupa dos renglones puede ser a propósito: se compara contra la línea base en `pantallas()`",
+  altosDeFilas: "devuelve altos que se comparan entre estados de la misma variante, no solos: `filasQueCambianDeAlto` en `pantallas({ estados })`",
   pantallas: "herramienta: arma variantes",
   elegidaEnCadaCategoria: "cambia la clase y el color de una jugada por turno (13 vueltas): una vez por ancho, desde `mirar`",
   vigilarQuieto: "mira una secuencia mientras algo corre solo, no una captura quieta: se prende antes y se lee después",

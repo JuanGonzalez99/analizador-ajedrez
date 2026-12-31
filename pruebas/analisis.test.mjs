@@ -7295,3 +7295,18 @@ test("entra en la séptima: solo la torre que llega desde afuera", () => {
   }
   assert.deepEqual(malas.slice(0, 5), []);
 });
+
+/* EL ALTO DE LAS FILAS REPETIDAS, IGUAL ENTRE ESTADOS (prevención del
+   revisor de UX, variantes de la v1.63): la misma fila en dos estados con
+   otro alto grita; lo legal, al lado: una fila de dos renglones en los dos,
+   una que está en un solo estado o que cambia 1 px, no. */
+test("pantallas(): una fila repetida que cambia de alto entre estados da OJO", async () => {
+  const { filasQueCambianDeAlto } = await import("./tira.mjs");
+  const normal = { "#mis > LI.fila «Peón y rey»": 18, "#mis > LI.fila «Lograda»": 36, "#mis > LI.fila «Saavedra»": 18 };
+  const editar = { "#mis > LI.fila «Peón y rey»": 39, "#mis > LI.fila «Lograda»": 36, "#mis > LI.fila «Saavedra»": 19 };
+  const o = filasQueCambianDeAlto({ normal: { A: { 1366: normal } }, editar: { A: { 1366: editar } } });
+  assert.equal(o.length, 1, o.join("; "));
+  assert.match(o[0], /variante A a 1366: .*«Peón y rey» mide 18 en «normal» y 39 en «editar»/);
+  assert.deepEqual(filasQueCambianDeAlto({ normal: { A: { celu: normal } }, vacio: { A: { celu: { "#mis > LI.fila «Otra»": 50 } } } }), [], "filas distintas no se comparan");
+  assert.deepEqual(filasQueCambianDeAlto({ normal: { A: { celu: normal } }, editar: { A: { 1366: editar } } }), [], "tamaños distintos no se comparan");
+});
