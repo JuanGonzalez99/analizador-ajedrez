@@ -1,41 +1,31 @@
-# Resumen de la noche (30-dic)
+# Resumen de la noche (31-dic)
 
-**Versión nueva: v1.68.1**
+**Versión nueva: v1.69.1**
 
 **Qué hice**
-1. **En Posiciones ya podés elegir a qué corona el peón** (v1.68). Antes coronaba siempre dama. Ahora, al tocar la casilla de coronación, baja sobre ella una columna con dama, caballo, torre y alfil, y el resto del tablero se oscurece. Tocás la pieza y se juega. Si tocás cualquier otra cosa, se cancela y el peón queda donde estaba. En la compu es igual, y también anda con teclado: flechas, Enter y Escape. Foto: `v168-para-juan.png` (las cuatro variantes y, a la derecha, lo que quedó).
-2. **La Pista te avisa si conviene coronar otra cosa** (v1.68). Antes la Pista solo buscaba entre las coronaciones a dama. Ahora busca entre todas, y si la mejor es coronar torre dice "Pista: esa jugada, coronando torre". Pasa en el estudio de Saavedra, donde coronar dama es ahogado.
-3. **La tarjeta ya no dice "tu caballo queda comible" cuando comerlo le sale caro al rival** (v1.68.1). Lo mismo con "sin defender", "a tiro" y "Destapa". Ahora la frase sale solo si el rival come ahí con la mejor jugada o con la segunda, y la segunda cuenta solo si no le cuesta un peón. Por ejemplo, en 8.Nb5 ya no dice que el caballo queda comible, porque cxb5 pierde por Qh5+. En 39...Rxg2 ya no habla de un peón sin defender y dice "El rival tiene c7", que es la coronación que de verdad gana. En las partidas de prueba cambian 15 tarjetas, y ninguna se contradice con el motor.
-4. **"La torre entra en la séptima" ya no se dice de una torre que ya estaba en la séptima** (v1.68.1). Pasaba en la mitad de las jugadas de torre que lo decían.
-5. (No se ve) El arnés de capturas ahora avisa cuando una tanda de variantes no dibuja alguno de los estados de siempre: vacío, cargando, falló, a mitad, lleno y abierto. Antes esto era una regla escrita, y se escapó siete veces en una semana.
+1. **En la compu, Posiciones ya se juega con el teclado** (v1.69). Con Tab llegás al tablero. Las flechas mueven un cuadrito verde de casilla en casilla, y Enter toca la casilla igual que el mouse: elegís la pieza, elegís adónde va, y si corona se abre la columna para elegir la pieza. Escape suelta la pieza elegida. Si jugás con el mouse, ← → siguen pasando jugadas como antes.
+2. **La P pide la Pista** (v1.69), como la N ya abría la Nota. Al pasar el mouse por el botón, dice "Pista (P)".
+3. **Con `?` ves todos los atajos de Posiciones** (v1.69). Se abre "Cómo se juega" bajado hasta una lista al pie, igual que en la Partida. Mientras el tablero tiene el foco del teclado, debajo de las letras aparece un renglón chico: "Flechas: elegís la casilla · Enter: la tocás · Esc: soltás la pieza · ?: todos los atajos". Foto: `v169-para-juan.png` (arriba las cuatro variantes; abajo lo que quedó, con los mismos datos, y el cuadrito sobre la pieza elegida).
+4. **La tarjeta ya no dice "Atrapa…: no tiene salida" de una pieza que se salva** (v1.69.1). Antes solo miraba si la pieza podía escaparse o comer al que la ataca. Ahora también mira si otra pieza puede tapar el ataque o defenderla. Ejemplos: en 19...Bd6, Bf4 tapa a la dama, y en 4...Be4, f3 tapa a la torre. Además, "Atrapa" se dice solo si el motor de verdad gana la pieza. En 18...Be7, c4 contraataca y queda parejo, así que ya no se dice. En las partidas de prueba cambian 5 tarjetas, todas ciertas en el tablero, y ninguna se contradice con el motor.
+5. (No se ve) El arnés de capturas avisa cuando una fila de una lista cambia de alto entre dos estados de la misma pantalla. Por ejemplo, un título que pasa a dos renglones al entrar a Editar.
 
 **Qué elegí por vos**
-6. Para coronar hubo cuatro variantes. La A es la columna sobre la casilla, como en lichess. La B es una fila debajo del tablero. La C es una hoja que sube desde abajo. La D corona dama sin preguntar y después avisa para cambiarla. El revisor eligió la A: la decisión queda donde está el dedo, y es la única que en la compu queda igual de bien. La columna tapa un pedazo del tablero, y vos dijiste que no te gusta que se tape. La elegí igual porque dura un toque, la abrís vos y el velo deja ver la posición. Si no te copa, la B es la que no tapa nada.
-7. En la tarjeta, cuando no se sabe si comer la pieza le conviene al rival, preferí callar antes que decir algo falso. El arreglo de fondo, que es analizar la posición después de comer, sigue abierto en el ítem.
+6. Para la ayuda de atajos hubo cuatro variantes. La A la pone al pie de "Cómo se juega", como en la Partida. La B es un renglón fijo al pie del panel. La C es una hoja propia en el medio. La D es un renglón bajo el tablero cuando lo enfocás. El revisor eligió la A y le sumó el renglón de la D. Así `?` hace lo mismo en las dos pantallas, no tapa el tablero, y el renglón avisa que con el foco en el tablero las flechas ya no pasan jugadas. Si no te copa, la B es la que está siempre a la vista.
+7. Para la Pista elegí la P, aunque en la Partida la "p" va al error anterior. Son pantallas distintas, y con la N ya pasaba lo mismo. "Otra vez" quedó sin atajo, porque se usa una vez por partida.
+8. De segundo tocaba el primero de Arreglos, "La frase de pérdida". Lo salteé y tomé el siguiente. A ese le falta solo la parte de fondo, que es analizar una posición más. Eso cambia lo que se analiza y lo que se guarda en la nube, y anoche quedó medido que lo que hoy se calla le costaba al rival casi dos peones o más. Para una noche vale poco y es mucho riesgo. Sigue primero en la lista, y conviene hacerlo de día.
 
 **Lo que aprendimos**
-8. Al revisar lo construido, el revisor encontró que tocar la esquina de la casilla de una pieza cancelaba la coronación en vez de elegirla. Era porque el toque lo recibía solo el círculo. Ahora lo recibe la casilla entera. Para que no vuelva a pasar, quedó pendiente una medida que compara lo que recibe el toque con lo que se ve tocable.
-9. En la primera versión del arreglo de la tarjeta afirmé de memoria que la dama de d3 "caía igual", y no era cierto. El revisor de ajedrez lo vio en el tablero. Además, uno de los casos del propio ítem seguía igual y no apareció en la lista, porque la lista solo muestra lo que cambia. Las dos cosas se arreglaron esta noche. Para que no se repita, quedó pendiente que cada caso de la hoja diga qué no tiene que decir la tarjeta.
+9. El revisor de UX frenó la primera versión del teclado por tres cosas. Al coronar con teclado se perdía el foco y había que volver con cuatro Tab. El cuadrito verde casi no se veía sobre las casillas oscuras. Y sobre la pieza elegida se pegaba al marco violeta. Las tres se arreglaron esta noche: el foco vuelve al tablero, el cuadrito lleva una raya oscura por dentro y el marco violeta se corre. Quedaron pendientes tres medidas para el arnés: adónde va el foco después de cerrar algo, el contraste del aro de foco contra lo que tiene al lado, y las marcas encimadas en una casilla.
+10. El revisor de ajedrez frenó la primera versión de "Atrapa" por tres cosas. Daba por salvada una pieza tapada con un peón que el mismo atacante se come, y eso renueva la trampa. Comparaba contra lo que vale la pieza y no contra lo que se gana en el cambio, así que se callaba una trampa que gana la calidad. Y faltaba la prueba de la regla nueva. Las tres se arreglaron esta noche. Quedó pendiente una regla para el barrido de frases que lo controle con la jugada del motor.
 
-**Lo que vio el revisor de código** (los miércoles)
-10. En la Partida y en Posiciones, las flechas aparecen antes de que la pieza termine de moverse. Lo que las escondía mientras viaja dejó de encontrarlas en la v1.38. Es un cambio chico y va a Arreglos.
-11. El archivo del tablero puede adelgazar unos 6.000 tokens: los dibujos de las piezas a un archivo propio, restos de una opción de la planilla que ya no existe, el corte de la compu escrito en un solo lugar y comentarios viejos. Va a Relleno.
-
-**El mono** (tanda larga de los miércoles)
-12. Fueron 30 recorridos y se rompió una regla en uno. Si recargás dos veces seguidas mientras el Mes analiza, Parar a veces no termina de parar. Lo repetí y sale una de cada tres veces. Va a Arreglos con los pasos. Puede ser lo mismo que sospechaba el mono anoche, la partida parada que vuelve a analizarse al recargar.
-
-**Lavados de cara que vieron los revisores** (a Relleno)
-13. Probar una jugada en la Partida todavía corona siempre dama. Falta llevarle la misma columna.
-14. "Toma la columna abierta" se dice aunque una pieza tuya tape la columna.
-15. "La mejor era Ra1. En cambio, la torre entra…": cuando la mejor también es de torre, "la torre" se confunde con la de la mejor. Va con "tu".
+**Lavados de cara que vio el revisor** (a Relleno)
+11. Al abrir los atajos con `?`, el menú baja tanto que arriba quedan las pastillas de "Variedad" sin su título.
 
 **Necesito de vos**
-16. Siguen esperando las de las noches anteriores. Para el color "poco tiempo" en el sistema de diseño, alcanza con un "dale". Para el renglón de "estás acá" de la planilla, "dale con la A". Para los criterios del revisor de ajedrez, "dale con las recomendaciones".
+12. Siguen esperando las de las noches anteriores. Para el color "poco tiempo" en el sistema de diseño, alcanza con un "dale". Para el renglón de "estás acá" de la planilla, "dale con la A". Para los criterios del revisor de ajedrez, "dale con las recomendaciones".
 
-**Segundo ítem: esta noche fue de Arreglos.** Tocaba compu, pero lo único de esa lista que se puede hacer de noche espera tu ok. Cuenta como su turno, así que la próxima noche toca Arreglos.
+**Segundo ítem: esta noche fue de Arreglos.** La próxima noche toca compu.
 
-**Lo que sigue** la próxima noche: "[PC] Posiciones con teclado", con la prevención "El alto de las filas repetidas, igual entre estados" antes, y de segundo, de Arreglos, lo de fondo de "La frase de pérdida" (analizar la posición después de comer).
-
-(Al margen: el navegador de las pruebas intenta conectarse a `redirector.gvt1.com` y el entorno no lo deja: `connect_rejected, HTTP 403 (this session's network settings don't allow this host)`. Es Chromium buscando sus propias actualizaciones, no la app. No hace falta sumarlo.)
+**Lo que sigue** la próxima noche: de la etapa, "Arrastrar piezas en Posiciones y en Armar", con la prevención "Lo abierto que no tiene nada" antes. De segundo, el de compu.
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
