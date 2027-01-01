@@ -251,6 +251,15 @@ de memoria una posición de ajedrez").
   entre reglas, el signo del mate y los cortes): **el orden** (un caso que
   active dos reglas a la vez), **el signo** (el mismo número del otro lado)
   y **cada corte con su valor exacto y el de al lado**.
+- **Lo que se calla porque el rival come la pieza, contra la línea entera**
+  (v1.70.1, causa B: "peones doblados" se callaba con 17.bxc4 dxc4 y dxc4
+  los rehacía; y la prueba del arreglo usaba un peón sin defensa, donde ya
+  lo callaba `cuelga`). Toda frase de la pieza que movió que se calla
+  porque la mejor del rival la come se prueba en dos casos más: la retoma
+  con la misma clase de pieza que rehace lo que la frase decía, y la pieza
+  **defendida** que el rival igual come (el que separa un predicado nuevo
+  de `cuelga`). Atrapa pasado, doblados, aislado, columna, séptima y
+  plantado, y todo predicado que se sume al lado de `cuelga`.
 - **Una frase que resume desde una posición, en el hijo de la jugada que
   cuenta, y con N+1 empatados** (v1.61, causa B: "hasta la jugada 12 no te
   equivocaste" salía justo después de la jugada mala, porque la cuenta
