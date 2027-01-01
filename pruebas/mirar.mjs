@@ -40,6 +40,7 @@ import { revisarCompartido } from "./compartido.mjs";
 import { revisarRecargar, revisarRecargarPartida } from "./recargar.mjs";
 import { revisarUltima } from "./ultima.mjs";
 import { revisarVacio } from "./vacio.mjs";
+import { revisarArrastre } from "./arrastre.mjs";
 import { revisarLargos } from "./largos.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
@@ -1021,15 +1022,16 @@ await pg.mouse.down();
 await pg.mouse.move(desdeXY.x + 14, desdeXY.y + 14);
 await pg.waitForTimeout(150);
 const enElAire = await pg.evaluate(sq => {
-  const p = document.querySelector(`[data-pz="${sq}"]`);
-  /* el corrimiento va ADELANTE del transform que ya tenía, así que tiene que
-     haber DOS translate. Cuánto se corre depende del tamaño del tablero —son
-     unidades del SVG, no píxeles— así que se mira que no sea cero, no un número. */
-  const t = p.getAttribute("transform") || "";
-  const m = t.match(/^translate\(([-\d.]+) ([-\d.]+)\) translate\(/);
-  return p && { transform: t,
-                corrida: !!m && (Math.abs(+m[1]) > 1 || Math.abs(+m[2]) > 1),
-                sordaAlMouse: p.style.pointerEvents === "none" };
+  /* desde la v1.70 la que vuela es la suelta (`.piezaEnElAire`, fija a la
+     ventana) y la del tablero queda escondida: se mira que la suelta se
+     haya corrido de su casilla, no un número */
+  const p = document.querySelector(`#tablero [data-pz="${sq}"]`);
+  const a = document.querySelector(".piezaEnElAire");
+  const r = document.querySelector(`#tablero rect[data-sq="${sq}"]`).getBoundingClientRect();
+  const b = a && a.getBoundingClientRect();
+  return { corrida: !!b && (Math.abs(b.left - r.left) > 1 || Math.abs(b.top - r.top) > 1),
+           sordaAlMouse: !!a && getComputedStyle(a).pointerEvents === "none",
+           escondida: !!p && getComputedStyle(p).visibility === "hidden" };
 }, mv.from);
 await pg.mouse.move(hastaXY.x, hastaXY.y);
 await pg.mouse.up();
@@ -3702,6 +3704,14 @@ await cerrar();
 {
   const { resumen, ojos } = await revisarUltima();
   console.log("la última, sola:", JSON.stringify(resumen), "(arranca en su fila sin renglón ni Parar, termina en el inicio con su precisión, tocada abre con el texto de siempre, retoma, parada queda quieta)");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+/* arrastrar en Posiciones y en Armar, con mouse y con dedo (v1.70,
+   `arrastre.mjs`) */
+{
+  const { resumen, ojos } = await revisarArrastre();
+  const mal = k => Object.entries(resumen[k] || {}).filter(([, v]) => v === false).map(([n]) => n);
+  console.log("arrastrar en Posiciones y Armar:", JSON.stringify({ mouse: mal("mouse"), dedo: mal("dedo") }), "(lo que falló: [] y [])");
   for (const o of ojos) console.log("OJO: " + o);
 }
 /* el Mes vacío (1-ene, `vacio.mjs`): toda pantalla con datos, también con

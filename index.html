@@ -1305,6 +1305,15 @@
   #armPaleta .armGoma { grid-row: 1 / span 2; grid-column: 7; aspect-ratio: auto;
                         background: var(--elevada); color: var(--texto); }
   #armPaleta .armGoma svg { width: 24px; height: 24px; }
+  /* arrastrar (v1.70): el dedo que arranca en una pieza de la paleta no
+     scrollea la página, y la pieza en el aire de todo arrastre va fija a la
+     ventana, arriba de todo y sorda al puntero (`piezaEnElAire`) */
+  #armPaleta button[data-pz]:not(.armGoma) { touch-action: none; }
+  .piezaEnElAire { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; }
+  .piezaEnElAire svg { width: 100%; height: 100%; display: block; }
+  /* con mouse, mientras dura el arrastre, la mano que agarra (revisor de
+     UX, v1.70) */
+  body.agarrando, body.agarrando * { cursor: grabbing !important; }
   .armMueven { margin: var(--e-3) 0 0; gap: var(--e-3); align-items: center; }
   #armMuevenRot { color: var(--tenue); font-size: var(--t-secundario); }
   /* "Mueven" con la forma de "Jugaste con" de Aprender (v1.67, la C de
@@ -2585,7 +2594,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.69.1 · 31-12";
+  window.VERSION = "v1.70 · 1-1";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -9497,15 +9506,192 @@ function jugadaEntre(fenA, fenB) {
   }
   return null;
 }
+/* ARRASTRAR LA PIEZA, EN CUALQUIER TABLERO (v0.84 en la Partida; desde la
+   v1.70 también en Posiciones y en Armar, etapa 4: "Arrastrar piezas en
+   Posiciones y en Armar"). Vivía atado a `#tablero` adentro de `gestos.js`;
+   ahora cada tablero lo prende con `arrastrarEn(cont, op)` y dice sus
+   reglas en `op`, y lo demás —el cuarto píxel, la pieza en el aire, el halo
+   del dedo, la captura del puntero, el click que no cuenta dos veces, la
+   pieza en el aire suelta (`piezaEnElAire`)— es
+   uno solo:
+   - `puede()`: si ahora se puede agarrar algo (el motor ocupado, el turno).
+   - `agarra(sq, ev)`: si esa pieza se agarra con ese puntero. Solo se
+     pregunta donde HAY una pieza (`data-pz`): sobre una casilla vacía el
+     gesto es scrollear la página, no una jugada que no existe. También la
+     lee el `touchstart`, que le saca el gesto al navegador (ni scroll ni
+     deslizamiento) solo desde una pieza que se agarra: `touch-action: none`
+     no sirve, Chrome no lo lee en los `<rect>` de un SVG (v0.169, medido).
+   - `alLevantar(sq)`: lo que hace agarrarla, que en la Partida y en
+     Posiciones es lo mismo que tocarla (elegirla, encender los destinos).
+     NO ES UN CAMINO NUEVO PARA MOVER: apretar hace lo que hacía tocar y
+     soltar lo que hacía el segundo toque, así que lo decidido sobre qué se
+     puede mover vale igual sin repetirlo.
+   - `alSoltar(de, a)`: `a` es null si se soltó afuera del tablero.
+   - `alTocar(sq)`: un toque quieto con el dedo sobre una pieza que se
+     agarra. El `touchstart` cortado se lleva el click, así que se atiende
+     acá; si el click llega igual, el de la misma casilla dentro de 500 ms
+     no cuenta (por casilla y no solo por tiempo: tocar la pieza y enseguida
+     el destino son dos toques, y el segundo tiene que llegar).
+   - `alCancelar()`: el sistema cortó el gesto; se vuelve a pintar.
+   LA TRAMPA: `alLevantar` suele redibujar el SVG entero, así que la pieza
+   que se agarró DEJA DE EXISTIR en ese instante. Se la vuelve a buscar
+   después (por `data-pz`), y por eso el arrastre arranca recién al cuarto
+   píxel (al octavo con el dedo, que nunca cae quieto): si arrancara en el
+   `pointerdown`, redibujaría el tablero en cada apretón. */
+let recienArrastrado = 0;
+/* la última jugada soltada arrastrada, por tablero: esa sola no se desliza
+   (ya está donde la dejaste), y sí la del rival que contesta enseguida
+   (`moverPiezas`) */
+const SOLTADA = new WeakMap();
+const NS_SVG = "http://www.w3.org/2000/svg";
+/* el halo debajo del dedo (revisor, v0.169): el dedo tapa la pieza y la
+   casilla de abajo, y se soltaba a ciegas. Un círculo violeta de dos
+   casillas de diámetro en la casilla donde caería, debajo de las piezas y
+   sordo al dedo. Con mouse no: el puntero se ve. SE DESLIZA de una casilla
+   a la otra (v0.170, Juan: en seco "se siente raro, medio rígido"): `cx` y
+   `cy` van por `style` para la transición corta de §1.8 (`.haloDedo`). Se
+   ubica por el `<rect>` de la casilla y no por la geometría, así vale con
+   el tablero dado vuelta de cualquier pantalla. */
+function haloEn(svg, halo, sq) {
+  const r = sq && svg.querySelector(`rect[data-sq="${sq}"]`);
+  /* si el dedo salió del tablero y vuelve, el halo aparece donde entra, sin
+     deslizarse desde la última casilla (revisor, v0.170) */
+  const volvia = halo.getAttribute("visibility") === "hidden";
+  halo.setAttribute("visibility", r ? "visible" : "hidden");
+  if (!r) return;
+  if (volvia) halo.style.transition = "none";
+  halo.style.cx = (+r.getAttribute("x") + TAB_S / 2) + "px";
+  halo.style.cy = (+r.getAttribute("y") + TAB_S / 2) + "px";
+  if (volvia) { halo.getBoundingClientRect(); halo.style.transition = ""; }
+}
+function nuevoHalo(svg) {
+  const halo = document.createElementNS(NS_SVG, "circle");
+  halo.setAttribute("r", TAB_S);
+  halo.setAttribute("fill", "#6a1b9a");
+  halo.setAttribute("opacity", ".2");
+  halo.setAttribute("data-halo", "");
+  halo.setAttribute("class", "haloDedo");
+  halo.style.pointerEvents = "none";
+  halo.setAttribute("visibility", "hidden");
+  svg.insertBefore(halo, svg.querySelector("[data-pz]"));
+  return halo;
+}
+/* la casilla debajo del puntero: con el puntero capturado el `target` es el
+   contenedor, así que se busca por coordenadas (v0.144) */
+function casillaBajo(cont, x, y) {
+  const t = document.elementFromPoint(x, y);
+  const c = t && cont.contains(t) && t.closest("[data-sq]");
+  return c ? c.getAttribute("data-sq") : null;
+}
+/* LA PIEZA EN EL AIRE, UNA SOLA PARA TODO ARRASTRE (v1.70, revisor de UX):
+   un dibujo suelto, fijo a la ventana y del tamaño de una casilla, arriba
+   de todo y sordo al puntero (`.piezaEnElAire`). Hasta la v1.70 la que se
+   arrastraba era el `<use>` del tablero, y el `<svg>` la recortaba en su
+   borde: en Armar, soltar afuera para sacar la hacía desaparecer a mitad
+   de camino. `x`, `y` es la esquina, en píxeles de pantalla. Mientras dura,
+   el cursor es el de agarrar (`body.agarrando`). */
+function piezaEnElAire(pz, L) {
+  const a = document.createElement("div");
+  a.className = "piezaEnElAire";
+  a.style.width = a.style.height = L + "px";
+  a.innerHTML = `<svg viewBox="0 0 45 45" aria-hidden="true"><use href="#cb-${pz}"/></svg>`;
+  document.body.appendChild(a);
+  document.body.classList.add("agarrando");
+  return {
+    el: a,
+    mover: (x, y) => { a.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; },
+    sacar: () => { a.remove(); document.body.classList.remove("agarrando"); },
+  };
+}
+function arrastrarEn(cont, op) {
+  let desde = null, pieza = null, aire = null, ax = 0, ay = 0, x0 = 0, y0 = 0, arrastro = false, halo = null;
+  let toque = { t: 0, sq: null };
+  /* si nadie repinta, la del tablero vuelve a verse */
+  const soltarTodo = () => {
+    if (aire) aire.sacar();
+    if (pieza) pieza.style.visibility = "";
+    if (halo) halo.remove();
+    desde = null; pieza = null; aire = null; arrastro = false; halo = null;
+  };
+  const hayPieza = sq => !!(sq && cont.querySelector(`[data-pz="${sq}"]`));
+  const sqDe = t => { const r = t && t.closest && t.closest("[data-sq]"); return r && r.getAttribute("data-sq"); };
+  cont.addEventListener("touchstart", ev => {
+    const sq = sqDe(ev.target);
+    if (ev.cancelable && hayPieza(sq) && op.puede() && op.agarra(sq, ev)) ev.preventDefault();
+  }, { passive: false });
+  cont.addEventListener("pointerdown", seguro("agarrar", ev => {
+    if (ev.button !== 0 || !op.puede()) return;
+    const sq = sqDe(ev.target);
+    if (!hayPieza(sq) || !op.agarra(sq, ev)) return;
+    desde = sq; x0 = ev.clientX; y0 = ev.clientY; arrastro = false;
+  }));
+  cont.addEventListener("pointermove", seguro("arrastrar", ev => {
+    if (!desde) return;
+    const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    if (!arrastro) {
+      if (Math.abs(dx) + Math.abs(dy) < (ev.pointerType === "mouse" ? 4 : 8)) return;
+      arrastro = true;
+      if (op.alLevantar) op.alLevantar(desde);
+      const svg = cont.querySelector("svg.tab");
+      if (!svg) return soltarTodo();
+      pieza = cont.querySelector(`[data-pz="${desde}"]`);
+      const casilla = svg.querySelector(`rect[data-sq="${desde}"]`);
+      if (!pieza || !casilla) return soltarTodo();
+      /* la del tablero se esconde y vuela la suelta, desde donde estaba */
+      const rc = casilla.getBoundingClientRect();
+      aire = piezaEnElAire(pieza.getAttribute("href").slice(4), rc.width);
+      ax = rc.left; ay = rc.top;
+      pieza.style.visibility = "hidden";
+      /* arranca en la casilla de origen, así el primer tramo también se
+         desliza */
+      if (ev.pointerType !== "mouse") { halo = nuevoHalo(svg); haloEn(svg, halo, desde); }
+      try { cont.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura, como antes */ }
+    }
+    if (!aire) return;
+    aire.mover(ax + dx, ay + dy);
+    if (halo) haloEn(halo.ownerSVGElement, halo, casillaBajo(cont, ev.clientX, ev.clientY));
+  }));
+  cont.addEventListener("pointerup", seguro("soltar", ev => {
+    if (!desde) return;
+    const hubo = arrastro, origen = desde;
+    const hasta = hubo ? casillaBajo(cont, ev.clientX, ev.clientY) : null;
+    soltarTodo();
+    /* fue un clic: lo atiende el click. Con el dedo no hay click (lo cortó
+       el `touchstart`), así que se atiende acá (v0.169) */
+    if (!hubo) {
+      if (ev.pointerType !== "mouse") { toque = { t: Date.now(), sq: origen }; op.alTocar(origen); }
+      return;
+    }
+    /* el `touchend` llega después y no tiene que leer el arrastre como un
+       deslizamiento (v0.169) */
+    recienArrastrado = Date.now();
+    if (hasta && hasta !== origen) SOLTADA.set(cont, { de: origen, a: hasta, t: Date.now() });
+    op.alSoltar(origen, hasta);
+  }));
+  cont.addEventListener("pointercancel", seguro("cancelar", () => {
+    const hubo = arrastro;
+    soltarTodo();
+    if (hubo) op.alCancelar();
+  }));
+  /* el click que el navegador dispara al final de un arrastre no cuenta
+     como toque (soltar sobre una casilla la elegiría dos veces), ni el del
+     toque del dedo que ya se atendió */
+  cont.addEventListener("click", ev => {
+    if (arrastro || (sqDe(ev.target) === toque.sq && Date.now() - toque.t < 500)) { ev.stopPropagation(); ev.preventDefault(); }
+  }, true);
+}
 function moverPiezas(cont, fen, girado, sin) {
   const prev = DESLIZ.get(cont), ahora = performance.now();
   if (prev && prev.fen === fen) {
     const ya = ahora - prev.t0;
     return prev.jm && ya < DURA_PIEZA ? deslizar(cont, prev.jm, girado, ya) : 0;
   }
-  const quieto = sin || sinMovimiento() || document.body.classList.contains("quieto") ||
-                 Date.now() - recienArrastrado < 400;
-  const jm = !quieto && prev ? jugadaEntre(prev.fen, fen) : null;
+  const quieto = sin || sinMovimiento() || document.body.classList.contains("quieto");
+  let jm = !quieto && prev ? jugadaEntre(prev.fen, fen) : null;
+  /* ni la que se acaba de soltar arrastrada: ya está donde la dejaste. Esa
+     sola (`SOLTADA`), no la del rival que contesta enseguida (v1.70) */
+  const s = SOLTADA.get(cont);
+  if (jm && s && !jm.atras && Date.now() - s.t < 400 && jm.m.from === s.de && jm.m.to === s.a) jm = null;
   DESLIZ.set(cont, { fen, jm, t0: ahora });
   return jm ? deslizar(cont, jm, girado, 0) : 0;
 }
@@ -14282,6 +14468,30 @@ function tocarCasillaPos(sq) {
   pintarPosicion();
 }
 
+/* ARRASTRAR LA PIEZA (v1.70, etapa 4; v1.1: "hoy es tocar y tocar"). El
+   arrastre de la Partida (`arrastrarEn`, en `tablero.js`) con las reglas de
+   acá: solo las piezas de Juan que pueden mover, en su turno, mirando la
+   última y sin la columna de coronación abierta. Agarrar es elegirla y
+   soltar es tocar la casilla (`tocarCasillaPos`), así que coronar abre la
+   columna igual que con dos toques. Soltar afuera o en la misma casilla la
+   deja elegida, como en la Partida. */
+const sePuedeArrastrarPos = () => {
+  if (!POS || POS.error || POS.corona || mirandoAtras()) return false;
+  const c = juegoPos();
+  return !c.game_over() && c.turn() === POS.yo;
+};
+arrastrarEn($("posTablero"), {
+  puede: sePuedeArrastrarPos,
+  agarra: sq => {
+    const c = juegoPos(), p = c.get(sq);
+    return !!(p && p.color === POS.yo && c.moves({ square: sq }).length);
+  },
+  alLevantar: sq => { POS.desde = sq; pintarPosicion(); },
+  alSoltar: (de, a) => { if (!a || a === de) pintarPosicion(); else tocarCasillaPos(a); },
+  alTocar: sq => tocarCasillaPos(sq),
+  alCancelar: () => pintarPosicion(),
+});
+
 /* [PC] EL TABLERO CON TECLADO (etapa 4, "Posiciones con teclado"; revisor
    de UX, v1.1: Tab se salteaba el tablero). `#posTablero` se alcanza con
    Tab; con el foco ahí, las flechas mueven un cursor de casilla en casilla
@@ -16102,17 +16312,96 @@ $("armPaleta").addEventListener("click", seguro("armar: paleta", ev => {
 }));
 $("armTablero").addEventListener("click", seguro("armar: tocar", ev => {
   const r = ev.target.closest && ev.target.closest("[data-sq]");
-  if (!r || !ARM) return;
-  const sq = r.dataset.sq, aca = ARM.cas[sq];
+  if (r) tocarCasillaArm(r.dataset.sq);
+}));
+/* poner una pieza: un rey nuevo muda al otro del mismo color */
+function ponerArm(sq, pz) {
+  if (pz[1] === "k")
+    for (const [q, t] of Object.entries(ARM.cas)) if (t === pz) delete ARM.cas[q];
+  ARM.cas[sq] = pz;
+}
+function tocarCasillaArm(sq) {
+  if (!ARM) return;
+  const aca = ARM.cas[sq];
   if (!ARM.pieza) { if (aca) ARM.pieza = aca; }
   else if (ARM.pieza === "goma" || aca === ARM.pieza) delete ARM.cas[sq];
-  else {
-    if (ARM.pieza[1] === "k")
-      for (const [q, t] of Object.entries(ARM.cas)) if (t === ARM.pieza) delete ARM.cas[q];
-    ARM.cas[sq] = ARM.pieza;
-  }
+  else ponerArm(sq, ARM.pieza);
   pintarArmar();
-}));
+}
+/* ARRASTRAR AL ARMAR (v1.70; revisor de UX, v1.4: "mover una pieza son
+   tres toques"), como en lichess: una pieza del tablero se arrastra a otra
+   casilla (la que había ahí sale), soltarla afuera del tablero la saca, y
+   de la paleta se arrastra al tablero. El tablero usa el arrastre de la
+   Partida (`arrastrarEn`); agarrar no elige nada en la paleta, y soltar en
+   la misma casilla la deja como estaba. */
+arrastrarEn($("armTablero"), {
+  puede: () => !!ARM,
+  agarra: () => true,
+  alSoltar: (de, a) => {
+    if (a !== de) {
+      const pz = ARM.cas[de];
+      delete ARM.cas[de];
+      if (a && pz) ponerArm(a, pz);
+    }
+    pintarArmar();
+  },
+  alTocar: sq => tocarCasillaArm(sq),
+  alCancelar: () => pintarArmar(),
+});
+/* DE LA PALETA AL TABLERO: la pieza en el aire es la de todo arrastre
+   (`piezaEnElAire`, del tamaño de una casilla), centrada en el puntero; con el
+   dedo, el halo marca en el tablero dónde caería (el de `arrastrarEn`).
+   Soltarla afuera del tablero no pone nada. El clic de siempre (elegir en
+   la paleta y tocar casillas) sigue igual: el arrastre arranca al cuarto
+   píxel (al octavo con el dedo), y el click del final no cuenta. La goma
+   no se arrastra: borrar es tocar. En el celu los botones de la paleta
+   llevan `touch-action: none` (en HTML Chrome sí lo lee): el dedo que
+   arranca en una pieza de la paleta no scrollea la página. */
+(function arrastrarDeLaPaleta() {
+  const pal = $("armPaleta");
+  let t = null, recien = 0;
+  const limpiar = () => {
+    if (t && t.aire) t.aire.sacar();
+    if (t && t.halo) t.halo.remove();
+    t = null;
+  };
+  pal.addEventListener("pointerdown", seguro("armar: agarrar de la paleta", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-pz]");
+    if (ev.button !== 0 || !ARM || !b || b.dataset.pz === "goma") return;
+    t = { pz: b.dataset.pz, b, x0: ev.clientX, y0: ev.clientY, arrastro: false, aire: null, halo: null, dedo: ev.pointerType !== "mouse" };
+  }));
+  pal.addEventListener("pointermove", seguro("armar: arrastrar de la paleta", ev => {
+    if (!t) return;
+    if (!t.arrastro) {
+      if (Math.abs(ev.clientX - t.x0) + Math.abs(ev.clientY - t.y0) < (t.dedo ? 8 : 4)) return;
+      const svg = $("armTablero").querySelector("svg.tab");
+      if (!svg) return limpiar();
+      t.arrastro = true;
+      /* del tamaño de una casilla del tablero, en píxeles de pantalla */
+      const L = TAB_S * svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      t.aire = piezaEnElAire(t.pz, L); t.L = L;
+      if (t.dedo) t.halo = nuevoHalo(svg);
+      try { t.b.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura, como antes */ }
+    }
+    t.aire.mover(ev.clientX - t.L / 2, ev.clientY - t.L / 2);
+    if (t.halo) haloEn(t.halo.ownerSVGElement, t.halo, casillaBajo($("armTablero"), ev.clientX, ev.clientY));
+  }));
+  pal.addEventListener("pointerup", seguro("armar: soltar de la paleta", ev => {
+    if (!t) return;
+    const hubo = t.arrastro, pz = t.pz;
+    /* la pieza en el aire es sorda al puntero: la casilla se lee debajo */
+    const sq = hubo ? casillaBajo($("armTablero"), ev.clientX, ev.clientY) : null;
+    limpiar();
+    if (!hubo) return;
+    recien = Date.now();
+    if (sq && ARM) { ponerArm(sq, pz); pintarArmar(); }
+  }));
+  pal.addEventListener("pointercancel", () => limpiar());
+  /* el click del final de un arrastre no elige en la paleta */
+  pal.addEventListener("click", ev => {
+    if (Date.now() - recien < 400) { ev.stopPropagation(); ev.preventDefault(); }
+  }, true);
+})();
 $("armBlancas").onclick = seguro("armar: mueven blancas", () => { ARM.turno = "w"; pintarArmar(); });
 $("armNegras").onclick = seguro("armar: mueven negras", () => { ARM.turno = "b"; pintarArmar(); });
 $("armVaciar").onclick = seguro("armar: vaciar", () => { ARM.cas = {}; pintarArmar(); });
@@ -17860,22 +18149,14 @@ $("revProfeCab").onclick = copiarProfePartida;
    descubre el gesto.
    No se llama preventDefault en touchmove a propósito: bloquearía el scroll
    vertical de la página, que es cómo se llega al resto de la vista. */
-let tocado = null, recienDeslizado = 0, recienArrastrado = 0, tocadoConElDedo = { t: 0, sq: null };
+let tocado = null, recienDeslizado = 0;
 $("tablero").addEventListener("touchstart", ev => {
   const t = ev.changedTouches[0];
   tocado = { x: t.clientX, y: t.clientY };
 }, { passive: true });
 /* ARRASTRAR CON EL DEDO (v0.169): si el dedo se apoya en una pieza que puede
-   mover, el `touchstart` le saca el gesto al navegador —ni scroll ni
-   deslizamiento— y lo sigue el arrastre de piezas, que es también el que
-   atiende el toque quieto (el navegador ya no manda el click). Es lo que hacen
-   los tableros de internet. `touch-action: none` no sirve acá: Chrome no lo
-   lee en las casillas, que son `<rect>` de un SVG (medido: la página
-   scrolleaba). Con el motor ocupado no se corta nada: no se puede jugar. */
-$("tablero").addEventListener("touchstart", ev => {
-  if (!TRABAJANDO && ev.cancelable && ev.target.closest && ev.target.closest("[data-mueve]"))
-    ev.preventDefault();
-}, { passive: false });
+   mover, el `touchstart` le saca el gesto al navegador y lo sigue el
+   arrastre de piezas (`arrastrarEn`, en `tablero.js`, abajo). */
 $("tablero").addEventListener("touchend", seguro("deslizar", ev => {
   if (!tocado || !R) return;
   const t = ev.changedTouches[0];
@@ -17903,12 +18184,9 @@ $("tablero").addEventListener("click", seguro("tablero", ev => {
   /* el navegador dispara un click al terminar el toque; sin esta marca, un
      deslizamiento que termina sobre el tablero elegiría una casilla sin querer */
   if (Date.now() - recienDeslizado < 400) return;
-  /* y si ESE toque ya lo atendió el arrastre (v0.169), no se cuenta dos veces.
-     Por casilla y no solo por tiempo: tocar la pieza y enseguida el destino
-     son dos toques, y el segundo tiene que llegar. */
-  const casilla = sq.getAttribute("data-sq");
-  if (casilla === tocadoConElDedo.sq && Date.now() - tocadoConElDedo.t < 500) return;
-  tocarCasilla(casilla);
+  /* (y si ESE toque ya lo atendió el arrastre, v0.169, el click no llega:
+     lo corta `arrastrarEn`) */
+  tocarCasilla(sq.getAttribute("data-sq"));
 }));
 
 /* Tocar la curva lleva a esa jugada. Un manejador solo en el contenedor y la
@@ -17974,145 +18252,27 @@ $("curva").addEventListener("click", seguro("curva", ev => {
   }, { passive: false });
 })();
 
-/* ARRASTRAR LA PIEZA (v0.84). Con mouse, arrastrar es lo que la mano espera; el
-   clic-clic de siempre sigue funcionando igual y es el único camino con el dedo.
-
-   NO ES UN CAMINO NUEVO PARA MOVER: apretar hace exactamente lo que hacía tocar
-   —`tocarCasilla` con la casilla de origen, que abre la variante y enciende los
-   destinos— y soltar hace lo que hacía el segundo toque. Todo lo que ya estaba
-   decidido sobre qué se puede probar y desde dónde vale igual, sin repetirlo.
-
-   LA TRAMPA: `tocarCasilla` llama a `pintarRevision`, que redibuja el SVG entero.
-   O sea que la pieza que se agarró DEJA DE EXISTIR en ese mismo instante. Hay que
-   volver a buscarla después de encender los destinos, y por eso el arrastre
-   arranca recién al cuarto píxel: si arrancara en el `pointerdown`, redibujaría
-   el tablero en cada apretón, incluido el que era solo un clic. */
-(function arrastrarPiezas() {
-  const cont = $("tablero");
-  let desde = null, pieza = null, orig = "", x0 = 0, y0 = 0, k = 1, arrastro = false, halo = null;
-  const soltarTodo = () => { desde = null; pieza = null; arrastro = false; halo = null; };
-  const casillaDe = ev => {
-    const t = ev.target.closest && ev.target.closest("[data-sq]");
-    return t && t.getAttribute("data-sq");
-  };
-  cont.addEventListener("pointerdown", seguro("agarrar", ev => {
-    if (ev.button !== 0 || TRABAJANDO) return;
-    const sq = casillaDe(ev);
-    /* con el dedo, solo una pieza que puede mover (v0.169, ver `dibujar`):
-       desde cualquier otra casilla el gesto es deslizar o scrollear */
-    if (ev.pointerType !== "mouse" &&
-        !(ev.target.closest && ev.target.closest("[data-mueve]"))) return;
-    /* solo se agarra donde HAY una pieza: sobre una casilla vacía el gesto es
-       arrastrar la página, no una jugada que no existe */
-    if (!sq || !cont.querySelector(`[data-pz="${sq}"]`)) return;
-    desde = sq; x0 = ev.clientX; y0 = ev.clientY; arrastro = false;
-  }));
-  /* SOLTAR AFUERA DEL TABLERO TAMBIÉN ES SOLTAR (v0.144). Hasta la v0.143 el
-     `pointerup` se escuchaba en el tablero, así que soltando afuera no llegaba
-     nunca: la pieza quedaba en el aire y, al volver, seguía al mouse sin
-     ningún botón apretado. Con el puntero capturado mientras dura el arrastre,
-     el tablero recibe el final pase donde pase —también afuera de la ventana—.
-     La captura le cambia el `target` al evento, así que la casilla de llegada
-     se busca por coordenadas. */
-  const casillaEn = ev => {
-    const t = document.elementFromPoint(ev.clientX, ev.clientY);
-    const c = t && cont.contains(t) && t.closest("[data-sq]");
-    return c ? c.getAttribute("data-sq") : null;
-  };
-  cont.addEventListener("pointermove", seguro("arrastrar", ev => {
-    if (!desde) return;
-    const dx = ev.clientX - x0, dy = ev.clientY - y0;
-    if (!arrastro) {
-      /* con el dedo, un poco más: un toque nunca cae quieto */
-      if (Math.abs(dx) + Math.abs(dy) < (ev.pointerType === "mouse" ? 4 : 8)) return;
-      arrastro = true;
-      tocarCasilla(desde, true);
-      const svg = cont.querySelector("svg.tab");
-      if (!svg) return soltarTodo();
-      /* de píxeles de pantalla a unidades del SVG: el tablero se dibuja en su
-         propio sistema y se escala al ancho que haya */
-      k = svg.viewBox.baseVal.width / svg.getBoundingClientRect().width;
-      pieza = cont.querySelector(`[data-pz="${desde}"]`);
-      if (!pieza) return soltarTodo();
-      orig = pieza.getAttribute("transform");
-      /* al final del SVG para que quede ARRIBA de las otras piezas, y sorda al
-         mouse para no taparle el `pointerup` a las casillas, que están encima */
-      pieza.style.pointerEvents = "none";
-      pieza.parentNode.appendChild(pieza);
-      /* EL HALO DEBAJO DEL DEDO (v0.169, revisor): el dedo tapa la pieza y la
-         casilla de abajo, y se soltaba a ciegas. Un círculo violeta de dos
-         casillas de diámetro, centrado en la casilla donde caería, asoma
-         alrededor de la yema. En cualquier casilla, no solo en los destinos:
-         contesta "¿dónde cae?". Debajo de las piezas, sordo al dedo, sin
-         repintar. Con mouse no: el puntero se ve.
-         SE DESLIZA de una casilla a la otra (v0.170, Juan: en seco "se siente
-         raro, medio rígido, poco fluido"): `cx`/`cy` van por `style` para que
-         los anime la transición corta de §1.8 (`.haloDedo`), y arranca en la
-         casilla de origen, así el primer tramo también se desliza. */
-      if (ev.pointerType !== "mouse") {
-        halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        halo.setAttribute("r", TAB_S);
-        halo.setAttribute("fill", "#6a1b9a");
-        halo.setAttribute("opacity", ".2");
-        halo.setAttribute("data-halo", "");
-        halo.setAttribute("class", "haloDedo");
-        halo.style.cx = sqCx(desde) + "px"; halo.style.cy = sqCy(desde) + "px";
-        halo.style.pointerEvents = "none";
-        halo.setAttribute("visibility", "visible");
-        svg.insertBefore(halo, svg.querySelector("[data-pz]"));
-      }
-      try { cont.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura, como antes */ }
-    }
-    if (!pieza) return;
-    /* las transformaciones se aplican de izquierda a derecha, así que el
-       corrimiento va ADELANTE del que ya tenía y no lo pisa */
-    pieza.setAttribute("transform",
-      `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)}) ${orig}`);
-    if (halo) {
-      const sq = casillaEn(ev);
-      /* si el dedo salió del tablero y vuelve, el halo aparece donde entra, sin
-         deslizarse desde la última casilla (revisor, v0.170) */
-      const volvia = halo.getAttribute("visibility") === "hidden";
-      halo.setAttribute("visibility", sq ? "visible" : "hidden");
-      if (sq) {
-        if (volvia) halo.style.transition = "none";
-        halo.style.cx = sqCx(sq) + "px"; halo.style.cy = sqCy(sq) + "px";
-        if (volvia) { halo.getBoundingClientRect(); halo.style.transition = ""; }
-      }
-    }
-  }));
-  cont.addEventListener("pointerup", seguro("soltar", ev => {
-    if (!desde) return;
-    const hubo = arrastro, origen = desde;
-    const hasta = hubo ? casillaEn(ev) : null;
-    soltarTodo();
-    /* fue un clic: lo atiende el click. Con el dedo no hay click —lo cortó el
-       `touchstart`, ver el deslizamiento—, así que se atiende acá (v0.169) */
-    if (!hubo) {
-      if (ev.pointerType !== "mouse") { tocadoConElDedo = { t: Date.now(), sq: origen }; tocarCasilla(origen); }
-      return;
-    }
-    /* el `touchend` llega después y no tiene que leer el arrastre como un
-       deslizamiento (v0.169) */
-    recienArrastrado = Date.now();
-    /* Soltar en la misma casilla, o fuera del tablero, devuelve la pieza a su
-       lugar —por eso el repintado— pero la deja ELEGIDA, con sus destinos
-       encendidos. No es un descuido: agarrar ya fue un `tocarCasilla`, así que
-       levantar la pieza y volver a apoyarla termina igual que hacerle un clic,
-       que es lo que pasa en cualquier tablero de internet. Medido: la pieza
-       queda marcada, sin abrir la variante (v0.152). */
-    if (!hasta || hasta === origen) pintarRevision();
-    else tocarCasilla(hasta);
-  }));
-  cont.addEventListener("pointercancel", seguro("cancelar", () => {
-    if (arrastro) { soltarTodo(); pintarRevision(); } else soltarTodo();
-  }));
-  /* el click que el navegador dispara al final de un arrastre no tiene que
-     contar como toque: si no, soltar sobre una casilla la elegiría dos veces */
-  cont.addEventListener("click", ev => {
-    if (arrastro) { ev.stopPropagation(); ev.preventDefault(); }
-  }, true);
-})();
+/* ARRASTRAR LA PIEZA (v0.84). Con mouse, arrastrar es lo que la mano espera,
+   y desde la v0.169 también con el dedo, pero solo desde una pieza que
+   puede mover (`data-mueve`, ver `dibujar`): desde otra casilla el dedo
+   desliza jugadas y scrollea. El clic-clic de siempre sigue igual. Cómo se
+   arrastra, en `arrastrarEn` (`tablero.js`, desde la v1.70 compartido con
+   Posiciones y Armar); acá, las reglas de la Partida. */
+arrastrarEn($("tablero"), {
+  /* con el motor ocupado no existe */
+  puede: () => !TRABAJANDO,
+  agarra: (sq, ev) => ev.pointerType === "mouse" || !!(ev.target.closest && ev.target.closest("[data-mueve]")),
+  alLevantar: sq => tocarCasilla(sq, true),
+  /* Soltar en la misma casilla, o fuera del tablero, devuelve la pieza a su
+     lugar —por eso el repintado— pero la deja ELEGIDA, con sus destinos
+     encendidos. No es un descuido: agarrar ya fue un `tocarCasilla`, así que
+     levantar la pieza y volver a apoyarla termina igual que hacerle un clic,
+     que es lo que pasa en cualquier tablero de internet. Medido: la pieza
+     queda marcada, sin abrir la variante (v0.152). */
+  alSoltar: (de, a) => { if (!a || a === de) pintarRevision(); else tocarCasilla(a); },
+  alTocar: sq => tocarCasilla(sq),
+  alCancelar: () => pintarRevision(),
+});
 
 /* EL BOTÓN DERECHO DIBUJA (v0.85). Acá está solo el gesto; el porqué y el dibujo
    están arriba, en el comentario de `svgMarcas`. Va aparte del arrastre porque no

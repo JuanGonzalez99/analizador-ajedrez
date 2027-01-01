@@ -3159,38 +3159,50 @@ test("tocar una pieza la marca y no abre la variante (v0.152)", () => {
 
 test("arrastrar la pieza no es un camino nuevo para mover", () => {
   /* Apretar hace lo que hacía tocar y soltar lo que hacía el segundo toque, así
-     que todo lo decidido sobre qué se puede probar y desde dónde vale igual. */
-  assert.ok(html.includes("(function arrastrarPiezas()"), "existe el arrastre");
-  assert.ok(html.includes("tocarCasilla(desde, true);") && html.includes("else tocarCasilla(hasta);"),
-    "y pasa por tocarCasilla, no por un camino paralelo");
-  assert.ok(html.includes('if (ev.button !== 0 || TRABAJANDO) return;'),
-    "con el motor ocupado no existe");
+     que todo lo decidido sobre qué se puede probar y desde dónde vale igual.
+     Desde la v1.70 el arrastre es uno solo para todo tablero (`arrastrarEn`)
+     y cada pantalla dice sus reglas. */
+  assert.ok(html.includes("function arrastrarEn(cont, op) {"), "existe el arrastre");
+  const par = html.slice(html.indexOf('arrastrarEn($("tablero"), {'));
+  assert.ok(par.includes("alLevantar: sq => tocarCasilla(sq, true),") &&
+            par.includes("alSoltar: (de, a) => { if (!a || a === de) pintarRevision(); else tocarCasilla(a); },"),
+    "en la Partida pasa por tocarCasilla, no por un camino paralelo");
+  assert.ok(par.includes("puede: () => !TRABAJANDO,"), "con el motor ocupado no existe");
   /* desde la v0.169 también con el dedo, pero solo desde una pieza que puede
      mover: desde otra casilla el dedo desliza y scrollea */
-  assert.ok(html.includes('if (ev.pointerType !== "mouse" &&\n        !(ev.target.closest && ev.target.closest("[data-mueve]"))) return;'),
+  assert.ok(par.includes('agarra: (sq, ev) => ev.pointerType === "mouse" || !!(ev.target.closest && ev.target.closest("[data-mueve]")),'),
     "con el dedo, solo desde una casilla con data-mueve");
-  assert.ok(html.includes('if (!TRABAJANDO && ev.cancelable && ev.target.closest && ev.target.closest("[data-mueve]"))'),
+  const arr = html.slice(html.indexOf("function arrastrarEn(cont, op) {"));
+  assert.ok(arr.includes("if (ev.cancelable && hayPieza(sq) && op.puede() && op.agarra(sq, ev)) ev.preventDefault();"),
     "y desde esa casilla el touchstart le saca el gesto al navegador");
-  assert.ok(html.includes('if (ev.pointerType !== "mouse") { tocadoConElDedo = { t: Date.now(), sq: origen }; tocarCasilla(origen); }'),
+  assert.ok(arr.includes('if (ev.pointerType !== "mouse") { toque = { t: Date.now(), sq: origen }; op.alTocar(origen); }'),
     "sin click, el toque quieto lo atiende el arrastre");
-  assert.ok(html.includes("if (casilla === tocadoConElDedo.sq && Date.now() - tocadoConElDedo.t < 500) return;"),
+  assert.ok(arr.includes("if (arrastro || (sqDe(ev.target) === toque.sq && Date.now() - toque.t < 500)) { ev.stopPropagation(); ev.preventDefault(); }"),
     "y no se cuenta dos veces si el click llega igual, pero el destino tocado enseguida sí llega");
   assert.ok(html.includes("if (Date.now() - recienArrastrado < 400) return;"),
     "y arrastrar no cuenta como deslizar");
   /* el halo debajo del dedo (revisor, v0.169): se suelta sabiendo dónde cae */
-  const arr = html.slice(html.indexOf("(function arrastrarPiezas()"));
-  assert.ok(arr.includes('if (ev.pointerType !== "mouse") {\n        halo = document.createElementNS('),
+  assert.ok(arr.includes('if (ev.pointerType !== "mouse") { halo = nuevoHalo(svg); haloEn(svg, halo, desde); }'),
     "con el dedo hay halo, con mouse no");
-  assert.ok(arr.includes('svg.insertBefore(halo, svg.querySelector("[data-pz]"));'),
+  assert.ok(html.includes('svg.insertBefore(halo, svg.querySelector("[data-pz]"));'),
     "debajo de las piezas");
   /* LA TRAMPA: tocarCasilla repinta el SVG entero, así que la pieza que se
      agarró deja de existir y hay que volver a buscarla. */
-  assert.ok(html.includes("pieza = cont.querySelector(`[data-pz=\"${desde}\"]`);"),
+  assert.ok(arr.includes("pieza = cont.querySelector(`[data-pz=\"${desde}\"]`);"),
     "la pieza se vuelve a buscar después de encender los destinos");
+  /* y vuela una suelta, fija a la ventana: el <svg> recortaba la del
+     tablero en su borde (revisor de UX, v1.70) */
+  assert.ok(arr.includes('aire = piezaEnElAire(pieza.getAttribute("href").slice(4), rc.width);') &&
+            arr.includes('pieza.style.visibility = "hidden";'), "la pieza en el aire es la suelta");
   assert.ok(html.includes('data-pz="${"abcdefgh"[f]}${8 - r}"'),
     "y cada pieza sabe en qué casilla está, que es lo que deja agarrarla");
-  assert.ok(html.includes('if (Math.abs(dx) + Math.abs(dy) < (ev.pointerType === "mouse" ? 4 : 8)) return;'),
+  assert.ok(arr.includes('if (Math.abs(dx) + Math.abs(dy) < (ev.pointerType === "mouse" ? 4 : 8)) return;'),
     "el umbral de 4 px evita repintar el tablero en cada clic");
+  /* v1.70: Posiciones y Armar usan el mismo, no una copia */
+  assert.ok(html.includes('arrastrarEn($("posTablero"), {') && html.includes('arrastrarEn($("armTablero"), {'),
+    "Posiciones y Armar arrastran con el mismo");
+  assert.equal((html.match(/setPointerCapture\(ev\.pointerId\)/g) || []).length, 2,
+    "un solo arrastre de tablero (y el de la paleta de Armar) capturan el puntero");
 });
 
 test("las reglas de hover no existen para el dedo", () => {
@@ -4281,10 +4293,12 @@ test("el halo del dedo se desliza entre casillas (v0.170)", () => {
   /* Juan: en seco "se siente raro, medio rígido". Por style, no por atributo:
      el cambio de atributo no dispara la transición de forma confiable. */
   assert.ok(html.includes(".haloDedo { transition: cx 120ms cubic-bezier(.2, 0, 0, 1), cy 120ms cubic-bezier(.2, 0, 0, 1); }"));
-  assert.ok(html.includes('halo.style.cx = sqCx(sq) + "px"; halo.style.cy = sqCy(sq) + "px";'));
+  /* desde la v1.70 por el <rect> de la casilla (`haloEn`), para cualquier
+     tablero y cualquier lado */
+  assert.ok(html.includes('halo.style.cx = (+r.getAttribute("x") + TAB_S / 2) + "px";'));
   assert.ok(html.includes('if (volvia) halo.style.transition = "none";'),
     "volviendo al tablero aparece donde entra el dedo, sin deslizarse");
-  assert.ok(html.includes('halo.style.cx = sqCx(desde) + "px"; halo.style.cy = sqCy(desde) + "px";'),
+  assert.ok(html.includes("halo = nuevoHalo(svg); haloEn(svg, halo, desde);"),
     "arranca en la casilla de origen: el primer tramo también se desliza");
 });
 

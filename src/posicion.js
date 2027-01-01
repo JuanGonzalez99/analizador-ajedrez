@@ -1260,6 +1260,30 @@ function tocarCasillaPos(sq) {
   pintarPosicion();
 }
 
+/* ARRASTRAR LA PIEZA (v1.70, etapa 4; v1.1: "hoy es tocar y tocar"). El
+   arrastre de la Partida (`arrastrarEn`, en `tablero.js`) con las reglas de
+   acá: solo las piezas de Juan que pueden mover, en su turno, mirando la
+   última y sin la columna de coronación abierta. Agarrar es elegirla y
+   soltar es tocar la casilla (`tocarCasillaPos`), así que coronar abre la
+   columna igual que con dos toques. Soltar afuera o en la misma casilla la
+   deja elegida, como en la Partida. */
+const sePuedeArrastrarPos = () => {
+  if (!POS || POS.error || POS.corona || mirandoAtras()) return false;
+  const c = juegoPos();
+  return !c.game_over() && c.turn() === POS.yo;
+};
+arrastrarEn($("posTablero"), {
+  puede: sePuedeArrastrarPos,
+  agarra: sq => {
+    const c = juegoPos(), p = c.get(sq);
+    return !!(p && p.color === POS.yo && c.moves({ square: sq }).length);
+  },
+  alLevantar: sq => { POS.desde = sq; pintarPosicion(); },
+  alSoltar: (de, a) => { if (!a || a === de) pintarPosicion(); else tocarCasillaPos(a); },
+  alTocar: sq => tocarCasillaPos(sq),
+  alCancelar: () => pintarPosicion(),
+});
+
 /* [PC] EL TABLERO CON TECLADO (etapa 4, "Posiciones con teclado"; revisor
    de UX, v1.1: Tab se salteaba el tablero). `#posTablero` se alcanza con
    Tab; con el foco ahí, las flechas mueven un cursor de casilla en casilla
@@ -3080,17 +3104,96 @@ $("armPaleta").addEventListener("click", seguro("armar: paleta", ev => {
 }));
 $("armTablero").addEventListener("click", seguro("armar: tocar", ev => {
   const r = ev.target.closest && ev.target.closest("[data-sq]");
-  if (!r || !ARM) return;
-  const sq = r.dataset.sq, aca = ARM.cas[sq];
+  if (r) tocarCasillaArm(r.dataset.sq);
+}));
+/* poner una pieza: un rey nuevo muda al otro del mismo color */
+function ponerArm(sq, pz) {
+  if (pz[1] === "k")
+    for (const [q, t] of Object.entries(ARM.cas)) if (t === pz) delete ARM.cas[q];
+  ARM.cas[sq] = pz;
+}
+function tocarCasillaArm(sq) {
+  if (!ARM) return;
+  const aca = ARM.cas[sq];
   if (!ARM.pieza) { if (aca) ARM.pieza = aca; }
   else if (ARM.pieza === "goma" || aca === ARM.pieza) delete ARM.cas[sq];
-  else {
-    if (ARM.pieza[1] === "k")
-      for (const [q, t] of Object.entries(ARM.cas)) if (t === ARM.pieza) delete ARM.cas[q];
-    ARM.cas[sq] = ARM.pieza;
-  }
+  else ponerArm(sq, ARM.pieza);
   pintarArmar();
-}));
+}
+/* ARRASTRAR AL ARMAR (v1.70; revisor de UX, v1.4: "mover una pieza son
+   tres toques"), como en lichess: una pieza del tablero se arrastra a otra
+   casilla (la que había ahí sale), soltarla afuera del tablero la saca, y
+   de la paleta se arrastra al tablero. El tablero usa el arrastre de la
+   Partida (`arrastrarEn`); agarrar no elige nada en la paleta, y soltar en
+   la misma casilla la deja como estaba. */
+arrastrarEn($("armTablero"), {
+  puede: () => !!ARM,
+  agarra: () => true,
+  alSoltar: (de, a) => {
+    if (a !== de) {
+      const pz = ARM.cas[de];
+      delete ARM.cas[de];
+      if (a && pz) ponerArm(a, pz);
+    }
+    pintarArmar();
+  },
+  alTocar: sq => tocarCasillaArm(sq),
+  alCancelar: () => pintarArmar(),
+});
+/* DE LA PALETA AL TABLERO: la pieza en el aire es la de todo arrastre
+   (`piezaEnElAire`, del tamaño de una casilla), centrada en el puntero; con el
+   dedo, el halo marca en el tablero dónde caería (el de `arrastrarEn`).
+   Soltarla afuera del tablero no pone nada. El clic de siempre (elegir en
+   la paleta y tocar casillas) sigue igual: el arrastre arranca al cuarto
+   píxel (al octavo con el dedo), y el click del final no cuenta. La goma
+   no se arrastra: borrar es tocar. En el celu los botones de la paleta
+   llevan `touch-action: none` (en HTML Chrome sí lo lee): el dedo que
+   arranca en una pieza de la paleta no scrollea la página. */
+(function arrastrarDeLaPaleta() {
+  const pal = $("armPaleta");
+  let t = null, recien = 0;
+  const limpiar = () => {
+    if (t && t.aire) t.aire.sacar();
+    if (t && t.halo) t.halo.remove();
+    t = null;
+  };
+  pal.addEventListener("pointerdown", seguro("armar: agarrar de la paleta", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-pz]");
+    if (ev.button !== 0 || !ARM || !b || b.dataset.pz === "goma") return;
+    t = { pz: b.dataset.pz, b, x0: ev.clientX, y0: ev.clientY, arrastro: false, aire: null, halo: null, dedo: ev.pointerType !== "mouse" };
+  }));
+  pal.addEventListener("pointermove", seguro("armar: arrastrar de la paleta", ev => {
+    if (!t) return;
+    if (!t.arrastro) {
+      if (Math.abs(ev.clientX - t.x0) + Math.abs(ev.clientY - t.y0) < (t.dedo ? 8 : 4)) return;
+      const svg = $("armTablero").querySelector("svg.tab");
+      if (!svg) return limpiar();
+      t.arrastro = true;
+      /* del tamaño de una casilla del tablero, en píxeles de pantalla */
+      const L = TAB_S * svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      t.aire = piezaEnElAire(t.pz, L); t.L = L;
+      if (t.dedo) t.halo = nuevoHalo(svg);
+      try { t.b.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura, como antes */ }
+    }
+    t.aire.mover(ev.clientX - t.L / 2, ev.clientY - t.L / 2);
+    if (t.halo) haloEn(t.halo.ownerSVGElement, t.halo, casillaBajo($("armTablero"), ev.clientX, ev.clientY));
+  }));
+  pal.addEventListener("pointerup", seguro("armar: soltar de la paleta", ev => {
+    if (!t) return;
+    const hubo = t.arrastro, pz = t.pz;
+    /* la pieza en el aire es sorda al puntero: la casilla se lee debajo */
+    const sq = hubo ? casillaBajo($("armTablero"), ev.clientX, ev.clientY) : null;
+    limpiar();
+    if (!hubo) return;
+    recien = Date.now();
+    if (sq && ARM) { ponerArm(sq, pz); pintarArmar(); }
+  }));
+  pal.addEventListener("pointercancel", () => limpiar());
+  /* el click del final de un arrastre no elige en la paleta */
+  pal.addEventListener("click", ev => {
+    if (Date.now() - recien < 400) { ev.stopPropagation(); ev.preventDefault(); }
+  }, true);
+})();
 $("armBlancas").onclick = seguro("armar: mueven blancas", () => { ARM.turno = "w"; pintarArmar(); });
 $("armNegras").onclick = seguro("armar: mueven negras", () => { ARM.turno = "b"; pintarArmar(); });
 $("armVaciar").onclick = seguro("armar: vaciar", () => { ARM.cas = {}; pintarArmar(); });

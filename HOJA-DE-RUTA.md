@@ -587,8 +587,7 @@ Práctica y Lecciones, que también son "jugar desde una posición".
       `PROFE.md`.~~ Hecho en la v1.66 (28-dic): la cadencia en Nueva partida y en el link (`reloj=5+3`), en el celu una fila debajo del tablero y en la compu el rival arriba y Juan abajo del panel (B y A de cuatro); el motor piensa con un tope de tiempo sin cambiar de fuerza, la memoria se sigue limpiando, se gana por tiempo y Deshacer vuelve el reloj (traspaso, v1.66).
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
       etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
-      por la pantalla que tocan, o al final si no: "Arrastrar piezas en
-      Posiciones y en Armar", "Lavado de cara: la partida de Posiciones
+      por la pantalla que tocan, o al final si no: "Lavado de cara: la partida de Posiciones
       después de las sumas", "[PC]
       Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
       con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
@@ -898,14 +897,14 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       §1.12 pide atajo para lo que se hace seguido, y que se vea. ¿Qué teclas
       (Deshacer, Pista, Otra vez) sin pisar las de la Partida, y dónde se
       muestran (el título al pasar el mouse, la ayuda con `?`)?~~ Hecho en la v1.69 (31-dic): Tab llega al tablero, las flechas mueven un cursor y Enter toca; P pide la Pista; `?` abre "Cómo se juega" bajado hasta sus atajos, y un renglón bajo el tablero con el foco (la A con la D, de cuatro; traspaso, v1.69).
-- [ ] **Arrastrar piezas en Posiciones y en Armar**:
+- [x] ~~**Arrastrar piezas en Posiciones y en Armar**:
   - **Posiciones: arrastrar la pieza** (v1.1). Hoy es tocar y tocar; el
         arrastre de la Partida está atado a `#tablero`.
   - **Arrastrar piezas al armar una posición** (revisor de UX, v1.4),
         como en lichess: arrastrar para mover, soltar afuera para sacar, y de
         la paleta al tablero. Hoy mover una pieza son tres toques. Juan quiso
         el arrastre en la Partida porque "se siente como un tablero de
-        verdad".
+        verdad".~~ Hecho en la v1.70 (1-ene): las dos mitades, con el arrastre de la Partida compartido (`arrastrarEn`) y una pieza en el aire suelta; en Armar se muda, se saca soltando afuera y se arrastra de la paleta (traspaso, v1.70).
 - [ ] **[celu] La tarjeta del final de Posiciones vive de 40 px** (revisor
       de UX, v1.32; desde la v1.37 la partida es hija y no lleva la barra
       de abajo, así que hay ~60 px más, pero la pregunta sigue): se apila debajo de tres filas (jugadas, Deshacer y
@@ -1321,7 +1320,12 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       (revisor de UX, v1.67; ya estaba, la v1.19 lo aceptó como cuerpo del
       panel). ¿Qué ocupa el lugar que sobra: una paleta más grande, o las
       acciones pegadas a lo que usan? Con variantes; va con "[PC]
-      Posiciones y Armar de 1000 a ~1280 desperdician el alto".
+      Posiciones y Armar de 1000 a ~1280 desperdician el alto". Y desde
+      la v1.70 (revisor de UX): ahora que la paleta es de donde se
+      arrastra, sus piezas a un sexto de una casilla no se leen como
+      "piezas para agarrar"; una variante son piezas de repuesto pegadas al
+      tablero, del tamaño de una casilla, como las filas del editor de
+      lichess, que además llenan el hueco.
 - [ ] **Recargar vuelve a analizar sola la última partida que paraste**
       (lo vio el mono, 29-dic, semilla 126466; no se repite con la misma
       semilla, y ya había saltado en la v1.12). `SOLAS_PARADAS`

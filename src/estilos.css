@@ -1295,6 +1295,15 @@
   #armPaleta .armGoma { grid-row: 1 / span 2; grid-column: 7; aspect-ratio: auto;
                         background: var(--elevada); color: var(--texto); }
   #armPaleta .armGoma svg { width: 24px; height: 24px; }
+  /* arrastrar (v1.70): el dedo que arranca en una pieza de la paleta no
+     scrollea la página, y la pieza en el aire de todo arrastre va fija a la
+     ventana, arriba de todo y sorda al puntero (`piezaEnElAire`) */
+  #armPaleta button[data-pz]:not(.armGoma) { touch-action: none; }
+  .piezaEnElAire { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; }
+  .piezaEnElAire svg { width: 100%; height: 100%; display: block; }
+  /* con mouse, mientras dura el arrastre, la mano que agarra (revisor de
+     UX, v1.70) */
+  body.agarrando, body.agarrando * { cursor: grabbing !important; }
   .armMueven { margin: var(--e-3) 0 0; gap: var(--e-3); align-items: center; }
   #armMuevenRot { color: var(--tenue); font-size: var(--t-secundario); }
   /* "Mueven" con la forma de "Jugaste con" de Aprender (v1.67, la C de
