@@ -1,31 +1,34 @@
-# Resumen de la noche (31-dic)
+# Resumen de la noche (1-ene-2027)
 
-**Versión nueva: v1.69.1**
+**Versión nueva: v1.70.1**
 
 **Qué hice**
-1. **En la compu, Posiciones ya se juega con el teclado** (v1.69). Con Tab llegás al tablero. Las flechas mueven un cuadrito verde de casilla en casilla, y Enter toca la casilla igual que el mouse: elegís la pieza, elegís adónde va, y si corona se abre la columna para elegir la pieza. Escape suelta la pieza elegida. Si jugás con el mouse, ← → siguen pasando jugadas como antes.
-2. **La P pide la Pista** (v1.69), como la N ya abría la Nota. Al pasar el mouse por el botón, dice "Pista (P)".
-3. **Con `?` ves todos los atajos de Posiciones** (v1.69). Se abre "Cómo se juega" bajado hasta una lista al pie, igual que en la Partida. Mientras el tablero tiene el foco del teclado, debajo de las letras aparece un renglón chico: "Flechas: elegís la casilla · Enter: la tocás · Esc: soltás la pieza · ?: todos los atajos". Foto: `v169-para-juan.png` (arriba las cuatro variantes; abajo lo que quedó, con los mismos datos, y el cuadrito sobre la pieza elegida).
-4. **La tarjeta ya no dice "Atrapa…: no tiene salida" de una pieza que se salva** (v1.69.1). Antes solo miraba si la pieza podía escaparse o comer al que la ataca. Ahora también mira si otra pieza puede tapar el ataque o defenderla. Ejemplos: en 19...Bd6, Bf4 tapa a la dama, y en 4...Be4, f3 tapa a la torre. Además, "Atrapa" se dice solo si el motor de verdad gana la pieza. En 18...Be7, c4 contraataca y queda parejo, así que ya no se dice. En las partidas de prueba cambian 5 tarjetas, todas ciertas en el tablero, y ninguna se contradice con el motor.
-5. (No se ve) El arnés de capturas avisa cuando una fila de una lista cambia de alto entre dos estados de la misma pantalla. Por ejemplo, un título que pasa a dos renglones al entrar a Editar.
+1. **En Posiciones ya se pueden arrastrar las piezas** (v1.70), con el dedo o con el mouse, como en la Partida. Agarrar una pieza la elige y prende sus destinos, y soltarla en una casilla juega ahí. Si soltás en la casilla de un peón que corona, se abre la columna para elegir la pieza. Si la soltás afuera o en su misma casilla, queda elegida. Solo se agarran tus piezas, en tu turno. Con el dedo, el círculo violeta marca dónde va a caer. Foto: `v170-posiciones-dedo.png`.
+2. **En Armar, arrastrar mueve las piezas** (v1.70), como en lichess. Una pieza del tablero se arrastra a otra casilla, y soltarla afuera del tablero la saca (foto: `v170-armar-afuera-dedo.png`). Las piezas de la paleta también se arrastran al tablero (foto: `v170-armar-paleta-dedo.png`). Tocar sigue funcionando igual que antes.
+3. **La pieza que arrastrás ya no se corta en el borde del tablero** (v1.70), tampoco en la Partida. Antes desaparecía al salir, y en Armar no se veía qué estabas sacando. Con el mouse, mientras arrastrás, el puntero es una mano cerrada.
+4. **La tarjeta ya no dice "Tu peón queda pasado" de un peón que el rival se come en la jugada siguiente** (v1.70.1). Por ejemplo, 17.bxc4 con Rxc4, o 36.f4, que se come al paso. Tampoco dice "queda aislado" ni "peones doblados" de ese peón. Sí lo dice si lo retomás con otro peón, porque ahí lo que la frase decía vuelve a ser cierto. En las partidas de prueba cambian 21 tarjetas, todas ciertas en el tablero, y ninguna se contradice con el motor.
+5. (No se ve) El arnés de capturas arma ahora el Mes vacío, y avisa cuando algo se abre a nada: una sección, una ayuda o una hoja. Hoy avisa en el Mes vacío, que ya estaba anotado para lavar.
 
 **Qué elegí por vos**
-6. Para la ayuda de atajos hubo cuatro variantes. La A la pone al pie de "Cómo se juega", como en la Partida. La B es un renglón fijo al pie del panel. La C es una hoja propia en el medio. La D es un renglón bajo el tablero cuando lo enfocás. El revisor eligió la A y le sumó el renglón de la D. Así `?` hace lo mismo en las dos pantallas, no tapa el tablero, y el renglón avisa que con el foco en el tablero las flechas ya no pasan jugadas. Si no te copa, la B es la que está siempre a la vista.
-7. Para la Pista elegí la P, aunque en la Partida la "p" va al error anterior. Son pantallas distintas, y con la N ya pasaba lo mismo. "Otra vez" quedó sin atajo, porque se usa una vez por partida.
-8. De segundo tocaba el primero de Arreglos, "La frase de pérdida". Lo salteé y tomé el siguiente. A ese le falta solo la parte de fondo, que es analizar una posición más. Eso cambia lo que se analiza y lo que se guarda en la nube, y anoche quedó medido que lo que hoy se calla le costaba al rival casi dos peones o más. Para una noche vale poco y es mucho riesgo. Sigue primero en la lista, y conviene hacerlo de día.
+6. El arrastre fue sin variantes, porque es el mismo gesto de la Partida en dos tableros más y no suma ningún lugar ni botón. El revisor estuvo de acuerdo.
+7. En Posiciones solo se agarran tus piezas. En la Partida se agarra cualquiera porque abre la variante, pero acá una pieza del rival no tiene nada que hacer.
+8. En Armar, arrastrar no deja elegida la pieza en la paleta: mueve la que está. La pieza elegida en la paleta sigue sirviendo para poner muchas iguales tocando.
+9. El revisor decidió no poner el círculo con el mouse (el puntero ya se ve), no avisar que soltar afuera saca, y no sumar Deshacer a Armar, porque volver a poner una pieza es un toque.
+10. De segundo tocaba compu, pero lo único que queda en esa lista espera tu ok para el sistema de diseño (el renglón de "estás acá"). Así que fue de Arreglos. Salteé otra vez "La frase de pérdida", por lo mismo que anoche: lo que falta cambia lo que se analiza y conviene hacerlo de día. Tomé el siguiente.
 
 **Lo que aprendimos**
-9. El revisor de UX frenó la primera versión del teclado por tres cosas. Al coronar con teclado se perdía el foco y había que volver con cuatro Tab. El cuadrito verde casi no se veía sobre las casillas oscuras. Y sobre la pieza elegida se pegaba al marco violeta. Las tres se arreglaron esta noche: el foco vuelve al tablero, el cuadrito lleva una raya oscura por dentro y el marco violeta se corre. Quedaron pendientes tres medidas para el arnés: adónde va el foco después de cerrar algo, el contraste del aro de foco contra lo que tiene al lado, y las marcas encimadas en una casilla.
-10. El revisor de ajedrez frenó la primera versión de "Atrapa" por tres cosas. Daba por salvada una pieza tapada con un peón que el mismo atacante se come, y eso renueva la trampa. Comparaba contra lo que vale la pieza y no contra lo que se gana en el cambio, así que se callaba una trampa que gana la calidad. Y faltaba la prueba de la regla nueva. Las tres se arreglaron esta noche. Quedó pendiente una regla para el barrido de frases que lo controle con la jugada del motor.
+11. El revisor de UX frenó la primera versión del arrastre. En Armar, la pieza que sacabas desaparecía al cruzar el borde del tablero, porque el tablero la recortaba. Pasaba igual en la Partida desde que existe el arrastre, pero nadie lo vio porque ahí soltar afuera cancela. Se arregló esta noche, y quedó una medida en el arnés: con el puntero afuera del tablero, lo que sigue al dedo tiene que verse entero.
+12. El revisor de ajedrez pidió corregir dos veces la prueba del peón pasado. Primero, los casos de prueba ya quedaban callados por la regla vieja, así que no probaban nada nuevo. Segundo, se callaba "doblados" aunque la retoma con peón los volviera a dejar doblados. Las dos cosas se arreglaron, y el revisor sumó a su archivo una regla: lo que se calla porque el rival come la pieza se prueba con la retoma y con la pieza defendida.
 
 **Lavados de cara que vio el revisor** (a Relleno)
-11. Al abrir los atajos con `?`, el menú baja tanto que arriba quedan las pastillas de "Variedad" sin su título.
+13. En la compu, la paleta de Armar: ahora que se arrastra, sus piezas chiquitas no parecen piezas para agarrar, y debajo queda un hueco de unos 320 px. Lo sumé al ítem que ya estaba ("El panel de Armar a 1366").
+14. "Queda aislado" nunca nombra al peón que una captura deja solo atrás. Por ejemplo, en 24...bxa4 bxa4 queda aislado el de a6.
 
 **Necesito de vos**
-12. Siguen esperando las de las noches anteriores. Para el color "poco tiempo" en el sistema de diseño, alcanza con un "dale". Para el renglón de "estás acá" de la planilla, "dale con la A". Para los criterios del revisor de ajedrez, "dale con las recomendaciones".
+15. Siguen esperando las de noches anteriores. Para el color "poco tiempo" en el sistema de diseño alcanza con un "dale". Para el renglón de "estás acá" de la planilla, "dale con la A": es también lo único que queda en la lista de compu de las noches. Para los criterios del revisor de ajedrez, "dale con las recomendaciones".
 
-**Segundo ítem: esta noche fue de Arreglos.** La próxima noche toca compu.
+**Segundo ítem: esta noche fue de Arreglos** (la lista de compu espera tu ok). La próxima noche toca compu; si sigue esperando, otra vez Arreglos.
 
-**Lo que sigue** la próxima noche: de la etapa, "Arrastrar piezas en Posiciones y en Armar", con la prevención "Lo abierto que no tiene nada" antes. De segundo, el de compu.
+**Lo que sigue** la próxima noche: es sábado, así que primero la revisión de rumbo. Después, de la etapa, "Lavado de cara: la partida de Posiciones después de las sumas", y de segundo, el siguiente de Arreglos ("Ataque doble y «Atrapa» sobre la misma torre").
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.
