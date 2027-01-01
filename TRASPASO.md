@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.70**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.70.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,45 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.70.1, «queda pasado» de un peón que se pierde enseguida** (1-ene-2027,
+noche; segundo ítem, de Arreglos: "«Tu peón queda pasado» sobre un peón que
+se pierde enseguida", revisor de ajedrez, 6-dic). La suposición rota era
+que lo que se dice del peón que movió vale aunque el rival se lo coma en la
+jugada siguiente: el "pasado" era el único logro sin la guarda `!cuelga`
+(17.bxc4 Rxc4), y `esPasado` no mira el al paso (36.f4 gxf3). Ahora, en
+`partesDeLaExplicacion` (`src/analisis-explicacion.js`), un solo predicado,
+`sePierde`: `cuelga` o `laComeLaMejor` (la mejor del rival come la pieza que
+movió en su casilla), y no `seRehace`. El al paso lo corta `observarJugada`. Calla "queda pasado" (también con `cuelga`), y "queda aislado" y
+"peones doblados" cuando son de ese peón o de su columna, salvo que el que
+jugó retome ahí con un peón (`seRehace`: 17.bxc4 dxc4 dxc4 deja c2 y c4
+doblados, y se dice; revisor de ajedrez, primera vuelta): al callar el
+pasado asomaban ellos sobre el mismo peón (22.axb7 Qxb7 pasaba a "queda
+aislado", y de ahí a "doblados en la b"). En `observarJugada`
+(`src/analisis-posicion.js`) el peón no es pasado si el rival lo puede
+comer al paso (`alPaso`). La frase del pasado lleva `de`, como los otros
+logros. En `npm run frases` cambian 21 tarjetas, todas del peón que se
+comen en la jugada siguiente (3 pasados, 2 aislados, 16 doblados; donde
+hacía falta entra "El rival tiene X", que dice lo que pasa); 0 se
+contradicen con el motor. Prueba de unidad en otras posiciones y con otros
+mecanismos: la recaptura de un caballo (cxb5 Nxb5), el al paso (b4 axb3),
+el control donde sí se dice, el peón **defendido** que la dama igual come
+(12...dxe5 Qxe5: el caso que separa el arreglo de `cuelga`; la primera
+prueba no lo separaba, lo vio el revisor con mutantes) y la retoma de peón
+que rehace los doblados.
+- **Decisiones**: el criterio es la mejor del rival y no una cuenta
+  estática de si el peón cuelga: la del motor ya dice si comerlo conviene,
+  y sin motor queda `cuelga`, como en los otros logros. Aislado y doblados
+  entraron al mismo predicado porque son la misma suposición (se dice del
+  peón que movió) y porque el arreglo, solo, los destapaba; los otros de la
+  pieza que movió (columna, séptima, plantado, coronación) ya tenían la
+  guarda. Se usa en cada tarjeta de un peón que cambia de columna o avanza
+  comiendo. Sigue primero en Arreglos "La frase de pérdida", salteado otra
+  vez por lo mismo que la noche anterior: lo que falta cambia lo que se
+  analiza y conviene de día. El revisor de ajedrez aceptó que el al paso corte el
+  pasado aunque el motor no coma al paso (36.f4: Stockfish juega Bf3), y
+  mandó a Relleno que "queda aislado" nunca nombra a los peones que la
+  captura deja atrás. Aprobó en la segunda vuelta.
 
 **v1.70, arrastrar piezas en Posiciones y en Armar** (1-ene-2027, noche;
 etapa 4, "Lo que ya estaba de Posiciones y Armar": "Arrastrar piezas en

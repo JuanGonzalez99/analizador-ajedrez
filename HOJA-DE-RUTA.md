@@ -149,8 +149,7 @@ alarga se ve, igual que una etapa.
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
       de pérdida nombra una pieza que al rival no le conviene comer",
-      "«Tu peón queda
-      pasado» sobre un peón que se pierde enseguida", "Ataque doble y
+      "Ataque doble y
       «Atrapa» sobre la misma torre" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
       tarjeta" (Relleno). Y del revisor de código del 9-dic: "La tarjeta
       cree que la jugada movió una sola pieza" (Arreglos). Y de la pasada
@@ -197,7 +196,8 @@ alarga se ve, igual que una etapa.
   el aviso de un toque en la compu"): "La variante también elige la pieza
   al coronar" (30-dic), "«Toma la columna abierta» con la columna tapada
   por piezas propias" y "«La torre» del logro, cuando la mejor también es
-  de torre" (30-dic), "El cierre de la tira", "La lista
+  de torre" (30-dic), y "«Queda aislado» nunca nombra a los peones que la
+  captura deja atrás" (1-ene), "El cierre de la tira", "La lista
   de cuentas de entrenador", "`mirar mate` y `mirar ahogado` se caen en la
   pasada de la compu"; y de Posiciones, nacidos después del 2-dic: "[PC] El botón
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
@@ -321,13 +321,13 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       Caso nuevo (pasada del 27-dic): `rn1qkbnr/pp2pppp/2p5/3p1b2/6P1/1P2P3/PBPP1P1P/RN1QKBNR b KQkq g3 0 4`
       4...Be4 "Atrapa la torre de h1", y f3, Nf3 o Bg2 la salvan (Nf3, la
       mejor, +0,33).~~ Hecho en la v1.69.1 (31-dic): tapar o defender con otra pieza es salida (`seSalvaConOtra`), y "Atrapa" se dice solo si el motor gana lo del cambio (`elMotorGanaLaPieza`); la regla de `frases-motor`, a pendientes (traspaso, v1.69.1).
-- [ ] **"Tu peón queda pasado" sobre un peón que se pierde enseguida**
+- [x] ~~**"Tu peón queda pasado" sobre un peón que se pierde enseguida**
       (revisor de ajedrez, 6-dic; ya estaba). `2r2rk1/5ppp/p3pb2/5b2/1NpP4/1PN5/P1P2PPP/R4RK1 w - - 1 17`
       17.bxc4 (Rxc4 lo come) y `8/4Q3/7p/2p4k/6p1/3P4/PPP2P2/2K4b w - - 0 36`
       36.f4 (gxf3 al paso). En `partesDeLaExplicacion` `o.pasado` no tiene
       la guarda `!cuelga` de los otros logros, y `esPasado` no mira el al
       paso. Callarlo si el rival lo come sin perder (al paso incluido), y la
-      frase con `de`.
+      frase con `de`.~~ Hecho en la v1.70.1 (1-ene): `sePierde` calla el pasado, y el aislado y los doblados de ese peón, si la mejor del rival lo come y no se retoma con peón; el al paso lo corta `observarJugada` (traspaso, v1.70.1).
 - [ ] **Ataque doble y "Atrapa" sobre la misma torre, y el jaque
       descubierto afuera** (revisor de ajedrez, 6-dic; ya estaba).
       `1nrqkbnr/4p2p/pppp2P1/7Q/3P1B2/2N5/PPP2P1P/R3K1NB w Qk - 0 14` 14.g7+
@@ -1587,6 +1587,16 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       séptima" se lee como la de Ra1. Cuando la mejor mueve una pieza del
       mismo tipo que el logro, el logro va con "tu"; grepear en `src/`
       dónde se arma cada frase de logro que nombra la pieza con artículo.
+- [ ] **"Queda aislado" nunca nombra a los peones que la captura deja
+      atrás** (revisor de ajedrez, v1.70.1; ya estaba). `observarJugada`
+      (`src/analisis-posicion.js`) mira solo el peón que movió ("los demás
+      ya lo estaban"), y una captura de peón cambia de columna: 24...bxa4
+      bxa4 deja aislado a6 y 12...exd4 Qxd4 deja aislado d7 (verificado con
+      chess.js). Desde la v1.70.1 esas tarjetas ya no dicen nada de la
+      estructura. Mirar también el vecino de la columna de salida; prueba
+      de unidad con una captura que deja aislado al vecino, y en `frases`
+      los aislados contra una cuenta independiente de todos los peones
+      propios.
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 

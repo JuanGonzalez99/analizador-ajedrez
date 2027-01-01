@@ -735,7 +735,13 @@ function observarJugada(f, fenAntes = null) {
     }
     /* el peón que ACABA de quedar pasado: si ya lo era antes de moverse, la
        jugada no hizo nada nuevo */
-    const pasado = f.pieza === "p" && esPasado(tablero, donde, mio) &&
+    /* …y no si el rival lo puede comer al paso: `esPasado` solo mira
+       adelante, y el peón que salta dos pasó al lado de uno que lo come
+       (36.f4 con el peón de g4; revisor de ajedrez, 6-dic). La única
+       captura al paso posible es sobre el que acaba de mover */
+    const alPaso = f.fen.split(" ")[3] !== "-" &&
+      new Chess(f.fen).moves({ verbose: true }).some(m => m.flags.includes("e"));
+    const pasado = f.pieza === "p" && esPasado(tablero, donde, mio) && !alPaso &&
       !(fenAntes && esPasado(new Chess(fenAntes).board(), deDonde, mio));
     /* la columna abierta la toman la torre y la dama; un caballo en una columna
        sin peones no significa nada */

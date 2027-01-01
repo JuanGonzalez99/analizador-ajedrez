@@ -3407,6 +3407,74 @@ test("el bloqueo de la clavada NO se afirma cuando ya estaba", () => {
   assert.equal(A.estaClavada(conClavada, "d7", "e8"), true, "y el detector anda");
 });
 
+test("«queda pasado» no se dice de un peón que el rival se come enseguida", () => {
+  /* Arreglos (revisor de ajedrez, 6-dic): 17.bxc4 Rxc4 y 36.f4 gxf3. Acá,
+     otras posiciones y otros mecanismos (verificadas con chess.js): cxb5
+     queda pasado y el caballo de a7 lo retoma; b4 pasa al lado del peón de
+     a4, que lo come al paso. Y el control: sin el caballo, sí se dice. */
+  const conCaballo = "4k3/n7/8/1p6/2P5/8/8/4K3 w - - 0 1";
+  const f1 = unaFila(conCaballo, "cxb5",
+    [{ cp: 50, mate: null, mejor: "e1d2", segunda: { cp: 40, mate: null } },
+     { cp: 0, mate: null, mejor: "a7b5", segunda: null }]);
+  const o1 = A.observarJugada(f1, conCaballo);
+  assert.ok(o1.pasado, "el peón de b5 es pasado en el tablero");
+  assert.ok(!A.explicarJugada(f1, null, true, null, o1).includes("Tu peón de b5 queda pasado"), A.explicarJugada(f1, null, true, null, o1));
+  const sinCaballo = "4k3/8/8/1p6/2P5/8/8/4K3 w - - 0 1";
+  const f2 = unaFila(sinCaballo, "cxb5",
+    [{ cp: 300, mate: null, mejor: "c4b5", segunda: { cp: 200, mate: null } },
+     { cp: -600, mate: null, mejor: "e8d7", segunda: null }]);
+  const o2 = A.observarJugada(f2, sinCaballo);
+  assert.ok(A.explicarJugada(f2, null, true, null, o2).includes("Tu peón de b5 queda pasado."), A.explicarJugada(f2, null, true, null, o2));
+  const alPaso = "4k3/8/8/8/p7/8/1P6/4K3 w - - 0 1";
+  const f3 = unaFila(alPaso, "b4",
+    [{ cp: 0, mate: null, mejor: "e1d2", segunda: { cp: -10, mate: null } },
+     { cp: 0, mate: null, mejor: "a4b3", segunda: null }]);
+  const o3 = A.observarJugada(f3, alPaso);
+  assert.ok(!o3.pasado, "con el al paso a mano no es pasado");
+  /* EL CASO QUE SEPARA EL ARREGLO DE `cuelga` (revisor de ajedrez,
+     v1.70.1): un peón DEFENDIDO que la mejor del rival igual come. 12...dxe5
+     deja doblados en la e, y Qxe5 Qxe5 (e5 lo defiende la dama de c7): con
+     la mejor que come, callado; con otra mejor, dicho. */
+  const def = "r3k1nr/1bq1bppp/p2pp3/1p2P3/8/2NBQN1P/PPP2PP1/R1B2RK1 b kq - 0 12";
+  const ev = mejor => [{ cp: -20, mate: null, mejor: "d6e5", segunda: { cp: -40, mate: null } },
+                       { cp: 20, mate: null, mejor, segunda: null }];
+  const f4 = unaFila(def, "dxe5", ev("e3e5")), o4 = A.observarJugada(f4, def);
+  assert.equal(o4.doblados, "e", "doblados en la e, en el tablero");
+  assert.ok(!A.explicarJugada(f4, null, true, null, o4).includes("doblados"), A.explicarJugada(f4, null, true, null, o4));
+  const f5 = unaFila(def, "dxe5", ev("a1b1")), o5 = A.observarJugada(f5, def);
+  assert.ok(A.explicarJugada(f5, null, true, null, o5).includes("peones doblados en la e"), A.explicarJugada(f5, null, true, null, o5));
+  /* y si el que jugó retoma con un peón, la estructura se rehace y se dice:
+     17.bxc4 dxc4 dxc4 deja c2 y c4 doblados */
+  const ret = "6k1/5ppp/8/3p4/2n5/1P1P4/2P2PPP/6K1 w - - 0 1";
+  const f6 = unaFila(ret, "bxc4", [{ cp: 300, mate: null, mejor: "b3c4", segunda: { cp: 200, mate: null } },
+                                   { cp: -200, mate: null, mejor: "d5c4", segunda: null }]);
+  const o6 = A.observarJugada(f6, ret);
+  assert.ok(A.explicarJugada(f6, null, true, null, o6).includes("peones doblados en la c"), A.explicarJugada(f6, null, true, null, o6));
+  /* un caso por renglón que usa el predicado (revisor de ajedrez, segunda
+     vuelta: con uno solo sobrevivían los mutantes del pasado y del
+     aislado). El pasado DEFENDIDO por la torre que la dama igual come:
+     callado con Qxb5, dicho con otra mejor; y con el peón de a4, axb5 lo
+     rehace y se dice */
+  const pd = "4k3/3q4/8/1p6/2P5/8/8/1R2K3 w - - 0 1";
+  const evP = (cp, mejor) => [{ cp: 300, mate: null, mejor: "c4b5", segunda: { cp: 200, mate: null } },
+                              { cp, mate: null, mejor, segunda: null }];
+  const dice = (fen, san, evs) => { const f = unaFila(fen, san, evs); return A.explicarJugada(f, null, true, null, A.observarJugada(f, fen)); };
+  assert.ok(!dice(pd, "cxb5", evP(-100, "d7b5")).includes("Tu peón de b5 queda pasado"), dice(pd, "cxb5", evP(-100, "d7b5")));
+  assert.ok(dice(pd, "cxb5", evP(-300, "e8e7")).includes("Tu peón de b5 queda pasado"), dice(pd, "cxb5", evP(-300, "e8e7")));
+  assert.ok(dice("4k3/3q4/8/1p6/P1P5/8/8/4K3 w - - 0 1", "cxb5", evP(-100, "d7b5")).includes("Tu peón de b5 queda pasado"));
+  /* el aislado del peón que movió, con la mejor que lo come (12...exd4
+     Qxd4); sobre todas las partes, porque con la mejor a4a5 la ranura la
+     ocupa "Ataca el alfil de e3" */
+  const ai = "rnbqkb1r/3p1p1p/p5p1/3Pp3/P2N4/4B3/1PP2PPP/R2QKBR1 b Qkq - 0 12";
+  const evA = mejor => [{ cp: 0, mate: null, mejor: "e5d4", segunda: { cp: -20, mate: null } },
+                        { cp: 0, mate: null, mejor, segunda: null }];
+  const partes = mejor => { const f = unaFila(ai, "exd4", evA(mejor)); return JSON.stringify(A.partesDeLaExplicacion(f, null, true, null, A.observarJugada(f, ai), { ranuras: 5 })); };
+  assert.ok(!partes("d1d4").includes("El peón de d4 queda aislado"), partes("d1d4"));
+  assert.ok(partes("a4a5").includes("El peón de d4 queda aislado"), partes("a4a5"));
+  /* (sí dice el del rival: "Queda un peón pasado en contra en a4", cierto) */
+  assert.ok(!A.explicarJugada(f3, null, true, null, o3).includes("Tu peón de b4 queda pasado"));
+});
+
 test("el peón pasado mira su columna y las dos de al lado, para adelante", () => {
   assert.equal(A.esPasado(new Chess("4k3/8/8/3P4/8/8/8/4K3 w - - 0 1").board(), "d5", "w"), true);
   assert.equal(A.esPasado(new Chess("4k3/8/4p3/3P4/8/8/8/4K3 w - - 0 1").board(), "d5", "w"), false,

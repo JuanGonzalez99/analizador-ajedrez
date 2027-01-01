@@ -2594,7 +2594,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.70 · 1-1";
+  window.VERSION = "v1.70.1 · 1-1";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -5688,9 +5688,34 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
     fuertes.push({ txt: `Descubre ${piezaEn(o.descubierta.pieza, o.descubierta.sq)} sobre ` +
                         `${piezaEn(o.descubierta.suya, o.descubierta.sobre)}.`,
                    marca: "Descubre", sq: [o.descubierta.sq, o.descubierta.sobre] });
-  if (o.pasado)
+  /* LO QUE SE DICE DEL PEÓN QUE SE PIERDE ENSEGUIDA, CALLADO (Arreglos,
+     revisor de ajedrez, 6-dic): "queda pasado" no tenía ninguna de las
+     guardas de los otros logros. 17.bxc4 "queda pasado" y Rxc4 se lo come.
+     Como con lo demás que la pieza logra: callado si cuelga, o si la mejor
+     del rival la come (36.f4 gxf3, al paso: lo corta `observarJugada`).
+     Un solo predicado para lo
+     que se dice del peón que movió: el pasado, el aislado y los doblados en
+     su columna (22.axb7 Qxb7 pasaba de "queda pasado" a "queda aislado", y
+     de ahí a "peones doblados en la b"). */
+  /* …salvo que el que jugó retome ahí con un peón (`seRehace`, también
+     contra `cuelga`): la estructura se rehace
+     (17.bxc4 dxc4 dxc4 deja c2 y c4 doblados; revisor de ajedrez, v1.70.1).
+     El al paso no hace falta acá: el pasado lo corta `alPaso` en
+     `observarJugada`, y el peón que avanza dos no cambia de columna. */
+  const [laComeLaMejor, seRehace] = (() => {
+    if (!f.mejorRival || !f.fen) return [false, false];
+    try {
+      const c = new Chess(f.fen);
+      const m = c.move({ from: f.mejorRival.slice(0, 2), to: f.mejorRival.slice(2, 4),
+                         promotion: f.mejorRival[4] || "q" });
+      if (!m || !m.captured || m.to !== donde) return [false, false];
+      return [true, c.moves({ verbose: true }).some(r => r.to === donde && r.piece === "p")];
+    } catch (e) { return [false, false]; }
+  })();
+  const sePierde = (cuelga || laComeLaMejor) && !seRehace;
+  if (o.pasado && !sePierde)
     fuertes.push({ txt: `${mayus(pieza)} de ${donde} queda pasado.`,
-                   marca: "pasado", sq: donde });
+                   marca: "pasado", sq: donde, de: donde });
   /* "Coronás." a secas es demasiado seco —criterio del usuario—, así que la
      frase dice además qué pasa: el peón vuelve, y vuelve dama. */
   /* …y si la pieza coronada se pierde en la jugada siguiente, la coronación
@@ -5701,10 +5726,10 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
     fuertes.push({ txt: `${mio ? "Coronás" : "Corona"}: el peón vuelve como ` +
                         `${({ n: "caballo", b: "alfil", r: "torre" })[(f.uci || "")[4]] || "dama"}.`,
                    marca: mio ? "Coronás" : "Corona", sq: donde });
-  if (o.aislado)
+  if (o.aislado && !(o.aislado === donde && sePierde))
     fuertes.push({ txt: `El peón de ${o.aislado} queda aislado.`,
                    marca: "aislado", sq: o.aislado });
-  if (o.doblados)
+  if (o.doblados && !(o.doblados === donde[0] && sePierde))
     fuertes.push({ txt: `${mio ? "Te" : "Le"} quedan peones doblados en la ${o.doblados}.`,
                    marca: "doblados", sq: donde });
 
@@ -6713,7 +6738,13 @@ function observarJugada(f, fenAntes = null) {
     }
     /* el peón que ACABA de quedar pasado: si ya lo era antes de moverse, la
        jugada no hizo nada nuevo */
-    const pasado = f.pieza === "p" && esPasado(tablero, donde, mio) &&
+    /* …y no si el rival lo puede comer al paso: `esPasado` solo mira
+       adelante, y el peón que salta dos pasó al lado de uno que lo come
+       (36.f4 con el peón de g4; revisor de ajedrez, 6-dic). La única
+       captura al paso posible es sobre el que acaba de mover */
+    const alPaso = f.fen.split(" ")[3] !== "-" &&
+      new Chess(f.fen).moves({ verbose: true }).some(m => m.flags.includes("e"));
+    const pasado = f.pieza === "p" && esPasado(tablero, donde, mio) && !alPaso &&
       !(fenAntes && esPasado(new Chess(fenAntes).board(), deDonde, mio));
     /* la columna abierta la toman la torre y la dama; un caballo en una columna
        sin peones no significa nada */
