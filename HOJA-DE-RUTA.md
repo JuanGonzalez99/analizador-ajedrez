@@ -1222,8 +1222,11 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       nada. ¿Qué es lo único que importa en un Mes sin números? Con
       variantes: el porqué como mensaje principal, las secciones vacías
       escondidas y la lista como lo único con datos (`pintarMes`,
-      `src/mes-pintar.js`). Se arma con `npm run mirar` y la partida de
-      prueba pasada a correspondencia (Prevenciones pendientes).
+      `src/mes-pintar.js`). Desde el 1-ene `npm run mirar` lo arma solo
+      (`pruebas/vacio.mjs`: capturas `mes-vacio` y `ancho-mes-vacio`), y la
+      medida "abierto vacío" grita en las dos hasta que se lave: tiene que
+      quedar en {} Grita también "aviso encima" (`.ayuda` a 412): un aviso de
+      prueba taparía la ayuda de una sección vacía.
 - [ ] **Con `linea` sola, que la gente siga cuando la línea termina**
       (revisor de ajedrez, v1.62): hoy `jugadaDeGente`
       (`src/posicion.js`) no juega sin `apertura` y el rival sigue por su

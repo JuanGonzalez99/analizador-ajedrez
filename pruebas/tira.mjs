@@ -2654,6 +2654,46 @@ export const desenlacesSinSalida = pg => pg.evaluate(() => [...document.querySel
 }).map(e => (e.id ? "#" + e.id : e.classList[0] ? "." + e.classList[0] : e.tagName.toLowerCase()) +
             " «" + e.innerText.trim().replace(/\s+/g, " ").slice(0, 30) + "»"));
 
+/* LO ABIERTO QUE NO TIENE NADA (prevención de la v1.62.1, hecha el 1-ene;
+   causa A: el Mes vacío abría sus secciones y "Cómo se leen estos números"
+   a nada, y ninguna captura lo armaba). Todo `details[open]` a la vista, y
+   todo `[aria-expanded="true"]` con lo que abre (`aria-controls`, o el
+   `data-ayuda` de las ayudas del Mes): OJO si lo de debajo del título no
+   tiene texto o mide menos de 8 px. LO LEGAL, al lado: cerrado no cuenta, y
+   abierto con un solo renglón de mensaje ("Todavía no hay…") tiene texto y
+   alto, no grita; un botón que abre algo sin decir qué (sin `aria-controls`
+   ni `data-ayuda`) no se puede medir y no cuenta. Probada con el Mes vacío
+   (grita, `vacio.mjs`) y con el lleno (cero). Atrapa toda sección, ayuda u
+   hoja que se abra a nada, en cualquier pantalla. */
+export const abiertosVacios = pg => pg.evaluate(() => {
+  const out = [];
+  const nom = e => e.id ? "#" + e.id : e.tagName.toLowerCase() + (e.classList[0] ? "." + e.classList[0] : "");
+  const visible = e => e.getClientRects().length && !e.closest(".oculto") && getComputedStyle(e).visibility !== "hidden";
+  const medir = els => {
+    const vis = els.filter(visible);
+    const texto = vis.map(e => e.innerText || "").join("").trim();
+    if (!vis.length) return { texto: "", alto: 0 };
+    const rs = vis.map(e => e.getBoundingClientRect());
+    return { texto, alto: Math.max(...rs.map(r => r.bottom)) - Math.min(...rs.map(r => r.top)) };
+  };
+  for (const d of document.querySelectorAll("details[open]")) {
+    if (!visible(d)) continue;
+    const titulo = d.querySelector(":scope > summary");
+    const t = titulo && (titulo.querySelector(".tit") || titulo);
+    const { texto, alto } = medir([...d.children].filter(c => c.tagName !== "SUMMARY"));
+    if (!texto || alto < 8) out.push(`${nom(d)} «${(t ? t.innerText : "").trim().slice(0, 30)}»: ${texto ? Math.round(alto) + " px" : "sin texto"}`);
+  }
+  for (const b of document.querySelectorAll('[aria-expanded="true"]')) {
+    if (!visible(b)) continue;
+    const id = b.getAttribute("aria-controls") || b.dataset.ayuda;
+    const c = id && document.getElementById(id);
+    if (!c) continue;
+    const { texto, alto } = medir([c]);
+    if (!texto || alto < 8) out.push(`${nom(b)} abre #${id}: ${texto ? Math.round(alto) + " px" : "sin texto"}`);
+  }
+  return out;
+});
+
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
@@ -2674,6 +2714,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "cifra doble", fn: cifrasDobles, dice: "la misma cifra sola y con su palabra, a 24 px o menos" },
   { nombre: "marcada corrida", fn: marcadaCorrida, dice: "una fila marcada corre lo que tiene adentro" },
   { nombre: "sin salida", fn: desenlacesSinSalida, dice: "un desenlace a la vista no ofrece ningún botón prendido" },
+  { nombre: "abierto vacío", fn: abiertosVacios, dice: "algo abierto no tiene nada debajo del título (o menos de 8 px)" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
    de UX, v1.38; causa C: la B de la Pista salió con dos "Pista" y una fila

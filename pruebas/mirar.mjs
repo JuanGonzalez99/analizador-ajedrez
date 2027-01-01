@@ -39,6 +39,7 @@ const ojosQuieto = (donde, q) => {
 import { revisarCompartido } from "./compartido.mjs";
 import { revisarRecargar, revisarRecargarPartida } from "./recargar.mjs";
 import { revisarUltima } from "./ultima.mjs";
+import { revisarVacio } from "./vacio.mjs";
 import { revisarLargos } from "./largos.mjs";
 
 /* EL ARRANQUE SALIÓ A DOS MÓDULOS (v0.92) y acá quedan tres líneas. Eran ~250:
@@ -3701,6 +3702,14 @@ await cerrar();
 {
   const { resumen, ojos } = await revisarUltima();
   console.log("la última, sola:", JSON.stringify(resumen), "(arranca en su fila sin renglón ni Parar, termina en el inicio con su precisión, tocada abre con el texto de siempre, retoma, parada queda quieta)");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+/* el Mes vacío (1-ene, `vacio.mjs`): toda pantalla con datos, también con
+   cero. Hoy grita "abierto vacío" a propósito: las secciones del Mes vacío
+   se abren a nada, y su lavado está en Relleno ("El Mes vacío"); cuando se haga, tiene que dar {} */
+{
+  const { resumen, ojos } = await revisarVacio();
+  console.log("el Mes vacío:", JSON.stringify(resumen), "(la frase dice por qué; medidas {})");
   for (const o of ojos) console.log("OJO: " + o);
 }
 informarMedidas(MEDIDAS);
