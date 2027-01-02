@@ -213,6 +213,7 @@ van a Relleno
 
 **Necesito de vos** (solo si algo quedó trabado esperándote; si no, no va)
 - qué, y como mucho dos opciones
+- solo lo nuevo de esta noche. Lo ya pedido que sigue ⏸ no se repite cada noche: lo nombra "El rumbo" del sábado, en una línea. Lo que no espera a Juan sino a una sesión de día (un cambio de DISENO.md §1) no va acá: va a su tanda, y se cuenta una vez.
 
 (Las capturas van con SendUserFile, a 2x, y se nombran donde corresponda.)
 

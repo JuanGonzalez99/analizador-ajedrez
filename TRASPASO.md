@@ -6306,7 +6306,10 @@ el renglón, nada se mueve y Deshacer lo devuelve.
   prendidas con la partida terminada (va a esa misma pregunta). "Ofrecer
   tablas", la otra mitad de "Terminar" de lo básico de `NORTE.md`, no entra:
   contra el motor no hay a quién ofrecérselas con sentido (el motor no
-  "acepta" como una persona); se anota en la hoja.
+  "acepta" como una persona); se anota en la hoja. **Por qué este módulo no
+  lo necesita** (rumbo, 2-ene, al archivar el ítem): contra el motor y contra
+  Maia no hay una persona que acepte, lichess no ofrece tablas contra la
+  máquina y Abandonar ya cubre "Terminar" de lo básico (`NORTE.md`).
 
 **v1.63.3, los modos de una pantalla también se miran en la compu** (26-dic,
 noche; prevención pendiente de la v1.63, primera parte, no cuenta como

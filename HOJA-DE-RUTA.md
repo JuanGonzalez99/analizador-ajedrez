@@ -10,18 +10,7 @@ cuando cierra, pasa a serlo la de abajo; ningún título dice "después de…".
 Juan ordena ítems y etapas desde el tablero (`tablero.html`), que reescribe
 este archivo.
 
-**Estado (29-dic-2026).** La etapa en curso es **Posiciones (etapa 4)**,
-retomada el 24-dic, y sigue "Lo que ya estaba de Posiciones y Armar", lo último
-(Abandonar se hizo el 26-dic, v1.64, Navegar el 27-dic, v1.65, y Jugar con
-reloj el 28-dic, v1.66). "Lo que
-ya estaba de Posiciones y Armar" se toma de yapa cuando la etapa pasa por
-su pantalla, o al final. Las cuatro etapas cerradas en diciembre (el
-análisis después de jugar, pensar en voz alta, un rival que juegue como una
-persona y el explorador de aperturas) están en `HOJA-DE-RUTA-HECHO.md`.
-Noche por medio, el segundo ítem es de compu ("Tandas"); cuando esa lista
-queda vacía, va el de Arreglos todas las noches. Arreglos y Relleno se
-hacen también de día, por tandas. Lo ya hecho vive en
-`HOJA-DE-RUTA-HECHO.md` y no se lee cada noche.
+**Estado (2-ene-2027).** La etapa en curso es **Posiciones (etapa 4)**, retomada el 24-dic. Entre el 26-dic y el 1-ene se hicieron Abandonar, Navegar, Jugar con reloj, Mueven de Armar, coronar, teclado y arrastrar (v1.64 a v1.70); sigue "Lo que ya estaba de Posiciones y Armar": el lavado de la partida (celu y compu) y los dos PGN, y con eso cierra. Cuando cierre, la marca "· etapa en curso" pasa a "La tarjeta cuenta ideas", que es lo que eligió Juan el 2-dic, y NORTE.md deja de decir "ahora sigue Posiciones". Las cuatro etapas cerradas en diciembre están en HOJA-DE-RUTA-HECHO.md. La lista de compu de las noches está vacía: el segundo de la noche es el de Arreglos todas las noches. Arreglos y Relleno se hacen también de día, por tandas.
 
 ## Cómo entra lo nuevo (Juan, 20-nov-2026)
 
@@ -148,7 +137,7 @@ alarga se ve, igual que una etapa.
       X» cuando la jugada también comió): "Dos frases sobre la misma
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
-      de pérdida nombra una pieza que al rival no le conviene comer",
+      de pérdida, de fondo" (Relleno),
       "Ataque doble y
       «Atrapa» sobre la misma torre" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
       tarjeta" (Relleno). Y del revisor de código del 9-dic: "La tarjeta
@@ -166,8 +155,8 @@ alarga se ve, igual que una etapa.
       1920", "[PC] Las tres mejores todavía se corren con una explicación de
       dos renglones", "El blanco de
       la evaluación en el celu", "Los chevrones de la tira, a veces sin medir
-      al abrir la Partida", "[PC] Dos pies de ‹ › para dos planillas" (Relleno), "[PC] La variante adentro de la planilla baja los símbolos de 4,5" (Arreglos), "[PC] El renglón de "estás acá" de la
-      planilla baja las jugadas de 4,5" (Arreglos). Los tres que scrollean de costado
+      al abrir la Partida", "[PC] Dos pies de ‹ › para dos planillas" (Relleno), "[PC] La variante adentro de la planilla baja los símbolos de 4,5" (Relleno), "[PC] El renglón de "estás acá" de la
+      planilla baja las jugadas de 4,5" (Relleno). Los tres que scrollean de costado
       con nombres largos se hicieron juntos en la v1.55.1.
 - [ ] **Limpieza de código, segunda vuelta** (9-dic, del revisor de
       código; invisible, capturas iguales al byte): "Recortar el relato de los
@@ -213,11 +202,9 @@ alarga se ve, igual que una etapa.
   distinguen"; y de la v1.63: "[PC] Mis posiciones a 1920, una tira de
   tableritos arriba y el resto vacío", "El esqueleto de la tabla de
   Aprender no tiene el alto de lo que llega" y "[PC] «Editar» de Mis
-  posiciones pasa a decir «Listo» en la compu" y "Ofrecer tablas en
-  Posiciones" (26-dic); y de la v1.69: "[PC] Con `?`, el menú de Posiciones corta el
+  posiciones pasa a decir «Listo» en la compu"; y de la v1.69: "[PC] Con `?`, el menú de Posiciones corta el
   grupo de arriba"; y de la Pista (v1.38): "El texto para el profe repite un
-  número de jugada"; y de Juan, 9-dic: "Actualizar lleva siempre al inicio"
-  (v1.66.2, Arreglos); y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
+  número de jugada"; y del 11-dic: "[PC] Posiciones y Armar a 999, la columna del
   celu centrada"; y de la v1.47 (revisor de ajedrez): "Los links «Antes de» también en el texto
   de Posiciones"; y de la v1.52: "El profe no sabe dónde frenó el momento
   crítico"; y de la v1.55: "Aprender: lo básico que falta", "¿Las partidas con
@@ -235,17 +222,16 @@ alarga se ve, igual que una etapa.
   y "El Mes vacío" (Relleno), y "«Todo lo analizado» descarta partidas sin
   contarlas" (Arreglos); y de la v1.66: "[PC] El final de Posiciones pasa
   a dos renglones en el panel" y "[PC] El aviso tapa las letras del
-  tablero de Posiciones a 1366", "[PC] El panel de Posiciones, después de
-  las sumas", "El aviso «Sin micrófono» tapa Abandonar en el celu" y "El
+  tablero de Posiciones a 1366", "El aviso «Sin micrófono» tapa Abandonar en el celu" y "El
   momento crítico, la gente y Maia gastan reloj fuera del tope del motor"
-  (Relleno).
+  (Relleno); y del rumbo del 2-ene: "El color «poco tiempo» como token de §1" (Relleno, solo de día).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
 versión que cambiaba de lugar en la v1.22, la Partida a 1920 en la v1.24,
 «Precisión» pegada a «Apertura» en la v1.27, las tablas del Mes a su ancho
 en la v1.29; dónde viven lo global y la cuenta y el tema como muestras
-esperan con el menú de Ajustes ⏸. **Desde el 12-dic**, en este orden (el de Aprender, v1.55, lo resolvió la v1.60; 27-dic): "[PC] El renglón de "estás acá" de la planilla baja las jugadas de 4,5" (Arreglos, v1.57). "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). "[PC] Dónde aparece el aviso de un toque en la compu" tuvo dos tandas de variantes sin ganadora (21 y 23-dic): queda para una sesión de día, con la D corregida (el ítem lo dice). Si una sesión de día hace la tanda, las
+esperan con el menú de Ajustes ⏸. **Desde el 2-ene la lista está vacía**, así que el segundo de la noche es el de Arreglos todas las noches (Estado). "[PC] El renglón de "estás acá"…" salió por la regla de los dos salteos (se salteó el 29 y el 30-dic y el 1-ene: cambia §1.10 y eso de noche no se hace) y queda en la tanda de día "La Partida, segunda vuelta", con la A elegida. "[PC] La planilla de las pestañas no es la misma pieza que a 1920" se salteó tres noches por tamaño (8 al 10-dic): queda para la tanda de día "La Partida, segunda vuelta". "[PC] Las tres mejores todavía se corren con una explicación de dos renglones" se frenó el 12-dic y se salteó el 17-dic: también queda para esa tanda (regla de los dos salteos). "[PC] Dónde aparece el aviso de un toque en la compu" tuvo dos tandas de variantes sin ganadora (21 y 23-dic): queda para una sesión de día, con la D corregida (el ítem lo dice). Si una sesión de día hace la tanda, las
 noches siguen desde donde quedó. Los [PC] de Posiciones y Armar no van acá:
 son de la etapa 4 (en curso) o de Sueltos.
 
@@ -256,78 +242,6 @@ son de la etapa 4 (en curso) o de Sueltos.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
-- [x] ~~**Actualizar lleva siempre al inicio** (Juan, 9-dic: *"si le doy a
-      actualizar en mis posiciones, vuelve al inicio, en vez de quedarse
-      ahí"*). La pantalla se anota en `history.state` (`irAPantalla` en
-      `src/motor.js`, y `src/posicion.js`) sobre la misma dirección, a
-      propósito para que recargar no dé 404 en GitHub Pages; solo cambia
-      el `#fen=` de una posición abierta desde un link. Al arrancar, nada
-      lee esa anotación y la app abre el inicio (`history.state` sobrevive
-      a recargar en Chrome, o se anota en el hash o en `?`, que no dan 404). Recargar tiene que dejar
-      en la misma pantalla, con lo que tenía (la partida de Posiciones ya
-      vuelve desde la v1.49, y desde la v1.63 cada una en su fila; el Mes, con su mes;
-      la Partida, en su jugada). Y de la v1.63: con la app instalada, abrirla desde el ícono después de
-      que Android la mató va al inicio y la partida queda en su fila; es la
-      misma suposición (al arrancar, nada lee dónde estaba), así que el
-      arreglo cubre las dos. **Hecho en parte en la v1.64.1** (26-dic):
-      Mis posiciones, Armar con su tablero y Aprender con su camino vuelven
-      al recargar (`volverADondeEstaba`, prueba en `pruebas/recargar.mjs`).
-      **El ícono de la app instalada, hecho en la v1.66.1** (28-dic): vuelve
-      a la última pantalla (`volverDesdeElIcono`, prueba en
-      `pruebas/recargar.mjs`). Falta: la Partida en su jugada y el Mes con
-      su mes, que necesitan bajar el mes y leer la caché antes de
-      mostrarse. Comportamiento, sin variantes; con su
-      prueba en `mono` (Prevenciones pendientes).~~ Hecho en la v1.66.2 (29-dic): la Partida vuelve en su jugada y su lado si estaba analizada, y el Mes con su mes (`volverConDatos`; traspaso, v1.66.2).
-- [ ] **La frase de pérdida nombra una pieza que al rival no le conviene
-      comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya
-      estaba). En `partesDeLaExplicacion` (`src/analisis-explicacion.js`)
-      "queda comible", "sin defender", "a tiro" y "Destapa" se dicen aunque
-      comer ahí le cueste al rival: solo se cambia de pieza si el motor come
-      algo que vale más. Casos: `rn1qkbnr/p2pp1pp/1pp5/5P2/3P4/2N5/PPP2P1P/R1BQK1NB w Qkq - 0 8`
-      8.Nb5 "Tu caballo queda comible en b5" (cxb5 deja al rival en -3,37 por
-      Qh5+; lo perdido era Qh5+); `5rk1/5p2/p3p1pP/7P/2p1Q3/2q5/r1P2P2/3R1RK1 b - - 0 26`
-      26...Qh3 "Tu peón de c4 queda sin defender" (Qxc4: -3,17);
-      `r4rk1/pR3ppp/4p3/1N1p1nPP/5P2/7B/P7/5RK1 b - - 4 26` 26...Rab8 "Tu peón
-      de a7…" (Rxa7: 0,00 contra +3,11); `5rk1/8/p3pppP/7P/2pQ4/7q/r1P2P2/3R1RK1 w - - 0 28`
-      28.hxg6 "Destapa tu peón de h6" (Qxh6: +0,08 contra +4,24). 12 de 829
-      tarjetas; en 6 comer cuesta ≥ 1,5. Pasada del 27-dic: 16 de 53 malas
-      con frase de pérdida, ni la primera ni la segunda del motor comen
-      ahí; la peor, `Q7/p5pk/2P3p1/7p/8/2K5/r5PP/8 b - - 8 39` 39...Rxg2
-      (Grave) "Tu peón de a7 queda sin defender", y lo que pasa es que c7
-      corona. Recomendado: analizar una posición
-      más (la de comer lo nombrado, solo en esas tarjetas) y decir la frase
-      solo si comer no cuesta ≥ 1 peón; cambia lo que se analiza, así que
-      pasa por `nube/comparar.mjs`. Mientras, callarla si ni la primera ni
-      la segunda del motor comen ahí. Va con su regla en `frases-motor`
-      (Prevenciones pendientes). **Hecho en parte en la v1.68.1** (30-dic): lo de
-      "mientras" (callarla si ni la primera ni la segunda del motor comen
-      ahí, y la segunda solo si no le cuesta 1 peón; salvo con un jaque de
-      entrada; traspaso, v1.68.1). Falta lo de fondo: analizar la
-      posición de comer lo nombrado.
-- [x] ~~**"Atrapa" una pieza que se salva tapando el ataque** (revisor de
-      ajedrez, 6-dic; ya estaba). `r6k/pb1qbr1p/2p2p2/8/3N2pP/3PB1Q1/PPP2PP1/2KR3R b - - 1 19`
-      19...Bd6 "Atrapa la dama de g3: no tiene salida", y Bf4 tapa (la
-      mejor; la evaluación no cambia) y la tarjeta siguiente dice "Tapa el
-      ataque a tu dama". `estaAtrapada`/`seComeAlQueAtrapa`
-      (`src/analisis-posicion.js`) solo prueban mover la pieza o comer al
-      atacante: atrapada solo si ninguna respuesta legal del dueño la deja
-      fuera de peligro. **Y otro escape** (revisor de ajedrez, 20-dic):
-      `N4b1r/pp3kpp/3p4/3npp2/4n3/BP5P/P1P2PP1/R3R1K1 b - - 1 18`
-      18...Be7 "Atrapa el caballo de a8: no tiene salida", y c4 contraataca
-      al caballo de d5 que cuida c7: Be7 c4 Rxa8 cxd5 queda parejo (el motor,
-      −1,04, no una pieza). Probar respuestas del dueño no alcanza: decirlo
-      solo si el motor gana al menos el valor de la pieza (regla en
-      `frases-motor`: "Atrapa X" con una ganancia menor que X da OJO).
-      Caso nuevo (pasada del 27-dic): `rn1qkbnr/pp2pppp/2p5/3p1b2/6P1/1P2P3/PBPP1P1P/RN1QKBNR b KQkq g3 0 4`
-      4...Be4 "Atrapa la torre de h1", y f3, Nf3 o Bg2 la salvan (Nf3, la
-      mejor, +0,33).~~ Hecho en la v1.69.1 (31-dic): tapar o defender con otra pieza es salida (`seSalvaConOtra`), y "Atrapa" se dice solo si el motor gana lo del cambio (`elMotorGanaLaPieza`); la regla de `frases-motor`, a pendientes (traspaso, v1.69.1).
-- [x] ~~**"Tu peón queda pasado" sobre un peón que se pierde enseguida**
-      (revisor de ajedrez, 6-dic; ya estaba). `2r2rk1/5ppp/p3pb2/5b2/1NpP4/1PN5/P1P2PPP/R4RK1 w - - 1 17`
-      17.bxc4 (Rxc4 lo come) y `8/4Q3/7p/2p4k/6p1/3P4/PPP2P2/2K4b w - - 0 36`
-      36.f4 (gxf3 al paso). En `partesDeLaExplicacion` `o.pasado` no tiene
-      la guarda `!cuelga` de los otros logros, y `esPasado` no mira el al
-      paso. Callarlo si el rival lo come sin perder (al paso incluido), y la
-      frase con `de`.~~ Hecho en la v1.70.1 (1-ene): `sePierde` calla el pasado, y el aislado y los doblados de ese peón, si la mejor del rival lo come y no se retoma con peón; el al paso lo corta `observarJugada` (traspaso, v1.70.1).
 - [ ] **Ataque doble y "Atrapa" sobre la misma torre, y el jaque
       descubierto afuera** (revisor de ajedrez, 6-dic; ya estaba).
       `1nrqkbnr/4p2p/pppp2P1/7Q/3P1B2/2N5/PPP2P1P/R3K1NB w Qk - 0 14` 14.g7+
@@ -375,13 +289,6 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       26.Bd2; debería decir "Tu caballo de e5 sigue a tiro"). Va con su
       prevención (Prevenciones pendientes).
 
-- [ ] **"Ver la jugada" se sale del botón Pista en el celu** (revisor de
-      UX, v1.52; ya estaba): en el segundo escalón el texto pasa el borde
-      (`scrollWidth`/`clientWidth` 122/118 a 412, 118/109 a 386). Probar
-      `gap: var(--e-1)` o sacar el ícono en ese escalón cuando no entra;
-      el rótulo no cambia. Medido a 386. Va con su prevención (el rótulo
-      más largo, también desbordado; Prevenciones pendientes).
-
 - [ ] **Ataque doble con una pieza que se pierde en el cambio** (revisor
       de ajedrez, pasada del 20-dic sobre MewoneX; ya estaba).
       `r2qr1k1/pbpp1ppp/1p1b1n2/8/4P3/P1NQ1N2/1PPP1PPP/R1B2RK1 w - - 2 12`
@@ -415,33 +322,6 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       En `partesDeLaExplicacion`: si el rival tiene mate en una, eso va
       primero. La categoría (sale Excelente) espera a Juan ("Mate contra
       mate", en Esperan a Juan). Va con su prevención.
-- [ ] **[PC] El renglón de "estás acá" de la planilla baja las jugadas de
-      4,5** (revisor de UX, v1.57; ya estaba). En la planilla de la compu el
-      renglón de la elegida (`.jugadas > div.aca`, `src/estilos.css`) lleva
-      un tinte del 7 % de `--texto` sobre `--superficie`, y la otra jugada
-      de ese renglón, en el color de su categoría, queda debajo de 4,5 en
-      siete de once: brillante 3,97, genial 3,80, mejor 3,84, libro 3,88
-      («Bc4» en `ancho-eval-barra` y `ancho-alternativas`), error 4,14,
-      omisión 3,91, grave 3,79. Los `--ct-` de la v1.56 se calibraron "sobre
-      la superficie, que es lo más claro donde caen", y `.aca` es más claro;
-      al rival se lo compensó ahí (`--rival` al 90 %), a las categorías no.
-      Con grave a 4,59 sobre la superficie no entra ningún tinte: se decide
-      con variantes cómo marca la planilla el renglón donde estás sin
-      aclarar el fondo, o si hace falta ahora que la elegida va en
-      `--texto`, negrita y subrayada (§1.10, v1.22). Va con su prevención
-      (Prevenciones pendientes: "Todo fondo con tinte donde cae una jugada").
-      **Variantes del 27-dic (noche)**: cuatro sobre la planilla a 1280 (A
-      sin tinte, B raya tenue a la izquierda, C el número encendido, D tinte
-      oscuro de `--fondo`); las cuatro pasan 4,5 y hoy da 3,88. El revisor
-      de UX eligió la A con ajustes: borrar `.jugadas > div.aca` (el fondo y
-      su `--rival` compensado, `src/estilos.css`), que la elegida sea la
-      única marca (§1.10 desde la v1.22); sin tinte las once quedan entre
-      4,59 y más. B choca con la raya que ya dice "elegido" y la categoría;
-      C son dos marcas; D oscurece al revés de toda la app. **No se aplicó
-      de noche** porque cambia la fila "lo elegido" de `DISENO.md` §1.10
-      ("y el renglón tenue dice dónde estás"), que es el sistema de diseño:
-      espera el ok de Juan (resumen del 27-dic). Tira en
-      `capturas/mq-aca-tira-2x.png` (la maqueta no se commitea).
 
 - [ ] **Los porcentajes de las tablas del Mes se redondean dos veces**
       (revisor de código, 23-dic; ya estaba desde la v0.158). En
@@ -506,15 +386,6 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       `partesDeLaExplicacion`); prueba de unidad con 1 y con 2, lo esperado
       como literal.
 
-- [ ] **[PC] La variante adentro de la planilla baja los símbolos de 4,5**
-      (revisor de UX, 27-dic, al elegir el renglón de "estás acá"; ya
-      estaba). `div.var` lleva un tinte del 6 % de `--inventada` y los
-      símbolos van en `--c-<clave>` (`src/variante.js`): grave 3,54, forzada
-      3,56, mejor 3,88, genial 4,06, libro 4,27, omisión 4,30, brillante 4,37
-      (cuenta con los tokens; las jugadas en violeta pasan, 4,85). Se cierra
-      con la prevención "Todo fondo con tinte donde cae una jugada", que va
-      a dar rojo apenas se escriba; y `#posJugadas .j.aca` de la compu
-      (acento al 14 %) entra en la misma medida.
 - [ ] **Las flechas aparecen antes de que llegue la pieza** (revisor de
       código, 30-dic; ya estaba desde la v1.38). `deslizar`
       (`src/tablero.js`, lo llama `moverPiezas` desde la Partida y desde
@@ -541,6 +412,7 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       recarga. Va con la sospecha del 29-dic (lo parado se guarda solo en
       memoria y la recarga lo vuelve a analizar). Con `REGISTRO=1` el mono
       imprime el registro de la app junto a la falla.
+      Y el caso del 29-dic (semilla 126466, ya saltó en la v1.12): al recargar, `intentarSola` (`src/inicio.js`) vuelve a largar la que Juan había parado, porque `SOLAS_PARADAS` vive en memoria. Es la misma sospecha: una prueba que pare y recargue confirma las dos; si es eso, guardar las paradas con la partida y que la regla del mono espere a la sola.
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
@@ -550,48 +422,8 @@ estaban para no romper las referencias de otros documentos. Es el más chico de 
 desde el primer día (el profe hoy manda links de lichess) y es la base de
 Práctica y Lecciones, que también son "jugar desde una posición".
 
-- [x] ~~**Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
-      que Posiciones juega desde la posición inicial es una partida entera,
-      y hoy solo termina por mate, ahogado o tablas (`finPos`). Abandonar
-      la termina como perdida, con su tarjeta del final, y cuenta para el
-      objetivo del link y para `PROFE.md` como abandono. Forma nueva, con
-      variantes sobre la pantalla de la partida (`pantallas()`): una resuelve
-      "[celu] La tarjeta del final de Posiciones vive de 40 px", que es donde
-      cae el desenlace, y si no gana se patea mostrándolo (variantes del
-      lugar, `CLAUDE.md`). El lavado entero ("Lavado de cara: la partida de
-      Posiciones después de las sumas") no entra acá: sigue en "Lo que ya
-      estaba".~~ Hecho en la v1.64 (26-dic): un renglón "Abandonar" al pie, donde cae la tarjeta del final, desde la primera jugada; Deshacer lo devuelve (la B de cuatro; traspaso, v1.64). "Ofrecer tablas" quedó en Relleno.
-- [x] ~~**Navegar las jugadas de la partida** (Juan, 9-dic: *"si quiero ver
-      qué pasó antes tengo que deshacer"*; le parece básico). Tocar una
-      jugada de la planilla, o ‹ ›, muestra esa posición sin deshacer, y la
-      partida sigue desde la última; la Partida ya navega así. Mientras se
-      mira atrás, el tablero no deja mover (o mover arma una variante, a
-      decidir con el revisor de ajedrez). Forma nueva, con variantes;
-      resuelve de yapa el aviso de que hay jugadas atrás (un difuminado de 24 a
-      la izquierda cuando `scrollLeft > 0`; revisor de UX, v1.1.2).~~ Hecho en la v1.65 (27-dic): ‹ › a los lados de la tira (en la compu, al pie de la planilla), tocar una jugada la muestra, mirando atrás el tablero no mueve y tocarlo vuelve; el fundido, solo con jugadas escondidas a la izquierda (la A de cuatro; traspaso, v1.65).
-- [x] ~~**Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
-      obvio"*; va al final de la etapa porque es donde se juega contra el
-      motor, y Juan dijo "eventualmente"). Una partida con tiempo para los
-      dos, como en lichess: Juan elige la cadencia, que también puede venir
-      en el link, y el motor piensa según su reloj en vez de hasta una
-      profundidad fija. Antes de dibujar, tres cosas: (1) cómo piensa por
-      tiempo sin que el nivel cambie de fuerza (hoy el nivel es Skill
-      Level más una profundidad tope, `NIVELES` en `src/posicion.js`);
-      (2) la memoria del motor: por tiempo, conservarla dentro de la
-      partida sí lo hace más fuerte, pero con Deshacer la variedad
-      "ninguna" deja de ser fija (v1.35, que la limpia en cada búsqueda):
-      criterio con el revisor de ajedrez; (3) dónde va: la hoja de
-      Posiciones quedó al tope a 745 de alto (revisor de UX, v1.35), así
-      que entra con variantes, no como una fila más. Con reloj también se
-      gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
-      `PROFE.md`.~~ Hecho en la v1.66 (28-dic): la cadencia en Nueva partida y en el link (`reloj=5+3`), en el celu una fila debajo del tablero y en la compu el rival arriba y Juan abajo del panel (B y A de cuatro); el motor piensa con un tope de tiempo sin cambiar de fuerza, la memoria se sigue limpiando, se gana por tiempo y Deshacer vuelve el reloj (traspaso, v1.66).
 - [ ] **Lo que ya estaba de Posiciones y Armar** (Juan, 2-dic: entran a la
-      etapa en vez de esperar en Relleno). Se toman cuando la etapa pase
-      por la pantalla que tocan, o al final si no: "Lavado de cara: la partida de Posiciones
-      después de las sumas", "[PC]
-      Posiciones y Armar de 1000 a ~1280 desperdician el alto", "Un PGN pegado
-      con un arranque imposible", "Un PGN de 960 pegado sin la cabecera
-      `Variant`" (Relleno). Se tachan donde viven.
+      etapa en vez de esperar en Relleno). Queda lo último de la etapa, en este orden: "Lavado de cara: la partida de Posiciones después de las sumas", en dos versiones (primero el celu, después la compu, con los [PC] en commits aparte), y los dos PGN juntos en una versión, porque los dos pasan por `prepararPartida`: "Un PGN pegado con un arranque imposible" y "Un PGN de 960 pegado sin la cabecera `Variant`". "[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto" va dentro de la versión de compu del lavado. Se tachan donde viven. Con eso cierra la etapa 4 (rumbo, 2-ene).
 
 ## La tarjeta cuenta ideas (pedido de Juan, 15-nov)
 
@@ -886,25 +718,6 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       ¿El sonido ajusta esta partida, como el nivel y el color, o es una
       preferencia que dura (Ajustes, o su propio botón)?
 
-- [x] ~~**Posiciones: elegir la pieza al coronar** (v1.1). Hoy va siempre a
-      dama. Una fila de cuatro piezas sobre la casilla, como lichess.~~ Hecho en la v1.68 (30-dic): una columna de cuatro sobre la casilla, con velo; tocar afuera cancela (la A de cuatro; traspaso, v1.68).
-- [x] ~~**[PC] Posiciones con teclado** (revisor de UX, v1.1; desde la v1.65
-      ← → navegan las jugadas, Inicio y Fin van a las puntas y Deshacer es
-      Ctrl/Cmd+Z, con su `title`): Tab se saltea
-      el tablero; el resto de la app se juega con teclado desde la v0.153.
-      Y (revisor de UX, v1.38): Posiciones no tiene ningún atajo, ni
-      Deshacer ni la Pista (en `gestos.js` las teclas solo atienden la hoja);
-      §1.12 pide atajo para lo que se hace seguido, y que se vea. ¿Qué teclas
-      (Deshacer, Pista, Otra vez) sin pisar las de la Partida, y dónde se
-      muestran (el título al pasar el mouse, la ayuda con `?`)?~~ Hecho en la v1.69 (31-dic): Tab llega al tablero, las flechas mueven un cursor y Enter toca; P pide la Pista; `?` abre "Cómo se juega" bajado hasta sus atajos, y un renglón bajo el tablero con el foco (la A con la D, de cuatro; traspaso, v1.69).
-- [x] ~~**Arrastrar piezas en Posiciones y en Armar**:
-  - **Posiciones: arrastrar la pieza** (v1.1). Hoy es tocar y tocar; el
-        arrastre de la Partida está atado a `#tablero`.
-  - **Arrastrar piezas al armar una posición** (revisor de UX, v1.4),
-        como en lichess: arrastrar para mover, soltar afuera para sacar, y de
-        la paleta al tablero. Hoy mover una pieza son tres toques. Juan quiso
-        el arrastre en la Partida porque "se siente como un tablero de
-        verdad".~~ Hecho en la v1.70 (1-ene): las dos mitades, con el arrastre de la Partida compartido (`arrastrarEn`) y una pieza en el aire suelta; en Armar se muda, se saca soltando afuera y se arrastra de la paleta (traspaso, v1.70).
 - [ ] **[celu] La tarjeta del final de Posiciones vive de 40 px** (revisor
       de UX, v1.32; desde la v1.37 la partida es hija y no lleva la barra
       de abajo, así que hay ~60 px más, pero la pregunta sigue): se apila debajo de tres filas (jugadas, Deshacer y
@@ -943,11 +756,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       Y (v1.58, se aceptó): a 760, el alto del celu de Juan, la hoja de
       Nueva partida se baja adentro; con Abandonar y el reloj por sumarse,
       se decide acá.
-- [x] ~~**[celu] «Mueven» de Armar con pastillas** (revisor de UX,
-      v1.19): en la compu ya va así lo segundo; lo primero espera porque
-      cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
-      **El orden, hecho en la v1.36** (con Mis posiciones, que tocaba la
-      hoja igual): queda "Mueven" de Armar con pastillas en el celu.~~ Hecho en la v1.67 y la v1.67.1 (29-dic): no con pastillas sino con los dos botones de «Jugaste con» de Aprender, en el celu y en la compu (la C de cuatro; traspaso, v1.67).
+      **Corte (rumbo, 2-ene): lo suficiente para cerrar la etapa.** La versión del celu resuelve "[celu] La tarjeta del final de Posiciones vive de 40 px" y la hoja de Nueva partida a 760. La de la compu resuelve "[PC] El panel de Posiciones, después de las sumas" (subido de Sueltos por el rumbo), "[PC] La columna de Posiciones, vacía mientras se juega" y "[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto". "[PC] Posiciones y Armar dejan 54 a 75 px del tablero al panel", "[PC] La cabecera de Posiciones dice el color dos veces" y lo demás de Posiciones que está en Sueltos entran solo si la ganadora los resuelve sin sumar trabajo. Si no, siguen en Sueltos y no frenan el cierre.
 
 - [ ] **[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto**
       (revisor de UX, v1.19; ya estaba): a 1000×800 el tablero mide 504 y
@@ -1165,8 +974,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 - [ ] **Aprender: lo básico que falta** (v1.55, repaso contra "Lo básico
       de cualquier app de ajedrez"): copiar la posición (FEN) o abrirla en
       Posiciones para jugarla, y que recargar deje la línea en la que
-      estabas (va con "Actualizar lleva siempre al inicio" (v1.64.1 y v1.66.2),
-      de Arreglos).
+      estabas (va con "Actualizar lleva siempre al inicio", hecho en la v1.64.1 y la v1.66.2).
 - [ ] **¿Las partidas con ventaja cuentan en el Mes y en el inicio?**
       (revisor de ajedrez, v1.55). El explorador saca las partidas que no
       arrancan de la inicial (`initial_setup` distinto o `[SetUp "1"]`,
@@ -1175,11 +983,6 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       posición"). Juan tiene una (2021, sin torre ni caballo). Verificar
       corriendo las tablas con ella y decidir si van aparte, como en el
       explorador.
-- [x] ~~**[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas**
-      (revisor de UX, v1.55): a 1366 quedan ~130 px y más en el final de
-      una rama. No llenarla con cualquier cosa: la va a ocupar la columna
-      de la gente; si ese ítem tarda, qué tiene que estar a la vista en el
-      panel de una pantalla de estudio.~~ Resuelto por la columna de la gente (v1.60) y el renglón de dónde te equivocás (v1.61): medido el 27-dic en `ancho-1366-aprender` y `-seva`, el panel llega al pie del tablero (las notas terminan a la altura de las coordenadas). Sin cambios.
 
 
 - [ ] **El detalle de en qué jugada te equivocás, al tocar el renglón**
@@ -1257,15 +1060,6 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       otro rótulo (o con el mismo "Editar" marcado) o si la medida tiene que
       dejar pasar un botón de modo, y escribir lo legal al lado de la medida.
 
-- [ ] **Ofrecer tablas en Posiciones** (v1.64, la otra mitad de
-      "Terminar" de lo básico de `NORTE.md`; Abandonar entró solo). Contra
-      el motor no hay una persona que acepte: haría falta un criterio (por
-      ejemplo, que acepte si la evaluación está entre −0,5 y +0,5 o la
-      posición es de tablas teóricas), con el revisor de ajedrez, y un lugar
-      al lado de Abandonar. Contra Maia podría aceptar según su rating.
-      Antes de construir, decir si hace falta: en lichess contra el motor
-      no se ofrecen tablas.
-
 - [ ] **[PC] Dos pies de ‹ › para dos planillas** (revisor de UX, v1.65).
       Al pie de la planilla de la Partida van botones con borde a todo el
       ancho; al pie de la de Posiciones (`#posTiraFila`, navegar), pastillas
@@ -1326,14 +1120,6 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       "piezas para agarrar"; una variante son piezas de repuesto pegadas al
       tablero, del tamaño de una casilla, como las filas del editor de
       lichess, que además llenan el hueco.
-- [ ] **Recargar vuelve a analizar sola la última partida que paraste**
-      (lo vio el mono, 29-dic, semilla 126466; no se repite con la misma
-      semilla, y ya había saltado en la v1.12). `SOLAS_PARADAS`
-      (`src/inicio.js`) vive en memoria: al recargar, `intentarSola` vuelve
-      a largar la que Juan había parado. Y la regla "recargar pierde" del
-      mono mira "quieto" solo por Parar escondido. Verificar la hipótesis
-      con una prueba que pare la sola y recargue; si es eso, guardar las
-      paradas (con la partida) y que la regla espere a la sola.
 - [ ] **Sin micrófono, la caja de la Nota solo se cierra jugando** (lo vio
       `mirar`, 29-dic; ya estaba). Sin dictado, "Nota" abre un campo para
       escribir y tocarla otra vez solo le devuelve el foco
@@ -1352,6 +1138,51 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       columna sube (`dibujarCorona` ya lo calcula, sin dibujar): ese estado
       se dibuja cuando se haga. Y el arrastre de la Partida abre la columna
       donde se suelta.
+
+- [ ] **[PC] El renglón de "estás acá" de la planilla baja las jugadas de
+      4,5** **Solo de día** (cambia DISENO.md §1.10): se aplica la A del 27-dic; no se le pregunta a Juan (CLAUDE.md: lo grande no frena, salvo de noche).
+      (revisor de UX, v1.57; ya estaba). En la planilla de la compu el
+      renglón de la elegida (`.jugadas > div.aca`, `src/estilos.css`) lleva
+      un tinte del 7 % de `--texto` sobre `--superficie`, y la otra jugada
+      de ese renglón, en el color de su categoría, queda debajo de 4,5 en
+      siete de once: brillante 3,97, genial 3,80, mejor 3,84, libro 3,88
+      («Bc4» en `ancho-eval-barra` y `ancho-alternativas`), error 4,14,
+      omisión 3,91, grave 3,79. Los `--ct-` de la v1.56 se calibraron "sobre
+      la superficie, que es lo más claro donde caen", y `.aca` es más claro;
+      al rival se lo compensó ahí (`--rival` al 90 %), a las categorías no.
+      Con grave a 4,59 sobre la superficie no entra ningún tinte: se decide
+      con variantes cómo marca la planilla el renglón donde estás sin
+      aclarar el fondo, o si hace falta ahora que la elegida va en
+      `--texto`, negrita y subrayada (§1.10, v1.22). Va con su prevención
+      (Prevenciones pendientes: "Todo fondo con tinte donde cae una jugada").
+      **Variantes del 27-dic (noche)**: cuatro sobre la planilla a 1280 (A
+      sin tinte, B raya tenue a la izquierda, C el número encendido, D tinte
+      oscuro de `--fondo`); las cuatro pasan 4,5 y hoy da 3,88. El revisor
+      de UX eligió la A con ajustes: borrar `.jugadas > div.aca` (el fondo y
+      su `--rival` compensado, `src/estilos.css`), que la elegida sea la
+      única marca (§1.10 desde la v1.22); sin tinte las once quedan entre
+      4,59 y más. B choca con la raya que ya dice "elegido" y la categoría;
+      C son dos marcas; D oscurece al revés de toda la app. **No se aplicó
+      de noche** porque cambia la fila "lo elegido" de `DISENO.md` §1.10
+      ("y el renglón tenue dice dónde estás"), que es el sistema de diseño:
+      espera el ok de Juan (resumen del 27-dic). Tira en
+      `capturas/mq-aca-tira-2x.png` (la maqueta no se commitea).
+- [ ] **[PC] La variante adentro de la planilla baja los símbolos de 4,5**
+      (revisor de UX, 27-dic, al elegir el renglón de "estás acá"; ya
+      estaba). `div.var` lleva un tinte del 6 % de `--inventada` y los
+      símbolos van en `--c-<clave>` (`src/variante.js`): grave 3,54, forzada
+      3,56, mejor 3,88, genial 4,06, libro 4,27, omisión 4,30, brillante 4,37
+      (cuenta con los tokens; las jugadas en violeta pasan, 4,85). Se cierra
+      con la prevención "Todo fondo con tinte donde cae una jugada", que va
+      a dar rojo apenas se escriba; y `#posJugadas .j.aca` de la compu
+      (acento al 14 %) entra en la misma medida.
+- [ ] **"Ver la jugada" se sale del botón Pista en el celu** (revisor de
+      UX, v1.52; ya estaba): en el segundo escalón el texto pasa el borde
+      (`scrollWidth`/`clientWidth` 122/118 a 412, 118/109 a 386). Probar
+      `gap: var(--e-1)` o sacar el ícono en ese escalón cuando no entra;
+      el rótulo no cambia. Medido a 386. Va con su prevención (el rótulo
+      más largo, también desbordado; Prevenciones pendientes).
+- [ ] **El color "poco tiempo" como token de §1** (v1.66, 28-dic; **solo de día**: cambia DISENO.md §1). Hoy el reloj usa por su cuenta el rojo de los errores graves (`--poco`, que vale `--ct-grave`, en `.posRel` de `src/estilos.css`; lo prende `pocoReloj`, `src/posicion.js`). Que sea un token con nombre propio para que no se confunda con una categoría. Se aplica la recomendación y se cuenta.
 
 ### Limpieza de código
 
@@ -1597,6 +1428,7 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       de unidad con una captura que deja aislado al vecino, y en `frases`
       los aislados contra una cuenta independiente de todos los peones
       propios.
+- [ ] **La frase de pérdida, de fondo: analizar la posición de comer lo nombrado** (de Arreglos, rumbo 2-ene; **solo de día**: cambia lo que se analiza y pasa por `nube/comparar.mjs`). Desde la v1.68.1 la frase se calla si ni la primera ni la segunda del motor comen ahí, y se acepta (traspaso, v1.68.1) que una pieza que de verdad cuelga y el motor no come entre sus dos primeras quede sin nombrar. Analizar la posición de comer lo nombrado, solo en esas tarjetas, y decir la frase si comer no le cuesta al rival 1 peón o más. Va con su regla en `frases-motor` (Prevenciones pendientes).
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 

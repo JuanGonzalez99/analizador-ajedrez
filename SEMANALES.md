@@ -12,4 +12,4 @@ tiene más de 7 días, se hace esa noche**, aunque no sea su día.
 | Revisor de ajedrez sobre partidas reales | domingo | 27-dic-2026 |
 | Revisión de código | miércoles | 30-dic-2026 |
 | Tanda larga del mono | miércoles | 30-dic-2026 |
-| Revisión de rumbo | sábado | 26-dic-2026 |
+| Revisión de rumbo | sábado | 2-ene-2027 |

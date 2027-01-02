@@ -10,6 +10,165 @@ hace falta saber cómo se llegó a algo. Lo mudó acá el reordenamiento del
 
 Lo que el revisor de rumbo mudó los sábados, tal cual estaba en la hoja.
 
+### Mudado el 2-ene (revisor de rumbo)
+
+#### Arreglos
+
+- [x] ~~**Actualizar lleva siempre al inicio** (Juan, 9-dic: *"si le doy a
+      actualizar en mis posiciones, vuelve al inicio, en vez de quedarse
+      ahí"*). La pantalla se anota en `history.state` (`irAPantalla` en
+      `src/motor.js`, y `src/posicion.js`) sobre la misma dirección, a
+      propósito para que recargar no dé 404 en GitHub Pages; solo cambia
+      el `#fen=` de una posición abierta desde un link. Al arrancar, nada
+      lee esa anotación y la app abre el inicio (`history.state` sobrevive
+      a recargar en Chrome, o se anota en el hash o en `?`, que no dan 404). Recargar tiene que dejar
+      en la misma pantalla, con lo que tenía (la partida de Posiciones ya
+      vuelve desde la v1.49, y desde la v1.63 cada una en su fila; el Mes, con su mes;
+      la Partida, en su jugada). Y de la v1.63: con la app instalada, abrirla desde el ícono después de
+      que Android la mató va al inicio y la partida queda en su fila; es la
+      misma suposición (al arrancar, nada lee dónde estaba), así que el
+      arreglo cubre las dos. **Hecho en parte en la v1.64.1** (26-dic):
+      Mis posiciones, Armar con su tablero y Aprender con su camino vuelven
+      al recargar (`volverADondeEstaba`, prueba en `pruebas/recargar.mjs`).
+      **El ícono de la app instalada, hecho en la v1.66.1** (28-dic): vuelve
+      a la última pantalla (`volverDesdeElIcono`, prueba en
+      `pruebas/recargar.mjs`). Falta: la Partida en su jugada y el Mes con
+      su mes, que necesitan bajar el mes y leer la caché antes de
+      mostrarse. Comportamiento, sin variantes; con su
+      prueba en `mono` (Prevenciones pendientes).~~ Hecho en la v1.66.2 (29-dic): la Partida vuelve en su jugada y su lado si estaba analizada, y el Mes con su mes (`volverConDatos`; traspaso, v1.66.2).
+- [x] ~~**La frase de pérdida nombra una pieza que al rival no le conviene
+      comer** (revisor de ajedrez, pasada del 6-dic sobre MewoneX; ya
+      estaba). En `partesDeLaExplicacion` (`src/analisis-explicacion.js`)
+      "queda comible", "sin defender", "a tiro" y "Destapa" se dicen aunque
+      comer ahí le cueste al rival: solo se cambia de pieza si el motor come
+      algo que vale más. Casos: `rn1qkbnr/p2pp1pp/1pp5/5P2/3P4/2N5/PPP2P1P/R1BQK1NB w Qkq - 0 8`
+      8.Nb5 "Tu caballo queda comible en b5" (cxb5 deja al rival en -3,37 por
+      Qh5+; lo perdido era Qh5+); `5rk1/5p2/p3p1pP/7P/2p1Q3/2q5/r1P2P2/3R1RK1 b - - 0 26`
+      26...Qh3 "Tu peón de c4 queda sin defender" (Qxc4: -3,17);
+      `r4rk1/pR3ppp/4p3/1N1p1nPP/5P2/7B/P7/5RK1 b - - 4 26` 26...Rab8 "Tu peón
+      de a7…" (Rxa7: 0,00 contra +3,11); `5rk1/8/p3pppP/7P/2pQ4/7q/r1P2P2/3R1RK1 w - - 0 28`
+      28.hxg6 "Destapa tu peón de h6" (Qxh6: +0,08 contra +4,24). 12 de 829
+      tarjetas; en 6 comer cuesta ≥ 1,5. Pasada del 27-dic: 16 de 53 malas
+      con frase de pérdida, ni la primera ni la segunda del motor comen
+      ahí; la peor, `Q7/p5pk/2P3p1/7p/8/2K5/r5PP/8 b - - 8 39` 39...Rxg2
+      (Grave) "Tu peón de a7 queda sin defender", y lo que pasa es que c7
+      corona. Recomendado: analizar una posición
+      más (la de comer lo nombrado, solo en esas tarjetas) y decir la frase
+      solo si comer no cuesta ≥ 1 peón; cambia lo que se analiza, así que
+      pasa por `nube/comparar.mjs`. Mientras, callarla si ni la primera ni
+      la segunda del motor comen ahí. Va con su regla en `frases-motor`
+      (Prevenciones pendientes). **Hecho en parte en la v1.68.1** (30-dic): lo de
+      "mientras" (callarla si ni la primera ni la segunda del motor comen
+      ahí, y la segunda solo si no le cuesta 1 peón; salvo con un jaque de
+      entrada; traspaso, v1.68.1). Falta lo de fondo: analizar la
+      posición de comer lo nombrado.~~ Hecho en la v1.68.1 (30-dic) lo que era falso: se calla si ni la primera ni la segunda del motor comen ahí. Lo de fondo pasó a Relleno ("La frase de pérdida, de fondo", rumbo 2-ene).
+- [x] ~~**"Atrapa" una pieza que se salva tapando el ataque** (revisor de
+      ajedrez, 6-dic; ya estaba). `r6k/pb1qbr1p/2p2p2/8/3N2pP/3PB1Q1/PPP2PP1/2KR3R b - - 1 19`
+      19...Bd6 "Atrapa la dama de g3: no tiene salida", y Bf4 tapa (la
+      mejor; la evaluación no cambia) y la tarjeta siguiente dice "Tapa el
+      ataque a tu dama". `estaAtrapada`/`seComeAlQueAtrapa`
+      (`src/analisis-posicion.js`) solo prueban mover la pieza o comer al
+      atacante: atrapada solo si ninguna respuesta legal del dueño la deja
+      fuera de peligro. **Y otro escape** (revisor de ajedrez, 20-dic):
+      `N4b1r/pp3kpp/3p4/3npp2/4n3/BP5P/P1P2PP1/R3R1K1 b - - 1 18`
+      18...Be7 "Atrapa el caballo de a8: no tiene salida", y c4 contraataca
+      al caballo de d5 que cuida c7: Be7 c4 Rxa8 cxd5 queda parejo (el motor,
+      −1,04, no una pieza). Probar respuestas del dueño no alcanza: decirlo
+      solo si el motor gana al menos el valor de la pieza (regla en
+      `frases-motor`: "Atrapa X" con una ganancia menor que X da OJO).
+      Caso nuevo (pasada del 27-dic): `rn1qkbnr/pp2pppp/2p5/3p1b2/6P1/1P2P3/PBPP1P1P/RN1QKBNR b KQkq g3 0 4`
+      4...Be4 "Atrapa la torre de h1", y f3, Nf3 o Bg2 la salvan (Nf3, la
+      mejor, +0,33).~~ Hecho en la v1.69.1 (31-dic): tapar o defender con otra pieza es salida (`seSalvaConOtra`), y "Atrapa" se dice solo si el motor gana lo del cambio (`elMotorGanaLaPieza`); la regla de `frases-motor`, a pendientes (traspaso, v1.69.1).
+- [x] ~~**"Tu peón queda pasado" sobre un peón que se pierde enseguida**
+      (revisor de ajedrez, 6-dic; ya estaba). `2r2rk1/5ppp/p3pb2/5b2/1NpP4/1PN5/P1P2PPP/R4RK1 w - - 1 17`
+      17.bxc4 (Rxc4 lo come) y `8/4Q3/7p/2p4k/6p1/3P4/PPP2P2/2K4b w - - 0 36`
+      36.f4 (gxf3 al paso). En `partesDeLaExplicacion` `o.pasado` no tiene
+      la guarda `!cuelga` de los otros logros, y `esPasado` no mira el al
+      paso. Callarlo si el rival lo come sin perder (al paso incluido), y la
+      frase con `de`.~~ Hecho en la v1.70.1 (1-ene): `sePierde` calla el pasado, y el aislado y los doblados de ese peón, si la mejor del rival lo come y no se retoma con peón; el al paso lo corta `observarJugada` (traspaso, v1.70.1).
+
+#### Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
+
+- [x] ~~**Abandonar** (Juan, 9-dic: *"no hay botón de abandonar"*). Desde
+      que Posiciones juega desde la posición inicial es una partida entera,
+      y hoy solo termina por mate, ahogado o tablas (`finPos`). Abandonar
+      la termina como perdida, con su tarjeta del final, y cuenta para el
+      objetivo del link y para `PROFE.md` como abandono. Forma nueva, con
+      variantes sobre la pantalla de la partida (`pantallas()`): una resuelve
+      "[celu] La tarjeta del final de Posiciones vive de 40 px", que es donde
+      cae el desenlace, y si no gana se patea mostrándolo (variantes del
+      lugar, `CLAUDE.md`). El lavado entero ("Lavado de cara: la partida de
+      Posiciones después de las sumas") no entra acá: sigue en "Lo que ya
+      estaba".~~ Hecho en la v1.64 (26-dic): un renglón "Abandonar" al pie, donde cae la tarjeta del final, desde la primera jugada; Deshacer lo devuelve (la B de cuatro; traspaso, v1.64). "Ofrecer tablas" quedó en Relleno.
+- [x] ~~**Navegar las jugadas de la partida** (Juan, 9-dic: *"si quiero ver
+      qué pasó antes tengo que deshacer"*; le parece básico). Tocar una
+      jugada de la planilla, o ‹ ›, muestra esa posición sin deshacer, y la
+      partida sigue desde la última; la Partida ya navega así. Mientras se
+      mira atrás, el tablero no deja mover (o mover arma una variante, a
+      decidir con el revisor de ajedrez). Forma nueva, con variantes;
+      resuelve de yapa el aviso de que hay jugadas atrás (un difuminado de 24 a
+      la izquierda cuando `scrollLeft > 0`; revisor de UX, v1.1.2).~~ Hecho en la v1.65 (27-dic): ‹ › a los lados de la tira (en la compu, al pie de la planilla), tocar una jugada la muestra, mirando atrás el tablero no mueve y tocarlo vuelve; el fundido, solo con jugadas escondidas a la izquierda (la A de cuatro; traspaso, v1.65).
+- [x] ~~**Jugar con reloj** (Juan, 7-dic: *"me parece algo lógico, hasta
+      obvio"*; va al final de la etapa porque es donde se juega contra el
+      motor, y Juan dijo "eventualmente"). Una partida con tiempo para los
+      dos, como en lichess: Juan elige la cadencia, que también puede venir
+      en el link, y el motor piensa según su reloj en vez de hasta una
+      profundidad fija. Antes de dibujar, tres cosas: (1) cómo piensa por
+      tiempo sin que el nivel cambie de fuerza (hoy el nivel es Skill
+      Level más una profundidad tope, `NIVELES` en `src/posicion.js`);
+      (2) la memoria del motor: por tiempo, conservarla dentro de la
+      partida sí lo hace más fuerte, pero con Deshacer la variedad
+      "ninguna" deja de ser fija (v1.35, que la limpia en cada búsqueda):
+      criterio con el revisor de ajedrez; (3) dónde va: la hoja de
+      Posiciones quedó al tope a 745 de alto (revisor de UX, v1.35), así
+      que entra con variantes, no como una fila más. Con reloj también se
+      gana por tiempo: cambia cómo se juzga el objetivo del link (v1.32) y
+      `PROFE.md`.~~ Hecho en la v1.66 (28-dic): la cadencia en Nueva partida y en el link (`reloj=5+3`), en el celu una fila debajo del tablero y en la compu el rival arriba y Juan abajo del panel (B y A de cuatro); el motor piensa con un tope de tiempo sin cambiar de fuerza, la memoria se sigue limpiando, se gana por tiempo y Deshacer vuelve el reloj (traspaso, v1.66).
+
+#### Retoques y lavados de cara
+
+- [x] ~~**Posiciones: elegir la pieza al coronar** (v1.1). Hoy va siempre a
+      dama. Una fila de cuatro piezas sobre la casilla, como lichess.~~ Hecho en la v1.68 (30-dic): una columna de cuatro sobre la casilla, con velo; tocar afuera cancela (la A de cuatro; traspaso, v1.68).
+- [x] ~~**[PC] Posiciones con teclado** (revisor de UX, v1.1; desde la v1.65
+      ← → navegan las jugadas, Inicio y Fin van a las puntas y Deshacer es
+      Ctrl/Cmd+Z, con su `title`): Tab se saltea
+      el tablero; el resto de la app se juega con teclado desde la v0.153.
+      Y (revisor de UX, v1.38): Posiciones no tiene ningún atajo, ni
+      Deshacer ni la Pista (en `gestos.js` las teclas solo atienden la hoja);
+      §1.12 pide atajo para lo que se hace seguido, y que se vea. ¿Qué teclas
+      (Deshacer, Pista, Otra vez) sin pisar las de la Partida, y dónde se
+      muestran (el título al pasar el mouse, la ayuda con `?`)?~~ Hecho en la v1.69 (31-dic): Tab llega al tablero, las flechas mueven un cursor y Enter toca; P pide la Pista; `?` abre "Cómo se juega" bajado hasta sus atajos, y un renglón bajo el tablero con el foco (la A con la D, de cuatro; traspaso, v1.69).
+- [x] ~~**Arrastrar piezas en Posiciones y en Armar**:
+  - **Posiciones: arrastrar la pieza** (v1.1). Hoy es tocar y tocar; el
+        arrastre de la Partida está atado a `#tablero`.
+  - **Arrastrar piezas al armar una posición** (revisor de UX, v1.4),
+        como en lichess: arrastrar para mover, soltar afuera para sacar, y de
+        la paleta al tablero. Hoy mover una pieza son tres toques. Juan quiso
+        el arrastre en la Partida porque "se siente como un tablero de
+        verdad".~~ Hecho en la v1.70 (1-ene): las dos mitades, con el arrastre de la Partida compartido (`arrastrarEn`) y una pieza en el aire suelta; en Armar se muda, se saca soltando afuera y se arrastra de la paleta (traspaso, v1.70).
+- [x] ~~**[celu] «Mueven» de Armar con pastillas** (revisor de UX,
+      v1.19): en la compu ya va así lo segundo; lo primero espera porque
+      cambiar el HTML mueve el celu. Una sola forma en los dos anchos.
+      **El orden, hecho en la v1.36** (con Mis posiciones, que tocaba la
+      hoja igual): queda "Mueven" de Armar con pastillas en el celu.~~ Hecho en la v1.67 y la v1.67.1 (29-dic): no con pastillas sino con los dos botones de «Jugaste con» de Aprender, en el celu y en la compu (la C de cuatro; traspaso, v1.67).
+- [x] ~~**[PC] Aprender: la mitad de abajo del panel, vacía con pocas filas**
+      (revisor de UX, v1.55): a 1366 quedan ~130 px y más en el final de
+      una rama. No llenarla con cualquier cosa: la va a ocupar la columna
+      de la gente; si ese ítem tarda, qué tiene que estar a la vista en el
+      panel de una pantalla de estudio.~~ Resuelto por la columna de la gente (v1.60) y el renglón de dónde te equivocás (v1.61): medido el 27-dic en `ancho-1366-aprender` y `-seva`, el panel llega al pie del tablero (las notas terminan a la altura de las coordenadas). Sin cambios.
+
+#### Archivado de Retoques
+
+- [ ] **Ofrecer tablas en Posiciones** (v1.64, la otra mitad de
+      "Terminar" de lo básico de `NORTE.md`; Abandonar entró solo). Contra
+      el motor no hay una persona que acepte: haría falta un criterio (por
+      ejemplo, que acepte si la evaluación está entre −0,5 y +0,5 o la
+      posición es de tablas teóricas), con el revisor de ajedrez, y un lugar
+      al lado de Abandonar. Contra Maia podría aceptar según su rating.
+      Antes de construir, decir si hace falta: en lichess contra el motor
+      no se ofrecen tablas.
+      Archivado (rumbo, 2-ene): contra el motor y contra Maia no hay una persona que acepte, lichess no ofrece tablas contra la máquina y Abandonar ya cubre "Terminar" de lo básico (NORTE.md). Posiciones no lo necesita; va al traspaso como "por qué este módulo no lo necesita".
+
 ### Mudado el 26-dic (revisor de rumbo)
 
 #### Arreglos
