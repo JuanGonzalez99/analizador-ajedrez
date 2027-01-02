@@ -138,8 +138,7 @@ alarga se ve, igual que una etapa.
       pieza, en una" y "La clavada vieja que la jugada cobra", que quedó
       afuera de la primera (Relleno). Y lo de la pasada del 6-dic: "La frase
       de pérdida, de fondo" (Relleno),
-      "Ataque doble y
-      «Atrapa» sobre la misma torre" (Arreglos), y "Lo que la pasada del 6-dic propuso para la
+      "El ataque doble y otra frase nombran la misma pieza" (Arreglos; el de «Atrapa» se hizo en la v1.71.1), y "Lo que la pasada del 6-dic propuso para la
       tarjeta" (Relleno). Y del revisor de código del 9-dic: "La tarjeta
       cree que la jugada movió una sola pieza" (Arreglos). Y de la pasada
       del 20-dic: "Ataque doble con una pieza que se pierde en el cambio",
@@ -241,13 +240,13 @@ son de la etapa 4 (en curso) o de Sueltos.
 Errores verificados de lo que la app dice o hace. Como mucho uno por noche
 (perilla "Por noche"), el primero de la lista.
 
-- [ ] **Ataque doble y "Atrapa" sobre la misma torre, y el jaque
+- [x] ~~**Ataque doble y "Atrapa" sobre la misma torre, y el jaque
       descubierto afuera** (revisor de ajedrez, 6-dic; ya estaba).
       `1nrqkbnr/4p2p/pppp2P1/7Q/3P1B2/2N5/PPP2P1P/R3K1NB w Qk - 0 14` 14.g7+
       dice el ataque doble y "Atrapa la torre de h8", y no que el jaque lo
       da la dama de h5. En `partesDeLaExplicacion`, si el ataque doble ya
       nombra a la atrapada, "Atrapa" sale y entra "Es un jaque descubierto:
-      lo da la dama de h5".
+      lo da la dama de h5".~~ Hecho en la v1.71.1 (2-ene): "que no tiene salida" va adentro del ataque doble y la ranura queda para el jaque descubierto (traspaso, v1.71.1).
 - [ ] **Un apertura= que no está en el libro, medio traducido en Mis
       posiciones** (revisor de UX, v1.36.1). `#apertura=Queens_Gambit_Declined`
       (sin el apóstrofo) o "Sicilian Defense Najdorf Variation" salen en la
@@ -412,6 +411,21 @@ Errores verificados de lo que la app dice o hace. Como mucho uno por noche
       memoria y la recarga lo vuelve a analizar). Con `REGISTRO=1` el mono
       imprime el registro de la app junto a la falla.
       Y el caso del 29-dic (semilla 126466, ya saltó en la v1.12): al recargar, `intentarSola` (`src/inicio.js`) vuelve a largar la que Juan había parado, porque `SOLAS_PARADAS` vive en memoria. Es la misma sospecha: una prueba que pare y recargue confirma las dos; si es eso, guardar las paradas con la partida y que la regla del mono espere a la sola.
+
+- [ ] **El ataque doble y otra frase nombran la misma pieza** (revisor de
+      ajedrez, v1.71.1; ya estaba). La fusión de la v1.71.1 cubre "Atrapa";
+      quedan la clavada y "Descubre", que cumplen el mismo papel. Con la
+      clavada: `4k3/3q4/B7/8/n1P5/8/8/4K3 w - - 0 1` Bb5 dice "Es un ataque
+      doble: la dama de d7 y el caballo de a4. Clava la dama de d7 contra
+      el rey." (debería: "Es un ataque doble: clava la dama de d7 contra el
+      rey y ataca el caballo de a4"; la fusión de "clavar ya es atacar" en
+      `partesDeLaExplicacion` solo corre con el ataque simple). Con
+      "Descubre": `4q2k/1b4pp/8/8/4N3/8/5PPP/4R1K1 w - - 0 1` Nd6 dice el
+      ataque doble sobre el alfil de b7 y la dama de e8 y "Descubre la
+      torre de e1 sobre la dama de e8" (una frase: "…y la dama de e8, que
+      además queda a tiro de la torre de e1"). Va con su prevención
+      ("Ninguna casilla sale en dos frases de la tarjeta", Prevenciones
+      pendientes).
 
 ## Etapa 4 · Posiciones, y el puente con el profe — primer módulo nuevo · etapa en curso
 
@@ -1436,6 +1450,12 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       los aislados contra una cuenta independiente de todos los peones
       propios.
 - [ ] **La frase de pérdida, de fondo: analizar la posición de comer lo nombrado** (de Arreglos, rumbo 2-ene; **solo de día**: cambia lo que se analiza y pasa por `nube/comparar.mjs`). Desde la v1.68.1 la frase se calla si ni la primera ni la segunda del motor comen ahí, y se acepta (traspaso, v1.68.1) que una pieza que de verdad cuelga y el motor no come entre sus dos primeras quede sin nombrar. Analizar la posición de comer lo nombrado, solo en esas tarjetas, y decir la frase si comer no le cuesta al rival 1 peón o más. Va con su regla en `frases-motor` (Prevenciones pendientes).
+
+- [ ] **La tarjeta no dice cuándo la jugada amenaza mate** (revisor de
+      ajedrez, v1.71.1). `4q2k/1b4pp/8/8/4N3/8/5PPP/4R1K1 w - - 0 1` Nd6:
+      además del ataque doble, amenaza Rxe8#, y la tarjeta no lo dice. Que
+      una amenaza de mate en una le gane el lugar a los logros
+      (`partesDeLaExplicacion`), con el revisor de ajedrez.
 
 ### Que se sienta bien (la vieja etapa 3: animaciones)
 

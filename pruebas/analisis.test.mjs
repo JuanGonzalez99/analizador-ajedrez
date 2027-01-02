@@ -7435,3 +7435,24 @@ test("elMotorGanaLaPieza: la evaluación menos el material contra el cambio", ()
   const cal = { fen: tras("6k1/5ppp/8/8/8/3b4/PP5P/6KR b - - 0 1", "Be4"), turno: "b" };
   assert.equal(A.elMotorGanaLaPieza({ ...cal, evalBlancas: 0 }, "h1"), true, "gana la calidad: 2 ≥ 1,5");
 });
+
+/* EL ATAQUE DOBLE QUE YA NOMBRA A LA ATRAPADA (Arreglos, revisor de
+   ajedrez, 6-dic): 14.g7+ decía el ataque doble y "Atrapa la torre de h8"
+   (la misma torre, dos veces) y se callaba que el jaque lo da la dama de
+   h5. Con el motor ganando, que es cuando "Atrapa" se dice (v1.69.1). Otro
+   mecanismo: un caballo contra la torre encerrada y un alfil, sin jaque.
+   "No tiene salida" entra adentro del ataque doble (revisor de ajedrez,
+   v1.71.1). Lo legal, al lado: si el ataque no es doble, "Atrapa" se sigue
+   diciendo. */
+test("el ataque doble que ya nombra a la atrapada se queda solo, y entra el jaque descubierto", () => {
+  const ev = { cp: 700, mate: null, mejor: null, segunda: null }, sig = { cp: -700, mate: null, mejor: null };
+  const tarjeta = (fen, san) => { const f = filaDe(fen, san, ev, sig);
+    return A.explicarJugada(f, san, true, null, A.observarJugada(f, fen), { ranuras: 2 }); };
+  const g7 = tarjeta("1nrqkbnr/4p2p/pppp2P1/7Q/3P1B2/2N5/PPP2P1P/R3K1NB w Qk - 0 14", "g7+");
+  assert.match(g7, /^Es un ataque doble: el alfil de f8 y la torre de h8, que no tiene salida\. Es un jaque descubierto: lo da la dama de h5\./);
+  assert.doesNotMatch(g7, /Atrapa/);
+  const nf7 = tarjeta("k5nr/7p/3b4/6N1/8/8/8/4K3 w - - 0 1", "Nf7");
+  assert.match(nf7, /^Es un ataque doble: la torre de h8, que no tiene salida, y el alfil de d6\./);
+  assert.doesNotMatch(nf7, /Atrapa/);
+  assert.match(tarjeta("3k2nr/7p/8/6N1/8/8/8/4K3 w - - 0 1", "Nf7+"), /^Atrapa la torre de h8: no tiene salida\./);
+});

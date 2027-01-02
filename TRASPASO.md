@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.71**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.71.1**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5706,6 +5706,37 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
   venir desde el inicio) pesa entre 36 y 45 % más.
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
+
+**v1.71.1, el ataque doble que ya nombra a la atrapada** (2-ene-2027,
+noche; segundo ítem, de Arreglos: "Ataque doble y «Atrapa» sobre la misma
+torre, y el jaque descubierto afuera", revisor de ajedrez, 6-dic). 14.g7+
+(`1nrqkbnr/4p2p/pppp2P1/7Q/3P1B2/2N5/PPP2P1P/R3K1NB w Qk - 0 14`) decía
+"Es un ataque doble: el alfil de f8 y la torre de h8. Atrapa la torre de
+h8: no tiene salida." y se callaba que el jaque lo da la dama de h5. La
+suposición rota era que cada frase fuerte nombra algo distinto: con dos
+ranuras, la misma torre se comía la segunda. En `partesDeLaExplicacion`
+(`src/analisis-explicacion.js`), la fusión de "atrapar también es
+atacar" (que era solo para el ataque simple) se extiende al doble: si el
+ataque doble ya nombra la casilla de la atrapada y "Atrapa" entró a las
+fuertes, sale de ahí y "que no tiene salida" va adentro del ataque doble
+("Es un ataque doble: el alfil de f8 y la torre de h8, que no tiene
+salida."), que toma el valor de la atrapada (`conValor`: va antes de lo
+salvado); la ranura queda para "Es un jaque descubierto: lo da la dama de
+h5.". La fusión corre después de `if (cuelga) ataque = null`. Desde la
+v1.69.1 "Atrapa" sale solo con el motor ganando la pieza, que es el caso
+del ítem. El caso, a `CASOS` de `frases-motor`. `npm run frases`: 0 de
+6190 cambian en las partidas de prueba; con el motor, 1 de 962 (el caso),
+0 se contradicen. Prueba de unidad: el caso con +7, un caballo contra la
+torre encerrada y un alfil sin jaque ("la torre de h8, que no tiene
+salida, y el alfil de d6"), y lo legal (un ataque simple a la torre
+encerrada sigue diciendo "Atrapa").
+- **Decisiones**: la primera versión callaba "Atrapa" y listo, como pedía
+  el ítem; el revisor de ajedrez decidió que el "no tiene salida" es lo que
+  define la jugada (en la del caballo, por eso se salva el alfil y se
+  pierde la torre) y que entre adentro de la frase del ataque doble, sin
+  ocupar ranura. Vio además la misma suposición en la clavada y en
+  "Descubre" junto al ataque doble (a Arreglos) y propuso la prevención
+  "ninguna casilla sale en dos frases de la tarjeta" (a pendientes).
 
 **v1.71, el final de Posiciones toma la fila de jugar** (2-ene-2027,
 noche; etapa 4, "Lo que ya estaba de Posiciones y Armar": la versión del

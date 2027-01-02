@@ -2607,7 +2607,7 @@
 </div>
 
 <script>
-  window.VERSION = "v1.71 · 2-1";
+  window.VERSION = "v1.71.1 · 2-1";
 
   /* El modo se decide acá arriba, antes de que se dibuje nada, para que no se
      vea un parpadeo de las perillas.
@@ -5562,7 +5562,7 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
        se puede aprender de una tarjeta, y es lo que chess.com resalta. */
     ataque = { txt: `Es un ataque doble: ${piezaEn(a.pieza, a.sq)} y ` +
                     `${piezaEn(b.pieza, b.sq)}.`,
-               marca: "ataque doble", sq: [a.sq, b.sq], de: donde };
+               marca: "ataque doble", sq: [a.sq, b.sq], de: donde, piezas: [a, b] };
   } else if (nuevasAm.length === 1) {
     const a = nuevasAm[0];
     const queda = (f.uci || "").length > 4 ? f.uci[4] : f.pieza;
@@ -5701,6 +5701,22 @@ function partesDeLaExplicacion(f, mejorSan = null, mio = null, sanRival = null,
   if (ataque && !Array.isArray(ataque.sq) && o.atrapada && ataque.sq === o.atrapada.sq) {
     const k = fuertes.findIndex(x => x.marca === "Atrapa");
     if (k >= 0) ataque = fuertes.splice(k, 1)[0];
+  }
+  /* Y EL ATAQUE DOBLE QUE YA NOMBRA A LA ATRAPADA (Arreglos, revisor de
+     ajedrez, 6-dic): 14.g7+ decía "Es un ataque doble: el alfil de f8 y la
+     torre de h8. Atrapa la torre de h8: no tiene salida." (la misma torre
+     dos veces) y se callaba el jaque descubierto de la dama de h5. La
+     suposición rota era que cada frase fuerte nombra algo distinto; la
+     fusión de arriba era solo para el ataque simple. "No tiene salida" entra
+     adentro del ataque doble, que gana su valor (va antes de lo salvado), y
+     la ranura queda para la que sigue (revisor de ajedrez, v1.71.1) */
+  if (ataque && Array.isArray(ataque.sq) && ataque.piezas && o.atrapada && ataque.sq.includes(o.atrapada.sq)) {
+    const k = fuertes.findIndex(x => x.marca === "Atrapa" && x.sq === o.atrapada.sq);
+    if (k >= 0) {
+      fuertes.splice(k, 1);
+      const [x, y] = ataque.piezas.map(p => piezaEn(p.pieza, p.sq) + (p.sq === o.atrapada.sq ? ", que no tiene salida," : ""));
+      ataque = conValor({ ...ataque, txt: `Es un ataque doble: ${x} y ${y}`.replace(/,$/, "") + "." }, o.atrapada.pieza);
+    }
   }
   if (o.descubierta)
     fuertes.push({ txt: `Descubre ${piezaEn(o.descubierta.pieza, o.descubierta.sq)} sobre ` +

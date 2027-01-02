@@ -78,6 +78,8 @@ export const CASOS = [
     fen: "1nbqkbnr/1ppppppp/r7/p6Q/8/4P3/PPPP1PPP/RNB1KBNR w KQk - 2 3", sans: ["Nc3"] },
   { de: "Destapa la dama con motivo menor (Bxa7)",
     fen: "r3r1k1/p4ppp/8/8/8/4B3/4Q1PP/6K1 w - - 0 1", sans: ["Bxa7"] },
+  { de: "ataque doble y «Atrapa» sobre la misma torre, sin el jaque descubierto (14.g7+)",
+    fen: "1nrqkbnr/4p2p/pppp2P1/7Q/3P1B2/2N5/PPP2P1P/R3K1NB w Qk - 0 14", sans: ["g7+"] },
 ];
 
 /* una partida de prueba o un caso, como jugadas y posiciones */
