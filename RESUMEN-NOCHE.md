@@ -1,34 +1,34 @@
-# Resumen de la noche (1-ene-2027)
+# Resumen de la noche (2-ene-2027)
 
-**Versión nueva: v1.70.1**
+**Versión nueva: v1.71.1**
 
 **Qué hice**
-1. **En Posiciones ya se pueden arrastrar las piezas** (v1.70), con el dedo o con el mouse, como en la Partida. Agarrar una pieza la elige y prende sus destinos, y soltarla en una casilla juega ahí. Si soltás en la casilla de un peón que corona, se abre la columna para elegir la pieza. Si la soltás afuera o en su misma casilla, queda elegida. Solo se agarran tus piezas, en tu turno. Con el dedo, el círculo violeta marca dónde va a caer. Foto: `v170-posiciones-dedo.png`.
-2. **En Armar, arrastrar mueve las piezas** (v1.70), como en lichess. Una pieza del tablero se arrastra a otra casilla, y soltarla afuera del tablero la saca (foto: `v170-armar-afuera-dedo.png`). Las piezas de la paleta también se arrastran al tablero (foto: `v170-armar-paleta-dedo.png`). Tocar sigue funcionando igual que antes.
-3. **La pieza que arrastrás ya no se corta en el borde del tablero** (v1.70), tampoco en la Partida. Antes desaparecía al salir, y en Armar no se veía qué estabas sacando. Con el mouse, mientras arrastrás, el puntero es una mano cerrada.
-4. **La tarjeta ya no dice "Tu peón queda pasado" de un peón que el rival se come en la jugada siguiente** (v1.70.1). Por ejemplo, 17.bxc4 con Rxc4, o 36.f4, que se come al paso. Tampoco dice "queda aislado" ni "peones doblados" de ese peón. Sí lo dice si lo retomás con otro peón, porque ahí lo que la frase decía vuelve a ser cierto. En las partidas de prueba cambian 21 tarjetas, todas ciertas en el tablero, y ninguna se contradice con el motor.
-5. (No se ve) El arnés de capturas arma ahora el Mes vacío, y avisa cuando algo se abre a nada: una sección, una ayuda o una hoja. Hoy avisa en el Mes vacío, que ya estaba anotado para lavar.
+1. **En Posiciones, al terminar la partida, la tarjeta del final sube al lugar de Deshacer · Pista · Nota** (v1.71, en el celu). Pista y Nota ya no servían con la partida terminada y se veían apagadas. Deshacer sigue, como un ↶ chico al lado de Analizar, y solo aparece si hay algo que deshacer. Antes, con reloj, la tarjeta quedaba a unos 20 px del borde de abajo; ahora le sobran 125. En la compu no cambió nada. Foto: `v171-final-posiciones.png` (las cuatro variantes y, a la derecha, cómo quedó).
+2. **La tarjeta ya no nombra dos veces la misma pieza en un ataque doble** (v1.71.1). En 14.g7+ decía "Es un ataque doble: el alfil de f8 y la torre de h8. Atrapa la torre de h8: no tiene salida." Ahora dice "…y la torre de h8, que no tiene salida. Es un jaque descubierto: lo da la dama de h5." Así aparece lo que antes se callaba: que el jaque lo da la dama. Con el motor de verdad cambia solo esa tarjeta, y ninguna se contradice.
+3. (No se ve) El arnés de capturas arma ahora una partida perdida, en el celu y en la compu. Así se mira todo lo que solo aparece al perder, como el banderín de "se te fue". También mide lo que cuelga fuera de su caja. En su primera corrida encontró algo real, que va en el punto 11.
 
 **Qué elegí por vos**
-6. El arrastre fue sin variantes, porque es el mismo gesto de la Partida en dos tableros más y no suma ningún lugar ni botón. El revisor estuvo de acuerdo.
-7. En Posiciones solo se agarran tus piezas. En la Partida se agarra cualquiera porque abre la variante, pero acá una pieza del rival no tiene nada que hacer.
-8. En Armar, arrastrar no deja elegida la pieza en la paleta: mueve la que está. La pieza elegida en la paleta sigue sirviendo para poner muchas iguales tocando.
-9. El revisor decidió no poner el círculo con el mouse (el puntero ya se ve), no avisar que soltar afuera saca, y no sumar Deshacer a Armar, porque volver a poner una pieza es un toque.
-10. De segundo tocaba compu, pero lo único que queda en esa lista espera tu ok para el sistema de diseño (el renglón de "estás acá"). Así que fue de Arreglos. Salteé otra vez "La frase de pérdida", por lo mismo que anoche: lo que falta cambia lo que se analiza y conviene hacerlo de día. Tomé el siguiente.
+4. Para el final de Posiciones dibujé cuatro variantes en seis estados: como estaba, la que quedó, la tarjeta en un renglón y la tarjeta debajo del tablero en lugar del reloj. El revisor eligió la que quedó. La de un renglón cortaba el texto, y la del tablero escondía el reloj, que es justo lo que explica una derrota por tiempo. Si no te copa, se da vuelta.
+5. El ↶ va sin texto porque con "Deshacer" escrito la fila no entra en el ancho del celu.
+6. Lo de la hoja de Nueva partida a 760 de alto sigue abierto. Salía igual en las cuatro variantes, así que va en la próxima.
+7. La primera versión del punto 2 solo callaba "Atrapa". El revisor de ajedrez decidió conservar "no tiene salida" adentro de la frase del ataque doble, porque es lo que define la jugada.
+8. De segundo fue Arreglos: la lista de compu de las noches quedó vacía (ver el punto 9).
+
+**El rumbo**
+9. Posiciones está casi terminada. Esta semana sumó abandonar, mirar jugadas atrás, reloj, elegir la pieza al coronar, teclado y arrastrar. Le falta ordenar la pantalla de la partida (hoy se hizo la parte del celu) y dos avisos al pegar un PGN. Después arranca "la tarjeta cuenta ideas".
+10. La hoja quedó ordenada. Lo hecho pasó al archivo de lo hecho, y tres retoques de contraste salieron de Arreglos. "La frase de pérdida" pasó a Relleno, para una sesión de día. "Ofrecer tablas" se archivó: contra el motor no hay quien acepte, y Abandonar ya cubre terminar. Lo que no baja es la lista de correcciones: quedan unas 15. Si un día decís "hacé la tanda La tarjeta, segunda vuelta", salen varias de una.
 
 **Lo que aprendimos**
-11. El revisor de UX frenó la primera versión del arrastre. En Armar, la pieza que sacabas desaparecía al cruzar el borde del tablero, porque el tablero la recortaba. Pasaba igual en la Partida desde que existe el arrastre, pero nadie lo vio porque ahí soltar afuera cancela. Se arregló esta noche, y quedó una medida en el arnés: con el puntero afuera del tablero, lo que sigue al dedo tiene que verse entero.
-12. El revisor de ajedrez pidió corregir dos veces la prueba del peón pasado. Primero, los casos de prueba ya quedaban callados por la regla vieja, así que no probaban nada nuevo. Segundo, se callaba "doblados" aunque la retoma con peón los volviera a dejar doblados. Las dos cosas se arreglaron, y el revisor sumó a su archivo una regla: lo que se calla porque el rival come la pieza se prueba con la retoma y con la pieza defendida.
+11. La medida nueva del arnés encontró que **en el Mes de la compu, la barra de progreso tacha el renglón "Análisis › Estadísticas"**. Va a Relleno.
+12. Un aviso del arnés salía en cada corrida y era falso: comparaba el final de Posiciones contra otra pantalla, con el reloj guardado de antes. Un aviso que siempre sale enseña a no leer los avisos. Ahora cada final se compara contra su misma pantalla.
+13. El revisor de ajedrez vio que la misma repetición del punto 2 pasa con la clavada y con "Descubre" junto a un ataque doble. Va a Arreglos, con una prueba pendiente que va a avisar cuando una casilla aparezca en dos frases de la tarjeta.
+14. Una de las dos corridas del arnés dio dos capturas de la compu idénticas (Ajustes y la ayuda de atajos, a 1920). En la otra corrida no pasó. Parece un tema de tiempos del arnés y no de la app: quedó anotado en la hoja para investigarlo.
 
 **Lavados de cara que vio el revisor** (a Relleno)
-13. En la compu, la paleta de Armar: ahora que se arrastra, sus piezas chiquitas no parecen piezas para agarrar, y debajo queda un hueco de unos 320 px. Lo sumé al ítem que ya estaba ("El panel de Armar a 1366").
-14. "Queda aislado" nunca nombra al peón que una captura deja solo atrás. Por ejemplo, en 24...bxa4 bxa4 queda aislado el de a6.
+15. La tarjeta no avisa cuando la jugada amenaza mate en una (por ejemplo, Nd6 con Rxe8#).
 
-**Necesito de vos**
-15. Siguen esperando las de noches anteriores. Para el color "poco tiempo" en el sistema de diseño alcanza con un "dale". Para el renglón de "estás acá" de la planilla, "dale con la A": es también lo único que queda en la lista de compu de las noches. Para los criterios del revisor de ajedrez, "dale con las recomendaciones".
+**Segundo ítem: esta noche fue de Arreglos** (la lista de compu está vacía; desde ahora va Arreglos todas las noches).
 
-**Segundo ítem: esta noche fue de Arreglos** (la lista de compu espera tu ok). La próxima noche toca compu; si sigue esperando, otra vez Arreglos.
-
-**Lo que sigue** la próxima noche: es sábado, así que primero la revisión de rumbo. Después, de la etapa, "Lavado de cara: la partida de Posiciones después de las sumas", y de segundo, el siguiente de Arreglos ("Ataque doble y «Atrapa» sobre la misma torre").
+**Lo que sigue** la próxima noche: es domingo, así que primero la revisión del criterio de los revisores y la pasada del revisor de ajedrez sobre tus partidas. Después, de la etapa, la otra mitad del lavado de Posiciones (la hoja de Nueva partida a 760, y la compu). De segundo, el siguiente de Arreglos ("Un apertura= que no está en el libro").
 
 Para contestar o pedir algo, abrí una sesión nueva y decile "el 4": ya sabe leer este resumen. Acá solo preguntas sobre lo que hice esta noche.

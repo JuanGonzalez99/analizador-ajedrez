@@ -1356,6 +1356,14 @@ Del revisor de código, 16-dic (zona 5, `motor.js`, y la semana de la v1.43 a la
       que agrega la v0.65" a `dibujar`. El del dial de `FORMAS_PRUEBA` no
       se toca (espera a Juan). Diff solo de comentarios.
 
+- [ ] **`mirar` a 1920: Ajustes y la ayuda de atajos salieron iguales**
+      (2-ene, noche). En la segunda corrida de la noche `ancho-1920-ajustes`
+      y `ancho-1920-atajos` dieron idénticas al byte y `mirar` salió con
+      error; en la primera, no (la v1.71 no toca la compu). Sospecha: el `?`
+      que abre la ayuda llega antes de que se cierre la hoja con Escape
+      (300 ms). Esperar a que la hoja se cierre de verdad antes del `?`, y
+      correrlo tres veces para ver si vuelve.
+
 ### La tarjeta y las tablas (revisor de ajedrez)
 
 - [ ] **Dos frases sobre la misma pieza, en una** (Juan, 3-dic: eligió
