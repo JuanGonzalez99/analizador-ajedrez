@@ -40,6 +40,7 @@ import { revisarCompartido } from "./compartido.mjs";
 import { revisarRecargar, revisarRecargarPartida } from "./recargar.mjs";
 import { revisarUltima } from "./ultima.mjs";
 import { revisarVacio } from "./vacio.mjs";
+import { revisarPerdida } from "./perdida.mjs";
 import { revisarArrastre } from "./arrastre.mjs";
 import { revisarLargos } from "./largos.mjs";
 
@@ -3720,6 +3721,15 @@ await cerrar();
 {
   const { resumen, ojos } = await revisarVacio();
   console.log("el Mes vacío:", JSON.stringify(resumen), "(la frase dice por qué; medidas {})");
+  for (const o of ojos) console.log("OJO: " + o);
+}
+/* la partida perdida (2-ene, `perdida.mjs`): lo que solo aparece al perder
+   —el banderín de "se te fue", su renglón y su título—, a celu, 1280 y 1366,
+   con todas las medidas de cada captura. Tiene que dar {} salvo "aviso
+   encima" a 1366, que sale igual en las otras capturas de la Partida */
+{
+  const { resumen, ojos } = await revisarPerdida();
+  console.log("la partida perdida:", JSON.stringify(resumen), "(renglón «Se te fue en 16... f6», banderín, fue con «acá se te fue»; medidas {})");
   for (const o of ojos) console.log("OJO: " + o);
 }
 informarMedidas(MEDIDAS);

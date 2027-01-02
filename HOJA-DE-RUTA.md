@@ -224,7 +224,7 @@ alarga se ve, igual que una etapa.
   a dos renglones en el panel" y "[PC] El aviso tapa las letras del
   tablero de Posiciones a 1366", "El aviso «Sin micrófono» tapa Abandonar en el celu" y "El
   momento crítico, la gente y Maia gastan reloj fuera del tope del motor"
-  (Relleno); y del rumbo del 2-ene: "El color «poco tiempo» como token de §1" (Relleno, solo de día).
+  (Relleno); y del rumbo del 2-ene: "El color «poco tiempo» como token de §1" (Relleno, solo de día); y de la prevención del 2-ene: "[PC] La barra de progreso cruza la cabecera del Mes" (Relleno).
 
 **La compu, lo que quedó** (la lista del segundo lugar de las noches, una
 noche sí y otra no). Lo de la primera vuelta está hecho: la Partida y la
@@ -974,7 +974,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
 - [ ] **Aprender: lo básico que falta** (v1.55, repaso contra "Lo básico
       de cualquier app de ajedrez"): copiar la posición (FEN) o abrirla en
       Posiciones para jugarla, y que recargar deje la línea en la que
-      estabas (va con "Actualizar lleva siempre al inicio", hecho en la v1.64.1 y la v1.66.2).
+      estabas (va con volver a donde estaba al recargar, hecho en la v1.64.1 y la v1.66.2).
 - [ ] **¿Las partidas con ventaja cuentan en el Mes y en el inicio?**
       (revisor de ajedrez, v1.55). El explorador saca las partidas que no
       arrancan de la inicial (`initial_setup` distinto o `[SetUp "1"]`,
@@ -1183,6 +1183,15 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       el rótulo no cambia. Medido a 386. Va con su prevención (el rótulo
       más largo, también desbordado; Prevenciones pendientes).
 - [ ] **El color "poco tiempo" como token de §1** (v1.66, 28-dic; **solo de día**: cambia DISENO.md §1). Hoy el reloj usa por su cuenta el rojo de los errores graves (`--poco`, que vale `--ct-grave`, en `.posRel` de `src/estilos.css`; lo prende `pocoReloj`, `src/posicion.js`). Que sea un token con nombre propio para que no se confunda con una categoría. Se aplica la recomendación y se cuenta.
+
+- [ ] **[PC] La barra de progreso cruza la cabecera del Mes** (la medida
+      "colgado" de `tira.mjs`, 2-ene, en su primera corrida). En
+      `ancho-mes-varias` (1280×800) la barra verde (`#barra`, que cuelga de
+      `#zonaEstado`, de alto 0 en las vistas) pasa por encima del renglón
+      "Análisis › Estadísticas" y de "Cómo terminaron": tacha el texto. En
+      el celu cae arriba de todo, donde no hay texto. Que en la compu
+      tenga su renglón propio o vaya al borde de arriba de la vista, con
+      variantes si cambia de lugar.
 
 ### Limpieza de código
 

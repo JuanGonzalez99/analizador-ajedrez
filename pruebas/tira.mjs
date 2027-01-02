@@ -2694,6 +2694,95 @@ export const abiertosVacios = pg => pg.evaluate(() => {
   return out;
 });
 
+/* LO QUE CUELGA FUERA DE SU CAJA (prevención de la v1.51, hecha el 2-ene;
+   causa A: el banderín de "se te fue" cuelga con `position: absolute` en el
+   aire de arriba de la curva y a 1280 y 1366 quedaba pegado a la tarjeta.
+   Ninguna medida lo veía: `espacios()` saltea a un hijo contra su padre, y
+   la partida perdida no estaba en `mirar`, `perdida.mjs`). Todo elemento a
+   la vista con `position: absolute` cuya tinta sale de la caja de su
+   `offsetParent` (y el padre no lo recorta) se mide contra todo lo que se
+   pinta afuera de ese padre: OJO si se encima o si queda a menos de 4 px en
+   un eje donde los dos se cruzan en el otro. "Lo que se pinta" es una hoja
+   (sin hijos a la vista) o una caja con fondo o borde propios; y la tinta
+   del que cuelga, la de sus hojas, o su caja si no tiene hijos y se pinta
+   (el banderín es un borde). Así un renglón ancho que comparte la fila con
+   otros controles a propósito (las comidas de abajo con Girar, en la
+   compu) no grita por su caja, y un contenedor sin dibujo que llega hasta
+   la curva (el del tablero, a 412) tampoco. LO LEGAL, al lado: lo que
+   cuelga adentro de su caja (los puntos de la curva, una insignia en la
+   esquina de su botón) no cuenta, tampoco lo que toca a su propio padre
+   (el banderín a 2 o 6 px de la curva, de la que cuelga) ni lo recortado
+   por un padre con `overflow` distinto de `visible`, ni lo que queda
+   debajo del velo de una hoja abierta; y a 4 px justos no grita. Su
+   primera corrida sobre `mirar` encontró uno de verdad: la barra de
+   progreso del Mes, a 1280, cruza el renglón "Análisis › Estadísticas". Atrapa toda marca, globo o insignia que se salga de su caja, en
+   cualquier pantalla. */
+export const colgados = pg => pg.evaluate(() => {
+  const out = [];
+  const visible = e => e.getClientRects().length && !e.closest(".oculto") && getComputedStyle(e).visibility !== "hidden";
+  const nom = e => e.id ? "#" + e.id : e.tagName.toLowerCase() + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/)[0] : "");
+  /* la caja recortada por todo lo que scrollea o recorta arriba: una fila
+     de la planilla scrolleada fuera de la vista conserva su caja, pero no
+     se ve (la primera corrida la dio "encima" del banderín) */
+  const recortada = e => {
+    const b = e.getBoundingClientRect();
+    let r = { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      const q = a.getBoundingClientRect();
+      r = { left: Math.max(r.left, q.left), top: Math.max(r.top, q.top), right: Math.min(r.right, q.right), bottom: Math.min(r.bottom, q.bottom) };
+    }
+    if (r.right - r.left <= 0 || r.bottom - r.top <= 0) return null;
+    return { ...r, width: r.right - r.left, height: r.bottom - r.top };
+  };
+  const todos = [...document.body.querySelectorAll("*")]
+    .filter(e => !e.parentElement?.closest("svg") && !e.closest("[data-tira]") && visible(e))
+    .map(e => ({ e, r: recortada(e) })).filter(c => c.r && c.r.width > 1 && c.r.height > 1);
+  const enLista = new Set(todos.map(c => c.e));
+  const hoja = e => ![...e.children].some(h => enLista.has(h));
+  const pinta = e => {
+    const cs = getComputedStyle(e), transp = c => /rgba\(0, 0, 0, 0\)|transparent/.test(c);
+    return !transp(cs.backgroundColor) || ["Top", "Right", "Bottom", "Left"].some(l =>
+      parseFloat(cs["border" + l + "Width"]) > 0 && !transp(cs["border" + l + "Color"]) && cs["border" + l + "Style"] !== "none");
+  };
+  /* un velo (fijo y de toda la ventana: el fondo de una hoja abierta) tapa
+     todo a propósito: no cuenta */
+  const velo = c => getComputedStyle(c.e).position === "fixed" && c.r.width >= innerWidth * 0.9 && c.r.height >= innerHeight * 0.9;
+  const pintados = todos.filter(c => (hoja(c.e) || pinta(c.e)) && !velo(c));
+  for (const { e: el } of todos) {
+    if (getComputedStyle(el).position !== "absolute") continue;
+    const p = el.offsetParent;
+    if (!p || p === document.body || p === document.documentElement) continue;
+    const cp = getComputedStyle(p);
+    if (cp.overflowX !== "visible" || cp.overflowY !== "visible") continue;
+    const tinta = hoja(el) ? (pinta(el) ? [el.getBoundingClientRect()] : [])
+      : todos.filter(c => c.e !== el && el.contains(c.e) && hoja(c.e)).map(c => c.r);
+    if (!tinta.length) continue;
+    const q = p.getBoundingClientRect();
+    const r = { left: Math.min(...tinta.map(t => t.left)), right: Math.max(...tinta.map(t => t.right)),
+                top: Math.min(...tinta.map(t => t.top)), bottom: Math.max(...tinta.map(t => t.bottom)) };
+    if (r.left >= q.left - 1 && r.right <= q.right + 1 && r.top >= q.top - 1 && r.bottom <= q.bottom + 1) continue;
+    for (const { e: o, r: caja } of pintados) {
+      if (o === el || p.contains(o) || o.contains(el)) continue;
+      /* un SVG se mide por lo que dibuja, no por su caja: la del tablero
+         guarda un margen para las coordenadas, y las comidas de arriba van
+         en ese margen a propósito */
+      const cajas = o.tagName.toLowerCase() === "svg"
+        ? [...o.querySelectorAll("rect, path, text, image, use, circle, line, polygon")].map(x => x.getBoundingClientRect()).filter(x => x.width > 1 && x.height > 1)
+        : [caja];
+      for (const s of cajas) {
+      const dx = Math.max(s.left - r.right, r.left - s.right);
+      const dy = Math.max(s.top - r.bottom, r.top - s.bottom);
+      if (dx < 0 && dy < 0) { out.push(`${nom(el)} (cuelga de ${nom(p)}) encima de ${nom(o)}`); break; }
+      const luz = dx < 0 ? dy : dy < 0 ? dx : Infinity;
+      if (luz < 4 - 0.5) { out.push(`${nom(el)} (cuelga de ${nom(p)}) a ${luz.toFixed(1)} px de ${nom(o)}`); break; }
+      }
+      if (out.length && out[out.length - 1].startsWith(nom(el) + " (cuelga")) break;
+    }
+  }
+  return out;
+});
 export const MEDIDAS_POR_CAPTURA = [
   { nombre: "hoja tapa", fn: hojaTapaTablero, dice: "una hoja sin velo tapa el tablero (o queda a menos de 8)" },
   { nombre: "aviso encima", fn: avisoTapa, dice: "un aviso de prueba taparía algo" },
@@ -2715,6 +2804,7 @@ export const MEDIDAS_POR_CAPTURA = [
   { nombre: "marcada corrida", fn: marcadaCorrida, dice: "una fila marcada corre lo que tiene adentro" },
   { nombre: "sin salida", fn: desenlacesSinSalida, dice: "un desenlace a la vista no ofrece ningún botón prendido" },
   { nombre: "abierto vacío", fn: abiertosVacios, dice: "algo abierto no tiene nada debajo del título (o menos de 8 px)" },
+  { nombre: "colgado", fn: colgados, dice: "algo que cuelga fuera de su caja se encima o queda a menos de 4 px de otra cosa" },
 ];
 /* LAS FILAS DE BOTONES: CUÁNTOS RENGLONES Y SI REPITEN UN CONTROL (revisor
    de UX, v1.38; causa C: la B de la Pista salió con dos "Pista" y una fila

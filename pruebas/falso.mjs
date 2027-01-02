@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import { Chess } from "../chess.js";
 
-export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null, terminada = 1757000000, cuantas = 1, pgn = null, mes = "2026/10" } = {}) {
+export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null, terminada = 1757000000, cuantas = 1, pgn = null, mes = "2026/10", golpes = null } = {}) {
   const CUAL = cual;
   /* Qué partida se mira: `npm run mirar <nombre>` lee `partida-<nombre>.pgn`.
      Hay más de una porque CÓMO TERMINA LA PARTIDA es una pantalla propia y la
@@ -58,7 +58,10 @@ export function partidaFalsa({ cual = "de-prueba", puerto = 8099, nombres = null
   /* Desplomes de UNA jugada. Sin ellos la forma es tan suave que la pérdida por
      jugada nunca llega a un corte, no sale ninguna categoría mala y la curva no
      tiene ni una marca: justo lo que hay que mirar. */
-  const GOLPES = { 15: -420, 22: 380, 29: -500, 33: 300 };
+  /* `golpes` (2-ene, `perdida.mjs`): desplomes de más, para que la partida
+     perdida tenga una jugada a quien culpar ("se te fue"); nunca en la
+     pasada de las capturas, que tienen que salir idénticas */
+  const GOLPES = { 15: -420, 22: 380, 29: -500, 33: 300, ...(golpes || {}) };
   const base = i => {
     const t = i / (fens.length - 1);
     if (t < 0.25) return Math.round(40 * Math.sin(i));               /* apertura pareja */
