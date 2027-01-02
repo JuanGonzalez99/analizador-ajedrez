@@ -1921,10 +1921,12 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
                                ["tablas", "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1", "f1f7"]]) {
     await pg.evaluate(f => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w"; }, fen);
     await pg.waitForTimeout(300);
+    /* la línea de base de esta misma pasada (ver la del objetivo, abajo) */
+    const f0 = await fijos();
     await pg.click(`#posTablero [data-sq="${u.slice(0, 2)}"]`);
     await pg.click(`#posTablero [data-sq="${u.slice(2, 4)}"]`);
     await pg.waitForTimeout(300);
-    const movFin = seMovioAlTerminar(fijo0, await fijos());
+    const movFin = seMovioAlTerminar(f0, await fijos());
     await foto("posicion-" + nom);
     console.log(("final, " + nom + ":").padEnd(16), JSON.stringify({
       ...await pg.evaluate(() => ({ barra: document.getElementById("posEstado").textContent,
@@ -2016,11 +2018,19 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       await pg.evaluate(([f, o]) => { location.hash = "fen=" + encodeURIComponent(f) + "&color=w&objetivo=" + o; }, [fen, o]);
       await pg.waitForTimeout(300);
       if (nom === "objetivo") await foto("posicion-objetivo-jugando");
+      /* LA LÍNEA DE BASE, DE LA MISMA PASADA (revisor de UX, v1.71; causa
+         E: se comparaba contra `fijo0`, tomado al entrar la primera vez sin
+         reloj, y el reloj que queda guardado de la pasada anterior bajaba
+         la tira 40 px: un OJO falso en cada corrida). Se toma justo antes de
+         la jugada que termina. LO LEGAL, al lado: la tira y la tarjeta que
+         bajan juntas por una fila que ya estaba antes de esa jugada (el
+         reloj, el renglón de la apertura) dan 0 */
+      const f0 = await fijos();
       await pg.click(`#posTablero [data-sq="${u.slice(0, 2)}"]`);
       await pg.click(`#posTablero [data-sq="${u.slice(2, 4)}"]`);
       await pg.waitForFunction(() => !/Lo mide/.test(document.getElementById("posFinObj").textContent), null, { timeout: 8000 }).catch(() => {});
       await pg.waitForTimeout(200);
-      const mov = seMovioAlTerminar(fijo0, await fijos());
+      const mov = seMovioAlTerminar(f0, await fijos());
       await foto("posicion-" + nom);
       obj[nom] = { ...await pg.evaluate(() => ({ titulo: document.getElementById("posTit").textContent,
         tarjeta: document.getElementById("posFin").innerText.replace(/\n+/g, " | ") })), movidos: mov };
