@@ -1116,7 +1116,17 @@
   .revProfeFila { margin: var(--e-6) 0 0; }
   #revProfeCab { display: none; }
   .revProfe:disabled { opacity: .4; cursor: default; }
-  .posProfeFila + #posFin { margin-top: 20px; }
+  /* EL FINAL TOMA LA FILA DE JUGAR (2-ene, la B): terminada, la fila se
+     va y la tarjeta queda con su mismo borde de arriba (los dos con
+     --e-3 desde la tira); el ↶ es el secundario chico de la fila de
+     abajo, solo ícono (no entra con texto: 414 contra 384 a 412), 36 a la
+     vista y 48 de toque */
+  #zonaPosicion.terminada .posAcciones { display: none; }
+  #posDeshacerFin { position: relative; display: inline-flex; align-items: center; justify-content: center;
+                    width: 36px; padding: 0; }
+  #posDeshacerFin.oculto { display: none; }
+  #posDeshacerFin svg { flex: none; }
+  #posDeshacerFin::before { content: ""; position: absolute; inset: -6px; }
   /* ABANDONAR (26-dic): un botón con forma de texto, tenue, en el lugar del
      final (20 de la fila de arriba, como la tarjeta); 48 de toque solo a lo
      ancho de su texto y 12 a cada lado, no todo el pie: un toque perdido no

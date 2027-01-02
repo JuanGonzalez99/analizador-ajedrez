@@ -1,7 +1,7 @@
 # Analizador de partidas — traspaso
 
 Documento para retomar el proyecto. Vive en el repo: **se actualiza en el mismo
-commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.70.1**.
+commit que el cambio que describe.** Escrito sobre la v17, al día en la **v1.71**.
 
 **Hacia dónde va el proyecto ya no está acá: está en `NORTE.md`** (5-nov-2026),
 con el orden en `HOJA-DE-RUTA.md`, el sistema de diseño y los gustos de Juan en
@@ -5707,6 +5707,40 @@ sale de todos los ratings juntos, así que es la más floja. Para comparar,
 - **Bajar es lo lento**: 0,55 MB/s, y el mes entero son 30,9 GB. Un millón de
   la franja son ~5,1 millones de partidas, ~1,6 GB, ~50 minutos.
 
+**v1.71, el final de Posiciones toma la fila de jugar** (2-ene-2027,
+noche; etapa 4, "Lo que ya estaba de Posiciones y Armar": la versión del
+celu de "Lavado de cara: la partida de Posiciones después de las sumas",
+que resuelve "[celu] La tarjeta del final de Posiciones vive de 40 px").
+En el celu, con la partida terminada (mate, tablas, tiempo o abandono) la
+fila Deshacer · Pista · Nota se va y `#posFin` cae en su lugar, con el
+mismo borde de arriba (medido: 512 y 512 a 412, 510 y 510 a 386); Deshacer
+sigue como un ↶ chico solo ícono (`#posDeshacerFin`, 36 a la vista y 48 de
+toque) primero en la fila de Analizar · Copiar para el profe, y solo si
+hay algo que deshacer. `#posFin` pasó en `cuerpo.html` arriba de
+`.posAcciones`; la clase `terminada` de `#zonaPosicion` la pone
+`pintarPosicion` (`src/posicion.js`). En la compu no cambia nada: la grilla
+ubica cada pieza por su `grid-row`, la fila sigue y el ↶ no existe
+(`estilos-compu.css`). Con reloj quedan 125 px libres abajo a 412×760
+(antes ~20). `mirar` mide el final con `seMovioAlTerminar`: el tablero, la
+tira y lo de arriba no se mueven, la tarjeta cae donde estaba la fila, y lo
+legal escrito al lado (la fila de abajo baja ~30 px solo al terminar); y
+después de deshacer un abandono, un segundo toque en el lugar del ↶ no cae
+en ningún botón (encadenar dos Deshacer, v1.61).
+- **Decisiones**: 4 variantes sobre la pantalla entera en seis estados
+  (vacío, a mitad, mate, con objetivo y reloj, abandonada, hoja abierta),
+  solo celu (el corte del rumbo del 2-ene parte el lavado en celu y compu):
+  A hoy, B esta, C la tarjeta en un renglón (recortaba "Jaque mate en la
+  juga…" y no le entraba el renglón del objetivo), D la tarjeta debajo del
+  tablero escondiendo el reloj (el reloj es el dato que explica una derrota
+  por tiempo, y dejaba Pista y Nota apagadas a la vista). Eligió el revisor
+  de UX la B con ajustes: el ↶ igual que los secundarios de su fila, solo si
+  Deshacer está prendido, la tarjeta quieta. Se usa una vez por partida.
+  El ↶ va sin texto porque con texto la fila no entra (~100 + 105 + 185 + 24
+  contra 384 útiles a 412); el solo ícono en el celu lo permite §1.12. Se
+  cambió a sabiendas la regla de la v1.1 "la fila no cambia ni al
+  terminar" (de quien programó, no de Juan). Queda abierta la otra mitad del
+  corte: la hoja de Nueva partida a 760, que sale igual en las cuatro.
+
 **v1.70.1, «queda pasado» de un peón que se pierde enseguida** (1-ene-2027,
 noche; segundo ítem, de Arreglos: "«Tu peón queda pasado» sobre un peón que
 se pierde enseguida", revisor de ajedrez, 6-dic). La suposición rota era
@@ -10399,7 +10433,8 @@ C pesaba lo más en lo que se elige una vez (+98 en el final). Cómo quedó:
   tenue, jugada en texto, fundido de 32 a la izquierda cuando no entra;
   sin jugadas, "Todavía no se jugó nada." en tenue) y la fila con "↶
   Deshacer" secundario de 44 con ícono y texto. **La fila no cambia en toda
-  la partida ni al terminar** (`mirar` lo mide: Deshacer y el tablero, 0).
+  la partida**; al terminar, en el celu, se va y la tarjeta del final toma
+  su lugar (v1.71; `mirar` lo mide con `seMovioAlTerminar`).
 - **El final**, `#posFin`, una tarjeta debajo de la fila: "Ganaste",
   "Perdiste" o "Tablas" a 22 y 600, una línea de cómo ("Jaque mate en la
   jugada 4", "Por ahogado", "No queda con qué dar mate", "Tres veces la

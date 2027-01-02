@@ -483,6 +483,16 @@ try {
          al pie de la planilla -->
     <div id="posTiraFila"><button type="button" id="posAnt" class="posNav" title="Jugada anterior (←)" aria-label="Jugada anterior" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p id="posJugadas" data-teclado="← →"></p><button type="button" id="posSig" class="posNav" title="Jugada siguiente (→)" aria-label="Jugada siguiente" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <p id="posApertura" class="oculto" aria-live="polite"></p>
+    <!-- EL FINAL TOMA LA FILA DE JUGAR (lavado de la partida, 2-ene; el
+         revisor eligió la B entre cuatro): en el celu, al terminar, la fila
+         Deshacer · Pista · Nota se va (Pista y Nota ya no sirven) y la
+         tarjeta cae en su lugar, con el mismo borde de arriba; Deshacer pasa
+         a un ↶ chico al lado de Analizar. En la compu la grilla ubica cada
+         pieza por su renglón y la fila sigue -->
+    <div id="posFin" class="oculto" aria-live="polite" data-desenlace="">
+      <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div><div id="posFinObj" class="oculto"></div></div>
+      <button id="posOtraVez" class="btnPrincipal">Otra vez</button>
+    </div>
     <!-- DOS RENGLONES POR ALCANCE (v1.38, la Pista; el revisor eligió la A
          entre tres, con este ajuste): arriba lo que se toca jugando,
          Deshacer y Pista mitad y mitad; abajo, chicos, lo que se lleva lo
@@ -492,12 +502,7 @@ try {
     <!-- COPIAR PARA EL PROFE (v1.28, etapa 4; el revisor eligió la D entre
          tres): un renglón propio, aparte de las acciones de jugar, porque no
          juega: se lleva lo jugado afuera. A mitad de partida también. -->
-    <div class="fila posProfeFila"><button type="button" id="posAnalizar" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Analizar</button><button type="button" id="posProfe" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="posProfeTxt" aria-live="polite">Copiar para el profe</span></button></div>
-    <!-- el final, con peso, debajo de la fila: no la tapa ni la corre -->
-    <div id="posFin" class="oculto" aria-live="polite" data-desenlace="">
-      <div class="posFinTxt"><div id="posFinTit"></div><div id="posFinSub"></div><div id="posFinObj" class="oculto"></div></div>
-      <button id="posOtraVez" class="btnPrincipal">Otra vez</button>
-    </div>
+    <div class="fila posProfeFila"><button type="button" id="posDeshacerFin" class="chico oculto" aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="posAnalizar" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 20h18M4 16l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Analizar</button><button type="button" id="posProfe" class="chico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="posProfeTxt" aria-live="polite">Copiar para el profe</span></button></div>
     <!-- LA NOTA DE CADA JUGADA (11-dic, "Pensar en voz alta"; el revisor
          eligió la A entre cuatro): lo que Juan piensa antes de su jugada,
          dictado o escrito, debajo de todo (el lugar libre: nada se corre al
@@ -522,8 +527,8 @@ try {
          en el lugar donde cae el final, tenue, porque se usa pocas veces al
          mes; al abandonar lo reemplaza la tarjeta en ese lugar, y Deshacer
          lo devuelve. Sin confirmar (Juan, 10-dic: deshacer mejor que
-         preguntar). Después de #posFin en el HTML para que la tarjeta
-         conserve su lugar (`.posProfeFila + #posFin`), y después de la
+         preguntar). Desde el lavado del 2-ene la tarjeta ya
+         no cae acá sino en el lugar de la fila de jugar; va después de la
          nota y de Maia: el momento crítico y la nota que se escribe son lo
          que importa mientras se juega y no se corren por algo de pocas
          veces al mes (con la nota cerrada, la tarjeta cae justo acá). -->

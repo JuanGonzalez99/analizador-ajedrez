@@ -1131,6 +1131,11 @@ function pintarPosicion() {
   $("posVariedadNota").textContent = notaVariedad(NIVEL_POS, VARIEDAD_POS, !!POS.ap);
   $("posSonido").value = SONIDO_POS;
   $("posDeshacer").disabled = !hayJugadaMia() && !POS.abandono;
+  /* terminada, en el celu la fila de jugar se va y la tarjeta toma su
+     lugar; Deshacer sigue como ↶ al lado de Analizar, solo si deshace algo
+     (lavado del 2-ene) */
+  $("zonaPosicion").classList.toggle("terminada", !!fin);
+  ver("posDeshacerFin", !!fin && !$("posDeshacer").disabled);
   pintarNota(fin);
   /* la Pista: "Pista", después "La jugada"; apagada cuando no le toca a
      Juan, al terminar y con la jugada entera ya a la vista */
@@ -2146,6 +2151,7 @@ $("posAbandonar").onclick = seguro("posición: abandonar", () => {
   POS.desde = null; POS.pista = null; POS.pidePista = false;
   pintarPosicion();
 });
+$("posDeshacerFin").onclick = () => $("posDeshacer").click();
 $("posDeshacer").onclick = seguro("posición: deshacer", () => {
   /* abandonada, Deshacer saca el abandono y no una jugada: la partida
      sigue donde estaba (como en "Borraste", deshacer en vez de confirmar,

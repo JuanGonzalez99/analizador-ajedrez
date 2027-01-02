@@ -191,8 +191,7 @@ alarga se ve, igual que una etapa.
   pasada de la compu"; y de Posiciones, nacidos después del 2-dic: "[PC] El botón
   «Nivel 4 · blancas» esconde el sonido", "[PC] La columna de Posiciones,
   vacía mientras se juega" y "[PC] Posiciones y Armar dejan 54 a 75 px del
-  tablero al panel" y "[celu] La tarjeta del final de Posiciones vive de 40
-  px"; y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
+  tablero al panel" y la tarjeta del final que vivía de 40 px (hecha en la v1.71); y "[PC] La cabecera de Posiciones dice el color dos veces" (v1.34);
   y del 29-dic: "La elección de color tiene dos caras en el celu", "El
   color no elegido se ve como un botón de acción", "[PC] El panel de Armar
   a 1366, ~300 px vacíos bajo «Mueven»" y "Sin micrófono, la caja de la
@@ -718,7 +717,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       ¿El sonido ajusta esta partida, como el nivel y el color, o es una
       preferencia que dura (Ajustes, o su propio botón)?
 
-- [ ] **[celu] La tarjeta del final de Posiciones vive de 40 px** (revisor
+- [x] ~~**[celu] La tarjeta del final de Posiciones vive de 40 px** (revisor
       de UX, v1.32; desde la v1.37 la partida es hija y no lleva la barra
       de abajo, así que hay ~60 px más, pero la pregunta sigue): se apila debajo de tres filas (jugadas, Deshacer y
       Analizar, Copiar para el profe) y a 760 le sobran ~40 px hasta la
@@ -730,7 +729,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       de jugadas) para que el desenlace tome su lugar en vez de sumarse
       abajo? ¿Otra vez tiene que ir al costado, comiéndole la mitad del
       ancho al texto? Con variantes. En la v1.32 se salió con textos de un
-      renglón.
+      renglón.~~ Hecho en la v1.71 (2-ene): terminada, la fila Deshacer · Pista · Nota se va y la tarjeta cae en su lugar; Deshacer queda como ↶ al lado de Analizar (la B de cuatro; traspaso, v1.71).
 - [ ] **Lavado de cara: la partida de Posiciones después de las sumas**
       (auditoría de variantes, 8-dic). Se lavó con variantes en la v1.2 y
       después se le sumaron cinco cosas sin opciones de lugar: Analizar al
@@ -742,8 +741,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       sobre la pantalla como estaba).
       Pantalla entera con `pantallas()`, en todos sus estados (vacía, a
       mitad, terminada con y sin objetivo, con la hoja abierta) y en la
-      compu. Las variantes resuelven o dicen por qué no: "[celu] La tarjeta
-      del final de Posiciones vive de 40 px", "[PC] La columna de Posiciones,
+      compu. Las variantes resuelven o dicen por qué no: la tarjeta del final que vivía de 40 px (hecha en la v1.71), "[PC] La columna de Posiciones,
       vacía mientras se juega", "[PC] Posiciones y Armar dejan 54 a 75 px del
       tablero al panel" y "[PC] La cabecera de Posiciones dice el color dos
       veces". La Pista ya entró (v1.38) sin este lavado: entre sus variantes
@@ -756,7 +754,7 @@ revisor de rumbo los ordena y archiva los que pierden sentido.
       Y (v1.58, se aceptó): a 760, el alto del celu de Juan, la hoja de
       Nueva partida se baja adentro; con Abandonar y el reloj por sumarse,
       se decide acá.
-      **Corte (rumbo, 2-ene): lo suficiente para cerrar la etapa.** La versión del celu resuelve "[celu] La tarjeta del final de Posiciones vive de 40 px" y la hoja de Nueva partida a 760. La de la compu resuelve "[PC] El panel de Posiciones, después de las sumas" (subido de Sueltos por el rumbo), "[PC] La columna de Posiciones, vacía mientras se juega" y "[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto". "[PC] Posiciones y Armar dejan 54 a 75 px del tablero al panel", "[PC] La cabecera de Posiciones dice el color dos veces" y lo demás de Posiciones que está en Sueltos entran solo si la ganadora los resuelve sin sumar trabajo. Si no, siguen en Sueltos y no frenan el cierre.
+      **Corte (rumbo, 2-ene): lo suficiente para cerrar la etapa.** La versión del celu resuelve la tarjeta del final que vivía de 40 px (hecha en la v1.71, 2-ene) y la hoja de Nueva partida a 760 (falta: salió igual en las cuatro variantes). La de la compu resuelve "[PC] El panel de Posiciones, después de las sumas" (subido de Sueltos por el rumbo), "[PC] La columna de Posiciones, vacía mientras se juega" y "[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto". "[PC] Posiciones y Armar dejan 54 a 75 px del tablero al panel", "[PC] La cabecera de Posiciones dice el color dos veces" y lo demás de Posiciones que está en Sueltos entran solo si la ganadora los resuelve sin sumar trabajo. Si no, siguen en Sueltos y no frenan el cierre.
 
 - [ ] **[PC] Posiciones y Armar de 1000 a ~1280 desperdician el alto**
       (revisor de UX, v1.19; ya estaba): a 1000×800 el tablero mide 504 y

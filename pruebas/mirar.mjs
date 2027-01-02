@@ -1792,12 +1792,22 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
      estados tiene que seguir en el mismo lugar */
   const fijos = () => pg.evaluate(() => {
     const o = {}, z = document.getElementById("zonaPosicion");
-    for (const e of [document.getElementById("posTablero"), ...z.querySelectorAll("button[id]")]) {
+    for (const e of [document.getElementById("posTablero"), document.getElementById("posFin"), ...z.querySelectorAll("button[id]")]) {
       if (!e.getClientRects().length || e.closest(".oculto, [role=dialog]")) continue;
       const r = e.getBoundingClientRect(); o[e.id] = [Math.round(r.x), Math.round(r.y + scrollY)];
     }
     return o; });
   const seMovio = (a, b) => Object.keys(a).filter(k => b[k] && (a[k][0] !== b[k][0] || a[k][1] !== b[k][1]));
+  /* AL TERMINAR (lavado del 2-ene, la B): en el celu la fila de jugar se va
+     y la tarjeta cae en su lugar, con el mismo borde de arriba que tenía la
+     fila a mitad de partida (diferencia 0). LO LEGAL, al lado: la fila
+     Analizar · Copiar (con el ↶) baja ~30 px solo al terminar, nunca entre
+     jugadas; el tablero, la tira y lo de arriba no se mueven nunca */
+  const seMovioAlTerminar = (a, b) => {
+    const m = seMovio(a, b).filter(k => !/^pos(Analizar|Profe|DeshacerFin)$/.test(k));
+    if (b.posFin && a.posDeshacer && b.posFin[1] !== a.posDeshacer[1]) m.push(`posFin (cae en ${b.posFin[1]} y la fila de jugar estaba en ${a.posDeshacer[1]})`);
+    return m;
+  };
   const fijo0 = await fijos();
   await foto("posicion");
   /* LA PISTA EN SUS DOS ESCALONES (revisor de UX, v1.38; causa A: se miró
@@ -1914,7 +1924,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
     await pg.click(`#posTablero [data-sq="${u.slice(0, 2)}"]`);
     await pg.click(`#posTablero [data-sq="${u.slice(2, 4)}"]`);
     await pg.waitForTimeout(300);
-    const movFin = seMovio(fijo0, await fijos());
+    const movFin = seMovioAlTerminar(fijo0, await fijos());
     await foto("posicion-" + nom);
     console.log(("final, " + nom + ":").padEnd(16), JSON.stringify({
       ...await pg.evaluate(() => ({ barra: document.getElementById("posEstado").textContent,
@@ -1941,20 +1951,31 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       return { visible: !!b.getClientRects().length, alto: Math.round(r.height), y: Math.round(r.y + scrollY) }; });
     const f0 = await fijos();
     await pg.click("#posAbandonar"); await pg.waitForTimeout(300);
-    const mov = seMovio(f0, await fijos());
+    const mov = seMovioAlTerminar(f0, await fijos());
     await foto("posicion-abandonada");
     const ab1 = await pg.evaluate(() => ({ tarjeta: document.getElementById("posFin").innerText.replace(/\n+/g, " | "),
       yTarjeta: Math.round(document.getElementById("posFin").getBoundingClientRect().y + scrollY),
       renglon: !!document.getElementById("posAbandonar").getClientRects().length,
       deshacer: !document.getElementById("posDeshacer").disabled }));
-    await pg.click("#posDeshacer"); await pg.waitForTimeout(300);
+    /* terminada, en el celu Deshacer es el ↶ de la fila de abajo (2-ene) */
+    const enFin = await pg.evaluate(() => { const b = document.getElementById("posDeshacerFin"); const r = b.getBoundingClientRect();
+      return b.getClientRects().length ? [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)] : null; });
+    if (!enFin) console.log("OJO: abandonada, no se ve el ↶ de Deshacer");
+    await pg.click(enFin ? "#posDeshacerFin" : "#posDeshacer"); await pg.waitForTimeout(300);
+    /* un segundo toque en el mismo lugar (encadenar dos Deshacer, v1.61) no
+       cae en Analizar ni en Copiar: ya no hay nada jugado que deshacer
+       y, si cae en algo, es una sorpresa */
+    const segundo = enFin && await pg.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); const b = e && e.closest("button");
+      return b && b.getClientRects().length ? b.id : ""; }, enFin);
+    if (segundo && !/^pos(Deshacer|DeshacerFin)$/.test(segundo)) console.log("OJO: después de deshacer el final, el mismo toque cae en #" + segundo);
     const vuelve = await pg.evaluate(() => !!document.getElementById("posAbandonar").getClientRects().length && document.getElementById("posFin").classList.contains("oculto"));
     console.log("abandonar:".padEnd(16), JSON.stringify({ antes: ab0, ...ab1, movidos: mov, vuelve }),
-      "(visible de 48, la tarjeta en su lugar, sin renglón, Deshacer prendido, movidos [], vuelve true)");
+      "(visible de 48, la tarjeta donde estaba la fila de jugar, sin renglón, Deshacer prendido, movidos [], vuelve true)");
     if (!ab0.visible || ab0.alto < 44) console.log("OJO: el renglón de Abandonar no se ve o mide menos de 44");
     if (mov.length) console.log("OJO: abandonar movió " + mov.join(", "));
     if (ab1.renglon || !ab1.deshacer || !vuelve || !/Abandonaste/.test(ab1.tarjeta)) console.log("OJO: abandonar no termina o Deshacer no lo devuelve");
-    if (Math.abs(ab1.yTarjeta - ab0.y) > 1) console.log(`OJO: la tarjeta no cae donde estaba Abandonar (${ab1.yTarjeta} contra ${ab0.y})`);
+    /* desde el lavado del 2-ene la tarjeta cae donde estaba la fila de
+       jugar, no donde estaba Abandonar (lo mide `seMovioAlTerminar`) */
   }
   /* JUGAR CON RELOJ (etapa 4, 28-dic): 5+3 desde el link, a mitad (corre
      el de Juan), con poco tiempo y cuando se le acaba: la fila debajo del
@@ -1999,7 +2020,7 @@ for (const [w, h] of [[1000, 700], [1280, 800]]) {
       await pg.click(`#posTablero [data-sq="${u.slice(2, 4)}"]`);
       await pg.waitForFunction(() => !/Lo mide/.test(document.getElementById("posFinObj").textContent), null, { timeout: 8000 }).catch(() => {});
       await pg.waitForTimeout(200);
-      const mov = seMovio(fijo0, await fijos());
+      const mov = seMovioAlTerminar(fijo0, await fijos());
       await foto("posicion-" + nom);
       obj[nom] = { ...await pg.evaluate(() => ({ titulo: document.getElementById("posTit").textContent,
         tarjeta: document.getElementById("posFin").innerText.replace(/\n+/g, " | ") })), movidos: mov };

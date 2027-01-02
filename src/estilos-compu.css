@@ -699,7 +699,10 @@
     .posAcciones { margin-bottom: 0 !important; padding-bottom: var(--e-2); }
     .posProfeFila { grid-row: 9; margin-bottom: calc(var(--ladoTab) * 15 / 366 + 1px) !important;
                     padding: 0 var(--e-4) var(--e-3); }
-    .posProfeFila + #posFin { margin-top: 0; }
+    /* en la compu la fila de jugar sigue al terminar (2-ene: el lavado de
+       la compu va aparte) y el ↶ chico no existe */
+    #zonaPosicion.terminada .posAcciones { display: flex; }
+    #posDeshacerFin, #posDeshacerFin.oculto { display: none; }
     #posProfe, #posAnalizar { min-height: 0; height: 32px; padding: 0 12px 0 10px; font-size: var(--t-secundario); }
     #posProfe::before, #posAnalizar::before { inset: -2px 0; }
     .posProfeFila { gap: var(--e-2); }
